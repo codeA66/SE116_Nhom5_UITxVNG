@@ -2,6 +2,8 @@ class_name FireSabretooth
 extends PreviewFireBoss
 ## Dùng rig và combat hiện có, bổ sung các state săn và chọn đòn theo vị trí player.
 
+signal death_impact(ground_position: Vector3)
+
 var profile: SabretoothData
 var last_skill: StringName
 var recovering_skill: SabretoothSkill
@@ -31,6 +33,7 @@ var _path_query := PhysicsRayQueryParameters3D.new()
 
 @onready var motion: SabretoothMotion = $Motion
 @onready var phase: SabretoothPhase = $Phase
+@onready var death_framing: CameraCutscene = $DeathFraming
 @onready var fire_vfx: SabretoothFireVfx = $FireVfx
 @onready var p2_combat: SabretoothP2Combat = $P2Combat
 @onready var finale_blast: ExplosionComponent = $FinaleBlast
@@ -254,7 +257,6 @@ func stop_preview_skill() -> void:
 
 
 func restore_preview() -> void:
-	var death_framing := get_node_or_null("DeathFraming") as CameraCutscene
 	if death_framing and death_framing.is_processing():
 		death_framing.cancel_playback()
 	if p2_combat:
@@ -297,6 +299,10 @@ func resume_combat() -> void:
 func rest_then_phase_two(next_state: StringName) -> void:
 	phase_two_next_state = next_state
 	state_machine.transition_to(&"TigerPhaseTwoRest")
+
+
+func notify_death_impact() -> void:
+	death_impact.emit(global_position)
 
 
 func finish_phase_two() -> void:

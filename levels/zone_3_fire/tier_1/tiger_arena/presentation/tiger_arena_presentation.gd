@@ -8,6 +8,11 @@ const BRAZIER_POINTS: Array[Vector3] = [
 	Vector3(-11.8, 2.36, 11.9), Vector3(11.8, 2.36, 11.9),
 	Vector3(-11.8, 2.36, -11.9), Vector3(11.8, 2.36, -11.9),
 ]
+const BASIN_FLOW := Vector2(0.012, 0.0028)
+const CASCADE_FLOW := Vector2(0.0, -0.066)
+const FLOOR_HEIGHT := 0.32
+const BURST_FLASH_TIME := 0.40
+
 
 @export_group("Intro")
 @export var cage_wait_position: Vector3 = Vector3(0.0, 0.32, -16.3)
@@ -25,6 +30,12 @@ const BRAZIER_POINTS: Array[Vector3] = [
 @export_range(0.0, 1.0, 0.05) var cage_trauma: float = 0.45
 @export var cage_hit_sound: AudioStream
 @export var landing_sound: AudioStream
+@export_group("Đổi pha và kết liễu")
+@export var ash_wave_shader: Shader
+@export_range(0.1, 4.0, 0.05) var heat_wave_duration: float = 1.65
+@export_range(0.1, 4.0, 0.05) var collapse_wave_duration: float = 1.40
+@export_range(0.0, 12.0, 0.1) var collapse_flash_energy: float = 7.5
+@export_range(0.0, 1.0, 0.05) var collapse_trauma: float = 0.55
 
 var _tiger: FireSabretooth
 var _animator: AnimationPlayer
@@ -48,11 +59,28 @@ var _audio: AudioStreamPlayer3D
 var _intro_tween: Tween
 var _lighting_tween: Tween
 var _jump_started: bool = false
+var _phase_surge_started: bool = false
+var _slag_glow: Array[StandardMaterial3D] = []
+var _lava_basin: ShaderMaterial
+var _lava_cascades: Array[ShaderMaterial] = []
+var _ambient_embers: Array[CPUParticles3D] = []
+var _collapse_sparks: CPUParticles3D
+var _collapse_dust: CPUParticles3D
+var _impact_flash: OmniLight3D
+var _ash_wave: MeshInstance3D
+var _ash_material: ShaderMaterial
+var _flash_card: MeshInstance3D
+var _flash_material: ShaderMaterial
+var _heat_draw: OmniLight3D
+var _heated: float = 0.0
 
 @onready var _fight: BossFight = $"../TigerFight"
 @onready var _intro: CameraCutscene = $"../TigerIntro"
 @onready var _doors: Node3D = $"../Architecture/CageDoor"
 @onready var _model: Node3D = $"../Architecture/ArenaModel"
+@onready var _skylight: DirectionalLight3D = $"../FireLighting/Skylight"
+@onready var _lava_rim: DirectionalLight3D = $"../FireLighting/LavaRim"
+@onready var _exit_light: OmniLight3D = $ExitBeacon
 
 
 func _ready() -> void:
@@ -78,6 +106,9 @@ func _ready() -> void:
 	else:
 		for index: int in _flames.size():
 			_set_brazier(idle_flame_power, index)
+	if _fight.is_defeated:
+		_set_cool_room()
+		_exit_light.light_energy = 2.8
 
 
 func _on_intro_started() -> void:
@@ -122,25 +153,165 @@ func _on_intro_finished() -> void:
 func _on_fight_started(boss: Node3D) -> void:
 	var tiger: FireSabretooth = boss as FireSabretooth
 	if tiger != null:
-		tiger.phase.finished.connect(_on_phase_changed.bind(tiger))
+		tiger.phase.framing.shot_reached.connect(_start_phase_surge, CONNECT_ONE_SHOT)
+		tiger.phase.finished.connect(_on_phase_changed.bind(tiger), CONNECT_ONE_SHOT)
+		tiger.death_impact.connect(_on_death_impact, CONNECT_ONE_SHOT)
 		tiger.state_machine.state_changed.connect(_on_boss_state_changed)
 	_set_heat(fight_flame_power, 0.8)
 
 
 func _on_phase_changed(tiger: FireSabretooth) -> void:
 	if tiger.phase.is_in_phase_two:
-		_set_heat(phase_two_flame_power, 1.46)
+		_start_phase_surge()
+
+
+func _start_phase_surge() -> void:
+	if _phase_surge_started:
+		return
+	_phase_surge_started = true
+	var rise: Tween = _begin_lighting_cue()
+	rise.tween_method(_set_led, float(_led.get_shader_parameter(&"power")), 1.46, 0.66)
+	for index: int in _slag_glow.size():
+		var glow: StandardMaterial3D = _slag_glow[index]
+		rise.tween_property(glow, ^"emission_energy_multiplier", 1.65, 0.54).set_delay(0.12 + index * 0.12)
+	rise.tween_method(_set_lava_heat, _heated, 1.0, heat_wave_duration * 0.70).set_delay(0.25)
+	rise.tween_property(_skylight, ^"light_energy", 0.33, heat_wave_duration * 0.76)
+	rise.tween_property(_lava_rim, ^"light_energy", 0.62, heat_wave_duration * 0.76)
+	# Hai góc gần chuồng sáng trước để luồng nhiệt chạy cùng hướng hổ nhìn.
+	for step: int in BRAZIER_POINTS.size():
+		var index: int = (step + 2) % BRAZIER_POINTS.size()
+		var delay: float = heat_wave_duration * (0.24 + step * 0.16)
+		rise.tween_method(_set_brazier.bind(index), _lamps[index].light_energy, phase_two_flame_power, 0.42).set_delay(delay)
+		rise.tween_callback(_enable_embers.bind(index)).set_delay(delay)
 
 
 func _on_boss_state_changed(_from: StringName, next: StringName) -> void:
 	if next == &"TigerTransformation":
 		_set_heat(idle_flame_power * 0.55, 0.32)
-	elif next == &"TigerFireBeam":
-		_set_heat(phase_two_flame_power, 1.46)
+	elif next == &"TigerTrueDeath":
+		_draw_heat_to_tiger()
 
 
 func _on_defeated() -> void:
-	_set_heat(idle_flame_power * 0.64, 0.22)
+	if is_instance_valid(_tiger) and _tiger.death_framing.is_processing():
+		_tiger.death_framing.finished.connect(_light_exit, CONNECT_ONE_SHOT)
+	else:
+		_light_exit()
+
+
+func _draw_heat_to_tiger() -> void:
+	var gather: Tween = _begin_lighting_cue()
+	var point: Vector3 = _on_floor(_tiger.global_position)
+	_heat_draw.global_position = point + Vector3.UP * 0.58
+	var reach: float = _blast_reach(point)
+	for index: int in _flames.size():
+		var delay: float = (1.0 - _ground_distance(_flames[index].global_position, point) / reach) * 0.52
+		gather.tween_method(_set_brazier.bind(index), _lamps[index].light_energy, 0.0, 0.44).set_delay(delay)
+		_ambient_embers[index].emitting = false
+	for glow: StandardMaterial3D in _slag_glow:
+		gather.tween_property(glow, ^"emission_energy_multiplier", 0.12, 0.55)
+	gather.tween_method(_set_lava_heat, _heated, -0.62, 0.86)
+	gather.tween_property(_lava_rim, ^"light_energy", 0.13, 0.84)
+	gather.tween_property(_skylight, ^"light_energy", 0.27, 0.84)
+	gather.tween_method(_set_led, float(_led.get_shader_parameter(&"power")), 0.12, 0.68)
+	gather.tween_property(_heat_draw, ^"light_energy", 2.0, 0.66).set_delay(0.20)
+
+
+func _on_death_impact(world_position: Vector3) -> void:
+	var point: Vector3 = _on_floor(world_position)
+	var reach: float = _blast_reach(point)
+	var impact: Tween = _begin_lighting_cue()
+	_set_cool_room()
+	_heat_draw.light_energy = 0.0
+	_impact_flash.light_energy = collapse_flash_energy
+	_collapse_sparks.global_position = point + Vector3.UP * 0.58
+	_collapse_dust.global_position = point + Vector3.UP * 0.40
+	_collapse_sparks.restart()
+	_collapse_dust.restart()
+	_ash_wave.global_position = point + Vector3.UP * 0.10
+	var local_point: Vector3 = to_local(point)
+	_ash_material.set_shader_parameter(&"blast_center", Vector2(local_point.x, local_point.z))
+	var flash_point: Vector3 = point + Vector3.UP * 1.20
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera != null:
+		var near_side: Vector3 = (camera.global_position - point).slide(Vector3.UP).normalized()
+		flash_point += near_side * 2.10
+		_flash_card.global_basis = camera.global_basis.orthonormalized()
+		if camera == _tiger.death_framing.camera:
+			impact.tween_method(_shake_camera.bind(camera, collapse_trauma), 1.0, 0.0, BURST_FLASH_TIME)
+		else:
+			ScreenShake.add_trauma(collapse_trauma)
+	_flash_card.global_position = flash_point
+	_impact_flash.global_position = flash_point
+	_expand_ash(0.0, reach)
+	_fade_flash(0.0)
+	_ash_wave.show()
+	_flash_card.show()
+	impact.tween_method(_fade_flash, 0.0, 1.0, BURST_FLASH_TIME)
+	impact.tween_method(_expand_ash.bind(reach), 0.0, 1.0, collapse_wave_duration).set_delay(0.10)
+	for index: int in _flames.size():
+		var fraction: float = _ground_distance(_flames[index].global_position, point) / reach
+		# Mặt tro nở nhanh ở tâm rồi chậm dần khi tới thành.
+		var arrival: float = clampf(1.0 - pow(1.0 - clampf(fraction / 0.78, 0.0, 1.0), 1.0 / 1.65), 0.12, 0.91)
+		impact.tween_method(_flare_brazier.bind(index), 0.0, 1.0, 0.48).set_delay(0.10 + collapse_wave_duration * arrival)
+	impact.chain().tween_callback(_ash_wave.hide)
+
+
+func _on_floor(point: Vector3) -> Vector3:
+	var local_point: Vector3 = to_local(point)
+	local_point.y = FLOOR_HEIGHT
+	return to_global(local_point)
+
+
+func _ground_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+func _blast_reach(point: Vector3) -> float:
+	var reach: float = 0.0
+	for flame: Node3D in _flames:
+		reach = maxf(reach, _ground_distance(flame.global_position, point))
+	return reach + 4.0
+
+
+func _expand_ash(progress: float, reach: float) -> void:
+	var extent: float = lerpf(2.0, reach, 1.0 - pow(1.0 - progress, 1.65))
+	_ash_wave.scale = Vector3.ONE * extent
+	_ash_material.set_shader_parameter(&"extent", extent)
+	_ash_material.set_shader_parameter(&"progress", progress)
+
+
+func _fade_flash(progress: float) -> void:
+	_flash_card.scale = Vector3.ONE * lerpf(0.75, 2.35, progress)
+	_flash_material.set_shader_parameter(&"progress", progress)
+	_impact_flash.light_energy = collapse_flash_energy * pow(1.0 - progress, 3.0)
+	if progress >= 1.0:
+		_flash_card.hide()
+
+
+func _flare_brazier(progress: float, index: int) -> void:
+	var flare: float = pow(maxf(sin(progress * PI), 0.0), 1.5)
+	_set_brazier(idle_flame_power * 0.38 + phase_two_flame_power * 0.88 * flare, index)
+
+
+func _enable_embers(index: int) -> void:
+	_ambient_embers[index].emitting = true
+
+
+func _set_cool_room() -> void:
+	_set_lava_heat(-0.62)
+	_set_led(0.12)
+	_skylight.light_energy = 0.29
+	_lava_rim.light_energy = 0.13
+	for glow: StandardMaterial3D in _slag_glow:
+		glow.emission_energy_multiplier = 0.12
+	for index: int in _flames.size():
+		_set_brazier(idle_flame_power * 0.38, index)
+		_ambient_embers[index].emitting = false
+
+
+func _light_exit() -> void:
+	create_tween().tween_property(_exit_light, ^"light_energy", 2.8, 0.52)
 
 
 func _build_vfx() -> void:
@@ -177,6 +348,16 @@ func _build_vfx() -> void:
 		embers.explosiveness = 0.0
 		embers.gravity = Vector3(0.16, 0.56, 0.06)
 		_rise.append(embers)
+		# Rải thêm vài hạt vào phía trong, giữ khoảng trống quanh vùng báo đòn.
+		var inward: Vector3 = Vector3(-point.x, 0.0, -point.z).normalized()
+		var air: CPUParticles3D = _make_particles(spark_mesh, point + inward * 1.8, 5, 2.8, Vector3.UP + inward * 0.66, 21.0, Vector2(0.65, 1.36), Vector3(1.5, 0.18, 1.5))
+		air.one_shot = false
+		air.explosiveness = 0.0
+		air.gravity = Vector3.UP * 0.16
+		air.scale_amount_min = 0.75
+		air.scale_amount_max = 1.65
+		air.color_ramp = _dust_gradient(Color(1.0, 0.36, 0.10, 0.93))
+		_ambient_embers.append(air)
 
 	_led = ShaderMaterial.new()
 	_led.shader = HEAT_SHADER
@@ -212,22 +393,94 @@ func _build_vfx() -> void:
 	_landing_dust.color_ramp = _dust_gradient(Color(0.37, 0.29, 0.29, 0.51))
 	_audio = AudioStreamPlayer3D.new()
 	add_child(_audio)
+	_build_collapse_vfx(spark_mesh, dust_mesh)
+	_build_lava_materials()
+
+
+func _build_collapse_vfx(spark_mesh: BoxMesh, dust_mesh: Mesh) -> void:
+	_impact_flash = _make_light(Vector3.ZERO, Color(1.0, 0.61, 0.27), 12.0)
+	_heat_draw = _make_light(Vector3.ZERO, Color(1.0, 0.19, 0.035), 5.2)
+	var flyaway_coal: BoxMesh = BoxMesh.new()
+	flyaway_coal.size = Vector3(0.027, 0.068, 0.025)
+	flyaway_coal.material = spark_mesh.material
+	_collapse_sparks = _make_particles(flyaway_coal, Vector3.ZERO, 32, 0.92, Vector3.UP, 84.0, Vector2(6.0, 14.5), Vector3(0.94, 0.18, 0.75))
+	_collapse_sparks.gravity = Vector3.DOWN * 13.0
+	_collapse_sparks.scale_amount_min = 0.72
+	_collapse_sparks.scale_amount_max = 2.35
+	_collapse_sparks.color_ramp = _dust_gradient(Color(1.0, 0.48, 0.15))
+	_collapse_dust = _make_particles(dust_mesh, Vector3.ZERO, 22, 1.37, Vector3.UP, 88.0, Vector2(2.0, 5.7), Vector3(1.35, 0.08, 0.88))
+	_collapse_dust.gravity = Vector3.UP * 0.08
+	_collapse_dust.color_ramp = _dust_gradient(Color(0.43, 0.34, 0.30, 0.55))
+	_ash_material = ShaderMaterial.new()
+	_ash_material.shader = ash_wave_shader
+	_flash_material = ShaderMaterial.new()
+	_flash_material.shader = ash_wave_shader
+	_flash_material.set_shader_parameter(&"flash", true)
+	_ash_wave = _make_card(_ash_material)
+	_ash_wave.rotation.x = -PI * 0.5
+	_flash_card = _make_card(_flash_material)
+
+
+func _make_card(material: ShaderMaterial) -> MeshInstance3D:
+	var quad: QuadMesh = QuadMesh.new()
+	quad.size = Vector2(2.0, 2.0)
+	quad.material = material
+	var card: MeshInstance3D = MeshInstance3D.new()
+	card.mesh = quad
+	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	card.hide()
+	add_child(card)
+	return card
+
+
+func _build_lava_materials() -> void:
 	# Bỏ bóng trên bề mặt phát sáng dưới vực để đèn không tốn thêm lượt vẽ.
 	var basin: MeshInstance3D = _model.find_child("MagmaticBasin", true, false) as MeshInstance3D
 	var source: StandardMaterial3D = basin.get_active_material(0) as StandardMaterial3D
-	var magma: ShaderMaterial = ShaderMaterial.new()
-	magma.shader = MAGMA_SHADER
-	magma.set_shader_parameter(&"magma_pattern", source.albedo_texture)
-	var cascade: ShaderMaterial = magma.duplicate() as ShaderMaterial
-	cascade.set_shader_parameter(&"drift", Vector2(0.0, -0.066))
-	for candidate: Node in _model.find_children("*", "MeshInstance3D", true, false):
-		var mesh: MeshInstance3D = candidate as MeshInstance3D
-		if mesh == basin:
-			mesh.material_override = magma
-			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		elif String(mesh.name).begins_with("LavaCascade"):
-			mesh.material_override = cascade
-			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_lava_basin = ShaderMaterial.new()
+	_lava_basin.shader = MAGMA_SHADER
+	_lava_basin.set_shader_parameter(&"magma_pattern", source.albedo_texture)
+	_lava_basin.set_shader_parameter(&"drift", BASIN_FLOW)
+	basin.material_override = _lava_basin
+	basin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for step: int in range(1, 4):
+		var cascade: MeshInstance3D = _model.find_child("LavaCascade%d" % step, true, false) as MeshInstance3D
+		var molten: ShaderMaterial = _lava_basin.duplicate() as ShaderMaterial
+		molten.set_shader_parameter(&"drift", CASCADE_FLOW)
+		cascade.material_override = molten
+		cascade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_lava_cascades.append(molten)
+		var gouge: MeshInstance3D = _model.find_child("GougeEmber%d" % step, true, false) as MeshInstance3D
+		var glow: StandardMaterial3D = gouge.get_active_material(0).duplicate() as StandardMaterial3D
+		glow.emission_enabled = true
+		glow.emission = Color(1.0, 0.18, 0.018)
+		glow.emission_energy_multiplier = 0.18
+		gouge.material_override = glow
+		_slag_glow.append(glow)
+
+
+func _set_lava_heat(heat: float) -> void:
+	_heated = heat
+	_paint_magma(_lava_basin, heat * 0.62)
+	for index: int in _lava_cascades.size():
+		var cascade_heat: float = heat
+		if heat > 0.0:
+			var stagger: float = float(index) * 0.16
+			cascade_heat = smoothstep(stagger, stagger + 0.68, heat)
+		_paint_magma(_lava_cascades[index], cascade_heat)
+
+
+func _paint_magma(material: ShaderMaterial, heat: float) -> void:
+	var mid: Color = Color(0.75, 0.145, 0.026)
+	var peak: Color = Color(1.0, 0.41, 0.092)
+	if heat >= 0.0:
+		mid = mid.lerp(Color(1.28, 0.32, 0.044), heat)
+		peak = peak.lerp(Color(1.65, 0.71, 0.15), heat)
+	else:
+		mid = mid.lerp(Color(0.30, 0.042, 0.018), -heat)
+		peak = peak.lerp(Color(0.59, 0.14, 0.035), -heat)
+	material.set_shader_parameter(&"flowing", mid)
+	material.set_shader_parameter(&"hottest", peak)
 
 
 func _make_light(point: Vector3, tint: Color, radius: float) -> OmniLight3D:
@@ -296,12 +549,17 @@ func _set_led(power: float) -> void:
 
 
 func _set_heat(power: float, led_power: float) -> void:
+	var cue: Tween = _begin_lighting_cue()
+	for index: int in _flames.size():
+		cue.tween_method(_set_brazier.bind(index), _lamps[index].light_energy, power, 0.7)
+	cue.tween_method(_set_led, float(_led.get_shader_parameter(&"power")), led_power, 0.7)
+
+
+func _begin_lighting_cue() -> Tween:
 	if _lighting_tween:
 		_lighting_tween.kill()
-	_lighting_tween = create_tween().set_parallel(true)
-	for index: int in _flames.size():
-		_lighting_tween.tween_method(_set_brazier.bind(index), _lamps[index].light_energy, power, 0.7)
-	_lighting_tween.tween_method(_set_led, float(_led.get_shader_parameter(&"power")), led_power, 0.7)
+	_lighting_tween = create_tween().set_parallel(true).set_ignore_time_scale()
+	return _lighting_tween
 
 
 func _set_doors_closed(closed: bool) -> void:
@@ -360,10 +618,14 @@ func _land() -> void:
 
 
 func _shake_shot(weight: float) -> void:
-	var gain: float = weight * cage_trauma * ScreenShake.strength
+	_shake_camera(weight, _intro.camera, cage_trauma)
+
+
+func _shake_camera(weight: float, camera: Camera3D, trauma: float) -> void:
+	var gain: float = weight * trauma * ScreenShake.strength
 	var phase: float = weight * 48.0
-	_intro.camera.h_offset = sin(phase) * gain * 0.30
-	_intro.camera.v_offset = cos(phase * 1.44) * gain * 0.23
+	camera.h_offset = sin(phase) * gain * 0.30
+	camera.v_offset = cos(phase * 1.44) * gain * 0.23
 
 
 func _play_sound(stream: AudioStream, point: Vector3) -> void:
