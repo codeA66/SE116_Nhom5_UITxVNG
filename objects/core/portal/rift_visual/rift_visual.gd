@@ -1,9 +1,7 @@
 class_name RiftVisual
-extends Node3D
+extends PortalVisual
+## Cổng vết nứt không gian (cổng chuyển tier trong map).
 ## Điều phối nhịp rách để gameplay chỉ nhận cổng sau khi phần mở đã xong.
-
-signal opened
-signal entry_finished
 
 enum Phase { CRACK, TEAR, IDLE, ENTER }
 
@@ -19,13 +17,17 @@ enum Phase { CRACK, TEAR, IDLE, ENTER }
 @export_range(0.0, 0.04, 0.001) var distortion: float = 0.015
 @export_range(0.0, 3.0, 0.05) var spill_energy: float = 0.72
 @export_range(0.0, 8.0, 0.05) var spill_range: float = 3.25
+## Độ sáng vũng sáng dưới sàn khi cổng mở hẳn
+@export_range(0.0, 2.0, 0.01) var floor_glow: float = 0.5
 
 var _material: ShaderMaterial
+var _floor_material: ShaderMaterial
 var _cue: Tween
 var _phase: Phase = Phase.IDLE
 
 @onready var _surface: MeshInstance3D = $Surface
 @onready var _spill: OmniLight3D = $Spill
+@onready var _floor: MeshInstance3D = $FloorGlow
 @onready var _crack_audio: AudioStreamPlayer3D = $CrackAudio
 @onready var _open_audio: AudioStreamPlayer3D = $OpenAudio
 @onready var _idle_audio: AudioStreamPlayer3D = $IdleAudio
@@ -34,14 +36,19 @@ var _phase: Phase = Phase.IDLE
 
 func _ready() -> void:
 	_material = _surface.material_override as ShaderMaterial
+	_floor_material = _floor.material_override as ShaderMaterial
 	_apply_shape()
 	configure_tint(tint)
 	show_idle()
 
 
 func configure_tint(color: Color) -> void:
+	if _material == null:
+		tint = color
+		return
 	tint = color
 	_material.set_shader_parameter(&"tint", tint)
+	_floor_material.set_shader_parameter(&"glow_color", tint)
 	_spill.light_color = tint
 
 
@@ -120,6 +127,10 @@ func _set_pose_progress(progress: float) -> void:
 			_spill.light_energy = spill_energy
 		Phase.ENTER:
 			_spill.light_energy = spill_energy * (1.0 + sin(progress * PI) * 1.30)
+	# Vũng sáng dưới sàn bám theo độ sáng cổng
+	var strength: float = _spill.light_energy / maxf(spill_energy, 0.001)
+	_floor_material.set_shader_parameter(&"energy", floor_glow * strength)
+	_floor.visible = strength > 0.01
 
 
 func _begin_tear() -> void:

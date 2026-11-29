@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/hub/zone_gate/gate_veil/gate_veil.gd" id="1_veil"]
+[ext_resource type="Shader" path="res://objects/hub/zone_gate/gate_veil/gate_veil.gdshader" id="2_veil_shader"]
+[ext_resource type="Shader" path="res://objects/core/portal/_base/portal_floor_glow.gdshader" id="3_floor_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_veil"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("2_veil_shader")
+
+[sub_resource type="QuadMesh" id="QuadMesh_veil"]
+resource_local_to_scene = true
+size = Vector2(4.68, 6.45)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
+resource_local_to_scene = true
+shader = ExtResource("3_floor_shader")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+resource_local_to_scene = true
+size = Vector2(5.85, 4.2)
+
+[node name="GateVeil" type="Node3D"]
+script = ExtResource("1_veil")
+
+[node name="Veil" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.225, 0.16)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_veil")
+material_override = SubResource("ShaderMaterial_veil")
+
+[node name="FloorGlow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 2.266)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_floor")
+material_override = SubResource("ShaderMaterial_floor")
+
+[node name="Bounce" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 1.06)
+light_color = Color(0.53, 0.84, 0.96, 1)
+light_energy = 0.7
+light_specular = 0.15
+omni_range = 4.5
+omni_attenuation = 1.65
+
+[node name="OpenAudio" type="AudioStreamPlayer3D" parent="."]
+
+[node name="IdleAudio" type="AudioStreamPlayer3D" parent="."]
+
+[node name="EnterAudio" type="AudioStreamPlayer3D" parent="."]

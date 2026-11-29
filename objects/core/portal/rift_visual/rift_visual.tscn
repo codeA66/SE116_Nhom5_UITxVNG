@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://objects/core/portal/rift_visual/rift_visual.gd" id="1_visual"]
 [ext_resource type="Shader" path="res://objects/core/portal/rift_visual/rift_surface.gdshader" id="2_surface"]
+[ext_resource type="Shader" path="res://objects/core/portal/_base/portal_floor_glow.gdshader" id="3_floor"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_rift"]
 resource_local_to_scene = true
@@ -9,6 +10,14 @@ shader = ExtResource("2_surface")
 
 [sub_resource type="QuadMesh" id="QuadMesh_rift"]
 size = Vector2(2.5, 1.38)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
+resource_local_to_scene = true
+shader = ExtResource("3_floor")
+shader_parameter/energy = 0.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(3.2, 2.6)
 
 [node name="RiftVisual" type="Node3D"]
 script = ExtResource("1_visual")
@@ -23,6 +32,12 @@ material_override = SubResource("ShaderMaterial_rift")
 [node name="Spill" type="OmniLight3D" parent="."]
 position = Vector3(0, 0.7, 0.07)
 light_energy = 0.0
+
+[node name="FloorGlow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 1.25)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_floor")
+material_override = SubResource("ShaderMaterial_floor")
 
 [node name="CrackAudio" type="AudioStreamPlayer3D" parent="."]
 
