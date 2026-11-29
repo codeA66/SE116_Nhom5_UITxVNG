@@ -1,13 +1,14 @@
-[gd_resource type="Resource" script_class="Dialogue" format=3 uid="uid://mn50s2eycb4t"]
+[gd_resource type="Resource" script_class="Dialogue" format=3]
 
-[ext_resource type="Script" uid="uid://dxmughdmcrllh" path="res://entities/npcs/_base/dialogue/dialogue_condition.gd" id="condition"]
-[ext_resource type="Script" uid="uid://bwy2dqnugxoun" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
-[ext_resource type="Script" uid="uid://m12exjm455qn" path="res://entities/npcs/_base/dialogue/conditions/flag_condition.gd" id="flag"]
-[ext_resource type="Script" uid="uid://crfm2u46umajv" path="res://entities/npcs/_base/dialogue/dialogue_line.gd" id="line"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_condition.gd" id="condition"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/conditions/flag_condition.gd" id="flag"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_line.gd" id="line"]
 
 [sub_resource type="Resource" id="C0"]
 script = ExtResource("flag")
 flag = &"level_3.tiger.charm_given"
+must_be_set = true
 
 [sub_resource type="Resource" id="C1"]
 script = ExtResource("flag")
