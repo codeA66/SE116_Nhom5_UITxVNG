@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="PyralonData" format=3 uid="uid://ctl5s2vh6fquy"]
 
-[ext_resource type="Script" path="res://entities/bosses/fire/pyralon/behavior/pyralon_data.gd" id="data"]
+[ext_resource type="Script" uid="uid://dn1kciiv18cxp" path="res://entities/bosses/fire/pyralon/behavior/pyralon_data.gd" id="data"]
 [ext_resource type="Script" uid="uid://1ogi6ru3cdf" path="res://entities/_base/movement_stats.gd" id="movement"]
 [ext_resource type="Script" uid="uid://spirok3yst3w" path="res://entities/enemies/wildlife/_shared/skills/enemy_skill_data.gd" id="skill"]
 [ext_resource type="Script" uid="uid://d3qjqvwn5db3v" path="res://entities/bosses/fire/combat/fire_boss_strike.gd" id="strike"]
@@ -34,7 +34,7 @@ maximum_range = 4.0
 windup_end = 1.13
 animation = &"Action_002"
 active_start = 1.13
-active_end = 1.50
+active_end = 1.5
 duration = 2.291666
 
 [sub_resource type="Resource" id="axe_sweep_source_b"]
@@ -59,8 +59,8 @@ skill_id = &"wing_barrage"
 state = &"PyralonBarrage"
 cooldown = 10.0
 maximum_range = 42.0
-animation = &"pyralon/WingLaunch"
 melee_enabled = false
+animation = &"pyralon/WingLaunch"
 
 [sub_resource type="Resource" id="axe_command"]
 script = ExtResource("strike")
@@ -68,8 +68,8 @@ skill_id = &"axe_command"
 state = &"PyralonCommand"
 cooldown = 0.0
 maximum_range = 42.0
-animation = &"pyralon/AxeSignal"
 melee_enabled = false
+animation = &"pyralon/AxeSignal"
 
 [sub_resource type="Resource" id="sky_dive"]
 script = ExtResource("strike")
@@ -77,8 +77,8 @@ skill_id = &"sky_dive"
 state = &"PyralonSkyDive"
 cooldown = 0.0
 maximum_range = 48.0
-animation = &"pyralon/SkyLaunch"
 melee_enabled = false
+animation = &"pyralon/SkyLaunch"
 
 [sub_resource type="Resource" id="resonance_slam"]
 script = ExtResource("strike")
@@ -86,8 +86,8 @@ skill_id = &"resonance_slam"
 state = &"PyralonResonanceSlam"
 cooldown = 0.0
 maximum_range = 48.0
-animation = &"pyralon/ResonanceSlam"
 melee_enabled = false
+animation = &"pyralon/ResonanceSlam"
 
 [resource]
 script = ExtResource("data")

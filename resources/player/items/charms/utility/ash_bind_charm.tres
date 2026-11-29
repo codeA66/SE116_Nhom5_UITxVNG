@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="CharmData" format=3]
+[gd_resource type="Resource" script_class="CharmData" format=3 uid="uid://c1hmumxkt3xf3"]
 
-[ext_resource type="Script" path="res://resources/player/items/_base/charm_data.gd" id="charm"]
-[ext_resource type="Script" path="res://resources/player/items/_base/charm_effect.gd" id="base"]
-[ext_resource type="Script" path="res://resources/player/items/_base/stat_multiplier_effect.gd" id="multiplier"]
-[ext_resource type="Texture2D" path="res://assets/ui/charms/utility/ash_bind_charm.png" id="icon"]
+[ext_resource type="Script" uid="uid://daopkxbwm5bwr" path="res://resources/player/items/_base/charm_effect.gd" id="base"]
+[ext_resource type="Script" uid="uid://b61wl06ayta3m" path="res://resources/player/items/_base/charm_data.gd" id="charm"]
+[ext_resource type="Texture2D" uid="uid://dn4xls0qavfbd" path="res://assets/ui/charms/utility/ash_bind_charm.png" id="icon"]
+[ext_resource type="Script" uid="uid://cjsk75p8e88gv" path="res://resources/player/items/_base/stat_multiplier_effect.gd" id="multiplier"]
 
 [sub_resource type="Resource" id="AshBind"]
 script = ExtResource("multiplier")
@@ -15,7 +15,6 @@ script = ExtResource("charm")
 id = &"ash_bind_charm"
 display_name = "Bùa Tro Ghìm"
 icon = ExtResource("icon")
-notch_cost = 1
 description = "Mưa Hỏa Tiễn làm quái đi bộ [buff]chậm 10%[/buff]."
 lore = "Tro níu chân những kẻ còn đứng trên đường lửa."
 effects = Array[ExtResource("base")]([SubResource("AshBind")])
