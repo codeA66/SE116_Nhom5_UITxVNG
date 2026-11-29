@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="CharmData" format=3]
+[gd_resource type="Resource" script_class="CharmData" format=3 uid="uid://c4o5dac3lj8n2"]
 
-[ext_resource type="Script" path="res://resources/player/items/_base/charm_data.gd" id="charm"]
-[ext_resource type="Script" path="res://resources/player/items/effects/bow/bow_imbue_effect.gd" id="effect"]
-[ext_resource type="Script" path="res://resources/player/items/_base/charm_effect.gd" id="base"]
-[ext_resource type="Texture2D" path="res://assets/ui/charms/combat/fire_arrow_charm.png" id="icon"]
+[ext_resource type="Script" uid="uid://daopkxbwm5bwr" path="res://resources/player/items/_base/charm_effect.gd" id="base"]
+[ext_resource type="Script" uid="uid://b61wl06ayta3m" path="res://resources/player/items/_base/charm_data.gd" id="charm"]
+[ext_resource type="Script" uid="uid://bn0skixnmxrec" path="res://resources/player/items/effects/bow/bow_imbue_effect.gd" id="effect"]
+[ext_resource type="Texture2D" uid="uid://yk5fnims4rd2" path="res://assets/ui/charms/combat/fire_arrow_charm.png" id="icon"]
 
 [sub_resource type="Resource" id="FireArrows"]
 script = ExtResource("effect")
@@ -14,7 +14,7 @@ script = ExtResource("charm")
 id = &"fire_arrow_charm"
 display_name = "Bùa Hỏa Tiễn"
 icon = ExtResource("icon")
-notch_cost = 1
-description = "Tên cung [damage]mang lửa[/damage], đốt vật dễ cháy.\nKhông tăng sát thương hay phí năng lượng."
+description = "Tên cung [damage]mang lửa[/damage], đốt vật dễ cháy.
+Không tăng sát thương hay phí năng lượng."
 lore = "Bùa thường. Một đốm than còn nhớ đường bay qua đêm tối."
 effects = Array[ExtResource("base")]([SubResource("FireArrows")])

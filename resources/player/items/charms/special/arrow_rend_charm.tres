@@ -1,17 +1,15 @@
-[gd_resource type="Resource" script_class="CharmData" format=3]
+[gd_resource type="Resource" script_class="CharmData" format=3 uid="uid://to7mnrlbhn1q"]
 
-[ext_resource type="Script" path="res://resources/player/items/_base/charm_data.gd" id="charm"]
-[ext_resource type="Script" path="res://resources/player/items/_base/charm_effect.gd" id="base"]
-[ext_resource type="Script" path="res://resources/player/items/effects/special/arrow_rend/arrow_rend_effect.gd" id="effect"]
-[ext_resource type="Script" path="res://resources/player/items/charms/_rarity/charm_rarity.gd" id="rarity"]
-[ext_resource type="Texture2D" path="res://ui/menus/inventory/effects/charm_rarity/arrow_rend/arrow_rend_charm.png" id="icon"]
-[ext_resource type="Shader" path="res://ui/menus/inventory/effects/charm_rarity/arrow_rend/arrow_rend_aura.gdshader" id="aura"]
-[ext_resource type="Texture2D" path="res://assets/vfx/shared/library/textures/glow/soft_round.tres" id="glow"]
+[ext_resource type="Shader" uid="uid://bqohvclb4c0tu" path="res://ui/menus/inventory/effects/charm_rarity/arrow_rend/arrow_rend_aura.gdshader" id="aura"]
+[ext_resource type="Script" uid="uid://daopkxbwm5bwr" path="res://resources/player/items/_base/charm_effect.gd" id="base"]
+[ext_resource type="Script" uid="uid://b61wl06ayta3m" path="res://resources/player/items/_base/charm_data.gd" id="charm"]
+[ext_resource type="Script" uid="uid://2ugteet6p3qx" path="res://resources/player/items/effects/special/arrow_rend/arrow_rend_effect.gd" id="effect"]
+[ext_resource type="Texture2D" uid="uid://cb3qjm7jlhr12" path="res://assets/vfx/shared/library/textures/glow/soft_round.tres" id="glow"]
+[ext_resource type="Texture2D" uid="uid://cet4njgd0otf" path="res://ui/menus/inventory/effects/charm_rarity/arrow_rend/arrow_rend_charm.png" id="icon"]
+[ext_resource type="Script" uid="uid://drv0khpmp8r1u" path="res://resources/player/items/charms/_rarity/charm_rarity.gd" id="rarity"]
 
 [sub_resource type="Resource" id="RendEffect"]
 script = ExtResource("effect")
-maximum_arrows = 6
-mark_lifetime = 8.0
 boss_scene_paths = PackedStringArray("res://entities/bosses/boss_1/boss_1.tscn", "res://entities/bosses/forge_boss/forge_boss.tscn", "res://entities/bosses/fire_toad/fire_toad.tscn", "res://entities/bosses/fire/fire_boss.tscn", "res://entities/bosses/fire/fire_sabretooth.tscn", "res://entities/bosses/fire/pyralon.tscn", "res://entities/bosses/fire/war_elephant.tscn", "res://entities/enemies/wildlife/armored_polar_bear/armored_polar_bear.tscn", "res://entities/enemies/wildlife/monkey_chieftain/monkey_chieftain.tscn")
 
 [sub_resource type="Resource" id="SpecialRarity"]
@@ -32,6 +30,7 @@ id = &"arrow_rend_charm"
 display_name = "Bùa Đoạt Tiễn"
 icon = ExtResource("icon")
 notch_cost = 3
-description = "Bắn ghim tên, chém trúng để rút.\n[damage]+1 sát thương/tên[/damage]; boss: [damage]+1 mỗi cặp tên[/damage]."
+description = "Bắn ghim tên, chém trúng để rút.
+[damage]+1 sát thương/tên[/damage]; boss: [damage]+1 mỗi cặp tên[/damage]."
 effects = Array[ExtResource("base")]([SubResource("RendEffect")])
 rarity = SubResource("SpecialRarity")

@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/_base/zone_root.gd" id="zone"]
+[ext_resource type="Script" path="res://entities/player/camera/camera_view_data.gd" id="view_data"]
+[ext_resource type="Script" path="res://objects/hub/zone_camera_view/zone_camera_view.gd" id="view"]
+[ext_resource type="Script" path="res://objects/core/spawn_point/spawn_point.gd" id="spawn"]
+[ext_resource type="Script" path="res://objects/core/spawn_point/starter_kit.gd" id="starter_kit"]
+[ext_resource type="Script" path="res://entities/_base/data/weapon_data.gd" id="weapon_data"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="ability_data"]
+[ext_resource type="Resource" path="res://resources/combat/weapons/sword.tres" id="sword"]
+[ext_resource type="Resource" path="res://abilities/dash/dash.tres" id="dash"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_fire/level_3/rooms/tier_3/t3_00_crucible_heart.tscn" id="arena"]
+
+[sub_resource type="Resource" id="ArenaView"]
+script = ExtResource("view_data")
+distance = 32.0
+pitch_degrees = 50.0
+fov = 30.0
+yaw_degrees = 45.0
+
+[sub_resource type="Environment" id="ArenaEnvironment"]
+background_mode = 1
+background_color = Color(0.07, 0.036, 0.055, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.67, 0.64, 1)
+ambient_light_energy = 0.68
+tonemap_mode = 3
+tonemap_exposure = 1.0
+fog_enabled = true
+fog_light_color = Color(0.28, 0.11, 0.11, 1)
+fog_light_energy = 0.55
+fog_density = 0.0025
+fog_height = -4.0
+fog_height_density = 0.05
+adjustment_enabled = true
+adjustment_contrast = 1.07
+adjustment_saturation = 0.96
+
+[sub_resource type="BoxShape3D" id="WestBackShape"]
+size = Vector3(0.4, 3, 4.4)
+
+[node name="CrucibleHeartPyralonTest" type="Node3D"]
+editor_description = "Mở bằng F6 để đánh thử Pyralon trong Thái Cực Đỉnh."
+script = ExtResource("zone")
+default_spawn_id = &"start"
+shader_warmup = null
+
+[node name="FireLighting" type="Node3D" parent="."]
+
+[node name="Air" type="WorldEnvironment" parent="FireLighting"]
+environment = SubResource("ArenaEnvironment")
+
+[node name="Skylight" type="DirectionalLight3D" parent="FireLighting"]
+rotation = Vector3(-0.98, -0.37, 0)
+light_color = Color(0.95, 0.88, 0.85, 1)
+light_energy = 0.78
+shadow_enabled = true
+directional_shadow_max_distance = 72.0
+
+[node name="LavaRim" type="DirectionalLight3D" parent="FireLighting"]
+rotation = Vector3(0.36, 2.42, 0)
+light_color = Color(1, 0.36, 0.14, 1)
+light_energy = 0.30
+
+[node name="ZoneCameraView" type="Node" parent="."]
+script = ExtResource("view")
+view = SubResource("ArenaView")
+
+[node name="CrucibleHeart" parent="." instance=ExtResource("arena")]
+
+[node name="Start" type="Marker3D" parent="."]
+position = Vector3(-18.5, 0.4, 0)
+rotation = Vector3(0, -1.5708, 0)
+script = ExtResource("spawn")
+spawn_id = &"start"
+
+[node name="StarterKit" type="Node" parent="."]
+script = ExtResource("starter_kit")
+weapons = Array[ExtResource("weapon_data")]([ExtResource("sword")])
+abilities = Array[ExtResource("ability_data")]([ExtResource("dash")])
+held_weapon = ExtResource("sword")
+
+[node name="WestBackBarrier" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="WestBackBarrier"]
+position = Vector3(-20.1, 1.82, 0)
+shape = SubResource("WestBackShape")
