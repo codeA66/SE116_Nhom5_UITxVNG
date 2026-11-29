@@ -18,7 +18,6 @@ const EXPECTED: Dictionary = {
 	# Tháp: T4 là 4 Đầu Lửa. T1 / T2 / T5 là lồng (đo ở tower_floors_test), T3 Slime Mẹ (đo ở _t_tower_fights)
 	&"TowerT4Masks": {&"SoulMask": 4},
 }
-const BOSS_FLAG := &"level_3.t2_boss_defeated"
 
 var _player: Player
 var _level: ZoneRoot
@@ -283,37 +282,14 @@ func _t_mother_extremes() -> void:
 		await _frames(int(1.6 * 60.0))
 
 
-# ---------- 4. Boss tạm ----------
+# ---------- 4. Đỉnh tháp T6 ----------
 
+## Boss tier 2 nay là voi ở đấu trường riêng (luồng đầy đủ: tower/elephant_gate/test_elephant_gate)
 func _t_boss() -> void:
-	var fight := _fights.get_node(^"T2BossFight") as BossFight
-	var reveal := _fights.get_node(^"Tier3PortalReveal")
-	_check(reveal.get_child_count() == 0 or reveal.get_node_or_null(^"Tier3PortalFrame") == null or not (reveal.get_node(^"Tier3PortalFrame") as Node3D).is_inside_tree(),
-			"chưa hạ boss: chưa có khung cổng tier 3")
-	var boss_ref := [null]
-	fight.started.connect(func(boss: Node3D) -> void: boss_ref[0] = boss, CONNECT_ONE_SHOT)
-	_player.health.heal_full()
-	_teleport(fight.global_position + Vector3(0, -0.22, 3), Vector3.FORWARD)
-	await _frames(30)
-	var boss := boss_ref[0] as Boss1
-	_check(boss != null and boss.health.max_health == 30 and boss.data.display_name.ends_with("(tạm)"),
-			"vào tầng boss T6: boss tạm xuất hiện (%s, máu %d)" % [boss.data.display_name if boss else "-", boss.health.max_health if boss else -1])
-	if boss == null:
-		return
-	var defeated := [false]
-	fight.defeated.connect(func() -> void: defeated[0] = true, CONNECT_ONE_SHOT)
-	# Boss khoá máu theo phase (có khiên): trừ máu từng chút, chờ giữa các lần, tối đa 20 s
-	for _i: int in range(1200):
-		if defeated[0]:
-			break
-		if not boss.health.is_dead():
-			boss.health.take_damage(1)
-		_player.health.heal_full()
-		await get_tree().physics_frame
-	await _frames(30)
-	var frame := _level.get_node_or_null(^"Tier2Fights/Tier3PortalReveal/Tier3PortalFrame") as Node3D
-	_check(defeated[0] and GameState.has_flag(BOSS_FLAG), "hạ boss tạm: lưu cờ %s" % BOSS_FLAG)
-	_check(frame != null and frame.is_inside_tree(), "hạ boss: hiện khung cổng lên tier 3")
+	_check(_fights.get_node_or_null(^"T2BossFight") == null, "T6 không còn trận boss tại chỗ")
+	var reveal := _level.get_node_or_null(^"Tier2Links/ElephantPortalReveal")
+	_check(reveal != null and reveal.get_child_count() == 0, "chưa nói chuyện với người chèo đò: cổng sang đấu trường voi chưa hiện")
+	await get_tree().process_frame
 
 
 # ---------- Tiện ích ----------

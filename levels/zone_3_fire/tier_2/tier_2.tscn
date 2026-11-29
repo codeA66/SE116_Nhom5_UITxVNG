@@ -27,6 +27,11 @@
 [ext_resource type="Script" path="res://objects/hub/zone_camera_view/zone_camera_view.gd" id="zone_camera_view_script"]
 [ext_resource type="Script" path="res://entities/player/camera/camera_view_data.gd" id="camera_view_data_script"]
 [ext_resource type="Script" path="res://objects/combat/spawner_cage/flag_reveal.gd" id="flag_reveal_script"]
+[ext_resource type="PackedScene" path="res://entities/npcs/ferry_attendant/ferry_attendant.tscn" id="t6_keeper_scene"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="t6_dialogue_script"]
+[ext_resource type="Resource" path="res://resources/world/npcs/fire_keeper/summit_open.tres" id="t6_summit_open"]
+[ext_resource type="Resource" path="res://resources/world/npcs/fire_keeper/summit_after.tres" id="t6_summit_after"]
+[ext_resource type="PackedScene" path="res://objects/core/portal/portal.tscn" id="t6_portal_scene"]
 [ext_resource type="PackedScene" path="res://objects/core/checkpoint/fire/fire_checkpoint.tscn" id="fire_checkpoint_scene"]
 [ext_resource type="PackedScene" path="res://objects/world/cellar/dark_zone/dark_zone.tscn" id="dark_zone_scene"]
 [ext_resource type="PackedScene" path="res://objects/gates/stone_gate/fire_cellar_gate.tscn" id="cellar_gate_scene"]
@@ -61,7 +66,6 @@
 [ext_resource type="Resource" path="res://resources/world/puzzles/forge_shards.tres" id="forge_shards_data"]
 [ext_resource type="Script" path="res://entities/enemies/volcano/shadow_wolf/wolf_pack.gd" id="wolf_pack_script"]
 [ext_resource type="PackedScene" path="res://entities/enemies/volcano/lava_slime/mother/slime_mother.tscn" id="t2_mother_scene"]
-[ext_resource type="PackedScene" path="res://entities/bosses/forge_boss/forge_boss.tscn" id="t2_boss_scene"]
 [ext_resource type="PackedScene" path="res://entities/enemies/volcano/fire_caster/fire_caster.tscn" id="t2_enemy_caster"]
 [ext_resource type="PackedScene" path="res://entities/enemies/volcano/soul_mask/soul_mask.tscn" id="t2_enemy_soul_mask"]
 [ext_resource type="PackedScene" path="res://entities/enemies/volcano/shadow_wolf/shadow_wolf.tscn" id="t2_enemy_wolf"]
@@ -69,7 +73,6 @@
 [ext_resource type="PackedScene" path="res://levels/_base/area_title_trigger/area_title_trigger.tscn" id="area_title_scene"]
 [ext_resource type="Resource" path="res://resources/world/zones/areas/fire/tier_2.tres" id="tier_2_area"]
 [ext_resource type="Script" path="res://objects/core/spawn_point/spawn_point.gd" id="tier2_spawn_script"]
-[ext_resource type="Script" path="res://objects/core/portal/portal.gd" id="tier3_route_portal"]
 [ext_resource type="Material" path="res://assets/materials/map_fire/lava_material.tres" id="2_a7umj"]
 
 [ext_resource type="PackedScene" path="res://objects/combat/hazards/forge_hammer/forge_hammer.tscn" id="forge_hammer_scene"]
@@ -77,9 +80,6 @@
 [ext_resource type="Resource" path="res://resources/combat/hazards/laser_statue_room08.tres" id="laser_statue_room08_data"]
 [ext_resource type="PackedScene" path="res://objects/core/pickups/charm/charm_pickup.tscn" id="t210_charm_pickup"]
 [ext_resource type="Resource" path="res://resources/player/items/charms/utility/ash_bind_charm.tres" id="t210_charm"]
-
-[sub_resource type="BoxShape3D" id="Tier3RouteTrigger"]
-size = Vector3(3.4, 2.4, 1.0)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n3gf7"]
 shading_mode = 0
@@ -1001,42 +1001,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -0.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 3.5)
 [node name="SoulMask4" parent="Tier2Fights/TowerT4Masks/Enemies" instance=ExtResource("t2_enemy_soul_mask")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 3.5)
-[node name="T2BossFight" parent="Tier2Fights" instance=ExtResource("boss_fight_scene")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 386, 28.32, 0.5)
-boss_scene = ExtResource("t2_boss_scene")
-persistent_id = &"level_3.t2_boss_defeated"
-trigger_size = Vector3(27, 4.0, 22.5)
-start_delay = 2.0
-visible_before_start = true
-sight_range = 10.0
-[node name="Spawn" parent="Tier2Fights/T2BossFight"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)
-[node name="Tier3PortalReveal" type="Node3D" parent="Tier2Fights"]
-script = ExtResource("flag_reveal_script")
-flag = &"level_3.t2_boss_defeated"
-[node name="Tier3PortalFrame" parent="Tier2Fights/Tier3PortalReveal" instance=ExtResource("vortex_visual_scene")]
-transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 386, 28.32, -8.5)
-
-[node name="Tier3RoutePortal" type="Node3D" parent="Tier2Fights/Tier3PortalReveal"]
-position = Vector3(386, 28.32, -8.5)
-rotation = Vector3(0, 3.14159265, 0)
-script = ExtResource("tier3_route_portal")
-portal_id = &"tier3_route"
-target_zone = "res://levels/zone_3_fire/level_3/rooms/tier_3/tier_3_walkthrough.tscn"
-target_portal_id = &"start"
-
-[node name="Trigger" type="Area3D" parent="Tier2Fights/Tier3PortalReveal/Tier3RoutePortal"]
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Tier2Fights/Tier3PortalReveal/Tier3RoutePortal/Trigger"]
-position = Vector3(0, 1.2, 0)
-shape = SubResource("Tier3RouteTrigger")
-
-[node name="Arrival" type="Marker3D" parent="Tier2Fights/Tier3PortalReveal/Tier3RoutePortal"]
-position = Vector3(0, 0.08, -2.5)
-script = ExtResource("tier2_spawn_script")
 [node name="Tier2Links" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -206, -4.32, -50.6)
 [node name="ArrivalCheckpoint" parent="Tier2Links" instance=ExtResource("fire_checkpoint_scene")]
@@ -1070,6 +1034,11 @@ checkpoint_id = &"level_3.t2_tower_altar"
 portal = NodePath("../TowerEntryPortal")
 [node name="Spawn" parent="Tier2Links/AltarCheckpoint" index="0"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+[node name="T6Checkpoint" parent="Tier2Links" instance=ExtResource("fire_checkpoint_scene")]
+editor_description = "Checkpoint đỉnh tháp (T6), trước khi sang đấu trường voi. Người dùng cho phép đặt trước boss (luật 3.10 sửa 29/11/2026)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 380, 28.32, -10)
+checkpoint_id = &"level_3.t2_summit"
+
 [node name="TowerLandingPortal" parent="Tier2Links" instance=ExtResource("warp_arrival_scene")]
 editor_description = "Điểm đáp tầng T1 từ bệ đá cổ: dải an toàn sát mép bắc, ngoài vùng trận. Một chiều, không về Hub."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 8.32, 26.5)
@@ -1128,6 +1097,26 @@ shape = SubResource("Tier2ZoneShape")
 area = ExtResource("tier_2_area")
 [connection signal="player_entered" from="Tier2Zone" to="AreaTitles/Tier2" method="announce"]
 
+[node name="T6Keeper" parent="Tier2Links" instance=ExtResource("t6_keeper_scene")]
+editor_description = "Người chèo đò ở đỉnh tháp: nói chuyện xong (flag_on_finish) thì bật level_3.t2_elephant_gate -> ElephantPortalReveal hiện cổng sang đấu trường voi. Dịch vụ gọi thuyền tắt."
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 386, 28.32, -3)
+
+[node name="FerryFareService" parent="Tier2Links/T6Keeper" index="6"]
+enabled = false
+
+[node name="Story" parent="Tier2Links/T6Keeper" index="8"]
+dialogues = Array[ExtResource("t6_dialogue_script")]([ExtResource("t6_summit_open"), ExtResource("t6_summit_after")])
+
+[node name="ElephantPortalReveal" type="Node3D" parent="Tier2Links"]
+script = ExtResource("flag_reveal_script")
+flag = &"level_3.t2_elephant_gate"
+
+[node name="Portal" parent="Tier2Links/ElephantPortalReveal" instance=ExtResource("t6_portal_scene")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 386, 28.32, 7)
+portal_id = &"elephant_arena_door"
+target_zone = "res://levels/zone_3_fire/tier_2/elephant_arena/elephant_arena.tscn"
+target_portal_id = &"elephant_arena_entry"
+
 [editable path="Tier2Fights/T2DarkForgePack"]
 [editable path="Tier2Fights/T2HubAmbush"]
 [editable path="Tier2Fights/T2TimberCaster"]
@@ -1135,6 +1124,6 @@ area = ExtResource("tier_2_area")
 [editable path="Tier2Fights/TowerT4Masks"]
 [editable path="Tier2Links/TowerEntryPortal"]
 [editable path="Tier2Fights/TowerT3MotherFight"]
-[editable path="Tier2Fights/T2BossFight"]
 [editable path="Tier2Links/TowerEntryPortal/VortexPortalVisual"]
 [editable path="Tier2Links/AltarCheckpoint"]
+[editable path="Tier2Links/T6Keeper"]

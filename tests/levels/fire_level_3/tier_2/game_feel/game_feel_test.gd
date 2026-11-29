@@ -201,22 +201,11 @@ func _t_tower_mother() -> void:
 
 
 func _t_boss() -> void:
-	print("--- 3. Giao tranh: boss tạm phòng 12 ---")
-	var fight := _fights.get_node(^"T2BossFight") as BossFight
-	var ref := [null]
-	fight.started.connect(func(b: Node3D) -> void: ref[0] = b, CONNECT_ONE_SHOT)
-	_player.health.heal_full()
-	_teleport(Vector3(50, 24.1, -38.6), Vector3.FORWARD)
-	await _frames(30)
-	var boss := ref[0] as Boss1
-	if boss == null:
-		_check(false, "boss tạm xuất hiện")
-		return
-	await _auto_fight("Boss tạm", func() -> bool: return boss.health.is_dead(), 40.0)
-	print("INFO boss sau trận: máu %d / %d, trạng thái %s" % [boss.health.current_health, boss.health.max_health, str(boss.get("state_machine").current_state.name) if boss.get("state_machine") != null and boss.get("state_machine").get("current_state") != null else "?"])
+	# Boss tier 2 đã chuyển sang voi ở đấu trường riêng (tower/elephant_gate); T6 không còn trận để đo cảm giác
+	print("--- 3. Giao tranh: T6 nay là chỗ nghỉ, bỏ qua boss ---")
+	await get_tree().process_frame
 
 
-## Người chơi máy: chạy về quái sống gần nhất, bấm đánh (nhịp 10 khung) khi trong tầm 2,2 m. Đo đến khi done() hoặc hết giờ.
 func _auto_fight(label: String, done: Callable, limit_seconds: float = FIGHT_TIME_LIMIT) -> void:
 	_hurt_times.clear()
 	_hit_times.clear()
