@@ -1,6 +1,8 @@
 extends Node3D
 ## Kiểm tra va chạm gió thật, hình trước/trong/sau và cụm 200 cỏ.
 
+## Sai số khi so thời gian hồi (giây): tham số shader lưu bằng float32
+const RECOVERY_EPSILON := 0.01
 const PROP_SCENES: Array[PackedScene] = [
 	preload("res://objects/wind_puzzle/wind_reactive/grass/grass_tuft.tscn"),
 	preload("res://objects/wind_puzzle/wind_reactive/foliage/shrub_s.tscn"),
@@ -251,7 +253,8 @@ func _check_gust_recovery(label: String) -> void:
 		var elapsed: float = clock.current_time - float(material.get_shader_parameter(&"gust_time"))
 		var recovery: float = float(material.get_shader_parameter(&"recovery_seconds"))
 		elapsed_min = minf(elapsed_min, elapsed)
-		_check(elapsed >= recovery, "%s: shader tắt cú thổi quá sớm" % label)
+		# gust_time đọc lại từ shader là float32 (bị làm tròn): cho sai số nhỏ, tránh báo sai khi đồng hồ dừng đúng hạn
+		_check(elapsed >= recovery - RECOVERY_EPSILON, "%s: shader tắt cú thổi quá sớm (%.4f < %.4f)" % [label, elapsed, recovery])
 	print("SHADER_RECOVERY %s min_elapsed=%.3f clock_active=%s" % [label, elapsed_min, clock.is_processing()])
 
 

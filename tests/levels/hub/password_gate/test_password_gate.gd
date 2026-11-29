@@ -199,7 +199,12 @@ func _tc5_correct() -> void:
 	await _press(KEY_ENTER)
 	await _wait(0.2)
 	_check(not _prompt_visible() and _p.controls_enabled, "TC5: đúng mật khẩu -> ô đóng, đi lại được")
-	_check(_enterable(), "TC5: đúng mật khẩu -> vào được (portal bật, vách chặn tắt)")
+	# Cổng vết nứt chỉ bật vùng dịch chuyển sau khi nứt + toạc xong (~1,1 s): chờ tới khi mở, tối đa 3 s
+	var t := 0.0
+	while not _enterable() and t < 3.0:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	_check(_enterable(), "TC5: đúng mật khẩu -> vào được (portal bật, vách chặn tắt) sau %.2f s" % t)
 	_check(_opened == 1, "TC5: opened không phát lại (%d lần)" % _opened)
 
 
