@@ -6,6 +6,7 @@ extends EnemyState
 enum Stage { DYING, SETTLE_HOLD, SETTLED }
 
 const SETTLE_PAUSE := 0.28
+const WIDE_SHOT_LEAD := 0.66
 
 var _actor: FireSabretooth
 var _skeleton: Skeleton3D
@@ -70,6 +71,10 @@ func physics_update(delta: float) -> void:
 		return
 	_timer += delta
 	if _stage == Stage.DYING:
+		# Bắt đầu lùi ngay trước nhịp va sàn để cú nổ nằm trong khung hình rộng.
+		if not _actor.manual_skill and _death_framing and _death_framing.is_holding():
+			if _actor.motion.remaining() <= WIDE_SHOT_LEAD * Engine.time_scale:
+				_death_framing.release_hold()
 		if _reverting:
 			var rev_dur := maxf(_actor.profile.death_revert_duration, 0.25)
 			var p := clampf(_timer / rev_dur, 0.0, 1.0)
@@ -86,6 +91,8 @@ func physics_update(delta: float) -> void:
 			_reverting = false
 			_actor.phase.show_phase_one_form()
 			_actor.animation_player().pause()
+			if not _actor.manual_skill:
+				_actor.notify_death_impact()
 	elif _stage == Stage.SETTLE_HOLD:
 		if _timer >= SETTLE_PAUSE:
 			_finish_settled()

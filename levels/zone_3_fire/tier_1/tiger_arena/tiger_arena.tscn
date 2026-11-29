@@ -103,6 +103,51 @@ size = Vector3(1.86, 1.88, 1.86)
 [sub_resource type="BoxShape3D" id="Box_Brazier4"]
 size = Vector3(1.86, 1.88, 1.86)
 
+[sub_resource type="Shader" id="Shader_ash_wave"]
+code = "shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+
+uniform float progress : hint_range(0.0, 1.0);
+uniform bool flash = false;
+uniform vec2 blast_center;
+uniform float extent = 1.0;
+
+float grain(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float noise_2d(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(grain(i), grain(i + vec2(1, 0)), f.x),
+		mix(grain(i + vec2(0, 1)), grain(i + vec2(1, 1)), f.x), f.y);
+}
+
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	if (flash) {
+		float a = atan(p.y, p.x + 0.0001);
+		float rays = pow(abs(sin(a * 5.0 + 0.3) * cos(a * 2.0)), 10.0);
+		float core = exp(-r * r * 33.0);
+		float glow = (1.0 - smoothstep(0.10, 0.95, r)) * (0.30 + rays);
+		ALBEDO = mix(vec3(1.0, 0.26, 0.045), vec3(1.0, 0.89, 0.57), clamp(core + rays * 0.4, 0.0, 1.0));
+		EMISSION = ALBEDO * (core + rays * 0.5) * (1.0 - progress) * 2.0;
+		ALPHA = clamp(core + glow, 0.0, 1.0) * pow(1.0 - progress, 2.5);
+	} else {
+		float cloud = 0.7 * noise_2d(p * 9.0 + progress * vec2(1.4, -1.7))
+			+ 0.3 * noise_2d(p * 24.0 - progress * 2.0);
+		float rim = r + (cloud - 0.5) * 0.21;
+		float band = smoothstep(0.56, 0.73, rim) * (1.0 - smoothstep(0.76, 0.99, rim));
+		float haze = smoothstep(0.15, 0.73, cloud);
+		vec2 floor_pos = abs(blast_center + p * extent);
+		float inside_floor = 1.0 - smoothstep(13.0, 14.0, max(floor_pos.x, floor_pos.y));
+		ALBEDO = mix(vec3(0.21, 0.16, 0.15), vec3(0.47, 0.32, 0.24), haze);
+		ALPHA = band * haze * inside_floor * smoothstep(0.0, 0.13, progress) * (1.0 - smoothstep(0.53, 1.0, progress)) * 0.87;
+	}
+}"
+
 [node name="TigerArena" type="Node3D"]
 script = ExtResource("zone")
 default_spawn_id = &"tiger_arena_entry"
@@ -245,6 +290,7 @@ encounter = NodePath("../TigerFight")
 position = Vector3(0, 0.32, 0)
 boss_scene = ExtResource("tiger")
 persistent_id = &"level_3.boss_defeated"
+defeat_trauma = 0.0
 trigger_size = Vector3(24, 4, 24)
 visible_before_start = true
 introduction = NodePath("../TigerIntro")
@@ -262,6 +308,14 @@ trigger_signal = &"intro_requested"
 
 [node name="ArenaPresentation" type="Node3D" parent="."]
 script = ExtResource("presentation")
+ash_wave_shader = SubResource("Shader_ash_wave")
+
+[node name="ExitBeacon" type="OmniLight3D" parent="ArenaPresentation"]
+position = Vector3(12.18, 2.15, 0)
+light_color = Color(1, 0.59, 0.24, 1)
+light_energy = 0.0
+omni_range = 6.2
+omni_attenuation = 1.45
 
 [node name="ExitReveal" type="Node3D" parent="."]
 script = ExtResource("flag_reveal")
