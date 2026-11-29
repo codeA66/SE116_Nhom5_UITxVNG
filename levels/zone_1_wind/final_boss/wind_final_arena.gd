@@ -1,5 +1,10 @@
 extends ZoneRoot
-## Hồi máu khi vào đấu trường và chạy màn xuất hiện của Ashwing trước trận.
+## Hồi máu khi vào đấu trường, chạy màn xuất hiện và đưa Foxy về miếu Tier 3 khi thua.
+
+const LEVEL_ONE_SCENE := "res://levels/zone_1_wind/level_1/level_1.tscn"
+const OFFERINGS_COMPLETED := &"level_1.tier3_offerings_completed"
+const OFFERING_CHECKPOINT := &"level_1.tier3_boss_gate"
+const TIER_THREE_ENTRY_CHECKPOINT := &"level_1.tier3_entry"
 
 @onready var _fight: BossFight = $BossFight
 
@@ -13,6 +18,13 @@ func _ready() -> void:
 func _on_player_arrived(player: Player) -> void:
 	# Dùng luồng hồi máu chung để HUD và máu lưu trong GameState cùng cập nhật.
 	player.health.heal_full()
+	player.register_local_respawn(_respawn_at_tier_three_checkpoint)
+
+
+func _respawn_at_tier_three_checkpoint(_player: Player) -> void:
+	# Khi mở riêng arena để thử, miếu phòng hiến tế có thể chưa được mở.
+	var checkpoint := OFFERING_CHECKPOINT if GameState.has_flag(OFFERINGS_COMPLETED) else TIER_THREE_ENTRY_CHECKPOINT
+	SceneManager.change_zone(LEVEL_ONE_SCENE, checkpoint, true)
 
 
 func _on_fight_started(boss: Node3D) -> void:

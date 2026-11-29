@@ -7,6 +7,7 @@ const OFFERING_REVEAL := preload("res://levels/zone_1_wind/level_1/rooms/tier_3/
 
 @export var overview_camera: Camera3D
 @export var offering_pedestals: Array[OfferingPedestal] = []
+@export var offering_checkpoint: Checkpoint
 @export var boss_gate: StoneGate
 @export var boss_veil: Node3D
 @export var boss_decoration: Node3D
@@ -118,19 +119,24 @@ func _restore_boss_access() -> void:
 	while ancestor:
 		if ancestor is ZoneRoot: host = ancestor as ZoneRoot; break
 		ancestor = ancestor.get_parent()
-	# Save cũ đã ở trong boss nhưng chưa có cờ mở cổng vẫn phải hồi sinh nhìn thấy phòng.
-	var inside_checkpoint: bool = GameState.get_checkpoint_spawn_id() == &"level_1.tier3_boss_gate" and GameState.get_checkpoint_zone() == host.scene_file_path
-	if not boss_gate.is_open and not inside_checkpoint: return
+	# Giữ tiến trình mở cổng cho save cũ đã lưu ở checkpoint trước khi dời vị trí.
+	var saved_at_offering_checkpoint := (
+		GameState.get_checkpoint_spawn_id() == offering_checkpoint.checkpoint_id
+		and GameState.get_checkpoint_zone() == host.scene_file_path
+	)
+	if not boss_gate.is_open and not saved_at_offering_checkpoint: return
 	_offering_reveal.restore_floor()
 	var items: Array[OfferingBanana] = []
 	for child: Node in $Bananas.get_children():
 		if child is OfferingBanana: items.append(child)
 	($OfferingPuzzle/OfferingRitual as GardenOfferingRitual).restore_completed(items)
 	(boss_gate as GardenOfferingGate).restore_open()
+	_reveal_offering_checkpoint()
 	_reveal_boss_room()
 
 
 func _begin_reveal() -> void:
+	_reveal_offering_checkpoint()
 	var materials: Array[ShaderMaterial] = []
 	for mesh: MeshInstance3D in boss_veil.find_children("*","MeshInstance3D",true,false):
 		var material: ShaderMaterial = mesh.material_override.duplicate() as ShaderMaterial
@@ -138,6 +144,11 @@ func _begin_reveal() -> void:
 	var tween: Tween = create_tween()
 	tween.tween_method(_set_veil_opacity.bind(materials),1.0,0.0,boss_gate.open_time*0.8)
 	tween.tween_callback(boss_veil.hide)
+
+
+func _reveal_offering_checkpoint() -> void:
+	offering_checkpoint.show()
+	offering_checkpoint.process_mode = Node.PROCESS_MODE_INHERIT
 
 
 func _set_veil_opacity(value: float, materials: Array[ShaderMaterial]) -> void:
