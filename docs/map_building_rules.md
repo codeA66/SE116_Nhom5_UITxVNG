@@ -58,7 +58,7 @@ Luật ở đây đứng trên thói quen làm việc của AI. Mâu thuẫn v�
 7. **Mỗi phòng phải có mục đích** (trận đánh, câu đố, chìa, phần thưởng, cốt truyện). Không làm phòng chỉ để trang trí.
 8. **Quái đứng sẵn trong phòng**, trận bắt đầu khi player bước vào. Không cho quái tự nhiên xuất hiện giữa đường.
 9. **Câu đố nhìn là hiểu, làm mới khó.** Câu đố không bao giờ cần vật phẩm phải mua.
-10. **Checkpoint: tối đa 1 cái mỗi tier, đặt ở cửa vào tier.** Không đặt ngay trước trận đánh hay boss.
+10. **Checkpoint: tối đa 4 cái mỗi tier.** Được đặt trước trận đánh hay boss.
 11. **Ranh giới:** ngoài trời dùng lan can thật; trong lâu đài dùng phòng lớn, tường ngăn cao, cửa đi qua được.
     **Không dùng tường vô hình** để chặn người chơi.
 12. **Camera:** khoảng cách mặc định 38 m (map Lửa 32 m, không đổi). Mọi phòng, cửa, lối đi phải **nhìn rõ từ góc camera game**.
