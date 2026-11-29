@@ -30,6 +30,8 @@ func _ready() -> void:
 	_watcher.changed.connect(_refresh)
 	_portal.target_zone = zone.scene_path
 	_portal.target_portal_id = zone.arrival_id
+	_portal.apply_visual_style(zone.gate_style)
+	_portal.entry_open_changed.connect(_on_portal_entry_changed)
 	_apply(_compute_open(), true)
 
 
@@ -61,7 +63,8 @@ func _apply(open: bool, initial: bool) -> void:
 	_open = open
 	_enterable = open and UnlockCondition.all_met_of(conditions, true)
 	_portal.set_active(_enterable)
-	_blocker.set_deferred(&"disabled", _enterable)
+	# Vách chặn theo cổng chứ không theo _enterable: cổng còn diễn cảnh mở thì vẫn chặn, kẻo player lọt qua rơi xuống hố
+	_on_portal_entry_changed(_portal.is_entry_open())
 	var hint := ""
 	if not _enterable:
 		hint = not_ready_hint if not zone.has_scene() else UnlockCondition.first_hint(conditions)
@@ -69,3 +72,7 @@ func _apply(open: bool, initial: bool) -> void:
 	_label.modulate = zone.color
 	if open and not was_open and not initial:
 		opened.emit()
+
+
+func _on_portal_entry_changed(open: bool) -> void:
+	_blocker.set_deferred(&"disabled", open)

@@ -27,6 +27,23 @@ float cut_line(vec2 p, vec2 a, vec2 b, float growth, float width) {
 	return (1.0 - smoothstep(width * 0.3, width, distance_to_line)) * smoothstep(0.0, 0.16, growth);
 }
 
+float hash12(vec2 cell) {
+	return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// Một lớp đốm sáng trôi về tâm vết nứt; chồng 2 lớp khác tốc độ cho cảm giác có chiều sâu bên kia
+float depth_stars(vec2 p, float t, float scale, float speed) {
+	float r = max(length(p), 0.001);
+	vec2 polar = vec2(atan(p.y, p.x) * 1.59, log(r) * 1.4 + t * speed);
+	vec2 g = polar * scale;
+	vec2 cell = floor(g);
+	vec2 f = fract(g) - 0.5;
+	float seed = hash12(cell);
+	vec2 o = vec2(seed - 0.5, fract(seed * 9.7) - 0.5) * 0.6;
+	float star = 1.0 - smoothstep(0.02, 0.11, length(f - o));
+	return star * step(0.62, seed) * smoothstep(0.02, 0.25, r);
+}
+
 float pane(vec2 p, float rotation, vec2 extent) {
 	float c = cos(rotation);
 	float s = sin(rotation);
@@ -141,7 +158,15 @@ void fragment() {
 	vec2 offset = (shard_offset + vec2(sign(p.x - spine) * -0.90, 0.15 + p.y * 0.55)) * distortion;
 	vec3 background = texture(room, clamp(SCREEN_UV + offset, vec2(0.001), vec2(0.999))).rgb;
 	vec3 glass = background * mix(vec3(0.84), vec3(0.72) + tint.rgb * 0.49, shard) + tint.rgb * shard * 0.070;
-	vec3 void_color = vec3(0.009, 0.007, 0.015) + tint.rgb * (echo + cut_face) + vec3(0.54, 0.69, 1.0) * glimmer * 0.49;
+	// Bên trong: đường hầm xoáy nhẹ + 2 lớp đốm trôi vào tâm, thay cho mảng tối phẳng
+	vec2 inner = vec2((p.x - spine) * 1.9, (p.y + 0.02) * 1.15);
+	float r_in = length(inner);
+	float tunnel = (0.5 + 0.5 * sin(log(max(r_in, 0.002)) * 9.0 + t * 1.6 + atan(inner.y, inner.x) * 2.0))
+		* (1.0 - smoothstep(0.05, 0.55, r_in));
+	float stars = depth_stars(inner, t, 4.0, 0.55) + depth_stars(inner * 1.7, t, 6.0, 0.95) * 0.6;
+	float core = exp(-r_in * 6.5);
+	vec3 void_color = vec3(0.009, 0.007, 0.015) + tint.rgb * (echo + cut_face) + vec3(0.54, 0.69, 1.0) * glimmer * 0.49
+		+ tint.rgb * (tunnel * 0.16 + core * 0.35) + mix(tint.rgb, vec3(1.0), 0.6) * stars * 0.85;
 	vec3 flare_color = mix(tint.rgb, vec3(1.0, 0.95, 0.88), 0.18 + 0.72 * glint);
 	ALBEDO = mix(glass, void_color, interior);
 	ALBEDO = mix(ALBEDO, flare_color, clamp(max(line, max(branch_strength, max(shard_edge * 0.69, mote))), 0.0, 1.0));

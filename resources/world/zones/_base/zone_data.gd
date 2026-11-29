@@ -12,6 +12,8 @@ extends AreaData
 @export var arrival_id: StringName = &"start"
 ## Cờ trong GameState bật khi phá đảo khu này
 @export var cleared_flag: StringName
+## Kiểu hình màn năng lượng ở cổng hub (GateVeilStyle); để trống = màn mặc định theo màu khu
+@export var gate_style: Resource
 
 
 func has_scene() -> bool:

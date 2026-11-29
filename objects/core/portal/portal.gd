@@ -7,6 +7,10 @@ extends Node3D
 ## trong cổng rồi bị dịch chuyển ngược lại.
 ## @tool chỉ để hiện cảnh báo cấu hình trong editor.
 
+## Phát khi cổng bắt đầu / thôi nhận player (sau cảnh mở, khi khóa...). Vách chặn bám theo tín hiệu này
+## để không có lúc vách đã tắt mà cổng chưa nhận, player lọt qua rơi xuống hố.
+signal entry_open_changed(open: bool)
+
 const FIRE_TINT: Color = Color(1.0, 0.34, 0.12)
 const WIND_TINT: Color = Color(0.22, 0.89, 0.75)
 
@@ -28,11 +32,16 @@ const WIND_TINT: Color = Color(0.22, 0.89, 0.75)
 ## Alpha bằng 0 dùng màu mặc định của khu đích.
 @export var rift_tint: Color = Color.TRANSPARENT
 @export_range(0.0, 0.8, 0.01) var pull_distance: float = 0.36
+## Hình cổng dùng; để trống = PortalVisual con đầu tiên (mặc định là vết nứt RiftVisual).
+## Các PortalVisual con khác bị bỏ lúc chạy game, nên scene kế thừa thay hình chỉ cần thêm hình mới và trỏ vào đây.
+@export var visual: PortalVisual
 
 static var _transfer_owner: Portal
 
 var _enabled: bool = true
 var _open: bool = false
+## Cổng sẵn sàng nhận player (đã mở xong, không khóa); khác _open ở chỗ không tắt lúc đang dịch chuyển
+var _entry_ready: bool = false
 var _player: Player
 var _controls_were_enabled: bool = false
 var _controls_locked: bool = false
@@ -40,7 +49,7 @@ var _pull: Tween
 
 @onready var _trigger: Area3D = $Trigger
 @onready var _arrival: SpawnPoint = $Arrival
-@onready var _visual: RiftVisual = get_node_or_null(^"RiftVisual") as RiftVisual
+@onready var _visual: PortalVisual = _resolve_visual()
 
 
 func _ready() -> void:
@@ -49,10 +58,12 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	_trigger.body_entered.connect(_on_body_entered)
+	_drop_unused_visuals()
 	if _visual == null:
 		# Cổng dàn cảnh riêng vẫn dùng script này với hình và trạng thái ban đầu của scene đó.
 		_enabled = _trigger.monitoring
 		_open = _enabled
+		_set_entry_ready(_enabled)
 		return
 	_visual.opened.connect(_on_opened)
 	_visual.entry_finished.connect(_finish_travel)
@@ -75,6 +86,7 @@ func set_active(active: bool) -> void:
 	if _visual == null:
 		_open = active
 		_trigger.set_deferred(&"monitoring", active)
+		_set_entry_ready(active)
 		for child: Node in get_children():
 			if child is MeshInstance3D:
 				(child as MeshInstance3D).visible = active
@@ -85,6 +97,17 @@ func set_active(active: bool) -> void:
 		return
 	_cancel_travel()
 	_sync_availability()
+
+
+## Cổng đang nhận player (đã mở xong, không khóa, không đang dịch chuyển)
+func is_entry_open() -> bool:
+	return _entry_ready
+
+
+## Kiểu hình theo khu đích (ZoneGate truyền ZoneData.gate_style); hình không hỗ trợ thì bỏ qua
+func apply_visual_style(style: Resource) -> void:
+	if _visual != null and style != null:
+		_visual.apply_style(style)
 
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -117,6 +140,7 @@ func _on_reentered() -> void:
 	# FlagReveal gắn lại cùng node nên _ready không chạy lần hai.
 	_open = false
 	_trigger.set_deferred(&"monitoring", false)
+	_set_entry_ready(false)
 	_sync_availability.call_deferred()
 
 
@@ -127,12 +151,14 @@ func _sync_availability() -> void:
 	if not _enabled:
 		_open = false
 		_trigger.set_deferred(&"monitoring", false)
+		_set_entry_ready(false)
 		_visual.set_available(false)
 		return
 	var zone: ZoneRoot = _get_zone()
 	if zone != null and zone.is_combat_ready():
 		_open = false
 		_trigger.set_deferred(&"monitoring", false)
+		_set_entry_ready(false)
 		_visual.play_opening()
 		return
 	_visual.set_available(true)
@@ -157,6 +183,31 @@ func _get_zone() -> ZoneRoot:
 func _on_opened() -> void:
 	_open = _enabled
 	_trigger.set_deferred(&"monitoring", _open)
+	_set_entry_ready(_open)
+
+
+func _set_entry_ready(value: bool) -> void:
+	if _entry_ready == value:
+		return
+	_entry_ready = value
+	entry_open_changed.emit(value)
+
+
+func _resolve_visual() -> PortalVisual:
+	if visual != null:
+		return visual
+	for child: Node in get_children():
+		if child is PortalVisual:
+			return child as PortalVisual
+	return null
+
+
+func _drop_unused_visuals() -> void:
+	# Hình mặc định của portal.tscn (vết nứt) vẫn nằm trong scene kế thừa đã đổi hình; bỏ đi để khỏi chạy và hiện chồng
+	for child: Node in get_children():
+		if child is PortalVisual and child != _visual:
+			remove_child(child)
+			child.queue_free()
 
 
 func _begin_travel() -> void:
@@ -168,6 +219,8 @@ func _begin_travel() -> void:
 	_controls_were_enabled = _player.controls_enabled
 	_player.set_controls_enabled(false)
 	_controls_locked = true
+	# Bỏ quán tính ngang: vách chặn đã tắt, trượt tiếp là player lọt qua cổng rơi khỏi đảo
+	_player.velocity = Vector3(0.0, _player.velocity.y, 0.0)
 	var duration: float = _visual.play_entry()
 	var offset: Vector3 = (global_position - _player.global_position).slide(Vector3.UP)
 	var distance: float = minf(offset.length(), pull_distance)
@@ -185,11 +238,16 @@ func _pull_player(position: Vector3) -> void:
 
 func _finish_travel() -> void:
 	var can_travel: bool = _enabled and is_instance_valid(_player) and not SceneManager.is_busy()
+	if not can_travel:
+		_cancel_travel()
+		if _enabled:
+			_on_opened()
+		return
+	# Giữ khoá điều khiển suốt lúc màn tối / màn chờ: trả sớm thì player giữ phím đi xuyên cổng rơi xuống hố.
+	# Khu mới tạo player mới nên không cần trả. Không await change_zone: khu cũ (gồm cổng này) bị giải phóng giữa chừng.
+	_controls_locked = false
 	_cancel_travel()
-	if can_travel:
-		SceneManager.change_zone(target_zone, target_portal_id)
-	elif _enabled:
-		_on_opened()
+	SceneManager.change_zone(target_zone, target_portal_id)
 
 
 func _cancel_travel() -> void:

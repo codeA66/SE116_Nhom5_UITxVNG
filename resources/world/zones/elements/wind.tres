@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ZoneData" format=3]
 
 [ext_resource type="Script" path="res://resources/world/zones/_base/zone_data.gd" id="1_zone"]
+[ext_resource type="Resource" path="res://resources/world/zones/gate_veil/wind.tres" id="2_gate_style"]
 
 [resource]
 script = ExtResource("1_zone")
@@ -11,3 +12,4 @@ color = Color(0.65, 0.88, 0.94, 1)
 scene_path = "res://levels/zone_1_wind/level_1/level_1.tscn"
 arrival_id = &"start"
 cleared_flag = &"zone.wind.cleared"
+gate_style = ExtResource("2_gate_style")
