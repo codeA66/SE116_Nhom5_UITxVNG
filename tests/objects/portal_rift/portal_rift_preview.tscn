@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/objects/portal_rift/portal_rift_preview.gd" id="1_preview"]
+[ext_resource type="PackedScene" path="res://objects/core/portal/rift_visual/rift_visual.tscn" id="2_rift"]
+
+[sub_resource type="Environment" id="Environment_preview"]
+background_mode = 1
+background_color = Color(0.048, 0.052, 0.081, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.78, 0.82, 1, 1)
+ambient_light_energy = 0.54
+tonemap_mode = 3
+
+[node name="PortalRiftPreview" type="Node3D"]
+script = ExtResource("1_preview")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_preview")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-1.04, -0.28, -0.13)
+light_color = Color(0.97, 0.88, 0.84, 1)
+light_energy = 1.0
+shadow_enabled = true
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 30.0
+
+[node name="Fire" parent="." instance=ExtResource("2_rift")]
+position = Vector3(-4.8, 0.04, 0)
+tint = Color(1, 0.34, 0.12, 1)
+
+[node name="Wind" parent="." instance=ExtResource("2_rift")]
+position = Vector3(4.8, 0.04, 0)
+tint = Color(0.22, 0.89, 0.75, 1)
+
+[node name="Controls" type="CanvasLayer" parent="."]
+
+[node name="Toolbar" type="PanelContainer" parent="Controls"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -85.0
+offset_right = 260.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Panel" type="VBoxContainer" parent="Controls/Toolbar"]
+layout_mode = 2
+
+[node name="Legend" type="Label" parent="Controls/Toolbar/Panel"]
+layout_mode = 2
+text = "Rift  •  Lửa và Gió  •  Camera 38 m"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Controls/Toolbar/Panel"]
+layout_mode = 2
+alignment = 1
