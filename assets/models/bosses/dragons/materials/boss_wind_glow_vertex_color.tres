@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dc6tmi5qprh5h"]
+
+[sub_resource type="Shader" id="Shader_wind_glow_vcol"]
+code = "shader_type spatial;
+render_mode unshaded, cull_disabled;
+
+uniform float glow_energy : hint_range(0.5, 5.0) = 1.65;
+uniform float color_contrast : hint_range(1.0, 2.5) = 1.42;
+
+void fragment() {
+	vec3 c = pow(max(COLOR.rgb, vec3(0.0)), vec3(color_contrast));
+	ALBEDO = c * glow_energy;
+}
+"
+
+[resource]
+resource_name = "Boss_WindGlowVertexColor"
+render_priority = 0
+shader = SubResource("Shader_wind_glow_vcol")
+shader_parameter/glow_energy = 1.65
+shader_parameter/color_contrast = 1.42

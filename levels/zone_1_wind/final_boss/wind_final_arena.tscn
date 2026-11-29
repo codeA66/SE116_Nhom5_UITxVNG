@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://levels/zone_1_wind/final_boss/wind_final_arena.gd" id="zone"]
 [ext_resource type="Script" path="res://objects/core/spawn_point/spawn_point.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://objects/core/encounter/boss_fight/boss_fight.tscn" id="boss_fight"]
-[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/armored_polar_bear/armored_polar_bear.tscn" id="ice_bear"]
+[ext_resource type="PackedScene" path="res://entities/bosses/dragons/ashwing_drake.tscn" id="ashwing"]
 [ext_resource type="Script" path="res://objects/combat/spawner_cage/flag_reveal.gd" id="flag_reveal"]
 [ext_resource type="PackedScene" path="res://objects/core/portal/portal.tscn" id="portal"]
 
@@ -71,12 +71,10 @@ spawn_id = &"wind_final_entry"
 
 [node name="BossSpawn" type="Marker3D" parent="Anchors"]
 position = Vector3(0, 0.03, -3)
-rotation = Vector3(0, 3.141593, 0)
 
 [node name="BossFight" parent="." instance=ExtResource("boss_fight")]
 position = Vector3(0, 0.03, -3)
-rotation = Vector3(0, 3.141593, 0)
-boss_scene = ExtResource("ice_bear")
+boss_scene = ExtResource("ashwing")
 persistent_id = &"zone.wind.cleared"
 trigger_size = Vector3(22, 4, 22)
 start_delay = 0.5
