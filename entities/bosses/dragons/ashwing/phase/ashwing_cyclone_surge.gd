@@ -193,7 +193,10 @@ func get_body_fx() -> AshwingCycloneBodyFx:
 
 
 func _on_skeleton_updated() -> void:
-	if (_phase_two or _previewing) and not _petrified and is_instance_valid(_actor) and is_instance_valid(_skeleton):
+	# Skeleton vẫn có thể phát tín hiệu trong lúc scene cũ đang rời cây.
+	if not is_inside_tree() or not (_phase_two or _previewing) or _petrified:
+		return
+	if is_instance_valid(_actor) and is_instance_valid(_skeleton) and _skeleton.is_inside_tree():
 		_update_effect(_last_effect_time, 0.0, true)
 
 

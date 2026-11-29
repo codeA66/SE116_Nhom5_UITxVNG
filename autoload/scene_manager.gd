@@ -1,6 +1,6 @@
 extends Node
 ## Autoload "SceneManager": chuyển khu có màn mờ đen, ghi nhớ điểm xuất hiện cho khu mới,
-## và hồi sinh tại checkpoint. Phải đứng sau GameState trong danh sách autoload.
+## và hồi sinh sau khi chết. Phải đứng sau GameState trong danh sách autoload.
 
 signal zone_changed(zone_path: String)
 ## ZoneRoot của khu mới đã đặt player xong, có thể sáng màn hình
@@ -39,8 +39,8 @@ func is_busy() -> bool:
 	return _busy
 
 
-## Chuyển sang khu khác; player xuất hiện tại SpawnPoint có tên spawn_id (rỗng = điểm mặc định của khu)
-func change_zone(zone_path: String, spawn_id: StringName = &"") -> void:
+## Chuyển khu tới SpawnPoint (rỗng = mặc định). zone_respawn tải lại khu để hồi sinh và giữ tiến trình trong phiên.
+func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bool = false) -> void:
 	if _busy:
 		return
 	if not ResourceLoader.exists(zone_path):
@@ -73,12 +73,13 @@ func change_zone(zone_path: String, spawn_id: StringName = &"") -> void:
 		await _fade.fade_out(fade_duration)
 	var physics_drain := PHYSICS_DRAIN.new()
 	await physics_drain.prepare(get_tree().current_scene)
-	# Hồi sinh: tiến trình về bản chốt ở checkpoint, làm lúc màn đã tối để không thấy cổng / vật đổi trạng thái.
-	# Chuyển khu thường thì giữ nguyên tiến trình đang chơi
-	_respawning = _restore_on_load
+	# Khôi phục tiến trình theo checkpoint lúc màn đã tối để không thấy cổng và vật đổi trạng thái.
+	_respawning = _restore_on_load or zone_respawn
 	if _restore_on_load:
 		_restore_on_load = false
 		GameState.restore_checkpoint()
+	elif zone_respawn:
+		GameState.reset_player_health()
 	_pending_spawn_id = spawn_id
 	_zone_ready = false
 	var error: Error
@@ -87,6 +88,7 @@ func change_zone(zone_path: String, spawn_id: StringName = &"") -> void:
 	else:
 		error = get_tree().change_scene_to_file(zone_path)
 	if error != OK:
+		_respawning = false
 		await physics_drain.restore()
 		push_error("SceneManager: không tải được '%s' (%s)" % [zone_path, error])
 		_pending_spawn_id = &""
