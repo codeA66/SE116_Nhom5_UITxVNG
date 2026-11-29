@@ -187,6 +187,11 @@ func _t_arrivals() -> void:
 		await _walk_to(src.global_position, 0.3)
 		await _frames(int(0.6 * 60.0))
 		_check(_flat(_player.global_position, target) < 1.0, "T%d: đi bộ lên bệ / đĩa thì dịch chuyển tới chỗ đáp" % floor_n)
+		if floor_n == 6:
+			# T6 nay là chỗ nghỉ: checkpoint + người chèo đò mở cổng sang đấu trường voi (test riêng: tower/elephant_gate)
+			_check(_level.get_node_or_null(^"Tier2Fights/T2BossFight") == null and _level.get_node_or_null(^"Tier2Links/T6Keeper") != null,
+				"T6: chỗ nghỉ không có trận, có người chèo đò")
+			continue
 		_last_hurt_frame = -1
 		var fights := _fights_of(floor_n)
 		var bf: BossFight = fights[0] as BossFight if fights[0] is BossFight else null
@@ -230,7 +235,7 @@ func _fights_of(floor_n: int) -> Array:
 		3: return [_level.get_node(^"Tier2Fights/TowerT3MotherFight")]
 		4: return [_level.get_node(^"Tier2Fights/TowerT4Masks")]
 		5: return [_level.get_node(FLOORS + "TowerT5Cage")] + STATUES.map(func(n: String) -> Node: return _level.get_node(FLOORS + n))
-		_: return [_level.get_node(^"Tier2Fights/T2BossFight")]
+		_: return []
 
 
 func _fight_started(f: Node) -> bool:

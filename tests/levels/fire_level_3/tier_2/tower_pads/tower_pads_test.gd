@@ -10,7 +10,7 @@ const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_2/tier_2.tscn"
 const ROOMS: Array[String] = ["T2T1Forge", "T2T2Anvil", "T2T3Crucible", "T2T4Chain", "T2T5Smelter", "T2T6Summit"]
 const SIZES: Array[float] = [16.0, 16.0, 20.0, 20.0, 24.0, 28.0]
 ## Trận / lồng / tượng trong tháp: tắt khi đo đĩa
-const FIGHTS: Array[String] = ["Tier2Fights/TowerT3MotherFight", "Tier2Fights/TowerT4Masks", "Tier2Fights/T2BossFight", "Tier2Mechanics/TowerFloors"]
+const FIGHTS: Array[String] = ["Tier2Fights/TowerT3MotherFight", "Tier2Fights/TowerT4Masks", "Tier2Mechanics/TowerFloors"]
 ## Cờ đĩa từng tầng cần (đủ hết thì đĩa mở)
 const PAD_FLAGS: Array = [
 	[&"level_3.t2_t1_cleared"],
