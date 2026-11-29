@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/bosses/fire/fire_boss.tscn" id="base"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/ashwing_drake.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/models/bosses/dragons/ashwing_drake.glb" id="rig"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/dragons/ashwing_drake.tres" id="config"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/dragons/ashwing/ashwing_intro.tres" id="intro_res"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/dragons/ashwing/ashwing_wing_gust.tres" id="gust_res"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/dragons/ashwing/ashwing_cyclone_surge.tres" id="cyclone_res"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/dragons/ashwing/ashwing_phase1_attacks.tres" id="phase1_res"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/dragons/ashwing/phase2/ashwing_phase2_attacks.tres" id="phase2_res"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/colliders/ashwing_body_colliders.gd" id="colliders"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/wind/ashwing_wing_gust.gd" id="gust"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/intro/ashwing_intro.gd" id="intro"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/phase/ashwing_cyclone_surge.gd" id="surge"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/wind/ashwing_wind_field.gd" id="wind_field"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/phase/attacks/ashwing_phase2_field.gd" id="phase2_field"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/wind/states/ashwing_phase1_advance.gd" id="p1_advance"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/wind/states/ashwing_cast_portal.gd" id="p1_portal"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/wind/states/ashwing_cast_tornadoes.gd" id="p1_tornado"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/wind/states/ashwing_bite_cone.gd" id="p1_bite"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/wind/states/ashwing_beam_split.gd" id="p1_beam"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/wind/states/ashwing_wing_bolt.gd" id="p1_wing"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/phase/attacks/states/upgraded/ashwing_p2_tornadoes.gd" id="p2_tornado"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/phase/attacks/states/upgraded/ashwing_p2_sweep_beam.gd" id="p2_beam"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/phase/attacks/states/upgraded/ashwing_p2_portal_prison.gd" id="p2_prison"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/phase/attacks/states/upgraded/ashwing_p2_tri_laser.gd" id="p2_tri"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/phase/attacks/states/special/ashwing_p2_spirit_weapons.gd" id="p2_spirit"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/phase/attacks/states/special/ashwing_p2_tail_shuriken.gd" id="p2_tail"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/phase/attacks/states/special/ashwing_phase2_advance.gd" id="p2_advance"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/phase/attacks/states/special/ashwing_phase_transition.gd" id="p2_trans"]
+[ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/phase/attacks/states/special/ashwing_p2_death.gd" id="p2_death"]
+
+[sub_resource type="CylinderShape3D" id="CompactBase"]
+radius = 0.8
+height = 1.6
+
+[sub_resource type="BoxShape3D" id="TorsoHurtbox"]
+size = Vector3(1.3, 1.4, 2.0)
+
+[node name="AshwingDrake" instance=ExtResource("base")]
+script = ExtResource("script")
+intro_data = ExtResource("intro_res")
+wing_gust_data = ExtResource("gust_res")
+cyclone_data = ExtResource("cyclone_res")
+phase1_data = ExtResource("phase1_res")
+phase2_data = ExtResource("phase2_res")
+chase_state = &"AshwingPhase1Advance"
+data = ExtResource("config")
+ground_motion_bone = &"root"
+
+[node name="CollisionShape3D" parent="." index="0"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("CompactBase")
+
+[node name="Rig" parent="Model/Visual" instance=ExtResource("rig")]
+
+[node name="CollisionShape3D" parent="HurtboxComponent" index="0"]
+position = Vector3(0, 1.6, 0)
+shape = SubResource("TorsoHurtbox")
+
+[node name="AshwingPhase1Advance" type="Node" parent="StateMachine"]
+script = ExtResource("p1_advance")
+
+[node name="AshwingCastPortal" type="Node" parent="StateMachine"]
+script = ExtResource("p1_portal")
+
+[node name="AshwingCastTornadoes" type="Node" parent="StateMachine"]
+script = ExtResource("p1_tornado")
+
+[node name="AshwingBiteCone" type="Node" parent="StateMachine"]
+script = ExtResource("p1_bite")
+
+[node name="AshwingBeamSplit" type="Node" parent="StateMachine"]
+script = ExtResource("p1_beam")
+
+[node name="AshwingWingBolt" type="Node" parent="StateMachine"]
+script = ExtResource("p1_wing")
+
+[node name="AshwingP2Tornadoes" type="Node" parent="StateMachine"]
+script = ExtResource("p2_tornado")
+
+[node name="AshwingP2SweepBeam" type="Node" parent="StateMachine"]
+script = ExtResource("p2_beam")
+
+[node name="AshwingP2PortalPrison" type="Node" parent="StateMachine"]
+script = ExtResource("p2_prison")
+
+[node name="AshwingP2TriLaser" type="Node" parent="StateMachine"]
+script = ExtResource("p2_tri")
+
+[node name="AshwingP2SpiritWeapons" type="Node" parent="StateMachine"]
+script = ExtResource("p2_spirit")
+
+[node name="AshwingP2TailShuriken" type="Node" parent="StateMachine"]
+script = ExtResource("p2_tail")
+
+[node name="AshwingPhase2Advance" type="Node" parent="StateMachine"]
+script = ExtResource("p2_advance")
+
+[node name="AshwingPhaseTransition" type="Node" parent="StateMachine"]
+script = ExtResource("p2_trans")
+
+[node name="AshwingP2Death" type="Node" parent="StateMachine"]
+script = ExtResource("p2_death")
+
+[node name="BodyColliders" type="Node3D" parent="."]
+script = ExtResource("colliders")
+
+[node name="WingGust" type="Node3D" parent="."]
+script = ExtResource("gust")
+
+[node name="Intro" type="Node3D" parent="."]
+script = ExtResource("intro")
+
+[node name="CycloneSurge" type="Node3D" parent="."]
+script = ExtResource("surge")
+
+[node name="WindField" type="Node3D" parent="."]
+script = ExtResource("wind_field")
+
+[node name="Phase2Field" type="Node3D" parent="."]
+script = ExtResource("phase2_field")

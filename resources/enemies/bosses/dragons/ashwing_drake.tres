@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WildEnemyData" format=3 uid="uid://dptero8cqqhuh"]
+
+[ext_resource type="Script" uid="uid://kxfld7qttmo4" path="res://entities/enemies/wildlife/_shared/wild_enemy_data.gd" id="data"]
+[ext_resource type="Script" uid="uid://1ogi6ru3cdf" path="res://entities/_base/movement_stats.gd" id="movement"]
+[ext_resource type="Script" uid="uid://spirok3yst3w" path="res://entities/enemies/wildlife/_shared/skills/enemy_skill_data.gd" id="skill"]
+
+[sub_resource type="Resource" id="Motion"]
+script = ExtResource("movement")
+max_speed = 4.5
+
+[resource]
+script = ExtResource("data")
+idle_animation = &"idle"
+walk_animation = &"walk"
+run_animation = &"fly"
+approach_stop_distance = 3.2
+display_name = "Rồng Ashwing"
+max_health = 40
+movement = SubResource("Motion")
+detect_range = 40.0
+lose_range = 55.0
+leash_range = 55.0
+attack_range = 4.5
+hitbox_reach = 4.0
+attack_cooldown = 1.0
+patrol_radius = 0.0
+stagger_on_hit = false
+wind_multiplier = 0.0
+stagger_on_wind = false
