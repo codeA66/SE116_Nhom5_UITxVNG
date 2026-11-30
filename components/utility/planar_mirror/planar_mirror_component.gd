@@ -19,6 +19,10 @@ const MIN_DIRECTION_LEN_SQ: float = 0.00001
 
 var _active: bool = true
 var _on_screen: bool = true
+## Người chơi đang ở phòng chứa gương (PlanarMirrorRoomGate bật/tắt). Không có cổng phòng thì luôn true
+var _room_allowed: bool = true
+## Đã vẽ ít nhất một lần: ngoài phòng vẫn giữ hình cuối cùng thay vì mặt gương trống
+var _rendered_once: bool = false
 var _frame_counter: int = 0
 var _sub_viewport: SubViewport
 var _mirror_camera: Camera3D
@@ -38,6 +42,9 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if not _should_update():
 		_disable_viewport_update()
+		# Vừa vẽ xong lượt duy nhất khi người chơi ở ngoài phòng: thôi xử lý tới khi có điều kiện mới
+		if not _wants_render():
+			set_process(false)
 		return
 	var viewport: Viewport = get_viewport()
 	if viewport == null:
@@ -53,12 +60,20 @@ func _process(_delta: float) -> void:
 		if _frame_counter != 0:
 			return
 	var visible_size: Vector2i = Vector2i(viewport.get_visible_rect().size)
-	sync_with_camera(main_camera, visible_size)
+	if sync_with_camera(main_camera, visible_size):
+		_rendered_once = true
 
 
 ## Bật/tắt phản chiếu (ví dụ khi cụm gương hạ xuống ẩn đi).
 func set_active(active: bool) -> void:
 	_active = active
+	_refresh_processing()
+
+
+## Cổng phòng gọi khi người chơi vào / ra phòng chứa gương. Độc lập với set_active (do câu đố điều khiển):
+## ngoài phòng SubViewport dừng vẽ (UPDATE_DISABLED) và giữ hình cuối, nhẹ hơn hẳn so với vẽ cả phòng thêm một lần mỗi frame
+func set_room_allowed(allowed: bool) -> void:
+	_room_allowed = allowed
 	_refresh_processing()
 
 
@@ -280,12 +295,17 @@ func _on_screen_exited() -> void:
 	_refresh_processing()
 
 
+## Ngoài phòng vẫn cho vẽ đúng một lần nếu gương chưa từng được vẽ
+func _wants_render() -> bool:
+	return _active and _on_screen and (_room_allowed or not _rendered_once)
+
+
 func _should_update() -> bool:
-	return _active and _on_screen and is_visible_in_tree()
+	return _wants_render() and is_visible_in_tree()
 
 
 func _refresh_processing() -> void:
-	var enabled: bool = _active and _on_screen
+	var enabled: bool = _wants_render()
 	set_process(enabled)
 	if not enabled:
 		_disable_viewport_update()

@@ -75,3 +75,7 @@ script = ExtResource("projectile_state")
 
 [node name="ProjectileEmitter" type="Node" parent="."]
 script = ExtResource("projectile_emitter")
+
+[node name="AnimationOffscreenPause" type="VisibleOnScreenEnabler3D" parent="."]
+aabb = AABB(-1.2, 0, -1.2, 2.4, 2.4, 2.4)
+enable_node_path = NodePath("../AnimationPlayer")

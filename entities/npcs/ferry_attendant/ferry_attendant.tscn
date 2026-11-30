@@ -104,6 +104,10 @@ script = ExtResource("ambience")
 particle_count = 8
 particle_color = Color(1, 0.7, 0.3, 0.85)
 
+[node name="AnimationOffscreenPause" type="VisibleOnScreenEnabler3D" parent="."]
+aabb = AABB(-1.2, 0, -1.2, 2.4, 2.8, 2.4)
+enable_node_path = NodePath("../Visual/Model/AnimationPlayer")
+
 [connection signal="activated" from="FerryFareService" to="LanternVfx" method="play" binds=[&"LanternFlash"]]
 
 [editable path="Visual/Model"]

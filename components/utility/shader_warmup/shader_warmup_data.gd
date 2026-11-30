@@ -2,11 +2,21 @@ class_name ShaderWarmupData
 extends Resource
 ## Thông số biên dịch sẵn shader lúc vào khu. Chỉnh trong file .tres, không cần sửa code.
 
-## Số frame vẽ bản sao trước camera. Particle cần 1–2 frame mới phát hạt nên không để dưới 2
-@export_range(1, 30) var frames: int = 3
+## Số frame vẽ mỗi lô bản sao trước camera. Particle cần 1–2 frame mới phát hạt nên không để dưới 2
+@export_range(1, 30) var frames: int = 2
+## Số bản sao (tổ hợp kiểu vẽ + vật liệu) đưa vào vẽ cùng lúc. Chia lô để mỗi frame chỉ biên dịch một ít shader:
+## bản web không bị trình duyệt coi là treo. Lớn hơn = xong nhanh hơn trên desktop nhưng mỗi frame đứng lâu hơn
+@export_range(1, 512) var batch_size: int = 16
 ## Khoảng cách từ camera tới chỗ đặt bản sao (m); phải nằm trong khung nhìn của camera
 @export var distance_from_camera: float = 6.0
 ## Scene chỉ được tạo lúc chạy (đạn, mô hình vũ khí...) nên khu không có sẵn: quét hình của chúng mà không đưa vào cây
 @export var extra_scenes: Array[PackedScene] = []
 ## Chạy headless (test tự động) không có GPU nên không có gì để biên dịch
 @export var skip_when_headless: bool = true
+
+@export_group("Thanh tiến trình")
+## Thanh mảnh ở đáy lớp phủ đen; khu có màn loading minh hoạ thì màn đó che lên và tự hiện tiến trình
+@export var show_progress_bar: bool = true
+## Chiều cao thanh (px)
+@export_range(1.0, 32.0, 1.0) var progress_bar_height: float = 4.0
+@export var progress_bar_color: Color = Color(1.0, 0.85, 0.6, 0.85)
