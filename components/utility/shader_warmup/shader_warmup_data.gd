@@ -14,6 +14,13 @@ extends Resource
 ## Chạy headless (test tự động) không có GPU nên không có gì để biên dịch
 @export var skip_when_headless: bool = true
 
+@export_group("Ẩn khu lúc warmup")
+## Camera chỉ thấy bản sao trong lúc warmup: không vẽ cả khu ở lô đầu nên không có frame đứng vài chục giây
+## (đo trên web: frame dài nhất level_1 từ 46.5 s xuống 5.6 s). Đèn vẫn chiếu nên bản có ánh sáng vẫn được biên dịch
+@export var hide_scene: bool = true
+## Visual layer riêng của bản sao (1–20). Không trùng layer đang dùng (layer 20 là của gương phẳng)
+@export_range(1, 20) var probe_layer: int = 19
+
 @export_group("Thanh tiến trình")
 ## Thanh mảnh ở đáy lớp phủ đen; khu có màn loading minh hoạ thì màn đó che lên và tự hiện tiến trình
 @export var show_progress_bar: bool = true

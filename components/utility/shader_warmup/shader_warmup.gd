@@ -32,10 +32,14 @@ var _canvas: CanvasLayer
 var _overlay: CanvasLayer
 var _bar: ColorRect
 var _material_quad: QuadMesh
+## Camera bị giới hạn cull_mask trong lúc warmup (data.hide_scene) và mask gốc để trả lại
+var _camera: Camera3D
+var _saved_cull_mask: int = 0
 
 
 ## Bị gỡ giữa chừng (đổi khu khi chưa vẽ xong): bản sao chưa tới lượt nằm ngoài cây nên phải tự giải phóng
 func _exit_tree() -> void:
+	_restore_camera()
 	for copy in _pending:
 		if is_instance_valid(copy) and not copy.is_inside_tree():
 			copy.free()
@@ -61,6 +65,8 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 	var total: int = _pending.size()
 	var batch_size: int = maxi(data.batch_size, 1)
 	var frames: int = maxi(data.frames, 1)
+	if data.hide_scene:
+		_hide_scene(camera)
 	_report(0, total)
 	var done: int = 0
 	while done < total:
@@ -78,10 +84,29 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 	for instance in _temp_instances:
 		instance.free()
 	_temp_instances.clear()
+	_restore_camera()
 	_rig.queue_free()
 	_canvas.queue_free()
 	_overlay.queue_free()
 	finished.emit()
+
+
+## Camera chỉ thấy layer của bản sao: cả khu không bị vẽ dồn vào lô đầu. Đèn giữ light_cull_mask mặc định
+## nên vẫn chiếu lên bản sao, biến thể shader có ánh sáng vẫn được biên dịch
+func _hide_scene(camera: Camera3D) -> void:
+	_camera = camera
+	_saved_cull_mask = camera.cull_mask
+	camera.cull_mask = _probe_layer_bit()
+
+
+func _restore_camera() -> void:
+	if _camera != null and is_instance_valid(_camera):
+		_camera.cull_mask = _saved_cull_mask
+	_camera = null
+
+
+func _probe_layer_bit() -> int:
+	return 1 << (clampi(data.probe_layer, 1, 20) - 1)
 
 
 func _build_layers(camera: Camera3D) -> void:
@@ -204,6 +229,8 @@ func _show(copy: Node) -> void:
 	if copy is CanvasItem:
 		_canvas.add_child(copy)
 	else:
+		if _camera != null and copy is VisualInstance3D:
+			(copy as VisualInstance3D).layers = _probe_layer_bit()
 		_rig.add_child(copy)
 	if copy is GPUParticles3D:
 		(copy as GPUParticles3D).restart()
