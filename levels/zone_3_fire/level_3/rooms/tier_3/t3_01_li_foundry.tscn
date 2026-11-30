@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://levels/zone_3_fire/tier_1/lighting/fire_lighting.tscn" id="standalone_lighting"]
 [ext_resource type="PackedScene" path="res://objects/world/fire_decor/lit_torch_standing.tscn" id="torch"]
 [ext_resource type="PackedScene" uid="uid://ryltcx5bjkxr" path="res://assets/models/map_fire/fire_kit/wall_4m.glb" id="wall"]
+[ext_resource type="Script" path="res://components/utility/planar_mirror/planar_mirror_room_gate.gd" id="mirror_room_gate"]
 
 [sub_resource type="Resource" id="StandaloneCamera"]
 script = ExtResource("camera_data")
@@ -1216,6 +1217,17 @@ monitoring = false
 monitorable = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="WorkshopArea" unique_id=554756051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 4.8)
+shape = SubResource("WorkshopShape")
+
+[node name="MirrorRoomGate" type="Area3D" parent="." node_paths=PackedStringArray("mirrors_root")]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("mirror_room_gate")
+mirrors_root = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MirrorRoomGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 4.8)
 shape = SubResource("WorkshopShape")
 

@@ -15,6 +15,9 @@ const PLAYER_SCENE: String = "res://entities/player/player.tscn"
 ## Biên dịch sẵn shader lúc vào khu, khi màn còn tối (renderer Compatibility đứng hình ở lần đầu vẽ hiệu ứng).
 ## Để trống = bỏ qua
 @export var shader_warmup: ShaderWarmupData = load("res://resources/vfx/shader_warmup_default.tres")
+## Tắt bóng đổ của mesh nhỏ hơn ngưỡng này (m) một lần lúc vào khu (SmallShadowFilter). 0 = giữ nguyên mọi bóng.
+## Chạy trước ShaderWarmup nên warmup cũng bớt tổ hợp bóng phải biên dịch
+@export_range(0.0, 20.0, 0.05, "or_greater", "suffix:m") var small_shadow_max_size: float = 1.5
 
 var _combat_ready: bool = false
 
@@ -49,6 +52,7 @@ func _ready() -> void:
 	player_spawned.emit(player)
 	# Báo sẵn sàng sau khi biên dịch xong: SceneManager giữ màn tối tới lúc đó. Bỏ bước này thì lần đầu chém,
 	# thổi gió, quái chết, hố hút... đều đứng hình 0.2-0.5 s vì shader mới được biên dịch giữa lúc chơi
+	_filter_small_shadows()
 	await _warm_up_shaders()
 	SceneManager.notify_zone_ready()
 	# Khi chuyển khu, chờ màn đen rút hết; F6 thì mở combat ngay sau warmup.
@@ -85,12 +89,28 @@ static func _find_zone(node: Node) -> ZoneRoot:
 	return null
 
 
+func _filter_small_shadows() -> void:
+	if small_shadow_max_size <= 0.0:
+		return
+	var filter := SmallShadowFilter.new()
+	filter.max_size = small_shadow_max_size
+	filter.targets.append(self)
+	# Bộ lọc chạy xong trong _ready khi vào cây, không cần giữ lại
+	add_child(filter)
+	filter.queue_free()
+
+
 func _warm_up_shaders() -> void:
 	if shader_warmup == null:
 		return
 	var warmup := ShaderWarmup.new()
 	warmup.process_mode = Node.PROCESS_MODE_ALWAYS
 	warmup.data = shader_warmup
+	warmup.progress.connect(_on_warmup_progress)
 	add_child(warmup)
 	await warmup.run(self, get_viewport().get_camera_3d())
 	warmup.queue_free()
+
+
+func _on_warmup_progress(done: int, total: int) -> void:
+	SceneManager.report_zone_prepare_progress(1.0 if total == 0 else float(done) / float(total))

@@ -161,6 +161,13 @@ func go_to_last_checkpoint() -> void:
 		change_zone(START_ZONE)
 
 
+## ZoneRoot báo tiến độ chuẩn bị khu sau khi scene đã tải (biên dịch shader...), 0 → 1. Màn loading minh hoạ
+## đẩy nốt phần thanh còn lại; màn mờ đen thường không có thanh nên bỏ qua
+func report_zone_prepare_progress(fraction: float) -> void:
+	if _busy:
+		_loading_screen.set_prepare_progress(fraction)
+
+
 ## ZoneRoot gọi sau khi đã đặt player vào điểm xuất hiện
 func notify_zone_ready() -> void:
 	_zone_ready = true

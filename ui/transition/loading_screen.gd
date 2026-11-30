@@ -98,6 +98,14 @@ func set_load_progress(fraction: float) -> void:
 	_target_progress = maxf(_target_progress, clampf(fraction, 0.0, 1.0) * RESOURCE_SHARE)
 
 
+## Phần sau khi tải xong scene (biên dịch shader...): lấp đoạn RESOURCE_SHARE → 1
+func set_prepare_progress(fraction: float) -> void:
+	if not visible:
+		return
+	var share: float = RESOURCE_SHARE + clampf(fraction, 0.0, 1.0) * (1.0 - RESOURCE_SHARE)
+	_target_progress = maxf(_target_progress, share)
+
+
 func complete_load() -> void:
 	_target_progress = 1.0
 	_progress.value = 1.0

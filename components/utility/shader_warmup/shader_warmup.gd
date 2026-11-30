@@ -6,8 +6,12 @@ extends Node
 ## Tự quét mesh / multimesh / particle 3D và CanvasItem có material trong khu và autoload (pool hiệu ứng), cộng thêm
 ## node / scene / material do group SOURCE_GROUP đưa ra (quái chờ trận...) và data.extra_scenes.
 ## Hiệu ứng mới nằm sẵn trong khu hoặc pool thì không cần khai báo gì thêm.
+## Bản sao được vẽ theo lô (data.batch_size) chứ không dồn một lúc: trên web mỗi frame dài vài chục giây sẽ làm
+## trình duyệt báo trang bị treo, chia lô thì frame nào cũng ngắn và thanh tiến trình chạy được.
 
 signal finished
+## Sau mỗi lô vẽ xong (done = số bản sao đã vẽ). Bắn một lần với done = 0 trước lô đầu
+signal progress(done: int, total: int)
 
 ## Node trong group này có hàm get_shader_warmup_sources() -> Array gồm Node chưa nằm trong cây, PackedScene hoặc Material
 const SOURCE_GROUP := &"shader_warmup_source"
@@ -21,13 +25,28 @@ const CANVAS_PROBE_SIZE := Vector2(16, 16)
 ## Mỗi tổ hợp (kiểu vẽ + vật liệu) chỉ vẽ một bản: map lớn vẫn chỉ vài chục bản sao
 var _seen: Dictionary[String, bool] = {}
 var _temp_instances: Array[Node] = []
+## Bản sao chờ tới lượt vẽ (chưa nằm trong cây): Node3D vào _rig, CanvasItem vào _canvas
+var _pending: Array[Node] = []
 var _rig: Node3D
 var _canvas: CanvasLayer
 var _overlay: CanvasLayer
+var _bar: ColorRect
 var _material_quad: QuadMesh
+## Camera bị giới hạn cull_mask trong lúc warmup (data.hide_scene) và mask gốc để trả lại
+var _camera: Camera3D
+var _saved_cull_mask: int = 0
 
 
-## Vẽ bản sao trong data.frames frame rồi dọn sạch. Gọi sau khi camera đã về đúng chỗ
+## Bị gỡ giữa chừng (đổi khu khi chưa vẽ xong): bản sao chưa tới lượt nằm ngoài cây nên phải tự giải phóng
+func _exit_tree() -> void:
+	_restore_camera()
+	for copy in _pending:
+		if is_instance_valid(copy) and not copy.is_inside_tree():
+			copy.free()
+	_pending.clear()
+
+
+## Vẽ bản sao theo lô, mỗi lô data.frames frame, rồi dọn sạch. Gọi sau khi camera đã về đúng chỗ
 func run(scene_root: Node, camera: Camera3D) -> void:
 	if data == null or camera == null or (data.skip_when_headless and DisplayServer.get_name() == "headless"):
 		finished.emit()
@@ -43,15 +62,51 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 				_collect_item(item)
 	for scene in data.extra_scenes:
 		_collect_item(scene)
-	for i in data.frames:
-		await RenderingServer.frame_post_draw
+	var total: int = _pending.size()
+	var batch_size: int = maxi(data.batch_size, 1)
+	var frames: int = maxi(data.frames, 1)
+	if data.hide_scene:
+		_hide_scene(camera)
+	_report(0, total)
+	var done: int = 0
+	while done < total:
+		var batch: Array[Node] = _pending.slice(done, mini(done + batch_size, total))
+		for copy in batch:
+			_show(copy)
+		for i in frames:
+			await RenderingServer.frame_post_draw
+		# Shader đã biên dịch khi lô được vẽ: bỏ lô ngay để số node trong cảnh không tăng dần theo từng lô
+		for copy in batch:
+			copy.queue_free()
+		done += batch.size()
+		_report(done, total)
+	_pending.clear()
 	for instance in _temp_instances:
 		instance.free()
 	_temp_instances.clear()
+	_restore_camera()
 	_rig.queue_free()
 	_canvas.queue_free()
 	_overlay.queue_free()
 	finished.emit()
+
+
+## Camera chỉ thấy layer của bản sao: cả khu không bị vẽ dồn vào lô đầu. Đèn giữ light_cull_mask mặc định
+## nên vẫn chiếu lên bản sao, biến thể shader có ánh sáng vẫn được biên dịch
+func _hide_scene(camera: Camera3D) -> void:
+	_camera = camera
+	_saved_cull_mask = camera.cull_mask
+	camera.cull_mask = _probe_layer_bit()
+
+
+func _restore_camera() -> void:
+	if _camera != null and is_instance_valid(_camera):
+		_camera.cull_mask = _saved_cull_mask
+	_camera = null
+
+
+func _probe_layer_bit() -> int:
+	return 1 << (clampi(data.probe_layer, 1, 20) - 1)
 
 
 func _build_layers(camera: Camera3D) -> void:
@@ -62,6 +117,20 @@ func _build_layers(camera: Camera3D) -> void:
 	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.add_child(black)
+	if data.show_progress_bar:
+		_bar = ColorRect.new()
+		_bar.color = data.progress_bar_color
+		_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Bám đáy màn hình; bề rộng chạy theo anchor_right (0 → 1) nên không phụ thuộc độ phân giải
+		_bar.anchor_left = 0.0
+		_bar.anchor_top = 1.0
+		_bar.anchor_bottom = 1.0
+		_bar.anchor_right = 0.0
+		_bar.offset_left = 0.0
+		_bar.offset_right = 0.0
+		_bar.offset_top = -data.progress_bar_height
+		_bar.offset_bottom = 0.0
+		_overlay.add_child(_bar)
 	add_child(_overlay)
 	# Bản sao 2D vẽ dưới lớp phủ đen: vẫn được vẽ (nên được biên dịch) nhưng người chơi không thấy
 	_canvas = CanvasLayer.new()
@@ -108,11 +177,7 @@ func _add_3d(node: GeometryInstance3D) -> void:
 	copy.visible = true
 	copy.cast_shadow = node.cast_shadow
 	copy.transparency = node.transparency
-	_rig.add_child(copy)
-	if copy is GPUParticles3D:
-		(copy as GPUParticles3D).restart()
-	elif copy is CPUParticles3D:
-		(copy as CPUParticles3D).restart()
+	_pending.append(copy)
 
 
 ## Material tạo lúc chạy (chưa gắn vào node nào): vẽ lên một ô vuông
@@ -126,7 +191,7 @@ func _add_material(material: Material) -> void:
 	var quad := MeshInstance3D.new()
 	quad.mesh = _material_quad
 	quad.material_override = material
-	_rig.add_child(quad)
+	_pending.append(quad)
 
 
 func _add_2d(node: CanvasItem) -> void:
@@ -152,15 +217,35 @@ func _add_2d(node: CanvasItem) -> void:
 		rect.material = node.material
 		copy = rect
 	copy.visible = true
-	_canvas.add_child(copy)
 	if copy is GPUParticles2D:
-		var gp := copy as GPUParticles2D
-		gp.one_shot = false
-		gp.restart()
+		(copy as GPUParticles2D).one_shot = false
 	elif copy is CPUParticles2D:
-		var cp := copy as CPUParticles2D
-		cp.one_shot = false
-		cp.restart()
+		(copy as CPUParticles2D).one_shot = false
+	_pending.append(copy)
+
+
+## Đưa một bản sao vào cây để được vẽ ở frame tới. Particle phải restart sau khi vào cây mới phát hạt
+func _show(copy: Node) -> void:
+	if copy is CanvasItem:
+		_canvas.add_child(copy)
+	else:
+		if _camera != null and copy is VisualInstance3D:
+			(copy as VisualInstance3D).layers = _probe_layer_bit()
+		_rig.add_child(copy)
+	if copy is GPUParticles3D:
+		(copy as GPUParticles3D).restart()
+	elif copy is CPUParticles3D:
+		(copy as CPUParticles3D).restart()
+	elif copy is GPUParticles2D:
+		(copy as GPUParticles2D).restart()
+	elif copy is CPUParticles2D:
+		(copy as CPUParticles2D).restart()
+
+
+func _report(done: int, total: int) -> void:
+	if _bar != null:
+		_bar.anchor_right = 1.0 if total == 0 else float(done) / float(total)
+	progress.emit(done, total)
 
 
 ## Khóa nhận dạng: cùng kiểu vẽ (thường / instancing) + cùng vật liệu + cùng chế độ bóng thì cùng một shader
