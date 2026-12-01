@@ -25,6 +25,7 @@
 [ext_resource type="Resource" uid="uid://1qcwmfithx5u" path="res://resources/tutorials/data/tut_dash.tres" id="25_tut_dash"]
 [ext_resource type="Script" path="res://objects/hub/zone_gate/password/password_unlock.gd" id="27_password"]
 [ext_resource type="PackedScene" path="res://objects/hub/zone_gate/password/password_gate.tscn" id="28_password_gate"]
+[ext_resource type="PackedScene" path="res://levels/temple_center/hub/upgrade_station/upgrade_station.tscn" id="29_upgrade"]
 
 [sub_resource type="Resource" id="AfterWind"]
 script = ExtResource("12_cleared")
@@ -61,6 +62,9 @@ fov = 40.0
 script = ExtResource("1_root")
 
 [node name="HubScenery" parent="." unique_id=900698995 instance=ExtResource("19_scenery")]
+
+[node name="UpgradeStation" parent="." instance=ExtResource("29_upgrade")]
+position = Vector3(5.8, 0, 8.5)
 
 [node name="Gates" type="Node3D" parent="." unique_id=1526630709]
 

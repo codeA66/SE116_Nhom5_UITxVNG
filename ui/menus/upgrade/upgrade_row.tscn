@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/menus/upgrade/upgrade_row.gd" id="1_row"]
+
+[sub_resource type="StyleBoxFlat" id="Idle"]
+draw_center = false
+border_width_bottom = 1
+border_color = Color(0.52, 0.54, 0.49, 0.24)
+
+[sub_resource type="StyleBoxFlat" id="Selected"]
+bg_color = Color(0.175, 0.21, 0.184, 1)
+border_width_left = 2
+border_color = Color(0.64, 0.76, 0.65, 1)
+
+[sub_resource type="StyleBoxEmpty" id="Focus"]
+
+[node name="UpgradeRow" type="Button"]
+custom_minimum_size = Vector2(0, 68)
+toggle_mode = true
+theme_override_styles/normal = SubResource("Idle")
+theme_override_styles/hover = SubResource("Selected")
+theme_override_styles/pressed = SubResource("Selected")
+theme_override_styles/hover_pressed = SubResource("Selected")
+theme_override_styles/focus = SubResource("Focus")
+script = ExtResource("1_row")
+
+[node name="Layout" type="HBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_right = -12.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Layout"]
+unique_name_in_owner = true
+texture_filter = 2
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="UpgradeName" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 20
+text_overrun_behavior = 3
+
+[node name="Level" type="Label" parent="Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+mouse_filter = 2
+horizontal_alignment = 2
+
+[node name="Pips" type="Control" parent="Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(98, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2

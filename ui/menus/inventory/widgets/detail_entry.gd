@@ -24,6 +24,8 @@ var level: int = 0
 var max_level: int = 0
 ## Bảng chỉ số hai cột {label, value} (vũ khí...), nằm sau các đoạn mô tả
 var stats: Array[Dictionary] = []
+## Khi có nhãn, dòng chỉ số đầu lên khối chỉ số chính, các dòng còn lại chia thành ô.
+var featured_stat_label: String = ""
 
 
 ## Chèn một khối giao diện vào đúng chỗ hiện tại trong thứ tự các phần

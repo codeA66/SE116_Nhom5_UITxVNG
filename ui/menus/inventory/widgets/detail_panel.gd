@@ -7,6 +7,7 @@ extends VBoxContainer
 const ACQUIRE_DATA: Resource = preload("res://resources/feedback/ability_acquire/ability_acquire_default.tres")
 
 var _style: InventoryStyle
+var _ornamented: bool = false
 ## Nhãn đoạn mô tả dựng sẵn, dùng lại khi đổi ô (không tạo node mới mỗi lần chọn)
 var _section_labels: Array[Label] = []
 var _highlight_labels: Array[RichTextLabel] = []
@@ -16,6 +17,9 @@ var _description_bold: FontVariation
 var _spawned_blocks: Array[Control] = []
 ## Nhãn bảng chỉ số dựng sẵn (cặp tên / giá trị), dùng lại khi đổi ô
 var _stat_labels: Array[Label] = []
+var _featured_cells: Array[PanelContainer] = []
+var _featured_cell_style: StyleBoxFlat
+var _featured_plain_style: StyleBoxEmpty
 var _default_icon_size: Vector2
 ## Chấm cấp đang vẽ: (cấp, cấp tối đa); y <= 0 = ẩn
 var _pip_values: Vector2i = Vector2i.ZERO
@@ -28,7 +32,8 @@ var _pip_color: Color = Color.WHITE
 @onready var _title: Label = $Title
 @onready var _subtitle: Label = $Subtitle
 @onready var _pips: Control = $Pips
-@onready var _rule: OrnamentDivider = $Rule
+@onready var _rule: ColorRect = $Rule
+@onready var _charm_rule: OrnamentDivider = $CharmRule
 @onready var _scroll: ScrollContainer = $Scroll
 @onready var _sections: VBoxContainer = $Scroll/Content/Sections
 
@@ -36,6 +41,13 @@ var _pip_color: Color = Color.WHITE
 @onready var _lore: Label = $Scroll/Content/Lore
 @onready var _hint: Label = $HintRow/Hint
 @onready var _hint_key: KeyGlyph = $HintRow/HintKey
+@onready var _featured: HBoxContainer = $Featured
+@onready var _featured_art: TextureRect = $Featured/Art
+@onready var _featured_title: Label = $Featured/Overview/Title
+@onready var _featured_subtitle: Label = $Featured/Overview/Subtitle
+@onready var _featured_value: Label = $Featured/Overview/Value
+@onready var _featured_label: Label = $Featured/Overview/Caption
+@onready var _featured_stats: GridContainer = $Scroll/Content/FeaturedStats
 
 
 func configure(style: InventoryStyle) -> void:
@@ -55,7 +67,17 @@ func configure(style: InventoryStyle) -> void:
 	_title.add_theme_color_override(&"font_color", style.ink)
 	_subtitle.add_theme_font_size_override(&"font_size", style.heading_font)
 	_subtitle.add_theme_color_override(&"font_color", style.dim)
-	_rule.color = style.ornament
+	_featured_title.add_theme_font_size_override(&"font_size", style.detail_title_font)
+	_featured_subtitle.add_theme_color_override(&"font_color", style.dim)
+	_featured_value.add_theme_color_override(&"font_color", style.ink)
+	_featured_label.add_theme_color_override(&"font_color", style.dim)
+	_featured_cell_style = StyleBoxFlat.new()
+	_featured_plain_style = StyleBoxEmpty.new()
+	_featured_cell_style.draw_center = false
+	_featured_cell_style.border_color = Color(style.ornament, 0.36)
+	_featured_cell_style.border_width_left = 1
+	_featured_cell_style.content_margin_left = 12.0
+	_rule.color = Color(style.ornament, 0.43)
 	_lore.add_theme_font_size_override(&"font_size", style.lore_font)
 	_lore.add_theme_color_override(&"font_color", style.faint)
 	_hint.add_theme_font_size_override(&"font_size", style.lore_font)
@@ -75,6 +97,19 @@ func get_pips() -> Vector2i:
 	return _pip_values if _pips.visible else Vector2i.ZERO
 
 
+func set_page_appearance(palette: InventoryStyle, ornamented: bool) -> void:
+	_style = palette
+	_ornamented = ornamented
+	_charm_rule.color = palette.ornament
+	_title.add_theme_color_override(&"font_color", palette.ink)
+	_subtitle.add_theme_color_override(&"font_color", palette.dim)
+	_lore.add_theme_color_override(&"font_color", palette.faint)
+	_hint_key.text_color = palette.ink
+	_hint_key.border_color = Color(palette.dim, 0.7)
+	for label: RichTextLabel in _highlight_labels:
+		label.add_theme_color_override(&"default_color", palette.ink)
+
+
 ## Giới hạn riêng trang có nhiều chữ để vùng mô tả luôn còn chỗ cuộn.
 func set_art_layout(art_size: Vector2, title_lines: int) -> void:
 	var compact: bool = art_size != Vector2.ZERO
@@ -92,11 +127,17 @@ func show_entry(entry: DetailEntry) -> void:
 	_title.tooltip_text = _title.text if _title.max_lines_visible > 0 else ""
 	_subtitle.text = "" if empty else entry.subtitle
 	_subtitle.visible = not _subtitle.text.is_empty()
-	_rule.visible = not empty
-	_show_art(entry)
+	_rule.visible = not empty and not _ornamented
+	_charm_rule.visible = not empty and _ornamented
+	var has_feature: bool = not empty and not entry.featured_stat_label.is_empty() and not entry.stats.is_empty()
+	_show_art(null if has_feature else entry)
+	_title.visible = not has_feature
+	if has_feature:
+		_subtitle.hide()
+	_show_featured(entry if has_feature else null)
 	_show_sections(entry)
 	_show_pips(entry)
-	_show_stats(entry)
+	_show_stats(null if has_feature else entry)
 	_lore.text = "" if empty else entry.lore
 	_lore.visible = not _lore.text.is_empty()
 	_hint.text = "" if empty else entry.hint
@@ -113,6 +154,48 @@ func show_entry(entry: DetailEntry) -> void:
 ## Tắt vẽ hình cáo (đóng màn Tab)
 func release() -> void:
 	_illustration.release()
+
+
+func _show_featured(entry: DetailEntry) -> void:
+	_featured.visible = entry != null
+	_featured_stats.visible = entry != null and entry.stats.size() > 1
+	if entry == null:
+		_featured_art.texture = null
+		return
+	_featured_art.texture = entry.art_texture
+	_featured_art.visible = entry.art_texture != null
+	_featured_title.text = entry.title
+	_featured_subtitle.text = entry.subtitle
+	_featured_value.text = str(entry.stats[0]["value"])
+	_featured_label.text = entry.featured_stat_label
+	var count: int = entry.stats.size() - 1
+	while _featured_cells.size() < count:
+		var cell: PanelContainer = PanelContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var starts_row: bool = _featured_cells.size() % _featured_stats.columns == 0
+		var cell_style: StyleBox = _featured_plain_style if starts_row else _featured_cell_style
+		cell.add_theme_stylebox_override(&"panel", cell_style)
+		var column: VBoxContainer = VBoxContainer.new()
+		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_child(column)
+		var caption: Label = Label.new()
+		caption.add_theme_font_size_override(&"font_size", _style.heading_font)
+		caption.add_theme_color_override(&"font_color", _style.dim)
+		column.add_child(caption)
+		var value: Label = Label.new()
+		value.add_theme_font_size_override(&"font_size", _style.body_font + 4)
+		value.add_theme_color_override(&"font_color", _style.ink)
+		column.add_child(value)
+		_featured_stats.add_child(cell)
+		_featured_cells.append(cell)
+	for index: int in _featured_cells.size():
+		var cell: PanelContainer = _featured_cells[index]
+		cell.visible = index < count
+		if cell.visible:
+			var column: VBoxContainer = cell.get_child(0) as VBoxContainer
+			(column.get_child(0) as Label).text = tr(str(entry.stats[index + 1]["label"]))
+			(column.get_child(1) as Label).text = tr(str(entry.stats[index + 1]["value"]))
 
 
 func _show_art(entry: DetailEntry) -> void:

@@ -6,6 +6,7 @@ extends Control
 
 ## Ô đang chọn đổi: màn Tab đưa nội dung này sang bảng chi tiết
 signal detail_changed(entry: DetailEntry)
+signal tile_focused(tile: MenuTile, selection_changed: bool)
 ## Xin màn Tab phát âm thanh (move / confirm / error)
 signal sound_requested(kind: StringName)
 
@@ -13,8 +14,10 @@ signal sound_requested(kind: StringName)
 @export var page_title: String = ""
 ## Icon trang trên hàng icon đầu màn Tab; để trống thì vẽ chữ cái đầu của tên trang
 @export var page_icon: Texture2D
+@export var animate_selection: bool = false
 
 var style: InventoryStyle
+var player: Player
 ## Ô được chọn lần cuối: quay lại trang thì con trỏ về đúng chỗ cũ
 var _last_focus: MenuTile
 
@@ -79,7 +82,10 @@ func _first_tile() -> MenuTile:
 
 
 func _on_tile_focused(tile: MenuTile) -> void:
-	if _last_focus != tile:
+	var selection_changed: bool = _last_focus != tile
+	if selection_changed:
 		sound_requested.emit(&"move")
 	_last_focus = tile
 	detail_changed.emit(tile.get_detail())
+	if animate_selection:
+		tile_focused.emit(tile, selection_changed)

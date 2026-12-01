@@ -1,8 +1,6 @@
 class_name PageIconBar
 extends Control
-## Hàng icon các trang ở đầu màn Tab (kiểu Death's Door): trang đang xem sáng màu nhấn, trang khác mờ.
-## Bấm chuột vào icon thì xin đổi sang trang đó. Chỉ vẽ lại khi đổi trang (không có _process).
-## Trang chưa có icon thì vẽ chữ cái đầu của tên trang trong vòng tròn.
+## Hàng icon đầu màn Tab dùng một nét màu nhấn để đánh dấu trang đang xem.
 
 ## Bấm vào icon thứ index
 signal page_requested(index: int)
@@ -11,12 +9,16 @@ var _style: InventoryStyle
 var _icons: Array[Texture2D] = []
 var _titles: PackedStringArray = PackedStringArray()
 var _selected: int = -1
+var _hovered: int = -1
+var _pressed: int = -1
+var _round_tabs: bool = false
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	gui_input.connect(_on_gui_input)
+	mouse_exited.connect(_clear_pointer)
 
 
 func configure(style: InventoryStyle) -> void:
@@ -42,6 +44,11 @@ func get_selected() -> int:
 	return _selected
 
 
+func set_round_tabs(round_tabs: bool) -> void:
+	_round_tabs = round_tabs
+	queue_redraw()
+
+
 func _update_size() -> void:
 	if _style == null:
 		return
@@ -62,32 +69,66 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	for i in _icons.size():
 		var rect := _icon_rect(i)
-		var center := rect.get_center()
-		var radius := rect.size.x * 0.5
 		var active := i == _selected
-		var tint: Color = _style.accent if active else _style.faint
-		# Vòng tròn mảnh quanh mọi icon; trang đang xem có vòng màu nhấn đậm hơn và nền tối
-		if active:
-			draw_circle(center, radius, Color(0.0, 0.0, 0.0, 0.45))
-		draw_arc(center, radius - 1.0, 0.0, TAU, 40, tint, 2.0 if active else 1.0, true)
+		var center: Vector2 = rect.get_center()
+		var depth: Vector2 = Vector2.DOWN * 1.5 if _pressed == i else Vector2.ZERO
+		var tint: Color = _style.ink if active or _hovered == i else Color(_style.ink, 0.54)
+		if _round_tabs:
+			var radius: float = rect.size.x * 0.5
+			if active or _hovered == i:
+				draw_circle(center, radius, Color(0.0, 0.0, 0.0, 0.45))
+			var outline: Color = _style.accent if active else _style.faint
+			draw_arc(center, radius - 1.0, 0.0, TAU, 40, outline, 2.0 if active else 1.0, true)
+			tint = Color(Color.WHITE, 1.0 if active or _hovered == i else 0.45)
+		else:
+			if _hovered == i:
+				draw_rect(rect.grow(-3.0), Color(_style.accent, 0.07 if _pressed != i else 0.14))
+			if active:
+				var half_length: float = rect.size.x * 0.23
+				draw_line(Vector2(center.x - half_length, rect.end.y - 2.0),
+					Vector2(center.x + half_length, rect.end.y - 2.0), _style.accent, 2.0, true)
 		var icon := _icons[i]
 		var inner := rect.grow(-rect.size.x * _style.page_icon_padding)
+		inner.position += depth
 		if icon:
-			draw_texture_rect(icon, inner, false, Color(1, 1, 1, 1.0 if active else 0.45))
+			draw_texture_rect(icon, inner, false, tint)
 		elif font and i < _titles.size():
 			var letter := tr(_titles[i]).substr(0, 1).to_upper()
 			var font_size := int(rect.size.y * 0.45)
 			var text_size := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-			draw_string(font, center + Vector2(-text_size.x * 0.5, text_size.y * 0.32), letter,
+			draw_string(font, center + depth + Vector2(-text_size.x * 0.5, text_size.y * 0.32), letter,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, tint)
 
 
 func _on_gui_input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT or _style == null:
+	if _style == null:
 		return
+	var motion: InputEventMouseMotion = event as InputEventMouseMotion
+	if motion:
+		var hovered: int = _page_at(motion.position)
+		if hovered != _hovered:
+			_hovered = hovered
+			queue_redraw()
+		return
+	var click := event as InputEventMouseButton
+	if click == null or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	_pressed = _page_at(click.position) if click.pressed else -1
+	queue_redraw()
+	if _pressed >= 0:
+		accept_event()
+		if _pressed != _selected:
+			page_requested.emit(_pressed)
+
+
+func _page_at(point: Vector2) -> int:
 	for i in _icons.size():
-		if _icon_rect(i).has_point(click.position) and i != _selected:
-			accept_event()
-			page_requested.emit(i)
-			return
+		if _icon_rect(i).has_point(point):
+			return i
+	return -1
+
+
+func _clear_pointer() -> void:
+	_hovered = -1
+	_pressed = -1
+	queue_redraw()

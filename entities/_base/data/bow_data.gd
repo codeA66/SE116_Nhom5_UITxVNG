@@ -39,10 +39,13 @@ func get_shot_damage(draw: float) -> int:
 	return roundi(lerpf(float(min_damage), float(full_damage), clampf(draw, 0.0, 1.0)))
 
 
-func get_stats() -> Array[Dictionary]:
-	var stats := super()
-	# Cung: sát thương theo độ kéo dây thay cho sát thương của đòn
-	stats[0]["value"] = str(full_damage) if min_damage == full_damage else "%d – %d" % [min_damage, full_damage]
+func get_stats(damage_bonus: int = 0) -> Array[Dictionary]:
+	var stats: Array[Dictionary] = super(damage_bonus)
+	# Chỉ tính độ kéo nhả được tên, vì thả sớm có thể huỷ cả phát bắn.
+	var first_shot: int = _damage_with_bonus(get_shot_damage(min_draw_to_shoot), damage_bonus)
+	var full_shot: int = _damage_with_bonus(get_shot_damage(1.0), damage_bonus)
+	stats[0]["value"] = str(full_shot) if first_shot == full_shot else "%d – %d" % [
+		mini(first_shot, full_shot), maxi(first_shot, full_shot)]
 	stats.append({"label": "Kéo dây", "value": "%s s" % String.num(draw_time, 2)})
 	stats.append({"label": "Hồi", "value": "%s s" % String.num(shot_cooldown, 2)})
 	return stats

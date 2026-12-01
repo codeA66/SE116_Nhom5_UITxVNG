@@ -1,0 +1,408 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/menus/upgrade/upgrade.gd" id="1_menu"]
+
+[sub_resource type="StyleBoxFlat" id="StonePanel"]
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 20.0
+bg_color = Color(0.092, 0.096, 0.094, 0.995)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+corner_detail = 1
+shadow_color = Color(0.016, 0.017, 0.016, 0.52)
+shadow_size = 10
+
+[sub_resource type="StyleBoxFlat" id="ButtonNormal"]
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.19, 0.20, 0.18, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="ButtonHover"]
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.25, 0.28, 0.24, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="ButtonPressed"]
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 4.5
+content_margin_bottom = 1.5
+bg_color = Color(0.14, 0.17, 0.14, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="ButtonDisabled"]
+content_margin_left = 14.0
+content_margin_right = 14.0
+bg_color = Color(0.154, 0.158, 0.147, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="ButtonFocus"]
+draw_center = false
+border_width_left = 2
+border_color = Color(0.69, 0.80, 0.69, 1)
+
+[sub_resource type="Theme" id="UpgradeTheme"]
+resource_local_to_scene = true
+default_font_size = 16
+Button/colors/font_color = Color(0.94, 0.91, 0.84, 1)
+Button/colors/font_disabled_color = Color(0.68, 0.69, 0.65, 1)
+Button/styles/disabled = SubResource("ButtonDisabled")
+Button/styles/focus = SubResource("ButtonFocus")
+Button/styles/hover = SubResource("ButtonHover")
+Button/styles/normal = SubResource("ButtonNormal")
+Button/styles/pressed = SubResource("ButtonPressed")
+Button/styles/hover_pressed = SubResource("ButtonPressed")
+
+[sub_resource type="StyleBoxFlat" id="PrimaryAction"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.54, 0.65, 0.53, 1)
+border_width_bottom = 2
+border_color = Color(0.32, 0.42, 0.33, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+corner_detail = 1
+
+[sub_resource type="StyleBoxFlat" id="PrimaryHover"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.64, 0.74, 0.62, 1)
+border_width_bottom = 2
+border_color = Color(0.38, 0.50, 0.40, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+corner_detail = 1
+
+[sub_resource type="StyleBoxFlat" id="PrimaryPressed"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 4.5
+content_margin_bottom = 1.5
+bg_color = Color(0.45, 0.58, 0.45, 1)
+border_width_top = 2
+border_color = Color(0.31, 0.40, 0.32, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+corner_detail = 1
+
+[node name="Upgrade" type="CanvasLayer"]
+process_mode = 3
+layer = 65
+visible = false
+script = ExtResource("1_menu")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.016, 0.019, 0.021, 0.60)
+
+[node name="Center" type="CenterContainer" parent="Backdrop"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("UpgradeTheme")
+
+[node name="Catalog" type="PanelContainer" parent="Backdrop/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(964, 0)
+theme_override_styles/panel = SubResource("StonePanel")
+
+[node name="Content" type="VBoxContainer" parent="Backdrop/Center/Catalog"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="Backdrop/Center/Catalog/Content"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="Backdrop/Center/Catalog/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.92, 0.81, 1)
+theme_override_font_sizes/font_size = 34
+text = "Nâng cấp"
+
+[node name="Balance" type="Label" parent="Backdrop/Center/Catalog/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.66, 0.79, 1)
+theme_override_font_sizes/font_size = 18
+vertical_alignment = 1
+
+[node name="JadeDelta" type="Label" parent="Backdrop/Center/Catalog/Content/Header/Balance"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_bottom = 1.0
+offset_left = -96.0
+offset_right = -14.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.70, 0.73, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Close" type="Button" parent="Backdrop/Center/Catalog/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(86, 40)
+size_flags_vertical = 4
+text = "Đóng"
+
+[node name="Divider" type="ColorRect" parent="Backdrop/Center/Catalog/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.52, 0.54, 0.49, 0.33)
+
+[node name="Columns" type="HBoxContainer" parent="Backdrop/Center/Catalog/Content"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Scroll" type="ScrollContainer" parent="Backdrop/Center/Catalog/Content/Columns"]
+layout_mode = 2
+custom_minimum_size = Vector2(432, 296)
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Backdrop/Center/Catalog/Content/Columns/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Separator" type="ColorRect" parent="Backdrop/Center/Catalog/Content/Columns"]
+layout_mode = 2
+custom_minimum_size = Vector2(1, 0)
+mouse_filter = 2
+color = Color(0.52, 0.54, 0.49, 0.24)
+
+[node name="Detail" type="VBoxContainer" parent="Backdrop/Center/Catalog/Content/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
+
+[node name="Display" type="HBoxContainer" parent="Backdrop/Center/Catalog/Content/Columns/Detail"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="DetailIcon" type="TextureRect" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display"]
+unique_name_in_owner = true
+texture_filter = 2
+layout_mode = 2
+custom_minimum_size = Vector2(142, 166)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Preview" type="VBoxContainer" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="DetailTitle" type="Label" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display/Preview"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.81, 1)
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Numbers" type="HBoxContainer" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display/Preview"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 17
+
+[node name="PreviewValue" type="Label" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display/Preview/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.957, 0.902, 0.804, 1)
+theme_override_font_sizes/font_size = 60
+
+[node name="PreviewArrow" type="Label" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display/Preview/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.63, 0.64, 0.59, 1)
+theme_override_font_sizes/font_size = 32
+text = "→"
+
+[node name="NextValue" type="Label" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display/Preview/Numbers"]
+unique_name_in_owner = true
+self_modulate = Color(0.6745, 0.7843, 0.6824, 1)
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 60
+
+[node name="PreviewUnit" type="Label" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display/Preview"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.98, 0.92, 0.81, 1)
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="PreviewLevel" type="Label" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display/Preview"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.74, 0.77, 0.79, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="PaymentRule" type="ColorRect" parent="Backdrop/Center/Catalog/Content/Columns/Detail"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.52, 0.54, 0.49, 0.33)
+
+[node name="Payment" type="HBoxContainer" parent="Backdrop/Center/Catalog/Content/Columns/Detail"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Price" type="Label" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Payment"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.66, 0.79, 1)
+
+[node name="Buy" type="Button" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Payment"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(155, 44)
+theme_override_styles/normal = SubResource("PrimaryAction")
+theme_override_styles/hover = SubResource("PrimaryHover")
+theme_override_styles/pressed = SubResource("PrimaryPressed")
+theme_override_styles/hover_pressed = SubResource("PrimaryPressed")
+theme_override_colors/font_color = Color(0.07, 0.10, 0.073, 1)
+theme_override_colors/font_hover_color = Color(0.07, 0.10, 0.073, 1)
+theme_override_colors/font_focus_color = Color(0.07, 0.10, 0.073, 1)
+theme_override_colors/font_pressed_color = Color(0.07, 0.10, 0.073, 1)
+text = "Nâng cấp"
+
+[node name="Status" type="Label" parent="Backdrop/Center/Catalog/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+theme_override_colors/font_color = Color(1, 0.65, 0.52, 1)
+
+[node name="ConfirmationLayer" type="ColorRect" parent="Backdrop"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.014, 0.019, 0.027, 0.20)
+
+[node name="Confirmation" type="PanelContainer" parent="Backdrop/ConfirmationLayer"]
+unique_name_in_owner = true
+layout_mode = 0
+custom_minimum_size = Vector2(392, 0)
+theme = SubResource("UpgradeTheme")
+theme_override_styles/panel = SubResource("StonePanel")
+
+[node name="Content" type="VBoxContainer" parent="Backdrop/ConfirmationLayer/Confirmation"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Backdrop/ConfirmationLayer/Confirmation/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.81, 1)
+theme_override_font_sizes/font_size = 30
+text = "Xác nhận nâng cấp"
+
+[node name="Question" type="Label" parent="Backdrop/ConfirmationLayer/Confirmation/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="Remaining" type="Label" parent="Backdrop/ConfirmationLayer/Confirmation/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.66, 0.79, 1)
+
+[node name="Buttons" type="HBoxContainer" parent="Backdrop/ConfirmationLayer/Confirmation/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="Cancel" type="Button" parent="Backdrop/ConfirmationLayer/Confirmation/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(88, 40)
+focus_neighbor_left = NodePath("../Confirm")
+focus_neighbor_top = NodePath("../Confirm")
+focus_neighbor_right = NodePath("../Confirm")
+focus_neighbor_bottom = NodePath("../Confirm")
+focus_next = NodePath("../Confirm")
+focus_previous = NodePath("../Confirm")
+text = "Huỷ"
+
+[node name="Confirm" type="Button" parent="Backdrop/ConfirmationLayer/Confirmation/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(112, 40)
+theme_override_styles/normal = SubResource("PrimaryAction")
+theme_override_styles/hover = SubResource("PrimaryHover")
+theme_override_styles/pressed = SubResource("PrimaryPressed")
+theme_override_styles/hover_pressed = SubResource("PrimaryPressed")
+theme_override_colors/font_color = Color(0.07, 0.10, 0.073, 1)
+theme_override_colors/font_hover_color = Color(0.07, 0.10, 0.073, 1)
+theme_override_colors/font_focus_color = Color(0.07, 0.10, 0.073, 1)
+theme_override_colors/font_pressed_color = Color(0.07, 0.10, 0.073, 1)
+focus_neighbor_left = NodePath("../Cancel")
+focus_neighbor_top = NodePath("../Cancel")
+focus_neighbor_right = NodePath("../Cancel")
+focus_neighbor_bottom = NodePath("../Cancel")
+focus_next = NodePath("../Cancel")
+focus_previous = NodePath("../Cancel")
+text = "Xác nhận"

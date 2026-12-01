@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/player/upgrades/test_upgrades.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://levels/temple_center/hub/upgrade_station/upgrade_station.tscn" id="2_station"]
+[ext_resource type="PackedScene" path="res://objects/combat/training_dummy/training_dummy.tscn" id="3_dummy"]
+[ext_resource type="PackedScene" path="res://objects/core/checkpoint/checkpoint.tscn" id="4_checkpoint"]
+
+[sub_resource type="Environment" id="ArenaLight"]
+background_mode = 1
+background_color = Color(0.10, 0.13, 0.17, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.82, 1, 1)
+ambient_light_energy = 0.65
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(28, 1, 24)
+
+[sub_resource type="StandardMaterial3D" id="FloorSurface"]
+albedo_color = Color(0.27, 0.31, 0.36, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorSurface")
+size = Vector3(28, 1, 24)
+
+[node name="TestUpgrades" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="ManualArena" type="Node3D" parent="."]
+process_mode = 4
+visible = false
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="ManualArena"]
+environment = SubResource("ArenaLight")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="ManualArena"]
+rotation = Vector3(-0.94, -0.45, 0)
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="ManualArena"]
+position = Vector3(0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ManualArena/Floor"]
+shape = SubResource("FloorShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="ManualArena/Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Start" type="Marker3D" parent="ManualArena"]
+position = Vector3(0, 0.06, 3.5)
+
+[node name="UpgradeStation" parent="ManualArena" instance=ExtResource("2_station")]
+position = Vector3(-3.2, 0, 2.5)
+
+[node name="CharmCheckpoint" parent="ManualArena" instance=ExtResource("4_checkpoint")]
+position = Vector3(3.6, 0, 2.5)
+checkpoint_id = &"upgrade_test_charms"
+
+[node name="CharmPrompt" type="Label3D" parent="ManualArena/CharmCheckpoint"]
+position = Vector3(0, 2.9, 0)
+pixel_size = 0.018
+billboard = 1
+no_depth_test = true
+text = "TAB · ĐỔI BÙA"
+font_size = 38
+outline_size = 8
+
+[node name="TrainingDummy" parent="ManualArena" instance=ExtResource("3_dummy")]
+position = Vector3(0, 0, -2)
+
+[node name="DamageReadout" type="Label3D" parent="ManualArena/TrainingDummy"]
+position = Vector3(0, 3.65, 0)
+pixel_size = 0.025
+billboard = 1
+no_depth_test = true
+font_size = 56
+outline_size = 14
+modulate = Color(1, 0.91, 0.70, 1)

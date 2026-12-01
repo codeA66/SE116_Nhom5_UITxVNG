@@ -7,11 +7,13 @@
 [ext_resource type="Resource" path="res://resources/combat/attacks/sword/sword_slash_2.tres" id="5_slash2"]
 [ext_resource type="Resource" path="res://resources/combat/attacks/sword/sword_slash_3.tres" id="6_slash3"]
 [ext_resource type="Texture2D" uid="uid://l57hnveyopyu" path="res://ui/hud/icons/sword.svg" id="ui_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/items/sword.png" id="menu_art"]
 
 [resource]
 script = ExtResource("1_weapon")
 display_name = "Kiếm"
 icon = ExtResource("ui_icon")
+menu_art = ExtResource("menu_art")
 description = "Ba nhát chém nối nhau."
 model_scene = ExtResource("3_model")
 model_scale = 0.5

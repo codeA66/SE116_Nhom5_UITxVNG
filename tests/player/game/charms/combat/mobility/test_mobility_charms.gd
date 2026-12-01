@@ -151,8 +151,8 @@ func _combat_combinations() -> void:
 		var shots_before: int = _arrows_fired
 		_player.shoot_bow(1.0)
 		await _frames(32)
-		_check(_arrows_fired - shots_before == 2 and energy_before - _player.energy.current == 1,
-			"TC6 Ưng Nhãn ghép %s: ra hai tên, tốn một linh lực" % new_id)
+		_check(_arrows_fired - shots_before == 2 and energy_before - _player.energy.current == 2,
+			"TC6 Ưng Nhãn ghép %s: ra hai tên, tốn hai linh lực" % new_id)
 		var imbue: FusionData = _player.get_bow_imbue()
 		_check(imbue != null and imbue.element != null and imbue.element.id == &"fire",
 			"TC6 Hỏa Tiễn ghép %s: cung còn truyền lửa" % new_id)
