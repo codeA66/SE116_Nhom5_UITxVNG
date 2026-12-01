@@ -21,7 +21,7 @@ func _ready() -> void:
 		GameState.progress_changed.disconnect(SaveManager.save_game)
 	if GameState.progress_committed.is_connected(SaveManager.save_game):
 		GameState.progress_committed.disconnect(SaveManager.save_game)
-	get_tree().create_timer(60.0, true, true).timeout.connect(func() -> void:
+	get_tree().create_timer(120.0, true, true).timeout.connect(func() -> void:
 		print("WING COLLAPSE RESULT: TIMEOUT")
 		get_tree().quit(2))
 
@@ -34,6 +34,7 @@ func _ready() -> void:
 	await _t_chan_phase2_hides_gates()
 	await _t_extreme_parameters()
 	_t_hub_seal_z_fighting()
+	await _t_altar_transfer()
 	print("WING COLLAPSE RESULT: %s" % ("OK (%d checks)" % _checks if _failed == 0 else "%d FAIL / %d" % [_failed, _checks]))
 	get_tree().quit(1 if _failed > 0 else 0)
 
@@ -320,3 +321,59 @@ func _check(ok: bool, label: String) -> void:
 	print(("PASS " if ok else "FAIL ") + label)
 	if not ok:
 		_failed += 1
+
+
+func _t_altar_transfer() -> void:
+	var altar: Tier3Altar = _level.get_node(^"Finish/Altar")
+	var entry: InteractableComponent = altar.get_node(^"PyralonTransfer/Interaction")
+	_check(not entry.can_interact(_player), "thiếu ấn thì chưa thể vào đấu trường")
+	for flag: StringName in altar.placed_flags:
+		GameState.set_flag(flag)
+	_level.queue_free()
+	await _frames(3)
+	# Giữ runner ngoài scene hiện hành để theo dõi cả hai lần chuyển khu.
+	get_tree().current_scene = null
+	await SceneManager.change_zone(LEVEL.resource_path, &"complete")
+	_level = get_tree().current_scene as ZoneRoot
+	_player = _level.get_node(^"Player") as Player
+	entry = _level.get_node(^"Finish/Altar/PyralonTransfer/Interaction")
+	var beam: MeshInstance3D = entry.get_node(^"../Beam")
+	await _frames(8)
+	_check(not beam.visible and entry.can_interact(_player), "save đủ ấn chờ người chơi tương tác")
+	_check(entry.prompt_text == "KÍCH HOẠT", "altar hiện KÍCH HOẠT")
+	var interactor: InteractorComponent = _player.get_node(^"Interactor") as InteractorComponent
+	if interactor == null or interactor.current != entry:
+		_check(false, "player bắt được tương tác vào đấu trường ở altar")
+		return
+	interactor.try_interact()
+	_check(not _player.controls_enabled, "tương tác khóa điều khiển khi camera hướng về altar")
+	while not beam.visible:
+		await get_tree().process_frame
+	var start_radius: float = beam.scale.x
+	while beam.scale.x <= start_radius + 1.0:
+		await get_tree().process_frame
+	_check(true, "cột sáng hạ xuống rồi mở rộng")
+	if "--capture" in OS.get_cmdline_user_args():
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("TEMP").path_join("pyralon_altar_beam.png"))
+	var destination: String = await SceneManager.zone_changed
+	var arena: ZoneRoot = get_tree().current_scene as ZoneRoot
+	var spawn: SpawnPoint = SpawnPoint.find_in(arena, &"pyralon_arena_entry")
+	var foxy: Player = arena.get_node(^"Player")
+	_check(destination.ends_with("/pyralon_arena.tscn") and spawn != null and foxy.global_position.distance_to(spawn.global_position) < 0.6, "Foxy đến đúng cửa đấu trường Pyralon")
+	var arrival: MeshInstance3D = spawn.get_node(^"ArrivalBeam")
+	_check(arrival.visible, "cột sáng bao quanh Foxy khi tới từ altar")
+	var initial_radius: float = arrival.scale.x
+	while arrival.visible and arrival.scale.x >= initial_radius:
+		await get_tree().process_frame
+	_check(arrival.visible and arrival.scale.x < initial_radius, "cột sáng thu hẹp tại cửa đấu trường")
+	if "--capture" in OS.get_cmdline_user_args():
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("TEMP").path_join("pyralon_arrival_beam.png"))
+	while arrival.visible:
+		await get_tree().process_frame
+	var material: ShaderMaterial = arrival.mesh.surface_get_material(0) as ShaderMaterial
+	_check(is_zero_approx(float(material.get_shader_parameter(&"intensity"))), "ánh sáng tan hết")
+	await SceneManager.change_zone(destination)
+	var direct: MeshInstance3D = get_tree().current_scene.get_node(^"Anchors/Entry/ArrivalBeam")
+	_check(not direct.visible, "vào lại arena trực tiếp không chiếu cột sáng")

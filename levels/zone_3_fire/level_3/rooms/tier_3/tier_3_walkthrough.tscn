@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://levels/zone_3_fire/level_3/rooms/tier_3/pyralon_transfer/pyralon_transfer.tscn" id="transfer"]
 [ext_resource type="Resource" path="res://abilities/wind_blast/wind_blast.tres" id="kit_wind"]
 [ext_resource type="PackedScene" path="res://objects/world/cellar/dark_zone/dark_zone.tscn" id="ton_dark"]
 [ext_resource type="Script" path="res://levels/zone_3_fire/level_3/rooms/tier_3/tier_3_walkthrough.gd" id="route"]
@@ -208,6 +209,11 @@ position = Vector3(0, 0.32, 0)
 earned_flags = Array[StringName]([&"level_3.t3_walkthrough_ly_picked", &"level_3.t3_walkthrough_kham", &"level_3.t3_walkthrough_ton", &"level_3.t3_walkthrough_chan"])
 placed_flags = Array[StringName]([&"level_3.t3_walkthrough_ly_placed", &"level_3.t3_walkthrough_kham_placed", &"level_3.t3_walkthrough_ton_placed", &"level_3.t3_walkthrough_chan_placed"])
 flames = [NodePath("../../Connectors/Hub/LyFire"), NodePath("../../Connectors/Hub/KhamFire"), NodePath("../../Connectors/Hub/TonFire"), NodePath("../../Connectors/Hub/ChanFire")]
+
+[node name="PyralonTransfer" parent="Finish/Altar" node_paths=PackedStringArray("altar") instance=ExtResource("transfer")]
+altar = NodePath("..")
+destination = "res://levels/zone_3_fire/level_3/pyralon_arena/pyralon_arena.tscn"
+arrival = &"pyralon_arena_entry"
 
 [node name="Complete" type="Marker3D" parent="Finish"]
 position = Vector3(0, 0.4, 3.35)

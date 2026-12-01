@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://sby5j0mrllya"]
 
+[ext_resource type="PackedScene" path="res://levels/zone_3_fire/level_3/rooms/tier_3/pyralon_transfer/pyralon_beam.tscn" id="beam"]
 [ext_resource type="PackedScene" uid="uid://1mvg8e6p7jin" path="res://assets/models/map_fire/fire_kit/pyralon_arena/pyralon_arena_concept.glb" id="arena_model"]
 [ext_resource type="PackedScene" path="res://objects/core/encounter/boss_fight/boss_fight.tscn" id="boss_fight"]
 [ext_resource type="PackedScene" path="res://objects/world/camera_cutscene/camera_cutscene.tscn" id="cutscene"]
@@ -164,6 +165,8 @@ shape = SubResource("Box_HallEndWall")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 23.5)
 script = ExtResource("spawn")
 spawn_id = &"pyralon_arena_entry"
+
+[node name="ArrivalBeam" parent="Anchors/Entry" groups=["pyralon_arrival"] instance=ExtResource("beam")]
 
 [node name="ArenaInside" type="Marker3D" parent="Anchors" unique_id=446833226]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 10)
