@@ -17,6 +17,11 @@ enum Mode {
 
 const GROUP := &"inventory_menu"
 const PANEL_BODY_Z_INDEX: int = 1
+const FOCUS_MARK_INSET: float = 2.0
+const FOCUS_MARK_MAX_HALF_HEIGHT: float = 19.0
+const FOCUS_MARK_TILE_RATIO: float = 0.22
+const FOCUS_MARK_TIME_RATIO: float = 0.85
+const CHARM_BACKDROP_DIM: float = 0.64
 
 @export var player: Player
 @export var toggle_action: StringName = &"inventory"
@@ -24,6 +29,7 @@ const PANEL_BODY_Z_INDEX: int = 1
 @export var previous_page_action: StringName = &"menu_prev_page"
 @export var next_page_action: StringName = &"menu_next_page"
 @export var style: InventoryStyle = preload("res://resources/ui/inventory_style.tres")
+@export_range(0.0, 1.0, 0.01) var open_reveal_time: float = 0.18
 ## Tiền hiện ở góc dưới phải (chỉ hiện ở màn Tab, không hiện ở Sổ tay)
 @export var currency: CurrencyData = preload("res://resources/player/currency/soul_jade.tres")
 
@@ -35,13 +41,23 @@ var _help_page_index: int = 0
 
 var _tween: Tween
 var _page_tween: Tween
+var _focus_tween: Tween
+var _focus_tile: MenuTile
+var _focus_scroll: ScrollContainer
+var _focus_mark_progress: float = 0.0
+var _charm_style: InventoryStyle
+var _backdrop_edge: float
+var _backdrop_reveal: float
 ## Cụm [ô phím + chữ] ở chân màn: tạo một lần, mỗi lần đổi màn chỉ đổi chữ và ẩn / hiện (không tạo node mới)
 var _footer_keys: Array[KeyGlyph] = []
 var _footer_labels: Array[Label] = []
 
 @onready var _backdrop: ColorRect = $Backdrop
-@onready var _frame: CornerFrame = $Frame
+@onready var _backdrop_material: ShaderMaterial = _backdrop.material as ShaderMaterial
+@onready var _charm_frame: CornerFrame = $CharmFrame
 @onready var _tabs: PageTabs = $Header/Tabs
+@onready var _page_icons: PageIconBar = $Header/Tabs/Center/PageIcons
+@onready var _header_rule: OrnamentDivider = $Header/Tabs/Center/Rule
 @onready var _currency_label: Label = $Currency
 @onready var _body: PanelContainer = $Body
 @onready var _columns: HBoxContainer = $Body/Columns
@@ -50,6 +66,7 @@ var _footer_labels: Array[Label] = []
 @onready var _page_holder: Control = $Body/Columns/Pages
 @onready var _tab_page_holder: Control = $Body/Columns/Pages/TabPages
 @onready var _help_page_holder: Control = $Body/Columns/Pages/HelpPages
+@onready var _focus_mark: Control = $Body/Columns/Pages/FocusMark
 @onready var _detail: DetailPanel = $Body/Columns/Detail
 @onready var _footer: HBoxContainer = $Footer
 @onready var _sound: AudioStreamPlayer = $Sound
@@ -60,13 +77,20 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_frame.color = style.ornament
-	_frame.margin = style.frame_margin
-	_frame.corner_size = style.corner_size
-	var backdrop := _backdrop.material as ShaderMaterial
-	backdrop.set_shader_parameter(&"base_dim", style.backdrop_dim)
-	backdrop.set_shader_parameter(&"blur_lod", style.backdrop_blur)
-	backdrop.set_shader_parameter(&"desaturate", style.backdrop_desaturate)
+	var original: InventoryStyle = InventoryStyle.new()
+	_charm_style = style.duplicate() as InventoryStyle
+	_charm_style.ink = original.ink
+	_charm_style.dim = original.dim
+	_charm_style.faint = original.faint
+	_charm_style.ornament = original.ornament
+	_charm_style.accent = original.accent
+	_charm_style.backdrop_dim = CHARM_BACKDROP_DIM
+	_charm_frame.color = _charm_style.ornament
+	_charm_frame.margin = _charm_style.frame_margin
+	_charm_frame.corner_size = _charm_style.corner_size
+	_backdrop_edge = float(_backdrop_material.get_shader_parameter(&"edge_strength"))
+	_set_backdrop_reveal(0.0)
+	_focus_mark.draw.connect(_draw_focus_mark)
 	
 	_tabs.configure(style, previous_page_action, next_page_action)
 	_tabs.previous_requested.connect(_change_page.bind(-1))
@@ -88,6 +112,8 @@ func _ready() -> void:
 	GameState.charm_station_changed.connect(_refresh_if_open.unbind(1))
 	GameState.ability_level_changed.connect(_refresh_if_open.unbind(2))
 	GameState.currency_changed.connect(_refresh_if_open.unbind(2))
+	if player:
+		player.weapon_damage_changed.connect(_refresh_if_open)
 
 
 func _setup_pages_in_holder(holder: Control, target_array: Array[MenuPage]) -> void:
@@ -97,8 +123,10 @@ func _setup_pages_in_holder(holder: Control, target_array: Array[MenuPage]) -> v
 		var page := node as MenuPage
 		if page == null:
 			continue
-		page.setup_style(style)
+		page.player = player
+		page.setup_style(_charm_style if page is CharmsPage else style)
 		page.detail_changed.connect(_detail.show_entry)
+		page.tile_focused.connect(_on_tile_focused.bind(page))
 		page.sound_requested.connect(_play_sound)
 		page.hide()
 		target_array.append(page)
@@ -187,6 +215,7 @@ func close() -> void:
 		page.handle_cancel()
 	if player:
 		player.set_attack_blocked_by_ui(false)
+	_reset_focus_mark()
 	_detail.release()
 	_play_sound(&"close")
 	_animate_open(false)
@@ -283,6 +312,12 @@ func _go_to_page(index: int) -> void:
 
 
 func _show_page(page: MenuPage, direction: int) -> void:
+	if _page_tween and _page_tween.is_valid():
+		_page_tween.kill()
+	_page_holder.position.x = 0.0
+	_page_holder.modulate.a = 1.0
+	_reset_focus_mark()
+	_set_page_appearance(page is CharmsPage)
 	for other: MenuPage in _tab_pages + _help_pages:
 		if other != page:
 			other.hide()
@@ -303,8 +338,6 @@ func _show_page(page: MenuPage, direction: int) -> void:
 	if direction == 0:
 		return
 	# Trang mới trượt vào từ phía đang đổi tới
-	if _page_tween and _page_tween.is_valid():
-		_page_tween.kill()
 	_page_holder.position.x = style.page_slide * float(direction)
 	_page_holder.modulate.a = 0.0
 	_page_tween = create_tween().set_parallel(true)
@@ -312,16 +345,106 @@ func _show_page(page: MenuPage, direction: int) -> void:
 	_page_tween.tween_property(_page_holder, "modulate:a", 1.0, style.page_time)
 
 
+func _set_page_appearance(ornamented: bool) -> void:
+	if _charm_frame.visible == ornamented:
+		return
+	_charm_frame.visible = ornamented
+	var palette: InventoryStyle = _charm_style if ornamented else style
+	_tabs.configure(palette, previous_page_action, next_page_action)
+	_page_icons.set_round_tabs(ornamented)
+	_header_rule.flourish = ornamented
+	_header_rule.diamond_size = 4.5 if ornamented else 0.0
+	_header_rule.custom_minimum_size = Vector2(260.0, 20.0) if ornamented else Vector2(104.0, 1.0)
+	_detail.set_page_appearance(palette, ornamented)
+	_set_backdrop_reveal(_backdrop_reveal)
+
+
 func _animate_open(showing: bool) -> void:
 	if _tween and _tween.is_valid():
 		_tween.kill()
-	_tween = create_tween()
+	_tween = create_tween().set_parallel(true)
 	if showing:
 		modulate.a = 0.0
+		_header_rule.reveal = 0.0
+		_set_backdrop_reveal(0.0)
 		_tween.tween_property(self, "modulate:a", 1.0, style.open_time).set_trans(Tween.TRANS_SINE)
+		_tween.tween_property(_header_rule, ^"reveal", 1.0, open_reveal_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_tween.tween_method(_set_backdrop_reveal, 0.0, 1.0, open_reveal_time).set_trans(Tween.TRANS_SINE)
 	else:
 		_tween.tween_property(self, "modulate:a", 0.0, style.close_time).set_trans(Tween.TRANS_SINE)
-		_tween.tween_callback(hide)
+		_tween.tween_method(_set_backdrop_reveal, _backdrop_reveal, 0.0, style.close_time).set_trans(Tween.TRANS_SINE)
+		_tween.chain().tween_callback(hide)
+
+
+func _set_backdrop_reveal(amount: float) -> void:
+	_backdrop_reveal = amount
+	var palette: InventoryStyle = _charm_style if _charm_frame.visible else style
+	_backdrop_material.set_shader_parameter(&"base_dim", palette.backdrop_dim * amount)
+	_backdrop_material.set_shader_parameter(&"edge_strength", _backdrop_edge * amount)
+	_backdrop_material.set_shader_parameter(&"blur_lod", style.backdrop_blur * amount)
+	_backdrop_material.set_shader_parameter(&"desaturate", style.backdrop_desaturate * amount)
+
+
+func _on_tile_focused(tile: MenuTile, selection_changed: bool, page: MenuPage) -> void:
+	if tile == _focus_tile or not page.is_visible_in_tree() or page != _current_page():
+		return
+	_reset_focus_mark()
+	_focus_tile = tile
+	_focus_tile.item_rect_changed.connect(_sync_focus_mark)
+	var parent: Node = tile.get_parent()
+	while parent != null and parent != page and not parent is ScrollContainer:
+		parent = parent.get_parent()
+	_focus_scroll = parent as ScrollContainer
+	if _focus_scroll:
+		_focus_scroll.get_h_scroll_bar().value_changed.connect(_on_focus_scroll_changed)
+		_focus_scroll.get_v_scroll_bar().value_changed.connect(_on_focus_scroll_changed)
+	_sync_focus_mark()
+	_set_focus_mark_progress(0.0 if selection_changed else 1.0)
+	if selection_changed:
+		_focus_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_focus_tween.tween_method(_set_focus_mark_progress, 0.0, 1.0, style.focus_time * FOCUS_MARK_TIME_RATIO)
+
+
+func _set_focus_mark_progress(amount: float) -> void:
+	_focus_mark_progress = amount
+	_focus_mark.queue_redraw()
+
+
+func _draw_focus_mark() -> void:
+	if not is_instance_valid(_focus_tile):
+		return
+	var half_height: float = minf(_focus_tile.size.y * FOCUS_MARK_TILE_RATIO, FOCUS_MARK_MAX_HALF_HEIGHT)
+	var reach: float = lerpf(3.0, half_height, _focus_mark_progress)
+	_focus_mark.draw_line(Vector2(0.0, -reach), Vector2(0.0, reach), style.accent, 2.0, true)
+
+
+func _on_focus_scroll_changed(_value: float) -> void:
+	# ScrollContainer cập nhật vị trí ô sau khi thanh cuộn phát signal.
+	_sync_focus_mark.call_deferred()
+
+
+func _sync_focus_mark() -> void:
+	if not is_instance_valid(_focus_tile) or not _focus_tile.is_visible_in_tree():
+		_focus_mark.hide()
+		return
+	var tile_rect: Rect2 = _focus_tile.get_global_rect()
+	var anchor: Vector2 = Vector2(tile_rect.position.x + FOCUS_MARK_INSET, tile_rect.get_center().y)
+	_focus_mark.position = _page_holder.get_global_transform().affine_inverse() * anchor
+	_focus_mark.visible = not is_instance_valid(_focus_scroll) or _focus_scroll.get_global_rect().has_point(anchor)
+	_focus_mark.queue_redraw()
+
+
+func _reset_focus_mark() -> void:
+	if _focus_tween and _focus_tween.is_valid():
+		_focus_tween.kill()
+	if is_instance_valid(_focus_tile):
+		_focus_tile.item_rect_changed.disconnect(_sync_focus_mark)
+	if is_instance_valid(_focus_scroll):
+		_focus_scroll.get_h_scroll_bar().value_changed.disconnect(_on_focus_scroll_changed)
+		_focus_scroll.get_v_scroll_bar().value_changed.disconnect(_on_focus_scroll_changed)
+	_focus_tile = null
+	_focus_scroll = null
+	_focus_mark.hide()
 
 
 func _refresh_if_open() -> void:

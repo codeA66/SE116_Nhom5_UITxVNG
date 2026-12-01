@@ -22,6 +22,7 @@ signal currency_changed(id: StringName, total: int)
 signal items_changed
 ## Kỹ năng vừa được NPC nâng lên cấp level
 signal ability_level_changed(ability: AbilityData, level: int)
+signal upgrade_changed(upgrade: UpgradeData, level: int)
 ## Đeo / tháo / có thêm bùa, đổi số ô khắc
 signal charms_changed
 ## Vừa vào / ra khu đổi bùa (màn Tab bật / tắt việc đeo bùa)
@@ -33,6 +34,8 @@ signal item_received(display_name: String, icon: Texture2D)
 signal tutorial_unlocked(tutorial: TutorialData)
 ## Danh sách bài hướng dẫn vừa đổi
 signal tutorials_changed
+
+const UPGRADE_CURRENCY: StringName = &"soul_jade"
 
 # Dữ liệu thuộc autoload để được nhả cùng phiên chơi, không thuộc hằng của script.
 var _new_game: NewGameData = load("res://resources/player/new_game.tres")
@@ -60,9 +63,12 @@ var _player_energy: int = -1
 var _committed: PlayerProgress
 ## Số khu đổi bùa player đang đứng trong (không lưu: rời khu / tải lại scene là về 0)
 var _charm_stations: int = 0
+var _upgrades: Array[UpgradeData] = []
+var _upgrade_purchase_in_progress: bool = false
 
 
 func _ready() -> void:
+	_upgrades = UpgradeCatalog.load_all()
 	_grant_starting_abilities()
 	_committed = progress.snapshot()
 
@@ -236,13 +242,52 @@ func add_currency(id: StringName, amount: int) -> void:
 
 ## Trừ tiền nếu đủ (người gác cổng, cửa hàng). Thiếu thì không trừ, không phát signal, trả về false
 func spend_currency(id: StringName, amount: int) -> bool:
-	if not _is_valid_currency_call(id, amount) or not can_afford(id, amount):
+	if not _debit_currency(progress, id, amount):
 		return false
-	if amount == 0:
-		return true
-	progress.currencies[id] = get_currency(id) - amount
-	currency_changed.emit(id, progress.currencies[id])
+	if amount > 0:
+		currency_changed.emit(id, progress.currencies[id])
 	return true
+
+
+func get_upgrades() -> Array[UpgradeData]:
+	return _upgrades.duplicate()
+
+
+func get_upgrade_level(upgrade: UpgradeData) -> int:
+	if upgrade == null or upgrade.id.is_empty():
+		return 0
+	return clampi(progress.upgrade_levels.get(upgrade.id, 0), 0, upgrade.get_max_level())
+
+
+func get_next_cost(upgrade: UpgradeData) -> int:
+	return upgrade.cost_at(get_upgrade_level(upgrade)) if upgrade else -1
+
+
+func can_buy_upgrade(upgrade: UpgradeData) -> bool:
+	return not _upgrade_purchase_in_progress and can_afford(UPGRADE_CURRENCY, get_next_cost(upgrade))
+
+
+func buy_upgrade(upgrade: UpgradeData) -> bool:
+	if not can_buy_upgrade(upgrade):
+		return false
+	var cost: int = get_next_cost(upgrade)
+	var next_level: int = get_upgrade_level(upgrade) + 1
+	var candidate: PlayerProgress = progress.snapshot()
+	if not _debit_currency(candidate, UPGRADE_CURRENCY, cost):
+		return false
+	candidate.upgrade_levels[upgrade.id] = next_level
+	var apply_purchase: Callable = _finish_upgrade_purchase.bind(candidate, upgrade, next_level, cost)
+	# Signal đồng bộ có thể gọi mua lại. Chặn tới khi cả giao dịch đã báo xong.
+	_upgrade_purchase_in_progress = true
+	var purchased: bool
+	if SaveManager.is_saving_blocked():
+		# Phiên DEV vẫn cho thử mua, mọi thay đổi chỉ nằm trong bộ nhớ.
+		apply_purchase.call()
+		purchased = true
+	else:
+		purchased = SaveManager.save_upgrade_transaction(candidate, apply_purchase)
+	_upgrade_purchase_in_progress = false
+	return purchased
 
 
 ## Số đang có của một vật phẩm (theo số lượng, hoặc theo cờ với chìa khóa)
@@ -324,7 +369,10 @@ func is_charm_equipped(id: StringName) -> bool:
 
 
 func get_charm_notches() -> int:
-	return progress.charm_notches if progress.charm_notches >= 0 else _new_game.charm_notches
+	var total: int = progress.charm_notches if progress.charm_notches >= 0 else _new_game.charm_notches
+	for upgrade: UpgradeData in _upgrades:
+		total += upgrade.effect.get_notch_bonus(get_upgrade_level(upgrade))
+	return total
 
 
 ## Số ô khắc đang bị bùa đeo chiếm
@@ -513,6 +561,31 @@ func get_player_energy() -> int:
 
 func set_player_energy(value: int) -> void:
 	_player_energy = value
+
+
+func _finish_upgrade_purchase(candidate: PlayerProgress, upgrade: UpgradeData, level: int, cost: int) -> void:
+	progress.upgrade_levels[upgrade.id] = level
+	if cost > 0:
+		progress.currencies[UPGRADE_CURRENCY] = candidate.currencies[UPGRADE_CURRENCY]
+	# Chốt tiền và cấp cùng nhau để hồi sinh giữ trọn giao dịch.
+	_committed = candidate
+	upgrade_changed.emit(upgrade, level)
+	if cost > 0:
+		currency_changed.emit(UPGRADE_CURRENCY, get_currency(UPGRADE_CURRENCY))
+	if upgrade.effect.get_notch_bonus(level) != upgrade.effect.get_notch_bonus(level - 1):
+		charms_changed.emit()
+	progress_changed.emit()
+
+
+func _debit_currency(target: PlayerProgress, id: StringName, amount: int) -> bool:
+	if not _is_valid_currency_call(id, amount):
+		return false
+	var balance: int = target.currencies.get(id, 0)
+	if amount > balance:
+		return false
+	if amount > 0:
+		target.currencies[id] = balance - amount
+	return true
 
 
 ## Kỹ năng khởi đầu luôn có, kể cả save cũ tạo trước khi thêm chúng. Không phát signal: không phải vừa nhặt

@@ -1,6 +1,5 @@
 extends Node
-## Autoload "SaveManager": ghi/đọc tiến trình ra file JSON. Chỉ tự lưu khi chạm checkpoint (GameState.progress_committed):
-## thoát game giữa chừng thì lần sau vào lại đúng trạng thái ở checkpoint gần nhất.
+## Autoload "SaveManager": ghi/đọc tiến trình ra file JSON. Các lần lưu giữa checkpoint giữ nguyên điểm hồi sinh.
 ## Có SLOT_COUNT ô hồ sơ, mỗi ô một file; mọi hàm đọc/ghi làm trên ô đang chọn (current_slot).
 ## Lưu đường dẫn res:// thay vì file .tres: đọc .tres từ bên ngoài có thể chạy script nhúng trong đó.
 ## Phải đứng sau GameState trong danh sách autoload.
@@ -12,13 +11,15 @@ signal slot_deleted(slot: int)
 
 const SLOT_COUNT := 4
 const SLOT_FILE_FORMAT := "save_%d.json"
+const TEMP_SUFFIX := ".tmp"
+const BACKUP_SUFFIX := ".bak"
 ## Ghi nhớ ô dùng lần cuối: chạy thẳng một khu bằng F6 vẫn nạp đúng hồ sơ đang chơi
 const META_FILE := "save_meta.cfg"
 ## File save trước khi có nhiều ô: tự chuyển sang ô 1 lần đầu chạy bản mới
 const LEGACY_PATH := "user://savegame.json"
 const PHYSICS_DRAIN := preload("res://ui/transition/scene_physics_drain.gd")
 ## Tăng khi đổi định dạng file, kèm xử lý chuyển đổi trong from_dict
-const SAVE_VERSION := 6
+const SAVE_VERSION := 7
 
 var current_slot: int = 1
 ## Thư mục chứa các file hồ sơ. Test đổi sang thư mục riêng để không bao giờ đụng save thật của người chơi
@@ -61,19 +62,20 @@ func get_slot_path(slot: int) -> String:
 
 
 func slot_has_save(slot: int) -> bool:
-	return FileAccess.file_exists(get_slot_path(slot))
+	return FileAccess.file_exists(_readable_slot_path(slot))
 
 
 ## Đọc tiến trình của một ô để hiện trên menu, KHÔNG nạp vào GameState. Ô trống / hỏng trả về null
 func peek_slot(slot: int) -> PlayerProgress:
-	var data := _read_dict(get_slot_path(slot))
+	var data := _read_dict(_readable_slot_path(slot))
 	return from_dict(data) if not data.is_empty() else null
 
 
 func delete_slot(slot: int) -> void:
 	var path := get_slot_path(slot)
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	for suffix: String in [BACKUP_SUFFIX, TEMP_SUFFIX, ""]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
 	slot_deleted.emit(slot)
 
 
@@ -87,7 +89,7 @@ func get_continue_slot() -> int:
 	for slot in range(1, SLOT_COUNT + 1):
 		if not slot_has_save(slot):
 			continue
-		var time := FileAccess.get_modified_time(get_slot_path(slot))
+		var time := FileAccess.get_modified_time(_readable_slot_path(slot))
 		if time > best_time:
 			best_time = time
 			best = slot
@@ -108,31 +110,23 @@ func is_saving_blocked() -> bool:
 
 
 func save_game() -> bool:
-	if _saving_blocked:
-		return false
-	var path := get_slot_path(current_slot)
-	var temp := path + ".tmp"
-	var file := FileAccess.open(temp, FileAccess.WRITE)
-	if file == null:
-		push_error("SaveManager: không ghi được file tạm (lỗi %d)" % FileAccess.get_open_error())
-		return false
-	file.store_string(JSON.stringify(to_dict(GameState.progress), "\t"))
-	file.close()
-
-	# Ghi file tạm xong mới thay file chính: crash giữa chừng không làm hỏng save cũ
-	var dir := DirAccess.open(path.get_base_dir())
-	if dir.file_exists(path.get_file()):
-		dir.remove(path.get_file())
-	var error := dir.rename(temp.get_file(), path.get_file())
-	if error != OK:
-		push_error("SaveManager: không đổi tên file save (lỗi %d)" % error)
+	if not _write_progress(GameState.progress):
 		return false
 	saved.emit()
 	return true
 
 
+## Chỉ áp giao dịch vào phiên chơi sau khi bản lưu mới đã thay file cũ.
+func save_upgrade_transaction(candidate: PlayerProgress, apply: Callable) -> bool:
+	if not apply.is_valid() or not _write_progress(candidate):
+		return false
+	apply.call()
+	saved.emit()
+	return true
+
+
 func load_game() -> bool:
-	var data := _read_dict(get_slot_path(current_slot))
+	var data := _read_dict(_readable_slot_path(current_slot))
 	if data.is_empty():
 		return false
 	GameState.replace_progress(from_dict(data))
@@ -195,6 +189,7 @@ func to_dict(progress: PlayerProgress) -> Dictionary:
 		"charms": _serialize_ids(progress.charms),
 		"equipped_charms": _serialize_ids(progress.equipped_charms),
 		"charm_notches": progress.charm_notches,
+		"upgrade_levels": _serialize_counts(progress.upgrade_levels),
 		# Hướng dẫn đã mở khóa
 		"tutorials": _serialize_ids(progress.unlocked_tutorials),
 	}
@@ -257,6 +252,7 @@ func from_dict(data: Dictionary) -> PlayerProgress:
 	# Save cũ chưa có vật phẩm / cấp / bùa: để trống (cấp 1, chưa có bùa, số ô khắc theo NewGameData)
 	_read_counts(data.get("items", {}), progress.items)
 	_read_counts(data.get("ability_levels", {}), progress.ability_levels)
+	_read_counts(data.get("upgrade_levels", {}), progress.upgrade_levels)
 	_read_ids(data.get("charms", []), progress.charms)
 	_read_ids(data.get("equipped_charms", []), progress.equipped_charms)
 	# Hướng dẫn đã mở khóa
@@ -270,6 +266,49 @@ func from_dict(data: Dictionary) -> PlayerProgress:
 	if data.has("soul_jade") and not progress.currencies.has(&"soul_jade"):
 		_read_currency(progress, &"soul_jade", data["soul_jade"])
 	return progress
+
+
+func _readable_slot_path(slot: int) -> String:
+	var path := get_slot_path(slot)
+	return path if FileAccess.file_exists(path) else path + BACKUP_SUFFIX
+
+
+func _write_progress(progress: PlayerProgress) -> bool:
+	if _saving_blocked:
+		return false
+	var path := get_slot_path(current_slot)
+	var temp := path + TEMP_SUFFIX
+	var file := FileAccess.open(temp, FileAccess.WRITE)
+	if file == null:
+		push_error("SaveManager: không ghi được file tạm (lỗi %d)" % FileAccess.get_open_error())
+		return false
+	var written: bool = file.store_string(JSON.stringify(to_dict(progress), "\t"))
+	file.flush()
+	var error := file.get_error()
+	file.close()
+	if not written or error != OK:
+		push_error("SaveManager: ghi file save chưa hoàn tất (lỗi %d)" % error)
+		return false
+	var dir := DirAccess.open(path.get_base_dir())
+	if dir == null:
+		return false
+	var filename := path.get_file()
+	var backup := filename + BACKUP_SUFFIX
+	# Giữ bản cũ để phục hồi cả khi game tắt giữa hai lần đổi tên.
+	if dir.file_exists(filename):
+		error = dir.rename(filename, backup)
+		if error != OK:
+			push_error("SaveManager: không giữ được file save cũ (lỗi %d)" % error)
+			return false
+	error = dir.rename(temp.get_file(), filename)
+	if error != OK:
+		if dir.file_exists(backup):
+			dir.rename(backup, filename)
+		push_error("SaveManager: không đổi tên file save (lỗi %d)" % error)
+		return false
+	if dir.file_exists(backup):
+		dir.remove(backup)
+	return true
 
 
 func _serialize_counts(counts: Dictionary[StringName, int]) -> Dictionary:

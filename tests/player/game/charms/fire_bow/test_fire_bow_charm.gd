@@ -121,8 +121,11 @@ func _run() -> void:
 	_check(_fiery_shots == [true, true], "TC9 cả hai tên có lửa")
 	_check(_shot_frames.size() == 2 and absf(float(_shot_frames[1] - _shot_frames[0]) / Engine.physics_ticks_per_second - 0.2) < 0.001,
 		"TC9 hai phát cách nhau 0,20 giây")
-	_check(_last_damage == base_damage * 2 and _last_cost == 1, "TC9 hai tên thực sự trúng, tổng một linh lực")
-	await _shoot(false)
+	_check(_last_damage == base_damage * 2 and _last_cost == 2, "TC9 hai tên thực sự trúng, tổng hai linh lực")
+	await _shoot(1)
+	_check(_fiery_shots == [true] and _last_damage == base_damage and _last_cost == 1,
+		"TC9 còn một linh lực thì bắn một tên lửa")
+	await _shoot(0)
 	_check(_shot_frames.is_empty() and _last_cost == 0, "TC10 hết linh lực không bắn, không tạo lửa")
 	await _at_checkpoint()
 	_check(GameState.unequip_charm(CHARM.id), "TC11 tháo Hỏa Tiễn")
@@ -278,7 +281,7 @@ func _at_checkpoint() -> void:
 	await _frames(12)
 
 
-func _shoot(refill: bool = true) -> void:
+func _shoot(energy_budget: int = -1) -> void:
 	await _wait(0.8)
 	_burnable.extinguish()
 	_health.heal_full()
@@ -288,7 +291,7 @@ func _shoot(refill: bool = true) -> void:
 	_draw_element = &""
 	_player.teleport(_target.global_position + Vector3(0.0, 0.1, TARGET_DISTANCE), Vector3.FORWARD)
 	await _frames(10)
-	_player.energy.set_current(_player.energy.get_max() if refill else 0)
+	_player.energy.set_current(_player.energy.get_max() if energy_budget < 0 else energy_budget)
 	var energy_before: int = _player.energy.current
 	var health_before: int = _health.current_health
 	Input.action_press(&"aim")

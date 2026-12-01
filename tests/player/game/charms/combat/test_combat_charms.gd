@@ -13,7 +13,7 @@ extends Node
 ##     Đòn bị bất tử chặn (không mất máu) không kích hoạt.
 ## UC3 Linh Khí: năng lượng tối đa +2, HUD vẽ đúng số ô mới. Tháo khi đang đầy: năng lượng hiện tại kẹp về mức cũ,
 ##     HUD về số ô cũ. Dựng lại scene khi đang đeo: vẫn +2, không thành +4.
-## UC4 Ưng Nhãn: mỗi lần nhả dây bắn hai mũi liên tiếp cách 0,20 s, tổng tốn 1 năng lượng; mỗi mũi giữ sát thương gốc.
+## UC4 Ưng Nhãn: mỗi lần nhả dây bắn tối đa hai mũi cách 0,20 s. Mỗi mũi giữ sát thương và phí năng lượng gốc.
 ##     Chỉ mũi đầu có fusion. Không đổi thời gian kéo/hồi cung. Tháo bùa thì lại bắn một mũi.
 ##
 ## ===== TEST CASE =====
@@ -32,7 +32,7 @@ extends Node
 ## TC12 (UC3) Năng lượng tối đa cơ bản N; đeo Linh Khí -> N+2, HUD hiện N+2.
 ## TC13 (UC3) Đầy năng lượng N+2, tháo -> tối đa N, hiện tại <= N, HUD N.
 ## TC14 (UC3) Đeo, dựng lại scene -> tối đa N+2 (không N+4), hiện tại <= tối đa.
-## TC15 (UC4) Đeo: hai đạn thật, tổng tốn 1 năng lượng, sát thương từng mũi giữ nguyên, không đổi frame kéo.
+## TC15 (UC4) Đủ năng lượng: hai đạn thật, tốn 2 năng lượng, sát thương từng mũi và thời gian kéo giữ nguyên.
 ##     Phẫn Nộ cộng cho cả hai mũi gốc; bắn lại không tạo thêm đạn ngoài pool đã làm nóng.
 ## TC16 (UC4) Thả sớm/thiếu năng lượng không bắn; Gió/Lửa chỉ có một vệt fusion cho hai mũi.
 ##     Tháo bùa: lại một mũi, tốn 1 năng lượng, thời gian kéo không đổi.
@@ -293,7 +293,7 @@ func _tc15_tc16_keen_eye() -> void:
 	# Phép đo số đạn giữ dư hai frame; phép đo ngưỡng kéo đã được kiểm riêng bên trên.
 	var full_hold: int = maxi(f0, f1) + 2
 	var twin: Vector2i = await _probe_volley(full_hold)
-	_check(twin == Vector2i(2, 1), "TC15 đeo: 2 mũi, tổng 1 năng lượng (đang %s)" % twin)
+	_check(twin == Vector2i(2, 2), "TC15 đeo: 2 mũi, tổng 2 năng lượng (đang %s)" % twin)
 	_check(_arrows_before_followup == 1, "TC15 ngay sau nhả dây chỉ có một mũi, không bắn đồng thời")
 	var gap: float = float(_second_arrow_frame - _first_arrow_frame) / float(Engine.physics_ticks_per_second)
 	_check(is_equal_approx(gap, 0.20), "TC15 hai phát cách nhau %.3f s" % gap)
@@ -308,11 +308,12 @@ func _tc15_tc16_keen_eye() -> void:
 	await _probe_volley(full_hold)
 	_check(pool.get_total_created() == prepared, "TC15 pool dùng lại, không tạo thêm tên trong các lượt bắn")
 	_check(await _probe_volley(maxi(f1 - 2, 0)) == Vector2i.ZERO, "TC16 thả sớm: không tạo mũi tên và không trừ năng lượng")
+	_check(await _probe_volley(full_hold, 1) == Vector2i(1, 1), "TC16 còn một năng lượng: bắn một mũi")
 	_check(await _probe_volley(full_hold, 0) == Vector2i.ZERO, "TC16 thiếu năng lượng: không bắn cả hai mũi")
 	await _stand_before("Dummy2", 12.0)
 	for element: StringName in [&"wind", &"fire"]:
 		_check(GameState.fuse(element, WeaponData.Slot.BOW), "TC16 ghép cung " + String(element))
-		_check(await _probe_volley(full_hold) == Vector2i(2, 1), "TC16 cung ghép vẫn bắn 2 mũi, tốn 1 năng lượng")
+		_check(await _probe_volley(full_hold) == Vector2i(2, 2), "TC16 cung ghép vẫn bắn 2 mũi, tốn 2 năng lượng")
 		var fusion: FusionData = GameState.FUSIONS.get_fusion(WeaponData.Slot.BOW, element)
 		for effect: FusionEffect in fusion.effects:
 			var scene: PackedScene = effect.get(&"flight_scene") as PackedScene
@@ -403,7 +404,7 @@ func _tc16_interruptions(frames: int) -> void:
 			_check(_followup_clip == action_clip, "TC16 không ghi đè clip " + String(interruption))
 		else:
 			_check(_arrow_events == 1 and not _p.has_pending_bow_shots(), "TC16 hủy phát thứ hai khi " + String(interruption))
-		_check(energy_before - _p.energy.current == 1, "TC16 ngắt hành động vẫn chỉ trừ một năng lượng")
+		_check(energy_before - _p.energy.current == _arrow_events, "TC16 chỉ trừ phí các mũi đã phóng khi " + String(interruption))
 		_p.set_controls_enabled(true)
 		if interruption == &"unequip":
 			GameState.equip_charm(_keen.id)
@@ -419,7 +420,7 @@ func _tc16_extremes(frames: int) -> void:
 	var interval: float = _p.bow_volley_interval
 	var limit: int = _p.bow_volley_limit
 	_p.bow_volley_interval = 0.0
-	_check(await _probe_volley(frames) == Vector2i(2, 1), "TC16 khoảng cách 0: vẫn bắn đủ hai phát, không vòng lặp tức thời")
+	_check(await _probe_volley(frames) == Vector2i(2, 2), "TC16 khoảng cách 0: đủ hai phát và tính phí từng mũi")
 	_check(_second_arrow_frame - _first_arrow_frame == 1, "TC16 khoảng cách 0: hai phát ở hai bước vật lý liên tiếp")
 	_p.bow_volley_interval = 1000.0
 	await _begin_volley(frames)
@@ -433,7 +434,9 @@ func _tc16_extremes(frames: int) -> void:
 	_check(await _probe_volley(frames) == Vector2i(1, 1), "TC16 giới hạn 0: kẹp về một phát")
 	_p.bow_volley_limit = 999999
 	_p.stats.set_bonus(&"bow_extra_projectiles", &"test_volley", 999999.0)
-	_check(await _probe_volley(frames) == Vector2i(8, 1), "TC16 chỉ số rất lớn: kẹp tám phát, tổng một năng lượng")
+	_p.stats.set_bonus(Player.MAX_ENERGY_STAT, &"test_volley_budget", 8.0)
+	_check(await _probe_volley(frames) == Vector2i(8, 8), "TC16 chỉ số rất lớn: kẹp tám phát, tổng tám năng lượng")
+	_p.stats.remove_bonus(Player.MAX_ENERGY_STAT, &"test_volley_budget")
 	_p.stats.set_bonus(&"bow_extra_projectiles", &"test_volley", -999999.0)
 	_check(await _probe_volley(frames) == Vector2i(1, 1), "TC16 chỉ số âm: vẫn một phát")
 	_p.stats.remove_bonus(&"bow_extra_projectiles", &"test_volley")

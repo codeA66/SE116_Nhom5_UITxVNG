@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://ui/menus/inventory/pages/weapons/weapons_page.tscn" id="14_weapons"]
 
 [sub_resource type="ShaderMaterial" id="Backdrop"]
+resource_local_to_scene = true
 shader = ExtResource("3_vignette")
 shader_parameter/edge_strength = 0.7
 shader_parameter/base_dim = 0.55
@@ -43,7 +44,8 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Frame" type="Control" parent="."]
+[node name="CharmFrame" type="Control" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -110,11 +112,13 @@ layout_mode = 2
 horizontal_alignment = 1
 
 [node name="Rule" type="Control" parent="Header/Tabs/Center"]
-custom_minimum_size = Vector2(260, 20)
+custom_minimum_size = Vector2(104, 1)
 layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 2
 script = ExtResource("7_rule")
-flourish = true
+color = Color(0.45, 0.47, 0.44, 0.53)
+diamond_size = 0.0
 flourish_size = 8.0
 
 [node name="Next" type="HBoxContainer" parent="Header/Tabs"]
@@ -175,9 +179,11 @@ layout_mode = 1
 
 [node name="ElementsPage" parent="Body/Columns/Pages/TabPages" instance=ExtResource("9_elements")]
 layout_mode = 1
+animate_selection = true
 
 [node name="WeaponsPage" parent="Body/Columns/Pages/TabPages" instance=ExtResource("14_weapons")]
 layout_mode = 1
+animate_selection = true
 
 [node name="HelpPages" type="Control" parent="Body/Columns/Pages"]
 layout_mode = 1
@@ -190,6 +196,10 @@ mouse_filter = 2
 
 [node name="TutorialsPage" parent="Body/Columns/Pages/HelpPages" instance=ExtResource("12_tutorials")]
 layout_mode = 1
+
+[node name="FocusMark" type="Control" parent="Body/Columns/Pages"]
+visible = false
+mouse_filter = 2
 
 [node name="Detail" parent="Body/Columns" instance=ExtResource("8_detail")]
 layout_mode = 2

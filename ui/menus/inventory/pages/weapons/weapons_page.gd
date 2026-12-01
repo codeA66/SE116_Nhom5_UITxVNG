@@ -11,7 +11,6 @@ extends MenuPage
 ## Mỗi nhóm: {heading: Label, grid: GridContainer, empty: Label, tiles: Array[WeaponTile]} theo slot
 var _groups: Dictionary[int, Dictionary] = {}
 
-@onready var _scroll: ScrollContainer = $Scroll
 @onready var _list: VBoxContainer = $Scroll/Groups
 
 
@@ -20,8 +19,10 @@ func setup_style(menu_style: InventoryStyle) -> void:
 	_list.add_theme_constant_override(&"separation", style.weapon_group_gap)
 	for value: int in WeaponData.Slot.values():
 		_build_group(value)
-	# Số cột theo bề rộng trang: chỉ tính lại khi trang đổi cỡ, không chạy mỗi frame
-	_scroll.resized.connect(_update_columns)
+
+
+func get_custom_detail_width() -> float:
+	return 590.0
 
 
 func get_group_tiles(slot: WeaponData.Slot) -> Array[WeaponTile]:
@@ -44,11 +45,14 @@ func refresh() -> void:
 		var group: Dictionary = _groups[slot]
 		var owned := GameState.get_owned_weapons(slot as WeaponData.Slot)
 		var equipped := GameState.get_weapon_in_slot(slot as WeaponData.Slot)
+		var bonus: int = player.get_weapon_damage_stat_bonus(slot as WeaponData.Slot) if player else 0
 		var tiles: Array = group["tiles"]
 		var grid: GridContainer = group["grid"]
 		while tiles.size() < owned.size():
 			var tile := WeaponTile.new()
-			tile.custom_minimum_size = style.weapon_tile_size
+			tile.custom_minimum_size = Vector2(250.0, 68.0)
+			tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tile.zoom_on_focus = false
 			bind_tile(tile)
 			tile.activated.connect(_on_tile_activated)
 			grid.add_child(tile)
@@ -58,9 +62,10 @@ func refresh() -> void:
 			grid.remove_child(tile)
 			tile.queue_free()
 		for index in owned.size():
-			(tiles[index] as WeaponTile).setup(owned[index], owned[index] == equipped, _group_title(slot))
+			var weapon: WeaponData = owned[index]
+			var gets_bonus: bool = weapon.is_ranged() == (slot == WeaponData.Slot.BOW)
+			(tiles[index] as WeaponTile).setup(weapon, weapon == equipped, _group_title(slot), bonus if gets_bonus else 0)
 		(group["empty"] as Label).visible = owned.is_empty()
-	_update_columns()
 	if is_instance_valid(_last_focus) and _last_focus.has_focus():
 		detail_changed.emit(_last_focus.get_detail())
 
@@ -84,8 +89,7 @@ func _build_group(slot: int) -> void:
 	heading.add_theme_color_override(&"font_color", style.dim)
 	var grid := GridContainer.new()
 	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	grid.add_theme_constant_override(&"h_separation", style.weapon_tile_gap)
-	grid.add_theme_constant_override(&"v_separation", style.weapon_tile_gap)
+	grid.add_theme_constant_override(&"v_separation", 10)
 	var empty := Label.new()
 	empty.text = tr(empty_group_text)
 	empty.add_theme_font_size_override(&"font_size", style.body_font)
@@ -103,10 +107,3 @@ func _build_group(slot: int) -> void:
 
 func _group_title(slot: int) -> String:
 	return group_titles[slot] if slot < group_titles.size() else str(slot)
-
-
-func _update_columns() -> void:
-	var cell := style.weapon_tile_size.x + float(style.weapon_tile_gap)
-	var columns := maxi(1, int((_scroll.size.x + float(style.weapon_tile_gap)) / cell))
-	for slot: int in _groups:
-		(_groups[slot]["grid"] as GridContainer).columns = columns

@@ -7,8 +7,10 @@ enum Slot { SWORD, BOW }
 @export var slot: Slot = Slot.SWORD
 
 @export var display_name: String = ""
-## Biểu tượng trên màn Tab (ô vũ khí); trống = vẽ chữ cái đầu
+## Biểu tượng gọn cho HUD và các ô nhỏ dùng chung.
 @export var icon: Texture2D
+## Tranh vũ khí trong inventory. Vũ khí cũ dùng lại icon nếu chưa có tranh.
+@export var menu_art: Texture2D
 ## Mô tả ngắn trên màn Tab
 @export_multiline var description: String = ""
 ## Model gắn vào tay khi cầm và hiển thị khi nằm trên đất
@@ -34,17 +36,26 @@ func is_ranged() -> bool:
 	return projectile_scene != null
 
 
+func get_menu_art() -> Texture2D:
+	return menu_art if menu_art else icon
+
+
 ## Chỉ số hiện trên màn Tab: mỗi dòng {label, value}. Loại vũ khí mới ghi đè để thêm chỉ số riêng, không sửa màn Tab
-func get_stats() -> Array[Dictionary]:
+func get_stats(damage_bonus: int = 0) -> Array[Dictionary]:
 	var stats: Array[Dictionary] = []
 	var damage := 0
 	for attack in combo:
 		if attack:
 			damage = maxi(damage, attack.damage)
-	stats.append({"label": "Sát thương", "value": str(damage)})
+	stats.append({"label": "Sát thương", "value": str(_damage_with_bonus(damage, damage_bonus))})
 	if combo.size() > 1:
 		stats.append({"label": "Chuỗi đòn", "value": tr("%d nhát") % combo.size()})
 	stats.append({"label": "Tầm đánh", "value": "%s m" % String.num(attack_range, 1)})
 	if energy_cost > 0:
 		stats.append({"label": "Năng lượng", "value": tr("%d ô / đòn") % energy_cost})
 	return stats
+
+
+func _damage_with_bonus(damage: int, bonus: int) -> int:
+	# DamageInfo chỉ cộng bonus khi bản thân đòn gây sát thương.
+	return damage + maxi(bonus, 0) if damage > 0 else damage

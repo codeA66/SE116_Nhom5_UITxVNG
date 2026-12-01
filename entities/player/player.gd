@@ -12,6 +12,8 @@ signal bow_draw_progress(amount: float)
 signal bow_draw_cancelled
 signal bow_enemy_hit
 signal bow_enemy_hit_contact(hurtbox: HurtboxComponent, position: Vector3, direction: Vector3)
+## Bảng vũ khí cập nhật cả lúc nâng cấp lẫn lúc buff tạm thời đổi.
+signal weapon_damage_changed
 signal targetability_changed(targetable: bool)
 ## Vừa dùng kỹ năng gió, bắt đầu thời gian hồi (tính cả thời gian ra đòn)
 signal wind_blast_cooldown_started(duration: float)
@@ -32,6 +34,8 @@ signal combat_action_committed(element_id: StringName, skill_id: StringName)
 const MAX_HEALTH_STAT := &"max_health"
 const MAX_ENERGY_STAT: StringName = &"max_energy"
 const WEAPON_DAMAGE_BONUS_STAT: StringName = &"weapon_damage_bonus"
+const SWORD_DAMAGE_BONUS_STAT: StringName = &"sword_damage_bonus"
+const BOW_DAMAGE_BONUS_STAT: StringName = &"bow_damage_bonus"
 const BOW_EXTRA_PROJECTILES_STAT: StringName = &"bow_extra_projectiles"
 const CHARM_WALK_SPEED_STAT: StringName = &"charm_walk_speed"
 const MAX_BOW_VOLLEY_PROJECTILES: int = 8
@@ -162,6 +166,7 @@ var _fusion_warmup_prepared: bool = false
 @onready var interactor: InteractorComponent = $Interactor
 @onready var health: HealthComponent = $HealthComponent
 @onready var _charms: CharmHolder = $CharmHolder
+@onready var _upgrades: UpgradeApplier = $UpgradeApplier
 @onready var _hurtbox: HurtboxComponent = $HurtboxComponent
 @onready var _camera_rig: CameraRig = $CameraRig
 @onready var _camera: Camera3D = $CameraRig/Camera3D
@@ -187,6 +192,7 @@ func _ready() -> void:
 	_base_max_health = health.max_health
 	stats.changed.connect(_on_stat_changed)
 	_charms.refresh()
+	_upgrades.bind_stats(stats)
 	# Máu được giữ qua các lần chuyển khu (player là object mới mỗi khu)
 	var kept_health := GameState.get_player_health()
 	if kept_health > 0:
@@ -386,9 +392,16 @@ func get_weapon_damage_bonus(origin: Node, attack: AttackData) -> int:
 		var weapon: WeaponData = get_weapon()
 		if weapon == null or weapon.slot != WeaponData.Slot.SWORD or weapon.is_ranged() or not weapon.combo.has(attack):
 			return 0
-	elif not origin is ArrowProjectile or not _weapon_damage_projectiles.has(origin):
-		return 0
-	return maxi(roundi(stats.get_bonus(WEAPON_DAMAGE_BONUS_STAT)), 0)
+		return get_weapon_damage_stat_bonus(WeaponData.Slot.SWORD)
+	if origin is ArrowProjectile and _weapon_damage_projectiles.has(origin):
+		return get_weapon_damage_stat_bonus(WeaponData.Slot.BOW)
+	return 0
+
+
+## Dùng chung cách làm tròn giữa đòn thật và chi tiết vũ khí trong túi đồ.
+func get_weapon_damage_stat_bonus(slot: WeaponData.Slot) -> int:
+	var specific_stat: StringName = SWORD_DAMAGE_BONUS_STAT if slot == WeaponData.Slot.SWORD else BOW_DAMAGE_BONUS_STAT
+	return maxi(roundi(stats.get_bonus(WEAPON_DAMAGE_BONUS_STAT) + stats.get_bonus(specific_stat)), 0)
 
 
 ## Đúng khi đang cầm vũ khí, có lệnh đánh trong buffer và đủ năng lượng (cung tiêu năng lượng mỗi phát)
@@ -574,7 +587,7 @@ func turn_bow_toward(direction: Vector3, rate: float, delta: float) -> void:
 	model.rotation.y = target if rate < 0.0 else lerp_angle(model.rotation.y, target, 1.0 - exp(-rate * delta))
 
 
-## Một lần nhả dây chỉ tiêu năng lượng và phát hồi cung một lần, dù có nhiều mũi tên.
+## Hồi cung tính một lần khi nhả dây. Năng lượng trừ khi phóng từng mũi tên.
 func shoot_bow(draw: float) -> void:
 	cancel_bow_volley()
 	var bow := get_bow()
@@ -588,6 +601,9 @@ func shoot_bow(draw: float) -> void:
 	_bow_volley_speed = bow.get_shot_speed(draw)
 	_bow_volley_damage = bow.get_shot_damage(draw)
 	_bow_volley_left = get_bow_projectile_count() - 1
+	if _bow_volley_left > 0 and bow.energy_cost > 0:
+		# Chỉ xếp lịch những mũi có thể trả bằng số ô còn lại lúc nhả dây.
+		_bow_volley_left = mini(_bow_volley_left, floori(float(energy.current) / float(bow.energy_cost)))
 	_bow_volley_sent = 1
 	_fire_bow_projectile(bow, _bow_volley_direction, _bow_volley_speed, _bow_volley_damage, true)
 	_schedule_bow_followup()
@@ -610,6 +626,9 @@ func shoot_bow_followup() -> bool:
 	if not has_pending_bow_shots():
 		return false
 	if health.is_dead() or not controls_enabled or get_bow() != _bow_volley_weapon or _bow_volley_sent >= get_bow_projectile_count():
+		cancel_bow_volley()
+		return false
+	if not energy.spend(_bow_volley_weapon.energy_cost):
 		cancel_bow_volley()
 		return false
 	_bow_volley_left -= 1
@@ -1133,7 +1152,7 @@ func _schedule_bow_followup() -> void:
 
 
 func _on_bow_volley_timeout() -> void:
-	# Phát đã trả năng lượng thuộc lượt nhả dây, không phụ thuộc state lăn hoặc bị khựng.
+	# Loạt tên vẫn chạy qua trạng thái lăn hoặc khựng nếu còn đủ năng lượng.
 	if shoot_bow_followup():
 		_schedule_bow_followup()
 
@@ -1255,6 +1274,8 @@ func _on_died() -> void:
 
 
 func _on_stat_changed(stat: StringName) -> void:
+	if stat == WEAPON_DAMAGE_BONUS_STAT or stat == SWORD_DAMAGE_BONUS_STAT or stat == BOW_DAMAGE_BONUS_STAT:
+		weapon_damage_changed.emit()
 	if stat == BOW_EXTRA_PROJECTILES_STAT:
 		_warm_bow_volley_pool()
 		if _bow_volley_sent >= get_bow_projectile_count():

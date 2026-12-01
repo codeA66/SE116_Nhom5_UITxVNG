@@ -1,7 +1,7 @@
 class_name PlayerProgress
 extends Resource
 ## Tiến trình của người chơi: vũ khí, kỹ năng đã mở, cờ trạng thái thế giới.
-## Chỉ chứa dữ liệu. Mọi thay đổi phải đi qua GameState để phát signal; chỉ được ghi ra file khi chạm checkpoint.
+## Chỉ chứa dữ liệu. Mọi thay đổi đi qua GameState để báo cập nhật và chốt tiến trình.
 ## Thêm trường mới thì nhớ chép trong snapshot()
 
 @export var weapon: WeaponData
@@ -20,6 +20,8 @@ extends Resource
 @export var items: Dictionary[StringName, int] = {}
 ## Cấp kỹ năng đã nâng: AbilityData.id -> cấp (không có khóa = cấp 1)
 @export var ability_levels: Dictionary[StringName, int] = {}
+## Cấp nâng cấp theo id; chưa mua thì cấp 0.
+@export var upgrade_levels: Dictionary[StringName, int] = {}
 ## Bùa đã có và bùa đang đeo (theo CharmData.id)
 @export var charms: Array[StringName] = []
 @export var equipped_charms: Array[StringName] = []
@@ -49,6 +51,7 @@ func snapshot() -> PlayerProgress:
 	copy.currencies = currencies.duplicate()
 	copy.items = items.duplicate()
 	copy.ability_levels = ability_levels.duplicate()
+	copy.upgrade_levels = upgrade_levels.duplicate()
 	copy.charms = charms.duplicate()
 	copy.equipped_charms = equipped_charms.duplicate()
 	copy.charm_notches = charm_notches
