@@ -308,10 +308,12 @@ func _create_prompt_glyph(key_text: String) -> Control:
 	glyph.custom_minimum_size = Vector2(34.0, 32.0)
 	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	glyph.add_theme_font_size_override(&"font_size", 18)
-	glyph.add_theme_color_override(&"font_color", INK)
+	# Phím tối viền ngà, cùng kiểu gợi ý phím ở đáy túi đồ (KeyGlyph) để mọi gợi ý phím trong game giống nhau
+	glyph.add_theme_color_override(&"font_color", IVORY)
 	var cap: StyleBoxFlat = StyleBoxFlat.new()
-	cap.bg_color = IVORY
-	cap.border_color = Color("#b79b73")
+	cap.bg_color = Color(INK, 0.92)
+	cap.border_color = Color(IVORY, 0.85)
+	cap.set_border_width_all(2)
 	cap.border_width_bottom = 3
 	cap.set_corner_radius_all(5)
 	cap.content_margin_left = 8.0

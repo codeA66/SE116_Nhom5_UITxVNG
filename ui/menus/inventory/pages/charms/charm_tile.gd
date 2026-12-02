@@ -12,6 +12,9 @@ const MEDALLION_RADIUS: float = 0.39
 const INNER_RADIUS: float = 0.80
 const ICON_RATIO: float = 0.64
 const LOCK_RATIO: float = 0.19
+## Ô trống: số đoạn nét đứt và độ dài tay dấu cộng (theo bán kính)
+const EMPTY_DASHES: int = 12
+const EMPTY_PLUS_RATIO: float = 0.28
 const DIRECTION_ACTIONS: Dictionary[StringName, Vector2i] = {
 	&"ui_left": Vector2i.LEFT, &"move_left": Vector2i.LEFT,
 	&"ui_right": Vector2i.RIGHT, &"move_right": Vector2i.RIGHT,
@@ -121,10 +124,16 @@ func _draw_content(rect: Rect2) -> void:
 		return
 	var center: Vector2 = rect.get_center()
 	if mode == Mode.EMPTY_SLOT:
-		# Ô trống: chỉ một vòng tròn mờ để thấy còn chỗ đeo, không tranh mắt với bùa thật
+		# Ô trống: vòng nét đứt + dấu cộng nhỏ = "còn chỗ đeo", vẫn mờ để không tranh mắt với bùa thật
 		var empty_radius: float = minf(rect.size.x, rect.size.y) * MEDALLION_RADIUS
 		var empty_rim: Color = style.charm_preview_color if has_focus() else Color(style.charm_socket_edge, 0.8)
-		draw_arc(center, empty_radius, 0.0, TAU, ARC_STEPS, empty_rim, style.charm_border_width, true)
+		var dash: float = TAU / float(EMPTY_DASHES)
+		for index: int in EMPTY_DASHES:
+			draw_arc(center, empty_radius, dash * index, dash * (index + 0.55), ceili(float(ARC_STEPS) / EMPTY_DASHES) + 2,
+				empty_rim, style.charm_border_width, true)
+		var arm: float = empty_radius * EMPTY_PLUS_RATIO
+		draw_line(center - Vector2(arm, 0.0), center + Vector2(arm, 0.0), empty_rim, style.charm_border_width, true)
+		draw_line(center - Vector2(0.0, arm), center + Vector2(0.0, arm), empty_rim, style.charm_border_width, true)
 		return
 	var radius: float = minf(rect.size.x, rect.size.y) * MEDALLION_RADIUS
 	var line: float = style.charm_border_width
@@ -138,7 +147,8 @@ func _draw_content(rect: Rect2) -> void:
 	draw_arc(center, radius, 0.0, TAU, ARC_STEPS, rim, line, true)
 	draw_arc(center, radius * INNER_RADIUS, 0.0, TAU, ARC_STEPS, Color(rim, 0.38), line, true)
 	if not owned or charm == null:
-		draw_circle(center, radius * LOCK_RATIO, Color(rim, 0.60), true, -1.0, true)
+		# Bùa chưa tìm thấy: hình thoi rỗng, cùng hoạ tiết thoi của đường kẻ tiêu đề menu
+		_draw_diamond(center, radius * LOCK_RATIO * 1.6, Color(rim, 0.60), false)
 		return
 	var in_collection: bool = mode == Mode.COLLECTION
 	var dim: bool = in_collection and equipped

@@ -157,7 +157,7 @@ func _test_category_hierarchy_and_navigation() -> void:
 	await get_tree().process_frame
 	_assert(menu.visible, "Menu mở ra ở màn Tab")
 	_assert(menu._mode == InventoryMenu.Mode.TAB, "Đang ở màn Tab")
-	_assert(menu._currency_label.visible, "Tiền Soul Jade hiển thị ở màn Tab")
+	_assert(menu._currency_counter.visible, "Tiền Soul Jade hiển thị ở màn Tab")
 	var tab_pages := menu._tab_pages
 	_assert(tab_pages.size() == 4, "Màn Tab có đúng 4 trang")
 	_assert(tab_pages.size() == 4 and tab_pages[0] is CharmsPage and tab_pages[1] is ItemsPage and tab_pages[2] is ElementsPage 		and tab_pages[3] is WeaponsPage, "Thứ tự trang: Bùa, Vật phẩm, Nguyên tố, Vũ khí")
@@ -175,7 +175,7 @@ func _test_category_hierarchy_and_navigation() -> void:
 	await get_tree().process_frame
 	_assert(menu._mode == InventoryMenu.Mode.HELP, "Chuyển sang Sổ tay")
 	_assert(menu.get_current_page() is TutorialsPage, "Trang đang xem là Sổ tay")
-	_assert(not menu._currency_label.visible, "Tiền Soul Jade ẩn ở Sổ tay")
+	_assert(not menu._currency_counter.visible, "Tiền Soul Jade ẩn ở Sổ tay")
 	_assert(menu._help_pages.size() == 1, "Sổ tay chỉ có trang hướng dẫn (không còn Cài đặt / Thoát)")
 	menu._change_page(1)
 	await get_tree().process_frame

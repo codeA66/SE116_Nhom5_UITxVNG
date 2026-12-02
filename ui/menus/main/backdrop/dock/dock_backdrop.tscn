@@ -152,7 +152,7 @@ stretch_mode = 6
 [node name="Motes" type="CPUParticles2D" parent="Ambient"]
 material = SubResource("Additive")
 position = Vector2(1450, 260)
-amount = 14
+amount = 70
 lifetime = 9.0
 preprocess = 9.0
 texture = SubResource("DotTexture")
@@ -170,7 +170,7 @@ color_ramp = SubResource("MoteRamp")
 [node name="Embers" type="CPUParticles2D" parent="Ambient"]
 material = SubResource("Additive")
 position = Vector2(998, 318)
-amount = 24
+amount = 120
 lifetime = 4.5
 preprocess = 4.5
 randomness = 0.5
