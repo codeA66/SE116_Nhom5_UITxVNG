@@ -147,4 +147,3 @@ func _prepare() -> void:
 		_material.set_shader_parameter(&"opacity", 1.0)
 	preparation[&"done"] = true
 	preparation[&"running"] = false
-	print("SWORD_SHADER_PREP burst root_pass opacity=", prepare_opacity)
