@@ -43,7 +43,7 @@ func apply_style() -> void:
 	_label.add_theme_color_override(&"font_color",style.ivory)
 	_label.add_theme_color_override(&"font_outline_color",style.text_outline_color)
 	_label.add_theme_constant_override(&"outline_size",clampi(style.text_outline_size,0,8))
-	_display_name = currency.display_name if currency != null else ""
+	_display_name = currency.display_name if currency != null and style.currency_show_name else ""
 	_write_label()
 	_icon.queue_redraw()
 ## Tổng mới nhất phản ánh signal ngay cả khi chữ đang đếm tới tổng đó.

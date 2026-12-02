@@ -150,6 +150,8 @@ const Glyph = preload("res://ui/hud/skills/glyphs/hud_glyph.gd")
 @export var currency_appear_time: float = 0.12
 @export var currency_fade_time: float = 0.30
 @export var currency_texture: Texture2D
+## Hiện tên loại tiền trước con số. Tắt = chỉ icon + số (kiểu Silksong, đọc nhanh, không lẫn tiếng Anh)
+@export var currency_show_name: bool = false
 @export_group("Interaction prompt")
 @export var prompt_offset: Vector2 = Vector2(0,-68)
 @export var prompt_font: int = 21

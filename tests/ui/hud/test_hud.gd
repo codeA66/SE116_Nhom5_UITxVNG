@@ -258,7 +258,13 @@ func _currency_tests() -> void:
 	var skill_cluster: Control = actor.get_node("HUD/GameHud/SkillCluster") as Control
 	var row_before: Rect2 = skill_cluster.get_global_rect()
 	var label: Label = _counter.get_node(^"Count") as Label
-	_check(_counter.is_showing() and label.text=="%s  0" % _counter.currency.display_name,"Soul Jade hiện 0 và lấy tên từ CurrencyData")
+	_check(_counter.is_showing() and label.text=="0","Soul Jade hiện icon + số 0 (không kèm tên)")
+	# Bật lại tên trong style thì tên vẫn lấy từ CurrencyData
+	_counter.style.currency_show_name = true
+	_counter.apply_style()
+	_check(label.text=="%s  0" % _counter.currency.display_name,"currency_show_name bật lại tên từ CurrencyData")
+	_counter.style.currency_show_name = false
+	_counter.apply_style()
 	await _shot("jade_zero_at_rest")
 	GameState.add_currency(&"soul_jade",78)
 	_check(_counter.is_showing() and _counter.get_shown_value()==78,"Soul Jade signal cập nhật tổng ngay")
