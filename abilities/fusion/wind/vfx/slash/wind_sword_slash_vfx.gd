@@ -253,7 +253,6 @@ func _prepare() -> void:
 	if epoch == _epoch:
 		_ribbons.hide()
 		_material.set_shader_parameter(&"opacity", 0.0)
-	print("SWORD_SHADER_PREP main ", ELEMENT_ID, " root_pass opacity=", prepare_opacity)
 
 ## Đòn bị hủy (dash, kỹ năng): xoá nét chém ngay. Giữ burst trúng đòn đang chạy: đó là phản hồi của cú đã trúng
 func _on_cancelled() -> void:

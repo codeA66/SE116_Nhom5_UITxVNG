@@ -76,6 +76,20 @@ body {
 	margin: 0 auto;
 }
 
+#status-progress {
+	position: absolute;
+}
+
+/* Foxy: dòng chữ số MB đã tải, nằm ngay dưới thanh tiến trình */
+#status-detail {
+	position: absolute;
+	bottom: calc(10% - 2rem);
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	font-size: 0.95rem;
+	text-shadow: 0 1px 2px #000;
+}
+
 #status-notice {
 	background-color: #5b3943;
 	border-radius: 0.5rem;
@@ -104,6 +118,7 @@ body {
 		<div id="status">
 			<img id="status-splash" class="$GODOT_SPLASH_CLASSES" src="$GODOT_SPLASH" alt="">
 			<progress id="status-progress"></progress>
+			<div id="status-detail"></div>
 			<div id="status-notice"></div>
 		</div>
 
@@ -112,6 +127,9 @@ body {
 const GODOT_CONFIG = $GODOT_CONFIG;
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 const engine = new Engine(GODOT_CONFIG);
+// Foxy: dung lượng gốc (chưa nén) của từng gói, do dev/tools/package_web_itch.py ghi vào lúc đóng gói.
+// Để trống thì vẫn chạy, chỉ là thanh tiến trình chưa biết tổng.
+const FOXY_PACK_SIZES = /*FOXY_PACK_SIZES*/{};
 
 (function () {
 	const statusOverlay = document.getElementById('status');
@@ -197,19 +215,117 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	} else {
 		setStatusMode('progress');
-		// Foxy: itch.io giới hạn mỗi file 200 MB nên dữ liệu game chia làm 2 pck.
-		// Tải extra.pck vào hệ thống file ảo trước, autoload WebPackLoader sẽ nạp nó.
-		engine.preloadFile('extra.pck', 'extra.pck').then(() => engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
+		// Foxy: itch.io giới hạn mỗi file 200 MB nên dữ liệu game chia làm 2 pck (index.pck + extra.pck).
+		// Tải song song engine và cả 2 gói (trước đây tải lần lượt), tự đếm tiến trình vì Godot chỉ hiện
+		// thanh tiến trình khi biết dung lượng mọi file. Ưu tiên bản nén sẵn .br (nhỏ hơn ~1/3, itch không phải
+		// nén lúc gửi); nếu không phải dữ liệu pck thật (thiếu chữ ký GDPC) thì tải bản .pck thường.
+		const statusDetail = document.getElementById('status-detail');
+		const PCK_MAGIC = 0x43504447; // "GDPC"
+		const ATTEMPTS = 3;
+		const packs = [
+			{ name: GODOT_CONFIG['executable'] + '.pck', loaded: 0 },
+			{ name: 'extra.pck', loaded: 0 },
+		];
+		let engineLoaded = 0;
+		let engineTotal = 0;
+
+		function packTotal(pack) {
+			return FOXY_PACK_SIZES[pack.name] || GODOT_CONFIG['fileSizes'][pack.name] || 0;
+		}
+
+		function updateProgress() {
+			let loaded = engineLoaded;
+			let total = engineTotal;
+			let known = engineTotal > 0;
+			packs.forEach((pack) => {
+				loaded += pack.loaded;
+				const size = packTotal(pack);
+				known = known && size > 0;
+				total += size;
+			});
+			const mb = (bytes) => (bytes / 1048576).toFixed(0);
+			if (known && total > 0) {
+				statusProgress.value = Math.min(loaded, total);
+				statusProgress.max = total;
+				statusDetail.textContent = 'Đang tải dữ liệu game: ' + mb(loaded) + ' / ' + mb(total) + ' MB';
+			} else {
+				statusProgress.removeAttribute('value');
+				statusProgress.removeAttribute('max');
+				statusDetail.textContent = 'Đang tải dữ liệu game: ' + mb(loaded) + ' MB';
+			}
+		}
+
+		async function fetchBytes(url, pack) {
+			const response = await fetch(url);
+			if (!response.ok) {
+				throw new Error('HTTP ' + response.status + ' ' + url);
+			}
+			const reader = response.body.getReader();
+			const chunks = [];
+			let received = 0;
+			for (;;) {
+				const { done, value } = await reader.read();
+				if (done) {
+					break;
 				}
+				chunks.push(value);
+				received += value.length;
+				pack.loaded = received;
+				updateProgress();
+			}
+			const bytes = new Uint8Array(received);
+			let offset = 0;
+			chunks.forEach((chunk) => {
+				bytes.set(chunk, offset);
+				offset += chunk.length;
+			});
+			return bytes.buffer;
+		}
+
+		function isPck(buffer) {
+			return buffer.byteLength >= 4 && new DataView(buffer).getUint32(0, true) === PCK_MAGIC;
+		}
+
+		async function loadPack(pack) {
+			let lastError = null;
+			for (const url of [pack.name + '.br', pack.name]) {
+				for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+					try {
+						pack.loaded = 0;
+						const buffer = await fetchBytes(url, pack);
+						if (isPck(buffer)) {
+							pack.loaded = packTotal(pack) || buffer.byteLength;
+							updateProgress();
+							return buffer;
+						}
+						// Không phải pck thật (ví dụ máy chủ không giải nén .br): bỏ, thử bản tiếp theo
+						console.warn('[Foxy] ' + url + ' không phải dữ liệu pck, thử bản khác');
+						break;
+					} catch (err) {
+						lastError = err;
+						// .br không có trên máy chủ (404) thì chuyển sang .pck ngay, khỏi thử lại
+						if (String(err.message).startsWith('HTTP 404')) {
+							break;
+						}
+						await new Promise((resolve) => setTimeout(resolve, 1000));
+					}
+				}
+			}
+			throw lastError || new Error('Không tải được ' + pack.name);
+		}
+
+		engine.config.update({
+			'onProgress': function (current, total) {
+				engineLoaded = current;
+				engineTotal = total;
+				updateProgress();
 			},
-		})).then(() => {
+		});
+		updateProgress();
+		Promise.all([
+			engine.init(GODOT_CONFIG['executable']),
+			...packs.map((pack) => loadPack(pack).then((buffer) => engine.preloadFile(buffer, pack.name))),
+		]).then(() => engine.start({ 'args': ['--main-pack', packs[0].name] })).then(() => {
 			setStatusMode('hidden');
 		}, displayFailureNotice);
 	}

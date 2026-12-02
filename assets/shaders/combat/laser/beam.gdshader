@@ -18,13 +18,15 @@ uniform float warn_min_intensity : hint_range(0.0, 1.0) = 0.24;
 uniform float warn_max_intensity : hint_range(0.0, 1.0) = 0.8;
 uniform float warn_pulse_depth : hint_range(0.0, 1.0) = 0.32;
 
-instance uniform float ray_length = 1.0;
-instance uniform float ray_width = 0.4;
-instance uniform float envelope = 1.0;
-instance uniform float warn_progress = 0.0;
-instance uniform float warn_blink_rate = 10.0;
-instance uniform float flicker_offset = 0.0;
-instance uniform bool warning = false;
+// Tham số riêng từng tia dùng uniform thường + material riêng mỗi tia (LaserVfx), không dùng instance uniform:
+// trên WebGL (bản web) instance uniform không tới đúng từng tia nên phần lớn tia biến mất.
+uniform float ray_length = 1.0;
+uniform float ray_width = 0.4;
+uniform float envelope = 1.0;
+uniform float warn_progress = 0.0;
+uniform float warn_blink_rate = 10.0;
+uniform float flicker_offset = 0.0;
+uniform bool warning = false;
 
 void vertex() {
 	vec3 center = (MODELVIEW_MATRIX * vec4(0.0, 0.0, VERTEX.y * ray_length, 1.0)).xyz;

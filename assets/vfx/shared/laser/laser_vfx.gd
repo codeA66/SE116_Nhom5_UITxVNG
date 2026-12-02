@@ -27,14 +27,16 @@ var _flash_amount: float = 0.0
 func _ready() -> void:
 	if style == null:
 		return
-	_beam.material_override = style.beam_material
-	_warning.material_override = style.beam_material
-	_warning.set_instance_shader_parameter(&"warning", true)
+	# Mỗi tia / đốm sáng một bản sao material: tham số riêng đặt bằng uniform thường vì instance uniform
+	# không chạy đúng trên WebGL (bản web mất phần lớn tia). 4 material nhỏ mỗi tượng, không thêm draw call.
+	_beam.material_override = style.beam_material.duplicate()
+	_warning.material_override = style.beam_material.duplicate()
+	_set_param(_warning, &"warning", true)
 	_muzzle.position.z = -style.face_offset
-	_muzzle_flare.material_override = style.flare_material
-	_muzzle_flare.set_instance_shader_parameter(&"sprite_size", style.muzzle_flare_size)
-	_impact_flare.material_override = style.flare_material
-	_impact_flare.set_instance_shader_parameter(&"sprite_size", style.impact_flare_size)
+	_muzzle_flare.material_override = style.flare_material.duplicate()
+	_set_param(_muzzle_flare, &"sprite_size", style.muzzle_flare_size)
+	_impact_flare.material_override = style.flare_material.duplicate()
+	_set_param(_impact_flare, &"sprite_size", style.impact_flare_size)
 	_configure_particles(_charge, style.charge_motion, style.charge_amount, style.charge_lifetime)
 	_configure_particles(_muzzle_burst, style.muzzle_burst_motion, style.muzzle_burst_amount,
 		style.muzzle_burst_lifetime)
@@ -69,16 +71,16 @@ func _fit_ribbon(ribbon: MeshInstance3D, ray_length: float, width: float, offset
 	# Render cắt theo hộp của mesh gốc, nên hộp phải bao cả phần shader kéo dài.
 	var half_bounds: Vector3 = Vector3(width, width, ray_length * 0.5)
 	ribbon.custom_aabb = AABB(-half_bounds, half_bounds * 2.0)
-	ribbon.set_instance_shader_parameter(&"ray_length", ray_length)
-	ribbon.set_instance_shader_parameter(&"ray_width", width)
-	ribbon.set_instance_shader_parameter(&"flicker_offset", offset)
+	_set_param(ribbon, &"ray_length", ray_length)
+	_set_param(ribbon, &"ray_width", width)
+	_set_param(ribbon, &"flicker_offset", offset)
 
 
 func _start_warning(remaining: float, full_duration: float, ray_length: float, beam_width: float,
 		blink_rate: float, offset: float) -> void:
 	_fit_ribbon(_warning, ray_length, beam_width * style.beam_width_scale * style.warn_width_ratio,
 		offset)
-	_warning.set_instance_shader_parameter(&"warn_blink_rate", blink_rate)
+	_set_param(_warning, &"warn_blink_rate", blink_rate)
 	var initial_progress: float = 1.0 - clampf(remaining / full_duration, 0.0, 1.0)
 	_set_warn_progress(initial_progress)
 	_warning.show()
@@ -89,7 +91,7 @@ func _start_warning(remaining: float, full_duration: float, ray_length: float, b
 
 func _set_warn_progress(progress: float) -> void:
 	var brightness: float = style.warn_curve.sample_baked(progress) if style.warn_curve else progress
-	_warning.set_instance_shader_parameter(&"warn_progress", clampf(brightness, 0.0, 1.0))
+	_set_param(_warning, &"warn_progress", clampf(brightness, 0.0, 1.0))
 
 
 func _stop_warning() -> void:
@@ -107,7 +109,7 @@ func _start_beam(ray_length: float, wall_normal: Vector3, beam_width: float, off
 		_shutdown_animation = null
 	_beam_on = true
 	_fit_ribbon(_beam, ray_length, beam_width * style.beam_width_scale, offset)
-	_beam.set_instance_shader_parameter(&"envelope", 1.0)
+	_set_param(_beam, &"envelope", 1.0)
 	_beam.show()
 	_hits_wall = not wall_normal.is_zero_approx()
 	if _hits_wall:
@@ -137,9 +139,9 @@ func _set_flash(amount: float) -> void:
 
 func _set_flare_envelope(envelope: float) -> void:
 	var flash: float = _flash_amount * style.flash_strength
-	_muzzle_flare.set_instance_shader_parameter(&"strength", (style.muzzle_glow + flash) * envelope)
+	_set_param(_muzzle_flare, &"strength", (style.muzzle_glow + flash) * envelope)
 	if _hits_wall:
-		_impact_flare.set_instance_shader_parameter(&"strength", (style.impact_glow + flash) * envelope)
+		_set_param(_impact_flare, &"strength", (style.impact_glow + flash) * envelope)
 
 
 func _begin_shutdown() -> void:
@@ -158,7 +160,7 @@ func _begin_shutdown() -> void:
 
 
 func _set_shutdown(amount: float) -> void:
-	_beam.set_instance_shader_parameter(&"envelope", amount)
+	_set_param(_beam, &"envelope", amount)
 	_set_flare_envelope(amount)
 
 
@@ -166,3 +168,7 @@ func _hide_beam() -> void:
 	_beam.hide()
 	_muzzle_flare.hide()
 	_impact_flare.hide()
+
+
+func _set_param(mesh: MeshInstance3D, param: StringName, value: Variant) -> void:
+	(mesh.material_override as ShaderMaterial).set_shader_parameter(param, value)

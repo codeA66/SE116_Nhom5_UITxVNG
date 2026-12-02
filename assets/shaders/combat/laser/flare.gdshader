@@ -9,8 +9,9 @@ uniform vec4 star_color : source_color = vec4(1.0, 0.72, 0.83, 1.0);
 uniform float flare_angle : hint_range(-3.14, 3.14) = 0.4;
 uniform bool particle_sprite = false;
 
-instance uniform float strength = 0.0;
-instance uniform float sprite_size = 0.65;
+// strength / sprite_size dùng uniform thường + material riêng (LaserVfx): instance uniform hỏng trên WebGL.
+uniform float strength = 0.0;
+uniform float sprite_size = 0.65;
 
 void vertex() {
 	float angle = flare_angle;

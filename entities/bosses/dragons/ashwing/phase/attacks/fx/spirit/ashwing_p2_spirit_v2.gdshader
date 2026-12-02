@@ -9,7 +9,8 @@ uniform float progress : hint_range(0.0, 1.0) = 0.0;
 uniform float bow_pull : hint_range(0.0, 1.0) = 0.0;
 uniform float wall_press : hint_range(0.0, 1.0) = 0.0;
 uniform float seed = 0.0;
-instance uniform float trail_fade = 1.0;
+// Uniform thường + material riêng mỗi vệt (ashwing_p2_spirit_projectiles): instance uniform không chạy đúng trên WebGL.
+uniform float trail_fade = 1.0;
 
 const vec3 WHITE_CORE = vec3(0.97, 1.0, 1.0);
 const vec3 ICE = vec3(0.82, 0.99, 1.0);
