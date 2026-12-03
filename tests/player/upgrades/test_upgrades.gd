@@ -198,7 +198,7 @@ func _check_hits() -> void:
 	var bow_cancelled: int = await _shoot(4)
 	_check(_shots_fired == 0 and bow_cancelled == 0, "TC5: thả sớm không phóng tên")
 	var bow_base: int = await _shoot()
-	_check(_shots_fired == 1 and sword_base == 1 and bow_base == 2,
+	_check(_shots_fired == 1 and sword_base == 1 and bow_base == BOW.get_shot_damage(1.0),
 		"TC5: đòn gốc chém/bắn đủ dây trúng thật, HP mất %d/%d" % [sword_base, bow_base])
 	_check(_buy(_data[1]), "TC5: mua một cấp kiếm")
 	var sword_up: int = await _strike()
