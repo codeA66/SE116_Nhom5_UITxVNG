@@ -168,7 +168,7 @@ func _sync_availability() -> void:
 func _destination_tint() -> Color:
 	if rift_tint.a > 0.0:
 		return rift_tint
-	return FIRE_TINT if target_zone.contains("zone_3_fire") else WIND_TINT
+	return FIRE_TINT if target_zone.contains("zone_2_fire") else WIND_TINT
 
 
 func _get_zone() -> ZoneRoot:

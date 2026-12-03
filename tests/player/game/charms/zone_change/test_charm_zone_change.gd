@@ -15,7 +15,7 @@ extends Node
 ## TC2 (UC2) Trừ 1 máu -> đổi khu -> khu mới giữ đúng (máu, máu tối đa) trước khi đổi.
 ## TC3 (UC3) Tháo bùa -> máu tối đa về mức gốc, máu bị kẹp không vượt mức gốc.
 
-const ZONE := "res://levels/zone_3_fire/tier_1/tiger_arena/tiger_arena.tscn"
+const ZONE := "res://levels/zone_2_fire/tier_1/tiger_arena/tiger_arena.tscn"
 const SPAWN := &"tiger_arena_entry"
 const HEART := "res://resources/player/items/charms/heart_charm.tres"
 

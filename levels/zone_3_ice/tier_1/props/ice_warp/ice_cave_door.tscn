@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ice_warp_point.gd" id="1_script"]
+[ext_resource type="Script" path="res://components/core/interaction/interactable_component.gd" id="2_interact"]
+
+[sub_resource type="BoxShape3D" id="RangeShape"]
+size = Vector3(4.0, 3.0, 3.0)
+
+[node name="IceCaveDoor" type="Node3D"]
+editor_description = "Vùng bấm trước cửa hang (hình cửa hang đặt riêng trong phòng). Gốc ở mặt sàn ngay trước cửa, +Z hướng ra ngoài."
+script = ExtResource("1_script")
+
+[node name="InteractableComponent" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("2_interact")
+prompt_text = "VÀO HANG"
+prompt_offset = Vector3(0, 2.4, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractableComponent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.5)
+shape = SubResource("RangeShape")

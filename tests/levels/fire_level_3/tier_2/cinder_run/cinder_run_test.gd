@@ -6,7 +6,7 @@ extends Node
 ## 4. Cổng ở bệ cuối phòng 10 luôn bật; bước vào thì về Hub.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/tier_2/cinder_run/cinder_run_test.tscn
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_2/tier_2.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_2/tier_2.tscn")
 const TILE_COUNT: int = 29
 
 var _player: Player

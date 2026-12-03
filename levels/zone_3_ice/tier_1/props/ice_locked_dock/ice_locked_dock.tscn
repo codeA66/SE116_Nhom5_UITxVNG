@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/items/ice_crystal_key.svg" id="key_icon"]
+
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_locked_dock/ice_locked_dock.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_dock_blocker.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="LockShape"]
+size = Vector3(4.0, 2.6, 0.9)
+
+[node name="IceLockedDock" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="KeySign" type="Sprite3D" parent="Model"]
+position = Vector3(0, 2.6, 0)
+texture = ExtResource("key_icon")
+billboard = 1
+pixel_size = 0.016
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("LockShape")

@@ -1,6 +1,6 @@
 extends Node
 ## Kiểm tra blockout tier 2 map Lửa ("Lò Rèn Lòng Núi") bằng va chạm và input thật:
-## 1. Cấu trúc: tier 2 là scene riêng (levels/zone_3_fire/tier_2/tier_2.tscn), đủ 16 phòng tier 2 (9 phòng + Hang băng + 6 phòng tháp).
+## 1. Cấu trúc: tier 2 là scene riêng (levels/zone_2_fire/tier_2/tier_2.tscn), đủ 16 phòng tier 2 (9 phòng + Hang băng + 6 phòng tháp).
 ## 2. Đứng được: đặt player vào từng phòng / đoạn nối, đo đứng trên sàn.
 ## 3. Tự đi: bấm hướng di chuyển thật qua mọi tuyến (cửa, cầu, bậc thang lên +8 / xuống 0, tháp lên +24).
 ## 4. Lan can: giữ phím đẩy ra mép đường nối / bậc thang vài giây, không rơi.
@@ -8,7 +8,7 @@ extends Node
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/tier_2/tier_2_layout_test.tscn
 ## (bỏ --headless, thêm "-- --capture" để chụp ảnh từng phòng + toàn cảnh có tên phòng vào output/fire_level_3/tier_2/)
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_2/tier_2.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_2/tier_2.tscn")
 const BOSS_FLAG: StringName = &"level_3.boss_defeated"
 const TIER_2_ROOM_COUNT: int = 16
 

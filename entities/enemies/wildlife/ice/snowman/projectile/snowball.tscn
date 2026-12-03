@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/snowman/projectile/snowball.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/snowman/snowball.glb" id="model"]
+
+[sub_resource type="SphereShape3D" id="sphere"]
+radius = 0.14
+
+[node name="Snowball" type="Node3D"]
+top_level = true
+script = ExtResource("script")
+
+[node name="Visual" parent="." instance=ExtResource("model")]
+
+[node name="Sweep" type="ShapeCast3D" parent="."]
+shape = SubResource("sphere")
+collision_mask = 259
+collide_with_areas = true
+

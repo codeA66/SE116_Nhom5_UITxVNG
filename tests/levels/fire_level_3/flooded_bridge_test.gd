@@ -8,7 +8,7 @@ extends Node
 ## 6. Còn 1 máu bước vào: chết (hết máu mới chết).
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/flooded_bridge_test.tscn (-- --capture để chụp ảnh)
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_1/tier_1.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_1/tier_1.tscn")
 
 var _player: Player
 var _level: Node

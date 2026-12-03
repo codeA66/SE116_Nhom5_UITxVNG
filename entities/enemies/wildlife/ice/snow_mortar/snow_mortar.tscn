@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/_base/enemy.tscn" id="base"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/snow_mortar/snow_mortar.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/snow_mortar/snow_mortar.glb" id="model"]
+[ext_resource type="Script" path="res://entities/enemies/_base/enemy_data.gd" id="data"]
+[ext_resource type="Resource" path="res://resources/enemies/base/base_enemy_movement.tres" id="move"]
+[ext_resource type="Resource" path="res://resources/enemies/base/base_enemy_attack.tres" id="attack"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/snow_mortar/states/mortar_attack.gd" id="mortar"]
+[ext_resource type="Resource" path="res://resources/enemies/snow_mortar/mortar_attack.tres" id="mortar_data"]
+[ext_resource type="Script" path="res://components/core/object_pool/object_pool.gd" id="pool"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/snow_mortar/projectile/mortar_shell.tscn" id="shell"]
+
+[sub_resource type="Resource" id="stats"]
+script = ExtResource("data")
+display_name = "Pháo Tuyết"
+max_health = 4
+movement = ExtResource("move")
+detect_range = 13.0
+lose_range = 16.0
+leash_range = 999.0
+attack = ExtResource("attack")
+attack_range = 13.0
+attack_cooldown = 3.0
+patrol_radius = 0.0
+stagger_on_hit = false
+wind_multiplier = 0.0
+stagger_on_wind = false
+corpse_time = 1.0
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(2.2, 2.0, 1.5)
+
+[node name="SnowMortar" instance=ExtResource("base")]
+script = ExtResource("script")
+data = SubResource("stats")
+chase_state = &"MortarAttack"
+attack_state = &"MortarAttack"
+
+[node name="CollisionShape3D" parent="." index="0"]
+position = Vector3(0, 1.0, 0)
+shape = SubResource("body")
+
+[node name="Body" parent="Model/Visual" index="0"]
+visible = false
+
+[node name="Eye" parent="Model/Visual" index="1"]
+visible = false
+
+[node name="MortarSkin" parent="Model/Visual" index="2" instance=ExtResource("model")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 0, 0)
+
+[node name="CollisionShape3D" parent="HurtboxComponent" index="0"]
+position = Vector3(0, 1.0, 0)
+shape = SubResource("body")
+
+[node name="MortarAttack" type="Node" parent="StateMachine"]
+editor_description = "Đứng yên, quay về cáo, nạp đạn rồi bắn cầu tuyết vòng cung rơi xuống chỗ cáo đứng."
+script = ExtResource("mortar")
+data = ExtResource("mortar_data")
+
+[node name="ShellPool" type="Node" parent="."]
+editor_description = "Cầu tuyết dùng lại; initial_size 0 vì quái gắn signal rồi mới tạo sẵn."
+script = ExtResource("pool")
+scene = ExtResource("shell")
+initial_size = 0

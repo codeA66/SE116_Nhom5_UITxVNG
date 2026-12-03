@@ -6,7 +6,7 @@ extends Node
 ## 4. Đứng trên quảng trường / trong phòng 06 (ngoài vùng bẫy): không bị phun.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/west_walk_test.tscn
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_1/tier_1.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_1/tier_1.tscn")
 const WALK_MID: Vector3 = Vector3(80, 4, 52)
 
 var _player: Player

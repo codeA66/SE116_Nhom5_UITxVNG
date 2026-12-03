@@ -8,7 +8,7 @@ extends Node
 ## 5. Bước vào cổng 9: xuất hiện trước cổng 15; bước vào cổng 15: về trước cổng 9.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/warp_portal_test.tscn (-- --capture để chụp ảnh)
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_1/tier_1.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_1/tier_1.tscn")
 
 var _player: Player
 var _level: Node

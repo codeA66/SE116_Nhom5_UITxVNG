@@ -7,7 +7,7 @@ extends Node
 ## 5. Nạp lại khu khi đã dọn mà chưa nhặt: sách nằm sẵn ở giữa phòng (vị trí node rơi).
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/flame_book_drop_test.tscn
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_1/tier_1.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_1/tier_1.tscn")
 const ROOM4_CENTER: Vector3 = Vector3(72, 8.32, 10)
 const DROP_RADIUS: float = 1.0
 const USE_WINDOW: float = 0.3

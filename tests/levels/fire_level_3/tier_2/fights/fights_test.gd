@@ -8,7 +8,7 @@ extends Node
 ## 4. Boss tạm: vào tầng boss thì xuất hiện (máu 30); hạ thì lưu cờ, hiện khung cổng tier 3.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/tier_2/fights/fights_test.tscn
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_2/tier_2.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_2/tier_2.tscn")
 const MOTHER_SCENE: PackedScene = preload("res://entities/enemies/volcano/lava_slime/mother/slime_mother.tscn")
 const EXPECTED: Dictionary = {
 	&"T2HubAmbush": {&"FireCaster": 2, &"ShadowWolf": 2},

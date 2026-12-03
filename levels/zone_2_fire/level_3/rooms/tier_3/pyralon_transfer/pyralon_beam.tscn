@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_2_fire/level_3/rooms/tier_3/pyralon_transfer/pyralon_arrival.gd" id="arrival"]
+
+[sub_resource type="Shader" id="Glow"]
+code = "shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never;
+uniform float intensity = 1.0;
+void fragment() {
+	float stripe = pow(0.5 + 0.5 * cos(UV.x * 100.531 + sin(UV.y * 8.0 - TIME * 2.0)), 5.0);
+	float edge = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 2.0);
+	ALBEDO = mix(vec3(1.0, 0.32, 0.06), vec3(1.0, 0.91, 0.62), stripe + (1.0 - stripe) * edge);
+	ALPHA = intensity * (0.32 + 0.42 * stripe + 0.24 * edge);
+}"
+
+[sub_resource type="ShaderMaterial" id="Light"]
+resource_local_to_scene = true
+shader = SubResource("Glow")
+shader_parameter/intensity = 1.0
+
+[sub_resource type="CylinderMesh" id="Column"]
+resource_local_to_scene = true
+material = SubResource("Light")
+height = 18.0
+top_radius = 1.0
+bottom_radius = 1.0
+
+[node name="Beam" type="MeshInstance3D"]
+visible = false
+cast_shadow = 0
+mesh = SubResource("Column")
+script = ExtResource("arrival")

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://objects/combat/projectiles/enemy_throwables/enemy_projectile.tscn" id="base"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/snow_stoat/projectile/slash_wave.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/snow_stoat/slash_wave.glb" id="blade"]
+
+[sub_resource type="SphereShape3D" id="Sweep"]
+radius = 0.24
+
+[node name="SlashWave" instance=ExtResource("base")]
+script = ExtResource("script")
+
+[node name="Blade" parent="Visual" instance=ExtResource("blade")]
+editor_description = "Xoay 180 độ: model xuất có phần lồi quay về -Z, đạn bay theo +Z."
+transform = Transform3D(-0.6, 0, 0, 0, 0.6, 0, 0, 0, -0.6, 0, 0, 0)
+
+[node name="Sweep" parent="." index="1"]
+shape = SubResource("Sweep")

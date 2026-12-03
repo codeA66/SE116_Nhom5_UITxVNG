@@ -11,7 +11,7 @@ extends Node
 ##    (T1, T2 >= 6 m; T3..T6 >= 8 m). Bước vào giữa phòng thì trận bắt đầu nhưng 2 s đầu không bị đánh trúng.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/tier_2/tower_floors/tower_floors_test.tscn
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_2/tier_2.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_2/tier_2.tscn")
 const FLAME_BREATH: AbilityData = preload("res://abilities/flame_breath/flame_breath.tres")
 const SWORD: WeaponData = preload("res://resources/combat/weapons/sword.tres")
 const FLOORS := "Tier2Mechanics/TowerFloors/"

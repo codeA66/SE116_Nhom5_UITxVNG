@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_ice_emit"]
+code = "shader_type spatial;
+// Bề mặt tự phát sáng (lửa trại, đuốc, đèn, tinh thể mốc): không nhận ánh sáng cảnh để giữ đúng màu,
+// nếu không ánh sáng cảnh sẽ làm bạc màu.
+// StandardMaterial3D không lấy được màu phát sáng từ vertex color nên dùng shader riêng.
+// Vertex color glTF đã ở linear, dùng thẳng không đổi hệ màu.
+render_mode unshaded;
+
+uniform float emission_energy : hint_range(0.0, 8.0) = 1.0;
+
+void fragment() {
+	ALBEDO = COLOR.rgb * emission_energy;
+}
+"
+
+[resource]
+resource_name = "Ice_VertexColor_Emission"
+render_priority = 0
+shader = SubResource("Shader_ice_emit")
+shader_parameter/emission_energy = 1.0

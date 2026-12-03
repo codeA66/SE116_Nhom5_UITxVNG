@@ -6,7 +6,7 @@ extends Node
 ## 4. Đi qua chỗ hai hộp vùng tối chồng nhau vẫn tối; ra khỏi hầm thì sáng lại như cũ.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/cellar_dark_test.tscn (-- --capture để chụp ảnh)
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_1/tier_1.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_1/tier_1.tscn")
 const FLAME_BREATH: AbilityData = preload("res://abilities/flame_breath/flame_breath.tres")
 
 var _player: Player

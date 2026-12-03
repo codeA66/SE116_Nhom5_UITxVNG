@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MortarAttackData" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/snow_mortar/states/mortar_attack_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+windup_time = 0.6
+flight_time = 1.2
+arc_height = 4.0
+blast_radius = 1.8
+telegraph_start_scale = 1.4
+slow_factor = 0.5
+slow_duration = 2.0
+hit_mask = 2
+ground_mask = 1

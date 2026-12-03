@@ -12,8 +12,8 @@ extends Node
 
 const PICKUP: PackedScene = preload("res://objects/core/pickups/charm/charm_pickup.tscn")
 const CHARM: CharmData = preload("res://resources/player/items/charms/utility/light_step_charm.tres")
-const TIER_1: String = "res://levels/zone_3_fire/tier_1/tier_1.tscn"
-const TIER_2: String = "res://levels/zone_3_fire/tier_2/tier_2.tscn"
+const TIER_1: String = "res://levels/zone_2_fire/tier_1/tier_1.tscn"
+const TIER_2: String = "res://levels/zone_2_fire/tier_2/tier_2.tscn"
 const FIRE_ARROW_ID: StringName = &"fire_arrow_charm"
 const ASH_BIND_ID: StringName = &"ash_bind_charm"
 

@@ -5,6 +5,7 @@ extends Area3D
 signal focus_changed(target: InteractableComponent)
 
 var current: InteractableComponent
+var _current_is_actionable: bool = false
 
 
 func _ready() -> void:
@@ -30,21 +31,28 @@ func refresh_focus() -> void:
 
 func _update_focus() -> void:
 	var nearest: InteractableComponent = null
+	var nearest_is_actionable := false
 	var best_distance := INF
 	for area in get_overlapping_areas():
 		var interactable := area as InteractableComponent
-		if interactable == null or not interactable.can_interact(owner as Node3D):
+		if interactable == null or not interactable.enabled:
+			continue
+		var actionable := interactable.can_interact(owner as Node3D)
+		if not actionable and (interactable.unavailable_prompt_text.is_empty() or nearest_is_actionable):
 			continue
 		var distance := global_position.distance_squared_to(interactable.global_position)
-		if nearest == null or interactable.interaction_priority > nearest.interaction_priority \
+		if nearest == null or (actionable and not nearest_is_actionable) \
+				or interactable.interaction_priority > nearest.interaction_priority \
 				or (interactable.interaction_priority == nearest.interaction_priority and distance < best_distance):
 			best_distance = distance
 			nearest = interactable
+			nearest_is_actionable = actionable
 
 	# Mục tiêu cũ có thể đã bị xóa (ví dụ vật phẩm vừa được nhặt)
 	if not is_instance_valid(current):
 		current = null
-	if nearest == current:
+	if nearest == current and nearest_is_actionable == _current_is_actionable:
 		return
 	current = nearest
+	_current_is_actionable = nearest_is_actionable
 	focus_changed.emit(current)

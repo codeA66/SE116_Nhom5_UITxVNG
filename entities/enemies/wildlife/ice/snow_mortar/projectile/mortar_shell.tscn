@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/snow_mortar/projectile/mortar_shell.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/snowman/snowball.glb" id="2_ball"]
+[ext_resource type="Shader" path="res://entities/enemies/wildlife/ice/snow_mortar/projectile/mortar_telegraph.gdshader" id="3_ring"]
+
+[sub_resource type="PlaneMesh" id="ring_mesh"]
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="ring_mat"]
+render_priority = 1
+shader = ExtResource("3_ring")
+
+[node name="MortarShell" type="Node3D"]
+top_level = true
+script = ExtResource("1_script")
+
+[node name="Visual" parent="." instance=ExtResource("2_ball")]
+editor_description = "Cầu tuyết to: dùng lại model cầu tuyết người tuyết, phóng 3 lần."
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="Telegraph" type="MeshInstance3D" parent="."]
+editor_description = "Vòng báo trước điểm rơi, nằm yên trên đất (top_level) trong lúc cầu bay."
+top_level = true
+visible = false
+cast_shadow = 0
+mesh = SubResource("ring_mesh")
+material_override = SubResource("ring_mat")

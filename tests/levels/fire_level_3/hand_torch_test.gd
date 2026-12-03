@@ -12,7 +12,7 @@ extends Node
 ## 10. Hết giờ (burn_time 1 s): đuốc tắt và biến mất khỏi tay, không hiện gợi ý; lửa trại hiện LẤY ĐUỐC, lấy lại được.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/hand_torch_test.tscn (-- --capture để chụp ảnh)
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_1/tier_1.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_1/tier_1.tscn")
 
 var _player: Player
 var _level: Node

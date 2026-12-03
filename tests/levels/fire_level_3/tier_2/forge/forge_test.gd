@@ -4,7 +4,7 @@ extends Node
 ## đứng ngoài mặt búa không trúng. Cực đoan: báo trước 0,1 s / 3 s, búa nhỏ 0,5 m (đứng lệch 1 m không trúng) / to 6 m.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/tier_2/forge/forge_test.tscn
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_2/tier_2.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_2/tier_2.tscn")
 const HAMMER_SCENE: PackedScene = preload("res://objects/combat/hazards/forge_hammer/forge_hammer.tscn")
 const ENEMY_SCENE: PackedScene = preload("res://entities/enemies/_base/enemy.tscn")
 

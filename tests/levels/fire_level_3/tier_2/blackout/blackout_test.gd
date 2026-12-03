@@ -8,7 +8,7 @@ extends Node
 ## 5. Lõi đông + cổng: cổng về Hub tắt khi chưa có lõi; nhặt lõi thì mở, bước vào sang Hub.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/tier_2/blackout/blackout_test.tscn
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_2/tier_2.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_2/tier_2.tscn")
 const FLAME_BREATH: AbilityData = preload("res://abilities/flame_breath/flame_breath.tres")
 const BOW_FIRE: FusionData = preload("res://resources/combat/fusion/fire/bow_fire.tres")
 const BOW_SLOT := WeaponData.Slot.BOW

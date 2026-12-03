@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://resources/player/items/_base/item_data.gd" id="data"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/items/ferry_bell.svg" id="bell"]
+
+[resource]
+script = ExtResource("data")
+id = &"ice_ferry_bell"
+display_name = "Chuông gọi phà"
+category = 3
+icon = ExtResource("bell")
+description = "Rung chuông tại cột gọi phà ở bến phía đông đảo trung tâm."
+owned_flag = &"zone_3_ice.t1.ferry_bell"

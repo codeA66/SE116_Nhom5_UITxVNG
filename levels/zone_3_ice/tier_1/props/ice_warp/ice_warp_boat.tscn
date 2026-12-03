@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ice_warp_boat.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_ferry.glb" id="2_model"]
+[ext_resource type="Script" path="res://components/core/interaction/interactable_component.gd" id="3_interact"]
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ferry_ride/ferry_ride.gd" id="4_ride"]
+
+[sub_resource type="BoxShape3D" id="RangeShape"]
+size = Vector3(3.0, 3.0, 10.0)
+
+[node name="IceWarpBoat" type="Node3D"]
+editor_description = "Gốc đặt ở mặt nước đầu bến (y = mặt cầu tàu − 0,7), trục dài +Z hướng ra biển. Vùng bấm dài 10 m với tới người đứng sau tấm chắn cuối bến."
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="InteractableComponent" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("3_interact")
+prompt_text = "LÊN PHÀ"
+prompt_offset = Vector3(0, 2.4, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractableComponent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("RangeShape")
+
+[node name="Deck" type="Marker3D" parent="."]
+editor_description = "Chỗ cáo đứng trên sàn phà lúc đi phà. Giữa sàn model (thân phà ±2,85 m quanh gốc)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+
+[node name="FerryRide" type="Node" parent="."]
+script = ExtResource("4_ride")

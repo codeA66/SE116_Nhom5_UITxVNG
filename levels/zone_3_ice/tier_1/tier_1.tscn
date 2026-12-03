@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/_base/zone_root.gd" id="1_cf3wn"]
+[ext_resource type="Resource" path="res://resources/vfx/shader_warmup_default.tres" id="2_d65xh"]
+[ext_resource type="Shader" path="res://assets/shaders/environment/water/water.gdshader" id="3_sggke"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/rooms/main/room_01_hub.tscn" id="4_10sm2"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/rooms/main/room_02_combat.tscn" id="5_pu4bf"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/rooms/main/room_03_combat.tscn" id="6_2caru"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/rooms/side/room_04_mountain.tscn" id="7_hr0ds"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/rooms/side/room_04_cave.tscn" id="8_vf8pr"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/rooms/side/room_05_key.tscn" id="9_5acal"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/rooms/main/room_06_rest.tscn" id="10_e2wkd"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/rooms/side/room_07_combat.tscn" id="room_07"]
+
+[sub_resource type="Environment" id="Environment_t8wjs"]
+background_mode = 1
+background_color = Color(0.06, 0.1, 0.15, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.66, 0.78, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 3
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.5, 0.62, 0.72, 1)
+fog_density = 0.004
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nc5an"]
+render_priority = 0
+shader = ExtResource("3_sggke")
+shader_parameter/wave_1 = null
+shader_parameter/wave_2 = null
+shader_parameter/wave_3 = null
+shader_parameter/wave_speeds = null
+shader_parameter/wave_time = null
+shader_parameter/shallow_color = Color(0.25, 0.6, 0.68, 1)
+shader_parameter/deep_color = Color(0.06, 0.2, 0.32, 1)
+shader_parameter/crest_color = null
+shader_parameter/foam_color = null
+shader_parameter/shallow_opacity = null
+shader_parameter/deep_opacity = null
+shader_parameter/use_depth = null
+shader_parameter/depth_fade_distance = null
+shader_parameter/foam_width = null
+shader_parameter/foam_line_distance = null
+shader_parameter/foam_line_width = null
+shader_parameter/foam_noise_scale = null
+shader_parameter/foam_speed = null
+shader_parameter/plane_size = Vector2(700, 700)
+shader_parameter/edge_foam_width = null
+shader_parameter/patch_scale = null
+shader_parameter/patch_opacity = null
+shader_parameter/sparkle_density = null
+shader_parameter/wave_amplitude_sum = null
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_iibyo"]
+size = Vector2(700, 700)
+subdivide_width = 120
+subdivide_depth = 120
+
+[node name="Tier1" type="Node3D" unique_id=536264307]
+script = ExtResource("1_cf3wn")
+shader_warmup = ExtResource("2_d65xh")
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=1544155984]
+environment = SubResource("Environment_t8wjs")
+
+[node name="SunLight" type="DirectionalLight3D" parent="." unique_id=1313347151]
+transform = Transform3D(0.9396926, -0.3213938, 0.11697777, 0, 0.34202015, 0.9396926, -0.34202012, -0.8830222, 0.32139382, 0, 0, 0)
+light_color = Color(0.92, 0.96, 1, 1)
+light_energy = 0.8
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 60.0
+
+[node name="Sea" type="MeshInstance3D" parent="." unique_id=1258446013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 1, -30)
+material_override = SubResource("ShaderMaterial_nc5an")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_iibyo")
+
+[node name="Room01Hub" type="Node3D" parent="." unique_id=456150675 instance=ExtResource("4_10sm2")]
+
+[node name="Room02Combat" type="Node3D" parent="." unique_id=2059307470 instance=ExtResource("5_pu4bf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -144, 0, 0)
+
+[node name="Room03Combat" type="Node3D" parent="." unique_id=42916381 instance=ExtResource("6_2caru")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -132, 0, -120)
+
+[node name="Room04Mountain" type="Node3D" parent="." unique_id=1048039234 instance=ExtResource("7_hr0ds")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 0, 20)
+
+[node name="Room04Cave" type="Node3D" parent="." unique_id=722916117 instance=ExtResource("8_vf8pr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 200)
+
+[node name="Room05Key" type="Node3D" parent="." unique_id=1367654803 instance=ExtResource("9_5acal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 0, 20)
+
+[node name="Room06Rest" type="Node3D" parent="." unique_id=1279501163 instance=ExtResource("10_e2wkd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -124, 0, -220)
+
+[node name="Room07Combat" parent="." instance=ExtResource("room_07")]
+position = Vector3(84, 0, -84)

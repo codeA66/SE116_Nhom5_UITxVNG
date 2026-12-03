@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/_base/enemy.tscn" id="base"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/avalanche_yeti/avalanche_yeti.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/enemies/avalanche_yeti/avalanche_yeti_data.tres" id="data"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/avalanche_yeti/avalanche_yeti.glb" id="model"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/skills/enemy_skill_emitter.gd" id="emitter"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/avalanche_yeti/node_socket_projectile_emitter.gd" id="projectile_emitter"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_patrol.gd" id="patrol"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_chase.gd" id="chase"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_watch.gd" id="watch"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_display.gd" id="display"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/attack/wild_skill_attack.gd" id="skill_attack"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/attack/wild_leap_attack.gd" id="leap_attack"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/attack/wild_projectile_attack.gd" id="projectile_attack"]
+
+[sub_resource type="CapsuleShape3D" id="Body"]
+resource_local_to_scene = true
+radius = 0.75
+height = 3.0
+
+[sub_resource type="CylinderShape3D" id="Slam"]
+resource_local_to_scene = true
+height = 2.0
+radius = 2.5
+
+[node name="AvalancheYeti" node_paths=PackedStringArray("skin") groups=["enemies"] instance=ExtResource("base")]
+script = ExtResource("script")
+skin = NodePath("Model/Visual/AvalancheYetiSkin")
+walk_reference_speed = 1.8
+data = ExtResource("data")
+chase_state = &"WildChase"
+attack_state = &"SkillAttack"
+
+[node name="CollisionShape3D" parent="." index="0"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Body")
+
+[node name="Body" parent="Model/Visual" index="0"]
+visible = false
+
+[node name="Eye" parent="Model/Visual" index="1"]
+visible = false
+
+[node name="AvalancheYetiSkin" parent="Model/Visual" index="2" instance=ExtResource("model")]
+
+[node name="CollisionShape3D" parent="Model/Hitbox" index="0"]
+editor_description = "Vùng đập lúc đáp của LeapSlam: trụ quanh yeti, bán kính chỉnh ở shape."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("Slam")
+
+[node name="CollisionShape3D" parent="HurtboxComponent" index="0"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Body")
+
+[node name="CollisionShape3D" parent="WindReceiverComponent" index="0"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Body")
+
+[node name="Patrol" parent="StateMachine" index="1"]
+script = ExtResource("patrol")
+
+[node name="WildChase" type="Node" parent="StateMachine"]
+script = ExtResource("chase")
+
+[node name="Watch" type="Node" parent="StateMachine"]
+script = ExtResource("watch")
+
+[node name="Display" type="Node" parent="StateMachine"]
+script = ExtResource("display")
+
+[node name="SkillAttack" type="Node" parent="StateMachine"]
+script = ExtResource("skill_attack")
+
+[node name="LeapAttack" type="Node" parent="StateMachine"]
+script = ExtResource("leap_attack")
+
+[node name="ProjectileAttack" type="Node" parent="StateMachine"]
+script = ExtResource("projectile_attack")
+
+[node name="SkillEmitter" type="Node" parent="."]
+script = ExtResource("emitter")
+
+[node name="ProjectileEmitter" type="Node" parent="."]
+script = ExtResource("projectile_emitter")
+
+[node name="EnemySpacing" parent="."]
+separation_radius = 1.4

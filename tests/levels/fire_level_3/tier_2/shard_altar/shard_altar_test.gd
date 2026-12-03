@@ -1,5 +1,5 @@
 extends Node
-## Test bệ công tắc giữa Hub (bản 2 giai đoạn 2, docs/zone_3_fire/tier_2_tower_design.md mục 0), bằng đi bộ và input thật:
+## Test bệ công tắc giữa Hub (bản 2 giai đoạn 2, docs/zone_2_fire/tier_2_tower_design.md mục 0), bằng đi bộ và input thật:
 ## 1. Không mang mảnh: bấm interact không đặt được gì, công tắc tắt.
 ## 2. Mang 1 mảnh (Nam, ngoài thứ tự): đặt đúng hốc của nó; HUD "đã đặt 1/3".
 ## 3. Mang 2 mảnh còn lại: một lần bấm đặt cả hai; đủ 3 thì sáng, lưu cờ công tắc, phát activated đúng 1 lần.
@@ -7,7 +7,7 @@ extends Node
 ## 5. Tải lại map: bệ vẫn sáng, đủ 3 hốc, không bấm lại được.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/tier_2/shard_altar/shard_altar_test.tscn
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_2/tier_2.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_2/tier_2.tscn")
 const ALTAR_PATH: NodePath = ^"Tier2Mechanics/ForgeShards/ShardAltar"
 const COUNTER_PATH: NodePath = ^"Tier2Mechanics/ForgeShards/ShardCounter"
 const SHARDS: ForgeShardSet = preload("res://resources/world/puzzles/forge_shards.tres")

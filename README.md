@@ -16,7 +16,7 @@ vào vũ khí (kiếm, cung) và nâng cấp được.
 |---|---|
 | Đền Trung Tâm (hub) | Có trong game (`levels/temple_center/hub`) |
 | Khu Gió | Có trong game (`levels/zone_1_wind`) |
-| Khu Lửa | Có trong game (`levels/zone_3_fire`) |
+| Khu Lửa | Có trong game (`levels/zone_2_fire`) |
 | Khu Băng, khu Sét | Chưa làm |
 
 ## Bắt đầu
@@ -148,4 +148,4 @@ từng nhóm nằm ở mục Artifacts. Chạy tay: tab **Actions** > **Nightly 
   [phong cách hình ảnh](docs/art_style_guide.md)
 - Quái: [docs/enemies](docs/enemies), boss: [docs/bosses](docs/bosses)
 - [Hội thoại NPC Map Gió](docs/npcs/wind_conversation.md)
-- Khu Lửa: [docs/zone_3_fire](docs/zone_3_fire), Map Gió: [docs/map_wind](docs/map_wind)
+- Khu Lửa: [docs/zone_2_fire](docs/zone_2_fire), Map Gió: [docs/map_wind](docs/map_wind)

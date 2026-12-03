@@ -146,6 +146,17 @@ func warp_player(player: Player, target_position: Vector3, facing: Vector3 = Vec
 	_busy = false
 
 
+## Tối màn, chạy action lúc màn đã đen (dời thuyền, đặt player...), rồi sáng lại. Dùng cho cắt cảnh trong cùng khu
+func run_in_dark(action: Callable) -> void:
+	if _busy:
+		return
+	_busy = true
+	await _fade.fade_out(fade_duration)
+	action.call()
+	await _fade.fade_in(fade_duration)
+	_busy = false
+
+
 ## ZoneRoot gọi khi đặt player: true = lần tải khu này là hồi sinh sau khi chết. Chỉ lấy được một lần
 func consume_respawn() -> bool:
 	var respawning := _respawning

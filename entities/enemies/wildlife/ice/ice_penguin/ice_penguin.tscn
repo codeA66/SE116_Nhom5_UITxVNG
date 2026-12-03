@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/_base/enemy.tscn" id="base"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/ice_penguin/ice_penguin.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/ice_penguin/ice_penguin.glb" id="model"]
+[ext_resource type="Resource" path="res://resources/enemies/ice_penguin/ice_penguin_data.tres" id="data"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/ice_penguin/states/belly_slide.gd" id="slide"]
+[ext_resource type="Resource" path="res://resources/enemies/ice_penguin/ice_penguin_belly_slide.tres" id="slide_data"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.42
+height = 1.05
+
+[node name="IcePenguin" node_paths=PackedStringArray("skin") instance=ExtResource("base")]
+script = ExtResource("script")
+skin = NodePath("Model/Visual/IcePenguinSkin")
+data = ExtResource("data")
+attack_state = &"BellySlide"
+
+[node name="CollisionShape3D" parent="." index="0"]
+position = Vector3(0, 0.525, 0)
+shape = SubResource("body")
+
+[node name="Body" parent="Model/Visual" index="0"]
+visible = false
+
+[node name="Eye" parent="Model/Visual" index="1"]
+visible = false
+
+[node name="IcePenguinSkin" parent="Model/Visual" index="2" instance=ExtResource("model")]
+
+[node name="LedgeProbe" type="RayCast3D" parent="Model" index="2"]
+editor_description = "Dò sàn phía trước khi trượt bụng; chỉ quét bằng force_raycast_update."
+position = Vector3(0, 0.4, 0.8)
+enabled = false
+target_position = Vector3(0, -1, 0)
+
+[node name="CollisionShape3D" parent="HurtboxComponent" index="0"]
+position = Vector3(0, 0.525, 0)
+shape = SubResource("body")
+
+[node name="BellySlide" type="Node" parent="StateMachine" node_paths=PackedStringArray("animation_player", "ledge_probe")]
+script = ExtResource("slide")
+data = ExtResource("slide_data")
+animation_player = NodePath("../../AnimationPlayer")
+ledge_probe = NodePath("../../Model/LedgeProbe")
