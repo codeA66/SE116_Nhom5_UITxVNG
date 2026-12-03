@@ -13,6 +13,7 @@ const FIRE: StringName = &"fire_arrow_charm"
 const WRATH: StringName = &"wrath_charm"
 const SONG_TRAM: StringName = &"threefold_slash_charm"
 const SKYSTRIKE: StringName = &"skystrike_charm"
+const BOW: BowData = preload("res://resources/combat/weapons/bow.tres")
 
 var _view: SubViewport
 var _stage: Node3D
@@ -76,7 +77,7 @@ func _run() -> void:
 func _test_normal_target() -> void:
 	await _stand(_dummy, 4.2)
 	var loss: int = await _shoot(_dummy)
-	_check(loss == 2 and _active_arrows() == 1, "TC2 cung gây 2 máu và ghim một tên vào hình nộm")
+	_check(loss == _bow_damage() and _active_arrows() == 1, "TC2 cung gây %d máu và ghim một tên vào hình nộm" % _bow_damage())
 	await _stand(_spare, 1.5)
 	loss = await _slash(_spare)
 	_check(loss == 1 and _active_arrows() == 1, "TC2 chém con khác chỉ gây 1 máu và không rút tên")
@@ -124,7 +125,7 @@ func _test_other_charms() -> void:
 	await _stand(_dummy, 4.2)
 	for index: int in 4:
 		var loss: int = await _shoot(_dummy, 49)
-		_check(loss == 4 and _active_arrows() == mini((index + 1) * 2, 6),
+		_check(loss == _bow_damage() * 2 and _active_arrows() == mini((index + 1) * 2, 6),
 			"TC4 hai mũi Ưng Nhãn ở lượt %d, chặn tại 6 tên" % (index + 1))
 	await _stand(_dummy, 1.8)
 	await _capture("01_ghim_6_mui")
@@ -136,7 +137,7 @@ func _test_other_charms() -> void:
 	_check(GameState.equip_charm(FIRE), "TC5 đeo cùng Hỏa Tiễn")
 	await _stand(_dummy, 4.2)
 	var fire_loss: int = await _shoot(_dummy, 49)
-	_check(fire_loss >= 2 and _active_arrows() == 1, "TC5 một mũi Hỏa Tiễn chỉ ghim đúng một tên")
+	_check(fire_loss >= _bow_damage() and _active_arrows() == 1, "TC5 một mũi Hỏa Tiễn chỉ ghim đúng một tên")
 	await _frames(100)
 	_check(_active_arrows() == 1, "TC5 hiệu ứng cháy không tự ghim thêm tên")
 	GameState.unequip_charm(FIRE)
@@ -147,7 +148,7 @@ func _test_other_charms() -> void:
 	damage.staggers = false
 	player_hurt.receive_hit(damage)
 	var wrath_arrow: int = await _shoot(_dummy, 35)
-	_check(wrath_arrow == 3 and _active_arrows() == 2, "TC6 Phẫn Nộ +1 sát thương cung nhưng chỉ ghim thêm một tên")
+	_check(wrath_arrow == _bow_damage() + 1 and _active_arrows() == 2, "TC6 Phẫn Nộ +1 sát thương cung nhưng chỉ ghim thêm một tên")
 	await _stand(_dummy, 1.6)
 	var wrath_sword: int = await _slash(_dummy)
 	await _frames(26)
@@ -209,6 +210,11 @@ func _stand(target: Node3D, distance: float) -> void:
 	_player.teleport(_aim + Vector3(0.0, 0.2, distance), Vector3.FORWARD)
 	_player.face_instantly(Vector3.FORWARD)
 	await _aim_frames(12)
+
+
+## Sát thương cung kéo đầy lấy từ bow.tres, để chỉnh cân bằng không làm hỏng test
+func _bow_damage() -> int:
+	return BOW.get_shot_damage(1.0)
 
 
 func _shoot(target: Node3D, wait_after: int = 37) -> int:
