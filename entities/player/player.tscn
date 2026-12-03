@@ -68,6 +68,9 @@
 [ext_resource type="PackedScene" path="res://components/feedback/death_effect/player/player_death_presentation.tscn" id="97_deathfx"]
 [ext_resource type="Script" path="res://entities/player/states/status/respawn.gd" id="98_respawn"]
 [ext_resource type="PackedScene" path="res://assets/vfx/shared/bow_draw/bow_draw_feedback.tscn" id="99_bowdraw"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/hit_flash/hit_flash_component.gd" id="hit_flash"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="action_sfx"]
+[ext_resource type="Resource" path="res://resources/feedback/action_sfx/player_action_sfx.tres" id="action_sfx_set"]
 [sub_resource type="BoxShape3D" id="BoxShape3D_hitbox"]
 size = Vector3(1.5, 1.4, 1.5)
 
@@ -363,3 +366,22 @@ hide_on_dissolve = [NodePath("../WeaponSocket")]
 
 [node name="BowDrawFeedback" parent="." node_paths=PackedStringArray("player") instance=ExtResource("99_bowdraw")]
 player = NodePath("..")
+
+[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("hurtbox", "model")]
+script = ExtResource("hit_flash")
+hurtbox = NodePath("../HurtboxComponent")
+model = NodePath("../Model/Visual")
+
+[node name="ActionSfx" type="Node3D" parent="." node_paths=PackedStringArray("hitbox", "state_machine")]
+script = ExtResource("action_sfx")
+sfx = ExtResource("action_sfx_set")
+hitbox = NodePath("../Model/Hitbox")
+state_machine = NodePath("../StateMachine")
+state_events = Dictionary[StringName, StringName]({
+&"Dash": &"roll",
+&"Hurt": &"hurt",
+&"Dead": &"death"
+})
+
+[connection signal="hard_landed" from="." to="MovementDust" method="play_landing"]
+[connection signal="hard_landed" from="." to="ActionSfx" method="play_land"]

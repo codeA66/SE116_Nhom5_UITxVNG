@@ -50,6 +50,17 @@ const Glyph = preload("res://ui/hud/skills/glyphs/hud_glyph.gd")
 @export var health_empty_texture: Texture2D
 @export var low_health_strength: float = 0.30
 @export var low_health_tint: Color = Color(0.015,0.02,0.028,1)
+## Cảnh báo máu thấp kiểu nhịp tim: viền đỏ đập hai nhịp mỗi chu kỳ trên nền tối low_health_tint
+@export var low_health_warning_color: Color = Color(0.85,0.05,0.04,1)
+## Độ đậm cộng thêm ở đỉnh nhịp và tỉ lệ pha đỏ vào nền tối
+@export_range(0.0,1.0) var low_health_pulse_amount: float = 0.28
+@export_range(0.0,1.0) var low_health_warning_mix: float = 0.85
+## Một chu kỳ tim (s); nhịp thứ hai đập sau nhịp đầu low_health_second_beat giây, nhỏ hơn
+@export var low_health_beat_period: float = 1.1
+@export var low_health_second_beat: float = 0.18
+@export_range(0.0,1.0) var low_health_second_beat_scale: float = 0.6
+## Nhịp tắt nhanh hay chậm (lớn = gắt hơn)
+@export var low_health_beat_sharpness: float = 11.0
 @export_group("Hurt feedback")
 @export var hurt_attack_time: float = 0.05
 @export var hurt_fade_time: float = 0.45

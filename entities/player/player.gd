@@ -181,7 +181,8 @@ func _ready() -> void:
 	super()
 	_bow_volley_timer.timeout.connect(_on_bow_volley_timeout)
 	add_to_group(ShaderWarmup.SOURCE_GROUP)
-	hitbox.hit.connect(_on_hitbox_hit)
+	# Chỉ đòn được nhận thật mới dừng hình; chém trúng mục tiêu bất tử không khựng
+	hitbox.hit_applied.connect(_on_hitbox_hit)
 	GameState.weapon_changed.connect(_attach_weapon_model)
 	GameState.progress_changed.connect(_warm_bow_volley_pool)
 	GameState.progress_replaced.connect(_on_progress_replaced)
@@ -285,7 +286,8 @@ func _process(delta: float) -> void:
 		_stop_blink()
 		return
 	_blink_clock += delta
-	model.visible = fmod(_blink_clock, blink_interval * 2.0) >= blink_interval
+	# Pha hiện trước: loé màu lúc trúng đòn (HitFlash) thấy được ngay, rồi mới nhấp nháy
+	model.visible = fmod(_blink_clock, blink_interval * 2.0) < blink_interval
 
 
 func set_controls_enabled(enabled: bool) -> void:
@@ -1164,6 +1166,8 @@ func _on_projectile_finished(arrow: ArrowProjectile) -> void:
 
 func _on_arrow_enemy_damaged(arrow: ArrowProjectile) -> void:
 	if _weapon_damage_projectiles.has(arrow) and not health.is_dead():
+		# Tên chỉ báo khi quái mất máu thật: dừng hình ngắn hơn kiếm vì bắn liên tục
+		HitStop.stop(arrow.get_attack().hitstop)
 		bow_enemy_hit.emit()
 
 
