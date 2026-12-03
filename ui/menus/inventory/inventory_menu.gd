@@ -58,7 +58,8 @@ var _footer_labels: Array[Label] = []
 @onready var _tabs: PageTabs = $Header/Tabs
 @onready var _page_icons: PageIconBar = $Header/Tabs/Center/PageIcons
 @onready var _header_rule: OrnamentDivider = $Header/Tabs/Center/Rule
-@onready var _currency_label: Label = $Currency
+## Icon ngọc + số (dùng chung bộ đếm của HUD), tự cập nhật qua signal tiền
+@onready var _currency_counter: CurrencyCounter = $Currency
 @onready var _body: PanelContainer = $Body
 @onready var _columns: HBoxContainer = $Body/Columns
 @onready var _body_default: StyleBox = _body.get_theme_stylebox(&"panel")
@@ -98,8 +99,6 @@ func _ready() -> void:
 	_tabs.page_requested.connect(_go_to_page)
 	
 	_detail.configure(style)
-	_currency_label.add_theme_font_size_override(&"font_size", style.tab_font)
-	_currency_label.add_theme_color_override(&"font_color", style.ink)
 	_footer.add_theme_constant_override(&"separation", style.footer_gap)
 	_refresh_footer()
 	
@@ -473,10 +472,9 @@ func _refresh_tabs() -> void:
 
 func _refresh_header() -> void:
 	if _mode == Mode.TAB:
-		_currency_label.visible = true
-		_currency_label.text = "%s  %d" % [currency.display_name, GameState.get_currency(currency.id)] if currency else ""
+		_currency_counter.visible = currency != null
 	else:
-		_currency_label.visible = false
+		_currency_counter.visible = false
 
 
 func _notification(what: int) -> void:

@@ -49,6 +49,10 @@ func physics_update(delta: float) -> void:
 		state_machine.transition_to(enemy.chase_state if enemy.has_target() else IDLE)
 
 
+## Giáp lúc cong bụng tới khi nhả tơ; sau khi nhả thì bị ngắt được
+func is_hit_armored() -> bool:
+	return not _fired
+
 func _min_range() -> float:
 	return spider.spider_data.web_min_range
 

@@ -106,6 +106,11 @@ func launch(attack: AttackData, speed: float, lifetime: float, direction: Vector
 	set_physics_process(true)
 
 
+## Đòn của lượt bắn hiện tại (người bắn đọc hitstop khi tên gây sát thương thật)
+func get_attack() -> AttackData:
+	return _attack
+
+
 func _physics_process(delta: float) -> void:
 	if _fading:
 		_update_fade(delta)

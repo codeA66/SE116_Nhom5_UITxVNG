@@ -27,6 +27,12 @@ func _ready() -> void:
 	assert(enemy != null, "EnemyState phải nằm trong scene kế thừa Enemy")
 
 
+## State ra đòn override: true trong pha lấy đà + ra đòn thì trúng đòn không bị ngắt (Enemy.is_attack_armored).
+## Pha hồi trả false để player có cửa phản công
+func is_hit_armored() -> bool:
+	return false
+
+
 ## Dùng chung: có mục tiêu thì chuyển sang đuổi
 func _check_target() -> bool:
 	enemy.reacquire_target()

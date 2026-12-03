@@ -104,6 +104,12 @@ func physics_update(delta: float) -> void:
 			_update_slash(delta)
 
 
+## Giáp suốt lấy đà + lướt + chém tới active_end; pha hồi sau đó để player phản công
+func is_hit_armored() -> bool:
+	if _aborted or _slash == null:
+		return false
+	return _phase != Phase.SLASH or _phase_time < _slash.active_end
+
 # ---------- Pha ----------
 
 func _enter_phase(phase: Phase) -> void:

@@ -2,12 +2,10 @@ extends Node3D
 ## UC1: Dùng ngọc hồn mua nâng cấp trước khi rời đền, kể cả khi đang thiếu tiền hoặc đã tối đa.
 ## UC2: Hiệu ứng đi theo player, đúng nguồn đòn đánh và cộng dồn với bùa.
 ## UC3: Lưu một giao dịch trọn vẹn và khôi phục khi đọc hồ sơ hoặc hồi sinh.
-## UC4: Mở trạm từ luồng tương tác của Hub và xác nhận giao dịch bằng giao diện.
 ## TC1–3: Thiếu tiền, đúng giá từng cấp, đạt trần. TC4: Ô máu mới và bùa. TC5: Kiếm và tên va chạm thật.
 ## TC6: Đeo được thêm bùa. TC7: Đọc lại hồ sơ cũ/mới. TC8: Giá 0, cấu hình sai và lỗi ghi file.
-## TC9: Trạm gần quả cầu, huỷ và xác nhận mua, khoá/khôi phục điều khiển. F6 mở sân đo sát thương với 10.000 ngọc.
+## F6 mở sân đo sát thương với 10.000 ngọc. (TC9, TC11 bỏ: đã gỡ trạm nâng cấp khỏi Hub.)
 ## TC10: Tab Vũ khí báo cùng sát thương với đòn thật trước và sau khi mua, kể cả lúc hiệu ứng bùa bật/tắt.
-## TC11: Cheat trong F1 chặn ghi hồ sơ nhưng vẫn mua và áp được nâng cấp trong phiên.
 ## TC12: Ưng Nhãn chỉ bắn số tên linh lực còn trả được và trừ đúng phí mỗi tên.
 
 const UPGRADES: String = "res://resources/player/currency/upgrades/"
@@ -18,7 +16,6 @@ const HEART: CharmData = preload("res://resources/player/items/charms/heart_char
 const KEEN_EYE: CharmData = preload("res://resources/player/items/charms/combat/keen_eye_charm.tres")
 const SWORD: WeaponData = preload("res://resources/combat/weapons/sword.tres")
 const BOW: BowData = preload("res://resources/combat/weapons/bow.tres")
-const DEV_UNLOCK_ALL: Script = preload("res://dev/cheats/unlock_all.gd")
 const CURRENCY: StringName = &"soul_jade"
 const TEST_JADE: int = 10000
 const DEMO_TARGET_HEALTH: int = 100
@@ -129,15 +126,16 @@ func _run() -> void:
 		return
 	_check_prices()
 	await _spawn_combat_fixture()
-	await _check_weapon_detail(1, 2)
+	# Sát thương cung lấy từ bow.tres để chỉnh cân bằng không làm hỏng test
+	var bow_full: int = BOW.get_shot_damage(1.0)
+	await _check_weapon_detail(1, bow_full)
 	_check_hp()
 	await _check_hits()
 	await _check_keen_eye()
-	await _check_weapon_detail(2, 3, true)
+	await _check_weapon_detail(2, bow_full + 1, true)
 	_check_notches()
 	_check_save()
 	_check_bad_data()
-	await _check_hub()
 	_finish()
 
 
@@ -202,7 +200,7 @@ func _check_hits() -> void:
 	var bow_cancelled: int = await _shoot(4)
 	_check(_shots_fired == 0 and bow_cancelled == 0, "TC5: thả sớm không phóng tên")
 	var bow_base: int = await _shoot()
-	_check(_shots_fired == 1 and sword_base == 1 and bow_base == 2,
+	_check(_shots_fired == 1 and sword_base == 1 and bow_base == BOW.get_shot_damage(1.0),
 		"TC5: đòn gốc chém/bắn đủ dây trúng thật, HP mất %d/%d" % [sword_base, bow_base])
 	_check(_buy(_data[1]), "TC5: mua một cấp kiếm")
 	var sword_up: int = await _strike()
@@ -347,81 +345,6 @@ func _check_bad_data() -> void:
 	DirAccess.remove_absolute(temp)
 
 
-func _check_hub() -> void:
-	_combat_fixture.queue_free()
-	await _frames(3)
-	_new_progress(TEST_JADE)
-	GameState.set_flag(&"hub.intro_seen")
-	var hub: ZoneRoot = (load(HUB) as PackedScene).instantiate() as ZoneRoot
-	hub.shader_warmup = null
-	add_child(hub)
-	var player: Player = hub.get_node(^"Player") as Player
-	var station: Node3D = hub.get_node_or_null(^"UpgradeStation") as Node3D
-	_check(station != null, "TC9: Hub có trạm nâng cấp")
-	if station == null:
-		return
-	await _frames(3)
-	player.teleport(station.global_position + Vector3.BACK, Vector3.FORWARD)
-	await _frames(10)
-	_check(player.is_on_floor(), "TC9: có sàn va chạm tại trạm")
-	var interact: InteractableComponent = station.get_node(^"InteractableComponent") as InteractableComponent
-	_check(player.interactor.current == interact, "TC9: điểm tương tác được chọn qua va chạm")
-	if not _capture_dir.is_empty():
-		await _frames(36)
-		while AreaTitle.is_showing():
-			await get_tree().process_frame
-		var visual: Node3D = station.get_node(^"PlaceholderVisual") as Node3D
-		visual.hide()
-		interact.enabled = false
-		await _frames(2)
-		await _capture("hub-before.png")
-		visual.show()
-		interact.enabled = true
-		await _frames(2)
-		await _capture("hub-station.png")
-	Input.action_press(&"interact")
-	await _frames(2)
-	Input.action_release(&"interact")
-	var menu: CanvasLayer = station.get_node_or_null(^"Upgrade") as CanvasLayer
-	_check(menu != null and menu.visible and not player.controls_enabled and get_tree().paused,
-		"TC9: tương tác mở giao diện và dừng game (state %s)" % player.state_machine.current_state.name)
-	if menu == null:
-		return
-	await _capture("upgrades.png")
-	menu.call(&"request_purchase", _data[0])
-	_check(_balance() == TEST_JADE and _level(_data[0]) == 0, "TC9: hiện xác nhận, chưa trừ tiền")
-	await _capture("confirmation.png")
-	await _press_key(KEY_ESCAPE)
-	_check(_balance() == TEST_JADE and _level(_data[0]) == 0, "TC9: huỷ không trừ ngọc")
-	menu.call(&"request_purchase", _data[0])
-	menu.call(&"confirm_purchase")
-	_check(_balance() == TEST_JADE - 50 and _level(_data[0]) == 1, "TC9: xác nhận mua một cấp")
-	await _press_key(KEY_ESCAPE)
-	_check(not menu.visible and player.controls_enabled and not get_tree().paused, "TC9: đóng xong, chơi lại bình thường")
-	if OS.is_debug_build():
-		await _check_dev_purchase(menu, player)
-
-
-func _check_dev_purchase(menu: CanvasLayer, player: Player) -> void:
-	var profile_path: String = SaveManager.get_slot_path(SaveManager.current_slot)
-	var previous_save: String = FileAccess.get_file_as_string(profile_path)
-	await _press_key(KEY_F1)
-	_check(get_tree().paused and not SaveManager.is_saving_blocked(), "TC11: chỉ mở F1 thì chưa chặn lưu")
-	Dev.run(DEV_UNLOCK_ALL.new() as DevCheat)
-	_check(SaveManager.is_saving_blocked() and not get_tree().paused, "TC11: dùng cheat bật DEV không lưu")
-	var previous_balance: int = _balance()
-	var previous_hp: int = player.health.max_health
-	_check(bool(menu.call(&"open", player)) and bool(GameState.call(&"can_buy_upgrade", _data[0])),
-		"TC11: phiên DEV mở được menu và mua được khi đủ ngọc")
-	menu.call(&"request_purchase", _data[0])
-	menu.call(&"confirm_purchase")
-	_check(_level(_data[0]) == 2 and _balance() == previous_balance - 90 and player.health.max_health == previous_hp + 1,
-		"TC11: DEV trừ 90 ngọc và cộng 1 HP ngay trong phiên")
-	_check(SaveManager.is_saving_blocked() and not previous_save.is_empty()
-		and FileAccess.get_file_as_string(profile_path) == previous_save, "TC11: giao dịch DEV giữ nguyên hồ sơ trên đĩa")
-	menu.call(&"close")
-
-
 func _capture(filename: String) -> void:
 	if _capture_dir.is_empty() or DisplayServer.get_name() == "headless":
 		return
@@ -429,19 +352,6 @@ func _capture(filename: String) -> void:
 	await RenderingServer.frame_post_draw
 	var image: Image = get_viewport().get_texture().get_image()
 	_check(image.save_png(_capture_dir.path_join(filename)) == OK, "Chụp ảnh %s" % filename)
-
-
-func _press_key(key_code: Key) -> void:
-	var key: InputEventKey = InputEventKey.new()
-	key.keycode = key_code
-	key.physical_keycode = key_code
-	key.pressed = true
-	Input.parse_input_event(key)
-	await get_tree().process_frame
-	var released: InputEventKey = key.duplicate() as InputEventKey
-	released.pressed = false
-	Input.parse_input_event(released)
-	await get_tree().process_frame
 
 
 func _new_progress(jade: int) -> void:

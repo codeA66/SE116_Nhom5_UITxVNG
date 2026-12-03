@@ -38,7 +38,8 @@ func enter(_previous: StringName) -> void:
 	var loop_length: int = _get_sword_loop_length()
 	var combo_size: int = loop_length if loop_length > 0 else _weapon.combo.size()
 	_combo_index = _combo.peek_index(combo_size)
-	player.hitbox.hit.connect(_on_hit)
+	# hit_applied thay vì hit: mục tiêu bất tử chặn đòn thì không nạp năng lượng, không bật lùi
+	player.hitbox.hit_applied.connect(_on_hit)
 	_start_attack(combo_size)
 
 
@@ -46,7 +47,7 @@ func exit() -> void:
 	if song_tram_slash:
 		song_tram_slash.cancel_anticipation()
 	player.hitbox.deactivate()
-	player.hitbox.hit.disconnect(_on_hit)
+	player.hitbox.hit_applied.disconnect(_on_hit)
 	_combo.start_grace()
 
 

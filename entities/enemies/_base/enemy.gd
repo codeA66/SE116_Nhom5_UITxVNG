@@ -148,6 +148,15 @@ func resists_knockback() -> bool:
 	return false
 
 
+## Đang lấy đà / ra đòn có giáp: trúng đòn vẫn mất máu nhưng không bị ngắt chiêu.
+## State ra đòn tự báo pha có giáp (EnemyState.is_hit_armored), EnemyData.attack_armor tắt cho từng loại quái
+func is_attack_armored() -> bool:
+	if not data.attack_armor:
+		return false
+	var state := state_machine.current_state as EnemyState
+	return state != null and state.is_hit_armored()
+
+
 func get_slip_steering() -> Vector3:
 	return direction_to_target()
 
@@ -244,11 +253,11 @@ func _on_hurt(info: DamageInfo, _damage_taken: int) -> void:
 	# Đòn không làm khựng (tick cháy) thì cũng không đẩy nhẹ: lửa không bao giờ đẩy
 	if is_dead() or resists_knockback() or not info.staggers:
 		return
-	if data.stagger_on_hit:
+	if data.stagger_on_hit and not is_attack_armored():
 		state_machine.transition_to(EnemyState.HURT)
 	else:
-		# Quái có giáp: không khựng, chỉ bị đẩy nhẹ
-		velocity += info.knockback * 0.3
+		# Quái có giáp hoặc đang vung đòn: không khựng, chỉ bị đẩy nhẹ
+		velocity += info.knockback * data.armored_knockback_scale
 
 
 func _on_wind_pushed(_impulse: Vector3) -> void:

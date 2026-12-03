@@ -187,7 +187,8 @@ func _t_bite() -> void:
 	await _wait_until(func() -> bool: return w.state_machine.current_state.name != &"WolfBite", 180)
 	_check(bites[0] == data.bite_combo, "áp sát: cắn liên hoàn đủ %d cú (%d)" % [data.bite_combo, bites[0]])
 	await _capture("wolf_bite.png", w.global_position)
-	# Chém thật giữa chuỗi: ngắt
+	# Chém thật giữa chuỗi: nhát chém tới lúc sói đang lấy đà cú sau, có giáp nên chuỗi không bị ngắt
+	# (chém lúc hồi thì ngắt: tests/enemies/mixed/attack_armor TC9)
 	await _wait_until(func() -> bool: return w.state_machine.current_state.name == &"WolfBite", 120)
 	bites[0] = 0
 	await _wait_until(func() -> bool: return bites[0] >= 1, 60)
@@ -196,7 +197,7 @@ func _t_bite() -> void:
 	_aim_mouse_at(w.global_position + Vector3.UP * 0.6)
 	await _tap(&"attack")
 	await _frames(70)
-	_check(bites[0] < data.bite_combo, "bị chém giữa chuỗi: ngắt combo (cắn %d / %d cú)" % [bites[0], data.bite_combo])
+	_check(bites[0] == data.bite_combo, "bị chém lúc lấy đà giữa chuỗi: giáp giữ combo (cắn %d / %d cú)" % [bites[0], data.bite_combo])
 	_player.get_node("HurtboxComponent").invulnerable = false
 	_cleanup()
 

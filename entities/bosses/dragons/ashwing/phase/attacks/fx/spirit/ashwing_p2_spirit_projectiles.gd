@@ -200,7 +200,7 @@ func fire_arrow(origin: Vector3, direction: Vector3, speed: float, arrow_scale: 
 		a.wake.scale = Vector3(_arrow_scale * 0.85, _arrow_scale * 0.85, 0.25)
 		a.coils.rotation.z = 0.0
 		a.wake_age = 0.0
-		a.wake.set_instance_shader_parameter(&"trail_fade", 1.0)
+		(a.wake.material_override as ShaderMaterial).set_shader_parameter(&"trail_fade", 1.0)
 		a.shaft.show()
 		a.coils.show()
 		a.receiver.enabled = true
@@ -363,7 +363,7 @@ func _step_arrows(delta: float, damage: int) -> void:
 		if not a.active:
 			if a.wake_age > 0.0:
 				a.wake_age = maxf(a.wake_age - delta, 0.0)
-				a.wake.set_instance_shader_parameter(&"trail_fade", a.wake_age / WAKE_FADE)
+				(a.wake.material_override as ShaderMaterial).set_shader_parameter(&"trail_fade", a.wake_age / WAKE_FADE)
 				if a.wake_age <= 0.0:
 					a.root.hide()
 			continue
@@ -441,7 +441,8 @@ func _build_arrow(index: int, shaft: Mesh, body_mat: ShaderMaterial, coil_mesh: 
 	arrow.shaft.scale = Vector3.ONE * _arrow_scale
 	arrow.coils = ANIM.instance(arrow.root, "TravelVortex", coil_mesh, coil_mat)
 	arrow.coils.show()
-	arrow.wake = ANIM.instance(arrow.root, "TaperedWindWake", wake_mesh, wake_mat)
+	# Mỗi vệt một bản sao material để trail_fade riêng từng mũi tên (instance uniform hỏng trên WebGL)
+	arrow.wake = ANIM.instance(arrow.root, "TaperedWindWake", wake_mesh, wake_mat.duplicate())
 	arrow.wake.show()
 	arrow.receiver = WindReceiverComponent.new()
 	arrow.receiver.collision_layer = LAYER_WIND_RECEIVER

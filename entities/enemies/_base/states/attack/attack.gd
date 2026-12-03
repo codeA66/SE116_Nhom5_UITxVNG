@@ -50,3 +50,8 @@ func physics_update(delta: float) -> void:
 
 	if _elapsed >= _attack.duration:
 		state_machine.transition_to(enemy.chase_state if enemy.has_target() else IDLE)
+
+
+## Giáp từ lúc lấy đà tới hết active frames; pha hồi để player phản công
+func is_hit_armored() -> bool:
+	return _attack != null and _elapsed < _attack.active_end

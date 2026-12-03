@@ -47,6 +47,10 @@ func physics_update(delta: float) -> void:
 		_update_land(delta)
 
 
+## Giáp lúc gồng và bay; pha đáp / hồi thì bị ngắt được
+func is_hit_armored() -> bool:
+	return _phase != Phase.LAND
+
 func _update_windup(delta: float) -> void:
 	enemy.apply_gravity(delta)
 	enemy.move_toward_direction(Vector3.ZERO, delta)
