@@ -35,6 +35,11 @@ extends Resource
 @export_group("Hit Reaction")
 ## Trúng đòn thì bị khựng, ngắt đòn đang ra; tắt cho quái nặng / có giáp
 @export var stagger_on_hit: bool = true
+## Đang lấy đà / ra đòn thì trúng đòn không khựng (kiểu Death's Door), pha hồi đòn vẫn khựng để player phản công.
+## Tắt thì đòn nào cũng ngắt chiêu như cũ
+@export var attack_armor: bool = true
+## Hệ số lực đẩy khi trúng đòn mà không khựng (quái có giáp, hoặc đang vung đòn có giáp)
+@export_range(0.0, 1.0, 0.05) var armored_knockback_scale: float = 0.3
 @export var stun_time: float = 0.35
 ## Độ hãm lực đẩy lùi (m/s mỗi giây)
 @export var knockback_friction: float = 25.0

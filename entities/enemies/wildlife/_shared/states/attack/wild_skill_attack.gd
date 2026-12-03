@@ -51,6 +51,12 @@ func physics_update(delta: float) -> void:
 		if _skill.effect_after_animation: _spawn_effect()
 		state_machine.transition_to(&"Watch" if _actor.data.attack_cooldown > 0.0 else _actor.chase_state)
 
+## Giáp tới hết lấy đà (chiêu phóng) hoặc hết active frames (chiêu cận chiến); pha hồi bị ngắt được
+func is_hit_armored() -> bool:
+	if _skill == null: return false
+	var armor_end: float = maxf(_skill.windup_end, _skill.active_end if _skill.melee_enabled else 0.0)
+	return _elapsed < armor_end
+
 func _spawn_effect() -> void:
 	_effect_started = true
 	if _skill.effect_scene == null: return
