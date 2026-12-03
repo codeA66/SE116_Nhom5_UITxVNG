@@ -126,11 +126,13 @@ func _run() -> void:
 		return
 	_check_prices()
 	await _spawn_combat_fixture()
-	await _check_weapon_detail(1, 2)
+	# Sát thương cung lấy từ bow.tres để chỉnh cân bằng không làm hỏng test
+	var bow_full: int = BOW.get_shot_damage(1.0)
+	await _check_weapon_detail(1, bow_full)
 	_check_hp()
 	await _check_hits()
 	await _check_keen_eye()
-	await _check_weapon_detail(2, 3, true)
+	await _check_weapon_detail(2, bow_full + 1, true)
 	_check_notches()
 	_check_save()
 	_check_bad_data()

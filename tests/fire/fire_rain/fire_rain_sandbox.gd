@@ -17,7 +17,7 @@ extends Node
 ## UC8 Thông số cực đoan (đường 1 / 30 m, rộng 0.3 / 8 m, 1 / 20 quả, cháy 0 s) vẫn đúng.
 ##
 ## ===== TEST CASE =====
-## TC1 (UC1) Cấp 1 bấm Q -> state FlameBreath. Thêm 2 Ấn Lửa, nâng cấp -> dạng là fire_rain, energy_cost 1, cooldown 15.
+## TC1 (UC1) Cấp 1 bấm Q -> state FlameBreath. Thêm 2 Ấn Lửa, nâng cấp -> dạng là fire_rain, energy_cost 1, cooldown 13.
 ## TC2 (UC2) Chuột ở 20 m lúc bấm -> điểm đầu cách cáo đúng 12 m; rê chuột sang +X -> hướng lệch < 2°; vạch đang hiện;
 ##           giữ phím trái 0.4 s lúc ngắm -> cáo đi được > 0.3 m mà vẫn ở state FireRain.
 ## TC3 (UC7) Đang ngắm bấm dash -> state Dash, năng lượng không đổi, vạch ẩn; giữ Q lại ngay -> vào FireRain (không hồi chiêu).
@@ -175,7 +175,7 @@ func _verify() -> void:
 		_finish()
 		return
 	_check(form.energy_cost == 1, "TC1 tốn 1 năng lượng (%d)" % form.energy_cost)
-	_check(is_equal_approx(float(form.get(&"cooldown")), 15.0), "TC1 hồi chiêu 15 s trong .tres (%s)" % str(form.get(&"cooldown")))
+	_check(is_equal_approx(float(form.get(&"cooldown")), 13.0), "TC1 hồi chiêu 13 s trong .tres (%s)" % str(form.get(&"cooldown")))
 	_attack = form.get(&"attack") as AttackData
 	_check(_attack != null and _attack.damage == 1 and is_zero_approx(_attack.knockback), "TC1 đòn chiêu: 1 sát thương, không đẩy")
 
