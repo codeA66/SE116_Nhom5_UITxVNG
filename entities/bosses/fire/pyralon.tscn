@@ -3,10 +3,12 @@
 [ext_resource type="PackedScene" path="res://entities/bosses/fire/fire_boss.tscn" id="base"]
 [ext_resource type="PackedScene" path="res://assets/models/bosses/fire/pyralon.glb" id="rig"]
 [ext_resource type="PackedScene" path="res://assets/models/bosses/fire/pyralon_phase_two.glb" id="phase_two_model"]
+[ext_resource type="PackedScene" path="res://assets/models/bosses/fire/pyralon_phase_three.glb" id="phase_three_model"]
 [ext_resource type="Resource" path="res://resources/enemies/fire_bosses/pyralon.tres" id="config"]
 [ext_resource type="Script" path="res://entities/bosses/fire/pyralon/animation/pyralon_rig.gd" id="pose"]
 [ext_resource type="Script" path="res://entities/bosses/fire/pyralon/pyralon.gd" id="actor"]
 [ext_resource type="Script" path="res://entities/bosses/fire/pyralon/pyralon_phase.gd" id="phase"]
+[ext_resource type="Script" path="res://entities/bosses/fire/pyralon/phase_three/pyralon_phase_three.gd" id="phase_three"]
 [ext_resource type="PackedScene" path="res://objects/world/camera_cutscene/camera_cutscene.tscn" id="cutscene"]
 [ext_resource type="Script" path="res://objects/world/camera_cutscene/camera_cutscene_data.gd" id="cutscene_data"]
 [ext_resource type="Script" path="res://entities/bosses/fire/pyralon/combat/pyralon_field.gd" id="field"]
@@ -42,6 +44,19 @@ shot_fov = 38.0
 push_in_fov = 31.0
 hold_orbit_degrees = -18.0
 letterbox_ratio = 0.085
+
+[sub_resource type="Resource" id="PhaseThreeView"]
+resource_local_to_scene = true
+script = ExtResource("cutscene_data")
+travel_time = 0.72
+hold_time = 8.0
+return_time = 0.85
+shot_offset = Vector3(1.6, 2.2, 5.6)
+look_height = 1.85
+shot_fov = 40.0
+push_in_fov = 36.0
+hold_orbit_degrees = 0.0
+letterbox_ratio = 0.095
 
 [sub_resource type="Resource" id="DeathView"]
 resource_local_to_scene = true
@@ -150,12 +165,25 @@ data = SubResource("DeathView")
 focus_target = NodePath("..")
 manual_only = true
 
+[node name="PhaseThreeFraming" parent="." node_paths=PackedStringArray("focus_target") instance=ExtResource("cutscene")]
+data = SubResource("PhaseThreeView")
+focus_target = NodePath("..")
+manual_only = true
+
 [node name="Phase" type="Node3D" parent="." node_paths=PackedStringArray("base_rig", "animator", "framing")]
 script = ExtResource("phase")
 base_rig = NodePath("../Model/Visual/Rig")
 phase_two_model = ExtResource("phase_two_model")
 animator = NodePath("../AnimationPlayer")
 framing = NodePath("../Transformation")
+
+[node name="PhaseThree" type="Node3D" parent="." node_paths=PackedStringArray("base_rig", "animator", "framing", "phase_two")]
+script = ExtResource("phase_three")
+base_rig = NodePath("../Model/Visual/Rig")
+phase_three_model = ExtResource("phase_three_model")
+animator = NodePath("../AnimationPlayer")
+framing = NodePath("../PhaseThreeFraming")
+phase_two = NodePath("../Phase")
 
 [node name="Firelight" type="OmniLight3D" parent="Phase"]
 position = Vector3(0, 2.35, 0)

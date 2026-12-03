@@ -8,7 +8,7 @@
 [ext_resource type="Shader" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/wind_soul_sequence/vfx/ghost/wind_boss_ghost.gdshader" id="ghost"]
 [ext_resource type="Shader" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/wind_soul_sequence/vfx/trail/wind_soul_trail.gdshader" id="trail"]
 [ext_resource type="PackedScene" path="res://assets/models/enemies/blenderimport/monkey_chieftain/Monkey_Chieftain.glb" id="monkey_rig"]
-[ext_resource type="PackedScene" path="res://assets/models/enemies/blenderimport/werewolf/Werewolf.glb" id="wolf_rig"]
+[ext_resource type="PackedScene" path="res://assets/models/bosses/beasts/wind_rhino.glb" id="wolf_rig"]
 [ext_resource type="PackedScene" path="res://assets/models/enemies/blenderimport/armored_polar_bear/Armored_Polar_Bear_Large.glb" id="bear_rig"]
 [ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/armored_polar_bear/animations/general.tres" id="bear_pose"]
 
@@ -94,6 +94,7 @@ visible = false
 
 [node name="Rig" parent="Ghosts/Wolf" instance=ExtResource("wolf_rig")]
 rotation = Vector3(0, 0.58, 0)
+scale = Vector3(0.75, 0.75, 0.75)
 
 [node name="Bear" type="Node3D" parent="Ghosts"]
 visible = false

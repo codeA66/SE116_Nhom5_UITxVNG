@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WindBeastSkill" format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/beasts/_shared/wind_beast_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Chưởng gió móng vuốt"
+skill_id = &"gale_swipe"
+state = &"BearGaleSwipe"
+damage = 1
+damage_type = 2
+knockback = 8.0
+animation = &"Bear_Attack2"
+anim_speed = 1.15
+cooldown = 3.6
+minimum_range = 0.0
+maximum_range = 12.5
+anticipation_time = 0.65
+track_ratio = 0.65
+active_time = 0.72
+recover_time = 0.55
+anticipation_animation = &"Bear_IdleCombat"
+area_radius = 6.2
+arc_degrees = 100.0
+wave_count = 2
+wave_speed = 16.5
+wave_width = 4.0
+wave_range = 14.5
+wave_height = 1.25
+camera_trauma = 0.24
+vfx_color_primary = Color(0.12, 0.90, 0.80, 1)
+vfx_color_secondary = Color(0.92, 1, 0.98, 1)

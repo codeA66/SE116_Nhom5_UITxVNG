@@ -6,7 +6,7 @@ extends WildEnemyData
 @export var attack_interval: float = 4.0
 @export var stand_pause: float = 2.0
 @export var close_range: float = 3.6
-@export var far_pounce_range: Vector2 = Vector2(8.0, 18.0)
+@export var far_pounce_range: Vector2 = Vector2(3.6, 18.0)
 @export var near_pounce_range: float = 4.8
 @export var run_distance: float = 6.0
 @export var gait_hysteresis: float = 0.7
@@ -43,7 +43,7 @@ extends WildEnemyData
 @export var beam_tracking_start_ratio: float = 0.75
 @export var beam_tracking_max_ratio: float = 1.25
 @export var beam_reverse_pause: float = 0.20
-@export var beam_travel_time: float = 0.50
+@export var beam_travel_time: float = 0.12
 @export var beam_recoil: float = 0.55
 @export var beam_ball_radius: float = 1.0
 @export var beam_muzzle_offset: float = 2.25

@@ -41,8 +41,6 @@
 
 [ext_resource type="PackedScene" path="res://entities/enemies/palace/enemy_1/enemy_1.tscn" id="old_guard"]
 
-[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/werewolf/werewolf.tscn" id="old_wolf"]
-
 [sub_resource type="BoxShape3D" id="Shape_FloorBody"]
 size = Vector3(20, 0.48, 20)
 
@@ -620,9 +618,6 @@ position = Vector3(4, 0, -4)
 
 [node name="Caster2" parent="Waves/Wave3/Enemies" instance=ExtResource("old_caster")]
 position = Vector3(16, 0, -4)
-
-[node name="Wolf1" parent="Waves/Wave3/Enemies" instance=ExtResource("old_wolf")]
-position = Vector3(10, 0, -5)
 
 
 [editable path="Waves/Wave1"]

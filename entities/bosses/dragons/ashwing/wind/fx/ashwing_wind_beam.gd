@@ -157,6 +157,9 @@ func _exit_tree() -> void:
 
 func setup(wind_field: AshwingWindField) -> void:
 	_field = wind_field
+	top_level = true
+	# Trail orb ghi đỉnh ImmediateMesh trực tiếp theo tọa độ thế giới -> phải giữ gốc IDENTITY để không bị lệch theo vị trí boss.
+	global_transform = Transform3D.IDENTITY
 	_build_bite_fx()
 	_build_beam_fx()
 	_build_homing_pool()
@@ -1183,6 +1186,9 @@ func _build_homing_pool() -> void:
 		orb.shell = _make_mi("HomingShell_%d" % i, shell_mesh, _p1_trail_mat)
 		orb.trail_mesh = ImmediateMesh.new()
 		orb.trail = _make_mi("HomingTrail_%d" % i, orb.trail_mesh, _p1_trail_mat)
+		orb.trail.top_level = true
+		orb.trail.global_transform = Transform3D.IDENTITY
+		orb.trail.extra_cull_margin = 16.0
 		_homing_orbs.append(orb)
 
 

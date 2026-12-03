@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WindBeastSkill" format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/beasts/_shared/wind_beast_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Gầm bão Fujin"
+skill_id = &"fujin_roar"
+state = &"BearFujinRoar"
+damage = 1
+damage_type = 2
+knockback = 10.5
+animation = &"Bear_Buff"
+anim_speed = 1.05
+cooldown = 6.8
+minimum_range = 0.0
+maximum_range = 11.0
+anticipation_time = 0.85
+track_ratio = 0.35
+active_time = 1.45
+recover_time = 0.72
+anticipation_animation = &"Bear_IdleCombat"
+area_radius = 10.0
+push_force = 11.0
+wave_count = 3
+wave_interval = 0.42
+wave_speed = 10.0
+wave_height = 0.90
+ring_thickness = 1.05
+camera_trauma = 0.30
+vfx_color_primary = Color(0.14, 0.92, 0.82, 1)
+vfx_color_secondary = Color(0.98, 0.88, 0.46, 1)

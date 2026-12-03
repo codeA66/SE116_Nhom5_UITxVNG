@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/final_sanctuary/geometry/weather/weather.gltf" id="weather"]
 
 [ext_resource type="PackedScene" path="res://assets/vfx/wind/ambient/sanctuary/wind_sanctuary_ambience.tscn" id="ambience"]
+[ext_resource type="Script" path="res://objects/hub/zone_camera_view/zone_camera_view.gd" id="zone_cam"]
+[ext_resource type="Script" path="res://entities/player/camera/camera_view_data.gd" id="view"]
 
 [sub_resource type="Environment" id="WindSky"]
 background_mode = 1
@@ -25,10 +27,21 @@ fog_enabled = true
 fog_light_color = Color(0.055, 0.12, 0.15, 1)
 fog_density = 0.002
 
+[sub_resource type="Resource" id="WindBossCameraView"]
+script = ExtResource("view")
+distance = 39.0
+pitch_degrees = 53.0
+yaw_degrees = 0.0
+fov = 34.0
+
 [node name="WindFinalArena" type="Node3D"]
 script = ExtResource("zone")
 default_spawn_id = &"wind_final_entry"
 shader_warmup = null
+
+[node name="ZoneCameraView" type="Node" parent="."]
+script = ExtResource("zone_cam")
+view = SubResource("WindBossCameraView")
 
 [node name="Lighting" type="Node3D" parent="."]
 
@@ -65,20 +78,20 @@ storm_vault = NodePath("../Architecture/Weather/StormVault")
 [node name="Anchors" type="Node3D" parent="."]
 
 [node name="Entry" type="Marker3D" parent="Anchors"]
-position = Vector3(0, 0.08, 12.45)
+position = Vector3(0, 0.08, 7.5)
 script = ExtResource("spawn")
 spawn_id = &"wind_final_entry"
 
 [node name="BossSpawn" type="Marker3D" parent="Anchors"]
-position = Vector3(0, 0.03, -3)
+position = Vector3(0, 0.03, 0)
 
 [node name="BossFight" parent="." instance=ExtResource("boss_fight")]
-position = Vector3(0, 0.03, -3)
+position = Vector3(0, 0.03, 0)
 boss_scene = ExtResource("ashwing")
 persistent_id = &"zone.wind.cleared"
-trigger_size = Vector3(22, 4, 22)
-start_delay = 0.5
-visible_before_start = true
+trigger_size = Vector3(24, 4, 24)
+start_delay = 0.0
+visible_before_start = false
 
 [node name="ReturnPortal" type="Node3D" parent="."]
 script = ExtResource("flag_reveal")

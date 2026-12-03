@@ -121,6 +121,8 @@ func _build_library(idle: Array[Transform3D]) -> AnimationLibrary:
 		return _collapse_pose(idle, crouch, t)))
 	library.add_animation(&"GetUp", _bake(2.55, func(t: float) -> Array[Transform3D]:
 		return _get_up_pose(idle, crouch, t)))
+	# Bộ animation Phase 3 (đứng thẳng, bay chậm, co X + gập gối, bung Super Saiyan, hạ cánh khuỵu gối Royal Guard):
+	PyralonPhaseThreeRig.new().build_into(self, _skeleton, library, idle)
 	return library
 
 

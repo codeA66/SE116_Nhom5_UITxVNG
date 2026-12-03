@@ -36,6 +36,8 @@ var player_camera: Camera3D
 var unscaled_time: bool = false
 ## Giữ khung hình vô hạn ở state Hold cho tới khi caller gọi release_hold()
 var hold_indefinitely: bool = false
+## Cho phép caller tự điều khiển camera trong state Hold (xoay vòng, zoom cận/văng ra, shake)
+var custom_hold_control: bool = false
 
 @onready var state_machine: StateMachine = $StateMachine
 @onready var camera: Camera3D = $CutCamera
@@ -141,6 +143,7 @@ func play_for(body_player: Player) -> void:
 func cancel_playback() -> void:
 	hold_indefinitely = false
 	unscaled_time = false
+	custom_hold_control = false
 	if is_processing():
 		state_machine.transition_to(CameraCutsceneState.DONE)
 
@@ -158,6 +161,7 @@ func is_holding() -> bool:
 func end() -> void:
 	hold_indefinitely = false
 	unscaled_time = false
+	custom_hold_control = false
 	set_process(false)
 	set_letterbox(0.0)
 	if is_instance_valid(player_camera):

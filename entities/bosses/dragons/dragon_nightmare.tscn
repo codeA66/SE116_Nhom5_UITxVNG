@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/bosses/fire/fire_boss.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://assets/models/bosses/dragons/dragon_nightmare.glb" id="rig"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/dragons/dragon_nightmare.tres" id="config"]
+
+[sub_resource type="BoxShape3D" id="Body"]
+size = Vector3(3.4, 3.4, 5.8)
+
+[node name="DragonNightMare" instance=ExtResource("base")]
+data = ExtResource("config")
+ground_motion_bone = &"Root"
+
+[node name="CollisionShape3D" parent="." index="0"]
+position = Vector3(0, 1.7, 0)
+shape = SubResource("Body")
+
+[node name="Rig" parent="Model/Visual" instance=ExtResource("rig")]
+
+[node name="CollisionShape3D" parent="HurtboxComponent" index="0"]
+position = Vector3(0, 1.7, 0)
+shape = SubResource("Body")

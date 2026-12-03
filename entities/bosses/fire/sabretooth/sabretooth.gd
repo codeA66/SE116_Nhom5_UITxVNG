@@ -162,7 +162,8 @@ func phase_one_can_prepare() -> bool:
 	if not has_target():
 		return false
 	var distance := distance_to_target()
-	return distance <= profile.near_pounce_range or (last_skill != &"pounce" and distance >= profile.far_pounce_range.x and distance <= profile.far_pounce_range.y)
+	# Bỏ đòn vồ gần (double_claw); dùng đòn vồ xa (pounce) cho cả tầm gần-trung lẫn tầm xa.
+	return distance <= profile.close_range or (last_skill != &"pounce" and distance >= profile.far_pounce_range.x and distance <= profile.far_pounce_range.y)
 
 
 func select_phase_one_skill() -> SabretoothSkill:
@@ -176,8 +177,6 @@ func select_phase_one_skill() -> SabretoothSkill:
 		var attacking := _recent_attack_left > 0.0 or (player != null and player.hitbox.is_active())
 		var close_attacks: Array[StringName] = [&"paw_sweep", &"bite", &"snap"]
 		id = close_attacks[_rng.randi_range(0, close_attacks.size() - 1)] if attacking else &"raged"
-	elif distance <= profile.near_pounce_range:
-		id = &"double_claw"
 	elif last_skill != &"pounce" and distance >= profile.far_pounce_range.x and distance <= profile.far_pounce_range.y:
 		id = &"pounce"
 	else:

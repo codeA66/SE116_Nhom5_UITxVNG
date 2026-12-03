@@ -32,6 +32,7 @@ var keep_test_corpse: bool
 
 @onready var lava: ElephantLava = $Lava
 @onready var coat: ElephantCoat = $Coat
+@onready var phase: ElephantPhase = $Phase
 @onready var introduction: CameraCutscene = $Introduction
 @onready var body_collision: CollisionShape3D = $CollisionShape3D
 @onready var attack_collision: CollisionShape3D = $Model/Hitbox/CollisionShape3D
