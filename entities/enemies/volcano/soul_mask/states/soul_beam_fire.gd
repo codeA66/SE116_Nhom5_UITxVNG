@@ -35,3 +35,8 @@ func physics_update(delta: float) -> void:
 	if _elapsed >= mask.soul_data.beam.fire_time:
 		_done = true
 		state_machine.transition_to(mask.recover_state)
+
+
+## Đang bắn tia: có giáp. Pha hồi (Recover) là state khác, bị ngắt được
+func is_hit_armored() -> bool:
+	return not _done

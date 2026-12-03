@@ -59,6 +59,10 @@ func physics_update(delta: float) -> void:
 		state_machine.transition_to(wolf.chase_state if wolf.has_target() else IDLE)
 
 
+## Mỗi cú cắn có giáp từ lấy đà tới hết active frames, khoảng hồi giữa các cú thì bị ngắt được
+func is_hit_armored() -> bool:
+	return _attack != null and _elapsed < _attack.active_end
+
 func _start_bite() -> void:
 	_elapsed = 0.0
 	_hit_started = false

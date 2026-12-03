@@ -32,6 +32,10 @@ func exit() -> void:
 		mask.start_attack_cooldown()
 
 
+## Cả pha tụ lực là lấy đà: luôn có giáp
+func is_hit_armored() -> bool:
+	return true
+
 ## Trong lock_time chia thành lock_flashes nhịp sáng / tắt đều nhau
 func _flash_on(b: SoulBeamData) -> bool:
 	var lock := clampf(b.lock_time, 0.0, b.charge_time)

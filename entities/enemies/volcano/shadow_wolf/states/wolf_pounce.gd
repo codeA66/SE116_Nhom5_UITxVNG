@@ -63,6 +63,10 @@ func physics_update(delta: float) -> void:
 				state_machine.transition_to(wolf.chase_state if wolf.has_target() else IDLE)
 
 
+## Giáp lúc gồng và lao; đứng sững sau cú vồ thì bị ngắt được
+func is_hit_armored() -> bool:
+	return phase != Phase.RECOVER
+
 func _start_leap() -> void:
 	phase = Phase.LEAP
 	_elapsed = 0.0

@@ -53,3 +53,8 @@ func physics_update(delta: float) -> void:
 		caster.fire_bolt(_locked_direction)
 	if _elapsed >= _attack.duration:
 		state_machine.transition_to(caster.chase_state if caster.has_target() else IDLE)
+
+
+## Giáp lúc niệm tới khi bắn; đứng hồi sau khi bắn thì bị ngắt được
+func is_hit_armored() -> bool:
+	return not _fired
