@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ActionSfxSet" format=3]
+
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+
+[resource]
+script = ExtResource("1_set")
+streams = Dictionary[StringName, AudioStream]({
+&"swing": null,
+&"hit": null,
+&"roll": null,
+&"footstep": null,
+&"hurt": null,
+&"death": null,
+&"land": null,
+&"pickup": null
+})

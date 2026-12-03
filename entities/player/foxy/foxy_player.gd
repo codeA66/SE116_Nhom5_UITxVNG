@@ -3,6 +3,9 @@ extends Player
 ## Player dùng model Foxy (Blender); giữ nguyên FSM và component của project.
 ## Mọi tên clip / xương / đường dẫn rig để @export để đổi model khác không phải sửa code.
 
+## Chạm đất mạnh (cùng ngưỡng với clip Land): bụi chân, âm thanh... nghe signal này, không cần player biết
+signal hard_landed(impact_speed: float)
+
 const LIBRARY_NAME: StringName = &"foxy"
 const BOW_ANIMATIONS: GDScript = preload("res://entities/player/foxy/foxy_bow_animations.gd")
 const TOON_SHADER: Shader = preload("res://assets/shaders/character/foxy_toon.gdshader")
@@ -87,6 +90,11 @@ const ACTION_BLEND: float = 0.05
 @export_group("Landing")
 @export var landing_duration: float = 0.2
 @export var hard_landing_speed: float = 3.0
+## Rung màn hình khi tiếp đất: rơi chậm hơn ngưỡng đầu thì không rung, từ ngưỡng sau trở lên rung tối đa.
+## Ngưỡng cao hơn hard_landing_speed để bước hụt bậc thềm không rung
+@export_range(0.0, 1.0) var land_shake_trauma: float = 0.3
+@export var land_shake_min_speed: float = 8.0
+@export var land_shake_max_speed: float = 18.0
 
 @export_group("Locomotion")
 ## Tốc độ mặt đất (m/s) mà clip Run được dựng; phát nhanh/chậm theo tỉ lệ để chân không trượt
@@ -217,6 +225,11 @@ func _pre_state_update(delta: float) -> void:
 	if grounded and not _was_grounded and _previous_vertical_speed < -hard_landing_speed and can_land:
 		_landing_remaining = landing_duration
 		_anim.play(StringName("%s/%s" % [LIBRARY_NAME, land_clip]), 0.04)
+		var impact_speed := -_previous_vertical_speed
+		var shake_t := inverse_lerp(land_shake_min_speed, maxf(land_shake_max_speed, land_shake_min_speed + 0.01), impact_speed)
+		if shake_t > 0.0:
+			ScreenShake.add_trauma(land_shake_trauma * minf(shake_t, 1.0))
+		hard_landed.emit(impact_speed)
 	elif _landing_remaining > 0.0:
 		_landing_remaining = maxf(0.0, _landing_remaining - delta)
 		if _landing_remaining <= 0.0:

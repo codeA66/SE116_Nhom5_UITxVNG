@@ -16,9 +16,16 @@ extends Node3D
 ## Tốc độ ngang tối thiểu (m/s) mới có bụi chạy: vừa nhích chân hay đang phanh thì không phụt bụi
 @export var min_run_speed: float = 2.5
 
+@export_group("Landing")
+## play_landing: rơi chậm hơn ngưỡng đầu thì bụi thưa (landing_min_ratio), từ ngưỡng sau trở lên bụi dày nhất
+@export var landing_light_speed: float = 3.0
+@export var landing_hard_speed: float = 15.0
+@export_range(0.05, 1.0) var landing_min_ratio: float = 0.4
+
 @onready var _run_dust: GPUParticles3D = $RunDust
 @onready var _burst_dust: GPUParticles3D = $BurstDust
 @onready var _trail_dust: GPUParticles3D = $TrailDust
+@onready var _land_dust: GPUParticles3D = $LandDust
 
 
 func _ready() -> void:
@@ -55,3 +62,12 @@ func _play_burst() -> void:
 		_burst_dust.global_basis = Basis.looking_at(horizontal.normalized())
 		_burst_dust.reset_physics_interpolation()
 	_burst_dust.restart()
+
+
+## Vòng bụi toả quanh chân lúc chạm đất. Gọi từ signal tiếp đất của body (player: hard_landed),
+## không tự theo dõi mỗi frame
+func play_landing(impact_speed: float) -> void:
+	var t := clampf(inverse_lerp(landing_light_speed, maxf(landing_hard_speed, landing_light_speed + 0.01), impact_speed), 0.0, 1.0)
+	# amount_ratio thay vì đổi amount: đổi amount làm GPUParticles dựng lại bộ đệm
+	_land_dust.amount_ratio = lerpf(landing_min_ratio, 1.0, t)
+	_land_dust.restart()
