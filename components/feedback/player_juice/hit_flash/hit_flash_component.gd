@@ -26,11 +26,19 @@ func _ready() -> void:
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_material.albedo_color = flash_color
 	hurtbox.hurt.connect(_on_hurt)
+	# Material tạo lúc chạy, không gắn vào mesh nào tới lần bị đánh đầu tiên: phải tự khai cho ShaderWarmup biên dịch
+	# sẵn lúc vào khu, không thì trên web lần đầu bị đánh sẽ đứng hình vì biên dịch shader giữa trận
+	add_to_group(ShaderWarmup.SOURCE_GROUP)
 
 
 func _exit_tree() -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
+
+
+## ShaderWarmup gọi lúc vào khu (group SOURCE_GROUP)
+func get_shader_warmup_sources() -> Array:
+	return [_material] if _material != null else []
 
 
 func flash() -> void:

@@ -9,9 +9,13 @@ extends StaticBody3D
 ## đường cảnh báo / vệt cháy, vùng sát thương đi theo đầu tia.
 ## Hiệu năng: vùng phát hiện theo signal vào / ra; không có player trong tầm và đang chờ thì tắt _physics_process.
 
+# Ba signal dưới do các state con (statue_aim / lock / fire) emit nên Godot tưởng không dùng
+@warning_ignore("unused_signal")
 signal aim_started
+@warning_ignore("unused_signal")
 signal locked(center: Vector3)
 ## Bắt đầu quét: hai đầu đường tia
+@warning_ignore("unused_signal")
 signal fired(from: Vector3, to: Vector3)
 signal destroyed
 

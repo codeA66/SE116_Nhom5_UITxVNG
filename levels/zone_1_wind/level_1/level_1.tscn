@@ -28,12 +28,19 @@
 [ext_resource type="PackedScene" path="res://levels/_base/tier_zone.tscn" id="26_t5yoq"]
 [ext_resource type="Environment" uid="uid://djoxdkrdij57e" path="res://levels/zone_1_wind/level_1/lighting/wind_palace_dd_environment.tres" id="27_go2tw"]
 [ext_resource type="PackedScene" path="res://assets/vfx/wind/ambient/ambient_wind.tscn" id="28_riknd"]
+[ext_resource type="Shader" uid="uid://c5c8xq63t6i7f" path="res://assets/shaders/wind/shrine/wind_shrine_crystal.gdshader" id="53_qfpuw"]
+[ext_resource type="Shader" uid="uid://b7uj4at1leo6r" path="res://assets/shaders/wind/shrine/wind_shrine_ribbon.gdshader" id="54_3tqvj"]
+[ext_resource type="Shader" uid="uid://dswq0mnvxhdeq" path="res://assets/shaders/wind/shrine/wind_shrine_stone.gdshader" id="55_d5mwm"]
+[ext_resource type="Shader" uid="uid://7gqyebecexwq" path="res://assets/shaders/wind/shrine/wind_shrine_aura.gdshader" id="56_3xtpa"]
 [ext_resource type="Resource" path="res://resources/world/zones/areas/wind/tier_1.tres" id="area_tier_1"]
-[ext_resource type="Script" path="res://levels/zone_1_wind/level_1/lighting/room_dimmer.gd" id="room_dimmer"]
 [ext_resource type="Resource" path="res://resources/world/zones/areas/wind/tier_2.tres" id="area_tier_2"]
 [ext_resource type="Resource" path="res://resources/world/zones/areas/wind/tier_3.tres" id="area_tier_3"]
 [ext_resource type="PackedScene" path="res://levels/_base/area_title_trigger/area_title_trigger.tscn" id="area_title_trigger"]
 [ext_resource type="Resource" path="res://resources/world/zones/elements/wind.tres" id="area_wind"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/key/key_drop.tscn" id="bear_seal_drop"]
+[ext_resource type="PackedScene" path="res://objects/core/checkpoint/checkpoint_hint/checkpoint_hint.tscn" id="checkpoint_hint"]
+[ext_resource type="Resource" uid="uid://bhusti8cwsgoy" path="res://resources/player/items/charms/heart_charm.tres" id="heart_charm"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/charm/charm_pickup.tscn" id="heart_charm_pickup"]
 [ext_resource type="PackedScene" uid="uid://daqaoa48yb2dc" path="res://assets/models/map_wind/wind_palace_v1/balustrade_4m.glb" id="old_stair_rail"]
 [ext_resource type="MultiMesh" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/openings/tower/rock_backing.res" id="Room06TowerBaseRockBacking"]
 [ext_resource type="MultiMesh" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/openings/tower/terrain_batch_3.res" id="Room06TowerBaseTerrainBatch3"]
@@ -42,22 +49,18 @@
 [ext_resource type="MultiMesh" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/openings/stair/terrain_batch_12.res" id="Room09GrandStairTerrainBatch12"]
 [ext_resource type="MultiMesh" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/openings/stair/terrain_batch_13.res" id="Room09GrandStairTerrainBatch13"]
 [ext_resource type="MultiMesh" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/openings/stair/terrain_batch_14.res" id="Room09GrandStairTerrainBatch14"]
+[ext_resource type="Script" uid="uid://c5470dm0yxlq3" path="res://levels/zone_1_wind/level_1/lighting/room_dimmer.gd" id="room_dimmer"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/tier3_connection.tscn" id="tier3_bridge"]
 [ext_resource type="PackedScene" path="res://objects/core/checkpoint/checkpoint.tscn" id="tier3_checkpoint"]
-[ext_resource type="PackedScene" path="res://objects/core/pickups/charm/charm_pickup.tscn" id="heart_charm_pickup"]
-[ext_resource type="Resource" path="res://resources/player/items/charms/heart_charm.tres" id="heart_charm"]
-[ext_resource type="Resource" path="res://resources/tutorials/data/tut_charm.tres" id="tut_charm"]
 [ext_resource type="PackedScene" uid="uid://6b38aottgqnl" path="res://levels/zone_1_wind/level_1/rooms/tier_3/tier3_test.tscn" id="tier3_map"]
-[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/wind_soul_sequence/wind_soul_sequence.tscn" id="wind_final_sequence"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/room_05_2_wind_trial.tscn" id="trial_arena"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/challenge/room_05_3_wind_challenge.tscn" id="trial_challenge"]
 [ext_resource type="Script" uid="uid://dsy4kssiihtpf" path="res://objects/core/spawn_point/spawn_point.gd" id="trial_legacy_spawn"]
 [ext_resource type="PackedScene" path="res://objects/gates/stone_gate/stone_gate.tscn" id="trial_stone_gate"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/room_05_1_wind_walk.tscn" id="trial_walk"]
-
-[ext_resource type="PackedScene" path="res://objects/core/pickups/key/key_drop.tscn" id="bear_seal_drop"]
+[ext_resource type="Resource" path="res://resources/tutorials/data/tut_charm.tres" id="tut_charm"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/wind_soul_sequence/wind_soul_sequence.tscn" id="wind_final_sequence"]
 [ext_resource type="PackedScene" path="res://objects/core/pickups/ability/wind_seal_upgrade.tscn" id="wind_seal_pickup"]
-[ext_resource type="PackedScene" path="res://objects/core/checkpoint/checkpoint_hint/checkpoint_hint.tscn" id="checkpoint_hint"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_11p2m"]
 render_priority = -1
@@ -79,9 +82,13 @@ size = Vector2(700, 920)
 [sub_resource type="BoxShape3D" id="OldStairRailShape"]
 size = Vector3(4, 1.12, 0.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_1stda"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_pd35a"]
 resource_local_to_scene = true
 size = Vector3(26, 5, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trydm"]
+resource_local_to_scene = true
+size = Vector3(24, 6, 22)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_yk31d"]
 size = Vector3(23, 6, 23)
@@ -94,6 +101,96 @@ size = Vector3(120, 18, 158)
 
 [sub_resource type="BoxShape3D" id="Tier3ZoneShape"]
 size = Vector3(200, 50, 132)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ead55"]
+render_priority = 0
+shader = ExtResource("53_qfpuw")
+shader_parameter/dormant_color = Color(0.54509807, 0.58431375, 0.5882353, 1)
+shader_parameter/active_color = Color(0.435294, 0.807843, 0.945098, 1)
+shader_parameter/edge_color = Color(0.282353, 0.721569, 0.94902, 1)
+shader_parameter/active_level = 0.0
+shader_parameter/emission_energy = 0.65
+shader_parameter/edge_energy = 1.1
+shader_parameter/edge_width = 1.0
+shader_parameter/spin_speed = 0.20943951023931956
+shader_parameter/float_amplitude = 0.035
+shader_parameter/float_speed = 1.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_slwaf"]
+render_priority = 0
+shader = ExtResource("54_3tqvj")
+shader_parameter/wind_color = Color(0.282353, 0.721569, 0.94902, 1)
+shader_parameter/active_level = 0.0
+shader_parameter/opacity = 0.6
+shader_parameter/is_inlay = true
+shader_parameter/spin_speed = 0.20944
+shader_parameter/float_amplitude = 0.035
+shader_parameter/float_speed = 1.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_33ku4"]
+resource_name = "Shrine_Faded_Moss"
+cull_mode = 2
+albedo_color = Color(0.23921569, 0.25490198, 0.2, 1)
+roughness = 0.94
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1h0j2"]
+render_priority = 0
+shader = ExtResource("55_d5mwm")
+shader_parameter/active_color = Color(0.341176, 0.698039, 0.788235, 1)
+shader_parameter/active_level = 0.0
+shader_parameter/tint_strength = 0.6
+shader_parameter/center_tint = 0.4
+shader_parameter/platform_radius = 0.925
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x0a73"]
+resource_name = "Shrine_Stone_0"
+cull_mode = 2
+albedo_color = Color(0.28627452, 0.28431374, 0.27058825, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i5uax"]
+resource_name = "Shrine_Stone_2"
+cull_mode = 2
+albedo_color = Color(0.2627451, 0.2647059, 0.2490196, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l6gf8"]
+resource_name = "Shrine_Stone_1"
+cull_mode = 2
+albedo_color = Color(0.31764707, 0.31176472, 0.2901961, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jks2u"]
+resource_name = "Shrine_Stone_3"
+cull_mode = 2
+albedo_color = Color(0.34705883, 0.3392157, 0.31568626, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8cjf3"]
+resource_name = "Shrine_Stone_4"
+cull_mode = 2
+albedo_color = Color(0.2372549, 0.24509804, 0.23529413, 1)
+roughness = 0.94
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_785rk"]
+render_priority = 0
+shader = ExtResource("54_3tqvj")
+shader_parameter/wind_color = Color(0.282353, 0.721569, 0.94902, 1)
+shader_parameter/active_level = 0.0
+shader_parameter/opacity = 0.45
+shader_parameter/is_inlay = false
+shader_parameter/spin_speed = 0.20943951023931956
+shader_parameter/float_amplitude = 0.035
+shader_parameter/float_speed = 1.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_h8yje"]
+render_priority = 0
+shader = ExtResource("56_3xtpa")
+shader_parameter/aura_color = Color(0.282353, 0.721569, 0.94902, 1)
+shader_parameter/active_level = 0.0
+shader_parameter/opacity = 0.085
+shader_parameter/float_amplitude = 0.035
+shader_parameter/float_speed = 1.4
 
 [sub_resource type="BoxShape3D" id="Tier3VisibilityShape"]
 size = Vector3(260, 90, 394)
@@ -111,37 +208,37 @@ mesh = SubResource("PlaneMesh_pta3x")
 [node name="BackgroundIsland" parent="." unique_id=1683345417 instance=ExtResource("4_t4n2c")]
 transform = Transform3D(1.2380035, 0, 0.84696376, 0, 1.5, 0, -0.84696376, 0, 1.2380035, -95, -10, -30)
 
-[node name="GEO01_Terrain_Large_CloudSea_Island_v2" parent="BackgroundIsland" index="0" unique_id=2030169461]
+[node name="GEO01_Terrain_Large_CloudSea_Island_v2" parent="BackgroundIsland" index="0" unique_id=1047673014]
 cast_shadow = 0
 
 [node name="BackgroundIsland2" parent="." unique_id=780542823 instance=ExtResource("5_u0yyv")]
 transform = Transform3D(-0.8239016, 0, 1.1318948, 0, 1.4, 0, -1.1318948, 0, -0.8239016, 120, -8, -40)
 
-[node name="GEO02_Terrain_Medium_Court_Island_v2" parent="BackgroundIsland2" index="0" unique_id=660822754]
+[node name="GEO02_Terrain_Medium_Court_Island_v2" parent="BackgroundIsland2" index="0" unique_id=1384746216]
 cast_shadow = 0
 
 [node name="BackgroundIsland3" parent="." unique_id=2068030902 instance=ExtResource("4_t4n2c")]
 transform = Transform3D(-0.84973663, 0, -0.9838432, 0, 1.3, 0, 0.9838432, 0, -0.84973663, -70, -12, 75)
 
-[node name="GEO01_Terrain_Large_CloudSea_Island_v2" parent="BackgroundIsland3" index="0" unique_id=2030169461]
+[node name="GEO01_Terrain_Large_CloudSea_Island_v2" parent="BackgroundIsland3" index="0" unique_id=1047673014]
 cast_shadow = 0
 
 [node name="BackgroundIsland4" parent="." unique_id=2025986836 instance=ExtResource("5_u0yyv")]
 transform = Transform3D(0.32099867, 0, 1.1562699, 0, 1.2, 0, -1.1562699, 0, 0.32099867, 100, -10, 70)
 
-[node name="GEO02_Terrain_Medium_Court_Island_v2" parent="BackgroundIsland4" index="0" unique_id=660822754]
+[node name="GEO02_Terrain_Medium_Court_Island_v2" parent="BackgroundIsland4" index="0" unique_id=1384746216]
 cast_shadow = 0
 
 [node name="BackgroundIsland5" parent="." unique_id=71536971 instance=ExtResource("4_t4n2c")]
 transform = Transform3D(-1.5986162, 0, 0.066529214, 0, 1.6, 0, -0.066529214, 0, -1.5986162, 10, -14, -150)
 
-[node name="GEO01_Terrain_Large_CloudSea_Island_v2" parent="BackgroundIsland5" index="0" unique_id=2030169461]
+[node name="GEO01_Terrain_Large_CloudSea_Island_v2" parent="BackgroundIsland5" index="0" unique_id=1047673014]
 cast_shadow = 0
 
 [node name="BackgroundIsland6" parent="." unique_id=286441211 instance=ExtResource("5_u0yyv")]
 transform = Transform3D(0.31202844, 0, -1.0548167, 0, 1.1, 0, 1.0548167, 0, 0.31202844, -100, -6, -110)
 
-[node name="GEO02_Terrain_Medium_Court_Island_v2" parent="BackgroundIsland6" index="0" unique_id=660822754]
+[node name="GEO02_Terrain_Medium_Court_Island_v2" parent="BackgroundIsland6" index="0" unique_id=1384746216]
 cast_shadow = 0
 
 [node name="SafetyNet" parent="." unique_id=904097796 instance=ExtResource("6_272vo")]
@@ -158,7 +255,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18)
 [node name="Room02Foyer" parent="Rooms/Tier1" unique_id=646146326 instance=ExtResource("8_kxfex")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -2)
 
-[node name="CheckpointHint" parent="Rooms/Tier1/Room02Foyer/Checkpoint" instance=ExtResource("checkpoint_hint")]
+[node name="CheckpointHint" parent="Rooms/Tier1/Room02Foyer/Checkpoint" parent_id_path=PackedInt32Array(646146326, 513670240) index="3" unique_id=789884212 instance=ExtResource("checkpoint_hint")]
 
 [node name="Room03BannerCorridor" parent="Rooms/Tier1" unique_id=964583276 instance=ExtResource("9_ujoiv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -2)
@@ -169,17 +266,29 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -56)
 [node name="Room05InnerGarden" parent="Rooms/Tier1" unique_id=508652553 instance=ExtResource("11_4do2m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -44)
 
-[node name="WindShrine" parent="Rooms/Tier1/Room05InnerGarden" index="4" unique_id=2095574590]
+[node name="WindShrine" parent="Rooms/Tier1/Room05InnerGarden" index="6" unique_id=2095574590]
 arrival_spawn_id = &""
 
 [node name="Room051WindWalk" parent="Rooms/Tier1" unique_id=1826966948 instance=ExtResource("trial_walk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 3.6, -58)
 
+[node name="RoomDimmer" type="Node" parent="Rooms/Tier1/Room051WindWalk" unique_id=1478662539]
+script = ExtResource("room_dimmer")
+brightness = 0.6
+
 [node name="Room052WindTrial" parent="Rooms/Tier1" unique_id=2046906475 instance=ExtResource("trial_arena")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 3.6, -60)
 
+[node name="RoomDimmer" type="Node" parent="Rooms/Tier1/Room052WindTrial" unique_id=2106868815]
+script = ExtResource("room_dimmer")
+brightness = 0.6
+
 [node name="Room053WindChallenge" parent="Rooms/Tier1" unique_id=1495129745 instance=ExtResource("trial_challenge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 3.6, -28)
+
+[node name="RoomDimmer" type="Node" parent="Rooms/Tier1/Room053WindChallenge" unique_id=678406048]
+script = ExtResource("room_dimmer")
+brightness = 0.6
 
 [node name="TrialWalkGate" parent="Rooms/Tier1" unique_id=479475402 node_paths=PackedStringArray("sources") instance=ExtResource("trial_stone_gate")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 24.4, 3.6, -58)
@@ -209,26 +318,14 @@ multimesh = ExtResource("Room06TowerBaseRockBacking")
 multimesh = ExtResource("Room06TowerBaseTerrainBatch3")
 
 [node name="CollisionShape3D" parent="Rooms/Tier1/Room06TowerBase/TowerFight/Trigger" index="0"]
-shape = SubResource("BoxShape3D_1stda")
+shape = SubResource("BoxShape3D_pd35a")
 
 [node name="LegacyWindTrialExit" type="Marker3D" parent="Rooms/Tier1/Room06TowerBase" unique_id=1635710692]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 5.4, -0.9)
 script = ExtResource("trial_legacy_spawn")
 spawn_id = &"level_1.wind_trial_exit"
 
-[node name="RoomDimmer" type="Node" parent="Rooms/Tier1/Room051WindWalk"]
-script = ExtResource("room_dimmer")
-brightness = 0.6
-
-[node name="RoomDimmer" type="Node" parent="Rooms/Tier1/Room052WindTrial"]
-script = ExtResource("room_dimmer")
-brightness = 0.6
-
-[node name="RoomDimmer" type="Node" parent="Rooms/Tier1/Room053WindChallenge"]
-script = ExtResource("room_dimmer")
-brightness = 0.6
-
-[node name="RoomDimmer" type="Node" parent="Rooms/Tier1/Room06TowerBase"]
+[node name="RoomDimmer" type="Node" parent="Rooms/Tier1/Room06TowerBase" unique_id=1548079741]
 script = ExtResource("room_dimmer")
 brightness = 0.6
 
@@ -279,14 +376,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -202)
 [node name="T2Room26Treasure" parent="Rooms/Tier2" unique_id=142655249 instance=ExtResource("21_1w4y3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0, -204)
 
-[node name="BearSealDrop" parent="Rooms/Tier2/T2Room26Treasure" node_paths=PackedStringArray("encounter") instance=ExtResource("bear_seal_drop")]
+[node name="CollisionShape3D" parent="Rooms/Tier2/T2Room26Treasure/BearFight/Trigger" index="0"]
+shape = SubResource("BoxShape3D_trydm")
+
+[node name="BearFightExitWarp" parent="Rooms/Tier2/T2Room26Treasure" index="9" unique_id=1998226843]
+unlock_flag = &"level_1.bear_wind_seal"
+
+[node name="BearSealDrop" parent="Rooms/Tier2/T2Room26Treasure" unique_id=1875965240 node_paths=PackedStringArray("encounter") instance=ExtResource("bear_seal_drop")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 19.62, -1)
 encounter = NodePath("../BearFight")
 key_scene = ExtResource("wind_seal_pickup")
 key_id = &"level_1.bear_wind_seal"
-
-[node name="BearFightExitWarp" parent="Rooms/Tier2/T2Room26Treasure"]
-unlock_flag = &"level_1.bear_wind_seal"
 
 [node name="T2Room27BossGate" parent="Rooms/Tier2" unique_id=1058173484 instance=ExtResource("22_1stda")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -224)
@@ -304,8 +404,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -176)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -444)
 standalone_test = false
 
-[node name="WindSoulSequence" parent="." node_paths=PackedStringArray("king_encounter", "monkey_origin", "wolf_origin", "bear_origin", "wolf_room", "bear_room", "wolf_cover") instance=ExtResource("wind_final_sequence")]
-position = Vector3(-8, 21.72, -483.5)
+[node name="WindSoulSequence" parent="." unique_id=1624555054 node_paths=PackedStringArray("king_encounter", "monkey_origin", "wolf_origin", "bear_origin", "wolf_room", "bear_room", "wolf_cover") instance=ExtResource("wind_final_sequence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.72, -483.5)
 king_encounter = NodePath("../Rooms/Tier3/Rooms/BossRoom/KingEncounter")
 monkey_origin = NodePath("ShotMarks/MonkeySoul")
 wolf_origin = NodePath("ShotMarks/WolfSoul")
@@ -314,16 +414,16 @@ wolf_room = NodePath("../Rooms/Tier1/Room08RelicRoom")
 bear_room = NodePath("../Rooms/Tier2/T2Room26Treasure")
 wolf_cover = NodePath("../Rooms/Tier1/Room08RelicRoom/SecretCover")
 
-[node name="ShotMarks" type="Node3D" parent="WindSoulSequence"]
+[node name="ShotMarks" type="Node3D" parent="WindSoulSequence" unique_id=1166779097]
 
-[node name="MonkeySoul" type="Marker3D" parent="WindSoulSequence/ShotMarks"]
-position = Vector3(0, 0.34, -0.5)
+[node name="MonkeySoul" type="Marker3D" parent="WindSoulSequence/ShotMarks" unique_id=1652966962]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -0.5)
 
-[node name="WolfSoul" type="Marker3D" parent="WindSoulSequence/ShotMarks"]
-position = Vector3(-36, -17.67, 450.5)
+[node name="WolfSoul" type="Marker3D" parent="WindSoulSequence/ShotMarks" unique_id=299951340]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, -17.67, 450.5)
 
-[node name="BearSoul" type="Marker3D" parent="WindSoulSequence/ShotMarks"]
-position = Vector3(-35, -1.65, 277.5)
+[node name="BearSoul" type="Marker3D" parent="WindSoulSequence/ShotMarks" unique_id=458962595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, -1.65, 277.5)
 
 [node name="SecretZone" parent="." unique_id=429125787 node_paths=PackedStringArray("hide_when_inside", "show_when_inside", "sun", "world_environment") instance=ExtResource("26_t5yoq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 6.6, -28)
@@ -373,27 +473,62 @@ hide_when_inside = [NodePath("../Rooms/Tier1"), NodePath("../Rooms/Tier2")]
 [node name="Shape" parent="Tier3Zone" index="0"]
 shape = SubResource("Tier3ZoneShape")
 
-[node name="WindTrialGateCheckpoint" parent="." instance=ExtResource("tier3_checkpoint")]
+[node name="WindTrialGateCheckpoint" parent="." unique_id=136177402 instance=ExtResource("tier3_checkpoint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 3.6, -57.2)
 checkpoint_id = &"level_1.wind_trial_gate"
 
-[node name="HeartCharm" parent="." instance=ExtResource("heart_charm_pickup")]
+[node name="HeartCharm" parent="." unique_id=800094896 instance=ExtResource("heart_charm_pickup")]
 editor_description = "Bùa đầu tiên (Tâm Cáo), đặt cạnh checkpoint để dạy đổi bùa trước khi vào Thử Thách Gió (thưởng Phong Kiếm)"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 3.6, -57.2)
-persistent_id = &"level_1.heart_charm"
 charm = ExtResource("heart_charm")
 tutorial = ExtResource("tut_charm")
+persistent_id = &"level_1.heart_charm"
 
 [node name="Tier3EntryCheckpoint" parent="." unique_id=2090428911 instance=ExtResource("tier3_checkpoint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -407)
 checkpoint_id = &"level_1.tier3_entry"
 
-[node name="BearExitCheckpoint" parent="." instance=ExtResource("tier3_checkpoint")]
-position = Vector3(-8, 21.62, -236.5)
+[node name="BearExitCheckpoint" parent="." unique_id=1893049437 instance=ExtResource("tier3_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -236.5)
 checkpoint_id = &"level_1.t2.bear_exit"
 
-[node name="Inlay" parent="BearExitCheckpoint/WindShrineVisual/Model/Wind_Shrine"]
-position = Vector3(0, 0.04, 0)
+[node name="Crystal" parent="BearExitCheckpoint/WindShrineVisual/Model/Wind_Shrine" index="0" unique_id=920716046]
+material_override = SubResource("ShaderMaterial_ead55")
+cast_shadow = 0
+
+[node name="Inlay" parent="BearExitCheckpoint/WindShrineVisual/Model/Wind_Shrine" index="1" unique_id=678421197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+material_overlay = SubResource("ShaderMaterial_slwaf")
+cast_shadow = 0
+
+[node name="Moss" parent="BearExitCheckpoint/WindShrineVisual/Model/Wind_Shrine" index="2" unique_id=1788105039]
+surface_material_override/0 = SubResource("StandardMaterial3D_33ku4")
+
+[node name="StoneBase" parent="BearExitCheckpoint/WindShrineVisual/Model/Wind_Shrine" index="3" unique_id=655925044]
+material_overlay = SubResource("ShaderMaterial_1h0j2")
+surface_material_override/0 = SubResource("StandardMaterial3D_x0a73")
+surface_material_override/1 = SubResource("StandardMaterial3D_i5uax")
+
+[node name="StoneRing" parent="BearExitCheckpoint/WindShrineVisual/Model/Wind_Shrine" index="4" unique_id=729224679]
+material_overlay = SubResource("ShaderMaterial_1h0j2")
+surface_material_override/0 = SubResource("StandardMaterial3D_x0a73")
+surface_material_override/1 = SubResource("StandardMaterial3D_l6gf8")
+surface_material_override/2 = SubResource("StandardMaterial3D_i5uax")
+surface_material_override/3 = SubResource("StandardMaterial3D_jks2u")
+surface_material_override/4 = SubResource("StandardMaterial3D_8cjf3")
+
+[node name="WindRibbons" parent="BearExitCheckpoint/WindShrineVisual/Model/Wind_Shrine" index="5" unique_id=1451432411]
+visible = false
+material_override = SubResource("ShaderMaterial_785rk")
+cast_shadow = 0
+
+[node name="Aura" parent="BearExitCheckpoint/WindShrineVisual" index="1"]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, 1.43, 0)
+visible = false
+material_override = SubResource("ShaderMaterial_h8yje")
+
+[node name="Spawn" parent="BearExitCheckpoint" index="2"]
+spawn_id = &"level_1.t2.bear_exit"
 
 [node name="Tier3VisibilityZone" parent="." unique_id=697991845 node_paths=PackedStringArray("show_when_inside", "suspend_when_outside") instance=ExtResource("26_t5yoq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 26, -367)
@@ -430,17 +565,18 @@ area = ExtResource("area_tier_3")
 [editable path="BackgroundIsland4"]
 [editable path="BackgroundIsland5"]
 [editable path="BackgroundIsland6"]
+[editable path="Rooms/Tier1/Room02Foyer"]
 [editable path="Rooms/Tier1/Room05InnerGarden"]
 [editable path="Rooms/Tier1/Room06TowerBase"]
 [editable path="Rooms/Tier1/Room06TowerBase/TowerFight"]
 [editable path="Rooms/Tier1/Room09GrandStair"]
-[editable path="Rooms/Tier1/Room02Foyer"]
 [editable path="Rooms/Tier2/T2Room26Treasure"]
+[editable path="Rooms/Tier2/T2Room26Treasure/BearFight"]
 [editable path="SecretZone"]
 [editable path="Tier2Zone"]
 [editable path="Tier1Zone"]
 [editable path="Tier3Zone"]
-[editable path="Tier3VisibilityZone"]
 [editable path="BearExitCheckpoint"]
 [editable path="BearExitCheckpoint/WindShrineVisual"]
 [editable path="BearExitCheckpoint/WindShrineVisual/Model"]
+[editable path="Tier3VisibilityZone"]

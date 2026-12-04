@@ -1,5 +1,5 @@
 extends Node
-## Boss gục phải kết thúc cả quân đặt sẵn lẫn quân triệu hồi, không ảnh hưởng phòng khác.
+## Boss gục phải kết thúc toàn bộ 4 khỉ grunt cạnh boss + 6 khỉ trên chòi, không triệu hồi thêm khỉ và không ảnh hưởng phòng khác.
 
 const TEST_MAP: String = "res://levels/zone_1_wind/level_1/rooms/tier_3/tier3_test.tscn"
 const MAIN_MAP: String = "res://levels/zone_1_wind/level_1/level_1.tscn"
@@ -11,13 +11,12 @@ func _ready() -> void:
 
 func _run() -> void:
 	if GameState.progress_committed.is_connected(SaveManager.save_game): GameState.progress_committed.disconnect(SaveManager.save_game)
-	await _case(TEST_MAP,false)
-	await _case(TEST_MAP,true)
-	await _case(MAIN_MAP,true)
+	await _case(TEST_MAP)
+	await _case(MAIN_MAP)
 	print("BOSS_DEFEAT_RESULT ",_checks-_failures.size(),"/",_checks," failures=",_failures)
 	get_tree().quit(0 if _failures.is_empty() else 1)
 
-func _case(path: String, with_summons: bool) -> void:
+func _case(path: String) -> void:
 	var progress: PlayerProgress = GameState.progress.snapshot()
 	progress.flags.erase(&"level_1.monkey_king_defeated")
 	GameState.replace_progress(progress)
@@ -34,23 +33,26 @@ func _case(path: String, with_summons: bool) -> void:
 		if king.fighting: break
 		await _frames(1)
 	_check(king.fighting,"boss fight begins "+path.get_file())
+	_check(king.leader.get_node_or_null("Summoner") == null,"boss has no Summoner node")
+	var ground_grunts: int = 0
+	var roof_grunts: int = 0
 	var followers: Array[Enemy] = []
+	for guard: Enemy in king.guards:
+		if guard == king.leader or guard.is_dead(): continue
+		followers.append(guard)
+		if guard is RoofBananaGrunt: roof_grunts += 1
+		elif guard is MonkeyGrunt: ground_grunts += 1
+	_check(ground_grunts == 4 and roof_grunts == 6,"preset retinue has 4 ground grunts and 6 roof guards (got %d/%d)" % [ground_grunts, roof_grunts])
+	var retinue_parent: Node = king.leader.get_parent()
+	var before_children: int = retinue_parent.get_child_count()
+	# Chạy thử trạng thái Display (vỗ ngực battlecry) xác nhận chỉ buff, không gọi thêm khỉ nào.
+	king.leader.state_machine.transition_to(&"Display")
+	await _frames(60)
+	_check(retinue_parent.get_child_count() == before_children and king.leader.battle_buff_active(),"battlecry buffs without summoning extra monkeys")
 	var outside: Enemy = tier.get_node("Rooms/RootGarden/BananaBootsTrial/TrainingRoofGuard_1")
 	var outside_hp: int = outside.health.current_health
 	var count: Array[int] = [0]
 	king.cleared.connect(func() -> void: count[0]+=1)
-	var summoned: Array[MonkeyGrunt] = []
-	if with_summons:
-		king.leader.summoner.summoned.connect(func(monkeys: Array[MonkeyGrunt]) -> void: summoned.append_array(monkeys))
-		king.leader.summoner.summon(); await _frames(3)
-		_check(summoned.size()==4,"boss creates four real summons")
-		var bombers: int = 0
-		for monkey: MonkeyGrunt in summoned:
-			if monkey is BananaBomber: bombers+=1
-			_check(monkey in king.guards,"summon joins encounter death tracking")
-		_check(bombers>=1 and bombers<=2,"summoned bombers are included")
-	for guard: Enemy in king.guards:
-		if guard != king.leader and not guard.is_dead(): followers.append(guard)
 	var first: Enemy = followers.pop_front()
 	first.on_lethal_zone_entered()
 	_check(not GameState.has_flag(king.encounter_flag) and count[0]==0,"killing a guard does not clear living boss")
@@ -67,7 +69,6 @@ func _case(path: String, with_summons: bool) -> void:
 	_check(deaths[0]==followers.size(),"every remaining follower dies through normal health/FSM")
 	for guard: Enemy in followers:
 		_check(guard.is_dead() and guard.state_machine.current_state.name==&"Dead","follower enters Dead state")
-		if guard is BananaBomber: _check(not guard.is_armed and not guard.detonated,"boss defeat cancels bomber fuse")
 	_check(GameState.has_flag(king.encounter_flag) and count[0]==1,"boss completion emits exactly once")
 	_check(not projectile.visible,"retinue bananas are cancelled at victory")
 	_check(is_instance_valid(outside) and outside.health.current_health==outside_hp,"other room monkeys survive")

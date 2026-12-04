@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WebPackLayout" format=3]
+
+[ext_resource type="Script" path="res://dev/tools/web_packs/web_pack_layout.gd" id="1_uyqia"]
+
+[resource]
+script = ExtResource("1_uyqia")
+zone_folders = Dictionary[StringName, PackedStringArray]({
+&"fire": PackedStringArray("res://levels/zone_2_fire/"),
+&"hub": PackedStringArray("res://levels/temple_center/"),
+&"ice": PackedStringArray("res://levels/zone_3_ice/"),
+&"thunder": PackedStringArray("res://levels/zone_4_thunder/"),
+&"wind": PackedStringArray("res://levels/zone_1_wind/")
+})
+prefetch_order = Array[StringName]([&"hub", &"wind", &"fire", &"ice", &"thunder"])
+core_roots = PackedStringArray("res://entities/player/player.tscn")
+skip_folders = PackedStringArray("res://tests/", "res://.godot/", "res://output/")
+source_packs = PackedStringArray("index.pck", "extra.pck")

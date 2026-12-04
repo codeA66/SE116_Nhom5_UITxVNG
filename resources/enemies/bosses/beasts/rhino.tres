@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="WindBeastData" format=3 uid="uid://baed6cln2e5nn"]
+
+[ext_resource type="Script" uid="uid://dpnjwr03sh40p" path="res://entities/bosses/beasts/_shared/wind_beast_data.gd" id="data"]
+[ext_resource type="Script" uid="uid://1ogi6ru3cdf" path="res://entities/_base/movement_stats.gd" id="movement"]
+[ext_resource type="Script" uid="uid://spirok3yst3w" path="res://entities/enemies/wildlife/_shared/skills/enemy_skill_data.gd" id="skill"]
+[ext_resource type="Resource" uid="uid://qvi8f4rerpkd" path="res://resources/enemies/bosses/beasts/rhino/gale_charge.tres" id="s_charge"]
+
+[sub_resource type="Resource" id="Motion"]
+script = ExtResource("movement")
+max_speed = 4.6
+
+[resource]
+script = ExtResource("data")
+enrage_hp_ratio = 0.0
+enrage_pace_scale = 1.0
+enrage_cooldown_scale = 1.0
+post_skill_pause = 0.0
+telegraph_color = Color(0.12, 0.92, 0.92, 1)
+telegraph_accent_color = Color(0.88, 1, 0.99, 1)
+idle_animation = &"Idle"
+walk_animation = &"Walk"
+run_animation = &"Run"
+hurt_animation = &"Get_Hit"
+death_animation = &"Dead"
+skills = Array[ExtResource("skill")]([ExtResource("s_charge")])
+approach_stop_distance = 3.2
+display_name = "UndyingHorn"
+max_health = 25
+movement = SubResource("Motion")
+detect_range = 36.0
+lose_range = 52.0
+leash_range = 52.0
+attack_range = 4.8
+hitbox_reach = 4.2
+attack_cooldown = 0.0
+patrol_radius = 0.0
+stagger_on_hit = false
+wind_multiplier = 0.0
+stagger_on_wind = false

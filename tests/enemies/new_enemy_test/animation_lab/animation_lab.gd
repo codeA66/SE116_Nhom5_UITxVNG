@@ -11,6 +11,11 @@ const BOX_EDGES := [0, 1, 0, 2, 0, 4, 1, 3, 1, 5, 2, 3, 2, 6, 3, 7, 4, 5, 4, 6, 
 @export var outside_arrival: Marker3D
 @export var roster: Array[PackedScene]
 @export var camera_view: CameraViewData
+## Bật khi scene mở trực tiếp trong đấu trường mà không có cột vào/ra.
+@export var start_inside: bool = false
+## Cho phép đặt điểm sinh quái và điểm đứng bên ngoài cây AnimationLab.
+@export var spawn_point_override: Marker3D
+@export var arrival_override: Marker3D
 
 var inside: bool = false
 var _controlled: Enemy
@@ -34,18 +39,23 @@ var _preview_attack: AttackData
 var _preview_paused: bool
 var _manual_move: bool
 var _installed_actions: Array[StringName]
+var _spawn_point: Marker3D
+var _arrival: Marker3D
+var _exit: InteractableComponent
 
 @onready var _menu: EnemyLabMenu = $Menu
-@onready var _spawn_point: Marker3D = $EnemySpawn
-@onready var _arrival: Marker3D = $Arrival
-@onready var _exit: InteractableComponent = $ReturnPillar/InteractableComponent
 
 
 func _ready() -> void:
+	_spawn_point = spawn_point_override if spawn_point_override != null else get_node_or_null("EnemySpawn") as Marker3D
+	_arrival = arrival_override if arrival_override != null else get_node_or_null("Arrival") as Marker3D
+	_exit = get_node_or_null("ReturnPillar/InteractableComponent") as InteractableComponent
 	_register_test_action(SPAWN_ACTION, KEY_I)
 	_register_test_action(CLIP_ACTION, KEY_O)
-	entrance.interacted.connect(_travel.bind(true))
-	_exit.interacted.connect(_travel.bind(false))
+	if entrance != null:
+		entrance.interacted.connect(_travel.bind(true))
+	if _exit != null:
+		_exit.interacted.connect(_travel.bind(false))
 	_menu.spawn_selected.connect(_replace_enemy)
 	_menu.clear_selected.connect(_replace_enemy.bind(null))
 	_menu.clip_selected.connect(_play_clip)
@@ -54,8 +64,13 @@ func _ready() -> void:
 	_menu.ai_changed.connect(_set_ai)
 	_menu.dismissed.connect(_close_catalog)
 	_menu.shortcut_input.connect(handle_menu_input)
-	_menu.animation_hovered.connect(player.set_attack_blocked_by_ui)
+	if player != null:
+		_menu.animation_hovered.connect(player.set_attack_blocked_by_ui)
 	set_physics_process(false)
+	if start_inside:
+		inside = true
+		_menu.set_in_room(true)
+		_apply_start_inside_view.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -115,7 +130,8 @@ func _register_test_action(action: StringName, key: Key) -> void:
 
 
 func _travel(actor: Node3D, enter: bool) -> void:
-	if actor != player or _travelling or SceneManager.is_busy() or _swapping:
+	var marker: Marker3D = _arrival if enter else outside_arrival
+	if actor != player or _travelling or SceneManager.is_busy() or _swapping or marker == null:
 		return
 	_travelling = true
 	_close_catalog()
@@ -131,7 +147,6 @@ func _travel(actor: Node3D, enter: bool) -> void:
 	else:
 		await _remove_slot()
 	player.set_controls_enabled(false)
-	var marker: Marker3D = _arrival if enter else outside_arrival
 	await SceneManager.warp_player(player, marker.global_position, marker.global_basis.z)
 	player.set_controls_enabled(true)
 	inside = enter
@@ -152,6 +167,20 @@ func _travel(actor: Node3D, enter: bool) -> void:
 	_travelling = false
 
 
+func _apply_start_inside_view() -> void:
+	if player == null:
+		return
+	var rig := player.get_node_or_null("CameraRig") as CameraRig
+	if rig == null:
+		return
+	if camera_view != null:
+		rig.apply_view(camera_view)
+	var cam := rig.get_node_or_null("Camera3D") as Camera3D
+	if cam != null:
+		cam.make_current()
+		cam.reset_physics_interpolation()
+
+
 func _suspend_arena_enemies() -> void:
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
 		var enemy := node as Enemy
@@ -169,7 +198,7 @@ func _close_catalog() -> void:
 
 
 func _replace_enemy(scene: PackedScene) -> void:
-	if _swapping:
+	if _swapping or _spawn_point == null:
 		return
 	_swapping = true
 	_close_catalog()
@@ -178,7 +207,9 @@ func _replace_enemy(scene: PackedScene) -> void:
 		_slot = Node3D.new()
 		_slot.name = "ActiveEnemy"
 		_slot.add_to_group(Enemy.ATTACK_POOL_SCOPE)
-		_spawn_point.add_child(_slot)
+		add_child(_slot)
+		# Gốc sinh quái luôn dùng Basis.IDENTITY vì Character xoay model.rotation.y theo hướng thế giới.
+		_slot.global_transform = Transform3D(Basis.IDENTITY, _spawn_point.global_position)
 		_controlled = scene.instantiate() as Enemy
 		var elephant := _controlled as WarElephant
 		if elephant:
@@ -207,6 +238,9 @@ func _replace_enemy(scene: PackedScene) -> void:
 			elephant.skill_finished.connect(_on_manual_move_finished)
 			elephant.introduction.finished.connect(_on_manual_intro_finished)
 			_menu.set_elephant_moves(elephant.wildlife.skills)
+			if elephant.phase:
+				elephant.phase.finished.connect(_on_manual_intro_finished)
+				_menu.add_move(ElephantPhase.MOVE_ID, ElephantPhase.MOVE_TITLE)
 		var phase := _controlled.get_node_or_null("Phase") as SabretoothPhase
 		if phase:
 			phase.finished.connect(_on_manual_intro_finished)
@@ -219,9 +253,32 @@ func _replace_enemy(scene: PackedScene) -> void:
 			if bird.phase:
 				bird.phase.finished.connect(_on_manual_intro_finished)
 				_menu.add_move(PyralonPhase.MOVE_ID, PyralonPhase.MOVE_TITLE)
+			if bird.phase_three:
+				bird.phase_three.finished.connect(_on_manual_intro_finished)
+				_menu.add_move(PyralonPhaseThree.MOVE_TRANSFORM, PyralonPhaseThree.TITLE_TRANSFORM)
+				_menu.add_move(PyralonPhaseThree.MOVE_SUPER_SAIYAN, PyralonPhaseThree.TITLE_SUPER_SAIYAN)
+				_menu.add_move(PyralonPhaseThree.MOVE_DESCEND_KNEEL, PyralonPhaseThree.TITLE_DESCEND_KNEEL)
 			for id: StringName in Pyralon.MOVE_TITLES:
 				_menu.add_move(id, Pyralon.MOVE_TITLES[id])
 			bird.preview_finished.connect(_on_pyralon_move_finished)
+		var drake := _controlled as AshwingDrake
+		if drake and drake.intro:
+			drake.intro.finished.connect(_on_manual_intro_finished)
+			_menu.add_move(AshwingIntro.MOVE_ID, AshwingIntro.MOVE_TITLE)
+		if drake:
+			drake.cyclone_surge.finished.connect(_on_manual_intro_finished)
+			_menu.add_move(AshwingCycloneSurge.MOVE_ID, AshwingCycloneSurge.MOVE_TITLE)
+			for id: StringName in AshwingDrake.PHASE1_MOVE_TITLES:
+				_menu.add_move(id, AshwingDrake.PHASE1_MOVE_TITLES[id])
+			for id: StringName in AshwingDrake.PHASE2_MOVE_TITLES:
+				_menu.add_move(id, AshwingDrake.PHASE2_MOVE_TITLES[id])
+			_menu.add_move(AshwingDrake.DEATH_MOVE_ID, AshwingDrake.DEATH_MOVE_TITLE)
+			drake.preview_finished.connect(_on_pyralon_move_finished)
+		var wind_beast := _controlled as WindBeastBoss
+		if wind_beast:
+			for move: Dictionary in wind_beast.get_lab_moves():
+				_menu.add_move(move[&"id"], move[&"title"])
+			wind_beast.preview_finished.connect(_on_pyralon_move_finished)
 		_set_ai(false)
 		if phase:
 			await get_tree().physics_frame
@@ -279,6 +336,12 @@ func _remove_slot() -> void:
 	var bird := _controlled as Pyralon
 	if bird:
 		bird.reset_combat()
+	var drake := _controlled as AshwingDrake
+	if drake:
+		drake.reset_combat()
+	var wind_beast := _controlled as WindBeastBoss
+	if wind_beast:
+		wind_beast.reset_combat()
 	var elephant := _controlled as WarElephant
 	if elephant:
 		elephant.lava.clear()
@@ -320,6 +383,11 @@ func _on_enemy_died(enemy: Enemy) -> void:
 		_ai_enabled = false
 		_menu.set_ai(false)
 		_menu.set_playing(&"Đã hạ gục Pyralon")
+		return
+	if enemy is AshwingDrake and (enemy as AshwingDrake).encounter_complete:
+		_ai_enabled = false
+		_menu.set_ai(false)
+		_menu.set_playing(&"Đã hạ gục Rồng Ashwing")
 		return
 	_controlled = null
 	_animator = null
@@ -370,6 +438,15 @@ func _set_ai(enabled: bool) -> void:
 	var bird := _controlled as Pyralon
 	if bird:
 		bird.reset_combat()
+	var drake := _controlled as AshwingDrake
+	if drake:
+		drake.cancel_introduction()
+		drake.cancel_phase1_attacks()
+		if drake.is_petrified() or drake.encounter_complete:
+			drake.reset_combat(true)
+	var wind_beast := _controlled as WindBeastBoss
+	if wind_beast:
+		wind_beast.reset_combat()
 	_ai_enabled = enabled
 	_controlled.velocity = Vector3.ZERO
 	_controlled.state_machine.transition_to(&"Idle")
@@ -400,6 +477,17 @@ func _play_clip(clip: StringName) -> void:
 	var bird := _controlled as Pyralon
 	if bird:
 		bird.reset_combat()
+		if String(clip).begins_with("pyralon/P3_") and bird.phase_three:
+			bird.phase_three.set_phase_three_form(true)
+	var drake := _controlled as AshwingDrake
+	if drake:
+		if drake.is_petrified() or drake.encounter_complete:
+			drake.reset_combat(true)
+		else:
+			drake.reset_combat(false)
+	var wind_beast := _controlled as WindBeastBoss
+	if wind_beast:
+		wind_beast.reset_combat()
 	var elephant := _controlled as WarElephant
 	if elephant and clip == elephant.wildlife.death_animation:
 		if elephant.state_machine.current_state.name != &"Dead":
@@ -472,10 +560,33 @@ func _play_move(id: StringName, title: String) -> void:
 	if bird:
 		if id == PyralonPhase.MOVE_ID and bird.phase:
 			_stop_manual_move()
+			if bird.phase_three:
+				bird.phase_three.set_phase_three_form(false)
 			bird.restore_preview()
 			_reset_preview(false)
 			_menu.set_playing(StringName(title))
 			bird.phase.preview(player)
+			return
+		if id == PyralonPhaseThree.MOVE_TRANSFORM and bird.phase_three:
+			_stop_manual_move()
+			bird.restore_preview()
+			_reset_preview(false)
+			_menu.set_playing(StringName(title))
+			bird.phase_three.preview_transform(player)
+			return
+		if id == PyralonPhaseThree.MOVE_SUPER_SAIYAN and bird.phase_three:
+			_stop_manual_move()
+			bird.restore_preview()
+			_reset_preview(false)
+			_menu.set_playing(StringName(title))
+			bird.phase_three.preview_super_saiyan()
+			return
+		if id == PyralonPhaseThree.MOVE_DESCEND_KNEEL and bird.phase_three:
+			_stop_manual_move()
+			bird.restore_preview()
+			_reset_preview(false)
+			_menu.set_playing(StringName(title))
+			bird.phase_three.preview_descend_kneel()
 			return
 		if Pyralon.MOVE_TITLES.has(id):
 			_stop_manual_move()
@@ -484,7 +595,7 @@ func _play_move(id: StringName, title: String) -> void:
 			_menu.set_playing(StringName(title))
 			bird.play_move(id, player)
 			return
-	if id == SabretoothPhase.MOVE_ID:
+	if _controlled is FireSabretooth and id == SabretoothPhase.MOVE_ID:
 		var phase := _controlled.get_node_or_null("Phase") as SabretoothPhase
 		if phase:
 			_stop_manual_move()
@@ -504,15 +615,60 @@ func _play_move(id: StringName, title: String) -> void:
 				_menu.set_playing(StringName(title))
 				tiger.preview_skill(entry as SabretoothSkill, player)
 				return
+	var drake := _controlled as AshwingDrake
+	if drake and AshwingDrake.PHASE1_MOVE_TITLES.has(id):
+		_stop_manual_move()
+		_reset_preview(false)
+		_manual_move = true
+		_menu.set_playing(StringName(title))
+		drake.play_phase1_move(id, player)
+		return
+	if drake and AshwingDrake.PHASE2_MOVE_TITLES.has(id):
+		_stop_manual_move()
+		_reset_preview(false)
+		_manual_move = true
+		_menu.set_playing(StringName(title))
+		drake.play_phase2_move(id, player)
+		return
+	if drake and id == AshwingDrake.DEATH_MOVE_ID:
+		_stop_manual_move()
+		_reset_preview(false)
+		_manual_move = true
+		_menu.set_playing(StringName(title))
+		drake.play_petrify_death_preview(player)
+		return
+	if drake and id == AshwingCycloneSurge.MOVE_ID:
+		_stop_manual_move()
+		_reset_preview(false)
+		if drake.cyclone_surge.preview(player):
+			_menu.set_playing(StringName(title))
+		return
+	if drake and id == AshwingIntro.MOVE_ID:
+		_stop_manual_move()
+		_reset_preview(false)
+		_menu.set_playing(StringName(title))
+		drake.play_introduction(player)
+		return
+	var wind_beast := _controlled as WindBeastBoss
+	if wind_beast:
+		_stop_manual_move()
+		_reset_preview(false)
+		if wind_beast.play_lab_move(id, player):
+			_manual_move = true
+			_menu.set_playing(StringName(title))
+		return
 	var elephant := _controlled as WarElephant
 	if not elephant:
 		return
 	_stop_manual_move()
 	_restore_elephant_for_preview(elephant)
-	_reset_preview(id != &"introduction")
+	_reset_preview(id != &"introduction" and id != ElephantPhase.MOVE_ID)
 	_menu.set_playing(StringName(title))
 	if id == &"introduction":
 		elephant.play_introduction(player, true)
+		return
+	if id == ElephantPhase.MOVE_ID and elephant.phase:
+		elephant.phase.preview(player)
 		return
 	for skill: EnemySkillData in elephant.wildlife.skills:
 		if skill.skill_id == id:
@@ -530,6 +686,8 @@ func _stop_manual_move() -> void:
 	if bird:
 		if bird.phase:
 			bird.phase.cancel_preview()
+		if bird.phase_three:
+			bird.phase_three.cancel_preview()
 		if bird.is_previewing():
 			bird.reset_combat()
 			_manual_move = false
@@ -540,10 +698,23 @@ func _stop_manual_move() -> void:
 	if tiger:
 		tiger.stop_preview_skill()
 		_manual_move = false
+	var drake := _controlled as AshwingDrake
+	if drake:
+		drake.cancel_introduction()
+		drake.cyclone_surge.cancel_preview()
+		if drake.is_previewing_move():
+			drake.reset_combat(false)
+			_manual_move = false
+	var wind_beast := _controlled as WindBeastBoss
+	if wind_beast and wind_beast.is_previewing_move():
+		wind_beast.stop_lab_move()
+		_manual_move = false
 	var elephant := _controlled as WarElephant
 	if not elephant:
 		return
 	elephant.cancel_introduction()
+	if elephant.phase:
+		elephant.phase.cancel_preview()
 	if _manual_move:
 		elephant.state_machine.transition_to(&"Idle")
 

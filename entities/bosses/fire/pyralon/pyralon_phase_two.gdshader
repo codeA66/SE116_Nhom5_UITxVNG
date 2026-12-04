@@ -16,6 +16,7 @@ uniform float stage_wings : hint_range(0.0, 1.0) = 1.0;
 uniform float light_sweep : hint_range(-0.3, 1.6) = -0.3;
 uniform bool reverting = false;
 uniform float revert_progress : hint_range(0.0, 1.0) = 0.0;
+uniform bool hide_gear = false;
 
 varying vec4 v_col;
 varying vec2 v_uv;
@@ -97,6 +98,7 @@ void fragment() {
 	float front = stg * 1.24 - 0.12 - cut;
 	float burn_edge = 0.0;
 
+	if (hide_gear && (part == 1 || part == 3 || part == 4)) { discard; }
 	if (stg <= 0.001 || front < 0.0) { discard; }
 	if (stg < 0.999) {
 		burn_edge = 1.0 - smoothstep(0.0, 0.22, front);

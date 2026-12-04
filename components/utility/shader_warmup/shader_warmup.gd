@@ -6,8 +6,9 @@ extends Node
 ## Tự quét mesh / multimesh / particle 3D và CanvasItem có material trong khu và autoload (pool hiệu ứng), cộng thêm
 ## node / scene / material do group SOURCE_GROUP đưa ra (quái chờ trận...) và data.extra_scenes.
 ## Hiệu ứng mới nằm sẵn trong khu hoặc pool thì không cần khai báo gì thêm.
-## Bản sao được vẽ theo lô (data.batch_size) chứ không dồn một lúc: trên web mỗi frame dài vài chục giây sẽ làm
-## trình duyệt báo trang bị treo, chia lô thì frame nào cũng ngắn và thanh tiến trình chạy được.
+## Bản sao được vẽ theo lô chứ không dồn một lúc: trên web mỗi frame dài vài chục giây sẽ làm trình duyệt báo trang
+## bị treo, chia lô thì frame nào cũng ngắn và thanh tiến trình chạy được. Cỡ lô tự co giãn theo thời gian vẽ thật
+## (data.frame_budget_ms): web dịch shader chậm thì lô nhỏ, desktop nhanh thì lô lớn dần tới data.batch_size.
 
 signal finished
 ## Sau mỗi lô vẽ xong (done = số bản sao đã vẽ). Bắn một lần với done = 0 trước lô đầu
@@ -63,7 +64,9 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 	for scene in data.extra_scenes:
 		_collect_item(scene)
 	var total: int = _pending.size()
-	var batch_size: int = maxi(data.batch_size, 1)
+	var max_batch: int = maxi(data.batch_size, 1)
+	var min_batch: int = clampi(data.min_batch_size, 1, max_batch)
+	var batch_size: int = min_batch if data.frame_budget_ms > 0.0 else max_batch
 	var frames: int = maxi(data.frames, 1)
 	if data.hide_scene:
 		_hide_scene(camera)
@@ -71,10 +74,13 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 	var done: int = 0
 	while done < total:
 		var batch: Array[Node] = _pending.slice(done, mini(done + batch_size, total))
+		var started_usec: int = Time.get_ticks_usec()
 		for copy in batch:
 			_show(copy)
 		for i in frames:
 			await RenderingServer.frame_post_draw
+		var elapsed_ms: float = (Time.get_ticks_usec() - started_usec) / 1000.0
+		batch_size = next_batch_size(batch.size(), elapsed_ms, data.frame_budget_ms, min_batch, max_batch)
 		# Shader đã biên dịch khi lô được vẽ: bỏ lô ngay để số node trong cảnh không tăng dần theo từng lô
 		for copy in batch:
 			copy.queue_free()
@@ -89,6 +95,19 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 	_canvas.queue_free()
 	_overlay.queue_free()
 	finished.emit()
+
+
+## Cỡ lô kế tiếp: lô vừa vẽ quá budget thì thu nhỏ theo tỉ lệ, nhanh hơn nửa budget thì gấp đôi (không nhảy thẳng
+## lên tối đa vì lô sau có thể toàn shader mới), còn lại giữ nguyên. budget_ms <= 0 = luôn dùng max_size
+static func next_batch_size(current: int, elapsed_ms: float, budget_ms: float, min_size: int, max_size: int) -> int:
+	if budget_ms <= 0.0:
+		return max_size
+	var size: int = current
+	if elapsed_ms > budget_ms:
+		size = floori(current * budget_ms / elapsed_ms)
+	elif elapsed_ms < budget_ms * 0.5:
+		size = current * 2
+	return clampi(size, min_size, max_size)
 
 
 ## Camera chỉ thấy layer của bản sao: cả khu không bị vẽ dồn vào lô đầu. Đèn giữ light_cull_mask mặc định

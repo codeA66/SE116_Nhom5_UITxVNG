@@ -1,0 +1,191 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/enemies/new_enemy_test/wind_boss_lab/wind_boss_lab.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/final_sanctuary/geometry/stage/stage.gltf" id="stage"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/final_sanctuary/geometry/shrine/shrine.gltf" id="shrine"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/final_sanctuary/geometry/weather/weather.gltf" id="weather"]
+[ext_resource type="PackedScene" path="res://assets/vfx/wind/ambient/sanctuary/wind_sanctuary_ambience.tscn" id="ambience"]
+[ext_resource type="PackedScene" uid="uid://ogqrogwu58gt" path="res://entities/player/player.tscn" id="player"]
+[ext_resource type="Resource" uid="uid://d0jdvk16wwpd3" path="res://resources/combat/weapons/sword.tres" id="sword"]
+[ext_resource type="Resource" path="res://abilities/dash/dash.tres" id="dash"]
+[ext_resource type="Resource" uid="uid://cnkajx20i5gbp" path="res://resources/player/foxy_animation_markers.tres" id="markers"]
+[ext_resource type="Script" uid="uid://cabvd0p6t1m7a" path="res://entities/_base/data/weapon_data.gd" id="weapon_data"]
+[ext_resource type="Resource" uid="uid://bgc2p5bkgqoq7" path="res://resources/combat/weapons/bow.tres" id="bow"]
+[ext_resource type="Script" path="res://tests/enemies/new_enemy_test/animation_lab/animation_lab.gd" id="lab"]
+[ext_resource type="Script" path="res://tests/enemies/new_enemy_test/animation_lab/animation_lab_menu.gd" id="menu"]
+[ext_resource type="Script" path="res://entities/player/camera/camera_view_data.gd" id="view"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/variants/banana_bomber/banana_bomber.tscn" id="roster_banana"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/armored_polar_bear/armored_polar_bear.tscn" id="roster_bear"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/variants/polar_bear_cub/polar_bear_cub.tscn" id="roster_bear_cub"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/monkey_chieftain/monkey_chieftain.tscn" id="roster_chief"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/monkey_grunt/monkey_grunt.tscn" id="roster_grunt"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/werewolf/werewolf.tscn" id="roster_wolf"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/variants/werewolf_cub/werewolf_cub.tscn" id="roster_wolf_cub"]
+[ext_resource type="PackedScene" path="res://entities/bosses/fire/war_elephant.tscn" id="roster_elephant"]
+[ext_resource type="PackedScene" path="res://entities/bosses/fire/pyralon.tscn" id="roster_pyralon"]
+[ext_resource type="PackedScene" path="res://entities/bosses/fire/fire_sabretooth.tscn" id="roster_sabretooth"]
+[ext_resource type="PackedScene" path="res://entities/bosses/dragons/dragon_nightmare.tscn" id="roster_dragon_nightmare"]
+[ext_resource type="PackedScene" path="res://entities/bosses/dragons/dragon_soul_eater.tscn" id="roster_dragon_soul_eater"]
+[ext_resource type="PackedScene" path="res://entities/bosses/dragons/dragon_terror_bringer.tscn" id="roster_dragon_terror_bringer"]
+[ext_resource type="PackedScene" path="res://entities/bosses/dragons/dragon_usurper.tscn" id="roster_dragon_usurper"]
+[ext_resource type="PackedScene" path="res://entities/bosses/dragons/ashwing_drake.tscn" id="roster_ashwing_drake"]
+[ext_resource type="PackedScene" path="res://entities/bosses/beasts/bear.tscn" id="roster_boss_bear"]
+[ext_resource type="PackedScene" path="res://entities/bosses/beasts/rhino.tscn" id="roster_rhino"]
+
+[sub_resource type="Environment" id="WindSky"]
+background_mode = 1
+background_color = Color(0.025, 0.055, 0.073, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.56, 0.65, 0.72, 1)
+ambient_light_energy = 0.85
+reflected_light_source = 2
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.055, 0.12, 0.15, 1)
+fog_density = 0.002
+
+[sub_resource type="Resource" id="WindBossCameraView"]
+script = ExtResource("view")
+distance = 39.0
+pitch_degrees = 53.0
+yaw_degrees = 0.0
+fov = 34.0
+
+[node name="WindBossLab" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting"]
+environment = SubResource("WindSky")
+
+[node name="CloudBreak" type="DirectionalLight3D" parent="Lighting"]
+rotation_degrees = Vector3(-58, -32, 0)
+light_color = Color(0.73, 0.87, 1, 1)
+light_energy = 1.25
+shadow_enabled = true
+directional_shadow_max_distance = 90.0
+
+[node name="CloudFill" type="DirectionalLight3D" parent="Lighting"]
+rotation_degrees = Vector3(-36, 145, 0)
+light_color = Color(0.47, 0.58, 0.64, 1)
+light_energy = 0.4
+
+[node name="Architecture" type="Node3D" parent="."]
+
+[node name="Stage" parent="Architecture" instance=ExtResource("stage")]
+
+[node name="Shrine" parent="Architecture" instance=ExtResource("shrine")]
+
+[node name="Weather" parent="Architecture" instance=ExtResource("weather")]
+
+[node name="StormVault" parent="Architecture/Weather" index="0"]
+cast_shadow = 0
+
+[node name="WindSanctuaryAmbience" parent="." node_paths=PackedStringArray("shrine", "storm_vault") instance=ExtResource("ambience")]
+shrine = NodePath("../Architecture/Shrine")
+storm_vault = NodePath("../Architecture/Weather/StormVault")
+
+[node name="Anchors" type="Node3D" parent="."]
+
+[node name="Entry" type="Marker3D" parent="Anchors"]
+position = Vector3(0, 0.08, 7.5)
+
+[node name="BossSpawn" type="Marker3D" parent="Anchors"]
+position = Vector3(0, 0.03, 0)
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 7.5)
+preview_sword = true
+preview_dash = true
+preview_weapon = ExtResource("sword")
+preview_dash_data = ExtResource("dash")
+skeleton_path = NodePath("Foxy_Rig/Skeleton3D")
+bow_hand_bone = &"hand.L"
+sword_node_name = &"Sword"
+bow_arm_bones = Dictionary[StringName, StringName]({
+&"fore_l": &"forearm.L",
+&"fore_r": &"forearm.R",
+&"hand_l": &"hand.L",
+&"hand_r": &"hand.R",
+&"upper_l": &"upper_arm.L",
+&"upper_r": &"upper_arm.R"
+})
+bow_body_bones = Dictionary[StringName, StringName]({
+&"chest": &"chest",
+&"head": &"head",
+&"neck": &"neck",
+&"spine": &"spine"
+})
+bow_twist_degrees = 0.0
+bow_lean_degrees = 0.0
+bow_head_tilt_degrees = 0.0
+bow_head_turn_degrees = 75.0
+clip_map = Dictionary[StringName, StringName]({
+&"Attack_Backhand": &"Attack_2",
+&"Attack_Finisher": &"Attack_3",
+&"Attack_Horizontal": &"Attack_1",
+&"Rig_Medium_CombatMelee/Melee_1H_Attack_Slice_Horizontal": &"Attack_1",
+&"Rig_Medium_General/Death_A": &"Death",
+&"Rig_Medium_General/Hit_A": &"Hurt",
+&"Rig_Medium_General/PickUp": &"PickUp",
+&"Rig_Medium_MovementAdvanced/Dodge_Forward": &"Dash",
+&"Rig_Medium_MovementBasic/Jump_Idle": &"Fall",
+&"Rig_Medium_MovementBasic/Jump_Start": &"Jump"
+})
+loop_clips = Array[StringName]([&"Idle", &"Idle_Sword", &"Run", &"Run_Sword", &"Fall"])
+animation_markers = ExtResource("markers")
+dash_clip = &"Dash"
+land_clip = &"Land"
+landing_duration = 0.2
+hard_landing_speed = 3.0
+run_reference_speed = 2.4
+min_run_playback = 0.85
+max_run_playback = 1.65
+locomotion_blend = 0.08
+run_playback_response = 12.0
+outline_color = Color(0.17, 0.08, 0.05, 1)
+face_blink_interval = Vector2(2, 4.5)
+face_blink_time = 0.1
+coyote_time = 0.12
+jump_buffer_time = 0.12
+attack_buffer_time = 0.25
+dash_buffer_time = 0.2
+wind_blast_buffer_time = 0.15
+recovery_invincibility = 1.0
+safe_ground_frames = 8
+blink_interval = 0.08
+lethal_flash_color = Color(1, 0.12, 0.1, 0.65)
+lethal_flash_time = 0.4
+soft_lock_range = 4.0
+soft_lock_angle = 60.0
+arrow_pool_size = 4
+combat_weapons = Array[ExtResource("weapon_data")]([ExtResource("bow")])
+bow_stance_degrees = 90.0
+
+[node name="BossLab" type="Node3D" parent="." node_paths=PackedStringArray("player", "spawn_point_override", "arrival_override")]
+script = ExtResource("lab")
+player = NodePath("../Player")
+roster = Array[PackedScene]([ExtResource("roster_bear"), ExtResource("roster_bear_cub"), ExtResource("roster_wolf"), ExtResource("roster_wolf_cub"), ExtResource("roster_chief"), ExtResource("roster_grunt"), ExtResource("roster_banana"), ExtResource("roster_elephant"), ExtResource("roster_pyralon"), ExtResource("roster_sabretooth"), ExtResource("roster_dragon_nightmare"), ExtResource("roster_dragon_soul_eater"), ExtResource("roster_dragon_terror_bringer"), ExtResource("roster_dragon_usurper"), ExtResource("roster_ashwing_drake"), ExtResource("roster_boss_bear"), ExtResource("roster_rhino")])
+camera_view = SubResource("WindBossCameraView")
+start_inside = true
+spawn_point_override = NodePath("../Anchors/BossSpawn")
+arrival_override = NodePath("../Anchors/Entry")
+
+[node name="Menu" type="CanvasLayer" parent="BossLab"]
+script = ExtResource("menu")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Training" type="CheckButton" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -155.0
+offset_top = -55.0
+offset_right = -16.0
+offset_bottom = -16.0
+button_pressed = true
+text = "Bất tử"

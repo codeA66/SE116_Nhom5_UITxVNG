@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="CharmData" format=3]
+[gd_resource type="Resource" script_class="CharmData" format=3 uid="uid://b4xqx5fbic5av"]
 
-[ext_resource type="Script" path="res://resources/player/items/_base/charm_data.gd" id="charm"]
-[ext_resource type="Script" path="res://resources/player/items/_base/charm_effect.gd" id="base"]
-[ext_resource type="Script" path="res://resources/player/items/_base/stat_multiplier_effect.gd" id="multiplier"]
-[ext_resource type="Texture2D" path="res://assets/ui/charms/utility/light_step_charm.png" id="icon"]
+[ext_resource type="Script" uid="uid://daopkxbwm5bwr" path="res://resources/player/items/_base/charm_effect.gd" id="base"]
+[ext_resource type="Script" uid="uid://b61wl06ayta3m" path="res://resources/player/items/_base/charm_data.gd" id="charm"]
+[ext_resource type="Texture2D" uid="uid://cwqr0cjhx60la" path="res://assets/ui/charms/utility/light_step_charm.png" id="icon"]
+[ext_resource type="Script" uid="uid://cjsk75p8e88gv" path="res://resources/player/items/_base/stat_multiplier_effect.gd" id="multiplier"]
 
 [sub_resource type="Resource" id="LightStep"]
 script = ExtResource("multiplier")
@@ -15,7 +15,6 @@ script = ExtResource("charm")
 id = &"light_step_charm"
 display_name = "Bùa Khinh Bộ"
 icon = ExtResource("icon")
-notch_cost = 1
 description = "[buff]+5% tốc độ di chuyển[/buff]."
 lore = "Một dấu chân nhẹ đến mức bụi cũng chẳng hay."
 effects = Array[ExtResource("base")]([SubResource("LightStep")])
