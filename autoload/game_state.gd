@@ -501,6 +501,14 @@ func set_flag(id: StringName) -> void:
 	progress_changed.emit()
 
 
+## Cờ không mất khi chết (ví dụ "đã thua boss này"): ghi luôn vào bản chụp checkpoint. Vẫn chỉ ghi file khi chạm checkpoint
+func set_flag_permanent(id: StringName) -> void:
+	if id.is_empty():
+		return
+	_committed.flags[id] = true
+	set_flag(id)
+
+
 ## Giữ cho code cũ: giờ mọi cờ đều chỉ được ghi file khi chạm checkpoint, nên giống hệt set_flag
 func set_flag_on_checkpoint(id: StringName) -> void:
 	set_flag(id)
