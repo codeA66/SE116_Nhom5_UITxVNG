@@ -34,6 +34,8 @@ signal item_received(display_name: String, icon: Texture2D)
 signal tutorial_unlocked(tutorial: TutorialData)
 ## Danh sách bài hướng dẫn vừa đổi
 signal tutorials_changed
+## Phần thưởng tiến trình vừa có hiệu lực (cờ của nó vừa bật). Không phát khi nạp save
+signal reward_granted(reward: RewardData)
 
 const UPGRADE_CURRENCY: StringName = &"soul_jade"
 
@@ -42,6 +44,7 @@ var _new_game: NewGameData = load("res://resources/player/new_game.tres")
 var _fusions: FusionTable = load("res://resources/combat/fusion/fusion_table.tres")
 var _items: ItemCatalog = load("res://resources/player/items/catalog.tres")
 var _tutorials: TutorialCatalog = load("res://resources/tutorials/catalog.tres")
+var _reward_catalog: RewardCatalog = load("res://resources/player/currency/rewards/reward_catalog.tres")
 
 var NEW_GAME: NewGameData:
 	get:
@@ -65,10 +68,14 @@ var _committed: PlayerProgress
 var _charm_stations: int = 0
 var _upgrades: Array[UpgradeData] = []
 var _upgrade_purchase_in_progress: bool = false
+var _rewards: Array[RewardData] = []
+## Tra phần thưởng theo cờ khi set_flag (không quét cả danh mục mỗi lần bật cờ)
+var _rewards_by_flag: Dictionary[StringName, RewardData] = {}
 
 
 func _ready() -> void:
 	_upgrades = UpgradeCatalog.load_all()
+	_load_rewards()
 	_grant_starting_abilities()
 	_committed = progress.snapshot()
 
@@ -249,6 +256,17 @@ func spend_currency(id: StringName, amount: int) -> bool:
 	return true
 
 
+func is_reward_granted(reward: RewardData) -> bool:
+	return reward != null and has_flag(reward.unlock_flag)
+
+
+## Tổng chỉ số cộng thêm từ mọi phần thưởng đã nhận (RewardApplier áp lên player)
+func collect_reward_stat_bonuses(totals: Dictionary[StringName, float]) -> void:
+	for reward: RewardData in _rewards:
+		if is_reward_granted(reward):
+			reward.collect_stat_bonuses(totals)
+
+
 func get_upgrades() -> Array[UpgradeData]:
 	return _upgrades.duplicate()
 
@@ -372,6 +390,9 @@ func get_charm_notches() -> int:
 	var total: int = progress.charm_notches if progress.charm_notches >= 0 else _new_game.charm_notches
 	for upgrade: UpgradeData in _upgrades:
 		total += upgrade.effect.get_notch_bonus(get_upgrade_level(upgrade))
+	for reward: RewardData in _rewards:
+		if is_reward_granted(reward):
+			total += reward.get_notch_bonus()
 	return total
 
 
@@ -472,6 +493,11 @@ func set_flag(id: StringName) -> void:
 	if id.is_empty() or has_flag(id):
 		return
 	progress.flags[id] = true
+	var reward: RewardData = _rewards_by_flag.get(id)
+	if reward:
+		reward_granted.emit(reward)
+		if reward.get_notch_bonus() != 0:
+			charms_changed.emit()
 	progress_changed.emit()
 
 
@@ -586,6 +612,12 @@ func _debit_currency(target: PlayerProgress, id: StringName, amount: int) -> boo
 	if amount > 0:
 		target.currencies[id] = balance - amount
 	return true
+
+
+func _load_rewards() -> void:
+	_rewards = _reward_catalog.get_valid() if _reward_catalog else ([] as Array[RewardData])
+	for reward: RewardData in _rewards:
+		_rewards_by_flag[reward.unlock_flag] = reward
 
 
 ## Kỹ năng khởi đầu luôn có, kể cả save cũ tạo trước khi thêm chúng. Không phát signal: không phải vừa nhặt

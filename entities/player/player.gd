@@ -167,6 +167,7 @@ var _fusion_warmup_prepared: bool = false
 @onready var health: HealthComponent = $HealthComponent
 @onready var _charms: CharmHolder = $CharmHolder
 @onready var _upgrades: UpgradeApplier = $UpgradeApplier
+@onready var _rewards: RewardApplier = $RewardApplier
 @onready var _hurtbox: HurtboxComponent = $HurtboxComponent
 @onready var _camera_rig: CameraRig = $CameraRig
 @onready var _camera: Camera3D = $CameraRig/Camera3D
@@ -194,6 +195,7 @@ func _ready() -> void:
 	stats.changed.connect(_on_stat_changed)
 	_charms.refresh()
 	_upgrades.bind_stats(stats)
+	_rewards.bind_stats(stats)
 	# Máu được giữ qua các lần chuyển khu (player là object mới mỗi khu)
 	var kept_health := GameState.get_player_health()
 	if kept_health > 0:
