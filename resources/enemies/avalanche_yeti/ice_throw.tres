@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ProjectileSkillData" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/skills/projectile_skill_data.gd" id="script"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/avalanche_yeti/projectile/yeti_ice_chunk.tscn" id="projectile"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/avalanche_yeti/yeti_ice_chunk.glb" id="held"]
+
+[resource]
+script = ExtResource("script")
+skill_id = &"yeti_ice_throw"
+state = &"ProjectileAttack"
+animation = &"IceThrow"
+duration = 1.13
+windup_end = 0.73
+release_time = 0.73
+minimum_range = 5.0
+maximum_range = 12.0
+cooldown = 4.0
+track_during_windup = true
+melee_enabled = false
+use_attack_cooldown = false
+projectile_scene = ExtResource("projectile")
+held_visual_scene = ExtResource("held")
+projectile_speed_ratio = 1.6
+flight_lifetime = 2.5
+launch_height = 2.4
+launch_forward = 0.8
+damage = 1
+knockback = 4.0

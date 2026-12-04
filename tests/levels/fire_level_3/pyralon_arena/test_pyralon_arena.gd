@@ -9,12 +9,12 @@ extends Node
 ##      - Raycast 8 hướng chính của bát giác ở cả độ cao y + 1.15m và y + 3.0m (kể cả 3 mặt lưới sắt gần camera) đều trúng tường thật ~18m.
 ##      - Quét chống z-fighting trên toàn bộ Architecture: 0 cặp mặt chồng nhau lệch dưới 2 cm.
 ## UC4  Phase 2 Presentation: khi chuyển Phase 2, ArenaPresentation tăng nhiệt & sáng (is_phase_two_lit() == true).
-## UC5  Hạ boss & Mở lối ra: Boss phát died -> lưu cờ zone_3_fire.t3.pyralon_defeated, EntryGate mở, Portal hiện (target_zone rỗng), ExitBeacon sáng.
+## UC5  Hạ boss & Mở lối ra: Boss phát died -> lưu cờ zone_2_fire.t3.pyralon_defeated, EntryGate mở, Portal hiện (target_zone rỗng), ExitBeacon sáng.
 ## UC6  Vào lại sau khi thắng (không boss, cổng mở, không cắt cảnh) & Retry khi đã xem intro (vào sân đánh ngay, cổng sập).
 
-const ARENA := "res://levels/zone_3_fire/level_3/pyralon_arena/pyralon_arena.tscn"
-const INTRO_FLAG := &"zone_3_fire.t3.pyralon_intro_seen"
-const BOSS_FLAG := &"zone_3_fire.t3.pyralon_defeated"
+const ARENA := "res://levels/zone_2_fire/level_3/pyralon_arena/pyralon_arena.tscn"
+const INTRO_FLAG := &"zone_2_fire.t3.pyralon_intro_seen"
+const BOSS_FLAG := &"zone_2_fire.t3.pyralon_defeated"
 const FLOOR_Y := 0.32
 const ZFIGHT_GAP := 0.02
 const ZFIGHT_OVERLAP := 0.05
@@ -146,7 +146,7 @@ func _tc1_to_tc5_main_flow() -> void:
 		# TC5: Hạ boss -> mở cổng ra & đèn dẫn đường
 		boss.died.emit(boss)
 		await _wait(0.9)
-		_check(GameState.has_flag(BOSS_FLAG), "TC5: hạ boss -> lưu cờ zone_3_fire.t3.pyralon_defeated")
+		_check(GameState.has_flag(BOSS_FLAG), "TC5: hạ boss -> lưu cờ zone_2_fire.t3.pyralon_defeated")
 		_check(not _gate_closed(), "TC5: EntryGate mở lại")
 		_check(_exit_in_tree(), "TC5: ExitReveal/Portal hiện trong cây")
 		var portal := _exit_portal()

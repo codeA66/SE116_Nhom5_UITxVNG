@@ -8,8 +8,8 @@ extends Node
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/room_aggro_test.tscn
 
 const LEVELS: Array[String] = [
-	"res://levels/zone_3_fire/tier_1/tier_1.tscn",
-	"res://levels/zone_3_fire/tier_2/tier_2.tscn",
+	"res://levels/zone_2_fire/tier_1/tier_1.tscn",
+	"res://levels/zone_2_fire/tier_2/tier_2.tscn",
 ]
 const TOLERANCE: float = 0.3
 const OUTSIDE: float = 1.5

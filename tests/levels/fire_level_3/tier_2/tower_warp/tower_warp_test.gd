@@ -8,7 +8,7 @@ extends Node
 ##    điểm hồi sinh trước bệ, đứng đó không bị dịch chuyển. Trong tháp không còn miếu (lên tầng bằng đĩa, xem tower_pads_test).
 ## Không ghi save thật. Chạy: godot --path . res://tests/levels/fire_level_3/tier_2/tower_warp/tower_warp_test.tscn [-- --capture]
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_2/tier_2.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_2/tier_2.tscn")
 const ALTAR_PATH: NodePath = ^"Tier2Mechanics/ForgeShards/ShardAltar"
 const SHARDS: ForgeShardSet = preload("res://resources/world/puzzles/forge_shards.tres")
 const DONE_FLAG: StringName = &"level_3.t2_shard_switch"

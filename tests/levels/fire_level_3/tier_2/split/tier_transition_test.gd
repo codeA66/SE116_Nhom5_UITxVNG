@@ -1,14 +1,14 @@
 extends Node
 ## Chuyển tier 1 → tier 2 đi qua scene thật (va chạm, input và SceneManager):
 ## 1. Đã đeo Bùa Đoạt Tiễn và hạ hổ (đặt cờ): cổng phòng 10 hiện, đi bộ vào -> đấu trường hổ.
-## 2. Ở đấu trường, cổng ra đã hiện: đi bộ thật vào cổng -> đổi scene sang levels/zone_3_fire/tier_2/tier_2.tscn.
+## 2. Ở đấu trường, cổng ra đã hiện: đi bộ thật vào cổng -> đổi scene sang levels/zone_2_fire/tier_2/tier_2.tscn.
 ## 3. Player xuất hiện ở điểm "start" của tier 2 và đứng vững.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/tier_2/split/tier_transition_test.tscn
 
-const LEVEL_PATH: String = "res://levels/zone_3_fire/tier_1/tier_1.tscn"
-const TIER_2_PATH: String = "res://levels/zone_3_fire/tier_2/tier_2.tscn"
+const LEVEL_PATH: String = "res://levels/zone_2_fire/tier_1/tier_1.tscn"
+const TIER_2_PATH: String = "res://levels/zone_2_fire/tier_2/tier_2.tscn"
 const BOSS_FLAG: StringName = &"level_3.boss_defeated"
-const ARENA_PATH: String = "res://levels/zone_3_fire/tier_1/tiger_arena/tiger_arena.tscn"
+const ARENA_PATH: String = "res://levels/zone_2_fire/tier_1/tiger_arena/tiger_arena.tscn"
 const PORTAL_FLAG: StringName = &"level_3.tiger.portal_open"
 
 var _failed: int = 0

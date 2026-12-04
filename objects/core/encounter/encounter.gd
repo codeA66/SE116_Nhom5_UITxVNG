@@ -100,6 +100,11 @@ func is_running() -> bool:
 	return _running
 
 
+## Còn quái chờ trận bắt đầu không (trận chưa đặt quái thì start() không làm gì, không bao giờ cleared)
+func has_pending_enemies() -> bool:
+	return not _pending.is_empty()
+
+
 func start() -> void:
 	if _running or _pending.is_empty():
 		return
@@ -200,6 +205,11 @@ func _count_down() -> void:
 	_alive -= 1
 	if _alive > 0:
 		return
+	_on_all_dead()
+
+
+## Hết quái đang sống. Lớp con (WaveEncounter) ghi đè để gọi đợt sau thay vì dọn trận ngay
+func _on_all_dead() -> void:
 	_finish()
 
 

@@ -23,9 +23,9 @@ extends Node
 ##            trận chạy; boss phát died -> cờ, CharmPickup wrath_charm trong cây, Tier3Portal trong cây trỏ tier 3.
 ## TC6 (UC6)  Đổi khu lại vào đấu trường -> không có boss, Tier3Portal trong cây.
 
-const TIER_2 := "res://levels/zone_3_fire/tier_2/tier_2.tscn"
-const ARENA := "res://levels/zone_3_fire/tier_2/elephant_arena/elephant_arena.tscn"
-const TIER_3 := "res://levels/zone_3_fire/level_3/rooms/tier_3/tier_3_walkthrough.tscn"
+const TIER_2 := "res://levels/zone_2_fire/tier_2/tier_2.tscn"
+const ARENA := "res://levels/zone_2_fire/tier_2/elephant_arena/elephant_arena.tscn"
+const TIER_3 := "res://levels/zone_2_fire/level_3/rooms/tier_3/tier_3_walkthrough.tscn"
 const ELEPHANT := "res://entities/bosses/fire/war_elephant.tscn"
 const GATE_FLAG := &"level_3.t2_elephant_gate"
 const BOSS_FLAG := &"level_3.t2_boss_defeated"

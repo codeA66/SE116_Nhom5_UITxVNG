@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/_base/enemy.tscn" id="base"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/snow_stoat/snow_stoat.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/enemies/snow_stoat/snow_stoat_data.tres" id="data"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/snow_stoat/snow_stoat.glb" id="model"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/skills/enemy_skill_emitter.gd" id="emitter"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/skills/enemy_projectile_emitter.gd" id="projectile_emitter"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_patrol.gd" id="patrol"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_chase.gd" id="chase"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_watch.gd" id="watch"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_display.gd" id="display"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/snow_stoat/states/wild_dash_slash.gd" id="dash_slash"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/attack/wild_projectile_attack.gd" id="projectile_attack"]
+
+[ext_resource type="Script" path="res://components/combat/hitbox/swept_hitbox_component.gd" id="swept"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/snow_stoat/vfx/dash_telegraph.gd" id="telegraph"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/snow_stoat/vfx/dash_trail.gd" id="trail"]
+
+[sub_resource type="PlaneMesh" id="Strip"]
+size = Vector2(1, 1)
+
+[sub_resource type="StandardMaterial3D" id="TelegraphMat"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+cull_mode = 2
+no_depth_test = false
+albedo_color = Color(0.72, 0.93, 1, 0.35)
+
+[sub_resource type="QuadMesh" id="TrailQuad"]
+size = Vector2(1, 1)
+orientation = 1
+
+[sub_resource type="StandardMaterial3D" id="TrailMat"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(0.8, 0.95, 1, 0.8)
+
+[sub_resource type="CapsuleShape3D" id="Body"]
+resource_local_to_scene = true
+radius = 0.3
+height = 1.38
+
+[sub_resource type="BoxShape3D" id="Slash"]
+resource_local_to_scene = true
+size = Vector3(1.56, 0.96, 1.08)
+
+[node name="SnowStoat" node_paths=PackedStringArray("skin") groups=["enemies"] instance=ExtResource("base")]
+script = ExtResource("script")
+skin = NodePath("Model/Visual/SnowStoatSkin")
+rig_root_name = &"Stoat"
+walk_reference_speed = 0.9
+max_walk_scale = 3.5
+death_lift = 0.15
+data = ExtResource("data")
+chase_state = &"WildChase"
+attack_state = &"DashSlash"
+
+[node name="CollisionShape3D" parent="." index="0"]
+position = Vector3(0, 0.69, 0)
+shape = SubResource("Body")
+
+[node name="Body" parent="Model/Visual" index="0"]
+visible = false
+
+[node name="Eye" parent="Model/Visual" index="1"]
+visible = false
+
+[node name="SnowStoatSkin" parent="Model/Visual" index="2" instance=ExtResource("model")]
+editor_description = "Thu còn 60% (~1,4 m) theo ý người dùng; thân, hộp chém, chỗ bắn sóng thu cùng tỉ lệ."
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
+
+[node name="Hitbox" parent="Model"]
+editor_description = "Hitbox quét: lao ~50 m/s, quét cả đoạn đi trong frame để không bay xuyên qua player."
+script = ExtResource("swept")
+
+[node name="CollisionShape3D" parent="Model/Hitbox" index="0"]
+editor_description = "Vùng chém ngang trước mặt: rộng để cú quét ngang khó né sát người."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.66)
+shape = SubResource("Slash")
+
+[node name="Sweep" type="ShapeCast3D" parent="Model/Hitbox"]
+enabled = false
+collide_with_areas = true
+collide_with_bodies = false
+max_results = 8
+
+[node name="Obstruction" type="RayCast3D" parent="Model/Hitbox"]
+enabled = false
+
+[node name="DashTelegraph" type="MeshInstance3D" parent="."]
+script = ExtResource("telegraph")
+mesh = SubResource("Strip")
+material_override = SubResource("TelegraphMat")
+
+[node name="DashTrail" type="MeshInstance3D" parent="."]
+script = ExtResource("trail")
+mesh = SubResource("TrailQuad")
+material_override = SubResource("TrailMat")
+
+[node name="HitSfx" type="AudioStreamPlayer3D" parent="."]
+editor_description = "Chỗ cắm tiếng nổ ngắn lúc HitStart; chưa có file nên để trống."
+
+[node name="CollisionShape3D" parent="HurtboxComponent" index="0"]
+position = Vector3(0, 0.69, 0)
+shape = SubResource("Body")
+
+[node name="CollisionShape3D" parent="WindReceiverComponent" index="0"]
+position = Vector3(0, 0.69, 0)
+shape = SubResource("Body")
+
+[node name="Patrol" parent="StateMachine" index="1"]
+script = ExtResource("patrol")
+
+[node name="WildChase" type="Node" parent="StateMachine"]
+script = ExtResource("chase")
+
+[node name="Watch" type="Node" parent="StateMachine"]
+script = ExtResource("watch")
+
+[node name="Display" type="Node" parent="StateMachine"]
+script = ExtResource("display")
+
+[node name="DashSlash" type="Node" parent="StateMachine" node_paths=PackedStringArray("telegraph", "trail", "hit_sfx")]
+script = ExtResource("dash_slash")
+telegraph = NodePath("../../DashTelegraph")
+trail = NodePath("../../DashTrail")
+hit_sfx = NodePath("../../HitSfx")
+
+[node name="ProjectileAttack" type="Node" parent="StateMachine"]
+script = ExtResource("projectile_attack")
+
+[node name="SkillEmitter" type="Node" parent="."]
+script = ExtResource("emitter")
+
+[node name="ProjectileEmitter" type="Node" parent="."]
+script = ExtResource("projectile_emitter")
+
+[node name="EnemySpacing" parent="."]
+separation_radius = 0.72

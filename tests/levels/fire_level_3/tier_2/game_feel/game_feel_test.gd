@@ -8,7 +8,7 @@ extends Node
 ## Chỉ đo và in số, không sửa gì. Không ghi save thật.
 ## Chạy: godot --headless --path . res://tests/levels/fire_level_3/tier_2/game_feel/game_feel_test.tscn
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_2/tier_2.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_2/tier_2.tscn")
 const FIGHT_TIME_LIMIT: float = 45.0
 
 var _player: Player

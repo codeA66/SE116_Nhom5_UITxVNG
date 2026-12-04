@@ -19,9 +19,9 @@ extends Node
 ## TC5 (UC5) Nạp t3_01_li_foundry.tscn: TutorialGate & ShortcutGate gắn fire_burn_gate.gd với open_time=2.4,
 ##           đủ burn_plate + 2 flame_symbols; LiFoundry.brick_rise_time <= 1.0.
 
-const GATE_SCRIPT_PATH := "res://levels/zone_3_fire/level_3/rooms/tier_3/puzzles/beam_receiver/fire_burn_gate.gd"
+const GATE_SCRIPT_PATH := "res://levels/zone_2_fire/level_3/rooms/tier_3/puzzles/beam_receiver/fire_burn_gate.gd"
 const SHADER_PATH := "res://assets/shaders/fire/door_burn_dissolve.gdshader"
-const FOUNDRY_SCENE_PATH := "res://levels/zone_3_fire/level_3/rooms/tier_3/t3_01_li_foundry.tscn"
+const FOUNDRY_SCENE_PATH := "res://levels/zone_2_fire/level_3/rooms/tier_3/t3_01_li_foundry.tscn"
 
 var _fails: int = 0
 var _gate_script: Script

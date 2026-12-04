@@ -6,7 +6,7 @@ extends Node
 ##    thùng dầu nổ cạnh tường cũng phá được; nạp lại map: tường vẫn vỡ.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/tier_2/flammables/flammables_test.tscn
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_2/tier_2.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_2/tier_2.tscn")
 const SWORD: WeaponData = preload("res://resources/combat/weapons/sword.tres")
 const FLAME_BREATH: AbilityData = preload("res://abilities/flame_breath/flame_breath.tres")
 const VINES: PackedScene = preload("res://objects/fire_puzzle/flammables/dry_vines/dry_vines.tscn")

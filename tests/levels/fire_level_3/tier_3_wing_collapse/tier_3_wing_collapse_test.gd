@@ -6,9 +6,9 @@ extends Node
 ## 4. Thông số WingCollapseData cực đoan (0 target, rumble 0s, rơi chậm bị giới hạn bởi max_collapse_duration) -> hoàn tất an toàn, không treo.
 ## 5. Quét chống vệt loang (z-fighting) cho 4 tường chắn mép Hub với các tường lân cận trong Hub.
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/level_3/rooms/tier_3/tier_3_walkthrough.tscn")
-const COLLAPSE_CONTROLLER_PATH: String = "res://levels/zone_3_fire/level_3/rooms/tier_3/puzzles/wing_collapse/wing_collapse_controller.gd"
-const COLLAPSE_DATA_PATH: String = "res://levels/zone_3_fire/level_3/rooms/tier_3/puzzles/wing_collapse/wing_collapse_data.gd"
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/level_3/rooms/tier_3/tier_3_walkthrough.tscn")
+const COLLAPSE_CONTROLLER_PATH: String = "res://levels/zone_2_fire/level_3/rooms/tier_3/puzzles/wing_collapse/wing_collapse_controller.gd"
+const COLLAPSE_DATA_PATH: String = "res://levels/zone_2_fire/level_3/rooms/tier_3/puzzles/wing_collapse/wing_collapse_data.gd"
 
 var _level: ZoneRoot
 var _player: Player

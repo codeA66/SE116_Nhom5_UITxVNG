@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DashSlashSkillData" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/snow_stoat/skills/dash_slash_skill_data.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/enemies/snow_stoat/slash_wave.tres" id="wave"]
+
+[resource]
+script = ExtResource("script")
+skill_id = &"stoat_dash_slash"
+state = &"DashSlash"
+animation = &"Attack"
+duration = 0.92
+active_start = 0.48
+active_end = 0.57
+windup_end = 0.45
+track_time = 0.25
+minimum_range = 0.0
+maximum_range = 7.0
+cooldown = 4.0
+dash_time = 0.12
+dash_max_distance = 6.0
+stop_distance = 0.8
+follow_up = ExtResource("wave")
+damage = 2
+knockback = 5.0

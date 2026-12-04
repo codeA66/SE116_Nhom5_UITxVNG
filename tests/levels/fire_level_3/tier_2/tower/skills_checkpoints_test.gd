@@ -1,11 +1,11 @@
 extends Node
-## Test sách → mảnh vỡ (bản 2, docs/zone_3_fire/tier_2_tower_design.md mục 0) và miếu checkpoint của tháp tier 2 map Lửa:
+## Test sách → mảnh vỡ (bản 2, docs/zone_2_fire/tier_2_tower_design.md mục 0) và miếu checkpoint của tháp tier 2 map Lửa:
 ## 1. Ba mảnh vỡ ở ba khu, đúng chỗ bệ đá, giấu tới khi hạ xong trận của khu. Đi bộ tới mảnh, bấm interact thì nhặt được,
 ##    lưu cờ mảnh; bộ đếm HUD hiện trong tier 2 và tăng 0/3 → 3/3.
 ## 2. Miếu checkpoint ở Hub, sảnh chân tháp (trong tháp không còn miếu): đứng vững trên điểm hồi sinh; đi bộ chạm miếu thì lưu đúng id, hồi đầy máu.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/tier_2/tower/skills_checkpoints_test.tscn
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_2/tier_2.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_2/tier_2.tscn")
 ## Mảnh: tên node, cờ trận của khu, cờ mảnh, vị trí mảnh
 const SHARDS: Array[Dictionary] = [
 	{"name": "NorthShard", "flag": &"level_3.t2_room05_cagespider", "extra_flag": &"level_3.t2_room05_cageslime", "shard": &"level_3.t2_shard_north", "p": Vector3(132, 4.54, -36.6)},

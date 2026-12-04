@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/items/ice_crystal_key.svg" id="key_icon"]
+
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_key_crystal/ice_key_crystal.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_key_dais.glb" id="2_model"]
+[ext_resource type="Script" path="res://components/core/interaction/interactable_component.gd" id="3_interact"]
+
+[sub_resource type="CylinderShape3D" id="DaisShape"]
+height = 0.5
+radius = 2.0
+
+[sub_resource type="CylinderShape3D" id="CrystalShape"]
+height = 2.0
+radius = 0.45
+
+[sub_resource type="SphereShape3D" id="RangeShape"]
+radius = 3.2
+
+[node name="IceKeyCrystal" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="KeySign" type="Sprite3D" parent="."]
+position = Vector3(0, 3.0, 0)
+texture = ExtResource("key_icon")
+billboard = 1
+pixel_size = 0.016
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Dais" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("DaisShape")
+
+[node name="Crystal" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("CrystalShape")
+
+[node name="InteractableComponent" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("3_interact")
+prompt_text = "THẮP"
+prompt_offset = Vector3(0, 2.6, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractableComponent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("RangeShape")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(0.55, 0.9, 1, 1)
+light_energy = 0.4
+omni_range = 7.0

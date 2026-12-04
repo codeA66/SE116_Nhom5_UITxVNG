@@ -11,7 +11,7 @@ extends Node
 ## 6. Cực đoan: shade_alpha 0 / 1 / 5 (kẹp).
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/room_focus_test.tscn (bỏ --headless thêm -- --capture để đo ảnh)
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_1/tier_1.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_1/tier_1.tscn")
 
 var _player: Player
 var _level: Node

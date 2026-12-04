@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="LeapSkillData" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/skills/leap_skill_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+skill_id = &"yeti_leap_slam"
+state = &"LeapAttack"
+animation = &"LeapSlam"
+duration = 1.25
+windup_end = 0.2
+active_start = 0.9
+active_end = 1.05
+minimum_range = 3.0
+maximum_range = 7.5
+cooldown = 5.0
+track_during_windup = true
+maximum_leap_distance = 7.5
+landing_stop_distance = 0.9
+damage = 2
+knockback = 6.0
+hitstop = 0.06

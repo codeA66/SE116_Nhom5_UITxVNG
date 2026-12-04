@@ -6,7 +6,7 @@ extends Node
 ##    đang đứng trên đĩa lúc hiện không bị đưa đi; đi bộ ra rồi vào lại đĩa thì tới điểm đáp tầng sau.
 ## Không ghi save thật. Chạy: godot --path . res://tests/levels/fire_level_3/tier_2/tower_pads/tower_pads_test.tscn [-- --capture]
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_2/tier_2.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_2/tier_2.tscn")
 const ROOMS: Array[String] = ["T2T1Forge", "T2T2Anvil", "T2T3Crucible", "T2T4Chain", "T2T5Smelter", "T2T6Summit"]
 const SIZES: Array[float] = [16.0, 16.0, 20.0, 20.0, 24.0, 28.0]
 ## Trận / lồng / tượng trong tháp: tắt khi đo đĩa

@@ -33,9 +33,9 @@ extends Node
 ## TC9 (UC9)  Nạp lại đấu trường -> không boss, song sắt mở, cổng ra hiện, cắt cảnh không chạy khi đi vào.
 ## TC10 (UC10) Tiến trình chỉ có intro_seen: đi vào -> trận chạy ngay (không cắt cảnh), song sắt sập.
 
-const TIER_1 := "res://levels/zone_3_fire/tier_1/tier_1.tscn"
-const ARENA := "res://levels/zone_3_fire/tier_1/tiger_arena/tiger_arena.tscn"
-const TIER_2 := "res://levels/zone_3_fire/tier_2/tier_2.tscn"
+const TIER_1 := "res://levels/zone_2_fire/tier_1/tier_1.tscn"
+const ARENA := "res://levels/zone_2_fire/tier_1/tiger_arena/tiger_arena.tscn"
+const TIER_2 := "res://levels/zone_2_fire/tier_2/tier_2.tscn"
 const CHARM := &"arrow_rend_charm"
 const GIFT_FLAG := &"level_3.tiger.charm_given"
 const PORTAL_FLAG := &"level_3.tiger.portal_open"

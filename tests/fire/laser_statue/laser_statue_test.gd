@@ -11,7 +11,7 @@ extends Node
 ## 8. Máu 1: một đòn là vỡ. Đã có cờ persistent_id: vào map tượng đã vỡ sẵn.
 ## Chạy: godot --path . res://tests/fire/laser_statue/laser_statue_test.tscn [-- --capture]
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_2/tier_2.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_2/tier_2.tscn")
 const STATUE_SCENE: PackedScene = preload("res://objects/combat/hazards/laser_statue/laser_statue.tscn")
 const DATA: LaserStatueData = preload("res://resources/combat/hazards/laser_statue.tres")
 ## Tượng ở mép tây Hub, mặt trước (+Z) quay về nam; player đứng phía nam

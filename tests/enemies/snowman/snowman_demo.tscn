@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/_base/zone_root.gd" id="zone"]
+[ext_resource type="Script" path="res://objects/core/spawn_point/spawn_point.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/snowman/snowman.tscn" id="mob"]
+
+[sub_resource type="BoxShape3D" id="floor"]
+size = Vector3(24, 0.4, 24)
+
+[sub_resource type="StandardMaterial3D" id="ice"]
+albedo_color = Color(0.26, 0.43, 0.57, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="mesh"]
+size = Vector3(24, 0.4, 24)
+material = SubResource("ice")
+
+[sub_resource type="Environment" id="sky"]
+background_mode = 1
+background_color = Color(0.12, 0.2, 0.30, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.75, 0.85, 1.0, 1)
+ambient_light_energy = 0.65
+
+[node name="SnowmanDemo" type="Node3D"]
+script = ExtResource("zone")
+shader_warmup = null
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("sky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -30, 0)
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("floor")
+
+[node name="Start" type="Marker3D" parent="."]
+position = Vector3(0, 0.05, 6.5)
+script = ExtResource("spawn")
+spawn_id = &"start"
+
+[node name="Snowman" parent="." instance=ExtResource("mob")]
+

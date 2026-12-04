@@ -85,7 +85,10 @@ func _on_focus_changed(target: InteractableComponent) -> void:
 func _refresh_text() -> void:
 	if not is_instance_valid(_target):
 		return
-	_action_label.text = tr(_target.prompt_text).to_upper()
+	var shows_hint := not _target.unavailable_prompt_text.is_empty() and interactor != null \
+		and not _target.can_interact(interactor.owner as Node3D)
+	_key_box.visible = not shows_hint
+	_action_label.text = tr(_target.unavailable_prompt_text if shows_hint else _target.prompt_text).to_upper()
 	_key_label.text = _get_key_text()
 	reset_size()
 ## Không gán cứng phím để người chơi đổi binding vẫn có prompt đúng.

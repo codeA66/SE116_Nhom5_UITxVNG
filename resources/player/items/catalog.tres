@@ -22,7 +22,9 @@
 [ext_resource type="Resource" path="res://resources/player/items/charms/utility/ash_bind_charm.tres" id="ash_bind"]
 [ext_resource type="Resource" path="res://resources/player/items/charms/utility/light_step_charm.tres" id="light_step"]
 
+[ext_resource type="Resource" path="res://resources/player/items/keys/ferry_bell.tres" id="bell_item"]
+
 [resource]
 script = ExtResource("1")
-items = Array[ExtResource("2")]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])
+items = Array[ExtResource("2")]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("bell_item")])
 charms = Array[ExtResource("3")]([ExtResource("challenge_charm"), ExtResource("swift_slash_charm"), ExtResource("heart_charm"), ExtResource("wrath"), ExtResource("keen"), ExtResource("spirit"), ExtResource("fire_arrow"), ExtResource("sword_reflect"), ExtResource("two_slash"), ExtResource("skystrike"), ExtResource("arrow_rend"), ExtResource("ash_bind"), ExtResource("light_step")])

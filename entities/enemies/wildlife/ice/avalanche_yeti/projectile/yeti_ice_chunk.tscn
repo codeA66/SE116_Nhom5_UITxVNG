@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://objects/combat/projectiles/enemy_throwables/enemy_projectile.tscn" id="base"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/ice/avalanche_yeti/projectile/yeti_ice_chunk.gd" id="script"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/avalanche_yeti/projectile/ice_puddle.tscn" id="puddle"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/avalanche_yeti/yeti_ice_chunk.glb" id="chunk"]
+
+[sub_resource type="SphereShape3D" id="Sweep"]
+radius = 0.32
+
+[node name="YetiIceChunk" instance=ExtResource("base")]
+script = ExtResource("script")
+puddle_scene = ExtResource("puddle")
+
+[node name="Chunk" parent="Visual" instance=ExtResource("chunk")]
+
+[node name="Sweep" parent="." index="1"]
+shape = SubResource("Sweep")

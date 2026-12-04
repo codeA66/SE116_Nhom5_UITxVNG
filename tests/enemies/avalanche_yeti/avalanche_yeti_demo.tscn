@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/_base/zone_root.gd" id="zone"]
+[ext_resource type="Script" path="res://objects/core/spawn_point/spawn_point.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/avalanche_yeti/avalanche_yeti.tscn" id="mob"]
+
+[sub_resource type="BoxShape3D" id="floor"]
+size = Vector3(40, 0.4, 40)
+
+[sub_resource type="StandardMaterial3D" id="ice"]
+albedo_color = Color(0.26, 0.43, 0.57, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="mesh"]
+material = SubResource("ice")
+size = Vector3(40, 0.4, 40)
+
+[sub_resource type="BoxShape3D" id="wall"]
+size = Vector3(10, 1.5, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="snow"]
+albedo_color = Color(0.85, 0.92, 1, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="wall_mesh"]
+material = SubResource("snow")
+size = Vector3(10, 1.5, 0.5)
+
+[sub_resource type="Environment" id="sky"]
+background_mode = 1
+background_color = Color(0.12, 0.2, 0.3, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.75, 0.85, 1, 1)
+ambient_light_energy = 0.65
+
+[node name="AvalancheYetiDemo" type="Node3D"]
+script = ExtResource("zone")
+shader_warmup = null
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("sky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -30, 0)
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("floor")
+
+[node name="SnowWall" type="StaticBody3D" parent="."]
+editor_description = "Tường tuyết để xem yeti không nhảy xuyên tường."
+position = Vector3(-6, 0.75, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="SnowWall"]
+mesh = SubResource("wall_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="SnowWall"]
+shape = SubResource("wall")
+
+[node name="Start" type="Marker3D" parent="."]
+position = Vector3(0, 0.05, 6)
+script = ExtResource("spawn")
+spawn_id = &"start"
+
+[node name="AvalancheYeti" parent="." instance=ExtResource("mob")]
+position = Vector3(0, 0, -3)

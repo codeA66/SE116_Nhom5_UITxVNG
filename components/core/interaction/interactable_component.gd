@@ -7,6 +7,8 @@ signal interacted(interactor: Node3D)
 
 ## Chữ hành động hiển thị trên gợi ý, ví dụ "PICK UP", "OPEN", "TALK"
 @export var prompt_text: String = "INTERACT"
+## Dòng giải thích khi điều kiện tương tác chưa đạt. Để trống để ẩn gợi ý.
+@export var unavailable_prompt_text: String = ""
 ## Điểm neo gợi ý so với vật, UI chiếu điểm này lên màn hình
 @export var prompt_offset: Vector3 = Vector3.ZERO
 ## Thao tác có ngữ cảnh (đặt đồ lên bục) được ưu tiên hơn thao tác dự phòng (thả đồ).

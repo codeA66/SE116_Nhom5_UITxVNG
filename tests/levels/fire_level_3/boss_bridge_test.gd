@@ -6,7 +6,7 @@ extends Node
 ## 3. Phòng 10: không còn boss; người chèo đò đứng chờ, cổng sang đấu trường hổ ẩn tới khi đeo Bùa Đoạt Tiễn.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/boss_bridge_test.tscn (-- --capture để chụp ảnh)
 
-const LEVEL: PackedScene = preload("res://levels/zone_3_fire/tier_1/tier_1.tscn")
+const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_1/tier_1.tscn")
 
 var _player: Player
 var _level: Node

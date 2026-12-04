@@ -26,7 +26,7 @@ const COMPONENT_SCRIPT_PATH := "res://components/utility/planar_mirror/planar_mi
 const CONFIG_SCRIPT_PATH := "res://components/utility/planar_mirror/planar_mirror_config.gd"
 const PRESET_PATH := "res://resources/vfx/planar_mirror_bronze.tres"
 const SHADER_PATH := "res://assets/shaders/environment/props/planar_mirror.gdshader"
-const ROTATING_MIRROR_SCENE_PATH := "res://levels/zone_3_fire/level_3/rooms/tier_3/puzzles/rotating_mirror/rotating_mirror.tscn"
+const ROTATING_MIRROR_SCENE_PATH := "res://levels/zone_2_fire/level_3/rooms/tier_3/puzzles/rotating_mirror/rotating_mirror.tscn"
 
 var _fails: int = 0
 var _component_script: Script

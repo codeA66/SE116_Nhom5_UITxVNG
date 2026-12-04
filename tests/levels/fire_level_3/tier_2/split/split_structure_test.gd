@@ -1,13 +1,13 @@
 extends Node
-## Kiểm tra cấu trúc sau khi tách tier 2 thành scene riêng (levels/zone_3_fire/tier_2/tier_2.tscn):
+## Kiểm tra cấu trúc sau khi tách tier 2 thành scene riêng (levels/zone_2_fire/tier_2/tier_2.tscn):
 ## 1. Cả hai scene nạp và dựng được, không lỗi tham chiếu.
 ## 2. Tier 1 không còn phòng / cơ chế tier 2; cổng phòng 10 sang đấu trường hổ, cổng ra đấu trường sang tier 2.
 ## 3. Tier 2 có ZoneRoot, điểm xuất hiện "start", đủ phòng tháp và các nhóm cơ chế.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/tier_2/split/split_structure_test.tscn
 
-const LEVEL_PATH: String = "res://levels/zone_3_fire/tier_1/tier_1.tscn"
-const TIER_2_PATH: String = "res://levels/zone_3_fire/tier_2/tier_2.tscn"
-const ARENA_PATH: String = "res://levels/zone_3_fire/tier_1/tiger_arena/tiger_arena.tscn"
+const LEVEL_PATH: String = "res://levels/zone_2_fire/tier_1/tier_1.tscn"
+const TIER_2_PATH: String = "res://levels/zone_2_fire/tier_2/tier_2.tscn"
+const ARENA_PATH: String = "res://levels/zone_2_fire/tier_1/tiger_arena/tiger_arena.tscn"
 const TIER_2_NODES: Array[NodePath] = [^"Rooms/Tier2", ^"Tier2Mechanics", ^"Tier2Fights", ^"Tier2Links", ^"Tier2Zone"]
 
 var _failed: int = 0
