@@ -231,9 +231,9 @@ func _begin_travel() -> void:
 	_pull.tween_method(_pull_player, _player.global_position, destination, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
-func _pull_player(position: Vector3) -> void:
+func _pull_player(pull_position: Vector3) -> void:
 	if is_instance_valid(_player):
-		_player.move_and_collide((position - _player.global_position).slide(Vector3.UP))
+		_player.move_and_collide((pull_position - _player.global_position).slide(Vector3.UP))
 
 
 func _finish_travel() -> void:

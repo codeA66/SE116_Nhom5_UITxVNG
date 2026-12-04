@@ -55,7 +55,6 @@ func _setup() -> void:
 		guard.set_dormant(true); guard.process_mode = Node.PROCESS_MODE_DISABLED
 		_track_guard(guard)
 	if is_instance_valid(leader):
-		leader.summoner.summoned.connect(_on_summoned)
 		leader.hurtbox.hurt.connect(_on_leader_hurt)
 
 func _track_guard(guard: Enemy) -> void:
@@ -68,13 +67,6 @@ func _track_guard(guard: Enemy) -> void:
 		emitter.peel_lifetime_override = boss_peel_lifetime
 		for pool: ObjectPool in emitter.pools.values():
 			if pool not in _projectile_pools: _projectile_pools.append(pool)
-
-func _on_summoned(monkeys: Array[MonkeyGrunt]) -> void:
-	for monkey: MonkeyGrunt in monkeys:
-		if not is_instance_valid(monkey): continue
-		if monkey not in guards: guards.append(monkey)
-		_track_guard(monkey)
-	if _leader_defeated: _defeat_followers.call_deferred()
 
 func _entered(body: Node3D) -> void:
 	if started or not body is Player: return

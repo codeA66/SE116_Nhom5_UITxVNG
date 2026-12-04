@@ -172,6 +172,30 @@ func show_phase_two_form(active: bool = true) -> void:
 	_set_form(active)
 
 
+func set_axe_hidden(hidden: bool) -> void:
+	for mesh: MeshInstance3D in _p2_meshes:
+		if "Axe" in mesh.name:
+			mesh.visible = is_in_phase_two and not hidden
+
+
+func set_gear_hidden(hidden: bool) -> void:
+	if _p2_mat:
+		_p2_mat.set_shader_parameter(&"hide_gear", hidden)
+	set_axe_hidden(hidden)
+
+
+func set_hidden_for_phase_three(hidden: bool) -> void:
+	if hidden:
+		for mesh: MeshInstance3D in _base_meshes:
+			mesh.hide()
+		for mesh: MeshInstance3D in _p2_meshes:
+			mesh.hide()
+		_light.hide()
+		_embers.emitting = false
+	else:
+		_set_form(is_in_phase_two)
+
+
 func is_reverting() -> bool:
 	return _reverting
 

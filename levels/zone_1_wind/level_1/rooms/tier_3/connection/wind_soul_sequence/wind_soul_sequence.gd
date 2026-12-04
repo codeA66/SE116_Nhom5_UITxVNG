@@ -76,7 +76,7 @@ var _spirits: Array[Spirit] = []
 
 func _ready() -> void:
 	_prepare_spirit($Ghosts/Monkey, $Souls/Monkey, &"Monkey_Chieftain_Idle_Loop")
-	_prepare_spirit($Ghosts/Wolf, $Souls/Wolf, &"idle")
+	_prepare_spirit($Ghosts/Wolf, $Souls/Wolf, &"Idle")
 	_prepare_spirit($Ghosts/Bear, $Souls/Bear, &"General/Idle_A")
 	_audience.body_entered.connect(_on_audience_entered)
 	_audience.body_exited.connect(_on_audience_exited)

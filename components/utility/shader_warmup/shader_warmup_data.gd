@@ -4,9 +4,15 @@ extends Resource
 
 ## Số frame vẽ mỗi lô bản sao trước camera. Particle cần 1–2 frame mới phát hạt nên không để dưới 2
 @export_range(1, 30) var frames: int = 2
-## Số bản sao (tổ hợp kiểu vẽ + vật liệu) đưa vào vẽ cùng lúc. Chia lô để mỗi frame chỉ biên dịch một ít shader:
-## bản web không bị trình duyệt coi là treo. Lớn hơn = xong nhanh hơn trên desktop nhưng mỗi frame đứng lâu hơn
+## Số bản sao (tổ hợp kiểu vẽ + vật liệu) tối đa đưa vào vẽ cùng lúc. Chia lô để mỗi frame chỉ biên dịch một ít
+## shader: bản web không bị trình duyệt coi là treo. Lớn hơn = xong nhanh hơn trên desktop nhưng mỗi frame đứng lâu hơn
 @export_range(1, 512) var batch_size: int = 16
+## Lô nhỏ nhất. Lô bắt đầu từ cỡ này rồi lớn dần nếu frame còn nhanh
+@export_range(1, 512) var min_batch_size: int = 1
+## Thời gian tối đa mong muốn cho một lô (ms). Lô vừa vẽ lâu hơn thì lô sau nhỏ lại, nhanh hơn một nửa thì gấp đôi
+## (tối đa batch_size). Trình duyệt dịch mỗi shader ~200 ms (đo 03/12/2026, Intel UHD, Chrome) nên lô cố định 16 bản
+## sao từng làm một frame đứng 15–19 s và Chrome báo trang không phản hồi. 0 = luôn dùng batch_size
+@export_range(0.0, 10000.0, 10.0) var frame_budget_ms: float = 500.0
 ## Khoảng cách từ camera tới chỗ đặt bản sao (m); phải nằm trong khung nhìn của camera
 @export var distance_from_camera: float = 6.0
 ## Scene chỉ được tạo lúc chạy (đạn, mô hình vũ khí...) nên khu không có sẵn: quét hình của chúng mà không đưa vào cây

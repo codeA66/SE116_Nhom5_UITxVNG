@@ -41,6 +41,7 @@ var _floor_snap: float
 @onready var pose: PyralonRig = $RigControl
 @onready var field: PyralonField = $Field
 @onready var phase: PyralonPhase = $Phase
+@onready var phase_three: PyralonPhaseThree = $PhaseThree
 @onready var _body_shape: CollisionShape3D = $CollisionShape3D
 @onready var _hurt_shape: CollisionShape3D = $HurtboxComponent/CollisionShape3D
 @onready var _attack_shape: CollisionShape3D = $Model/Hitbox/CollisionShape3D
@@ -129,6 +130,9 @@ func reset_combat() -> void:
 	rear_check_pending = false
 	if phase:
 		phase.cancel_preview()
+	if phase_three:
+		phase_three.cancel_preview()
+		phase_three.set_phase_three_form(false)
 	restore_preview()
 	if was_previewing or pending_skill:
 		state_machine.transition_to(&"Idle")

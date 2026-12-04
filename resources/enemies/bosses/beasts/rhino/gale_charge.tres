@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WindBeastSkill" format=3 uid="uid://qvi8f4rerpkd"]
+
+[ext_resource type="Script" uid="uid://bn8nbsw1kuk2a" path="res://entities/bosses/beasts/_shared/wind_beast_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Lao phản lực gió"
+anticipation_time = 1.0
+track_ratio = 0.58
+active_time = 1.25
+recover_time = 0.25
+stun_duration = 1.2
+anticipation_reduction_per_charge = 0.1
+anticipation_animation = &"Eats"
+move_speed = 17.0
+move_distance = 16.0
+lane_width = 3.0
+camera_trauma = 0.3
+vfx_color_primary = Color(0.12, 0.92, 0.92, 1)
+vfx_color_secondary = Color(0.88, 1, 0.99, 1)
+skill_id = &"gale_charge"
+state = &"RhinoGaleCharge"
+cooldown = 0.0
+maximum_range = 32.0
+animation = &"Run"
+anim_speed = 1.55
+damage_type = 2
+knockback = 9.0

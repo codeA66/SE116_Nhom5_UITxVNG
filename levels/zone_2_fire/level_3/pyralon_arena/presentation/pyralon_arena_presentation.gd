@@ -340,8 +340,8 @@ func _play_wing_sweep() -> void:
 	_wing_tween.tween_callback(_end_wing_sweep)
 
 
-func _set_wing_sweep_position(position: float) -> void:
-	_wing_material.set_shader_parameter(&"sweep_position", position)
+func _set_wing_sweep_position(sweep: float) -> void:
+	_wing_material.set_shader_parameter(&"sweep_position", sweep)
 
 
 func _end_wing_sweep() -> void:
