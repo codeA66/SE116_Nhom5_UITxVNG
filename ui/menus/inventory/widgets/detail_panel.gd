@@ -174,7 +174,8 @@ func _show_featured(entry: DetailEntry) -> void:
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var starts_row: bool = _featured_cells.size() % _featured_stats.columns == 0
-		var cell_style: StyleBox = _featured_plain_style if starts_row else _featured_cell_style
+		# StyleBoxEmpty / StyleBoxFlat không cùng nhánh kế thừa: ép về StyleBox để ternary cùng kiểu
+		var cell_style: StyleBox = (_featured_plain_style as StyleBox) if starts_row else (_featured_cell_style as StyleBox)
 		cell.add_theme_stylebox_override(&"panel", cell_style)
 		var column: VBoxContainer = VBoxContainer.new()
 		column.mouse_filter = Control.MOUSE_FILTER_IGNORE

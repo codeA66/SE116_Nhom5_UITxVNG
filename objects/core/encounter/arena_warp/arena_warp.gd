@@ -29,6 +29,12 @@ extends Node3D
 ## Hạt bị hút: số hạt đặt trong scene; gia tốc hút tỉ lệ theo bán kính
 @export var suction_accel_per_m: float = 3.0
 
+@export_group("Hướng dẫn")
+## Mở bài hướng dẫn này sau khi player đáp đất ở điểm đến (chỉ lần đầu, theo Sổ Hướng Dẫn). Trống = không hiện
+@export var tutorial: TutorialData
+## Chờ thêm sau khi đáp để bụi / rung màn xong rồi mới hiện
+@export_range(0.0, 3.0, 0.05) var tutorial_delay: float = 0.4
+
 var _material: ShaderMaterial
 
 @onready var _visual: MeshInstance3D = $Visual
@@ -110,7 +116,17 @@ func _on_body_entered(body: Node3D) -> void:
 	var target := destination.global_position
 	_landing.open_sky(target, drop_height)
 	await SceneManager.warp_player(player, target + Vector3.UP * drop_height, facing)
+	# Nối trước khi gọi: play_on_landing có thể báo xong ngay (mất player)
+	if tutorial != null and not GameState.has_tutorial(tutorial.id) \
+			and not _landing.landing_finished.is_connected(_on_landed):
+		_landing.landing_finished.connect(_on_landed, CONNECT_ONE_SHOT)
 	_landing.play_on_landing(player, target)
+
+
+func _on_landed() -> void:
+	if tutorial_delay > 0.0:
+		await get_tree().create_timer(tutorial_delay).timeout
+	GameState.unlock_tutorial(tutorial)
 
 
 func _apply_radius() -> void:

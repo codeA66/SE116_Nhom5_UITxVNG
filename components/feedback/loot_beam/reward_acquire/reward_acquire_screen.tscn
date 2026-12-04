@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://components/feedback/loot_beam/reward_acquire/reward_acquire_screen.gd" id="1_screen"]
+[ext_resource type="Theme" path="res://ui/theme/menu_theme.tres" id="2_theme"]
+[ext_resource type="Shader" path="res://components/feedback/loot_beam/reward_acquire/reward_acquire_burst.gdshader" id="3_burst"]
+
+[sub_resource type="ShaderMaterial" id="BurstMaterial"]
+shader = ExtResource("3_burst")
+shader_parameter/accent = Color(0.94, 0.73, 0.44, 1)
+shader_parameter/progress = 0.0
+shader_parameter/ring_width = 0.06
+shader_parameter/glow_strength = 1.4
+
+[sub_resource type="StyleBoxFlat" id="Button"]
+content_margin_left = 36.0
+content_margin_top = 8.0
+content_margin_right = 36.0
+content_margin_bottom = 8.0
+bg_color = Color(0.937255, 0.729412, 0.443137, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="ButtonHover"]
+content_margin_left = 36.0
+content_margin_top = 8.0
+content_margin_right = 36.0
+content_margin_bottom = 8.0
+bg_color = Color(0.968627, 0.913725, 0.803922, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="RewardAcquireScreen" type="CanvasLayer"]
+layer = 35
+script = ExtResource("1_screen")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Black" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Burst" type="ColorRect" parent="Root"]
+material = SubResource("BurstMaterial")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="VBoxContainer" parent="Root/Center"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="Title" type="Label" parent="Root/Center/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.937255, 0.729412, 0.443137, 1)
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+
+[node name="Rows" type="VBoxContainer" parent="Root/Center/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Ok" type="Button" parent="Root/Center/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.14902, 0.172549, 0.192157, 1)
+theme_override_colors/font_focus_color = Color(0.14902, 0.172549, 0.192157, 1)
+theme_override_colors/font_hover_color = Color(0.14902, 0.172549, 0.192157, 1)
+theme_override_colors/font_pressed_color = Color(0.14902, 0.172549, 0.192157, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("Button")
+theme_override_styles/focus = SubResource("ButtonHover")
+theme_override_styles/hover = SubResource("ButtonHover")
+theme_override_styles/pressed = SubResource("ButtonHover")
+text = "Tiếp tục"

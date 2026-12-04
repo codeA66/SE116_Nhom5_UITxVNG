@@ -13,7 +13,7 @@ layout_mode = 0
 [node name="HealthPanel" type="PanelContainer" parent="."]
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Empty")
-[node name="HealthBar" parent="HealthPanel" instance=ExtResource("3")]
+[node name="HealthBar" parent="HealthPanel" groups=["reward_target_max_health"] instance=ExtResource("3")]
 layout_mode = 2
 segment_scene = ExtResource("4")
 [node name="BuffStatusRow" parent="." instance=ExtResource("5")]

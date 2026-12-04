@@ -59,6 +59,7 @@
 [ext_resource type="PackedScene" path="res://objects/gates/stone_gate/stone_gate.tscn" id="trial_stone_gate"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/room_05_1_wind_walk.tscn" id="trial_walk"]
 [ext_resource type="Resource" path="res://resources/tutorials/data/tut_charm.tres" id="tut_charm"]
+[ext_resource type="Resource" path="res://resources/tutorials/data/tut_checkpoint.tres" id="tut_checkpoint"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/wind_soul_sequence/wind_soul_sequence.tscn" id="wind_final_sequence"]
 [ext_resource type="PackedScene" path="res://objects/core/pickups/ability/wind_seal_upgrade.tscn" id="wind_seal_pickup"]
 
@@ -335,6 +336,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -76)
 [node name="Room08RelicRoom" parent="Rooms/Tier1" unique_id=1234880866 instance=ExtResource("14_j7cxw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, -28)
 
+[node name="WolfFightExitWarp" parent="Rooms/Tier1/Room08RelicRoom"]
+tutorial = ExtResource("tut_checkpoint")
+
 [node name="Room09GrandStair" parent="Rooms/Tier1" unique_id=351214024 instance=ExtResource("15_hgbn6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -60)
 
@@ -580,3 +584,4 @@ area = ExtResource("area_tier_3")
 [editable path="BearExitCheckpoint/WindShrineVisual"]
 [editable path="BearExitCheckpoint/WindShrineVisual/Model"]
 [editable path="Tier3VisibilityZone"]
+[editable path="Rooms/Tier1/Room08RelicRoom"]

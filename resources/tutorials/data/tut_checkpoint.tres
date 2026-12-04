@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TutorialData" format=3]
+
+[ext_resource type="Script" path="res://resources/tutorials/tutorial_data.gd" id="1_tut"]
+
+[resource]
+script = ExtResource("1_tut")
+id = &"checkpoint"
+title = "Checkpoint"
+category = "Hệ Thống"
+summary = "Quay lại checkpoint để hồi đầy máu và lưu tiến trình."
+sections = Array[Dictionary]([{
+"heading": "Hồi máu và lưu",
+"text": "Quay lại checkpoint để hồi đầy máu và lưu tiến trình.",
+"warning": false
+}])
+order = 8
+pause_game = true

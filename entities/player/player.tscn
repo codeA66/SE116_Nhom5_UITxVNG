@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/hud/layout/menu_hud_hider.gd" id="menu_hud_hider"]
 [ext_resource type="Script" path="res://resources/player/currency/upgrades/_base/player/upgrade_applier.gd" id="upgrade_applier"]
+[ext_resource type="Script" path="res://resources/player/currency/rewards/_base/player/reward_applier.gd" id="reward_applier"]
 [ext_resource type="PackedScene" path="res://entities/_base/character.tscn" id="1_base"]
 [ext_resource type="Script" path="res://entities/player/foxy/foxy_player.gd" id="1_sglur"]
 [ext_resource type="PackedScene" path="res://assets/characters/foxy/foxy.glb" id="1_symyc"]
@@ -58,7 +59,9 @@
 [ext_resource type="Script" path="res://entities/player/data/currency_data.gd" id="56_souljade_type"]
 [ext_resource type="Script" path="res://components/utility/restore/restore_component.gd" id="57_restore"]
 [ext_resource type="PackedScene" path="res://ui/hud/tutorials/tutorial_popup.tscn" id="58_tutorial_popup"]
+[ext_resource type="PackedScene" path="res://ui/hud/tutorials/tutorial_modal/tutorial_modal.tscn" id="58_tutorial_modal"]
 [ext_resource type="PackedScene" path="res://ui/hud/prompt/item_notice/item_notice.tscn" id="59_item_notice"]
+[ext_resource type="PackedScene" path="res://components/feedback/loot_beam/reward_acquire/reward_acquire_screen.tscn" id="59_reward_screen"]
 
 [ext_resource type="PackedScene" path="res://components/elements/fire/burnable/burnable_component.tscn" id="92_burn"]
 [ext_resource type="PackedScene" path="res://assets/vfx/fire/burning/burning_vfx.tscn" id="93_burnvfx"]
@@ -178,6 +181,9 @@ script = ExtResource("95_stats")
 [node name="UpgradeApplier" type="Node" parent="."]
 script = ExtResource("upgrade_applier")
 
+[node name="RewardApplier" type="Node" parent="."]
+script = ExtResource("reward_applier")
+
 [node name="CharmHolder" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("96_charms")
 player = NodePath("..")
@@ -224,7 +230,11 @@ interactor = NodePath("../../Interactor")
 
 [node name="TutorialPopup" parent="HUD" instance=ExtResource("58_tutorial_popup")]
 
+[node name="TutorialModal" parent="HUD" instance=ExtResource("58_tutorial_modal")]
+
 [node name="ItemNotice" parent="HUD" instance=ExtResource("59_item_notice")]
+
+[node name="RewardAcquireScreen" parent="HUD" instance=ExtResource("59_reward_screen")]
 
 [node name="MenuLayer" type="CanvasLayer" parent="."]
 layer = 40

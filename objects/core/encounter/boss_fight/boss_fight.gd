@@ -27,6 +27,8 @@ signal activated
 @export_range(0.0, 50.0, 0.5) var sight_range: float = 0.0
 ## Cắt cảnh mở màn: chiếu xong trận mới bắt đầu. Đã xem (cờ của cutscene) thì đánh ngay. Để trống = không có
 @export var introduction: CameraCutscene
+## Hỏi bỏ qua trận trước khi boss xuất hiện (ví dụ người chơi đã thua boss này). Để trống = luôn đánh
+@export var skip_offer: BossSkipOffer
 
 var boss: Node3D
 var is_defeated: bool = false
@@ -69,6 +71,16 @@ func is_running() -> bool:
 	return _running
 
 
+## Tính là đã thắng mà không cho boss ra (người chơi chọn bỏ qua): lưu cờ, mở cổng, hiện thưởng như thắng thật
+func skip() -> void:
+	if is_defeated or _running:
+		return
+	if boss:
+		boss.queue_free()
+		boss = null
+	_on_boss_defeated()
+
+
 func _on_body_entered(body: Node3D) -> void:
 	if _running or is_defeated or not body is Player or boss_scene == null:
 		return
@@ -81,6 +93,13 @@ func _on_body_entered(body: Node3D) -> void:
 	if start_delay > 0.0:
 		await get_tree().create_timer(start_delay, false).timeout
 		if not is_inside_tree() or not is_instance_valid(body):
+			return
+	if skip_offer:
+		var skip_chosen: bool = await skip_offer.offer(body as Player)
+		if not is_inside_tree() or not is_instance_valid(body):
+			return
+		if skip_chosen:
+			skip()
 			return
 	_spawn_boss.call_deferred(body)
 

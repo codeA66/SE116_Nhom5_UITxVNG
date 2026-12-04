@@ -4,6 +4,9 @@ extends Node3D
 ## rồi hố khép lại. Một bản cho mỗi ArenaWarp, dùng lại mãi (không instantiate mỗi lần).
 ## Chỉ dò chạm đất trong lúc chờ đáp, xong là tắt xử lý.
 
+## Xong lượt đáp (đã chạm đất, hoặc hết max_wait / mất player)
+signal landing_finished
+
 ## Chờ đáp tối đa chừng này giây; quá thì thôi (player bị chặn giữa chừng...)
 @export var max_wait: float = 2.0
 @export_range(0.05, 2.0, 0.05) var ring_time: float = 0.45
@@ -53,6 +56,7 @@ func open_sky(at: Vector3, drop_height: float) -> void:
 func play_on_landing(player: Player, at: Vector3) -> void:
 	if not is_instance_valid(player):
 		_close_sky()
+		landing_finished.emit()
 		return
 	global_position = at
 	_player = player
@@ -65,6 +69,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_player) or _waited > max_wait:
 		set_physics_process(false)
 		_close_sky()
+		landing_finished.emit()
 		return
 	if not _player.is_on_floor():
 		return
@@ -72,6 +77,7 @@ func _physics_process(delta: float) -> void:
 	global_position = _player.global_position
 	_play()
 	_close_sky()
+	landing_finished.emit()
 
 
 func _play() -> void:

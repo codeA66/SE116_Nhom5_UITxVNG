@@ -6,6 +6,11 @@
 [ext_resource type="PackedScene" path="res://entities/bosses/dragons/ashwing_drake.tscn" id="ashwing"]
 [ext_resource type="Script" path="res://objects/combat/spawner_cage/flag_reveal.gd" id="flag_reveal"]
 [ext_resource type="PackedScene" path="res://objects/core/portal/portal.tscn" id="portal"]
+[ext_resource type="Script" path="res://objects/core/encounter/boss_fight/skip/boss_skip_offer.gd" id="skip_offer"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/charm/charm_pickup.tscn" id="charm_pickup"]
+[ext_resource type="Resource" path="res://resources/player/items/charms/combat/sword_reflect_charm.tres" id="charm_reflect"]
+[ext_resource type="Resource" path="res://resources/player/items/charms/utility/light_step_charm.tres" id="charm_light_step"]
+[ext_resource type="Resource" path="res://resources/player/items/charms/utility/spirit_charm.tres" id="charm_spirit"]
 
 [ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/final_sanctuary/geometry/stage/stage.gltf" id="stage"]
 [ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/final_sanctuary/geometry/shrine/shrine.gltf" id="shrine"]
@@ -85,13 +90,36 @@ spawn_id = &"wind_final_entry"
 [node name="BossSpawn" type="Marker3D" parent="Anchors"]
 position = Vector3(0, 0.03, 0)
 
-[node name="BossFight" parent="." instance=ExtResource("boss_fight")]
+[node name="BossFight" parent="." node_paths=PackedStringArray("skip_offer") instance=ExtResource("boss_fight")]
 position = Vector3(0, 0.03, 0)
 boss_scene = ExtResource("ashwing")
 persistent_id = &"zone.wind.cleared"
 trigger_size = Vector3(24, 4, 24)
 start_delay = 0.0
 visible_before_start = false
+skip_offer = NodePath("SkipOffer")
+
+[node name="SkipOffer" type="Node" parent="BossFight" node_paths=PackedStringArray("fight")]
+script = ExtResource("skip_offer")
+fight = NodePath("..")
+loss_flag = &"boss.wind_dragon.lost"
+question = "Ngươi đã ngã xuống trước Ashwing. Bỏ qua trận này?"
+
+[node name="RewardCharms" type="Node3D" parent="."]
+script = ExtResource("flag_reveal")
+flag = &"zone.wind.cleared"
+
+[node name="SwordReflectCharm" parent="RewardCharms" instance=ExtResource("charm_pickup")]
+position = Vector3(-2.5, 0.03, -6)
+charm = ExtResource("charm_reflect")
+
+[node name="LightStepCharm" parent="RewardCharms" instance=ExtResource("charm_pickup")]
+position = Vector3(0, 0.03, -6)
+charm = ExtResource("charm_light_step")
+
+[node name="SpiritCharm" parent="RewardCharms" instance=ExtResource("charm_pickup")]
+position = Vector3(2.5, 0.03, -6)
+charm = ExtResource("charm_spirit")
 
 [node name="ReturnPortal" type="Node3D" parent="."]
 script = ExtResource("flag_reveal")

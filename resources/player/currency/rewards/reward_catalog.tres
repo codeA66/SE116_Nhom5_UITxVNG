@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RewardCatalog" format=3]
+
+[ext_resource type="Script" path="res://resources/player/currency/rewards/_base/reward_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://resources/player/currency/rewards/_base/reward_data.gd" id="2_reward"]
+[ext_resource type="Resource" path="res://resources/world/npcs/gate/gate_reward.tres" id="3_gate"]
+
+[resource]
+script = ExtResource("1_catalog")
+rewards = Array[ExtResource("2_reward")]([ExtResource("3_gate")])
