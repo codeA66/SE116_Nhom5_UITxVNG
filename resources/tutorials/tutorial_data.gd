@@ -35,6 +35,10 @@ extends Resource
 ## Gợi ý giữ trên màn hình (cần wait_for_action) cho tới khi người chơi đeo bùa có id này
 @export var completion_charm: StringName
 
+@export_group("Màn hướng dẫn")
+## Bật: hiện ở giữa màn hình, dừng game tới khi người chơi bấm OK (TutorialModal) thay vì gợi ý nhỏ ở góc
+@export var pause_game: bool = false
+
 
 ## Tạo DetailEntry để đổ sang DetailPanel của màn Tab
 func create_detail_entry() -> DetailEntry:

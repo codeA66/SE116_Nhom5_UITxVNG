@@ -66,7 +66,8 @@ func _notification(what: int) -> void:
 
 
 func show_tutorial(tutorial: TutorialData) -> void:
-	if tutorial == null or tutorial == _current or _queue.has(tutorial):
+	# Bài dừng game do TutorialModal hiện
+	if tutorial == null or tutorial.pause_game or tutorial == _current or _queue.has(tutorial):
 		return
 	_queue.append(tutorial)
 	if _current == null:
