@@ -219,12 +219,12 @@ func _tc9_loader_desktop() -> void:
 	_check(not OS.has_feature("web"), "TC9: test chạy ngoài web")
 	_check(not WebPackLoader.is_pending("res://levels/zone_1_wind/level_1/level_1.tscn"), "TC9: is_pending() = false")
 	var started := Time.get_ticks_msec()
-	var ok: bool = await WebPackLoader.ensure_for("res://levels/zone_3_fire/tier_1/tier_1.tscn")
+	var ok: bool = await WebPackLoader.ensure_for("res://levels/zone_2_fire/tier_1/tier_1.tscn")
 	_check(ok and Time.get_ticks_msec() - started < 100, "TC9: ensure_for() trả true ngay")
 
 
 func _tc10_ignored_folders() -> void:
-	var ignored := "res://docs/zone_3_fire/build_level_3.gd"
+	var ignored := "res://docs/zone_2_fire/build_level_3.gd"
 	_check(not _splitter.core_files.has(ignored), "TC10: script trong docs/ (.gdignore) không được quét")
 	var fire_kit := 0
 	for path: String in _labels:
