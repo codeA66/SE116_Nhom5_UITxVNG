@@ -1,7 +1,7 @@
 extends Node3D
 ## Dàn cảnh cho Hổ Lửa cùng các tín hiệu của trận để nhịp mở màn không tách khỏi luồng chơi.
 
-const HEAT_SHADER: Shader = preload("res://levels/zone_2_fire/tier_1/tiger_arena/presentation/tiger_arena_heat.gdshader")
+const HEAT_SHADER: Shader = preload("res://assets/shaders/fire/flame/flame_cards.gdshader")
 const MAGMA_SHADER: Shader = preload("res://levels/zone_2_fire/tier_1/tiger_arena/presentation/tiger_arena_magma.gdshader")
 const DUST_TEXTURE: Texture2D = preload("res://assets/vfx/shared/charms/charm_ultimate/shot/residue/skystrike_dust.png")
 const BRAZIER_POINTS: Array[Vector3] = [

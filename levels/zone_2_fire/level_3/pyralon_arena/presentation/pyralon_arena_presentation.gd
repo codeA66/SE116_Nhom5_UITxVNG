@@ -1,7 +1,7 @@
 extends Node3D
 ## Dàn cảnh và vật liệu Map Lửa cho Đỉnh Lò Hỏa Ưng (Pyralon): 8 chậu trụ góc, 8 đuốc tường và ánh sáng theo pha.
 
-const HEAT_SHADER: Shader = preload("res://levels/zone_2_fire/tier_1/tiger_arena/presentation/tiger_arena_heat.gdshader")
+const HEAT_SHADER: Shader = preload("res://assets/shaders/fire/flame/flame_cards.gdshader")
 const ENVIRONMENT_SHADER: Shader = preload("res://levels/zone_2_fire/level_3/pyralon_arena/presentation/pyralon_arena_environment.gdshader")
 const WING_INLAY_SHADER: Shader = preload("res://levels/zone_2_fire/level_3/pyralon_arena/presentation/pyralon_wing_inlay.gdshader")
 const WING_MASK: Texture2D = preload("res://assets/models/map_fire/fire_kit/pyralon_arena/textures/pyralon_wing_mask.png")

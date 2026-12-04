@@ -17,13 +17,14 @@
 [ext_resource type="PackedScene" path="res://objects/core/checkpoint/checkpoint.tscn" id="15_checkpoint"]
 [ext_resource type="Resource" path="res://resources/world/zones/ice_shrine_style.tres" id="16_ice_shrine_style"]
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_torch_standing.glb" id="17_ice_torch_standing"]
-[ext_resource type="PackedScene" path="res://objects/core/encounter/wave_encounter/wave_encounter.tscn" id="18_wave_encounter"]
-[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/avalanche_yeti/avalanche_yeti.tscn" id="19_avalanche_yeti"]
-[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/snow_mortar/snow_mortar.tscn" id="20_snow_mortar"]
-[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/snow_stoat/snow_stoat.tscn" id="21_snow_stoat"]
-[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_combat_barrier/ice_combat_barrier.tscn" id="22_ice_combat_barrier"]
-[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_floor_crack.glb" id="23_cave_floor_crack"]
-[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_rubble.glb" id="24_cave_rubble"]
+[ext_resource type="PackedScene" path="res://assets/vfx/ambient/flame/stylized_flame.tscn" id="18_stylized_flame"]
+[ext_resource type="PackedScene" path="res://objects/core/encounter/wave_encounter/wave_encounter.tscn" id="19_wave_encounter"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/avalanche_yeti/avalanche_yeti.tscn" id="20_avalanche_yeti"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/snow_mortar/snow_mortar.tscn" id="21_snow_mortar"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/snow_stoat/snow_stoat.tscn" id="22_snow_stoat"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_combat_barrier/ice_combat_barrier.tscn" id="23_ice_combat_barrier"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_floor_crack.glb" id="24_cave_floor_crack"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_rubble.glb" id="25_cave_rubble"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(28, 1, 28)
@@ -523,6 +524,14 @@ style = ExtResource("16_ice_shrine_style")
 [node name="Torch" parent="Visual/Decor" instance=ExtResource("17_ice_torch_standing")]
 transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 3.8, 0, 9.8)
 
+[node name="Flame" parent="Visual/Decor/Torch/ice_torch_standing"]
+visible = false
+
+[node name="StylizedFlame" parent="Visual/Decor/Torch" instance=ExtResource("18_stylized_flame")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+flame_size = Vector2(0.55, 0.9)
+ember_amount = 6
+
 [node name="Torch" type="CollisionShape3D" parent="Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0.95, 9.8)
 shape = SubResource("CylinderShape3D_12")
@@ -536,6 +545,14 @@ omni_range = 7
 [node name="Torch2" parent="Visual/Decor" instance=ExtResource("17_ice_torch_standing")]
 transform = Transform3D(0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, 0.984808, 8.2, 0, 9.8)
 
+[node name="Flame" parent="Visual/Decor/Torch2/ice_torch_standing"]
+visible = false
+
+[node name="StylizedFlame" parent="Visual/Decor/Torch2" instance=ExtResource("18_stylized_flame")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+flame_size = Vector2(0.55, 0.9)
+ember_amount = 6
+
 [node name="Torch2" type="CollisionShape3D" parent="Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0.95, 9.8)
 shape = SubResource("CylinderShape3D_12")
@@ -546,103 +563,103 @@ light_color = Color(1.0, 0.62, 0.32, 1)
 light_energy = 1.8
 omni_range = 7
 
-[node name="Encounter" parent="." instance=ExtResource("18_wave_encounter")]
+[node name="Encounter" parent="." instance=ExtResource("19_wave_encounter")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 editor_description = "Boss tạm (sẽ thay boss thật): đợt 1 (yeti + 2 súng cối); đợt 2 (2 yeti + 2 chồn)."
 persistent_id = &"zone_3_ice.t2.room_09"
 trigger_size = Vector3(24, 4, 18)
 
-[node name="AvalancheYeti" parent="Encounter/Enemies" instance=ExtResource("19_avalanche_yeti")]
+[node name="AvalancheYeti" parent="Encounter/Enemies" instance=ExtResource("20_avalanche_yeti")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
 
-[node name="SnowMortar" parent="Encounter/Enemies" instance=ExtResource("20_snow_mortar")]
+[node name="SnowMortar" parent="Encounter/Enemies" instance=ExtResource("21_snow_mortar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -9)
 
-[node name="SnowMortar2" parent="Encounter/Enemies" instance=ExtResource("20_snow_mortar")]
+[node name="SnowMortar2" parent="Encounter/Enemies" instance=ExtResource("21_snow_mortar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -9)
 
 [node name="Wave2" type="Node3D" parent="Encounter/Waves"]
 
-[node name="AvalancheYeti" parent="Encounter/Waves/Wave2" instance=ExtResource("19_avalanche_yeti")]
+[node name="AvalancheYeti" parent="Encounter/Waves/Wave2" instance=ExtResource("20_avalanche_yeti")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 1)
 
-[node name="AvalancheYeti2" parent="Encounter/Waves/Wave2" instance=ExtResource("19_avalanche_yeti")]
+[node name="AvalancheYeti2" parent="Encounter/Waves/Wave2" instance=ExtResource("20_avalanche_yeti")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 1)
 
-[node name="SnowStoat" parent="Encounter/Waves/Wave2" instance=ExtResource("21_snow_stoat")]
+[node name="SnowStoat" parent="Encounter/Waves/Wave2" instance=ExtResource("22_snow_stoat")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -1)
 
-[node name="SnowStoat2" parent="Encounter/Waves/Wave2" instance=ExtResource("21_snow_stoat")]
+[node name="SnowStoat2" parent="Encounter/Waves/Wave2" instance=ExtResource("22_snow_stoat")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -1)
 
-[node name="Barrier" parent="." node_paths=PackedStringArray("encounter") instance=ExtResource("22_ice_combat_barrier")]
+[node name="Barrier" parent="." node_paths=PackedStringArray("encounter") instance=ExtResource("23_ice_combat_barrier")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13.2)
 encounter = NodePath("../Encounter")
 
-[node name="cave_floor_crack" parent="Visual/Floor" instance=ExtResource("23_cave_floor_crack")]
+[node name="cave_floor_crack" parent="Visual/Floor" instance=ExtResource("24_cave_floor_crack")]
 transform = Transform3D(-0.774944, 0, 0.632029, 0, 1, 0, -0.632029, 0, -0.774944, -10.74, 0, -1.2)
 
-[node name="cave_floor_crack2" parent="Visual/Floor" instance=ExtResource("23_cave_floor_crack")]
+[node name="cave_floor_crack2" parent="Visual/Floor" instance=ExtResource("24_cave_floor_crack")]
 transform = Transform3D(-0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, -0.970296, 5.19, 0, -2.09)
 
-[node name="cave_floor_crack3" parent="Visual/Floor" instance=ExtResource("23_cave_floor_crack")]
+[node name="cave_floor_crack3" parent="Visual/Floor" instance=ExtResource("24_cave_floor_crack")]
 transform = Transform3D(-0.878817, 0, -0.477159, 0, 1, 0, 0.477159, 0, -0.878817, -3.82, 0, -6.88)
 
-[node name="cave_floor_crack4" parent="Visual/Floor" instance=ExtResource("23_cave_floor_crack")]
+[node name="cave_floor_crack4" parent="Visual/Floor" instance=ExtResource("24_cave_floor_crack")]
 transform = Transform3D(-0.988494, 0, -0.151261, 0, 1, 0, 0.151261, 0, -0.988494, -2.5, 0, 7.53)
 
-[node name="cave_floor_crack5" parent="Visual/Floor" instance=ExtResource("23_cave_floor_crack")]
+[node name="cave_floor_crack5" parent="Visual/Floor" instance=ExtResource("24_cave_floor_crack")]
 transform = Transform3D(-0.64145, 0, 0.767165, 0, 1, 0, -0.767165, 0, -0.64145, 10.27, 0, 0.84)
 
-[node name="cave_floor_crack6" parent="Visual/Floor" instance=ExtResource("23_cave_floor_crack")]
+[node name="cave_floor_crack6" parent="Visual/Floor" instance=ExtResource("24_cave_floor_crack")]
 transform = Transform3D(0.435231, 0, 0.900319, 0, 1, 0, -0.900319, 0, 0.435231, 7.5, 0, 6.64)
 
-[node name="cave_floor_crack7" parent="Visual/Floor" instance=ExtResource("23_cave_floor_crack")]
+[node name="cave_floor_crack7" parent="Visual/Floor" instance=ExtResource("24_cave_floor_crack")]
 transform = Transform3D(0.282341, 0, -0.959314, 0, 1, 0, 0.959314, 0, 0.282341, 9.85, 0, -2.94)
 
-[node name="cave_rubble" parent="Visual/Decor" instance=ExtResource("24_cave_rubble")]
+[node name="cave_rubble" parent="Visual/Decor" instance=ExtResource("25_cave_rubble")]
 transform = Transform3D(-0.982935, 0, 0.183951, 0, 1, 0, -0.183951, 0, -0.982935, -4.19, 0, -11.06)
 
-[node name="cave_rubble2" parent="Visual/Decor" instance=ExtResource("24_cave_rubble")]
+[node name="cave_rubble2" parent="Visual/Decor" instance=ExtResource("25_cave_rubble")]
 transform = Transform3D(-0.730162, 0, 0.683274, 0, 1, 0, -0.683274, 0, -0.730162, 3.58, 0, -11.17)
 
-[node name="cave_rubble3" parent="Visual/Decor" instance=ExtResource("24_cave_rubble")]
+[node name="cave_rubble3" parent="Visual/Decor" instance=ExtResource("25_cave_rubble")]
 transform = Transform3D(0.916363, 0, 0.400349, 0, 1, 0, -0.400349, 0, 0.916363, -7.46, 0, 6.9)
 
-[node name="cave_rubble4" parent="Visual/Decor" instance=ExtResource("24_cave_rubble")]
+[node name="cave_rubble4" parent="Visual/Decor" instance=ExtResource("25_cave_rubble")]
 transform = Transform3D(0.45399, 0, 0.891007, 0, 1, 0, -0.891007, 0, 0.45399, -7.41, 0, 10.92)
 
-[node name="cave_rubble5" parent="Visual/Decor" instance=ExtResource("24_cave_rubble")]
+[node name="cave_rubble5" parent="Visual/Decor" instance=ExtResource("25_cave_rubble")]
 transform = Transform3D(0.543174, 0, 0.83962, 0, 1, 0, -0.83962, 0, 0.543174, 3.17, 0, 3.48)
 
-[node name="cave_rubble6" parent="Visual/Decor" instance=ExtResource("24_cave_rubble")]
+[node name="cave_rubble6" parent="Visual/Decor" instance=ExtResource("25_cave_rubble")]
 transform = Transform3D(0.483282, 0, -0.875465, 0, 1, 0, 0.875465, 0, 0.483282, -4.61, 0, -2.32)
 
-[node name="cave_rubble7" parent="Visual/Decor" instance=ExtResource("24_cave_rubble")]
+[node name="cave_rubble7" parent="Visual/Decor" instance=ExtResource("25_cave_rubble")]
 transform = Transform3D(-0.463296, 0, -0.886204, 0, 1, 0, 0.886204, 0, -0.463296, -2.14, 0, -1.7)
 
-[node name="cave_rubble8" parent="Visual/Decor" instance=ExtResource("24_cave_rubble")]
+[node name="cave_rubble8" parent="Visual/Decor" instance=ExtResource("25_cave_rubble")]
 transform = Transform3D(0.960779, 0, -0.277315, 0, 1, 0, 0.277315, 0, 0.960779, 0.58, 0, -3.69)
 
-[node name="cave_rubble9" parent="Visual/Decor" instance=ExtResource("24_cave_rubble")]
+[node name="cave_rubble9" parent="Visual/Decor" instance=ExtResource("25_cave_rubble")]
 transform = Transform3D(0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, 0.92388, -1.15, 0, 4.31)
 
-[node name="cave_rubble10" parent="Visual/Decor" instance=ExtResource("24_cave_rubble")]
+[node name="cave_rubble10" parent="Visual/Decor" instance=ExtResource("25_cave_rubble")]
 transform = Transform3D(0.441506, 0, 0.897258, 0, 1, 0, -0.897258, 0, 0.441506, 4.29, 0, -6)
 
-[node name="cave_rubble11" parent="Visual/Decor" instance=ExtResource("24_cave_rubble")]
+[node name="cave_rubble11" parent="Visual/Decor" instance=ExtResource("25_cave_rubble")]
 transform = Transform3D(-0.822144, 0, -0.56928, 0, 1, 0, 0.56928, 0, -0.822144, 1.61, 0, 6.71)
 
-[node name="cave_rubble12" parent="Visual/Decor" instance=ExtResource("24_cave_rubble")]
+[node name="cave_rubble12" parent="Visual/Decor" instance=ExtResource("25_cave_rubble")]
 transform = Transform3D(0.791224, 0, -0.611527, 0, 1, 0, 0.611527, 0, 0.791224, -10.52, 0, 4.26)
 
-[node name="cave_rubble13" parent="Visual/Decor" instance=ExtResource("24_cave_rubble")]
+[node name="cave_rubble13" parent="Visual/Decor" instance=ExtResource("25_cave_rubble")]
 transform = Transform3D(0.870356, 0, 0.492424, 0, 1, 0, -0.492424, 0, 0.870356, 5.6, 0, 1.96)
 
-[node name="cave_rubble14" parent="Visual/Decor" instance=ExtResource("24_cave_rubble")]
+[node name="cave_rubble14" parent="Visual/Decor" instance=ExtResource("25_cave_rubble")]
 transform = Transform3D(-0.107999, 0, 0.994151, 0, 1, 0, -0.994151, 0, -0.107999, -7.25, 0, 0.47)
 
-[node name="cave_rubble15" parent="Visual/Decor" instance=ExtResource("24_cave_rubble")]
+[node name="cave_rubble15" parent="Visual/Decor" instance=ExtResource("25_cave_rubble")]
 transform = Transform3D(-0.282341, 0, 0.959314, 0, 1, 0, -0.959314, 0, -0.282341, 5.11, 0, -9.73)
 
 [editable path="Checkpoint"]
