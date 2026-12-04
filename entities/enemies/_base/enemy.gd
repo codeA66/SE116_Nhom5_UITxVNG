@@ -5,6 +5,8 @@ extends Character
 ## Quái mới: New Inherited Scene từ enemy.tscn, gán EnemyData, thêm model vào Model/Visual, thêm state riêng nếu cần.
 
 signal died(enemy: Enemy)
+## Điều kiện được ngủ ngoài màn hình vừa đổi (có / mất mục tiêu, chết). OffscreenSleep nghe signal này
+signal offscreen_sleep_blockers_changed
 
 const ATTACK_POOL_SCOPE := &"enemy_attack_pool_scope"
 
@@ -36,6 +38,7 @@ var target: Node3D:
 		target = value
 		if next_player:
 			next_player.targetability_changed.connect(_on_targetability_changed)
+		offscreen_sleep_blockers_changed.emit()
 ## Đòn gần nhất trúng quái, state Hurt đọc để đẩy lùi
 var last_hit: DamageInfo
 var home_position: Vector3
@@ -127,6 +130,11 @@ func forget_target() -> void:
 func reacquire_target() -> void:
 	if not has_target() and not is_dead() and is_instance_valid(sensor.target):
 		target = sensor.target
+
+
+## Ngủ ngoài màn hình chỉ khi chưa phát hiện ai và còn sống: quái đang đuổi / đánh / diễn cảnh chết luôn chạy
+func can_sleep_offscreen() -> bool:
+	return not has_target() and not is_dead()
 
 
 ## Mục tiêu đã ra quá xa, hoặc quái bị kéo quá xa chỗ xuất phát
@@ -271,6 +279,7 @@ func _on_died() -> void:
 	_area_speed_factor = 1.0
 	state_machine.transition_to(EnemyState.DEAD)
 	died.emit(self)
+	offscreen_sleep_blockers_changed.emit()
 
 
 func _flash_hit() -> void:

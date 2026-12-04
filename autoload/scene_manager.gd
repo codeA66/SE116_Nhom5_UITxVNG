@@ -14,6 +14,8 @@ const ZONE_READY_TIMEOUT_FRAMES := 30
 ## Khu đầu tiên của game: mở game lần đầu, hoặc chết khi chưa chạm checkpoint nào.
 ## Khai báo duy nhất ở đây; đổi khu đầu game chỉ sửa dòng này
 const START_ZONE := "res://levels/temple_center/hub/hub.tscn"
+## Prefab player dùng chung mọi khu. ZoneRoot lấy qua get_player_scene()
+const PLAYER_SCENE_PATH := "res://entities/player/player.tscn"
 
 @export var fade_duration: float = 0.25
 
@@ -26,6 +28,10 @@ var _restore_on_load: bool = false
 var _respawning: bool = false
 var _fade: FadeLayer
 var _loading_screen: LoadingScreen
+## Giữ prefab player suốt phiên: không giữ thì mỗi lần đổi khu / hồi sinh phải tải lại player trên luồng chính
+## (đo ở map gió: đứng hình ~2.8 s). Nhả ở _exit_tree để engine tắt không còn tài nguyên bị giữ
+var _player_scene: PackedScene
+var _player_scene_requested: bool = false
 
 
 func _ready() -> void:
@@ -33,6 +39,14 @@ func _ready() -> void:
 	add_child(_fade)
 	_loading_screen = LOADING_SCREEN_SCENE.instantiate() as LoadingScreen
 	add_child(_loading_screen)
+
+
+func _exit_tree() -> void:
+	# Yêu cầu tải nền chưa lấy ra thì vẫn giữ resource: lấy ra rồi bỏ
+	if _player_scene_requested:
+		_player_scene_requested = false
+		ResourceLoader.load_threaded_get(PLAYER_SCENE_PATH)
+	_player_scene = null
 
 
 func is_busy() -> bool:
@@ -49,6 +63,7 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 		push_error("SceneManager: không tìm thấy khu '%s'" % zone_path)
 		return
 	_busy = true
+	_request_player_scene()
 	var illustrated: bool = _loading_screen.supports_zone(zone_path)
 	var packed: PackedScene
 	var request_error: Error = ERR_UNAVAILABLE
@@ -134,6 +149,13 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 	zone_changed.emit(zone_path)
 
 
+## Tải player ở luồng nền song song với khu, để ZoneRoot không phải tải nó trên luồng chính lúc dựng khu
+func _request_player_scene() -> void:
+	if _player_scene != null or _player_scene_requested:
+		return
+	_player_scene_requested = ResourceLoader.load_threaded_request(PLAYER_SCENE_PATH, "PackedScene") == OK
+
+
 func _reveal_zone(illustrated: bool) -> void:
 	if illustrated:
 		await _loading_screen.dismiss(fade_duration)
@@ -198,6 +220,16 @@ func report_zone_prepare_progress(fraction: float) -> void:
 func notify_zone_ready() -> void:
 	_zone_ready = true
 	zone_ready.emit()
+
+
+## Prefab player cho ZoneRoot. Đang tải nền thì chờ nốt phần còn lại; chưa yêu cầu (mở scene bằng F6) thì tải ngay
+func get_player_scene() -> PackedScene:
+	if _player_scene_requested:
+		_player_scene_requested = false
+		_player_scene = ResourceLoader.load_threaded_get(PLAYER_SCENE_PATH) as PackedScene
+	if _player_scene == null:
+		_player_scene = load(PLAYER_SCENE_PATH) as PackedScene
+	return _player_scene
 
 
 ## ZoneRoot gọi khi khu tải xong để biết đặt player ở đâu; chỉ lấy được một lần

@@ -7,6 +7,9 @@ extends Resource
 ## Số bản sao (tổ hợp kiểu vẽ + vật liệu) tối đa đưa vào vẽ cùng lúc. Chia lô để mỗi frame chỉ biên dịch một ít
 ## shader: bản web không bị trình duyệt coi là treo. Lớn hơn = xong nhanh hơn trên desktop nhưng mỗi frame đứng lâu hơn
 @export_range(1, 512) var batch_size: int = 16
+## Lô tối đa trên bản web (thay batch_size). Trình duyệt dịch shader chậm hơn desktop nhiều; giữ nhỏ để một lô gặp
+## toàn shader mới không làm một frame đứng vài giây
+@export_range(1, 512) var web_batch_size: int = 16
 ## Lô nhỏ nhất. Lô bắt đầu từ cỡ này rồi lớn dần nếu frame còn nhanh
 @export_range(1, 512) var min_batch_size: int = 1
 ## Thời gian tối đa mong muốn cho một lô (ms). Lô vừa vẽ lâu hơn thì lô sau nhỏ lại, nhanh hơn một nửa thì gấp đôi
@@ -33,3 +36,8 @@ extends Resource
 ## Chiều cao thanh (px)
 @export_range(1.0, 32.0, 1.0) var progress_bar_height: float = 4.0
 @export var progress_bar_color: Color = Color(1.0, 0.85, 0.6, 0.85)
+
+
+## Lô tối đa theo nền tảng đang chạy
+func get_max_batch_size() -> int:
+	return web_batch_size if OS.has_feature("web") else batch_size

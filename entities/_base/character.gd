@@ -17,6 +17,10 @@ var dash_wind_only: bool = false
 ## Nhân tốc độ chạy tối đa (buff, cheat dev). Làm chậm bằng cách thay MovementStats vẫn chạy song song
 var move_speed_scale: float = 1.0
 
+## OffscreenSleep đang cho ngủ: bỏ qua FSM và di chuyển. Dùng cờ riêng thay vì set_physics_process để không đụng
+## lớp con tự bật / tắt xử lý của mình (quái ngủ chờ trận)
+var _offscreen_asleep: bool = false
+
 @onready var model: Node3D = $Model
 @onready var state_machine: StateMachine = $StateMachine
 ## Không bắt buộc: nhân vật không có node này thì không chịu gió
@@ -49,6 +53,8 @@ func _transfer_root_yaw() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _offscreen_asleep:
+		return
 	# Thứ tự cố định: chuẩn bị (lớp con) -> state quyết định -> áp dụng vật lý
 	_pre_state_update(delta)
 	state_machine.physics_update(delta)
@@ -58,6 +64,20 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 	if banana_slip != null and banana_slip.active:
 		banana_slip.after_movement()
+
+
+## OffscreenSleep hỏi: được ngủ khi ra khỏi màn hình không. Mặc định không (player); lớp con (quái) tự quyết
+func can_sleep_offscreen() -> bool:
+	return false
+
+
+## OffscreenSleep gọi khi cho ngủ / đánh thức
+func set_offscreen_asleep(asleep: bool) -> void:
+	_offscreen_asleep = asleep
+
+
+func is_offscreen_asleep() -> bool:
+	return _offscreen_asleep
 
 
 func apply_gravity(delta: float) -> void:
