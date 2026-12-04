@@ -23,7 +23,7 @@ Luật ở đây đứng trên thói quen làm việc của AI. Mâu thuẫn v�
 ## 1. Phạm vi
 
 - Áp dụng cho **mọi map mới** và **mọi phòng mới** thêm vào map có sẵn.
-- Map Gió (`levels/zone_1_wind/`) và map Lửa (`levels/zone_3_fire/`) hiện tại **chưa phải dời** theo cấu trúc thư mục ở mục 2.
+- Map Gió (`levels/zone_1_wind/`) và map Lửa (`levels/zone_2_fire/`) hiện tại **chưa phải dời** theo cấu trúc thư mục ở mục 2.
   Các luật còn lại (thiết kế, chống loang, export, kiểm tra) vẫn áp dụng khi sửa hai map này.
 
 ---
@@ -43,7 +43,7 @@ Luật ở đây đứng trên thói quen làm việc của AI. Mâu thuẫn v�
    Dùng chung nhiều map thì để trong `shared/`.
 4. Mỗi thư mục tối đa 6 mục con (luật chung trong CLAUDE.md / AGENTS.md).
 5. Cờ lưu tiến trình, id checkpoint, `persistent_id` đặt tên theo map + tier, không trùng với map khác
-   (ví dụ `zone_2_ice.t1.room_03_gate`).
+   (ví dụ `zone_3_ice.t1.room_03_gate`).
 
 ---
 

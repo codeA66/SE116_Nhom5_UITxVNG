@@ -78,7 +78,7 @@ entities/      _base/ {character, data/}
 			   enemies/ {_base/ (states/{movement, attack, status}), palace/, wildlife/}
 			   bosses/ {boss_1/, ..., final_boss/}, npcs/
 levels/        _base/, boot/, zone_1_wind/ (level_1/{rooms/{tier_1, tier_2, tier_3}, lighting, lift}),
-			   zone_2_ice/, zone_3_fire/, zone_4_thunder/, temple_center/ (Đền Trung Tâm + Final Boss)
+			   zone_2_fire/, zone_3_ice/, zone_4_thunder/, temple_center/ (Đền Trung Tâm + Final Boss)
 objects/       core/ (checkpoint, pickups, encounter), gates/, traversal/, combat/, world/,
 			   wind_puzzle/ (map sau: ice_puzzle/... ; quá 6 thì gom vào puzzles/)
 resources/     player/, combat/ {attacks/{sword, bow}, weapons, fusion/{wind, fire, ...}, fire}, enemies/, feedback/, world/, vfx/
