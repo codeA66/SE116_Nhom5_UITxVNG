@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://components/combat/hitbox/swept_hitbox_component.gd" id="swept"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/ice/snow_stoat/vfx/dash_telegraph.gd" id="telegraph"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/ice/snow_stoat/vfx/dash_trail.gd" id="trail"]
+[ext_resource type="Material" path="res://resources/enemies/outline/ice_enemy_outline.tres" id="outline_mat"]
 
 [sub_resource type="PlaneMesh" id="Strip"]
 size = Vector2(1, 1)
@@ -41,26 +42,27 @@ albedo_color = Color(0.8, 0.95, 1, 0.8)
 
 [sub_resource type="CapsuleShape3D" id="Body"]
 resource_local_to_scene = true
-radius = 0.3
-height = 1.38
+radius = 0.39
+height = 1.794
 
 [sub_resource type="BoxShape3D" id="Slash"]
 resource_local_to_scene = true
-size = Vector3(1.56, 0.96, 1.08)
+size = Vector3(2.028, 1.248, 1.404)
 
 [node name="SnowStoat" node_paths=PackedStringArray("skin") groups=["enemies"] instance=ExtResource("base")]
+outline_material = ExtResource("outline_mat")
 script = ExtResource("script")
 skin = NodePath("Model/Visual/SnowStoatSkin")
 rig_root_name = &"Stoat"
-walk_reference_speed = 0.9
-max_walk_scale = 3.5
+walk_reference_speed = 1.15
+max_walk_scale = 2.6
 death_lift = 0.15
 data = ExtResource("data")
 chase_state = &"WildChase"
 attack_state = &"DashSlash"
 
 [node name="CollisionShape3D" parent="." index="0"]
-position = Vector3(0, 0.69, 0)
+position = Vector3(0, 0.897, 0)
 shape = SubResource("Body")
 
 [node name="Body" parent="Model/Visual" index="0"]
@@ -70,8 +72,8 @@ visible = false
 visible = false
 
 [node name="SnowStoatSkin" parent="Model/Visual" index="2" instance=ExtResource("model")]
-editor_description = "Thu còn 60% (~1,4 m) theo ý người dùng; thân, hộp chém, chỗ bắn sóng thu cùng tỉ lệ."
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
+editor_description = "Scale 0.78 (~1,8 m, lớn hơn người tuyết, nhỏ hơn yeti) theo ý người dùng; thân, hộp chém, tầm đánh, chỗ bắn sóng cùng tỉ lệ."
+transform = Transform3D(0.78, 0, 0, 0, 0.78, 0, 0, 0, 0.78, 0, 0, 0)
 
 [node name="Hitbox" parent="Model"]
 editor_description = "Hitbox quét: lao ~50 m/s, quét cả đoạn đi trong frame để không bay xuyên qua player."
@@ -79,7 +81,7 @@ script = ExtResource("swept")
 
 [node name="CollisionShape3D" parent="Model/Hitbox" index="0"]
 editor_description = "Vùng chém ngang trước mặt: rộng để cú quét ngang khó né sát người."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.66)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0.858)
 shape = SubResource("Slash")
 
 [node name="Sweep" type="ShapeCast3D" parent="Model/Hitbox"]
@@ -105,11 +107,11 @@ material_override = SubResource("TrailMat")
 editor_description = "Chỗ cắm tiếng nổ ngắn lúc HitStart; chưa có file nên để trống."
 
 [node name="CollisionShape3D" parent="HurtboxComponent" index="0"]
-position = Vector3(0, 0.69, 0)
+position = Vector3(0, 0.897, 0)
 shape = SubResource("Body")
 
 [node name="CollisionShape3D" parent="WindReceiverComponent" index="0"]
-position = Vector3(0, 0.69, 0)
+position = Vector3(0, 0.897, 0)
 shape = SubResource("Body")
 
 [node name="Patrol" parent="StateMachine" index="1"]
@@ -140,4 +142,4 @@ script = ExtResource("emitter")
 script = ExtResource("projectile_emitter")
 
 [node name="EnemySpacing" parent="."]
-separation_radius = 0.72
+separation_radius = 0.936

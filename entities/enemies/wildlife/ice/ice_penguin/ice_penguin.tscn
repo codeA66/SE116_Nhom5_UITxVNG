@@ -6,12 +6,14 @@
 [ext_resource type="Resource" path="res://resources/enemies/ice_penguin/ice_penguin_data.tres" id="data"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/ice/ice_penguin/states/belly_slide.gd" id="slide"]
 [ext_resource type="Resource" path="res://resources/enemies/ice_penguin/ice_penguin_belly_slide.tres" id="slide_data"]
+[ext_resource type="Material" path="res://resources/enemies/outline/ice_enemy_outline.tres" id="outline_mat"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.42
 height = 1.05
 
 [node name="IcePenguin" node_paths=PackedStringArray("skin") instance=ExtResource("base")]
+outline_material = ExtResource("outline_mat")
 script = ExtResource("script")
 skin = NodePath("Model/Visual/IcePenguinSkin")
 data = ExtResource("data")

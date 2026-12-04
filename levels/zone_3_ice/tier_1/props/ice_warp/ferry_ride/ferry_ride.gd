@@ -20,10 +20,12 @@ signal finished
 @export_group("Cập bến")
 ## Khoảng cách từ điểm đến (đầu cầu tàu phía đảo) ra tới gốc thuyền khi cập bến (m).
 ## Mọi bến tier 1 dựng cùng khuôn: thuyền đậu cách điểm đến 7,4 m (hub: Arrive -13, Boat -20,4)
-@export_range(0.0, 20.0, 0.1) var dock_gap: float = 7.4
+@export_range(0.0, 20.0, 0.1) var dock_gap: float = 8.0
 ## Gốc thuyền thấp hơn mặt bến (m), giống lúc đặt thuyền ở bến đi
 @export_range(0.0, 3.0, 0.05) var dock_depth: float = 0.7
 @export_range(0.1, 5.0, 0.05) var leave_time: float = 0.6
+## Thuyền khác đậu trong bán kính này quanh chỗ cập bến (m) bị ẩn lúc phà này cập vào, tránh hai phà chồng nhau
+@export_range(0.0, 20.0, 0.1) var occupied_radius: float = 4.0
 
 var _playing: bool = false
 
@@ -49,7 +51,11 @@ func play(player: Player, target: Node3D) -> void:
 	await _sail(player, home, home.translated(home.basis.z.normalized() * sail_distance), Tween.EASE_IN)
 
 	var dock := _dock_transform(target)
+	# Thuyền đậu sẵn ở bến đích -> trạng thái hiện trước đó, để trả lại đúng (tuyến chưa mở thì vẫn ẩn)
+	var hidden: Dictionary[Node3D, bool] = {}
 	await SceneManager.run_in_dark(func() -> void:
+		# lambda chép biến theo giá trị: gán lại sẽ mất, nên đổ vào Dictionary sẵn có (kiểu tham chiếu)
+		hidden.merge(_hide_boats_at(dock.origin))
 		_boat.global_transform = dock.translated(dock.basis.z.normalized() * sail_distance)
 		player.teleport(_deck.global_position, -dock.basis.z)
 		player.set_physics_process(false))
@@ -61,8 +67,23 @@ func play(player: Player, target: Node3D) -> void:
 	player.set_controls_enabled(true)
 	# Đưa thuyền về bến cũ sau khi cáo đã xuống: lần sau đi tiếp được
 	_boat.global_transform = home
+	for boat: Node3D in hidden:
+		if is_instance_valid(boat):
+			boat.visible = hidden[boat]
 	_playing = false
 	finished.emit()
+
+
+## Ẩn thuyền khác đang đậu gần chỗ cập bến (chỉ tìm một lần mỗi chuyến, không quét mỗi frame)
+func _hide_boats_at(spot: Vector3) -> Dictionary[Node3D, bool]:
+	var out: Dictionary[Node3D, bool] = {}
+	for node in get_tree().get_nodes_in_group(IceWarpBoat.GROUP):
+		var boat := node as Node3D
+		if boat == null or boat == _boat or boat.global_position.distance_to(spot) > occupied_radius:
+			continue
+		out[boat] = boat.visible
+		boat.visible = false
+	return out
 
 
 ## Gốc thuyền ở bến đích: ngoài mép bến dock_gap, thấp hơn bến dock_depth, +Z quay ra biển (ngược hướng nhìn của điểm đến)

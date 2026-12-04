@@ -14,6 +14,8 @@ const ATTACK_POOL_SCOPE := &"enemy_attack_pool_scope"
 @export var hit_flash_time: float = 0.06
 ## Phủ lên model trong lúc lấy đà ra đòn: báo trước cho người chơi né
 @export var telegraph_material: Material
+## Viền phủ thường trực lên model (tách quái khỏi nền cùng màu). Hit flash tạm thay chỗ rồi trả lại viền
+@export var outline_material: Material
 
 @export_group("Behaviour States")
 ## Tên node state dùng khi có mục tiêu. Quái có cách tiếp cận riêng (giữ khoảng cách, bay vòng...)
@@ -68,6 +70,8 @@ func _ready() -> void:
 	sensor.target_entered.connect(_on_target_entered)
 	hurtbox.hurt.connect(_on_hurt)
 	health.died.connect(_on_died)
+	if outline_material:
+		_set_overlay(null)
 
 
 func _pre_state_update(delta: float) -> void:
@@ -284,6 +288,9 @@ func _flash_hit() -> void:
 	_flash_tween.tween_callback(_set_overlay.bind(null))
 
 
+## mat = null: trả về lớp phủ thường trực (viền, nếu có)
 func _set_overlay(mat: Material) -> void:
+	if mat == null:
+		mat = outline_material
 	for node in model.find_children("*", "GeometryInstance3D", true, false):
 		(node as GeometryInstance3D).material_overlay = mat

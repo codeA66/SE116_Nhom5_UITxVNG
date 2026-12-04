@@ -31,6 +31,7 @@
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_combat_barrier/ice_combat_barrier.tscn" id="27_11sva"]
 [ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_combat_barrier/ice_combat_barrier.gd" id="28_sn37k"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/avalanche_yeti/avalanche_yeti.tscn" id="w_yeti"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/snow_mortar/snow_mortar.tscn" id="w_mortar"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_7ihgq"]
 _surfaces = [{
@@ -1740,7 +1741,7 @@ shape = SubResource("BoxShape3D_w5wd6")
 
 [node name="BoatEast" type="Node3D" parent="." unique_id=672256538 instance=ExtResource("21_po4n7")]
 editor_description = "Gốc đặt ở mặt nước đầu bến (y = mặt cầu tàu − 0,7), trục dài +Z hướng ra biển. Vùng bấm dài 10 m với tới người đứng sau tấm chắn cuối bến."
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 32.4, 2.3, 6)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 33, 2.3, 6)
 script = ExtResource("22_vccvg")
 target_name = &"ArriveI5West"
 
@@ -1755,7 +1756,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5, 3
 
 [node name="Encounter" type="Node3D" parent="." unique_id=538407017 instance=ExtResource("25_a4i30")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 7)
-editor_description = "Trận 3 đợt: đợt 1 (2 chim cánh cụt + 2 người tuyết); đợt 2 (2 chồn tuyết + 2 chim cánh cụt); đợt 3 (yeti, 2 chồn tuyết, người tuyết)."
+editor_description = "Trận 3 đợt: đợt 1 (2 chim cánh cụt + 2 người tuyết); đợt 2 (2 chồn tuyết, 2 chim cánh cụt, 1 pháo tuyết trên thềm cao 5.5 m phía đông); đợt 3 (yeti, 2 chồn tuyết, người tuyết)."
 persistent_id = &"zone_3_ice.t1.room_04"
 trigger_size = Vector3(16, 4, 14)
 
@@ -1784,6 +1785,9 @@ position = Vector3(-10, 0, 3)
 
 [node name="PenguinEast" parent="Encounter/Waves/Wave2" instance=ExtResource("40_penguin")]
 position = Vector3(10, 0, 3)
+
+[node name="MortarTerrace" parent="Encounter/Waves/Wave2" instance=ExtResource("w_mortar")]
+position = Vector3(8, 2.5, -15)
 
 [node name="Wave3" type="Node3D" parent="Encounter/Waves"]
 

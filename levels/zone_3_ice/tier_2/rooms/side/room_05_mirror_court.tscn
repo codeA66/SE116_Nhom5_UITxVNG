@@ -1,0 +1,664 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_floor_16m.glb" id="1_cave_floor_16m"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_floor_4m.glb" id="2_cave_floor_4m"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_wall_4m_b.glb" id="3_cave_wall_4m_b"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_wall_4m.glb" id="4_cave_wall_4m"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_wall_low_4m.glb" id="5_cave_wall_low_4m"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_side_opening_4m.glb" id="6_cave_side_opening_4m"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/snow_path_4m.glb" id="7_snow_path_4m"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_wall_corner_in.glb" id="8_cave_wall_corner_in"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_wall_corner_front_l.glb" id="9_cave_wall_corner_fro"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_wall_corner_front_r.glb" id="10_cave_wall_corner_fro"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_icefall_4m.glb" id="11_cave_icefall_4m"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/snow_drift_corner.glb" id="12_snow_drift_corner"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/snow_drift_end.glb" id="13_snow_drift_end"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/props/light_puzzle/ice_light_door/ice_light_door.tscn" id="14_ice_light_door"]
+[ext_resource type="Script" path="res://components/core/interaction/interactable_component.gd" id="15_interactable_compone"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/props/light_puzzle/ice_mirror/ice_mirror.tscn" id="16_ice_mirror"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/ice_pillar.glb" id="17_ice_pillar"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/ice_stalagmite_l.glb" id="18_ice_stalagmite_l"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/ice_stalagmite_m.glb" id="19_ice_stalagmite_m"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_crystal_lamp.glb" id="20_cave_crystal_lamp"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/snow_patch_m.glb" id="21_snow_patch_m"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/snow_rock_pile.glb" id="22_snow_rock_pile"]
+[ext_resource type="PackedScene" path="res://objects/core/encounter/encounter.tscn" id="23_encounter"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/ice_penguin/ice_penguin.tscn" id="24_ice_penguin"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/snow_stoat/snow_stoat.tscn" id="25_snow_stoat"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_floor_crack.glb" id="26_cave_floor_crack"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/cave_rubble.glb" id="27_cave_rubble"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(32, 1, 36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(4, 4.5, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(4, 1.3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
+size = Vector3(0.6, 4.5, 1.95)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(2.2, 4.5, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
+size = Vector3(2.2, 1.833333, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(2.2, 2.9, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8"]
+size = Vector3(2.2, 3.966667, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_9"]
+size = Vector3(3.6, 4.2, 1.1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_10"]
+radius = 1.4
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_11"]
+height = 5.4
+radius = 0.95
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_12"]
+height = 3
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_13"]
+height = 1.8
+radius = 0.45
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_14"]
+height = 1.6
+radius = 0.55
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_15"]
+height = 1
+radius = 0.9
+
+[node name="Room05MirrorCourt" type="Node3D" groups=["enemy_attack_pool_scope"]]
+editor_description = "C5 sân gương: tia từ C6 (vào ở x 40) qua 3 gương xoay tới cửa tây (z -64) sang C3. Lời giải: M1, M2, M3 đều ở nấc 3 hoặc 7. Cửa tây bị vách băng chặn, phá từ phía C5."
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Floor" type="Node3D" parent="Visual"]
+
+[node name="Walls" type="Node3D" parent="Visual"]
+
+[node name="Decor" type="Node3D" parent="Visual"]
+
+[node name="Snow" type="Node3D" parent="Visual"]
+
+[node name="cave_floor_16m" parent="Visual/Floor" instance=ExtResource("1_cave_floor_16m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -10)
+
+[node name="cave_floor_16m2" parent="Visual/Floor" instance=ExtResource("1_cave_floor_16m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 6)
+
+[node name="cave_floor_16m3" parent="Visual/Floor" instance=ExtResource("1_cave_floor_16m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -10)
+
+[node name="cave_floor_16m4" parent="Visual/Floor" instance=ExtResource("1_cave_floor_16m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 6)
+
+[node name="cave_floor_4m" parent="Visual/Floor" instance=ExtResource("2_cave_floor_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 16)
+
+[node name="cave_floor_4m2" parent="Visual/Floor" instance=ExtResource("2_cave_floor_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 16)
+
+[node name="cave_floor_4m3" parent="Visual/Floor" instance=ExtResource("2_cave_floor_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 16)
+
+[node name="cave_floor_4m4" parent="Visual/Floor" instance=ExtResource("2_cave_floor_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 16)
+
+[node name="cave_floor_4m5" parent="Visual/Floor" instance=ExtResource("2_cave_floor_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 16)
+
+[node name="cave_floor_4m6" parent="Visual/Floor" instance=ExtResource("2_cave_floor_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 16)
+
+[node name="cave_floor_4m7" parent="Visual/Floor" instance=ExtResource("2_cave_floor_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 16)
+
+[node name="cave_floor_4m8" parent="Visual/Floor" instance=ExtResource("2_cave_floor_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 16)
+
+[node name="Floor" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_1")
+
+[node name="cave_wall_4m_b" parent="Visual/Walls" instance=ExtResource("3_cave_wall_4m_b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -18)
+
+[node name="Wall" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2.25, -18.7)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m" parent="Visual/Walls" instance=ExtResource("4_cave_wall_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -18)
+
+[node name="Wall2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.25, -18.7)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m_b2" parent="Visual/Walls" instance=ExtResource("3_cave_wall_4m_b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -18)
+
+[node name="Wall3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.25, -18.7)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m2" parent="Visual/Walls" instance=ExtResource("4_cave_wall_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -18)
+
+[node name="Wall4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.25, -18.7)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m_b3" parent="Visual/Walls" instance=ExtResource("3_cave_wall_4m_b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -18)
+
+[node name="Wall5" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.25, -18.7)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m3" parent="Visual/Walls" instance=ExtResource("4_cave_wall_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -18)
+
+[node name="Wall6" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.25, -18.7)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_low_4m" parent="Visual/Walls" instance=ExtResource("5_cave_wall_low_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0, 18)
+
+[node name="LowWall" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0.65, 18.4)
+shape = SubResource("BoxShape3D_3")
+
+[node name="DoorLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3, 16.2)
+light_color = Color(0.55, 0.85, 1.0, 1)
+light_energy = 1.1
+omni_range = 7
+
+[node name="cave_wall_low_4m2" parent="Visual/Walls" instance=ExtResource("5_cave_wall_low_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, 18)
+
+[node name="LowWall2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0.65, 18.4)
+shape = SubResource("BoxShape3D_3")
+
+[node name="cave_wall_low_4m3" parent="Visual/Walls" instance=ExtResource("5_cave_wall_low_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0, 18)
+
+[node name="LowWall3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0.65, 18.4)
+shape = SubResource("BoxShape3D_3")
+
+[node name="cave_wall_low_4m4" parent="Visual/Walls" instance=ExtResource("5_cave_wall_low_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0, 18)
+
+[node name="LowWall4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0.65, 18.4)
+shape = SubResource("BoxShape3D_3")
+
+[node name="DoorLight2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3, 16.2)
+light_color = Color(0.55, 0.85, 1.0, 1)
+light_energy = 1.1
+omni_range = 7
+
+[node name="cave_side_opening_4m" parent="Visual/Walls" instance=ExtResource("6_cave_side_opening_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, -12)
+
+[node name="DoorJamb" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.625, 2.25, -10.3)
+shape = SubResource("BoxShape3D_4")
+
+[node name="DoorJamb2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.625, 2.25, -13.7)
+shape = SubResource("BoxShape3D_4")
+
+[node name="snow_path_4m" parent="Visual/Snow" instance=ExtResource("7_snow_path_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, -12)
+
+[node name="DoorLight3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.2, 3, -12)
+light_color = Color(0.55, 0.85, 1.0, 1)
+light_energy = 1.1
+omni_range = 7
+
+[node name="cave_wall_4m4" parent="Visual/Walls" instance=ExtResource("4_cave_wall_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, -8)
+
+[node name="Wall7" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.7, 2.25, -8)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m_b4" parent="Visual/Walls" instance=ExtResource("3_cave_wall_4m_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, -4)
+
+[node name="Wall8" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.7, 2.25, -4)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m5" parent="Visual/Walls" instance=ExtResource("4_cave_wall_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, 0)
+
+[node name="Wall9" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.7, 2.25, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m_b5" parent="Visual/Walls" instance=ExtResource("3_cave_wall_4m_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, 4)
+
+[node name="Wall10" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.7, 2.25, 4)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m6" parent="Visual/Walls" instance=ExtResource("4_cave_wall_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, 8)
+
+[node name="Wall11" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.7, 2.25, 8)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m_b6" parent="Visual/Walls" instance=ExtResource("3_cave_wall_4m_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, 12)
+
+[node name="Wall12" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.7, 2.25, 12)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m7" parent="Visual/Walls" instance=ExtResource("4_cave_wall_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16, 0, -12)
+
+[node name="Wall13" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.7, 2.25, -12)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m_b7" parent="Visual/Walls" instance=ExtResource("3_cave_wall_4m_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16, 0, -8)
+
+[node name="Wall14" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.7, 2.25, -8)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m8" parent="Visual/Walls" instance=ExtResource("4_cave_wall_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16, 0, -4)
+
+[node name="Wall15" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.7, 2.25, -4)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m_b8" parent="Visual/Walls" instance=ExtResource("3_cave_wall_4m_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16, 0, 0)
+
+[node name="Wall16" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.7, 2.25, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m9" parent="Visual/Walls" instance=ExtResource("4_cave_wall_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16, 0, 4)
+
+[node name="Wall17" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.7, 2.25, 4)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m_b9" parent="Visual/Walls" instance=ExtResource("3_cave_wall_4m_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16, 0, 8)
+
+[node name="Wall18" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.7, 2.25, 8)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_4m10" parent="Visual/Walls" instance=ExtResource("4_cave_wall_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16, 0, 12)
+
+[node name="Wall19" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.7, 2.25, 12)
+shape = SubResource("BoxShape3D_2")
+
+[node name="cave_wall_corner_in" parent="Visual/Walls" instance=ExtResource("8_cave_wall_corner_in")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -18)
+
+[node name="Corner" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, -0.965926, 13.21645, 2.25, -18.539851)
+shape = SubResource("BoxShape3D_5")
+
+[node name="Corner2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 15.323402, 2.25, -17.323402)
+shape = SubResource("BoxShape3D_5")
+
+[node name="Corner3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-0.258819, 0, 0.965926, 0, 1, 0, -0.965926, 0, -0.258819, 16.539851, 2.25, -15.21645)
+shape = SubResource("BoxShape3D_5")
+
+[node name="cave_wall_corner_in2" parent="Visual/Walls" instance=ExtResource("8_cave_wall_corner_in")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, -18)
+
+[node name="Corner4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-0.258819, 0, -0.965926, 0, 1, 0, 0.965926, 0, -0.258819, -16.539851, 2.25, -15.21645)
+shape = SubResource("BoxShape3D_5")
+
+[node name="Corner5" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, -15.323402, 2.25, -17.323402)
+shape = SubResource("BoxShape3D_5")
+
+[node name="Corner6" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, -0.965926, -13.21645, 2.25, -18.539851)
+shape = SubResource("BoxShape3D_5")
+
+[node name="cave_wall_corner_front_l" parent="Visual/Walls" instance=ExtResource("9_cave_wall_corner_fro")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16, 0, 18)
+
+[node name="Corner7" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -13.21645, 0.916667, 18.539851)
+shape = SubResource("BoxShape3D_6")
+
+[node name="Corner8" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -15.323402, 1.45, 17.323402)
+shape = SubResource("BoxShape3D_7")
+
+[node name="Corner9" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.258819, 0, -0.965926, 0, 1, 0, 0.965926, 0, 0.258819, -16.539851, 1.983333, 15.21645)
+shape = SubResource("BoxShape3D_8")
+
+[node name="cave_wall_corner_front_r" parent="Visual/Walls" instance=ExtResource("10_cave_wall_corner_fro")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16, 0, 18)
+
+[node name="Corner10" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.258819, 0, 0.965926, 0, 1, 0, -0.965926, 0, 0.258819, 16.539851, 1.983333, 15.21645)
+shape = SubResource("BoxShape3D_8")
+
+[node name="Corner11" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 15.323402, 1.45, 17.323402)
+shape = SubResource("BoxShape3D_7")
+
+[node name="Corner12" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 13.21645, 0.916667, 18.539851)
+shape = SubResource("BoxShape3D_6")
+
+[node name="cave_icefall_4m" parent="Visual/Decor" instance=ExtResource("11_cave_icefall_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -18)
+
+[node name="Icefall" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.1, -17.45)
+shape = SubResource("BoxShape3D_9")
+
+[node name="IcefallLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2, -16.2)
+light_color = Color(0.5, 0.88, 1.0, 1)
+light_energy = 0.7
+omni_range = 5
+
+[node name="cave_icefall_4m2" parent="Visual/Decor" instance=ExtResource("11_cave_icefall_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -18)
+
+[node name="Icefall2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.1, -17.45)
+shape = SubResource("BoxShape3D_9")
+
+[node name="IcefallLight2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, -16.2)
+light_color = Color(0.5, 0.88, 1.0, 1)
+light_energy = 0.7
+omni_range = 5
+
+[node name="snow_drift_corner" parent="Visual/Snow" instance=ExtResource("12_snow_drift_corner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, -18)
+
+[node name="snow_drift_corner2" parent="Visual/Snow" instance=ExtResource("12_snow_drift_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -18)
+
+[node name="snow_drift_end" parent="Visual/Snow" instance=ExtResource("13_snow_drift_end")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -18)
+
+[node name="snow_drift_end2" parent="Visual/Snow" instance=ExtResource("13_snow_drift_end")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -18)
+
+[node name="snow_drift_end3" parent="Visual/Snow" instance=ExtResource("13_snow_drift_end")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16, 0, -13)
+
+[node name="WestWall" parent="." instance=ExtResource("14_ice_light_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, -12)
+editor_description = "Vách băng lối C5 -> C3: chỉ phá từ phía C5. Tia sáng cũng phải qua đây."
+unlock_flag = &"zone_3_ice.t2.c5_wall"
+
+[node name="InteractableComponent" type="Area3D" parent="WestWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.6)
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("15_interactable_compone")
+prompt_text = "PHÁ"
+prompt_offset = Vector3(0, 2.6, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WestWall/InteractableComponent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("SphereShape3D_10")
+
+[node name="MirrorM1" parent="." instance=ExtResource("16_ice_mirror")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
+start_step = 0
+
+[node name="MirrorM2" parent="." instance=ExtResource("16_ice_mirror")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+start_step = 1
+
+[node name="MirrorM3" parent="." instance=ExtResource("16_ice_mirror")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+start_step = 5
+
+[node name="MirrorDecoy" parent="." instance=ExtResource("16_ice_mirror")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 10)
+start_step = 2
+
+[node name="ice_pillar" parent="Visual/Decor" instance=ExtResource("17_ice_pillar")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -8, 0, 0)
+
+[node name="Decor" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.7, 0)
+shape = SubResource("CylinderShape3D_11")
+
+[node name="ice_pillar2" parent="Visual/Decor" instance=ExtResource("17_ice_pillar")]
+transform = Transform3D(0.642788, 0, 0.766044, 0, 1, 0, -0.766044, 0, 0.642788, 10, 0, -12)
+
+[node name="Decor2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.7, -12)
+shape = SubResource("CylinderShape3D_11")
+
+[node name="ice_stalagmite_l" parent="Visual/Decor" instance=ExtResource("18_ice_stalagmite_l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, -15.5)
+
+[node name="Decor3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 1.5, -15.5)
+shape = SubResource("CylinderShape3D_12")
+
+[node name="ice_stalagmite_l2" parent="Visual/Decor" instance=ExtResource("18_ice_stalagmite_l")]
+transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, -13.5, 0, 15)
+
+[node name="Decor4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 1.5, 15)
+shape = SubResource("CylinderShape3D_12")
+
+[node name="ice_stalagmite_m" parent="Visual/Decor" instance=ExtResource("19_ice_stalagmite_m")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 14, 0, 6)
+
+[node name="Decor5" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.9, 6)
+shape = SubResource("CylinderShape3D_13")
+
+[node name="cave_crystal_lamp" parent="Visual/Decor" instance=ExtResource("20_cave_crystal_lamp")]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, -12, 0, -15.5)
+
+[node name="Decor6" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.8, -15.5)
+shape = SubResource("CylinderShape3D_14")
+
+[node name="Lamp" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.6, -15.5)
+light_color = Color(0.5, 0.88, 1.0, 1)
+light_energy = 1.3
+omni_range = 8
+
+[node name="cave_crystal_lamp2" parent="Visual/Decor" instance=ExtResource("20_cave_crystal_lamp")]
+transform = Transform3D(0.642788, 0, 0.766044, 0, 1, 0, -0.766044, 0, 0.642788, 4, 0, 8)
+
+[node name="Decor7" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.8, 8)
+shape = SubResource("CylinderShape3D_14")
+
+[node name="Lamp2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.6, 8)
+light_color = Color(0.5, 0.88, 1.0, 1)
+light_energy = 1.3
+omni_range = 8
+
+[node name="cave_crystal_lamp3" parent="Visual/Decor" instance=ExtResource("20_cave_crystal_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 15)
+
+[node name="Decor8" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.8, 15)
+shape = SubResource("CylinderShape3D_14")
+
+[node name="Lamp3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.6, 15)
+light_color = Color(0.5, 0.88, 1.0, 1)
+light_energy = 1.2
+omni_range = 8
+
+[node name="snow_patch_m" parent="Visual/Decor" instance=ExtResource("21_snow_patch_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -7)
+
+[node name="snow_rock_pile" parent="Visual/Decor" instance=ExtResource("22_snow_rock_pile")]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -12, 0, 4)
+
+[node name="Decor9" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.5, 4)
+shape = SubResource("CylinderShape3D_15")
+
+[node name="Guards" parent="." instance=ExtResource("23_encounter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+editor_description = "Lính canh gương: 2 chim cánh cụt + chồn tuyết, không khoá lối."
+persistent_id = &"zone_3_ice.t2.room_05"
+trigger_size = Vector3(24, 4, 20)
+
+[node name="IcePenguin" parent="Guards/Enemies" instance=ExtResource("24_ice_penguin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 7)
+
+[node name="IcePenguin2" parent="Guards/Enemies" instance=ExtResource("24_ice_penguin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -10)
+
+[node name="SnowStoat" parent="Guards/Enemies" instance=ExtResource("25_snow_stoat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 4)
+
+[node name="cave_floor_crack" parent="Visual/Floor" instance=ExtResource("26_cave_floor_crack")]
+transform = Transform3D(0.998342, 0, 0.057564, 0, 1, 0, -0.057564, 0, 0.998342, -3.77, 0, -13.08)
+
+[node name="cave_floor_crack2" parent="Visual/Floor" instance=ExtResource("26_cave_floor_crack")]
+transform = Transform3D(0.817145, 0, -0.576432, 0, 1, 0, 0.576432, 0, 0.817145, 9.7, 0, 7.68)
+
+[node name="cave_floor_crack3" parent="Visual/Floor" instance=ExtResource("26_cave_floor_crack")]
+transform = Transform3D(0.831954, 0, -0.554844, 0, 1, 0, 0.554844, 0, 0.831954, 7.15, 0, 10.85)
+
+[node name="cave_floor_crack4" parent="Visual/Floor" instance=ExtResource("26_cave_floor_crack")]
+transform = Transform3D(0.625243, 0, -0.78043, 0, 1, 0, 0.78043, 0, 0.625243, 5.48, 0, 5.19)
+
+[node name="cave_floor_crack5" parent="Visual/Floor" instance=ExtResource("26_cave_floor_crack")]
+transform = Transform3D(-0.612907, 0, 0.790155, 0, 1, 0, -0.790155, 0, -0.612907, -3.11, 0, -4.3)
+
+[node name="cave_floor_crack6" parent="Visual/Floor" instance=ExtResource("26_cave_floor_crack")]
+transform = Transform3D(-0.538771, 0, -0.842452, 0, 1, 0, 0.842452, 0, -0.538771, -9.11, 0, 13.35)
+
+[node name="cave_floor_crack7" parent="Visual/Floor" instance=ExtResource("26_cave_floor_crack")]
+transform = Transform3D(0.998971, 0, 0.045363, 0, 1, 0, -0.045363, 0, 0.998971, -3.68, 0, -0.07)
+
+[node name="cave_floor_crack8" parent="Visual/Floor" instance=ExtResource("26_cave_floor_crack")]
+transform = Transform3D(0.947768, 0, -0.318959, 0, 1, 0, 0.318959, 0, 0.947768, 9.8, 0, 14.36)
+
+[node name="cave_floor_crack9" parent="Visual/Floor" instance=ExtResource("26_cave_floor_crack")]
+transform = Transform3D(-0.896486, 0, -0.443071, 0, 1, 0, 0.443071, 0, -0.896486, 4.26, 0, 1.76)
+
+[node name="cave_floor_crack10" parent="Visual/Floor" instance=ExtResource("26_cave_floor_crack")]
+transform = Transform3D(-0.519519, 0, -0.854459, 0, 1, 0, 0.854459, 0, -0.519519, -9.89, 0, -11.97)
+
+[node name="cave_rubble" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(0.987414, 0, 0.158158, 0, 1, 0, -0.158158, 0, 0.987414, 1.6, 0, -4.29)
+
+[node name="cave_rubble2" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(0.393942, 0, 0.919135, 0, 1, 0, -0.919135, 0, 0.393942, 1.61, 0, -14.48)
+
+[node name="cave_rubble3" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(-0.785857, 0, 0.618408, 0, 1, 0, -0.618408, 0, -0.785857, 13.35, 0, -8.58)
+
+[node name="cave_rubble4" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(0.921863, 0, 0.387516, 0, 1, 0, -0.387516, 0, 0.921863, 4.25, 0, 14.33)
+
+[node name="cave_rubble5" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(0.152986, 0, 0.988228, 0, 1, 0, -0.988228, 0, 0.152986, 8.13, 0, -9.19)
+
+[node name="cave_rubble6" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(-0.483282, 0, -0.875465, 0, 1, 0, 0.875465, 0, -0.483282, -11.46, 0, -1.75)
+
+[node name="cave_rubble7" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(-0.93606, 0, -0.351842, 0, 1, 0, 0.351842, 0, -0.93606, -12.83, 0, -4.08)
+
+[node name="cave_rubble8" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(0.489382, 0, 0.872069, 0, 1, 0, -0.872069, 0, 0.489382, 2.19, 0, 11)
+
+[node name="cave_rubble9" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(0.541708, 0, -0.840567, 0, 1, 0, 0.840567, 0, 0.541708, -2.28, 0, 3.28)
+
+[node name="cave_rubble10" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(0.7694, 0, 0.638768, 0, 1, 0, -0.638768, 0, 0.7694, 0.09, 0, -2.35)
+
+[node name="cave_rubble11" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(-0.755853, 0, -0.654741, 0, 1, 0, 0.654741, 0, -0.755853, -5.15, 0, -8.62)
+
+[node name="cave_rubble12" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(-0.910684, 0, 0.413104, 0, 1, 0, -0.413104, 0, -0.910684, 10.55, 0, 4.38)
+
+[node name="cave_rubble13" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(0.758134, 0, 0.652098, 0, 1, 0, -0.652098, 0, 0.758134, 10.14, 0, -15.15)
+
+[node name="cave_rubble14" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(0.573576, 0, 0.819152, 0, 1, 0, -0.819152, 0, 0.573576, -6.53, 0, 3.14)
+
+[node name="cave_rubble15" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(0.990748, 0, -0.135716, 0, 1, 0, 0.135716, 0, 0.990748, 4.85, 0, -10.55)
+
+[node name="cave_rubble16" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(0.106264, 0, 0.994338, 0, 1, 0, -0.994338, 0, 0.106264, 1.1, 0, -8.94)
+
+[node name="cave_rubble17" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(-0.73373, 0, 0.679441, 0, 1, 0, -0.679441, 0, -0.73373, 2.28, 0, -1.67)
+
+[node name="cave_rubble18" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(0.575005, 0, -0.81815, 0, 1, 0, 0.81815, 0, 0.575005, -4.68, 0, 14.94)
+
+[node name="cave_rubble19" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(-0.262189, 0, -0.965016, 0, 1, 0, 0.965016, 0, -0.262189, -10.01, 0, -6.58)
+
+[node name="cave_rubble20" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(-0.783693, 0, 0.621148, 0, 1, 0, -0.621148, 0, -0.783693, -11.97, 0, 10.99)
+
+[node name="cave_rubble21" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(0.996345, 0, 0.085417, 0, 1, 0, -0.085417, 0, 0.996345, -10.67, 0, -8.3)
+
+[node name="cave_rubble22" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(0.40833, 0, -0.912834, 0, 1, 0, 0.912834, 0, 0.40833, 9.05, 0, -2.27)
+
+[node name="cave_rubble23" parent="Visual/Decor" instance=ExtResource("27_cave_rubble")]
+transform = Transform3D(0.956814, 0, -0.290702, 0, 1, 0, 0.290702, 0, 0.956814, 12.16, 0, -1.94)
+
+[editable path="Guards"]

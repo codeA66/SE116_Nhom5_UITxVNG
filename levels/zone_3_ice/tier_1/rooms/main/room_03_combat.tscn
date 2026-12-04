@@ -1374,9 +1374,13 @@ shape = SubResource("BoxShape3D_crsug")
 
 [node name="BoatEast" type="Node3D" parent="." unique_id=1218109344 instance=ExtResource("28_lhga5")]
 editor_description = "Gốc đặt ở mặt nước đầu bến (y = mặt cầu tàu − 0,7), trục dài +Z hướng ra biển. Vùng bấm dài 10 m với tới người đứng sau tấm chắn cuối bến."
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24.4, 2.3, -2)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25, 2.3, -2)
 script = ExtResource("29_eev3b")
 target_name = &"ArriveHubWest"
+required_flag = &"zone_3_ice.t1.ferry_bell"
+
+[node name="InteractableComponent" parent="BoatEast" index="1"]
+unavailable_prompt_text = "CẦN CHUÔNG PHÀ"
 
 [node name="BerthBlockerNorth" type="StaticBody3D" parent="." unique_id=1761221221]
 collision_mask = 0
@@ -1396,7 +1400,7 @@ shape = SubResource("BoxShape3D_4ccyl")
 
 [node name="BoatNorth" type="Node3D" parent="." unique_id=2052292848 instance=ExtResource("28_lhga5")]
 editor_description = "Gốc đặt ở mặt nước đầu bến (y = mặt cầu tàu − 0,7), trục dài +Z hướng ra biển. Vùng bấm dài 10 m với tới người đứng sau tấm chắn cuối bến."
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4, 2.3, -24.4)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4, 2.3, -25)
 script = ExtResource("29_eev3b")
 target_name = &"ArriveI6South"
 required_flag = &"zone_3_ice.t1.key_crystal"
@@ -1464,7 +1468,7 @@ visible = false
 
 [node name="Bell" parent="FerryBell/Visual" instance=ExtResource("bell_model")]
 position = Vector3(0, -0.2, 0)
-scale = Vector3(0.65, 0.65, 0.65)
+scale = Vector3(0.9, 0.9, 0.9)
 
 
 [node name="BarrierSouth" type="StaticBody3D" parent="." unique_id=484539958 node_paths=PackedStringArray("encounter") instance=ExtResource("34_mgk3y")]

@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/_base/zone_root.gd" id="1_zone_root"]
+[ext_resource type="Resource" path="res://resources/vfx/shader_warmup_default.tres" id="2_shader_warmup_defaul"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/t2_rock_mass.glb" id="3_t2_rock_mass"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/rooms/main/room_01_hub.tscn" id="4_room_01_hub"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/rooms/main/room_02_icicle_hall.tscn" id="5_room_02_icicle_hall"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/rooms/main/room_03_light_door.tscn" id="6_room_03_light_door"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/rooms/side/room_04_tunnel.tscn" id="7_room_04_tunnel"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/rooms/side/room_05_mirror_court.tscn" id="8_room_05_mirror_court"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/rooms/side/room_06_source.tscn" id="9_room_06_source"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/rooms/main/room_07_lake.tscn" id="10_room_07_lake"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/rooms/main/room_08_campfire.tscn" id="11_room_08_campfire"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/rooms/main/room_09_boss.tscn" id="12_room_09_boss"]
+[ext_resource type="PackedScene" path="res://assets/vfx/ambient/ice_dust.tscn" id="13_ice_dust"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.015, 0.03, 0.05, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.46, 0.53, 0.62, 1)
+ambient_light_energy = 0.4
+tonemap_mode = 3
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.05, 0.08, 0.12, 1)
+fog_density = 0.009
+
+[node name="Tier2" type="Node3D"]
+script = ExtResource("1_zone_root")
+shader_warmup = ExtResource("2_shader_warmup_defaul")
+editor_description = "Map Băng tier 2: hang băng 9 phòng, khoá bằng câu đố gương. Chưa nối cổng từ tier 1."
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="CaveLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.9396926, -0.3213938, 0.11697777, 0, 0.34202015, 0.9396926, -0.34202012, -0.8830222, 0.32139382, 0, 0, 0)
+light_color = Color(0.78, 0.85, 0.95, 1)
+light_energy = 0.5
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 60.0
+
+[node name="RockMass" parent="." instance=ExtResource("3_t2_rock_mass")]
+editor_description = "Khối đá núi lấp quanh phòng (build_t2_rock_mass.py, sinh từ bố cục). Không va chạm."
+
+[node name="Room01Hub" parent="." instance=ExtResource("4_room_01_hub")]
+position = Vector3(0, 0, 0)
+
+[node name="Room02IcicleHall" parent="." instance=ExtResource("5_room_02_icicle_hall")]
+position = Vector3(0, 0, -32)
+
+[node name="Room03LightDoor" parent="." instance=ExtResource("6_room_03_light_door")]
+position = Vector3(0, 0, -64)
+
+[node name="Room04Tunnel" parent="." instance=ExtResource("7_room_04_tunnel")]
+position = Vector3(24, 0, -10)
+
+[node name="Room05MirrorCourt" parent="." instance=ExtResource("8_room_05_mirror_court")]
+position = Vector3(30, 0, -52)
+
+[node name="Room06Source" parent="." instance=ExtResource("9_room_06_source")]
+position = Vector3(40, 0, -20)
+
+[node name="Room07Lake" parent="." instance=ExtResource("10_room_07_lake")]
+position = Vector3(0, 0, -92)
+
+[node name="Room08Campfire" parent="." instance=ExtResource("11_room_08_campfire")]
+position = Vector3(0, 0, -116)
+
+[node name="Room09Boss" parent="." instance=ExtResource("12_room_09_boss")]
+position = Vector3(0, 0, -144)
+
+[node name="IceDust" parent="." instance=ExtResource("13_ice_dust")]
+
+[node name="CaveDripAmbience" type="AudioStreamPlayer" parent="."]
+editor_description = "Chỗ cắm âm thanh nền hang (nước nhỏ giọt, gió hang): gán stream + autoplay khi có file."
+bus = &"SFX"
+
+[connection signal="player_spawned" from="." to="IceDust" method="set_follow_target"]

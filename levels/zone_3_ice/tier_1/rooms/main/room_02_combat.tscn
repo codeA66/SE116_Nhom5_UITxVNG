@@ -1662,13 +1662,13 @@ shape = SubResource("BoxShape3D_n3bc7")
 
 [node name="BoatNorth" type="Node3D" parent="." unique_id=206233934 instance=ExtResource("33_anhfq")]
 editor_description = "Gốc đặt ở mặt nước đầu bến (y = mặt cầu tàu − 0,7), trục dài +Z hướng ra biển. Vùng bấm dài 10 m với tới người đứng sau tấm chắn cuối bến."
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6, 2.3, -28.4)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6, 2.3, -29)
 script = ExtResource("34_retlo")
 target_name = &"ArriveI3South"
 
 [node name="Encounter" type="Node3D" parent="." unique_id=1198049708 instance=ExtResource("35_5vccc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 3, 6)
-editor_description = "Trận 2 đợt: đợt 1 đứng sẵn (3 chim cánh cụt + người tuyết); đợt 2 (2 chồn tuyết, 1 chim cánh cụt, 1 pháo tuyết trên bậc cao 8 m)."
+editor_description = "Trận 2 đợt: đợt 1 đứng sẵn (3 chim cánh cụt + người tuyết); đợt 2 (2 chồn tuyết, 1 chim cánh cụt, 2 pháo tuyết: bậc cao 8 m và góc bậc 5.5 m sau dốc)."
 script = ExtResource("36_hqcqs")
 persistent_id = &"zone_3_ice.t1.room_02"
 trigger_size = Vector3(14, 4, 18)
@@ -1698,6 +1698,9 @@ position = Vector3(-13, 0, 0)
 
 [node name="MortarHigh" parent="Encounter/Waves/Wave2" instance=ExtResource("w_mortar")]
 position = Vector3(-19, 5, -20)
+
+[node name="MortarCorner" parent="Encounter/Waves/Wave2" instance=ExtResource("w_mortar")]
+position = Vector3(-11, 2.5, -10)
 
 [node name="BarrierEast" type="StaticBody3D" parent="." unique_id=1703536070 node_paths=PackedStringArray("encounter") instance=ExtResource("37_8hnwd")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 15.35, 3, -2)

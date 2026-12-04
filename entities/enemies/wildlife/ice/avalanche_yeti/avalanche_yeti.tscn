@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/attack/wild_skill_attack.gd" id="skill_attack"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/attack/wild_leap_attack.gd" id="leap_attack"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/attack/wild_projectile_attack.gd" id="projectile_attack"]
+[ext_resource type="Material" path="res://resources/enemies/outline/ice_enemy_outline.tres" id="outline_mat"]
 
 [sub_resource type="CapsuleShape3D" id="Body"]
 resource_local_to_scene = true
@@ -25,6 +26,7 @@ height = 2.0
 radius = 2.5
 
 [node name="AvalancheYeti" node_paths=PackedStringArray("skin") groups=["enemies"] instance=ExtResource("base")]
+outline_material = ExtResource("outline_mat")
 script = ExtResource("script")
 skin = NodePath("Model/Visual/AvalancheYetiSkin")
 walk_reference_speed = 1.8

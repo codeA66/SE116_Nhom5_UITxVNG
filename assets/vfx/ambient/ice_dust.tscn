@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/vfx/ambient/sun_motes.gd" id="1_motes"]
+[ext_resource type="Shader" path="res://assets/shaders/environment/sky/sun_mote.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dust"]
+shader = ExtResource("2_shader")
+shader_parameter/intensity = 1.6
+shader_parameter/twinkle_speed = 3.0
+shader_parameter/twinkle_amount = 0.35
+
+[sub_resource type="QuadMesh" id="QuadMesh_dust"]
+material = SubResource("ShaderMaterial_dust")
+size = Vector2(0.14, 0.14)
+
+[sub_resource type="Gradient" id="Gradient_dust"]
+offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
+colors = PackedColorArray(0.7, 0.88, 1, 0, 0.8, 0.92, 1, 0.8, 0.7, 0.86, 1, 0.7, 0.6, 0.8, 1, 0)
+
+[sub_resource type="Curve" id="Curve_dust_scale"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.5, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="IceDust" type="Node3D"]
+editor_description = "Bụi băng rơi lơ lửng trong hang (dùng chung script SunMotes: sinh quanh player, hạt đứng yên trong toạ độ thế giới). Nối ZoneRoot.player_spawned -> set_follow_target."
+script = ExtResource("1_motes")
+follow_offset = Vector3(0, 2.5, 0)
+
+[node name="Particles" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 70
+lifetime = 7.0
+preprocess = 7.0
+local_coords = false
+mesh = SubResource("QuadMesh_dust")
+emission_shape = 3
+emission_box_extents = Vector3(12, 3, 9)
+direction = Vector3(0.2, -1, 0)
+spread = 35.0
+gravity = Vector3(0, -0.05, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.4
+damping_min = 0.01
+damping_max = 0.03
+scale_amount_min = 0.6
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("Curve_dust_scale")
+color_ramp = SubResource("Gradient_dust")

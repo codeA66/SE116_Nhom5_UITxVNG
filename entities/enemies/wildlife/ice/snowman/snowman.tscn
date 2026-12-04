@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/base/base_enemy_attack.tres" id="attack"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/ice/snowman/states/snowman_kite.gd" id="kite"]
 [ext_resource type="Resource" path="res://resources/enemies/snowman/snowman_kite.tres" id="kite_data"]
+[ext_resource type="Material" path="res://resources/enemies/outline/ice_enemy_outline.tres" id="outline_mat"]
 
 [sub_resource type="Resource" id="stats"]
 script = ExtResource("data")
@@ -27,6 +28,7 @@ radius = 0.37
 height = 1.5
 
 [node name="Snowman" instance=ExtResource("base")]
+outline_material = ExtResource("outline_mat")
 script = ExtResource("script")
 data = SubResource("stats")
 chase_state = &"SnowmanGuard"
