@@ -8,6 +8,20 @@
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/approach_rooms/laser_arena.tscn" id="6_arena"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/approach_rooms/crumbling_laser_walk.tscn" id="7_platforms"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/approach_rooms/keeper_court.tscn" id="8_keeper"]
+[ext_resource type="Resource" path="res://resources/world/npcs/gate/gate_reward.tres" id="9_reward"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_line.gd" id="10_line"]
+
+[sub_resource type="Resource" id="RewardLine1"]
+script = ExtResource("10_line")
+text = "Khoan. Đường lên trên kia không dành cho kẻ tay không."
+
+[sub_resource type="Resource" id="RewardLine2"]
+script = ExtResource("10_line")
+text = "Ta giữ cửa này đã lâu, mai cũng dày thêm từng ấy năm. Cầm lấy chút sức bền của nó."
+
+[sub_resource type="Resource" id="RewardLine3"]
+script = ExtResource("10_line")
+text = "Còn đây là một khấc bùa cũ. Người cầm đèn từng đeo nó khi qua cầu."
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tier3_toll"]
 size = Vector3(9, 5, 0.5)
@@ -107,6 +121,8 @@ barrier = NodePath("../Tier3TollBarrier")
 [node name="TollService" parent="Tier3Gatekeeper" index="6"]
 price = 40
 paid_flag = &"level_1.tier3_bridge_toll_paid"
+reward = ExtResource("9_reward")
+reward_lines = Array[ExtResource("10_line")]([SubResource("RewardLine1"), SubResource("RewardLine2"), SubResource("RewardLine3")])
 
 [node name="BridgeDeck" type="StaticBody3D" parent="." unique_id=1141547304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, -14.1775)

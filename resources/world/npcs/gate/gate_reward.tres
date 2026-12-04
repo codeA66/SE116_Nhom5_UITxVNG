@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="RewardData" format=3]
+
+[ext_resource type="Script" path="res://resources/player/currency/rewards/_base/reward_data.gd" id="1_reward"]
+[ext_resource type="Script" path="res://resources/player/currency/rewards/_base/reward_entry.gd" id="2_entry"]
+[ext_resource type="Script" path="res://resources/player/currency/upgrades/_base/effects/stat_upgrade_effect.gd" id="3_stat"]
+[ext_resource type="Script" path="res://resources/player/currency/upgrades/_base/effects/notch_upgrade_effect.gd" id="4_notch"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/items/max_health.png" id="5_health_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/pages/page_charms.svg" id="6_charm_icon"]
+
+[sub_resource type="Resource" id="HealthEffect"]
+script = ExtResource("3_stat")
+stat = &"max_health"
+amount_per_level = 1
+
+[sub_resource type="Resource" id="NotchEffect"]
+script = ExtResource("4_notch")
+amount_per_level = 1
+
+[sub_resource type="Resource" id="HealthEntry"]
+script = ExtResource("2_entry")
+title = "+1 Máu tối đa"
+icon = ExtResource("5_health_icon")
+effect = SubResource("HealthEffect")
+hud_target_group = &"reward_target_max_health"
+
+[sub_resource type="Resource" id="NotchEntry"]
+script = ExtResource("2_entry")
+title = "+1 Ô khắc bùa"
+icon = ExtResource("6_charm_icon")
+effect = SubResource("NotchEffect")
+
+[resource]
+script = ExtResource("1_reward")
+id = &"level_1.tier3_gate_reward"
+title = "Nâng cấp"
+accent_color = Color(0.94, 0.73, 0.44, 1)
+unlock_flag = &"level_1.tier3_bridge_toll_paid"
+entries = Array[ExtResource("2_entry")]([SubResource("HealthEntry"), SubResource("NotchEntry")])

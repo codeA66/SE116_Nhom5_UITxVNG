@@ -13,6 +13,11 @@ signal paid
 @export var price: int = 50
 ## Cờ lưu "đã trả" của RIÊNG cổng này, ví dụ "zone_1_wind.tier_2.toll". Trống = không lưu (chỉ để thử)
 @export var paid_flag: StringName
+## Phần thưởng trao sau khi trả (trống = không thưởng). unlock_flag của nó nên trùng paid_flag:
+## cờ bật là thưởng có hiệu lực, save cũ đã trả cũng tự nhận
+@export var reward: RewardData
+## Lời NPC nói khi trao thưởng, ngay sau lời cảm ơn và trước màn nhận thưởng
+@export var reward_lines: Array[DialogueLine] = []
 
 var _paid_this_session: bool = false
 
@@ -53,13 +58,34 @@ func _on_open() -> void:
 	paid.emit()
 	if keeper:
 		keeper.play_one_shot(data.accept_animation)
-	await _say(data.thanks_lines, data.after_payment_story)
+	if reward:
+		await _grant_reward()
+	else:
+		await _say(data.thanks_lines, data.after_payment_story)
 	if not is_active():
 		return
 	npc.close_dialogue()
 	if keeper:
 		await keeper.open_passage(true)
 	finish()
+
+
+## Cảm ơn + lời trao thưởng -> màn nhận thưởng -> chuyện kể sau khi trả (nếu có)
+func _grant_reward() -> void:
+	var lines: Array[DialogueLine] = []
+	lines.append_array(data.thanks_lines)
+	lines.append_array(reward_lines)
+	await _say(lines)
+	if not is_active():
+		return
+	npc.close_dialogue()
+	var presenter := get_tree().get_first_node_in_group(RewardAcquireScreen.PRESENTER_GROUP) as RewardAcquireScreen
+	if presenter:
+		await presenter.present(reward)
+	else:
+		push_warning("%s: không tìm thấy RewardAcquireScreen, thưởng vẫn được nhận nhưng không hiện màn" % get_path())
+	var no_lines: Array[DialogueLine] = []
+	await _say(no_lines, data.after_payment_story)
 
 
 func _say(lines: Array[DialogueLine], story: Dialogue = null) -> void:
