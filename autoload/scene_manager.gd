@@ -43,15 +43,32 @@ func is_busy() -> bool:
 func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bool = false) -> void:
 	if _busy:
 		return
-	if not ResourceLoader.exists(zone_path):
+	# Bản web: gói của khu có thể chưa tải xong nên scene chưa tồn tại; kiểm tra lại sau khi chờ gói
+	var pack_pending: bool = WebPackLoader.is_pending(zone_path)
+	if not pack_pending and not ResourceLoader.exists(zone_path):
 		push_error("SceneManager: không tìm thấy khu '%s'" % zone_path)
 		return
 	_busy = true
 	var illustrated: bool = _loading_screen.supports_zone(zone_path)
 	var packed: PackedScene
+	var request_error: Error = ERR_UNAVAILABLE
+	# Gói đã có thì bắt đầu tải scene ngay, chạy song song với hiệu ứng mờ màn
+	if illustrated and not pack_pending:
+		request_error = ResourceLoader.load_threaded_request(zone_path, "PackedScene")
 	if illustrated:
-		var request_error: Error = ResourceLoader.load_threaded_request(zone_path, "PackedScene")
 		await _loading_screen.present(zone_path, fade_duration)
+	else:
+		await _fade.fade_out(fade_duration)
+	if pack_pending:
+		if not await WebPackLoader.ensure_for(zone_path) or not ResourceLoader.exists(zone_path):
+			_restore_on_load = false
+			push_error("SceneManager: không tải được gói dữ liệu của khu '%s'" % zone_path)
+			await _reveal_zone(illustrated)
+			_busy = false
+			return
+		if illustrated:
+			request_error = ResourceLoader.load_threaded_request(zone_path, "PackedScene")
+	if illustrated:
 		if request_error == OK:
 			var progress: Array = []
 			var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(zone_path, progress)
@@ -69,8 +86,6 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 			await _loading_screen.dismiss(fade_duration)
 			_busy = false
 			return
-	else:
-		await _fade.fade_out(fade_duration)
 	var physics_drain := PHYSICS_DRAIN.new()
 	await physics_drain.prepare(get_tree().current_scene)
 	# Khôi phục tiến trình theo checkpoint lúc màn đã tối để không thấy cổng và vật đổi trạng thái.
