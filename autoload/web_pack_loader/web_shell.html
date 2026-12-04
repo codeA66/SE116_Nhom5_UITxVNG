@@ -127,9 +127,12 @@ body {
 const GODOT_CONFIG = $GODOT_CONFIG;
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 const engine = new Engine(GODOT_CONFIG);
-// Foxy: dung lượng gốc (chưa nén) của từng gói, do dev/tools/package_web_itch.py ghi vào lúc đóng gói.
-// Để trống thì vẫn chạy, chỉ là thanh tiến trình chưa biết tổng.
+// Foxy: dung lượng từng file gói (bản gốc .pck và bản nén .pck.gz), cách chia gói (web_packs.json do
+// dev/tools/web_packs/split_web_packs.gd tạo) và mã phiên bản gói. dev/tools/package_web_itch.py ghi vào lúc đóng gói.
+// FOXY_PACKS = null: bản chưa chia gói, chỉ tải <tên>.pck như Godot gốc.
 const FOXY_PACK_SIZES = /*FOXY_PACK_SIZES*/{};
+const FOXY_PACKS = /*FOXY_PACKS*/null;
+const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 
 (function () {
 	const statusOverlay = document.getElementById('status');
@@ -215,36 +218,49 @@ const FOXY_PACK_SIZES = /*FOXY_PACK_SIZES*/{};
 		}
 	} else {
 		setStatusMode('progress');
-		// Foxy: itch.io giới hạn mỗi file 200 MB nên dữ liệu game chia làm 2 pck (index.pck + extra.pck).
-		// Tải song song engine và cả 2 gói (trước đây tải lần lượt), tự đếm tiến trình vì Godot chỉ hiện
-		// thanh tiến trình khi biết dung lượng mọi file. Ưu tiên bản nén sẵn .br (nhỏ hơn ~1/3, itch không phải
-		// nén lúc gửi); nếu không phải dữ liệu pck thật (thiếu chữ ký GDPC) thì tải bản .pck thường.
+		// Foxy: trước menu chỉ tải engine và gói chung (core.pck). Gói từng khu (zone_<khu>.pck) do WebPackLoader
+		// trong game xin qua window.foxyPacks: tải ngầm, chép vào hệ thống file ảo rồi game tự nạp.
+		// Có bản nén sẵn .pck.gz thì TỰ giải nén bằng DecompressionStream, không dựa vào header của máy chủ; máy chủ
+		// đã giải nén sẵn thì dùng luôn. Bản cho itch cố ý không kèm .gz vì CDN itch tự nén gzip .pck lúc gửi
+		// (file nén sẵn .br bị itch giải nén lúc upload, gửi nguyên bản gốc).
+		// Gói đã tải được giữ trong Cache API của trình duyệt (theo mã phiên bản), lần sau mở game không tải lại.
 		const statusDetail = document.getElementById('status-detail');
 		const PCK_MAGIC = 0x43504447; // "GDPC"
 		const ATTEMPTS = 3;
-		const packs = [
-			{ name: GODOT_CONFIG['executable'] + '.pck', loaded: 0 },
-			{ name: 'extra.pck', loaded: 0 },
-		];
+		const CAN_GUNZIP = typeof DecompressionStream === 'function';
+		const CACHE_PREFIX = 'foxy-packs-';
+		// Báo tiến độ gói khu cho game tối đa chừng này lần mỗi giây
+		const PROGRESS_INTERVAL_MS = 100;
+		// Thư mục trong hệ thống file ảo chứa gói khu đã tải
+		const ZONE_DIR = '/foxy_packs/';
+		const mainPack = { name: (FOXY_PACKS && FOXY_PACKS.main) || GODOT_CONFIG['executable'] + '.pck', loaded: 0, total: 0 };
 		let engineLoaded = 0;
 		let engineTotal = 0;
 
-		function packTotal(pack) {
-			return FOXY_PACK_SIZES[pack.name] || GODOT_CONFIG['fileSizes'][pack.name] || 0;
+		function fileSize(name) {
+			return FOXY_PACK_SIZES[name] || GODOT_CONFIG['fileSizes'][name] || 0;
 		}
 
+		// Bản đã đóng gói (có FOXY_PACKS) chỉ thử .gz khi thật sự có kèm, khỏi tốn một lần hỏi 404 mỗi gói
+		function urlsFor(name) {
+			if (!CAN_GUNZIP || (FOXY_PACKS && !fileSize(name + '.gz'))) {
+				return [name];
+			}
+			return [name + '.gz', name];
+		}
+
+		// Trước khi biết sẽ tải bản nào thì đoán theo bản sẽ thử đầu tiên, để thanh tiến trình có tổng ngay từ đầu
+		function expectedTotal(name) {
+			return fileSize(urlsFor(name)[0]) || fileSize(name);
+		}
+		mainPack.total = expectedTotal(mainPack.name);
+
 		function updateProgress() {
-			let loaded = engineLoaded;
-			let total = engineTotal;
-			let known = engineTotal > 0;
-			packs.forEach((pack) => {
-				loaded += pack.loaded;
-				const size = packTotal(pack);
-				known = known && size > 0;
-				total += size;
-			});
+			const loaded = engineLoaded + (mainPack.total > 0 ? Math.min(mainPack.loaded, mainPack.total) : mainPack.loaded);
+			const total = engineTotal + mainPack.total;
+			const known = engineTotal > 0 && mainPack.total > 0;
 			const mb = (bytes) => (bytes / 1048576).toFixed(0);
-			if (known && total > 0) {
+			if (known) {
 				statusProgress.value = Math.min(loaded, total);
 				statusProgress.max = total;
 				statusDetail.textContent = 'Đang tải dữ liệu game: ' + mb(loaded) + ' / ' + mb(total) + ' MB';
@@ -255,64 +271,234 @@ const FOXY_PACK_SIZES = /*FOXY_PACK_SIZES*/{};
 			}
 		}
 
-		async function fetchBytes(url, pack) {
-			const response = await fetch(url);
-			if (!response.ok) {
-				throw new Error('HTTP ' + response.status + ' ' + url);
-			}
-			const reader = response.body.getReader();
+		// Lỗi không nên thử lại cùng URL (thiếu file, sai định dạng): chuyển sang bản tiếp theo ngay
+		class SkipUrl extends Error {}
+
+		// Gom luồng byte vào một buffer. Biết trước dung lượng gốc thì cấp phát một lần và chép thẳng vào,
+		// không giữ danh sách mảnh rồi ghép (đỡ gấp đôi bộ nhớ lúc tải gói lớn)
+		async function collect(stream, expectedSize) {
+			const reader = stream.getReader();
+			let bytes = expectedSize > 0 ? new Uint8Array(expectedSize) : null;
 			const chunks = [];
-			let received = 0;
+			let size = 0;
 			for (;;) {
 				const { done, value } = await reader.read();
 				if (done) {
 					break;
 				}
-				chunks.push(value);
-				received += value.length;
-				pack.loaded = received;
-				updateProgress();
+				if (bytes !== null && size + value.length <= bytes.length) {
+					bytes.set(value, size);
+				} else {
+					// Lớn hơn dự kiến (gói xuất lại mà chưa đóng gói lại): chuyển sang gom mảnh
+					if (bytes !== null) {
+						chunks.push(bytes.subarray(0, size));
+						bytes = null;
+					}
+					chunks.push(value);
+				}
+				size += value.length;
 			}
-			const bytes = new Uint8Array(received);
+			if (bytes !== null) {
+				return size === bytes.length ? bytes.buffer : bytes.slice(0, size).buffer;
+			}
+			const joined = new Uint8Array(size);
 			let offset = 0;
 			chunks.forEach((chunk) => {
-				bytes.set(chunk, offset);
+				joined.set(chunk, offset);
 				offset += chunk.length;
 			});
-			return bytes.buffer;
+			return joined.buffer;
 		}
 
-		function isPck(buffer) {
-			return buffer.byteLength >= 4 && new DataView(buffer).getUint32(0, true) === PCK_MAGIC;
+		// Cache API: mỗi phiên bản gói một bộ đệm riêng, mở được thì xoá bộ đệm của các bản cũ.
+		// Không có (trình duyệt cũ, chặn lưu trữ) thì vẫn tải qua mạng như thường
+		let cachePromise = null;
+		function openCache() {
+			if (!FOXY_PACKS_VERSION || typeof caches === 'undefined') {
+				return Promise.resolve(null);
+			}
+			if (cachePromise === null) {
+				const name = CACHE_PREFIX + FOXY_PACKS_VERSION;
+				cachePromise = caches.open(name).then((cache) => {
+					caches.keys().then((names) => names.forEach((old) => {
+						if (old.startsWith(CACHE_PREFIX) && old !== name) {
+							caches.delete(old);
+						}
+					})).catch(() => {});
+					return cache;
+				}).catch((err) => {
+					console.warn('[Foxy] Không mở được bộ nhớ đệm, tải qua mạng: ' + err);
+					return null;
+				});
+			}
+			return cachePromise;
 		}
 
-		async function loadPack(pack) {
+		// Đọc một phản hồi (từ mạng hoặc bộ đệm) thành buffer pck, tự giải nén nếu là gzip
+		async function readPack(response, url, pack, onProgress) {
+			const source = response.body.getReader();
+			// Đọc đủ 4 byte đầu để nhận dạng (mảnh đầu hiếm khi ngắn hơn, nhưng không được bỏ nhầm file đúng)
+			let head = new Uint8Array(0);
+			while (head.length < 4) {
+				const { done, value } = await source.read();
+				if (done) {
+					throw new SkipUrl(url + ' rỗng');
+				}
+				const merged = new Uint8Array(head.length + value.length);
+				merged.set(head, 0);
+				merged.set(value, head.length);
+				head = merged;
+			}
+			const gzip = head[0] === 0x1f && head[1] === 0x8b;
+			const pck = new DataView(head.buffer, head.byteOffset, 4).getUint32(0, true) === PCK_MAGIC;
+			if (!gzip && !pck) {
+				throw new SkipUrl(url + ' không phải dữ liệu pck');
+			}
+			if (gzip && !CAN_GUNZIP) {
+				throw new SkipUrl(url + ' cần giải nén nhưng trình duyệt không hỗ trợ');
+			}
+			// Đếm byte nhận được (trước khi giải nén) để thanh tiến trình khớp với tổng của bản đang tải
+			pack.total = fileSize(url) || pack.total;
+			let received = head.length;
+			pack.loaded = received;
+			onProgress();
+			const counted = new ReadableStream({
+				start(controller) {
+					controller.enqueue(head);
+				},
+				async pull(controller) {
+					const { done, value } = await source.read();
+					if (done) {
+						controller.close();
+						return;
+					}
+					received += value.length;
+					pack.loaded = received;
+					onProgress();
+					controller.enqueue(value);
+				},
+				cancel(reason) {
+					source.cancel(reason);
+				},
+			});
+			const stream = gzip ? counted.pipeThrough(new DecompressionStream('gzip')) : counted;
+			const buffer = await collect(stream, fileSize(pack.name));
+			if (buffer.byteLength < 4 || new DataView(buffer).getUint32(0, true) !== PCK_MAGIC) {
+				throw new SkipUrl(url + ' giải nén ra không phải dữ liệu pck');
+			}
+			return buffer;
+		}
+
+		async function fetchPack(url, pack, onProgress) {
+			const cache = await openCache();
+			if (cache !== null) {
+				let hit = null;
+				try {
+					hit = await cache.match(url);
+				} catch (err) {
+					hit = null;
+				}
+				if (hit) {
+					try {
+						return await readPack(hit, url, pack, onProgress);
+					} catch (err) {
+						console.warn('[Foxy] Bản đệm của ' + url + ' hỏng, tải lại: ' + err.message);
+						await cache.delete(url).catch(() => {});
+					}
+				}
+			}
+			const response = await fetch(url);
+			if (response.status === 404) {
+				throw new SkipUrl('HTTP 404 ' + url);
+			}
+			if (!response.ok) {
+				throw new Error('HTTP ' + response.status + ' ' + url);
+			}
+			// Ghi vào bộ đệm song song với lúc đọc (bản sao luồng), không giữ thêm một buffer nữa trong bộ nhớ
+			const stored = cache === null ? null : cache.put(url, response.clone()).then(() => true, (err) => {
+				console.warn('[Foxy] Không lưu được ' + url + ' vào bộ nhớ đệm: ' + err);
+				return false;
+			});
+			try {
+				return await readPack(response, url, pack, onProgress);
+			} catch (err) {
+				if (stored !== null) {
+					stored.then((ok) => ok && cache.delete(url)).catch(() => {});
+				}
+				throw err;
+			}
+		}
+
+		async function loadPack(pack, onProgress) {
 			let lastError = null;
-			for (const url of [pack.name + '.br', pack.name]) {
+			for (const url of urlsFor(pack.name)) {
 				for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
 					try {
 						pack.loaded = 0;
-						const buffer = await fetchBytes(url, pack);
-						if (isPck(buffer)) {
-							pack.loaded = packTotal(pack) || buffer.byteLength;
-							updateProgress();
-							return buffer;
-						}
-						// Không phải pck thật (ví dụ máy chủ không giải nén .br): bỏ, thử bản tiếp theo
-						console.warn('[Foxy] ' + url + ' không phải dữ liệu pck, thử bản khác');
-						break;
+						const buffer = await fetchPack(url, pack, onProgress);
+						pack.loaded = pack.total;
+						onProgress();
+						return buffer;
 					} catch (err) {
 						lastError = err;
-						// .br không có trên máy chủ (404) thì chuyển sang .pck ngay, khỏi thử lại
-						if (String(err.message).startsWith('HTTP 404')) {
+						if (err instanceof SkipUrl) {
+							console.warn('[Foxy] ' + err.message + ', thử bản khác');
 							break;
 						}
+						// Lỗi mạng: chờ một chút rồi thử lại cùng URL
 						await new Promise((resolve) => setTimeout(resolve, 1000));
 					}
 				}
 			}
 			throw lastError || new Error('Không tải được ' + pack.name);
 		}
+
+		// Cầu nối với WebPackLoader (GDScript): game đọc manifestJson, gán onProgress/onReady/onError rồi gọi request
+		const zoneLoads = {};
+		const foxyPacks = {
+			manifestJson: JSON.stringify(FOXY_PACKS || { zones: {}, prefetch: [] }),
+			onProgress: null,
+			onReady: null,
+			onError: null,
+			request: function (id) {
+				const zone = FOXY_PACKS && FOXY_PACKS.zones[id];
+				if (!zone || zoneLoads[id]) {
+					return;
+				}
+				const pack = { name: zone.file, loaded: 0, total: expectedTotal(zone.file) };
+				zoneLoads[id] = pack;
+				let lastReport = 0;
+				const report = () => {
+					const now = performance.now();
+					if (now - lastReport >= PROGRESS_INTERVAL_MS) {
+						lastReport = now;
+						notify('onProgress', id, pack.loaded, pack.total);
+					}
+				};
+				loadPack(pack, report).then((buffer) => {
+					const path = ZONE_DIR + zone.file;
+					engine.copyToFS(path, buffer);
+					notify('onProgress', id, pack.total, pack.total);
+					notify('onReady', id, path);
+				}).catch((err) => {
+					// Cho phép game xin tải lại
+					delete zoneLoads[id];
+					notify('onError', id, (err && err.message) || String(err));
+				});
+			},
+		};
+		function notify(name, ...args) {
+			const callback = foxyPacks[name];
+			if (typeof callback !== 'function') {
+				return;
+			}
+			try {
+				callback(...args);
+			} catch (err) {
+				console.error(err);
+			}
+		}
+		window.foxyPacks = foxyPacks;
 
 		engine.config.update({
 			'onProgress': function (current, total) {
@@ -324,8 +510,8 @@ const FOXY_PACK_SIZES = /*FOXY_PACK_SIZES*/{};
 		updateProgress();
 		Promise.all([
 			engine.init(GODOT_CONFIG['executable']),
-			...packs.map((pack) => loadPack(pack).then((buffer) => engine.preloadFile(buffer, pack.name))),
-		]).then(() => engine.start({ 'args': ['--main-pack', packs[0].name] })).then(() => {
+			loadPack(mainPack, updateProgress).then((buffer) => engine.preloadFile(buffer, mainPack.name)),
+		]).then(() => engine.start({ 'args': ['--main-pack', mainPack.name] })).then(() => {
 			setStatusMode('hidden');
 		}, displayFailureNotice);
 	}
