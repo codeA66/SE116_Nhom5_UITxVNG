@@ -27,6 +27,8 @@ func setup(owner_boss: AshwingDrake, phase1_data: AshwingPhase1Data) -> void:
 	boss = owner_boss
 	data = phase1_data if phase1_data != null else AshwingPhase1Data.new()
 	top_level = true
+	# Khóa gốc trường gió về tọa độ thế giới (0, 0, 0) để các ImmediateMesh con ghi tọa độ thế giới không bị lệch theo điểm spawn boss.
+	global_transform = Transform3D.IDENTITY
 
 	_shape_query.shape = _sphere_shape
 	_shape_query.collision_mask = LAYER_PLAYER_HURTBOX

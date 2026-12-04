@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/bosses/fire/fire_boss.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://assets/models/bosses/beasts/wind_bear.glb" id="rig"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/bear.tres" id="config"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/wind_bear.gd" id="bear_script"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/wind_bear_vfx.gd" id="bear_vfx"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_gale_swipe.gd" id="st_swipe"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_fujin_roar.gd" id="st_roar"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_cloud_slam.gd" id="st_slam"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_stunned.gd" id="st_stunned"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_wake_intro.gd" id="st_wake"]
+
+[sub_resource type="BoxShape3D" id="Body"]
+size = Vector3(2.8, 3.2, 5.0)
+
+[node name="Bear" instance=ExtResource("base")]
+script = ExtResource("bear_script")
+data = ExtResource("config")
+ground_motion_bone = &"Root_M"
+
+[node name="CollisionShape3D" parent="." index="0"]
+position = Vector3(0, 1.6, 0)
+shape = SubResource("Body")
+
+[node name="Rig" parent="Model/Visual" instance=ExtResource("rig")]
+
+[node name="CollisionShape3D" parent="HurtboxComponent" index="0"]
+position = Vector3(0, 1.6, 0)
+shape = SubResource("Body")
+
+[node name="WindBearVfx" type="Node3D" parent="."]
+script = ExtResource("bear_vfx")
+
+[node name="BearGaleSwipe" type="Node" parent="StateMachine"]
+script = ExtResource("st_swipe")
+
+[node name="BearFujinRoar" type="Node" parent="StateMachine"]
+script = ExtResource("st_roar")
+
+[node name="BearCloudSlam" type="Node" parent="StateMachine"]
+script = ExtResource("st_slam")
+
+[node name="BearStunned" type="Node" parent="StateMachine"]
+script = ExtResource("st_stunned")
+
+[node name="BearWakeIntro" type="Node" parent="StateMachine"]
+script = ExtResource("st_wake")

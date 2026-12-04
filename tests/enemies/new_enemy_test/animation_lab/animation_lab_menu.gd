@@ -280,6 +280,8 @@ func _add_enemy_card(scene: PackedScene) -> void:
 	display_root.name = &"Model"
 	preview.add_child(display_root)
 	display_root.add_child(visual)
+	if ghost is WindBeastBoss:
+		(ghost as WindBeastBoss).apply_preview_materials(visual)
 	var animator: AnimationPlayer
 	if ghost is PreviewFireBoss:
 		animator = visual.find_child("AnimationPlayer", true, false) as AnimationPlayer

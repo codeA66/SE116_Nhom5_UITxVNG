@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="WindBeastData" format=3 uid="uid://c2oxc3sqqvowj"]
+
+[ext_resource type="Script" uid="uid://dpnjwr03sh40p" path="res://entities/bosses/beasts/_shared/wind_beast_data.gd" id="data"]
+[ext_resource type="Script" uid="uid://1ogi6ru3cdf" path="res://entities/_base/movement_stats.gd" id="movement"]
+[ext_resource type="Script" uid="uid://spirok3yst3w" path="res://entities/enemies/wildlife/_shared/skills/enemy_skill_data.gd" id="skill"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/bear/fujin_roar.tres" id="s_roar"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/bear/cloud_slam.tres" id="s_slam"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/bear/gale_swipe.tres" id="s_swipe"]
+
+[sub_resource type="Resource" id="Motion"]
+script = ExtResource("movement")
+max_speed = 4.4
+
+[resource]
+script = ExtResource("data")
+post_skill_pause = 0.62
+telegraph_color = Color(0.14, 0.92, 0.82, 1)
+telegraph_accent_color = Color(0.98, 0.88, 0.46, 1)
+idle_animation = &"Bear_IdleCombat"
+walk_animation = &"Bear_WalkForward"
+run_animation = &"Bear_RunForward"
+hurt_animation = &"Bear_GetHitFromFront"
+death_animation = &"Bear_Death"
+skills = Array[ExtResource("skill")]([ExtResource("s_swipe"), ExtResource("s_roar"), ExtResource("s_slam")])
+approach_stop_distance = 3.5
+display_name = "Vân Hùng Linh Thủ"
+max_health = 45
+movement = SubResource("Motion")
+detect_range = 38.0
+lose_range = 54.0
+leash_range = 54.0
+attack_range = 4.8
+hitbox_reach = 4.2
+attack_cooldown = 1.0
+patrol_radius = 0.0
+stagger_on_hit = false
+wind_multiplier = 0.0
+stagger_on_wind = false

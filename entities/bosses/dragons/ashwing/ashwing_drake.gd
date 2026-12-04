@@ -122,6 +122,10 @@ func _ready() -> void:
 		wind_field.setup(self, phase1_data)
 	if phase2_field != null:
 		phase2_field.setup(self, wind_field, phase2_data)
+	# Chốt sẵn tư thế idle ở frame 0 để rồng không bao giờ hiện T-pose kể cả khi tạm dừng xử lý trước trận.
+	if _anim != null and _anim.has_animation(&"idle"):
+		_anim.play(&"idle", 0.0)
+		_anim.advance(0.0)
 	died.connect(_on_drake_died)
 
 

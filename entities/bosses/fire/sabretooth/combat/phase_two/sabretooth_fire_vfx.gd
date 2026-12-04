@@ -18,7 +18,6 @@ var _actor: FireSabretooth
 var _ball: MeshInstance3D
 var _charge_rays: MeshInstance3D
 var _beam: MeshInstance3D
-var _beam_head: MeshInstance3D
 var _barrier_mesh: MeshInstance3D
 var _barrier_body: StaticBody3D
 var _barrier_shapes: Array[CollisionShape3D] = []
@@ -92,8 +91,6 @@ func _ready() -> void:
 	cylinder.radial_segments = 24
 	cylinder.rings = 16
 	_beam = _mesh(cylinder, 1)
-	_beam_head = _mesh(sphere, 0)
-	(_beam_head.material_override as ShaderMaterial).set_shader_parameter(&"strength", 1.35)
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	_barrier_mesh = _make_barrier_visual()
@@ -222,7 +219,6 @@ func charge(orb_center: Vector3, progress: float) -> void:
 	_beam_fire_age = 0.0
 	_current_beam_length = 0.0
 	_wall_beam_length = 0.0
-	_beam_head.hide()
 	_tick_left = 0.0
 	_last_mark = Vector3.INF
 
@@ -246,7 +242,7 @@ func beam(orb_center: Vector3, direction: Vector3, delta: float, jaw: Vector3) -
 	var contact := get_world_3d().direct_space_state.intersect_ray(_ray)
 	var wall_end: Vector3 = contact.position if not contact.is_empty() else _ray.to
 	_wall_beam_length = maxf(0.0, (wall_end - orb_center).dot(direction))
-	# Cho tia laser bắn vọt nhanh tới tường trong beam_travel_time (0.5s) thay vì hiện đầy tới tường ngay lập tức.
+	# Cho tia laser bắn vọt cực nhanh tới tường trong beam_travel_time (mặc định 0.12s).
 	var travel_dur := maxf(_actor.profile.beam_travel_time, 0.0)
 	var raw_t := 1.0 if travel_dur <= 0.001 else clampf(_beam_fire_age / travel_dur, 0.0, 1.0)
 	var travel_t := 1.0 - pow(1.0 - raw_t, 1.35)
@@ -270,18 +266,6 @@ func beam(orb_center: Vector3, direction: Vector3, delta: float, jaw: Vector3) -
 	_ball.global_position = orb_center
 	_update_tail_aim(orb_center)
 	var has_wall_contact := not contact.is_empty() and not (contact.normal as Vector3).is_zero_approx()
-	var show_head := length > 0.05 and ((not reached_wall) or has_wall_contact)
-	if show_head:
-		var was_head := _beam_head.visible
-		_beam_head.global_transform = Transform3D(facing, _beam_to)
-		var head_len := minf(r * 2.35, maxf(length * 0.45, r * 0.95)) if not reached_wall else (r * 1.12)
-		var head_w := (r * 1.32) if not reached_wall else (r * 1.12)
-		_beam_head.scale = Vector3(head_w, head_w, head_len)
-		_beam_head.show()
-		if first_shot or not was_head:
-			_beam_head.reset_physics_interpolation()
-	else:
-		_beam_head.hide()
 	var was_impact := _impact.emitting
 	var valid_contact := reached_wall and has_wall_contact and length > 0.2
 	_impact.emitting = valid_contact
@@ -384,7 +368,6 @@ func stop_beam() -> void:
 	_ball.hide()
 	_charge_rays.hide()
 	_beam.hide()
-	_beam_head.hide()
 	_beam_fire_age = 0.0
 	_current_beam_length = 0.0
 	_wall_beam_length = 0.0

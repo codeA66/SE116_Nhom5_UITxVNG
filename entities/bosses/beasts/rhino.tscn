@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/bosses/fire/fire_boss.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://assets/models/bosses/beasts/wind_rhino.glb" id="rig"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/rhino.tres" id="config"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/rhino/wind_rhino.gd" id="rhino_script"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/rhino/wind_rhino_vfx.gd" id="rhino_vfx"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/rhino/states/rhino_intro.gd" id="st_intro"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/rhino/states/rhino_rest_walk.gd" id="st_rest"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/rhino/states/rhino_gale_charge.gd" id="st_charge"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/rhino/states/rhino_stunned.gd" id="st_stunned"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/rhino/states/rhino_dead.gd" id="st_dead"]
+[ext_resource type="PackedScene" path="res://objects/world/camera_cutscene/camera_cutscene.tscn" id="cutscene"]
+[ext_resource type="Script" path="res://objects/world/camera_cutscene/camera_cutscene_data.gd" id="cutscene_data"]
+
+[sub_resource type="BoxShape3D" id="Body"]
+size = Vector3(2.3, 3.0, 4.8)
+
+[sub_resource type="Resource" id="IntroductionView"]
+resource_local_to_scene = true
+script = ExtResource("cutscene_data")
+travel_time = 0.55
+hold_time = 1.4
+return_time = 0.55
+shot_offset = Vector3(3.6, 3.0, 7.2)
+look_height = 1.65
+shot_fov = 38.0
+push_in_fov = 34.0
+hold_orbit_degrees = 8.0
+letterbox_ratio = 0.075
+
+[sub_resource type="Resource" id="DeathView"]
+resource_local_to_scene = true
+script = ExtResource("cutscene_data")
+travel_time = 0.45
+hold_time = 1.2
+return_time = 0.65
+shot_offset = Vector3(4.2, 3.3, 6.8)
+look_height = 1.25
+shot_fov = 36.0
+push_in_fov = 32.0
+hold_orbit_degrees = -10.0
+letterbox_ratio = 0.08
+
+[node name="Rhino" instance=ExtResource("base")]
+script = ExtResource("rhino_script")
+data = ExtResource("config")
+chase_state = &"RhinoRestWalk"
+ground_motion_bone = &"CATRigHub001"
+
+[node name="CollisionShape3D" parent="." index="0"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Body")
+
+[node name="Rig" parent="Model/Visual" instance=ExtResource("rig")]
+
+[node name="CollisionShape3D" parent="HurtboxComponent" index="0"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Body")
+
+[node name="Dead" parent="StateMachine"]
+script = ExtResource("st_dead")
+
+[node name="DeathEffectComponent" parent="."]
+script = null
+
+[node name="WindRhinoVfx" type="Node3D" parent="."]
+script = ExtResource("rhino_vfx")
+
+[node name="RhinoIntro" type="Node" parent="StateMachine"]
+script = ExtResource("st_intro")
+
+[node name="RhinoRestWalk" type="Node" parent="StateMachine"]
+script = ExtResource("st_rest")
+
+[node name="RhinoGaleCharge" type="Node" parent="StateMachine"]
+script = ExtResource("st_charge")
+
+[node name="RhinoStunned" type="Node" parent="StateMachine"]
+script = ExtResource("st_stunned")
+
+[node name="Introduction" parent="." node_paths=PackedStringArray("focus_target") instance=ExtResource("cutscene")]
+data = SubResource("IntroductionView")
+focus_target = NodePath("..")
+manual_only = true
+
+[node name="DeathFraming" parent="." node_paths=PackedStringArray("focus_target") instance=ExtResource("cutscene")]
+data = SubResource("DeathView")
+focus_target = NodePath("..")
+manual_only = true
