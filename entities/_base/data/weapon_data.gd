@@ -24,6 +24,8 @@ enum Slot { SWORD, BOW }
 
 ## Số ô năng lượng mỗi đòn (cung tiêu, kiếm không tiêu mà nạp khi trúng)
 @export_range(0, 20) var energy_cost: int = 0
+## Vũ khí mang sẵn nguyên tố (Kiếm Lửa...): cầm là có buff, không cần ghép, và không ghép thêm nguyên tố khác được
+@export var built_in_fusion: FusionData
 
 @export_group("Projectile")
 ## Để trống cho cận chiến; có scene thì Attack phóng đạn ở active_start.

@@ -7,10 +7,9 @@
 [ext_resource type="Resource" path="res://resources/combat/fusion/wind/sword_wind.tres" id="5_sword"]
 [ext_resource type="Resource" path="res://resources/combat/fusion/wind/bow_wind.tres" id="6_bow"]
 [ext_resource type="Resource" path="res://resources/combat/fusion/fire/fire.tres" id="7_fire"]
-[ext_resource type="Resource" path="res://resources/combat/fusion/fire/sword_fire.tres" id="8_sword_fire"]
 [ext_resource type="Resource" path="res://resources/combat/fusion/fire/bow_fire.tres" id="9_bow_fire"]
 
 [resource]
 script = ExtResource("1_table")
 elements = Array[ExtResource("2_element_script")]([ExtResource("4_wind"), ExtResource("7_fire")])
-fusions = Array[ExtResource("3_fusion_script")]([ExtResource("5_sword"), ExtResource("6_bow"), ExtResource("8_sword_fire"), ExtResource("9_bow_fire")])
+fusions = Array[ExtResource("3_fusion_script")]([ExtResource("5_sword"), ExtResource("6_bow"), ExtResource("9_bow_fire")])

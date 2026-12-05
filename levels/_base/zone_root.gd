@@ -7,6 +7,9 @@ extends Node3D
 signal player_spawned(player: Player)
 signal combat_ready
 
+## Số khung vật lý chờ sau khi màn sáng để AreaTitleTrigger kịp bật chữ tên khu (trước khi hiện banner quà vào khu)
+const ARRIVAL_TITLE_SETTLE_FRAMES: int = 6
+
 ## Dùng khi vào khu không qua cổng hay checkpoint (mở game lần đầu, chạy thử scene bằng F6)
 @export var default_spawn_id: StringName = &"start"
 ## Biên dịch sẵn shader lúc vào khu, khi màn còn tối (renderer Compatibility đứng hình ở lần đầu vẽ hiệu ứng).
@@ -18,6 +21,13 @@ signal combat_ready
 ## Scene khu sẽ tới (tier kế của map) tải ngầm sau khi khu này sẵn sàng, để lúc sang chỉ còn dựng scene.
 ## Mỗi khu tải ngầm chiếm thêm bộ nhớ; chỉ ghi khu người chơi chắc chắn đi tiếp
 @export var prefetch_zones: PackedStringArray = PackedStringArray()  # Không dùng []: bản export release làm mất giá trị đã lưu
+## Danh sách khu: tra ZoneData của scene này để cấp quà vào khu (ZoneData.arrival_weapons)
+@export var zone_registry: ZoneRegistry = load("res://resources/world/zones/zone_registry.tres")
+@export_group("Arrival reward")
+## Chữ lớn trên màn nhận thưởng khi được tặng vũ khí lúc vào khu
+@export var arrival_reward_title: String = "Vũ khí mới"
+## Màu nhấn của màn khi vũ khí không mang nguyên tố (có nguyên tố thì lấy màu nguyên tố)
+@export var arrival_reward_color: Color = Color(0.94, 0.73, 0.44)
 
 var _combat_ready: bool = false
 
@@ -63,6 +73,8 @@ func _ready() -> void:
 	player.set_controls_enabled(controls_were_enabled)
 	_combat_ready = true
 	combat_ready.emit()
+	# Cấp sau khi màn sáng để người chơi thấy banner "Nhận được"
+	_grant_arrival_weapons()
 	# Sau khi màn sáng mới tải ngầm: không tranh luồng tải với chính khu này
 	for path: String in prefetch_zones:
 		SceneManager.prefetch_zone(path)
@@ -81,6 +93,49 @@ static func wait_combat_ready(node: Node) -> void:
 		await zone.combat_ready
 	elif node.is_inside_tree():
 		await node.get_tree().physics_frame
+
+
+func _grant_arrival_weapons() -> void:
+	var zone: ZoneData = zone_registry.find_zone(scene_file_path) if zone_registry else null
+	if zone == null:
+		return
+	var granted: Array[WeaponData] = []
+	for weapon: WeaponData in zone.arrival_weapons:
+		if GameState.grant_weapon_permanent(weapon, true):
+			granted.append(weapon)
+	if granted.is_empty():
+		return
+	# Cầm ngay, nhưng banner chờ chữ tên khu diễn xong để không đè lên nhau. Chữ bật khi vùng AreaTitleTrigger
+	# bắt được player ở vài khung vật lý đầu, nên chờ qua mấy khung đó rồi mới hỏi chữ có đang hiện không
+	for frame: int in ARRIVAL_TITLE_SETTLE_FRAMES:
+		await get_tree().physics_frame
+	while is_inside_tree() and AreaTitle.is_showing():
+		await AreaTitle.title_finished
+	if not is_inside_tree():
+		return
+	# Màn nhận thưởng như khi trả tiền người gác cổng (dừng game, bấm OK). Không có màn / màn đang bận thì báo bằng banner
+	var presenter := get_tree().get_first_node_in_group(RewardAcquireScreen.PRESENTER_GROUP) as RewardAcquireScreen
+	if presenter and not presenter.is_busy():
+		await presenter.present(_build_arrival_reward(granted))
+		return
+	for weapon: WeaponData in granted:
+		GameState.announce_item(weapon.display_name, weapon.icon)
+
+
+## Dựng phần thưởng chỉ để hiện màn (vũ khí đã được cấp ở trên): mỗi vũ khí một dòng, ảnh lớn của trang Vũ khí nếu có
+func _build_arrival_reward(weapons: Array[WeaponData]) -> RewardData:
+	var reward := RewardData.new()
+	reward.title = arrival_reward_title
+	reward.accent_color = arrival_reward_color
+	var fusion: FusionData = weapons[0].built_in_fusion
+	if fusion and fusion.element:
+		reward.accent_color = fusion.element.color
+	for weapon: WeaponData in weapons:
+		var entry := RewardEntry.new()
+		entry.title = weapon.display_name
+		entry.icon = weapon.menu_art if weapon.menu_art else weapon.icon
+		reward.entries.append(entry)
+	return reward
 
 
 ## ZoneRoot gần nhất phía trên node (dò theo cha, không phụ thuộc current_scene vì lúc đổi khu nó chưa trỏ tới khu mới)

@@ -1,6 +1,7 @@
 extends DevCheat
 ## Mở hết: mọi kỹ năng, vũ khí, bùa có trong project (quét file .tres). Dùng hàm public của GameState nên HUD,
-## túi đồ và hướng dẫn cập nhật như khi nhặt thật. Mỗi ô vũ khí chỉ giữ một món nên vũ khí cùng ô lấy món cuối.
+## túi đồ và hướng dẫn cập nhật như khi nhặt thật. Vũ khí đang cầm giữ nguyên; vũ khí cùng nhóm vào danh sách đã có
+## (đổi ở trang Vũ khí của Tab).
 
 const SCAN := {
 	"res://abilities/": "ability",
