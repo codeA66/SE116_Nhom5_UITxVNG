@@ -201,7 +201,9 @@ func _uc9_starter_kit(scene: Node, player: Player) -> void:
 	var mesh := player.get_node("Model").find_child(String(sword_name), true, false) as Node3D
 	_check(sword != null and GameState.get_weapon() == sword and mesh != null and mesh.is_visible_in_tree(), "UC9: có kiếm, đang cầm, kiếm hiện trên tay (%s)" % (mesh.get_path() if mesh else "không thấy mesh"))
 	_check(bow != null and GameState.has_ability(&"wind_blast"), "UC9: có cung và kỹ năng Gió")
-	_check(GameState.get_fused_element(WeaponData.Slot.SWORD) == null and GameState.get_fused_element(WeaponData.Slot.BOW) == null, "UC9: chưa dung hợp nguyên tố")
+	# Vào khu Lửa được tặng Kiếm Lửa (mang sẵn Lửa, không phải ghép): chỉ kiểm chưa ghép nguyên tố nào trong Tab
+	_check(GameState.progress.fusions.is_empty(), "UC9: chưa dung hợp nguyên tố")
+	_check(sword != null and sword.resource_path.ends_with("fire_sword.tres"), "UC9: vào khu Lửa được tặng và cầm Kiếm Lửa")
 	var kit: StarterKit = scene.get_node_or_null(^"StarterKit") as StarterKit
 	_check(kit != null, "UC9: tier 1 Lửa có StarterKit")
 	if kit == null:
