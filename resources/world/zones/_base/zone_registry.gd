@@ -21,6 +21,14 @@ func get_location_name(scene_path: String) -> String:
 	return unknown_name
 
 
+## Khu chứa scene này (scene chính hoặc scene phụ); null nếu không thuộc khu nào
+func find_zone(scene_path: String) -> ZoneData:
+	for zone in _all():
+		if zone.owns_scene(scene_path):
+			return zone
+	return null
+
+
 ## Scene thật của checkpoint đã lưu: scene cũ đã tách (save trước khi chia map theo tier) thì trả scene mới chứa
 ## spawn_id đó, còn lại giữ nguyên
 func resolve_checkpoint_zone(scene_path: String, spawn_id: StringName) -> String:

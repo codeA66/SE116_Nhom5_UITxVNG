@@ -342,6 +342,10 @@ hitbox = NodePath("../Model/Hitbox")
 follow = NodePath("../Model")
 finisher_attack = ExtResource("34_slash3")
 alternate_slash = NodePath("../SongTramSlash")
+body_color = Color(0.75, 1.1, 1.4, 1)
+inner_color = Color(0.2, 0.75, 1.4, 1)
+edge_color = Color(0.1, 0.6, 1.4, 1)
+edge_intensity = 2.0
 
 [node name="MovementDust" parent="." node_paths=PackedStringArray("body", "state_machine") instance=ExtResource("36_dust")]
 body = NodePath("..")

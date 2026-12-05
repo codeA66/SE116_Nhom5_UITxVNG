@@ -59,10 +59,11 @@ const SONG_TRAM_FX = preload("res://assets/vfx/shared/charms/song_tram/song_tram
 @export var hit_duration: float = 0.18
 @export var hit_size: float = 0.32
 @export_group("Palette")
-@export var core_color: Color = Color("fff3b0")
-@export var hot_color: Color = Color("ffc43d")
-@export var body_color: Color = Color("ff7a09")
-@export var edge_color: Color = Color("b93612")
+# Kiểu "đèn LED" (Death's Door): màu vượt 1.0 để glow của khu toả quầng quanh vệt chém
+@export var core_color: Color = Color(1.9, 1.75, 1.4)
+@export var hot_color: Color = Color(1.8, 1.25, 0.35)
+@export var body_color: Color = Color(1.6, 0.55, 0.06)
+@export var edge_color: Color = Color(1.0, 0.16, 0.03)
 @export var noise_texture: Texture2D = preload("res://abilities/fusion/wind/vfx/textures/wind_noise.png")
 @export_group("Finisher")
 @export var finisher_scale: float = 1.0
@@ -295,10 +296,11 @@ func _configure_hit(node: Node) -> void:
 
 ## Chỉ pool của effect nhát cuối kiếm; cung dùng effect và pool khác dù cùng scene FireTouch.
 func _configure_touch_visual() -> void:
-	# Nạp lúc chạy như Player để không tạo vòng GameState -> bảng fusion -> scene này.
-	var table: FusionTable = load("res://resources/combat/fusion/fusion_table.tres") as FusionTable
-	var fusion: FusionData = table.get_fusion(WeaponData.Slot.SWORD, ELEMENT_ID)
-	if fusion == null: return
+	# Buff của kiếm đang cầm (Kiếm Lửa mang sẵn Lửa, không nằm trong bảng ghép). GameState báo fusion_changed cả khi
+	# đổi Kiếm <-> Kiếm Lửa nên lúc cầm Kiếm Lửa lên là pool đã được chỉnh trước nhát chém đầu
+	var fusion: FusionData = player.get_fusion()
+	if fusion == null or fusion.weapon_slot != WeaponData.Slot.SWORD or fusion.element == null or fusion.element.id != ELEMENT_ID:
+		return
 	for effect: FusionEffect in fusion.effects:
 		if not effect is IgniteOnLastHitEffect: continue
 		var ignite: IgniteOnLastHitEffect = effect as IgniteOnLastHitEffect

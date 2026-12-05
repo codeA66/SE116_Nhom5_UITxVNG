@@ -153,7 +153,7 @@ func _show_panel(reward: RewardData) -> void:
 
 ## Icon của dòng có hud_target_group bay về ô HUD tương ứng; không có đích thì bỏ qua
 func _fly_to_hud(reward: RewardData) -> void:
-	var tween: Tween
+	var tween: Tween = null
 	for index in reward.entries.size():
 		var entry := reward.entries[index]
 		if entry.hud_target_group.is_empty():
