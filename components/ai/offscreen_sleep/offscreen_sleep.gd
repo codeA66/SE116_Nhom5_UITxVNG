@@ -110,7 +110,7 @@ func _resume_children() -> void:
 
 ## Vùng nhận biết = khung bao mọi hình của sleeper (đo một lần lúc vào cây) + margin
 func _fit_to_visuals() -> void:
-	var to_local := global_transform.affine_inverse()
+	var world_to_local := global_transform.affine_inverse()
 	var box := AABB()
 	var has_box := false
 	for node: Node in sleeper.find_children("*", "VisualInstance3D", true, false):
@@ -119,7 +119,7 @@ func _fit_to_visuals() -> void:
 		if node == self or _is_detached(node as Node3D):
 			continue
 		var visual := node as VisualInstance3D
-		var local_box: AABB = to_local * visual.global_transform * visual.get_aabb()
+		var local_box: AABB = world_to_local * visual.global_transform * visual.get_aabb()
 		box = local_box if not has_box else box.merge(local_box)
 		has_box = true
 	if has_box:
