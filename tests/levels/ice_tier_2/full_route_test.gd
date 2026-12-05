@@ -88,12 +88,14 @@ func _run() -> void:
 	await _turn_mirror("MirrorM2", [Vector3(41.5, 0, -46), Vector3(31.5, 0, -46), Vector3(31.5, 0, -51)])
 	await _turn_mirror("MirrorM3", [Vector3(31.5, 0, -63)])
 	var receiver := _level.find_child("Receiver", true, false) as LightReceiver
-	await _secs(1.5)
-	_check(not receiver.is_lit(), "C5 vách tây còn đóng: tia chưa tới bệ nhận")
-	await _go([Vector3(31.5, 0, -60), Vector3(17, 0, -60), Vector3(16.3, 0, -64)], "C5 tới vách tây")
-	await _press_interact()
-	await _secs(2.5)
-	_check(GameState.has_flag(StringName(T2 + "c5_wall")), "C5 bấm vách tây: đặt cờ")
+	var west := _level.find_child("WestWall", true, false) as IceLightDoor
+	_check(west.get_node_or_null(^"InteractableComponent") == null, "C5 vách tây không có nút phá tay")
+	await _secs(0.6)
+	_check(not GameState.has_flag(StringName(T2 + "c5_wall")) and not receiver.is_lit(),
+			"C5 tia đỏ mới chạm vách tây: chưa tan, chưa tới bệ nhận")
+	await _secs(3.0)
+	_check(GameState.has_flag(StringName(T2 + "c5_wall")), "C5 tia đỏ chiếu đủ lâu: vách tây tan (đặt cờ)")
+	await _go([Vector3(31.5, 0, -60), Vector3(17, 0, -60), Vector3(16.3, 0, -64)], "C5 tới vách tây đã tan")
 	_check(receiver.is_lit() and receiver.is_solved(), "tia qua 3 gương sang C3 tới bệ nhận, giải xong")
 	var door := _level.find_child("LightDoor", true, false) as IceLightDoor
 	_check(door.is_open() and GameState.has_flag(StringName(T2 + "light_door")), "cửa băng C3 mở")

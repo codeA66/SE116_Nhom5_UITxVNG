@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_spike_sea_m.glb" id="18_l4dm0"]
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_floe_small.glb" id="19_8og47"]
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/snow_bank_corner_pier.glb" id="20_cdto2"]
+[ext_resource type="PackedScene" path="res://assets/vfx/ambient/flame/stylized_flame.tscn" id="flame_fx"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_brror"]
 size = Vector3(16, 1, 16)
@@ -428,13 +429,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 3, 6)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 3, -6)
 
 [node name="ice_cliff_chunk_a" type="Node3D" parent="Visual" unique_id=1825509051 instance=ExtResource("16_5co8a")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 8.9, -0.3, 3)
+transform = Transform3D(-0, 0, 1, 0, 1, 0, -1, 0, -0, 8.9, -0.03937, 3)
 
 [node name="ice_cliff_chunk_b" type="Node3D" parent="Visual" unique_id=155326981 instance=ExtResource("17_a633g")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.9, -0.3, -2)
+transform = Transform3D(-0, 0, -1, 0, 1, 0, 1, 0, -0, -8.9, -0.021336, -2)
 
 [node name="ice_cliff_chunk_a2" type="Node3D" parent="Visual" unique_id=28643939 instance=ExtResource("16_5co8a")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.9, -0.3, 4)
+transform = Transform3D(-0, 0, -1, 0, 1, 0, 1, 0, -0, -8.9, -0.03937, 4)
 
 [node name="ice_spike_sea_m" type="Node3D" parent="Visual" unique_id=1241168267 instance=ExtResource("18_l4dm0")]
 transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 16, 0, -6)
@@ -777,3 +778,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
 light_color = Color(1, 0.7, 0.4, 1)
 light_energy = 2.2
 omni_range = 8.0
+
+[node name="Flame" parent="Visual/ice_campfire/ice_campfire" unique_id=1300000111]
+visible = false
+
+[node name="StylizedFlame" parent="Visual/ice_campfire" unique_id=1300000112 instance=ExtResource("flame_fx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+flame_size = Vector2(2.0, 2.6)
+ember_amount = 20

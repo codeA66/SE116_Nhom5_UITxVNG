@@ -45,6 +45,7 @@
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/snow_stoat/snow_stoat.tscn" id="w_stoat"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/avalanche_yeti/avalanche_yeti.tscn" id="w_yeti"]
 
+[ext_resource type="PackedScene" path="res://components/elements/ice/slippery_slope/slippery_slope.tscn" id="slip_slope"]
 [sub_resource type="ArrayMesh" id="ArrayMesh_ncwbb"]
 _surfaces = [{
 "aabb": AABB(-8, 5.54, -4, 4, 1e-05, 4),
@@ -455,6 +456,12 @@ size = Vector3(1.64, 1.24, 1.04)
 [sub_resource type="BoxShape3D" id="BoxShape3D_rampdeco6"]
 size = Vector3(1.33, 0.94, 1.33)
 
+[sub_resource type="BoxShape3D" id="RampWall"]
+size = Vector3(0.75, 3.8, 9.340771)
+
+[sub_resource type="BoxShape3D" id="SlipShape_Ramp"]
+size = Vector3(3.6, 1.6, 9.34077)
+
 [node name="Room03Combat" type="Node3D" unique_id=42916381]
 
 [node name="Visual" type="Node3D" parent="." unique_id=1262730379]
@@ -797,19 +804,19 @@ transform = Transform3D(0.4320857, 0, 0.9018325, 0, 1, 0, -0.9018325, 0, 0.43208
 transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -9.6, 5.5, -3.6)
 
 [node name="ice_cliff_chunk_a" type="Node3D" parent="Visual" unique_id=1825509051 instance=ExtResource("24_38tnf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.3, 12.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.03937, 12.9)
 
 [node name="ice_cliff_chunk_b" type="Node3D" parent="Visual" unique_id=155326981 instance=ExtResource("25_k0nrp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.3, 12.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.021336, 12.9)
 
 [node name="ice_cliff_chunk_a2" type="Node3D" parent="Visual" unique_id=804737263 instance=ExtResource("24_38tnf")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.9, -0.3, 5)
+transform = Transform3D(-0, 0, 1, 0, 1, 0, -1, 0, -0, 12.9, -0.03937, 5)
 
 [node name="ice_cliff_chunk_b2" type="Node3D" parent="Visual" unique_id=1888286315 instance=ExtResource("25_k0nrp")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -12.9, -0.3, 4)
+transform = Transform3D(-0, 0, -1, 0, 1, 0, 1, 0, -0, -12.9, -0.021336, 4)
 
 [node name="ice_cliff_chunk_a3" type="Node3D" parent="Visual" unique_id=1628705002 instance=ExtResource("24_38tnf")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4, -0.3, -12.9)
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -4, -0.03937, -12.9)
 
 [node name="ice_spike_sea_m" type="Node3D" parent="Visual" unique_id=1241168267 instance=ExtResource("26_kw74j")]
 transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, 18, 0, 14)
@@ -880,6 +887,16 @@ shape = SubResource("BoxShape3D_xogxm")
 [node name="Ramp" type="CollisionShape3D" parent="Collision" unique_id=1216428747]
 transform = Transform3D(-4.371139e-08, 0.26757473, 0.9635371, 0, 0.9635371, -0.26757473, -1, -1.1696063e-08, -4.2117545e-08, 0.46000004, 4.135, -6)
 shape = SubResource("BoxShape3D_nwovw")
+
+[node name="RampWallL" type="CollisionShape3D" parent="Collision"]
+; tường vô hình hai mép dốc: chỉ đi lên/xuống, không rơi ra hông
+transform = Transform3D(-0, 0.267575, 0.963537, 0, 0.963537, -0.267575, -1, -0, -0, 0.272698, 3.46052, -3.825)
+shape = SubResource("RampWall")
+
+[node name="RampWallR" type="CollisionShape3D" parent="Collision"]
+; tường vô hình hai mép dốc: chỉ đi lên/xuống, không rơi ra hông
+transform = Transform3D(-0, 0.267575, 0.963537, 0, 0.963537, -0.267575, -1, -0, -0, 0.272698, 3.46052, -8.175)
+shape = SubResource("RampWall")
 
 [node name="Rail" type="CollisionShape3D" parent="Collision" unique_id=239877062]
 transform = Transform3D(0.25881907, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, 0.25881907, -11.315927, 6.05, -6.658819)
@@ -1313,30 +1330,6 @@ shape = SubResource("BoxShape3D_endcapa")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 5.865, -4.165)
 shape = SubResource("BoxShape3D_endcapb")
 
-[node name="RampDeco1" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 3.43, -3.09)
-shape = SubResource("BoxShape3D_rampdeco1")
-
-[node name="RampDeco2" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 3.3, -8.61)
-shape = SubResource("BoxShape3D_rampdeco2")
-
-[node name="RampDeco3" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.54, 3.32, -3.36)
-shape = SubResource("BoxShape3D_rampdeco3")
-
-[node name="RampDeco4" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 3.34, -3.4)
-shape = SubResource("BoxShape3D_rampdeco4")
-
-[node name="RampDeco5" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 3.44, -8.74)
-shape = SubResource("BoxShape3D_rampdeco5")
-
-[node name="RampDeco6" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.51, 3.38, -8.56)
-shape = SubResource("BoxShape3D_rampdeco6")
-
 [node name="BerthBlockerSouth" type="StaticBody3D" parent="." unique_id=2105567009]
 collision_mask = 0
 
@@ -1376,7 +1369,7 @@ shape = SubResource("BoxShape3D_crsug")
 editor_description = "Gốc đặt ở mặt nước đầu bến (y = mặt cầu tàu − 0,7), trục dài +Z hướng ra biển. Vùng bấm dài 10 m với tới người đứng sau tấm chắn cuối bến."
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25, 2.3, -2)
 script = ExtResource("29_eev3b")
-target_name = &"ArriveHubWest"
+target_name = &"ArriveI8South"
 required_flag = &"zone_3_ice.t1.ferry_bell"
 
 [node name="InteractableComponent" parent="BoatEast" index="1"]
@@ -1485,3 +1478,10 @@ encounter = NodePath("../Encounter")
 
 [editable path="Encounter"]
 [editable path="FerryBell"]
+
+[node name="SlipRamp" parent="." instance=ExtResource("slip_slope")]
+; dốc băng trơn: quán tính + đứng yên thì tuột
+transform = Transform3D(-0, 0.267575, 0.963537, 0, 0.963537, -0.267575, -1, -0, -0, 0.714196, 5.05036, -6)
+
+[node name="Shape" parent="SlipRamp" index="0"]
+shape = SubResource("SlipShape_Ramp")

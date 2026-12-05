@@ -23,7 +23,7 @@ const GROUP := &"light_source"
 
 @export_group("Hình tia")
 @export_range(0.01, 1.0, 0.01) var beam_width: float = 0.14
-@export var beam_color: Color = Color(0.62, 0.93, 1.0)
+@export var beam_color: Color = Color(1.0, 0.16, 0.1)
 
 ## Số khung vật lý còn chờ trước khi dò: thân va chạm vừa thêm / vừa dời chỉ vào không gian vật lý ở bước mô phỏng
 ## kế tiếp, mà _physics_process chạy TRƯỚC bước đó, nên dò ngay khung đầu sẽ trượt qua vật mới

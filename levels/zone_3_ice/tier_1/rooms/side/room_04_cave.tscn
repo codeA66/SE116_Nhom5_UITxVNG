@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/mtn_rock_s.glb" id="8_dvxkd"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ice_cave_door.tscn" id="9_se2ks"]
 [ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ice_warp_point.gd" id="10_afc56"]
+[ext_resource type="PackedScene" path="res://assets/vfx/ambient/flame/stylized_flame.tscn" id="flame_fx"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_w8atb"]
 size = Vector3(16, 1, 16)
@@ -106,7 +107,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8, 
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8, 3, -6)
 
 [node name="mtn_cliff_4m4" type="Node3D" parent="Visual" unique_id=1370453444 instance=ExtResource("3_0emmk")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6, 3, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3, 8)
 
 [node name="mtn_cliff_4m_b" type="Node3D" parent="Visual" unique_id=63400097 instance=ExtResource("4_paw48")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 5.5, -8)
@@ -119,6 +120,7 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8, 5
 
 [node name="mtn_cliff_4m_b4" type="Node3D" parent="Visual" unique_id=1109652640 instance=ExtResource("4_paw48")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6, 5.5, 8)
+visible = false
 
 [node name="mtn_cliff_4m_b5" type="Node3D" parent="Visual" unique_id=462199537 instance=ExtResource("4_paw48")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, -8)
@@ -139,7 +141,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8, 
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8, 5.5, -2)
 
 [node name="mtn_cliff_4m8" type="Node3D" parent="Visual" unique_id=2008241233 instance=ExtResource("3_0emmk")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2, 5.5, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 2.94, 8.3)
 
 [node name="mtn_cliff_4m9" type="Node3D" parent="Visual" unique_id=1728743888 instance=ExtResource("3_0emmk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3, -8)
@@ -160,7 +162,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8, 
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8, 5.5, 2)
 
 [node name="mtn_cliff_4m_b11" type="Node3D" parent="Visual" unique_id=704006519 instance=ExtResource("4_paw48")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2, 5.5, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 2.94, 8.3)
 
 [node name="mtn_cliff_4m_b12" type="Node3D" parent="Visual" unique_id=1376325807 instance=ExtResource("4_paw48")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -8)
@@ -172,7 +174,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8, 
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8, 3, 6)
 
 [node name="mtn_cliff_4m_b15" type="Node3D" parent="Visual" unique_id=749536271 instance=ExtResource("4_paw48")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6, 3, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.97, 8)
 
 [node name="mtn_cliff_4m12" type="Node3D" parent="Visual" unique_id=271675296 instance=ExtResource("3_0emmk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.5, -8)
@@ -185,9 +187,10 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8, 5
 
 [node name="mtn_cliff_4m15" type="Node3D" parent="Visual" unique_id=1333584945 instance=ExtResource("3_0emmk")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6, 5.5, 8)
+visible = false
 
 [node name="mtn_cave_entrance" type="Node3D" parent="Visual" unique_id=896370567 instance=ExtResource("5_12tio")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 3, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 8)
 
 [node name="ice_torch_standing" type="Node3D" parent="Visual" unique_id=66591586 instance=ExtResource("6_6hesd")]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 5.5, 3, 5.5)
@@ -269,3 +272,35 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
 light_color = Color(0.6, 0.8, 1, 1)
 light_energy = 1.6
 omni_range = 12.0
+
+[node name="Flame" parent="Visual/ice_torch_standing/ice_torch_standing" unique_id=1300000103]
+visible = false
+
+[node name="StylizedFlame" parent="Visual/ice_torch_standing" unique_id=1300000104 instance=ExtResource("flame_fx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+flame_size = Vector2(0.55, 0.9)
+ember_amount = 6
+
+[node name="Flame" parent="Visual/ice_torch_standing2/ice_torch_standing" unique_id=1300000105]
+visible = false
+
+[node name="StylizedFlame" parent="Visual/ice_torch_standing2" unique_id=1300000106 instance=ExtResource("flame_fx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+flame_size = Vector2(0.55, 0.9)
+ember_amount = 6
+
+[node name="Flame" parent="Visual/ice_torch_standing3/ice_torch_standing" unique_id=1300000107]
+visible = false
+
+[node name="StylizedFlame" parent="Visual/ice_torch_standing3" unique_id=1300000108 instance=ExtResource("flame_fx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+flame_size = Vector2(0.55, 0.9)
+ember_amount = 6
+
+[node name="Flame" parent="Visual/ice_torch_standing4/ice_torch_standing" unique_id=1300000109]
+visible = false
+
+[node name="StylizedFlame" parent="Visual/ice_torch_standing4" unique_id=1300000110 instance=ExtResource("flame_fx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+flame_size = Vector2(0.55, 0.9)
+ember_amount = 6

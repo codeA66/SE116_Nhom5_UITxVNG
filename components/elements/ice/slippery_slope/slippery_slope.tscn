@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://components/elements/ice/slippery_slope/slippery_slope.gd" id="1_slip"]
+
+; Hộp mặc định khớp dốc 3,6 × 9,4 m; mỗi phòng đặt lại size cho đúng dốc của mình
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(3.6, 1.6, 9.4)
+
+[node name="SlipperySlope" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_slip")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")

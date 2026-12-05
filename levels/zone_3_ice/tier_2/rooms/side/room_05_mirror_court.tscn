@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/snow_drift_corner.glb" id="12_snow_drift_corner"]
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/snow_drift_end.glb" id="13_snow_drift_end"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/props/light_puzzle/ice_light_door/ice_light_door.tscn" id="14_ice_light_door"]
-[ext_resource type="Script" path="res://components/core/interaction/interactable_component.gd" id="15_interactable_compone"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/props/light_puzzle/ice_light_door/beam_melt_target.tscn" id="15_beam_melt_target"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/props/light_puzzle/ice_mirror/ice_mirror.tscn" id="16_ice_mirror"]
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/ice_pillar.glb" id="17_ice_pillar"]
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/ice_stalagmite_l.glb" id="18_ice_stalagmite_l"]
@@ -55,26 +55,23 @@ size = Vector3(2.2, 3.966667, 1.4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_9"]
 size = Vector3(3.6, 4.2, 1.1)
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_10"]
-radius = 1.4
-
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_11"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_10"]
 height = 5.4
 radius = 0.95
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_12"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_11"]
 height = 3
 radius = 0.75
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_13"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_12"]
 height = 1.8
 radius = 0.45
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_14"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_13"]
 height = 1.6
 radius = 0.55
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_15"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_14"]
 height = 1
 radius = 0.9
 
@@ -432,20 +429,10 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16, 0, -13)
 
 [node name="WestWall" parent="." instance=ExtResource("14_ice_light_door")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, -12)
-editor_description = "Vách băng lối C5 -> C3: chỉ phá từ phía C5. Tia sáng cũng phải qua đây."
+editor_description = "Vách băng lối C5 -> C3: không phá tay được, tia đỏ từ câu đố gương chiếu vào phía C5 thì tan."
 unlock_flag = &"zone_3_ice.t2.c5_wall"
 
-[node name="InteractableComponent" type="Area3D" parent="WestWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.6)
-collision_layer = 32
-collision_mask = 0
-script = ExtResource("15_interactable_compone")
-prompt_text = "PHÁ"
-prompt_offset = Vector3(0, 2.6, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="WestWall/InteractableComponent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-shape = SubResource("SphereShape3D_10")
+[node name="BeamMeltTarget" parent="WestWall" instance=ExtResource("15_beam_melt_target")]
 
 [node name="MirrorM1" parent="." instance=ExtResource("16_ice_mirror")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
@@ -468,42 +455,42 @@ transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -8
 
 [node name="Decor" type="CollisionShape3D" parent="Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.7, 0)
-shape = SubResource("CylinderShape3D_11")
+shape = SubResource("CylinderShape3D_10")
 
 [node name="ice_pillar2" parent="Visual/Decor" instance=ExtResource("17_ice_pillar")]
 transform = Transform3D(0.642788, 0, 0.766044, 0, 1, 0, -0.766044, 0, 0.642788, 10, 0, -12)
 
 [node name="Decor2" type="CollisionShape3D" parent="Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.7, -12)
-shape = SubResource("CylinderShape3D_11")
+shape = SubResource("CylinderShape3D_10")
 
 [node name="ice_stalagmite_l" parent="Visual/Decor" instance=ExtResource("18_ice_stalagmite_l")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, -15.5)
 
 [node name="Decor3" type="CollisionShape3D" parent="Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 1.5, -15.5)
-shape = SubResource("CylinderShape3D_12")
+shape = SubResource("CylinderShape3D_11")
 
 [node name="ice_stalagmite_l2" parent="Visual/Decor" instance=ExtResource("18_ice_stalagmite_l")]
 transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, -13.5, 0, 15)
 
 [node name="Decor4" type="CollisionShape3D" parent="Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 1.5, 15)
-shape = SubResource("CylinderShape3D_12")
+shape = SubResource("CylinderShape3D_11")
 
 [node name="ice_stalagmite_m" parent="Visual/Decor" instance=ExtResource("19_ice_stalagmite_m")]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 14, 0, 6)
 
 [node name="Decor5" type="CollisionShape3D" parent="Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.9, 6)
-shape = SubResource("CylinderShape3D_13")
+shape = SubResource("CylinderShape3D_12")
 
 [node name="cave_crystal_lamp" parent="Visual/Decor" instance=ExtResource("20_cave_crystal_lamp")]
 transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, -12, 0, -15.5)
 
 [node name="Decor6" type="CollisionShape3D" parent="Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.8, -15.5)
-shape = SubResource("CylinderShape3D_14")
+shape = SubResource("CylinderShape3D_13")
 
 [node name="Lamp" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.6, -15.5)
@@ -516,7 +503,7 @@ transform = Transform3D(0.642788, 0, 0.766044, 0, 1, 0, -0.766044, 0, 0.642788, 
 
 [node name="Decor7" type="CollisionShape3D" parent="Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.8, 8)
-shape = SubResource("CylinderShape3D_14")
+shape = SubResource("CylinderShape3D_13")
 
 [node name="Lamp2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.6, 8)
@@ -529,7 +516,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 15)
 
 [node name="Decor8" type="CollisionShape3D" parent="Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.8, 15)
-shape = SubResource("CylinderShape3D_14")
+shape = SubResource("CylinderShape3D_13")
 
 [node name="Lamp3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.6, 15)
@@ -545,7 +532,7 @@ transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -1
 
 [node name="Decor9" type="CollisionShape3D" parent="Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.5, 4)
-shape = SubResource("CylinderShape3D_15")
+shape = SubResource("CylinderShape3D_14")
 
 [node name="Guards" parent="." instance=ExtResource("23_encounter")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
