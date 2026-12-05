@@ -1,0 +1,194 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://levels/zone_3_ice/tier_3/tier_3_ice_floor_mat.tres" id="1_floor"]
+[ext_resource type="Material" path="res://levels/zone_3_ice/_shared/ice_wall_mat.tres" id="2_wall"]
+[ext_resource type="Material" path="res://levels/zone_3_ice/_shared/materials/ice_dark_stone_mat.tres" id="3_dark"]
+[ext_resource type="PackedScene" path="res://objects/ice_puzzle/ice_surface/ice_surface.tscn" id="4_ice"]
+[ext_resource type="PackedScene" path="res://objects/ice_puzzle/ice_pillar/ice_pillar.tscn" id="5_icepillar"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_bastion_pillar.tscn" id="6_pillar"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_gate_arch.tscn" id="7_arch"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_lantern_post.tscn" id="8_lantern"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_crystal_cluster.tscn" id="9_crystal"]
+
+[sub_resource type="BoxShape3D" id="Shape_f0"]
+size = Vector3(34, 1, 28)
+
+[sub_resource type="BoxMesh" id="Mesh_f0"]
+size = Vector3(34, 1, 28)
+
+[sub_resource type="BoxMesh" id="Mesh_found"]
+size = Vector3(33.4, 9.4, 27.4)
+
+[sub_resource type="BoxShape3D" id="Shape_wS"]
+size = Vector3(30.9, 1.2, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_wS"]
+size = Vector3(30.9, 1.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_wE"]
+size = Vector3(0.6, 4.2, 24.9)
+
+[sub_resource type="BoxMesh" id="Mesh_wE"]
+size = Vector3(0.6, 4.2, 24.9)
+
+[sub_resource type="BoxShape3D" id="Shape_wW"]
+size = Vector3(0.6, 4.2, 8.15)
+
+[sub_resource type="BoxMesh" id="Mesh_wW"]
+size = Vector3(0.6, 4.2, 8.15)
+
+[sub_resource type="BoxShape3D" id="Shape_wN"]
+size = Vector3(11.15, 4.2, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_wN"]
+size = Vector3(11.15, 4.2, 0.6)
+
+[node name="Room05_SuperSlip" type="Node3D"]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, 1.5, 7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+material_override = ExtResource("1_floor")
+mesh = SubResource("Mesh_f0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("Shape_f0")
+
+[node name="Foundation" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, -3.75, 7)
+cast_shadow = 0
+material_override = ExtResource("3_dark")
+mesh = SubResource("Mesh_found")
+
+[node name="Wall_S_Parapet" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, 2.6, 20.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Wall_S_Parapet"]
+material_override = ExtResource("2_wall")
+mesh = SubResource("Mesh_wS")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall_S_Parapet"]
+shape = SubResource("Shape_wS")
+
+[node name="Wall_E" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113.7, 4.1, 7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Wall_E"]
+material_override = ExtResource("2_wall")
+mesh = SubResource("Mesh_wE")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall_E"]
+shape = SubResource("Shape_wE")
+
+[node name="Wall_W_N" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.3, 4.1, -1.375)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Wall_W_N"]
+material_override = ExtResource("2_wall")
+mesh = SubResource("Mesh_wW")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall_W_N"]
+shape = SubResource("Shape_wW")
+
+[node name="Wall_W_S" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.3, 4.1, 15.375)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Wall_W_S"]
+material_override = ExtResource("2_wall")
+mesh = SubResource("Mesh_wW")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall_W_S"]
+shape = SubResource("Shape_wW")
+
+[node name="Wall_N_L" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.125, 4.1, -6.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Wall_N_L"]
+material_override = ExtResource("2_wall")
+mesh = SubResource("Mesh_wN")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall_N_L"]
+shape = SubResource("Shape_wN")
+
+[node name="Wall_N_R" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106.875, 4.1, -6.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Wall_N_R"]
+material_override = ExtResource("2_wall")
+mesh = SubResource("Mesh_wN")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall_N_R"]
+shape = SubResource("Shape_wN")
+
+[node name="Pillar_SW" parent="." instance=ExtResource("6_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.75, 2, 20.25)
+
+[node name="Pillar_SE" parent="." instance=ExtResource("6_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113.25, 2, 20.25)
+
+[node name="Pillar_NW" parent="." instance=ExtResource("6_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.75, 2, -6.25)
+
+[node name="Pillar_NE" parent="." instance=ExtResource("6_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113.25, 2, -6.25)
+
+[node name="Arch_W" parent="." instance=ExtResource("7_arch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 80, 2, 7)
+
+[node name="Arch_N" parent="." instance=ExtResource("7_arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, 2, -7)
+
+[node name="Lantern_NL" parent="." instance=ExtResource("8_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91.5, 2, -3.5)
+
+[node name="Lantern_NR" parent="." instance=ExtResource("8_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102.5, 2, -3.5)
+
+[node name="Crystal_SE" parent="." instance=ExtResource("9_crystal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110.5, 2, 17.5)
+
+[node name="SuperSlipIce" parent="." instance=ExtResource("4_ice")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, 2, 7)
+zone_size = Vector3(32.6, 2, 26.6)
+decel_scale = 0.08
+max_speed_scale = 1.25
+show_visual = false
+
+[node name="SlipPillar_NW" parent="." instance=ExtResource("5_icepillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86, 2, 0.5)
+respawn_delay = 6.0
+
+[node name="SlipPillar_NE" parent="." instance=ExtResource("5_icepillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108, 2, 0.5)
+respawn_delay = 6.0
+
+[node name="SlipPillar_SW" parent="." instance=ExtResource("5_icepillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86, 2, 13.5)
+respawn_delay = 6.0
+
+[node name="SlipPillar_SE" parent="." instance=ExtResource("5_icepillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108, 2, 13.5)
+respawn_delay = 6.0
+
+[node name="SlipPillar_C1" parent="." instance=ExtResource("5_icepillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92, 2, 7)
+respawn_delay = 6.0
+
+[node name="SlipPillar_C2" parent="." instance=ExtResource("5_icepillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102, 2, 7)
+respawn_delay = 6.0

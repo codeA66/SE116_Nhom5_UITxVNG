@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_connectors/bridges/ice_chute_bridge_16m.tscn" id="1_chute"]
+
+[node name="Room09_ChuteLoop" type="Node3D"]
+
+[node name="IceChuteBridge16m" parent="." instance=ExtResource("1_chute")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -17)

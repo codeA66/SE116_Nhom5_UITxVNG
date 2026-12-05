@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/ice_puzzle/ice_pillar/ice_pillar.gd" id="1_pillar"]
+[ext_resource type="Script" path="res://components/combat/health/health_component.gd" id="2_health"]
+[ext_resource type="Script" path="res://components/combat/hurtbox/hurtbox_component.gd" id="3_hurtbox"]
+[ext_resource type="Script" path="res://components/combat/damage_area/explosion_component.gd" id="4_explosion"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/mechanics/ice_pillar_intact.glb" id="5_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_body"]
+size = Vector3(1.2, 2.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_hurt"]
+size = Vector3(1.4, 2.2, 1.4)
+
+[node name="IcePillar" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_pillar")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape_body")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+
+[node name="VisualModel" parent="MeshInstance3D" instance=ExtResource("5_model")]
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_health")
+max_health = 3
+
+[node name="HurtboxComponent" type="Area3D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("3_hurtbox")
+health = NodePath("../HealthComponent")
+fixed_damage_per_hit = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtboxComponent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape_hurt")
+
+[node name="ExplosionComponent" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+script = ExtResource("4_explosion")
+ignite_targets = false
+burst_color = Color(0.55, 0.88, 1, 1)
+
+[node name="RespawnTimer" type="Timer" parent="."]
+one_shot = true

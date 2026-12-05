@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="IceBoltData" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/ice/frost_caster/ice_bolt/ice_bolt_data.gd" id="1_bolt"]
+
+[resource]
+script = ExtResource("1_bolt")
+speed = 11.0
+max_range = 14.0
+damage = 1
+knockback = 4.0
+hit_radius = 0.35
+patch_size = Vector3(3.5, 2, 3.5)
+patch_duration = 4.0

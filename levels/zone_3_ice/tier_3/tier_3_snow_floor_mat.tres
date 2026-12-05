@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/ice/ice_tier1_snow_cobble.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/cobble_color = Color(0.21, 0.27, 0.34, 1)
+shader_parameter/cobble_alt_color = Color(0.18, 0.235, 0.30, 1)
+shader_parameter/grout_color = Color(0.095, 0.13, 0.18, 1)
+shader_parameter/cobble_scale = 2.4
+shader_parameter/grout_width = 0.055
+shader_parameter/corner_roundness = 0.16
+shader_parameter/snow_color = Color(0.30, 0.37, 0.45, 1)
+shader_parameter/snow_alt_color = Color(0.26, 0.33, 0.41, 1)
+shader_parameter/snow_rim_color = Color(0.39, 0.47, 0.56, 1)
+shader_parameter/snow_shadow_color = Color(0.13, 0.185, 0.26, 1)
+shader_parameter/snow_coverage = 0.0
+shader_parameter/rim_thickness = 0.22
+shader_parameter/light_dir_xz = Vector2(0.7, 0.7)
+shader_parameter/trail_origin = Vector2(0, 0)
+shader_parameter/trail_size = 32.0
+shader_parameter/trail_active = 0.0

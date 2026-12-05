@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/ground/stair_fortress_6m.glb" id="1_model"]
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_ramp"]
+points = PackedVector3Array(-2.95, -0.5, 6, 2.95, -0.5, 6, -2.95, 0, 6, 2.95, 0, 6, -2.95, -0.5, 0, 2.95, -0.5, 0, -2.95, 2, 0, 2.95, 2, 0)
+
+[sub_resource type="BoxShape3D" id="Shape_cheek"]
+size = Vector3(0.55, 3.4, 6)
+
+[node name="IceStairRamp6m" type="Node3D"]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="RampCollision" type="CollisionShape3D" parent="Body"]
+shape = SubResource("Shape_ramp")
+
+[node name="CheekColL" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.275, 1.7, 3)
+shape = SubResource("Shape_cheek")
+
+[node name="CheekColR" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.275, 1.7, 3)
+shape = SubResource("Shape_cheek")
+
+[node name="StairVisual" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)

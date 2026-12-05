@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/_base/enemy.tscn" id="1_base"]
+[ext_resource type="Script" path="res://entities/enemies/ice/frost_caster/frost_caster.gd" id="2_caster"]
+[ext_resource type="Resource" path="res://resources/enemies/ice/frost_caster/frost_caster_data.tres" id="3_data"]
+[ext_resource type="Script" path="res://components/core/object_pool/object_pool.gd" id="4_pool"]
+[ext_resource type="PackedScene" path="res://entities/enemies/ice/frost_caster/ice_bolt/ice_bolt.tscn" id="5_bolt"]
+[ext_resource type="PackedScene" path="res://objects/ice_puzzle/ice_surface/ice_surface.tscn" id="6_patch"]
+[ext_resource type="Script" path="res://entities/enemies/ice/frost_caster/states/frost_chase.gd" id="7_chase"]
+[ext_resource type="Script" path="res://entities/enemies/ice/frost_caster/states/cast_ice_bolt.gd" id="8_cast"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_caster"]
+albedo_color = Color(0.45, 0.72, 0.88, 1)
+
+[sub_resource type="CapsuleMesh" id="Mesh_caster"]
+material = SubResource("Mat_caster")
+radius = 0.36
+height = 1.6
+
+[node name="FrostCaster" instance=ExtResource("1_base")]
+script = ExtResource("2_caster")
+data = ExtResource("3_data")
+chase_state = &"FrostChase"
+attack_state = &"CastIceBolt"
+
+[node name="Body" parent="Model/Visual" index="0"]
+mesh = SubResource("Mesh_caster")
+
+[node name="FrostChase" type="Node" parent="StateMachine" index="7"]
+script = ExtResource("7_chase")
+
+[node name="CastIceBolt" type="Node" parent="StateMachine" index="8"]
+script = ExtResource("8_cast")
+
+[node name="BoltPool" type="Node" parent="."]
+script = ExtResource("4_pool")
+scene = ExtResource("5_bolt")
+initial_size = 3
+
+[node name="PatchPool" type="Node" parent="."]
+script = ExtResource("4_pool")
+scene = ExtResource("6_patch")
+initial_size = 2

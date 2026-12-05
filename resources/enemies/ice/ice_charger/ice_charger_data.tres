@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="IceChargerData" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/ice/ice_charger/ice_charger_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://resources/enemies/ice/ice_charger/ice_charger_movement.tres" id="2_move"]
+[ext_resource type="Resource" path="res://resources/enemies/ice/ice_charger/ice_charger_attack.tres" id="3_attack"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Ice Charger"
+max_health = 4
+movement = ExtResource("2_move")
+detect_range = 10.0
+lose_range = 14.0
+leash_range = 18.0
+attack = ExtResource("3_attack")
+attack_range = 8.5
+hitbox_reach = 1.4
+attack_cooldown = 1.4
+stagger_on_hit = false
+wind_multiplier = 0.6
+windup_time = 0.45
+charge_speed = 11.5
+charge_distance = 9.0
+brake_decel = 18.0
+crash_stun_time = 1.6
+crash_normal_max_y = 0.5

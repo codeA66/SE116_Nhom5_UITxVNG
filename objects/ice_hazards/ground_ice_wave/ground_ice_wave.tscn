@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/ice_hazards/ground_ice_wave/ground_ice_wave.gd" id="1_wave"]
+[ext_resource type="Script" path="res://components/core/object_pool/object_pool.gd" id="2_pool"]
+[ext_resource type="PackedScene" path="res://objects/ice_puzzle/ice_surface/ice_surface.tscn" id="3_ice"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_emitter"]
+albedo_color = Color(0.24, 0.42, 0.56, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_emitter"]
+material = SubResource("Mat_emitter")
+size = Vector3(0.6, 0.5, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_wave"]
+size = Vector3(1.2, 0.6, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wave"]
+albedo_color = Color(0.5, 0.9, 1, 1)
+emission_enabled = true
+emission = Color(0.35, 0.85, 1, 1)
+emission_energy_multiplier = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_wave"]
+material = SubResource("Mat_wave")
+size = Vector3(1.2, 0.4, 1.2)
+
+[node name="GroundIceWave" type="Node3D"]
+script = ExtResource("1_wave")
+
+[node name="EmitterMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+mesh = SubResource("Mesh_emitter")
+
+[node name="WaveBody" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+visible = false
+collision_layer = 0
+collision_mask = 2
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WaveBody"]
+shape = SubResource("Shape_wave")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WaveBody"]
+cast_shadow = 0
+mesh = SubResource("Mesh_wave")
+
+[node name="PatchPool" type="Node" parent="."]
+script = ExtResource("2_pool")
+scene = ExtResource("3_ice")
+initial_size = 2
+
+[node name="WaveTimer" type="Timer" parent="."]
+one_shot = true

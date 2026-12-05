@@ -1,0 +1,276 @@
+{
+  "kit_name": "ice_fortress_kit",
+  "version": "1.0",
+  "assets": [
+    {
+      "name": "floor_stone_2m",
+      "group": "ground",
+      "file": "ground/floor_stone_2m.glb",
+      "max_tris": 120,
+      "expected_size": [2.0, 0.3, 2.0],
+      "walkable_y0": true,
+      "separate_meshes": []
+    },
+    {
+      "name": "floor_stone_4m",
+      "group": "ground",
+      "file": "ground/floor_stone_4m.glb",
+      "max_tris": 240,
+      "expected_size": [4.0, 0.3, 4.0],
+      "walkable_y0": true,
+      "separate_meshes": []
+    },
+    {
+      "name": "floor_ice_slippery_4m",
+      "group": "ground",
+      "file": "ground/floor_ice_slippery_4m.glb",
+      "max_tris": 200,
+      "expected_size": [4.0, 0.25, 4.0],
+      "walkable_y0": true,
+      "separate_meshes": []
+    },
+    {
+      "name": "floor_ice_cracking_4m",
+      "group": "ground",
+      "file": "ground/floor_ice_cracking_4m.glb",
+      "max_tris": 320,
+      "expected_size": [4.0, 0.25, 4.0],
+      "walkable_y0": true,
+      "separate_meshes": []
+    },
+    {
+      "name": "snow_drift_4m",
+      "group": "ground",
+      "file": "ground/snow_drift_4m.glb",
+      "max_tris": 250,
+      "expected_size": [4.0, 0.32, 4.0],
+      "walkable_y0": true,
+      "separate_meshes": []
+    },
+    {
+      "name": "stair_fortress_6m",
+      "group": "ground",
+      "file": "ground/stair_fortress_6m.glb",
+      "max_tris": 400,
+      "expected_size": [6.0, 2.63, 6.0],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "wall_fortress_4m",
+      "group": "walls",
+      "file": "walls/wall_fortress_4m.glb",
+      "max_tris": 300,
+      "expected_size": [4.0, 3.8, 0.8],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "wall_fortress_corner",
+      "group": "walls",
+      "file": "walls/wall_fortress_corner.glb",
+      "max_tris": 180,
+      "expected_size": [1.0, 3.8, 1.0],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "wall_fortress_broken_4m",
+      "group": "walls",
+      "file": "walls/wall_fortress_broken_4m.glb",
+      "max_tris": 350,
+      "expected_size": [4.0, 3.6, 0.8],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "wall_arch_4m",
+      "group": "walls",
+      "file": "walls/wall_arch_4m.glb",
+      "max_tris": 400,
+      "expected_size": [4.0, 4.0, 0.8],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "railing_ice_2m",
+      "group": "walls",
+      "file": "walls/railing_ice_2m.glb",
+      "max_tris": 150,
+      "expected_size": [2.0, 1.2, 0.45],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "railing_ice_4m",
+      "group": "walls",
+      "file": "walls/railing_ice_4m.glb",
+      "max_tris": 250,
+      "expected_size": [4.0, 1.2, 0.45],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "bastion_pillar",
+      "group": "structures",
+      "file": "structures/bastion_pillar.glb",
+      "max_tris": 450,
+      "expected_size": [1.5, 4.95, 1.5],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "gate_arch_large",
+      "group": "structures",
+      "file": "structures/gate_arch_large.glb",
+      "max_tris": 750,
+      "expected_size": [8.7, 4.85, 1.5],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "bridge_deck_4m",
+      "group": "structures",
+      "file": "structures/bridge_deck_4m.glb",
+      "max_tris": 350,
+      "expected_size": [6.0, 0.8, 4.0],
+      "walkable_y0": true,
+      "separate_meshes": []
+    },
+    {
+      "name": "bridge_pier_8m",
+      "group": "structures",
+      "file": "structures/bridge_pier_8m.glb",
+      "max_tris": 350,
+      "expected_size": [4.6, 7.4, 1.8],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "iceberg_backdrop_a",
+      "group": "structures",
+      "file": "structures/iceberg_backdrop_a.glb",
+      "max_tris": 450,
+      "expected_size": [22.0, 26.0, 18.0],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "iceberg_backdrop_b",
+      "group": "structures",
+      "file": "structures/iceberg_backdrop_b.glb",
+      "max_tris": 450,
+      "expected_size": [32.0, 18.0, 22.0],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "ice_pillar_intact",
+      "group": "mechanics",
+      "file": "mechanics/ice_pillar_intact.glb",
+      "max_tris": 350,
+      "expected_size": [1.2, 2.2, 1.2],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "ice_pillar_shattered",
+      "group": "mechanics",
+      "file": "mechanics/ice_pillar_shattered.glb",
+      "max_tris": 250,
+      "expected_size": [1.3, 0.5, 1.3],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "icicle_falling",
+      "group": "mechanics",
+      "file": "mechanics/icicle_falling.glb",
+      "max_tris": 180,
+      "expected_size": [0.7, 2.2, 0.7],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "warm_brazier",
+      "group": "mechanics",
+      "file": "mechanics/warm_brazier.glb",
+      "max_tris": 450,
+      "expected_size": [1.0, 1.2, 1.0],
+      "walkable_y0": false,
+      "separate_meshes": ["FlameCore"]
+    },
+    {
+      "name": "ice_chute_segment_4m",
+      "group": "mechanics",
+      "file": "mechanics/ice_chute_segment_4m.glb",
+      "max_tris": 300,
+      "expected_size": [6.0, 0.5, 4.0],
+      "walkable_y0": true,
+      "separate_meshes": []
+    },
+    {
+      "name": "ice_crystal_cluster",
+      "group": "mechanics",
+      "file": "mechanics/ice_crystal_cluster.glb",
+      "max_tris": 350,
+      "expected_size": [1.6, 1.8, 1.4],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "lantern_post_3m",
+      "group": "props",
+      "file": "props/lantern_post_3m.glb",
+      "max_tris": 300,
+      "expected_size": [0.66, 3.0, 0.66],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "chest_soul_jade",
+      "group": "props",
+      "file": "props/chest_soul_jade.glb",
+      "max_tris": 400,
+      "expected_size": [1.2, 0.8, 0.8],
+      "walkable_y0": false,
+      "separate_meshes": ["ChestBase", "ChestLid"]
+    },
+    {
+      "name": "key_pedestal_ice",
+      "group": "props",
+      "file": "props/key_pedestal_ice.glb",
+      "max_tris": 300,
+      "expected_size": [0.9, 1.1, 0.9],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "pine_snow_m",
+      "group": "props",
+      "file": "props/pine_snow_m.glb",
+      "max_tris": 320,
+      "expected_size": [2.4, 5.2, 2.4],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "ice_shard_debris_s",
+      "group": "props",
+      "file": "props/ice_shard_debris_s.glb",
+      "max_tris": 60,
+      "expected_size": [0.6, 0.35, 0.6],
+      "walkable_y0": false,
+      "separate_meshes": []
+    },
+    {
+      "name": "snow_mound_s",
+      "group": "props",
+      "file": "props/snow_mound_s.glb",
+      "max_tris": 80,
+      "expected_size": [1.2, 0.35, 1.2],
+      "walkable_y0": false,
+      "separate_meshes": []
+    }
+  ]
+}

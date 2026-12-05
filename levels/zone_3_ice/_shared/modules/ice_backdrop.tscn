@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://levels/zone_3_ice/_shared/materials/ice_lake_mat.tres" id="1_lake"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/structures/iceberg_backdrop_a.glb" id="2_berg_a"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/structures/iceberg_backdrop_b.glb" id="3_berg_b"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/props/pine_snow_m.glb" id="4_pine"]
+
+[sub_resource type="PlaneMesh" id="Mesh_lake"]
+size = Vector2(560, 560)
+
+[node name="IceBackdrop" type="Node3D"]
+
+[node name="FrozenLake" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -8.5, -18)
+cast_shadow = 0
+material_override = ExtResource("1_lake")
+mesh = SubResource("Mesh_lake")
+
+[node name="Berg_NW" parent="." instance=ExtResource("2_berg_a")]
+transform = Transform3D(1.39078, 0, 0.56191, 0, 1.5, 0, -0.56191, 0, 1.39078, -118, -12, -88)
+
+[node name="Berg_W" parent="." instance=ExtResource("3_berg_b")]
+transform = Transform3D(1.3523, 0, -0.362347, 0, 1.4, 0, 0.362347, 0, 1.3523, -122, -10, 26)
+
+[node name="Berg_N" parent="." instance=ExtResource("3_berg_b")]
+transform = Transform3D(1.57569, 0, 0.277837, 0, 1.7, 0, -0.277837, 0, 1.57569, 32, -10, -145)
+
+[node name="Berg_NE" parent="." instance=ExtResource("2_berg_a")]
+transform = Transform3D(1.22873, 0, -0.860365, 0, 1.5, 0, 0.860365, 0, 1.22873, 168, -12, -112)
+
+[node name="Berg_E" parent="." instance=ExtResource("3_berg_b")]
+transform = Transform3D(1.31557, 0, 0.478828, 0, 1.4, 0, -0.478828, 0, 1.31557, 176, -10, 18)
+
+[node name="Berg_SE" parent="." instance=ExtResource("2_berg_a")]
+transform = Transform3D(1.29904, 0, -0.75, 0, 1.5, 0, 0.75, 0, 1.29904, 154, -12, 108)
+
+[node name="Berg_SW" parent="." instance=ExtResource("3_berg_b")]
+transform = Transform3D(1.31557, 0, 0.478828, 0, 1.4, 0, -0.478828, 0, 1.31557, -92, -10, 112)
+
+[node name="Pine_HubSW" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, -18, -8.55, 56)
+
+[node name="Pine_HubSE" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 18, -8.55, 56)
+
+[node name="Pine_BridgeW" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, -18, -8.55, 24)
+
+[node name="Pine_BridgeE" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(1.9, 0, 0, 0, 1.9, 0, 0, 0, 1.9, 16, -8.55, 24)
+
+[node name="Pine_WestCliff" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, -56, -8.55, 48)
+
+[node name="Pine_ShrineW" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, -68, -8.55, 10)
+
+[node name="Pine_OverlookS" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 66, -8.55, 22)
+
+[node name="Pine_ExitNW" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(1.9, 0, 0, 0, 1.9, 0, 0, 0, 1.9, -16, -8.55, -42)
