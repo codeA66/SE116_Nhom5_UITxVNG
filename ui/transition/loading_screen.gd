@@ -2,50 +2,27 @@ class_name LoadingScreen
 extends CanvasLayer
 ## Giữ tranh và hiệu ứng trên màn hình trong lúc thay scene.
 
-const WIND: ZoneData = preload("res://resources/world/zones/elements/wind.tres")
-const FIRE: ZoneData = preload("res://resources/world/zones/elements/fire.tres")
-const WIND_ART: Texture2D = preload("res://assets/ui/loading/wind_pass.webp")
-const FIRE_ART: Texture2D = preload("res://assets/ui/loading/fire_route.webp")
-const WIND_RIDER: Texture2D = preload("res://assets/ui/loading/wind_pass_rider.png")
-const FIRE_CART: Texture2D = preload("res://assets/ui/loading/fire_cart.png")
-const WALK_FRAMES: int = 4
 const RESOURCE_SHARE: float = 0.88
 
-@export_group("Hành trình")
-@export var wind_crossing_time: float = 6.5
-@export var fire_crossing_time: float = 5.1
-@export var walk_frame_time: float = 0.13
-@export var wind_path_start: Vector2 = Vector2(0.24, 0.85)
-@export var wind_path_end: Vector2 = Vector2(0.70, 0.493)
-@export var fire_track_height: float = 0.752
-@export var rider_height: Vector2 = Vector2(0.27, 0.105)
-@export var cart_height: float = 0.23
+## Mỗi khu có màn tải có tranh là một LoadingStyle; khu không có style thì SceneManager dùng màn mờ đen
+@export var styles: Array[LoadingStyle] = []
 
 @export_group("Tiến độ")
 @export var progress_response: float = 5.0
 @export var marker_pulse_speed: float = 3.5
 
-@export_group("Hạt")
-@export var wind_speed: Vector2 = Vector2(145.0, 220.0)
-@export var ember_speed: Vector2 = Vector2(35.0, 105.0)
-@export var ember_origin: Vector2 = Vector2(0.73, 0.61)
-
-var _is_fire: bool = false
+var _style: LoadingStyle
 var _elapsed: float = 0.0
 var _target_progress: float = 0.0
-var _atlas: AtlasTexture = AtlasTexture.new()
 
+## Style gọi tới các node này để điều khiển nhân vật / lớp sương
+@onready var traveler: Sprite2D = $Root/Traveler
+@onready var mist: ColorRect = $Root/WindMist
 @onready var _root: Control = $Root
 @onready var _art: TextureRect = $Root/Art
 @onready var _particles: CPUParticles2D = $Root/Particles
-@onready var _traveler: Sprite2D = $Root/Traveler
 @onready var _progress: ProgressBar = $Root/Progress
 @onready var _marker: ColorRect = $Root/Progress/Marker
-@onready var _wheel_material: ShaderMaterial = _traveler.material as ShaderMaterial
-@onready var _mist: ColorRect = $Root/WindMist
-@onready var _mist_material: ShaderMaterial = _mist.material as ShaderMaterial
-@onready var _art_material: ShaderMaterial = _art.material as ShaderMaterial
-@onready var _rider_material: ShaderMaterial = _mist.get_meta(&"rider_material") as ShaderMaterial
 
 
 func _ready() -> void:
@@ -60,24 +37,19 @@ func _process(delta: float) -> void:
 
 
 func supports_zone(path: String) -> bool:
-	# Map chia nhiều scene tier: tier nào cũng dùng màn tải của map đó
-	return WIND.owns_scene(path) or FIRE.owns_scene(path)
+	return _find_style(path) != null
 
 
 func present(path: String, duration: float) -> void:
-	_is_fire = FIRE.owns_scene(path)
+	_style = _find_style(path)
 	_elapsed = 0.0
 	_target_progress = 0.0
 	_progress.value = 0.0
-	_progress.modulate = Color("#ffd29a") if _is_fire else Color("#e4f4da")
-	_art.texture = FIRE_ART if _is_fire else WIND_ART
-	_art_material.set_shader_parameter(&"fire", _is_fire)
-	_mist.visible = not _is_fire
-	_traveler.modulate.a = 1.0
-	_atlas.atlas = WIND_RIDER
-	_traveler.texture = FIRE_CART if _is_fire else _atlas
-	_traveler.material = _wheel_material if _is_fire else _rider_material
-	_configure_particles(_is_fire)
+	_progress.modulate = _style.progress_color
+	_art.texture = _style.art
+	_art.material = _style.art_material
+	_style.begin(self)
+	_configure_particles()
 	_update_traveler()
 	_update_marker()
 	_root.modulate.a = 0.0
@@ -117,41 +89,15 @@ func _update_traveler() -> void:
 	var art_size: Vector2 = _art.texture.get_size()
 	var fit: float = maxf(_art.size.x / art_size.x, _art.size.y / art_size.y)
 	var drawn: Vector2 = art_size * fit
-	var origin: Vector2 = (_art.size - drawn) * 0.5
-	if not _is_fire:
-		_update_wind_traveler(drawn, origin)
-		return
-	var cycle: float = fposmod(_elapsed / fire_crossing_time + 0.24, 1.0)
-	var x: float = lerpf(-0.18, 1.18, cycle)
-	var sprite_height: float = drawn.y * cart_height
-	var bounce: float = pow(absf(sin(_elapsed * 8.0)), 3.0)
-	_traveler.scale = Vector2.ONE * sprite_height / _traveler.texture.get_height()
-	_traveler.position = origin + drawn * Vector2(x, fire_track_height) - Vector2(0.0, sprite_height * 0.5 + bounce * drawn.y * 0.009)
-	_traveler.rotation = bounce * 0.024
-	_wheel_material.set_shader_parameter(&"angle", (x + 0.18) * drawn.x / (sprite_height * 0.128))
+	_style.update(self, _elapsed, drawn, (_art.size - drawn) * 0.5)
 
 
-func _update_wind_traveler(drawn: Vector2, origin: Vector2) -> void:
-	var cycle: float = fposmod(_elapsed / wind_crossing_time + 0.13, 1.0)
-	var frame_width: float = WIND_RIDER.get_width() / float(WALK_FRAMES)
-	var frame: int = int(_elapsed / walk_frame_time) % WALK_FRAMES
-	var region: Rect2 = Rect2(frame_width * frame, 0.0, frame_width, WIND_RIDER.get_height())
-	if _atlas.region != region:
-		_atlas.region = region
-		_rider_material.set_shader_parameter(&"frame_origin", float(frame) / WALK_FRAMES)
-	var travel: float = 1.0 - pow(1.0 - cycle, 1.5)
-	var position_uv: Vector2 = wind_path_start.lerp(wind_path_end, travel)
-	var camera: float = sin(_elapsed * 0.62)
-	_art_material.set_shader_parameter(&"camera_drift", camera)
-	var bridge_depth: float = smoothstep(0.37, 0.92, position_uv.y)
-	position_uv.x += camera * lerpf(0.006, 0.023, bridge_depth)
-	var sprite_height: float = drawn.y * lerpf(rider_height.x, rider_height.y, travel)
-	var bob: float = absf(sin(_elapsed * PI / (2.0 * walk_frame_time))) * sprite_height * 0.017
-	_traveler.scale = Vector2.ONE * sprite_height / WIND_RIDER.get_height()
-	_traveler.position = origin + drawn * position_uv - Vector2(0.0, sprite_height * 0.5 + bob)
-	_traveler.rotation = 0.0
-	_traveler.modulate.a = smoothstep(0.0, 0.12, cycle) * (1.0 - smoothstep(0.76, 0.99, cycle))
-	_mist_material.set_shader_parameter(&"travel_phase", cycle)
+func _find_style(path: String) -> LoadingStyle:
+	# Map chia nhiều scene tier: ZoneData.owns_scene nhận mọi tier của map đó
+	for style: LoadingStyle in styles:
+		if style != null and style.owns_scene(path):
+			return style
+	return null
 
 
 func _update_marker() -> void:
@@ -159,17 +105,16 @@ func _update_marker() -> void:
 	_marker.modulate.a = 1.0 if _progress.value >= 1.0 else 0.72 + 0.28 * sin(_elapsed * marker_pulse_speed)
 
 
-func _configure_particles(is_fire: bool) -> void:
+func _configure_particles() -> void:
 	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
-	var speeds: Vector2 = ember_speed if is_fire else wind_speed
-	_particles.initial_velocity_min = speeds.x
-	_particles.initial_velocity_max = speeds.y
-	_particles.position = viewport_size * ember_origin if is_fire else viewport_size * Vector2(0.77, 0.52)
-	_particles.emission_rect_extents = viewport_size * (Vector2(0.13, 0.10) if is_fire else Vector2(0.58, 0.40))
-	_particles.direction = Vector2.UP if is_fire else Vector2(-1.0, -0.2)
-	_particles.gravity = Vector2(13.0, -8.0) if is_fire else Vector2.ZERO
-	_particles.spread = 42.0 if is_fire else 9.0
-	_particles.color = Color("#ffb264") if is_fire else Color("#819e8e")
+	_particles.initial_velocity_min = _style.particle_speed.x
+	_particles.initial_velocity_max = _style.particle_speed.y
+	_particles.position = viewport_size * _style.particle_origin
+	_particles.emission_rect_extents = viewport_size * _style.particle_extents
+	_particles.direction = _style.particle_direction
+	_particles.gravity = _style.particle_gravity
+	_particles.spread = _style.particle_spread
+	_particles.color = _style.particle_color
 
 
 func _fade_to(alpha: float, duration: float) -> void:
