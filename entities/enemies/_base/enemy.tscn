@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://assets/vfx/fire/burning/burning_vfx.tscn" id="burn_vfx"]
 [ext_resource type="Script" path="res://objects/core/pickups/currency/drop/loot_drop_component.gd" id="jade_drop"]
 [ext_resource type="Resource" path="res://resources/enemies/loot/drop_normal.tres" id="jade_loot"]
+[ext_resource type="Script" path="res://components/ai/offscreen_sleep/offscreen_sleep.gd" id="offscreen_sleep"]
 
 [sub_resource type="SphereShape3D" id="SpacingShape"]
 resource_local_to_scene = true
@@ -160,3 +161,6 @@ script = ExtResource("jade_drop")
 health = NodePath("../HealthComponent")
 body = NodePath("..")
 drop_table = ExtResource("jade_loot")
+
+[node name="OffscreenSleep" type="VisibleOnScreenNotifier3D" parent="."]
+script = ExtResource("offscreen_sleep")

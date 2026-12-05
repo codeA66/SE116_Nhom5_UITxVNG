@@ -13,7 +13,12 @@ extends Node
 ## TC2 (UC2)  Mỗi song cửa: mở ra, capsule đi thẳng qua tâm cửa -> đi trọn quãng (không vướng).
 ## TC3        Tìm thấy ít nhất 3 song cửa và 2 màn chắn (đường quét không lặng lẽ bỏ sót).
 
-const LEVEL := "res://levels/zone_1_wind/level_1/level_1.tscn"
+## Map Gió tách theo tier: cửa nằm rải ở cả ba scene, quét đủ để TC3 không thiếu cửa đã chuyển sang tier khác
+const LEVELS: PackedStringArray = [
+	"res://levels/zone_1_wind/level_1/tiers/tier_1.tscn",
+	"res://levels/zone_1_wind/level_1/tiers/tier_2.tscn",
+	"res://levels/zone_1_wind/level_1/tiers/tier_3.tscn",
+]
 const GRILLE := "trial_grille.gd"
 const BARRIER := "encounter_barrier.gd"
 ## Cùng cỡ thân player (entities/_base/character.tscn)
@@ -34,8 +39,21 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	var grille_count: int = 0
+	var barrier_count: int = 0
+	for path: String in LEVELS:
+		var counts: Vector2i = await _scan_level(path)
+		grille_count += counts.x
+		barrier_count += counts.y
+	_check(grille_count >= 3 and barrier_count >= 2, "TC3: thấy %d song cửa, %d màn chắn" % [grille_count, barrier_count])
+	print("RESULT fails=%d" % _fails)
+	get_tree().quit(0 if _fails == 0 else 1)
+
+
+## Nạp một scene tier, chạy TC1/TC2 cho mọi cửa trong đó rồi gỡ. Trả về (số song cửa, số màn chắn)
+func _scan_level(path: String) -> Vector2i:
 	GameState.replace_progress(PlayerProgress.new())
-	var level := (load(LEVEL) as PackedScene).instantiate()
+	var level := (load(path) as PackedScene).instantiate()
 	add_child(level)
 	for i in 60:
 		await get_tree().physics_frame
@@ -49,7 +67,7 @@ func _run() -> void:
 			grilles.append(n as Node3D)
 		elif script.resource_path.ends_with(BARRIER):
 			barriers.append(n as Node3D)
-	_check(grilles.size() >= 3 and barriers.size() >= 2, "TC3: thấy %d song cửa, %d màn chắn" % [grilles.size(), barriers.size()])
+	var tier: String = path.get_file().get_basename()
 	for g in grilles:
 		g.call(&"set_open", false, false)
 	for b in barriers:
@@ -58,16 +76,17 @@ func _run() -> void:
 		await get_tree().physics_frame
 	for gate in grilles + barriers:
 		var leaks := _leaks(gate)
-		_check(leaks.is_empty(), "TC1: %s đóng kín (chỗ lọt: %s)" % [level.get_path_to(gate), leaks])
+		_check(leaks.is_empty(), "TC1: %s/%s đóng kín (chỗ lọt: %s)" % [tier, level.get_path_to(gate), leaks])
 	for g in grilles:
 		g.call(&"set_open", true, false)
 	for i in 3:
 		await get_tree().physics_frame
 	for g in grilles:
 		var free := _fraction(g, 0.0, 1.0)
-		_check(free >= 0.999, "TC2: %s mở -> đi qua giữa cửa được (đi được %.0f%% quãng)" % [level.get_path_to(g), free * 100.0])
-	print("RESULT fails=%d" % _fails)
-	get_tree().quit(0 if _fails == 0 else 1)
+		_check(free >= 0.999, "TC2: %s/%s mở -> đi qua giữa cửa được (đi được %.0f%% quãng)" % [tier, level.get_path_to(g), free * 100.0])
+	level.queue_free()
+	await get_tree().process_frame
+	return Vector2i(grilles.size(), barriers.size())
 
 
 ## Các vị trí ngang (m, tính từ tâm cửa) mà capsule trượt xuyên trọn quãng qua mặt cửa

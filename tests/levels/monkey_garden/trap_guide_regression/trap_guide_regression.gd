@@ -1,7 +1,7 @@
 extends Node
 ## Kiểm tra hướng dẫn, bia dịch chuyển, nhóm khỉ bổ sung và điều kiện nhận thưởng.
 const TEST_MAP: String = "res://levels/zone_1_wind/level_1/rooms/tier_3/tier3_test.tscn"
-const MAIN_MAP: String = "res://levels/zone_1_wind/level_1/level_1.tscn"
+const MAIN_MAP: String = "res://levels/zone_1_wind/level_1/tiers/tier_3.tscn"
 var _checks: int = 0
 var _failures: PackedStringArray = []
 

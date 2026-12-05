@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bw2mjpgi3op5x" path="res://levels/_base/zone_root.gd" id="1_5r1qf"]
+[ext_resource type="PackedScene" path="res://levels/_base/tier_zone.tscn" id="26_t5yoq"]
+[ext_resource type="PackedScene" path="res://assets/vfx/wind/ambient/ambient_wind.tscn" id="28_riknd"]
+[ext_resource type="Resource" path="res://resources/world/zones/areas/wind/tier_3.tres" id="area_tier_3"]
+[ext_resource type="PackedScene" path="res://levels/_base/area_title_trigger/area_title_trigger.tscn" id="area_title_trigger"]
+[ext_resource type="Resource" path="res://resources/world/zones/elements/wind.tres" id="area_wind"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/tier3_connection.tscn" id="tier3_bridge"]
+[ext_resource type="PackedScene" path="res://objects/core/checkpoint/checkpoint.tscn" id="tier3_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://6b38aottgqnl" path="res://levels/zone_1_wind/level_1/rooms/tier_3/tier3_test.tscn" id="tier3_map"]
+[ext_resource type="Script" uid="uid://dsy4kssiihtpf" path="res://objects/core/spawn_point/spawn_point.gd" id="trial_legacy_spawn"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/wind_soul_sequence/wind_soul_sequence.tscn" id="wind_final_sequence"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/tiers/wind_environment.tscn" id="wind_environment"]
+[ext_resource type="PackedScene" path="res://objects/core/triggers/zone_seam/zone_seam.tscn" id="zone_seam"]
+[ext_resource type="Script" path="res://objects/world/camera_cutscene/remote_room_view/remote_room_view.gd" id="remote_room_view"]
+[ext_resource type="PackedScene" path="res://objects/world/water/water.tscn" id="water"]
+[ext_resource type="Script" path="res://objects/world/water/water_data.gd" id="water_data"]
+
+[sub_resource type="BoxShape3D" id="Tier3ZoneShape"]
+size = Vector3(200, 50, 132)
+
+[sub_resource type="Resource" id="DockSeaData"]
+script = ExtResource("water_data")
+shallow_color = Color(0.3, 0.88, 0.85, 1)
+deep_color = Color(0.06, 0.38, 0.72, 1)
+crest_color = Color(0.55, 0.92, 0.95, 1)
+foam_color = Color(0.97, 1, 1, 1)
+shallow_opacity = 0.55
+deep_opacity = 0.97
+depth_fade_distance = 2.5
+foam_width = 0.45
+foam_line_distance = 0.9
+foam_line_width = 0.12
+foam_noise_scale = 0.35
+foam_speed = 0.4
+edge_foam_width = 0.3
+patch_scale = 5.0
+patch_opacity = 0.12
+sparkle_density = 0.015
+wave_1 = Vector4(1, 0.3, 6, 0.08)
+wave_1_speed = 1.2
+wave_2 = Vector4(-0.4, 1, 3.5, 0.05)
+wave_2_speed = 0.9
+wave_3 = Vector4(0.7, -0.7, 1.8, 0.02)
+wave_3_speed = 0.7
+grid_spacing = 0.5
+kill_depth_offset = 1.6
+
+[sub_resource type="BoxShape3D" id="ToTier2Shape"]
+size = Vector3(16, 9, 4)
+
+[node name="WindTier3" type="Node3D"]
+script = ExtResource("1_5r1qf")
+default_spawn_id = &"level_1.tier3_entry"
+
+[node name="WindEnvironment" parent="." instance=ExtResource("wind_environment")]
+
+[node name="Rooms" type="Node3D" parent="." unique_id=921644482]
+
+[node name="Tier3" parent="Rooms" unique_id=1842536933 instance=ExtResource("tier3_map")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -444)
+standalone_test = false
+
+[node name="WindSoulSequence" parent="." unique_id=1624555054 node_paths=PackedStringArray("king_encounter", "monkey_origin", "wolf_origin", "bear_origin", "wolf_room", "bear_room", "wolf_backdrop") instance=ExtResource("wind_final_sequence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.72, -483.5)
+king_encounter = NodePath("../Rooms/Tier3/Rooms/BossRoom/KingEncounter")
+monkey_origin = NodePath("ShotMarks/MonkeySoul")
+wolf_origin = NodePath("ShotMarks/WolfSoul")
+bear_origin = NodePath("ShotMarks/BearSoul")
+wolf_room = NodePath("WolfRoomView")
+bear_room = NodePath("BearRoomView")
+wolf_backdrop = [NodePath("WolfNeighborView"), NodePath("../Sea")]
+
+[node name="ShotMarks" type="Node3D" parent="WindSoulSequence" unique_id=1166779097]
+
+[node name="MonkeySoul" type="Marker3D" parent="WindSoulSequence/ShotMarks" unique_id=1652966962]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -0.5)
+
+[node name="WolfSoul" type="Marker3D" parent="WindSoulSequence/ShotMarks" unique_id=299951340]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, -17.67, 450.5)
+
+[node name="BearSoul" type="Marker3D" parent="WindSoulSequence/ShotMarks" unique_id=458962595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, -1.65, 277.5)
+
+[node name="WolfRoomView" type="Node3D" parent="WindSoulSequence"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, -21.72, 455.5)
+script = ExtResource("remote_room_view")
+room_path = "res://levels/zone_1_wind/level_1/rooms/tier_1/room_08_relic_room.scn"
+
+[node name="WolfNeighborView" type="Node3D" parent="WindSoulSequence"]
+editor_description = "Phòng 03 (tier 1) nằm sát phòng sói: tường và mái của nó lọt mép phải khung quay sói ở map cũ"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -21.72, 481.5)
+script = ExtResource("remote_room_view")
+room_path = "res://levels/zone_1_wind/level_1/rooms/tier_1/room_03_banner_corridor.scn"
+
+[node name="BearRoomView" type="Node3D" parent="WindSoulSequence"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -21.72, 279.5)
+script = ExtResource("remote_room_view")
+room_path = "res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_26_treasure.scn"
+
+[node name="Tier3Bridge" parent="." unique_id=1995548834 instance=ExtResource("tier3_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -375.645)
+
+[node name="Tier3Zone" parent="." unique_id=1038946771 node_paths=PackedStringArray("hide_when_inside") instance=ExtResource("26_t5yoq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 26, -468)
+hide_when_inside = [NodePath("../Sea")]
+
+[node name="Shape" parent="Tier3Zone" index="0"]
+shape = SubResource("Tier3ZoneShape")
+
+[node name="Tier3EntryCheckpoint" parent="." unique_id=2090428911 instance=ExtResource("tier3_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -407)
+checkpoint_id = &"level_1.tier3_entry"
+
+[node name="AmbientWind" parent="." unique_id=259223168 instance=ExtResource("28_riknd")]
+wind_direction = Vector3(0.6, 0, -1)
+
+[node name="AreaTitles" type="Node" parent="." unique_id=1631060923]
+
+[node name="Zone" parent="AreaTitles" unique_id=458122764 instance=ExtResource("area_title_trigger")]
+area = ExtResource("area_wind")
+
+[node name="Tier3" parent="AreaTitles" unique_id=889736203 instance=ExtResource("area_title_trigger")]
+area = ExtResource("area_tier_3")
+
+[node name="SpawnSeams" type="Node3D" parent="."]
+editor_description = "Ranh giới sang tier khác (ZoneSeam) và điểm xuất hiện khi từ tier kia sang."
+
+[node name="ToTier2" parent="SpawnSeams" instance=ExtResource("zone_seam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 25, -358)
+target_zone = "res://levels/zone_1_wind/level_1/tiers/tier_2.tscn"
+target_spawn_id = &"zone_1_wind.t2.court_return"
+
+[node name="Shape" parent="SpawnSeams/ToTier2" index="0"]
+shape = SubResource("ToTier2Shape")
+
+[node name="CourtArrival" type="Marker3D" parent="SpawnSeams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -368)
+script = ExtResource("trial_legacy_spawn")
+spawn_id = &"zone_1_wind.t3.court_arrival"
+
+[node name="Sea" parent="." instance=ExtResource("water")]
+editor_description = "Cùng biển với Room01Dock (tier 1): map cũ là một scene nên biển này phủ cả tier 2, 3 (thấy ở đoạn nối, chết khi rơi). Ẩn trong Tier2Zone / Tier3Zone như cũ."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.9, -20)
+data = SubResource("DockSeaData")
+size = Vector3(900, 4, 900)
+
+[connection signal="combat_ready" from="." to="AreaTitles/Zone" method="announce"]
+[connection signal="player_spawned" from="." to="AmbientWind" method="set_follow_target"]
+[connection signal="player_entered" from="Tier3Zone" to="AreaTitles/Tier3" method="announce"]
+[connection signal="player_spawned" from="." to="Tier3Zone" method="sync_to_spawn"]
+
+[editable path="Tier3Zone"]
+[editable path="SpawnSeams/ToTier2"]

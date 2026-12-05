@@ -14,7 +14,9 @@ extends Node
 ##      đi (dịch chuyển) sang tầng 2 -> hiện "Sân Trong".
 ## UC8  Khu trung tâm lần đầu: chữ chờ đoạn camera giới thiệu diễn xong mới hiện.
 
-const LEVEL_1 := "res://levels/zone_1_wind/level_1/level_1.tscn"
+const LEVEL_1 := "res://levels/zone_1_wind/level_1/tiers/tier_1.tscn"
+## Map Gió tách theo tier: tầng 2 là scene riêng, vào bằng thuyền bay (điểm mặc định nằm trong Tier2Zone)
+const LEVEL_2 := "res://levels/zone_1_wind/level_1/tiers/tier_2.tscn"
 const HUB := "res://levels/temple_center/hub/hub.tscn"
 
 var _fails: int = 0
@@ -177,10 +179,10 @@ func _uc7_wind_level() -> void:
 	_check(worst < maxf(idle * 1.6, 30.0), "UC7: lúc chữ hiện không khựng (chậm nhất %.1f ms, lúc thường %.1f ms)" % [worst, idle])
 	await AreaTitle.title_finished
 	_shown.clear()
-	var player := level.get_node("Player") as Player
-	# Điểm hồi sinh đầu tầng 2 (sàn thật, nằm trong Tier2Zone): dịch chuyển vào chỗ trống thì player rơi mãi
-	var tier2 := level.get_node("Rooms/Tier1/Room10Tier2Gate/Tier2Checkpoint/Spawn") as Node3D
-	player.teleport(tier2.global_position + Vector3.UP * 0.3, Vector3.FORWARD)
+	# Sang tầng 2 = nạp scene tầng 2 (như đi thuyền bay qua ranh giới): tên khu đã hiện nên chỉ còn tên tầng
+	level.queue_free()
+	await get_tree().process_frame
+	level = await _load(LEVEL_2)
 	await _wait(0.6)
 	_check(_shown.size() == 1 and _shown[0].id == &"wind.tier_2" and _shown[0].full, "UC7: sang tầng 2 -> 'Sân Trong' bản đầy đủ (%s)" % str(_shown))
 	await _wait(_style.start_delay + _style.subtitle_delay + _style.subtitle_time)

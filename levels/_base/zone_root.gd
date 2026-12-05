@@ -7,9 +7,6 @@ extends Node3D
 signal player_spawned(player: Player)
 signal combat_ready
 
-# Chỉ giữ đường dẫn để script không ghim toàn bộ prefab Player khi khu đã đóng.
-const PLAYER_SCENE: String = "res://entities/player/player.tscn"
-
 ## Dùng khi vào khu không qua cổng hay checkpoint (mở game lần đầu, chạy thử scene bằng F6)
 @export var default_spawn_id: StringName = &"start"
 ## Biên dịch sẵn shader lúc vào khu, khi màn còn tối (renderer Compatibility đứng hình ở lần đầu vẽ hiệu ứng).
@@ -18,6 +15,9 @@ const PLAYER_SCENE: String = "res://entities/player/player.tscn"
 ## Tắt bóng đổ của mesh nhỏ hơn ngưỡng này (m) một lần lúc vào khu (SmallShadowFilter). 0 = giữ nguyên mọi bóng.
 ## Chạy trước ShaderWarmup nên warmup cũng bớt tổ hợp bóng phải biên dịch
 @export_range(0.0, 20.0, 0.05, "or_greater", "suffix:m") var small_shadow_max_size: float = 1.5
+## Scene khu sẽ tới (tier kế của map) tải ngầm sau khi khu này sẵn sàng, để lúc sang chỉ còn dựng scene.
+## Mỗi khu tải ngầm chiếm thêm bộ nhớ; chỉ ghi khu người chơi chắc chắn đi tiếp
+@export var prefetch_zones: PackedStringArray = PackedStringArray()  # Không dùng []: bản export release làm mất giá trị đã lưu
 
 var _combat_ready: bool = false
 
@@ -31,7 +31,8 @@ func _ready() -> void:
 
 	var player := get_node_or_null(^"Player") as Player
 	if player == null:
-		player = (load(PLAYER_SCENE) as PackedScene).instantiate() as Player
+		# Prefab do SceneManager giữ và tải nền sẵn khi đổi khu
+		player = SceneManager.get_player_scene().instantiate() as Player
 		# Đặt sẵn ở điểm xuất hiện trước khi vào cây: vào ở gốc toạ độ rồi mới dời thì vùng kích hoạt phủ gốc toạ độ
 		# (trận boss, trigger...) vẫn bắt được player ở bước vật lý đầu tiên
 		if spawn:
@@ -62,6 +63,9 @@ func _ready() -> void:
 	player.set_controls_enabled(controls_were_enabled)
 	_combat_ready = true
 	combat_ready.emit()
+	# Sau khi màn sáng mới tải ngầm: không tranh luồng tải với chính khu này
+	for path: String in prefetch_zones:
+		SceneManager.prefetch_zone(path)
 
 
 func is_combat_ready() -> bool:

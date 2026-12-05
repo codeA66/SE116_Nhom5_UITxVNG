@@ -5,7 +5,9 @@ const WindTrial := preload("res://levels/zone_1_wind/level_1/rooms/tier_1/wind_t
 const WindChallenge := preload("res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/challenge/room_05_3_wind_challenge.gd")
 const CHARM: CharmData = preload("res://resources/player/items/charms/swift_slash_charm.tres")
 const TrialGrille := preload("res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/grille/trial_grille.gd")
-const LEVEL := "res://levels/zone_1_wind/level_1/level_1.tscn"
+const LEVEL := "res://levels/zone_1_wind/level_1/tiers/tier_1.tscn"
+## Save cũ lưu scene map gộp trước khi tách tier: nạp phải được chuyển sang tier 1
+const LEGACY_LEVEL := "res://levels/zone_1_wind/level_1/level_1.tscn"
 const TIER := ^"Rooms/Tier1"
 const LEGACY_ENTRY := &"level_1.wind_trial_entry"
 const LEGACY_EXIT := &"level_1.wind_trial_exit"
@@ -114,7 +116,7 @@ func _run() -> void:
 	_check(is_instance_valid(legacy_entry) and legacy_entry.global_position.distance_to(Vector3(28.7, 3.6, -57.4)) < 0.1,
 		"TC16 save cũ ở 5.1 vẫn có điểm xuất hiện")
 	var saved := SaveManager.to_dict(GameState.progress)
-	saved["checkpoint"] = {"zone": LEVEL, "spawn": String(LEGACY_EXIT)}
+	saved["checkpoint"] = {"zone": LEGACY_LEVEL, "spawn": String(LEGACY_EXIT)}
 	GameState.replace_progress(SaveManager.from_dict(saved))
 	SceneManager.go_to_last_checkpoint()
 	await _bind_loaded_level()

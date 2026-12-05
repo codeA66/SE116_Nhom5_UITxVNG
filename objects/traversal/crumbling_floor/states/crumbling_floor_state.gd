@@ -17,3 +17,8 @@ func _ready() -> void:
 ## Có người bước lên ô
 func on_stepped() -> void:
 	pass
+
+
+## State có việc mỗi tick vật lý không (rung, rơi, đếm giờ). false = ô tắt xử lý khi đang ở state này
+func needs_physics() -> bool:
+	return true

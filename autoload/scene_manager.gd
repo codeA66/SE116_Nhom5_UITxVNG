@@ -14,8 +14,12 @@ const ZONE_READY_TIMEOUT_FRAMES := 30
 ## Khu đầu tiên của game: mở game lần đầu, hoặc chết khi chưa chạm checkpoint nào.
 ## Khai báo duy nhất ở đây; đổi khu đầu game chỉ sửa dòng này
 const START_ZONE := "res://levels/temple_center/hub/hub.tscn"
+## Prefab player dùng chung mọi khu. ZoneRoot lấy qua get_player_scene()
+const PLAYER_SCENE_PATH := "res://entities/player/player.tscn"
 
 @export var fade_duration: float = 0.25
+## Bản web: tải ngầm khu kế tiếp có thể chạy chung luồng chính và gây giật khi đang chơi. Tắt cho tới khi đo được trên web
+@export var prefetch_on_web: bool = false
 
 var _pending_spawn_id: StringName = &""
 var _busy: bool = false
@@ -26,6 +30,12 @@ var _restore_on_load: bool = false
 var _respawning: bool = false
 var _fade: FadeLayer
 var _loading_screen: LoadingScreen
+## Giữ prefab player suốt phiên: không giữ thì mỗi lần đổi khu / hồi sinh phải tải lại player trên luồng chính
+## (đo ở map gió: đứng hình ~2.8 s). Nhả ở _exit_tree để engine tắt không còn tài nguyên bị giữ
+var _player_scene: PackedScene
+var _player_scene_requested: bool = false
+## Khu đã gửi yêu cầu tải ngầm (prefetch_zone) mà chưa lấy kết quả. ResourceLoader giữ kết quả tới khi lấy
+var _prefetching: Dictionary[String, bool] = {}
 
 
 func _ready() -> void:
@@ -35,8 +45,39 @@ func _ready() -> void:
 	add_child(_loading_screen)
 
 
+func _exit_tree() -> void:
+	# Yêu cầu tải nền chưa lấy ra thì vẫn giữ resource: lấy ra rồi bỏ
+	if _player_scene_requested:
+		_player_scene_requested = false
+		ResourceLoader.load_threaded_get(PLAYER_SCENE_PATH)
+	_player_scene = null
+	clear_prefetched()
+
+
 func is_busy() -> bool:
 	return _busy
+
+
+## Tải ngầm một khu sắp tới (tier kế của map) trong lúc đang chơi, để lúc sang chỉ còn dựng scene. ZoneRoot gọi theo
+## prefetch_zones sau khi khu sẵn sàng. Gọi lại / khu không tồn tại / gói web chưa tải thì bỏ qua
+func prefetch_zone(zone_path: String) -> void:
+	if _prefetching.has(zone_path) or (OS.has_feature("web") and not prefetch_on_web):
+		return
+	if WebPackLoader.is_pending(zone_path) or not ResourceLoader.exists(zone_path):
+		return
+	if ResourceLoader.load_threaded_request(zone_path, "PackedScene") == OK:
+		_prefetching[zone_path] = true
+
+
+func is_zone_prefetched(zone_path: String) -> bool:
+	return _prefetching.has(zone_path)
+
+
+## Bỏ mọi khu đã tải ngầm để trả bộ nhớ (chờ nốt nếu đang tải dở)
+func clear_prefetched() -> void:
+	for path: String in _prefetching.keys():
+		ResourceLoader.load_threaded_get(path)
+	_prefetching.clear()
 
 
 ## Chuyển khu tới SpawnPoint (rỗng = mặc định). zone_respawn tải lại khu để hồi sinh và giữ tiến trình trong phiên.
@@ -49,11 +90,17 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 		push_error("SceneManager: không tìm thấy khu '%s'" % zone_path)
 		return
 	_busy = true
-	var illustrated: bool = _loading_screen.supports_zone(zone_path)
+	_request_player_scene()
+	var prefetched: bool = _prefetching.has(zone_path)
+	_prefetching.erase(zone_path)
+	var prefetch_done: bool = prefetched and ResourceLoader.load_threaded_get_status(zone_path) == ResourceLoader.THREAD_LOAD_LOADED
+	# Đã tải ngầm xong (sang tier kế) thì chỉ mờ màn ngắn; chưa có mới hiện màn tải có hình và thanh tiến trình
+	var illustrated: bool = not prefetch_done and _loading_screen.supports_zone(zone_path)
+	var threaded: bool = illustrated or prefetched
 	var packed: PackedScene
-	var request_error: Error = ERR_UNAVAILABLE
+	var request_error: Error = OK if prefetched else ERR_UNAVAILABLE
 	# Gói đã có thì bắt đầu tải scene ngay, chạy song song với hiệu ứng mờ màn
-	if illustrated and not pack_pending:
+	if illustrated and not pack_pending and not prefetched:
 		request_error = ResourceLoader.load_threaded_request(zone_path, "PackedScene")
 	if illustrated:
 		await _loading_screen.present(zone_path, fade_duration)
@@ -68,22 +115,23 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 			return
 		if illustrated:
 			request_error = ResourceLoader.load_threaded_request(zone_path, "PackedScene")
-	if illustrated:
+	if threaded:
 		if request_error == OK:
 			var progress: Array = []
 			var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(zone_path, progress)
 			while status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-				if not progress.is_empty():
+				if illustrated and not progress.is_empty():
 					_loading_screen.set_load_progress(float(progress[0]))
 				await get_tree().process_frame
 				status = ResourceLoader.load_threaded_get_status(zone_path, progress)
-			if status == ResourceLoader.THREAD_LOAD_LOADED:
-				packed = ResourceLoader.load_threaded_get(zone_path) as PackedScene
+			# Lỗi cũng phải lấy ra, không thì ResourceLoader giữ yêu cầu mãi
+			packed = ResourceLoader.load_threaded_get(zone_path) as PackedScene
+			if illustrated and packed:
 				_loading_screen.set_load_progress(1.0)
 		if packed == null:
 			_restore_on_load = false
 			push_error("SceneManager: không tải được '%s'" % zone_path)
-			await _loading_screen.dismiss(fade_duration)
+			await _reveal_zone(illustrated)
 			_busy = false
 			return
 	var physics_drain := PHYSICS_DRAIN.new()
@@ -98,7 +146,7 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 	_pending_spawn_id = spawn_id
 	_zone_ready = false
 	var error: Error
-	if illustrated:
+	if threaded:
 		error = get_tree().change_scene_to_packed(packed)
 	else:
 		error = get_tree().change_scene_to_file(zone_path)
@@ -113,6 +161,7 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 	physics_drain.clear()
 	await get_tree().scene_changed
 	var zone := get_tree().current_scene
+	_drop_prefetches_not_wanted_by(zone)
 	# Khu có hợp đồng chuẩn bị combat phải báo xong, không bị cắt sau 30 frame.
 	if zone != null and zone.has_method(&"is_combat_ready"):
 		while not _zone_ready and is_instance_valid(zone) and zone.is_inside_tree():
@@ -132,6 +181,25 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 	await _reveal_zone(illustrated)
 	_busy = false
 	zone_changed.emit(zone_path)
+
+
+## Tải player ở luồng nền song song với khu, để ZoneRoot không phải tải nó trên luồng chính lúc dựng khu
+func _request_player_scene() -> void:
+	if _player_scene != null or _player_scene_requested:
+		return
+	_player_scene_requested = ResourceLoader.load_threaded_request(PLAYER_SCENE_PATH, "PackedScene") == OK
+
+
+## Khu mới không cần khu đã tải ngầm (rời map, quay về hub...) thì bỏ để trả bộ nhớ. Khu còn đang tải dở thì để lần
+## đổi khu sau mới bỏ: lấy kết quả lúc đang tải sẽ chặn luồng chính
+func _drop_prefetches_not_wanted_by(zone: Node) -> void:
+	var wanted: Variant = zone.get(&"prefetch_zones") if zone else null
+	for path: String in _prefetching.keys():
+		if wanted is PackedStringArray and (wanted as PackedStringArray).has(path):
+			continue
+		if ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			ResourceLoader.load_threaded_get(path)
+			_prefetching.erase(path)
 
 
 func _reveal_zone(illustrated: bool) -> void:
@@ -198,6 +266,16 @@ func report_zone_prepare_progress(fraction: float) -> void:
 func notify_zone_ready() -> void:
 	_zone_ready = true
 	zone_ready.emit()
+
+
+## Prefab player cho ZoneRoot. Đang tải nền thì chờ nốt phần còn lại; chưa yêu cầu (mở scene bằng F6) thì tải ngay
+func get_player_scene() -> PackedScene:
+	if _player_scene_requested:
+		_player_scene_requested = false
+		_player_scene = ResourceLoader.load_threaded_get(PLAYER_SCENE_PATH) as PackedScene
+	if _player_scene == null:
+		_player_scene = load(PLAYER_SCENE_PATH) as PackedScene
+	return _player_scene
 
 
 ## ZoneRoot gọi khi khu tải xong để biết đặt player ở đâu; chỉ lấy được một lần

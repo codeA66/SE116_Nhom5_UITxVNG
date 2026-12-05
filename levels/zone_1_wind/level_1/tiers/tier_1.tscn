@@ -1,0 +1,254 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bw2mjpgi3op5x" path="res://levels/_base/zone_root.gd" id="1_5r1qf"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_01_dock.scn" id="7_p8727"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_02_foyer.scn" id="8_kxfex"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_03_banner_corridor.scn" id="9_ujoiv"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_04_guard_hall.scn" id="10_mabmk"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_05_inner_garden.scn" id="11_4do2m"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_06_tower_base.scn" id="12_p4kwa"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_07_sail_storage.scn" id="13_hja6v"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_08_relic_room.scn" id="14_j7cxw"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_09_grand_stair.scn" id="15_hgbn6"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_10_tier2_gate.scn" id="16_k8hea"]
+[ext_resource type="PackedScene" path="res://levels/_base/tier_zone.tscn" id="26_t5yoq"]
+[ext_resource type="Environment" uid="uid://djoxdkrdij57e" path="res://levels/zone_1_wind/level_1/lighting/wind_palace_dd_environment.tres" id="27_go2tw"]
+[ext_resource type="PackedScene" path="res://assets/vfx/wind/ambient/ambient_wind.tscn" id="28_riknd"]
+[ext_resource type="Resource" path="res://resources/world/zones/areas/wind/tier_1.tres" id="area_tier_1"]
+[ext_resource type="PackedScene" path="res://levels/_base/area_title_trigger/area_title_trigger.tscn" id="area_title_trigger"]
+[ext_resource type="Resource" path="res://resources/world/zones/elements/wind.tres" id="area_wind"]
+[ext_resource type="PackedScene" path="res://objects/core/checkpoint/checkpoint_hint/checkpoint_hint.tscn" id="checkpoint_hint"]
+[ext_resource type="Resource" uid="uid://bhusti8cwsgoy" path="res://resources/player/items/charms/heart_charm.tres" id="heart_charm"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/charm/charm_pickup.tscn" id="heart_charm_pickup"]
+[ext_resource type="PackedScene" uid="uid://daqaoa48yb2dc" path="res://assets/models/map_wind/wind_palace_v1/balustrade_4m.glb" id="old_stair_rail"]
+[ext_resource type="MultiMesh" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/openings/tower/rock_backing.res" id="Room06TowerBaseRockBacking"]
+[ext_resource type="MultiMesh" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/openings/tower/terrain_batch_3.res" id="Room06TowerBaseTerrainBatch3"]
+[ext_resource type="MultiMesh" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/openings/stair/terrain_batch_10.res" id="Room09GrandStairTerrainBatch10"]
+[ext_resource type="MultiMesh" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/openings/stair/terrain_batch_11.res" id="Room09GrandStairTerrainBatch11"]
+[ext_resource type="MultiMesh" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/openings/stair/terrain_batch_12.res" id="Room09GrandStairTerrainBatch12"]
+[ext_resource type="MultiMesh" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/openings/stair/terrain_batch_13.res" id="Room09GrandStairTerrainBatch13"]
+[ext_resource type="MultiMesh" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/openings/stair/terrain_batch_14.res" id="Room09GrandStairTerrainBatch14"]
+[ext_resource type="Script" uid="uid://c5470dm0yxlq3" path="res://levels/zone_1_wind/level_1/lighting/room_dimmer.gd" id="room_dimmer"]
+[ext_resource type="PackedScene" path="res://objects/core/checkpoint/checkpoint.tscn" id="tier3_checkpoint"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/room_05_2_wind_trial.tscn" id="trial_arena"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/challenge/room_05_3_wind_challenge.tscn" id="trial_challenge"]
+[ext_resource type="Script" uid="uid://dsy4kssiihtpf" path="res://objects/core/spawn_point/spawn_point.gd" id="trial_legacy_spawn"]
+[ext_resource type="PackedScene" path="res://objects/gates/stone_gate/stone_gate.tscn" id="trial_stone_gate"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/room_05_1_wind_walk.tscn" id="trial_walk"]
+[ext_resource type="Resource" path="res://resources/tutorials/data/tut_charm.tres" id="tut_charm"]
+[ext_resource type="Resource" path="res://resources/tutorials/data/tut_checkpoint.tres" id="tut_checkpoint"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/tiers/wind_environment.tscn" id="wind_environment"]
+[ext_resource type="PackedScene" path="res://objects/core/triggers/zone_seam/zone_seam.tscn" id="zone_seam"]
+
+[sub_resource type="BoxShape3D" id="OldStairRailShape"]
+size = Vector3(4, 1.12, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pd35a"]
+resource_local_to_scene = true
+size = Vector3(26, 5, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yk31d"]
+size = Vector3(23, 6, 23)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tier1"]
+size = Vector3(120, 18, 158)
+
+[sub_resource type="BoxShape3D" id="ToTier2Shape"]
+size = Vector3(12, 8, 4.4)
+
+[node name="WindTier1" type="Node3D"]
+script = ExtResource("1_5r1qf")
+
+[node name="WindEnvironment" parent="." instance=ExtResource("wind_environment")]
+
+[node name="Rooms" type="Node3D" parent="." unique_id=921644482]
+
+[node name="Tier1" type="Node3D" parent="Rooms" unique_id=1378608155]
+
+[node name="Room01Dock" parent="Rooms/Tier1" unique_id=1084988707 instance=ExtResource("7_p8727")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18)
+
+[node name="Room02Foyer" parent="Rooms/Tier1" unique_id=646146326 instance=ExtResource("8_kxfex")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -2)
+
+[node name="CheckpointHint" parent="Rooms/Tier1/Room02Foyer/Checkpoint" parent_id_path=PackedInt32Array(646146326, 513670240) index="3" unique_id=789884212 instance=ExtResource("checkpoint_hint")]
+
+[node name="Room03BannerCorridor" parent="Rooms/Tier1" unique_id=964583276 instance=ExtResource("9_ujoiv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -2)
+
+[node name="Room04GuardHall" parent="Rooms/Tier1" unique_id=858871679 instance=ExtResource("10_mabmk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -56)
+
+[node name="Room05InnerGarden" parent="Rooms/Tier1" unique_id=508652553 instance=ExtResource("11_4do2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -44)
+
+[node name="WindShrine" parent="Rooms/Tier1/Room05InnerGarden" index="6" unique_id=2095574590]
+arrival_spawn_id = &""
+
+[node name="Room051WindWalk" parent="Rooms/Tier1" unique_id=1826966948 instance=ExtResource("trial_walk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 3.6, -58)
+
+[node name="RoomDimmer" type="Node" parent="Rooms/Tier1/Room051WindWalk" unique_id=1478662539]
+script = ExtResource("room_dimmer")
+brightness = 0.6
+
+[node name="Room052WindTrial" parent="Rooms/Tier1" unique_id=2046906475 instance=ExtResource("trial_arena")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 3.6, -60)
+
+[node name="RoomDimmer" type="Node" parent="Rooms/Tier1/Room052WindTrial" unique_id=2106868815]
+script = ExtResource("room_dimmer")
+brightness = 0.6
+
+[node name="Room053WindChallenge" parent="Rooms/Tier1" unique_id=1495129745 instance=ExtResource("trial_challenge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 3.6, -28)
+
+[node name="RoomDimmer" type="Node" parent="Rooms/Tier1/Room053WindChallenge" unique_id=678406048]
+script = ExtResource("room_dimmer")
+brightness = 0.6
+
+[node name="TrialWalkGate" parent="Rooms/Tier1" unique_id=479475402 node_paths=PackedStringArray("sources") instance=ExtResource("trial_stone_gate")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 24.4, 3.6, -58)
+sources = [NodePath("../Room05InnerGarden/WindShrine")]
+open_trauma = 0.0
+
+[node name="OldStairRail" type="StaticBody3D" parent="Rooms/Tier1" unique_id=1134054505]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.4, -64.2)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rooms/Tier1/OldStairRail" unique_id=718212984]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+shape = SubResource("OldStairRailShape")
+
+[node name="Balustrade" parent="Rooms/Tier1/OldStairRail" unique_id=1956943022 instance=ExtResource("old_stair_rail")]
+
+[node name="Room06TowerBase" parent="Rooms/Tier1" unique_id=1853632798 instance=ExtResource("12_p4kwa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -74)
+
+[node name="WallT03" parent="Rooms/Tier1/Room06TowerBase/World" parent_id_path=PackedInt32Array(1853632798, 816814414) index="20" unique_id=1466478246]
+collision_layer = 0
+
+[node name="RockBacking" parent="Rooms/Tier1/Room06TowerBase/World" parent_id_path=PackedInt32Array(1853632798, 816814414) index="29" unique_id=1825950666]
+multimesh = ExtResource("Room06TowerBaseRockBacking")
+
+[node name="TerrainBatch3" parent="Rooms/Tier1/Room06TowerBase/World" parent_id_path=PackedInt32Array(1853632798, 816814414) index="32" unique_id=949190613]
+multimesh = ExtResource("Room06TowerBaseTerrainBatch3")
+
+[node name="CollisionShape3D" parent="Rooms/Tier1/Room06TowerBase/TowerFight/Trigger" index="0"]
+shape = SubResource("BoxShape3D_pd35a")
+
+[node name="LegacyWindTrialExit" type="Marker3D" parent="Rooms/Tier1/Room06TowerBase" unique_id=1635710692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 5.4, -0.9)
+script = ExtResource("trial_legacy_spawn")
+spawn_id = &"level_1.wind_trial_exit"
+
+[node name="RoomDimmer" type="Node" parent="Rooms/Tier1/Room06TowerBase" unique_id=1548079741]
+script = ExtResource("room_dimmer")
+brightness = 0.6
+
+[node name="Room07SailStorage" parent="Rooms/Tier1" unique_id=1035599555 instance=ExtResource("13_hja6v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -76)
+
+[node name="Room08RelicRoom" parent="Rooms/Tier1" unique_id=1234880866 instance=ExtResource("14_j7cxw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, -28)
+
+[node name="WolfFightExitWarp" parent="Rooms/Tier1/Room08RelicRoom"]
+tutorial = ExtResource("tut_checkpoint")
+
+[node name="Room09GrandStair" parent="Rooms/Tier1" unique_id=351214024 instance=ExtResource("15_hgbn6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -60)
+
+[node name="WallP03" parent="Rooms/Tier1/Room09GrandStair/World" parent_id_path=PackedInt32Array(351214024, 1079900913) index="7" unique_id=1257643013]
+collision_layer = 0
+
+[node name="TerrainBatch10" parent="Rooms/Tier1/Room09GrandStair/World" parent_id_path=PackedInt32Array(351214024, 1079900913) index="25" unique_id=2144438915]
+multimesh = ExtResource("Room09GrandStairTerrainBatch10")
+
+[node name="TerrainBatch11" parent="Rooms/Tier1/Room09GrandStair/World" parent_id_path=PackedInt32Array(351214024, 1079900913) index="26" unique_id=887325917]
+multimesh = ExtResource("Room09GrandStairTerrainBatch11")
+
+[node name="TerrainBatch12" parent="Rooms/Tier1/Room09GrandStair/World" parent_id_path=PackedInt32Array(351214024, 1079900913) index="27" unique_id=1451123637]
+multimesh = ExtResource("Room09GrandStairTerrainBatch12")
+
+[node name="TerrainBatch13" parent="Rooms/Tier1/Room09GrandStair/World" parent_id_path=PackedInt32Array(351214024, 1079900913) index="28" unique_id=1486821235]
+multimesh = ExtResource("Room09GrandStairTerrainBatch13")
+
+[node name="TerrainBatch14" parent="Rooms/Tier1/Room09GrandStair/World" parent_id_path=PackedInt32Array(351214024, 1079900913) index="29" unique_id=2028739035]
+multimesh = ExtResource("Room09GrandStairTerrainBatch14")
+
+[node name="Room10Tier2Gate" parent="Rooms/Tier1" unique_id=1701140262 instance=ExtResource("16_k8hea")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -92)
+
+[node name="SecretZone" parent="." unique_id=429125787 node_paths=PackedStringArray("hide_when_inside", "show_when_inside", "sun", "world_environment") instance=ExtResource("26_t5yoq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 6.6, -28)
+hide_when_inside = [NodePath("../Rooms/Tier1/Room08RelicRoom/SecretCover")]
+show_when_inside = [NodePath("../SecretFillLight")]
+sun = NodePath("../WindEnvironment/Lighting/MoonLight")
+inside_sun_energy = 0.8
+inside_sun_color = Color(0.95, 0.97, 1, 1)
+blend_time = 0.0
+world_environment = NodePath("../WindEnvironment/Lighting/Environment")
+inside_environment = ExtResource("27_go2tw")
+
+[node name="Shape" parent="SecretZone" index="0"]
+shape = SubResource("BoxShape3D_yk31d")
+
+[node name="SecretFillLight" type="DirectionalLight3D" parent="." unique_id=1614403208]
+transform = Transform3D(0.5, 0, -0.8660254, -0.36600006, 0.9063078, -0.21130897, 0.7848855, 0.42261827, 0.45315385, 0, 0, 0)
+visible = false
+light_color = Color(0.72, 0.76, 0.95, 1)
+light_energy = 0.4
+
+[node name="Tier1Zone" parent="." unique_id=1958989838 instance=ExtResource("26_t5yoq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, -39)
+
+[node name="Shape" parent="Tier1Zone" index="0"]
+shape = SubResource("BoxShape3D_tier1")
+
+[node name="WindTrialGateCheckpoint" parent="." unique_id=136177402 instance=ExtResource("tier3_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 3.6, -57.2)
+checkpoint_id = &"level_1.wind_trial_gate"
+
+[node name="HeartCharm" parent="." unique_id=800094896 instance=ExtResource("heart_charm_pickup")]
+editor_description = "Bùa đầu tiên (Tâm Cáo), đặt cạnh checkpoint để dạy đổi bùa trước khi vào Thử Thách Gió (thưởng Phong Kiếm)"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 3.6, -57.2)
+charm = ExtResource("heart_charm")
+tutorial = ExtResource("tut_charm")
+persistent_id = &"level_1.heart_charm"
+
+[node name="AmbientWind" parent="." unique_id=259223168 instance=ExtResource("28_riknd")]
+wind_direction = Vector3(0.6, 0, -1)
+
+[node name="AreaTitles" type="Node" parent="." unique_id=1631060923]
+
+[node name="Zone" parent="AreaTitles" unique_id=458122764 instance=ExtResource("area_title_trigger")]
+area = ExtResource("area_wind")
+
+[node name="Tier1" parent="AreaTitles" unique_id=1770377642 instance=ExtResource("area_title_trigger")]
+area = ExtResource("area_tier_1")
+
+[node name="SpawnSeams" type="Node3D" parent="."]
+editor_description = "Ranh giới sang tier khác (ZoneSeam) và điểm xuất hiện khi từ tier kia sang."
+
+[node name="ToTier2" parent="SpawnSeams" instance=ExtResource("zone_seam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 17, -120.8)
+target_zone = "res://levels/zone_1_wind/level_1/tiers/tier_2.tscn"
+target_spawn_id = &"zone_1_wind.t2.ferry_landing"
+
+[node name="Shape" parent="SpawnSeams/ToTier2" index="0"]
+shape = SubResource("ToTier2Shape")
+
+[connection signal="combat_ready" from="." to="AreaTitles/Zone" method="announce"]
+[connection signal="player_spawned" from="." to="AmbientWind" method="set_follow_target"]
+[connection signal="player_entered" from="Tier1Zone" to="AreaTitles/Tier1" method="announce"]
+[connection signal="player_spawned" from="." to="SecretZone" method="sync_to_spawn"]
+[connection signal="player_spawned" from="." to="Tier1Zone" method="sync_to_spawn"]
+
+[editable path="Rooms/Tier1/Room02Foyer"]
+[editable path="Rooms/Tier1/Room05InnerGarden"]
+[editable path="Rooms/Tier1/Room06TowerBase"]
+[editable path="Rooms/Tier1/Room06TowerBase/TowerFight"]
+[editable path="Rooms/Tier1/Room09GrandStair"]
+[editable path="SecretZone"]
+[editable path="Tier1Zone"]
+[editable path="Rooms/Tier1/Room08RelicRoom"]
+[editable path="SpawnSeams/ToTier2"]

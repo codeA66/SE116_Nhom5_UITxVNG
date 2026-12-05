@@ -16,6 +16,8 @@ extends Node3D
 @export_flags_3d_physics var collision_mask: int = 1
 
 var _material: StandardMaterial3D
+## Dùng lại một query cho mọi tick thay vì tạo mới mỗi lần (map có vài chục bóng)
+var _query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()
 
 @onready var _mesh: MeshInstance3D = $Mesh
 @onready var _target: Node3D = get_parent()
@@ -30,8 +32,10 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	var origin := _target.global_position + Vector3.UP * 0.1
-	var query := PhysicsRayQueryParameters3D.create(origin, origin + Vector3.DOWN * max_height, collision_mask)
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	_query.from = origin
+	_query.to = origin + Vector3.DOWN * max_height
+	_query.collision_mask = collision_mask
+	var hit := get_world_3d().direct_space_state.intersect_ray(_query)
 	if hit.is_empty():
 		_mesh.visible = false
 		return
