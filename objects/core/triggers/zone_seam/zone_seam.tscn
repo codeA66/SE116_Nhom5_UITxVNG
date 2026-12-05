@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/core/triggers/zone_seam/zone_seam.gd" id="1_seam"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_seam"]
+size = Vector3(16, 8, 4)
+
+[node name="ZoneSeam" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_seam")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_seam")

@@ -29,7 +29,7 @@ func _test_story() -> void:
 	var serialized := SaveManager.to_dict(GameState.progress)
 	GameState.replace_progress(SaveManager.from_dict(serialized))
 	_check(ferry.pick_dialogue(&"greeting").resource_path.ends_with("repeat.tres"), "UT04 story flags survive save roundtrip")
-	GameState.set_checkpoint("res://levels/zone_1_wind/level_1/level_1.tscn", &"start")
+	GameState.set_checkpoint("res://levels/zone_1_wind/level_1/tiers/tier_1.tscn", &"start")
 	GameState.set_flag(&"test.story.after_checkpoint")
 	GameState.restore_checkpoint()
 	_check(GameState.has_flag(&"level_1.story.ferry_lantern"), "UT17 checkpoint retains heard story")

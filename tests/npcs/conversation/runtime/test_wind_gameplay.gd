@@ -14,7 +14,7 @@ func _run() -> void:
 		if save_signal.is_connected(SaveManager.save_game):
 			save_signal.disconnect(SaveManager.save_game)
 	GameState.replace_progress(PlayerProgress.new())
-	var level: ZoneRoot = load("res://levels/zone_1_wind/level_1/level_1.tscn").instantiate()
+	var level: ZoneRoot = load("res://levels/zone_1_wind/level_1/tiers/tier_2.tscn").instantiate()
 	var baseline := OS.get_cmdline_user_args().has("--baseline")
 	if baseline:
 		# Đối chứng: bỏ hẳn component hiệu ứng trước khi đưa map vào cây.

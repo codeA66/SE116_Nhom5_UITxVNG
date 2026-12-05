@@ -13,7 +13,7 @@ extends Node
 
 const MENU := "res://ui/menus/main/main_menu.tscn"
 const TEST_DIR := "user://test_main_menu_saves/"
-const WIND_LEVEL := "res://levels/zone_1_wind/level_1/level_1.tscn"
+const WIND_LEVEL := "res://levels/zone_1_wind/level_1/tiers/tier_1.tscn"
 
 var _fails: int = 0
 var _menu: MainMenu

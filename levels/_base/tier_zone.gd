@@ -54,6 +54,14 @@ func _ready() -> void:
 	if initialize_outside: _apply(false)
 
 
+## Player vừa được đặt vào khu (nối ZoneRoot.player_spawned): đứng sẵn trong vùng thì áp trạng thái bên trong ngay, không
+## chuyển dần. Lúc này màn còn tối và khu còn tắt xử lý nên body_entered chỉ tới sau khi màn sáng; không áp trước thì
+## người chơi thấy ánh sáng đổi dần ngay khi vào khu. Chỉ tính được với vùng hình hộp (mọi TierZone hiện dùng hộp)
+func sync_to_spawn(body: Node3D) -> void:
+	if _contains(body.global_position):
+		_apply(true, true)
+
+
 func _on_body_entered(body: Node3D) -> void:
 	if body is Player:
 		_apply(true)
@@ -66,7 +74,20 @@ func _on_body_exited(body: Node3D) -> void:
 		player_exited.emit()
 
 
-func _apply(inside: bool) -> void:
+func _contains(point: Vector3) -> bool:
+	for child: Node in get_children():
+		var shape_node := child as CollisionShape3D
+		if shape_node == null or not shape_node.shape is BoxShape3D:
+			continue
+		var local := shape_node.global_transform.affine_inverse() * point
+		var half := (shape_node.shape as BoxShape3D).size * 0.5
+		if absf(local.x) <= half.x and absf(local.y) <= half.y and absf(local.z) <= half.z:
+			return true
+	return false
+
+
+## instant: đổi ánh sáng ngay, không tween (lúc vừa vào khu)
+func _apply(inside: bool, instant: bool = false) -> void:
 	for node in hide_when_inside:
 		if is_instance_valid(node):
 			node.visible = not inside
@@ -86,7 +107,7 @@ func _apply(inside: bool) -> void:
 		_tween.kill()
 	var energy := inside_sun_energy if inside else _outside_energy
 	var color := inside_sun_color if inside else _outside_color
-	if blend_time <= 0.0:
+	if blend_time <= 0.0 or instant:
 		sun.light_energy = energy
 		sun.light_color = color
 		return

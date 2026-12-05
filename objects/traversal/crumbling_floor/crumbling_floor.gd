@@ -29,9 +29,16 @@ func _ready() -> void:
 		return
 	_apply_size()
 	_detector.body_entered.connect(_on_body_entered)
+	state_machine.state_changed.connect(_on_floor_state_changed)
 
 
 func _physics_process(delta: float) -> void:
+	var state := state_machine.current_state as CrumblingFloorState
+	# State đứng yên (ô lành) không có việc mỗi tick: tắt xử lý tới lần đổi state sau (có người bước lên).
+	# Map Gió có hàng chục ô, đa số nằm yên suốt
+	if state != null and not state.needs_physics():
+		set_physics_process(false)
+		return
 	state_machine.physics_update(delta)
 
 
@@ -68,6 +75,11 @@ func _apply_size() -> void:
 		m.size = Vector3(maxf(size.x - visual_gap, 0.05), size.y, maxf(size.z - visual_gap, 0.05))
 		mesh.mesh = m
 		mesh.position.y = -size.y * 0.5
+
+
+## Đổi state thì bật lại xử lý; tick đầu tiên tự tắt nếu state mới không cần
+func _on_floor_state_changed(_from: StringName, _to: StringName) -> void:
+	set_physics_process(true)
 
 
 func _on_body_entered(_body: Node3D) -> void:

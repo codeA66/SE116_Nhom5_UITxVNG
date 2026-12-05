@@ -2,7 +2,7 @@ class_name ItemNotice
 extends Control
 ## Banner "Nhận được" ở trên màn hình khi người chơi nhặt / nhận một vật (bùa, sau này vật phẩm khác).
 ## Nghe GameState.item_received, nên vật mới chỉ cần gọi GameState.announce_item(), không sửa file này.
-## Nhận liền nhiều vật thì xếp hàng hiện lần lượt. Hiệu năng: không có _process, chỉ chạy tween khi đang hiện.
+## Nhận vật mới lúc banner đang hiện thì thay ngay (hoặc xếp hàng nếu tắt replace_current). Hiệu năng: không có _process, chỉ chạy tween khi đang hiện.
 
 ## Banner vừa hiện / vừa ẩn hẳn (âm thanh, hiệu ứng nối vào đây)
 signal shown(display_name: String)
@@ -15,6 +15,9 @@ signal hidden_done
 @export_range(0.05, 2.0, 0.05) var fade_out_time: float = 0.45
 ## Banner trượt từ trên xuống bấy nhiêu pixel lúc hiện
 @export var slide_distance: float = 24.0
+## Nhận vật mới khi banner đang hiện: bật = thay ngay bằng vật mới (nhặt liền nhiều bùa không phải chờ);
+## tắt = xếp hàng hiện lần lượt
+@export var replace_current: bool = true
 
 var _queue: Array[Dictionary] = []
 var _busy: bool = false
@@ -47,7 +50,12 @@ func get_current_name() -> String:
 
 
 func _on_item_received(display_name: String, icon: Texture2D) -> void:
-	_queue.append({"name": display_name, "icon": icon})
+	var entry: Dictionary = {"name": display_name, "icon": icon}
+	if _busy and replace_current:
+		_queue.clear()
+		_play(entry)
+		return
+	_queue.append(entry)
 	if not _busy:
 		_show_next()
 
@@ -58,8 +66,12 @@ func _show_next() -> void:
 		_panel.visible = false
 		hidden_done.emit()
 		return
+	_play(_queue.pop_front())
+
+
+## Hiện một vật từ đầu (trượt xuống, đứng yên, mờ đi); đang hiện vật khác thì cắt ngang
+func _play(entry: Dictionary) -> void:
 	_busy = true
-	var entry: Dictionary = _queue.pop_front()
 	_name.text = entry.name
 	_icon.texture = entry.icon
 	_icon.visible = entry.icon != null

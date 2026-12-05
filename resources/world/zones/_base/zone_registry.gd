@@ -16,9 +16,19 @@ func get_location_name(scene_path: String) -> String:
 	if scene_path.is_empty() and hub:
 		return hub.display_name
 	for zone in _all():
-		if zone.scene_path == scene_path:
+		if zone.owns_scene(scene_path):
 			return zone.display_name
 	return unknown_name
+
+
+## Scene thật của checkpoint đã lưu: scene cũ đã tách (save trước khi chia map theo tier) thì trả scene mới chứa
+## spawn_id đó, còn lại giữ nguyên
+func resolve_checkpoint_zone(scene_path: String, spawn_id: StringName) -> String:
+	for zone in _all():
+		var resolved := zone.resolve_legacy_scene(scene_path, spawn_id)
+		if not resolved.is_empty():
+			return resolved
+	return scene_path
 
 
 func _all() -> Array[ZoneData]:

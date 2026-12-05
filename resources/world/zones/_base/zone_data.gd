@@ -14,10 +14,32 @@ extends AreaData
 @export var cleared_flag: StringName
 ## Kiểu hình màn năng lượng ở cổng hub (GateVeilStyle); để trống = màn mặc định theo màu khu
 @export var gate_style: Resource
+## Scene khác cũng thuộc khu này (tier sau, đấu trường riêng...): menu hồ sơ, màn tải nhận ra là khu này
+@export var extra_scene_paths: PackedStringArray = PackedStringArray()  # Không dùng []: bản export release làm mất giá trị đã lưu
+## Scene cũ của khu đã tách / đổi chỗ: save còn lưu checkpoint ở scene cũ thì chuyển sang scene mới (ZoneRedirect)
+@export var legacy_redirects: Array[ZoneRedirect] = []
 
 
 func has_scene() -> bool:
 	return not scene_path.is_empty() and ResourceLoader.exists(scene_path)
+
+
+## Scene này thuộc khu (scene chính hoặc một scene phụ)
+func owns_scene(path: String) -> bool:
+	return not path.is_empty() and (path == scene_path or extra_scene_paths.has(path))
+
+
+## Scene đang chứa checkpoint của save: scene cũ thì trả scene mới theo legacy_redirects, không thì trả "" (không phải của khu)
+func resolve_legacy_scene(path: String, spawn_id: StringName) -> String:
+	var fallback := ""
+	for redirect: ZoneRedirect in legacy_redirects:
+		if redirect == null or redirect.from_scene != path:
+			continue
+		if redirect.spawn_ids.has(String(spawn_id)):
+			return redirect.to_scene
+		if redirect.spawn_ids.is_empty():
+			fallback = redirect.to_scene
+	return fallback
 
 
 func is_cleared() -> bool:

@@ -18,6 +18,7 @@ const META_FILE := "save_meta.cfg"
 ## File save trước khi có nhiều ô: tự chuyển sang ô 1 lần đầu chạy bản mới
 const LEGACY_PATH := "user://savegame.json"
 const PHYSICS_DRAIN := preload("res://ui/transition/scene_physics_drain.gd")
+const ZONE_REGISTRY_PATH := "res://resources/world/zones/zone_registry.tres"
 ## Tăng khi đổi định dạng file, kèm xử lý chuyển đổi trong from_dict
 const SAVE_VERSION := 7
 
@@ -240,10 +241,12 @@ func from_dict(data: Dictionary) -> PlayerProgress:
 	# Từ version 2. Save version 1 không có checkpoint: bắt đầu ở khu đầu tiên
 	var checkpoint: Variant = data.get("checkpoint", {})
 	if checkpoint is Dictionary:
-		var zone := str((checkpoint as Dictionary).get("zone", ""))
+		var spawn := StringName(str((checkpoint as Dictionary).get("spawn", "")))
+		# Map đã tách theo tier: save cũ lưu scene gộp thì đổi sang scene tier chứa checkpoint đó
+		var zone := _zone_registry().resolve_checkpoint_zone(str((checkpoint as Dictionary).get("zone", "")), spawn)
 		if _is_valid_scene_path(zone):
 			progress.checkpoint_zone = zone
-			progress.checkpoint_spawn_id = StringName(str((checkpoint as Dictionary).get("spawn", "")))
+			progress.checkpoint_spawn_id = spawn
 	# Save cũ chưa có tiền: bắt đầu từ 0
 	var currencies: Variant = data.get("currencies", {})
 	if currencies is Dictionary:
@@ -381,6 +384,11 @@ func _load_resource(path: String) -> Resource:
 		push_warning("SaveManager: bỏ qua đường dẫn không hợp lệ '%s'" % path)
 		return null
 	return load(path)
+
+
+## Danh sách khu, chỉ cần khi đọc save nên tải lúc dùng (autoload không giữ thêm tài nguyên)
+func _zone_registry() -> ZoneRegistry:
+	return load(ZONE_REGISTRY_PATH) as ZoneRegistry
 
 
 func _is_valid_scene_path(path: String) -> bool:
