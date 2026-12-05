@@ -15,6 +15,9 @@ signal combat_ready
 ## Tắt bóng đổ của mesh nhỏ hơn ngưỡng này (m) một lần lúc vào khu (SmallShadowFilter). 0 = giữ nguyên mọi bóng.
 ## Chạy trước ShaderWarmup nên warmup cũng bớt tổ hợp bóng phải biên dịch
 @export_range(0.0, 20.0, 0.05, "or_greater", "suffix:m") var small_shadow_max_size: float = 1.5
+## Scene khu sẽ tới (tier kế của map) tải ngầm sau khi khu này sẵn sàng, để lúc sang chỉ còn dựng scene.
+## Mỗi khu tải ngầm chiếm thêm bộ nhớ; chỉ ghi khu người chơi chắc chắn đi tiếp
+@export var prefetch_zones: PackedStringArray = PackedStringArray()  # Không dùng []: bản export release làm mất giá trị đã lưu
 
 var _combat_ready: bool = false
 
@@ -60,6 +63,9 @@ func _ready() -> void:
 	player.set_controls_enabled(controls_were_enabled)
 	_combat_ready = true
 	combat_ready.emit()
+	# Sau khi màn sáng mới tải ngầm: không tranh luồng tải với chính khu này
+	for path: String in prefetch_zones:
+		SceneManager.prefetch_zone(path)
 
 
 func is_combat_ready() -> bool:

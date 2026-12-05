@@ -114,8 +114,9 @@ func _fit_to_visuals() -> void:
 	var box := AABB()
 	var has_box := false
 	for node: Node in sleeper.find_children("*", "VisualInstance3D", true, false):
-		# top_level (bóng chân, VFX tách khỏi cha) có thể nằm ở bất kỳ đâu: tính vào sẽ phình vùng ra cả map
-		if node == self or (node as Node3D).top_level:
+		# Hình tách khỏi cha (top_level: bóng chân, dấu dịch chuyển...) có thể nằm ở bất kỳ đâu: tính vào sẽ phình vùng
+		# ra cả map và quái không bao giờ ngủ. Phải xét cả node cha vì con của node top_level cũng bị tách theo
+		if node == self or _is_detached(node as Node3D):
 			continue
 		var visual := node as VisualInstance3D
 		var local_box: AABB = to_local * visual.global_transform * visual.get_aabb()
@@ -123,3 +124,13 @@ func _fit_to_visuals() -> void:
 		has_box = true
 	if has_box:
 		aabb = box.grow(margin)
+
+
+## Node hoặc một node cha (dưới sleeper) đặt top_level: vị trí không còn đi theo sleeper
+func _is_detached(node: Node3D) -> bool:
+	var current: Node = node
+	while current != null and current != sleeper:
+		if current is Node3D and (current as Node3D).top_level:
+			return true
+		current = current.get_parent()
+	return false

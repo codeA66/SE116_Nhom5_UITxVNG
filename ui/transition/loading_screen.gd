@@ -60,11 +60,12 @@ func _process(delta: float) -> void:
 
 
 func supports_zone(path: String) -> bool:
-	return path == WIND.scene_path or path == FIRE.scene_path
+	# Map chia nhiều scene tier: tier nào cũng dùng màn tải của map đó
+	return WIND.owns_scene(path) or FIRE.owns_scene(path)
 
 
 func present(path: String, duration: float) -> void:
-	_is_fire = path == FIRE.scene_path
+	_is_fire = FIRE.owns_scene(path)
 	_elapsed = 0.0
 	_target_progress = 0.0
 	_progress.value = 0.0

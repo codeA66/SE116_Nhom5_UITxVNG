@@ -14,7 +14,7 @@ extends Node
 ##      Bù lại lần nữa (hồi sinh): không nhân đôi vũ khí / kỹ năng.
 
 const HUB: String = "res://levels/temple_center/hub/hub.tscn"
-const WIND: String = "res://levels/zone_1_wind/level_1/level_1.tscn"
+const WIND: String = "res://levels/zone_1_wind/level_1/tiers/tier_1.tscn"
 const FIRE: String = "res://levels/zone_2_fire/tier_1/tier_1.tscn"
 ## Chừa thời gian cho các ca kiểm tra trước UC7 trong giới hạn 240 giây của CI.
 const PORTAL_BUDGET_MS: int = 180_000

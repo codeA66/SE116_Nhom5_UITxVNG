@@ -2,7 +2,7 @@ extends Node
 ## Boss gục phải kết thúc toàn bộ 4 khỉ grunt cạnh boss + 6 khỉ trên chòi, không triệu hồi thêm khỉ và không ảnh hưởng phòng khác.
 
 const TEST_MAP: String = "res://levels/zone_1_wind/level_1/rooms/tier_3/tier3_test.tscn"
-const MAIN_MAP: String = "res://levels/zone_1_wind/level_1/level_1.tscn"
+const MAIN_MAP: String = "res://levels/zone_1_wind/level_1/tiers/tier_3.tscn"
 var _checks: int = 0
 var _failures: PackedStringArray = []
 

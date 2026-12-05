@@ -22,9 +22,15 @@ class Spirit:
 @export var monkey_origin: Marker3D
 @export var wolf_origin: Marker3D
 @export var bear_origin: Marker3D
-@export var wolf_room: Node3D
-@export var bear_room: Node3D
-@export var wolf_cover: Node3D
+## Phòng sói (tier 1) và phòng gấu (tier 2) nằm ở scene tier khác: chỉ tải về khi cảnh hồn sắp chạy
+@export var wolf_room: RemoteRoomView
+@export var bear_room: RemoteRoomView
+## Nắp che phòng bí mật của sói, tìm trong phòng đã tải (đường dẫn tính từ gốc phòng)
+@export var wolf_cover_path: NodePath = ^"SecretCover"
+## Thứ ngoài phòng chính vẫn lọt khung quay (map cũ là một scene nên luôn có): phòng bên cạnh mượn từ tier khác
+## (RemoteRoomView, tải cùng lúc với phòng chính) hoặc node của khu này đang bị TierZone ẩn (biển...). Chỉ hiện lúc quay
+@export var wolf_backdrop: Array[Node3D] = []
+@export var bear_backdrop: Array[Node3D] = []
 @export var monkey_camera_offset: Vector3 = Vector3(11, 21, 16)
 @export var wolf_camera_offset: Vector3 = Vector3(8, 16, 12)
 @export var bear_camera_offset: Vector3 = Vector3(10, 18, 14)
@@ -88,12 +94,15 @@ func _ready() -> void:
 	if zone:
 		zone.combat_ready.connect(_refresh_gate)
 	_set_portal(GameState.has_flag(PORTAL_FLAG))
+	# Vào khu khi đã đủ ba trận: báo tải phòng ngay để ShaderWarmup của khu biên dịch luôn vật liệu phòng
+	_request_remote_rooms()
 
 
 func _exit_tree() -> void:
 	_restore_room()
 	if _running:
 		_restore_gameplay()
+	_release_remote_rooms()
 
 
 func is_portal_open() -> bool:
@@ -112,6 +121,7 @@ func try_begin(actor: Player) -> bool:
 	if king_encounter and not king_encounter.is_victory_presentation_finished():
 		return false
 	_running = true
+	_request_remote_rooms()
 	_player = actor
 	_old_camera = get_viewport().get_camera_3d()
 	_controls_were_enabled = actor.controls_enabled
@@ -145,6 +155,8 @@ func _refresh_gate() -> void:
 		return
 	_set_portal(GameState.has_flag(PORTAL_FLAG))
 	if not _opened and _three_defeated():
+		# Tải ngầm trong lúc trận khỉ còn trình diễn chiến thắng, tới lượt quay thường đã xong
+		_request_remote_rooms()
 		_start_nearby.call_deferred()
 
 
@@ -164,8 +176,10 @@ func _play() -> void:
 	shot_started.emit(&"monkey")
 	var departure: Vector3 = await _reveal_spirit(_spirits[0], monkey)
 	await _travel(_spirits[0], departure, _orbit_point(center, 0.0, 0, 1.9), monkey_rise, 1.15)
-	await _remote(&"wolf", wolf_origin, wolf_room, wolf_cover, center, 1, wolf_framing_offset, wolf_camera_offset)
-	await _remote(&"bear", bear_origin, bear_room, null, center, 2, bear_framing_offset, bear_camera_offset)
+	await _remote(&"wolf", wolf_origin, wolf_room, wolf_cover_path, wolf_backdrop, center, 1, wolf_framing_offset,
+		wolf_camera_offset)
+	await _remote(&"bear", bear_origin, bear_room, ^"", bear_backdrop, center, 2, bear_framing_offset,
+		bear_camera_offset)
 
 	_place_camera(center, group_camera_offset * orbit_camera_start_scale)
 	shot_started.emit(&"orbit")
@@ -189,14 +203,27 @@ func _play() -> void:
 	GameState.set_flag(PORTAL_FLAG)
 	_restore_room()
 	_restore_gameplay()
+	_release_remote_rooms()
 	_running = false
 	_set_portal(true)
 	portal_opened.emit()
 
 
-func _remote(shot: StringName, start: Marker3D, room: Node3D, cover: Node3D, center: Vector3,
-		index: int, framing_offset: Vector3, camera_offset: Vector3) -> void:
-	_show_room(room, cover)
+func _remote(shot: StringName, start: Marker3D, view: RemoteRoomView, cover_path: NodePath, backdrop: Array[Node3D],
+		center: Vector3, index: int, framing_offset: Vector3, camera_offset: Vector3) -> void:
+	var room: Node3D = await view.acquire() if view else null
+	var cover: Node3D = null
+	if room and not cover_path.is_empty():
+		cover = room.get_node_or_null(cover_path) as Node3D
+	if room:
+		_show_room(room, cover)
+	for item: Node3D in backdrop:
+		if item is RemoteRoomView:
+			var extra: Node3D = await (item as RemoteRoomView).acquire()
+			if extra:
+				_show_room(extra, null)
+		elif is_instance_valid(item):
+			_show_room(item, null)
 	var origin: Vector3 = start.global_position if start else center + Vector3(4.5 * index, -orbit_height, -3.5)
 	var focus: Vector3 = origin + framing_offset
 	_place_camera(focus, camera_offset)
@@ -210,6 +237,12 @@ func _remote(shot: StringName, start: Marker3D, room: Node3D, cover: Node3D, cen
 		0.0, 1.0, remote_rise * phase_time_scale)
 	await lift.finished
 	_restore_room()
+	# Quay xong phòng này: gỡ luôn, không giữ cả phòng trong bộ nhớ tới hết cảnh
+	if view:
+		view.release()
+	for item: Node3D in backdrop:
+		if item is RemoteRoomView:
+			(item as RemoteRoomView).release()
 
 	_show_monkey_room()
 	_place_camera(center, group_camera_offset)
@@ -422,3 +455,24 @@ func _set_portal(active: bool) -> void:
 	_portal.set_active(active)
 	_rift.visible = active
 	_reveal_rift(1.0 if active else 0.0)
+
+
+func _request_remote_rooms() -> void:
+	if _opened or not _three_defeated():
+		return
+	for view: RemoteRoomView in _remote_views():
+		view.request()
+
+
+func _release_remote_rooms() -> void:
+	for view: RemoteRoomView in _remote_views():
+		view.release()
+
+
+## Mọi phòng mượn của cảnh: phòng chính của từng lượt quay và phòng nền bên cạnh
+func _remote_views() -> Array[RemoteRoomView]:
+	var views: Array[RemoteRoomView] = []
+	for item: Node3D in [wolf_room, bear_room] + wolf_backdrop + bear_backdrop:
+		if is_instance_valid(item) and item is RemoteRoomView:
+			views.append(item as RemoteRoomView)
+	return views

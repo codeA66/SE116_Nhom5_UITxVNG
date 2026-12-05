@@ -120,6 +120,63 @@ Kiểm hành vi thật (map Gió):
   - Trước sửa: 7,6–14,6 ms (2 lần chạy ngay sau đó, máy đang nóng), các lần trước 5,1–8,9 ms.
   - Ước tính thận trọng: **giảm khoảng 40–60%**.
 
+## 3b. Việc 7: tách map Gió theo tier (05/12/2026, chưa commit)
+
+`levels/zone_1_wind/level_1/level_1.tscn` (một scene cho cả 3 tier) đã xoá, thay bằng 3 scene `ZoneRoot` trong
+`levels/zone_1_wind/level_1/tiers/`, giống cách map Lửa làm:
+
+| Scene | Gồm | Sang tier khác |
+|---|---|---|
+| `wind_environment.tscn` | Ánh sáng, biển mây, đảo nền, lưới an toàn (cả 3 tier dùng chung) | — |
+| `tier_1.tscn` | 15 phòng tier 1, vùng bí mật, checkpoint, bùa máu | Đi thuyền: `ZoneSeam` ở bến (z −120,8) → `zone_1_wind.t2.ferry_landing` |
+| `tier_2.tscn` | Phòng 10 (thuyền đậu sẵn), 9 phòng tier 2, đấu trường laser + sàn sụp, sân rùa | Sân rùa: seam z −364 → `zone_1_wind.t3.court_arrival` |
+| `tier_3.tscn` | Vườn Khỉ, cầu, cảnh hồn 3 boss | Sân rùa: seam z −358 → `zone_1_wind.t2.court_return` |
+
+- **Tải ngầm: đã tắt (chốt 05/12/2026).** Code vẫn còn (`ZoneRoot.prefetch_zones` → `SceneManager.prefetch_zone`,
+  `load_threaded_request`) nhưng không tier nào điền `prefetch_zones`, test TC9 bắt nếu ai bật lại.
+  - Lý do: khi bật, thoát game (headless, tier 2) bị crash hoặc treo 4/60 lần. Không có symbol debug nên chưa rõ nguyên
+    nhân. Tắt đi thì 1/112 lần (một lần segfault khi gọi `clear_prefetched` ngay trước lúc thoát;
+    lượt 24 lần cuối với cấu hình đã chốt: 0/24). Map Lửa: 0/24. Lỗi chỉ xảy ra lúc tắt game, không lúc đang chơi.
+  - Giá phải trả: qua ranh giới hiện màn tải có hình thay vì chỉ mờ màn. Bật tải ngầm: 1,3–1,7 s; tắt: 1,1–3,7 s
+    (đo trên test tuyến, máy dev, tuỳ lượt).
+- **Biển của phòng 01:** mặt biển 900 m và vùng chết khi rơi (`Water` dựng lúc `_ready`) trước đây phủ cả map. Tier 2, 3
+  có node `Sea` riêng (cùng thông số), ẩn trong `Tier2Zone` / `Tier3Zone` như cũ.
+- **Cảnh hồn 3 boss (tier 3):** phòng sói (tier 1) và phòng gấu (tier 2) không còn nằm sẵn trong khu.
+  - `RemoteRoomView` (`objects/world/camera_cutscene/remote_room_view/`) tải ngầm phòng khi đủ 3 cờ boss, dựng lúc quay
+    và gỡ ngay sau đó.
+  - `wolf_backdrop` / `bear_backdrop` thêm những thứ map cũ lọt khung quay: phòng 03 bên cạnh, mặt biển.
+  - So ảnh chụp map cũ với bản mới ở các khung 3, 40, 90, 130: giống nhau.
+- **Save cũ:** `ZoneData.legacy_redirects` (`ZoneRedirect`) đổi checkpoint lưu ở `level_1.tscn` sang tier chứa id đó.
+  `SaveManager.from_dict` gọi `ZoneRegistry.resolve_checkpoint_zone`. Id không có trong danh sách thì về tier 1.
+- **Màn tải, menu hồ sơ:** nhận cả 3 scene là "Khu Gió" (`ZoneData.extra_scene_paths`, `owns_scene`).
+
+Kết quả đo:
+
+| | Map cũ | Tách tier |
+|---|---|---|
+| Vào khu lần đầu (headless, source, 2 lượt) | 6,5–7,0 s | 3,9–4,3 s |
+| Nạp lại khu (hồi sinh, headless) | 1,46 s | 0,63–0,76 s |
+| Đi thuyền sang tier 2 (headless, không tải ngầm) | — (cùng khu) | 1,31 s |
+| Sân rùa sang tier 3 / về tier 2 (headless, không tải ngầm) | — | 2,44 / 1,07 s |
+| Frame dài nhất 3 s đầu tier 1 (headless, không tải ngầm) | — | 7,8 ms (0 frame > 50 ms) |
+
+Kiểm tra:
+- Test tuyến `tests/levels/wind_map/tier_split/test_tier_route.tscn`, 48 kiểm tra: PASS trên source và trên bản release
+  thật.
+- `test_tier_split` (336 kiểm tra cấu trúc) PASS.
+- Test liên quan PASS, trừ `test_main_menu` UC7: hỏng sẵn trên code gốc (menu chọn sẵn "Tiếp tục").
+  `test_resource_lifecycle` TC7 hỏng khi còn tải ngầm, tắt tải ngầm thì PASS (30/30).
+- Quét vệt loang: không có cặp mới do tách. 3 cặp mặt đáy tường trong `laser_arena.tscn` (file không sửa) chỉ lộ ra vì map
+  cũ không quét tới phòng này.
+
+**Lỗi bản export tìm được khi kiểm (đã sửa):** `@export var x: PackedStringArray = []` làm bản export release mất giá trị
+đã lưu trong scene / `.tres` (mảng thành rỗng; editor chạy đúng). Phải viết `= PackedStringArray()`. Tái hiện và kiểm
+lại trên bản release thật.
+
+**Lỗi engine (chưa xử lý):** tải bằng `load_threaded_request` một scene có script preload tài nguyên (ví dụ
+`wind_shrine_visual.gd`) thì lúc thoát game Godot báo vài chục ObjectDB bị rò. Số này không tăng khi tải nhiều lần. Màn
+tải có hình đã dùng cách tải này từ trước. Test TC7 bắt được khi tier 1 còn tải ngầm tier 2.
+
 ## 4. Đã thử và loại
 
 - **Tắt bóng phông nền ở Hub** (`temple_backdrop`, 35 mesh): số tam giác giảm từ 0,94–1,09 triệu xuống 0,48–0,63 triệu.
@@ -137,7 +194,7 @@ Kiểm hành vi thật (map Gió):
 | 4 | ~~Sàn vỡ chỉ chạy vật lý khi có người bước lên~~ (đã làm) | Dễ | Thấp |
 | 5 | ~~Hurtbox, bóng dưới chân: bỏ việc chạy và tạo object mỗi tick~~ (đã làm) | Dễ | Thấp |
 | 6 | Boss và quái lớn chỉ tải khi trận bắt đầu | Trung bình–Khó | Trung bình (~2 s tải) |
-| 7 | Chia map Gió theo tier, tải tier sau khi tới gần | Khó | Cao (A giảm 1/3–1/2) |
+| 7 | ~~Chia map Gió theo tier, tải tier sau khi tới gần~~ (đã làm 05/12, mục 3b) | Khó | Vào khu 6,5–7,0 → 3,9–4,3 s |
 | 8 | Gộp bản sao warmup trùng shader (1.800 có thể còn vài trăm) | Khó, cần kiểm API | Cao cho lần đầu và web |
 
 ## 6. Cách đo
