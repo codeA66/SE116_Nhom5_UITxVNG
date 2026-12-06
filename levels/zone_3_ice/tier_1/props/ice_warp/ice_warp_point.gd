@@ -48,7 +48,12 @@ func _travel(player: Player, target: Node3D) -> void:
 
 ## Chỉ tìm lúc bấm (một lần), không quét mỗi frame
 func _find_target() -> Node3D:
-	for n in get_tree().get_nodes_in_group(TARGET_GROUP):
+	return find_target(get_tree(), target_name)
+
+
+## Điểm đến tên target_name trong group warp_target (dùng chung cho cổng bấm và cổng đi vào)
+static func find_target(tree: SceneTree, target_name: StringName) -> Node3D:
+	for n in tree.get_nodes_in_group(TARGET_GROUP):
 		if n.name == target_name:
 			return n as Node3D
 	return null

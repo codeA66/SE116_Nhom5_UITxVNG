@@ -19,8 +19,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_spike_sea_m.glb" id="17_0ilcj"]
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_floe_small.glb" id="18_ew5so"]
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/snow_bank_corner_pier.glb" id="19_s0mjh"]
-[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ice_warp_boat.tscn" id="20_r675t"]
-[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ice_warp_boat.gd" id="21_y0fxb"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_warp/boat/ice_warp_boat.tscn" id="20_r675t"]
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/boat/ice_warp_boat.gd" id="21_y0fxb"]
 [ext_resource type="PackedScene" path="res://objects/core/checkpoint/ice/ice_checkpoint.tscn" id="22_8tcp5"]
 [ext_resource type="Script" path="res://objects/core/checkpoint/checkpoint.gd" id="23_4m3qg"]
 [ext_resource type="Script" path="res://objects/core/checkpoint/wind_shrine_visual.gd" id="24_egcpa"]
@@ -29,7 +29,7 @@
 
 [ext_resource type="Resource" path="res://resources/player/items/keys/ferry_bell.tres" id="bell_item"]
 [ext_resource type="Script" path="res://components/core/interaction/interactable_component.gd" id="call_area"]
-[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ice_ferry_call.gd" id="call_script"]
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ferry/ice_ferry_call.gd" id="call_script"]
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_ferry_post.glb" id="post"]
 
 [sub_resource type="SphereShape3D" id="CallRange"]

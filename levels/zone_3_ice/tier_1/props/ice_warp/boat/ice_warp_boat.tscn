@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ice_warp_boat.gd" id="1_script"]
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/boat/ice_warp_boat.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_ferry.glb" id="2_model"]
 [ext_resource type="Script" path="res://components/core/interaction/interactable_component.gd" id="3_interact"]
-[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ferry_ride/ferry_ride.gd" id="4_ride"]
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ferry/ferry_ride/ferry_ride.gd" id="4_ride"]
 
 [sub_resource type="BoxShape3D" id="RangeShape"]
 size = Vector3(3.0, 3.0, 10.0)

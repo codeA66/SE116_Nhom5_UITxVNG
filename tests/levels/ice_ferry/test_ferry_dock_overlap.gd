@@ -6,7 +6,7 @@ extends Node3D
 ##  UC3 Phà ở xa bến đích (> 3 m) không bị ẩn; bến đích không có phà thì cảnh đi phà vẫn chạy bình thường.
 ## Không ghi save thật.
 
-const BOAT_SCENE: PackedScene = preload("res://levels/zone_3_ice/tier_1/props/ice_warp/ice_warp_boat.tscn")
+const BOAT_SCENE: PackedScene = preload("res://levels/zone_3_ice/tier_1/props/ice_warp/boat/ice_warp_boat.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
 
 var _failed: bool = false
