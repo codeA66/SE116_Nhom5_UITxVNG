@@ -1,42 +1,41 @@
 extends Node
-## Unit test ghép Lửa vào vũ khí (Kiếm Lửa, Cung Lửa). Viết TRƯỚC khi code (TDD).
+## Unit test Kiếm Lửa (vũ khí riêng mang sẵn Lửa, fire_sword.tres). Cung Lửa không còn test ở đây (không dùng).
 ## Chạy: mở tests/fire/fusion_fire/test_fusion_fire.tscn rồi F6, hoặc headless. Tự ngắt tự lưu, không ghi save thật.
 ##
 ## ===== USE CASE =====
 ## UC1 Kiếm Lửa: chỉ nhát CUỐI combo làm cháy thứ dễ cháy trong vùng chém; các nhát trước chém thường.
 ##     Sát thương không đổi (luật 1 máu mỗi nhát); cháy thì thêm tick như thường.
-## UC2 Chưa ghép Lửa: chém không làm cháy.
-## UC3 Ghép Lửa vào vũ khí thì kỹ năng Phun Lửa (Q) bị khoá; tháo ra dùng lại được.
-## UC4 Cung Lửa: tên trúng đâu thì bùng lửa ~1 m quanh chỗ trúng, đốt thứ dễ cháy ở đó (mục tiêu và vật đứng cạnh).
-## UC5 Tên trúng vật không có máu (thùng gỗ) cũng bùng lửa.
-## UC6 Vùng lửa dùng object pool: dùng liên tục không tạo node mới, xong tự trả về pool.
-## UC7 Kiếm Lửa + Cung Gió cùng lúc: chém cho quái cháy rồi bắn tên gió -> Lốc Lửa đốt quái đứng cạnh.
-## UC8 Thông số cực đoan (vùng chém, bán kính bùng) vẫn đúng.
+## UC2 Cầm kiếm thường: chém không làm cháy.
+## UC3 Cầm Kiếm Lửa không khoá Phun Lửa (Q); Lửa không ghép được vào kiếm (đã có Kiếm Lửa).
+## UC4 Kiếm Lửa + Cung Gió cùng lúc: chém cho quái cháy rồi bắn tên gió -> Lốc Lửa đốt quái đứng cạnh.
+## UC5 Vùng lửa dùng object pool: chém liên tục không tạo node mới, xong tự trả về pool, không để lại lửa.
+## UC6 Thông số cực đoan của vùng chém vẫn đúng.
+## UC7 Nhận thêm vũ khí cùng nhóm khi đang cầm vũ khí khác (nhặt, lệnh dev "Mở hết"): vũ khí trên tay và dấu
+##     "Đang trang bị" trong Tab luôn khớp, không tự đổi; vũ khí mới vào danh sách đã có. Ô còn trống thì nhận là vào ô.
+## UC8 Đổi Kiếm <-> Kiếm Lửa (Tab, hoặc được tặng khi vào khu): HUD nghe fusion_changed được báo nguyên tố mới.
+## UC9 Cầm Kiếm Lửa: vùng lửa bén ở nhát cuối dùng hình riêng của Kiếm Lửa (ẩn hình mặc định của FireTouch).
 ##
 ## ===== TEST CASE =====
-## TC1 (UC1) Ghép Lửa vào kiếm, chém Dummy1 đủ combo: sau nhát 1 và 2 chưa cháy; sau nhát cuối cháy; mỗi nhát -1 máu.
-## TC2 (UC2) Tháo Lửa, chém đủ combo: không cháy.
-## TC3 (UC3) Ghép Lửa vào kiếm: is_ability_fused(flame_breath) đúng, bấm Q không vào FlameBreath; tháo ra bấm Q vào được.
-## TC4 (UC4) Ghép Lửa vào cung, bắn Enemy (đứng hình), CrateA đặt cạnh Enemy 0.8 m: cả Enemy và CrateA cháy.
-## TC5 (UC5) Bắn thẳng vào CrateA (không có quái quanh): CrateA cháy.
-## TC6 (UC6) Gọi hiệu ứng cung 10 lần liên tiếp: số FireTouch trong pool không vượt pool_size + số đang bận; hết lượt
-##           thì mọi FireTouch trả về pool (không còn đang bận).
-## TC7 (UC7) Lửa vào kiếm + Gió vào cung, EnemyRow2 đứng cạnh Enemy 1.5 m: chém Enemy đủ combo (cháy), bắn tên vào Enemy
+## TC1 (UC1) Cầm Kiếm Lửa, chém Dummy1 đủ combo: sau nhát 1 và 2 chưa cháy; sau nhát cuối cháy; mỗi nhát -1 máu.
+## TC2 (UC2) Cầm kiếm thường, chém đủ combo: không cháy.
+## TC3 (UC3) fuse(Lửa, kiếm) bị từ chối; cầm Kiếm Lửa: is_ability_fused(flame_breath) sai, bấm Q vào FlameBreath.
+## TC7 (UC4) Lửa vào kiếm + Gió vào cung, EnemyRow2 đứng cạnh Enemy 1.5 m: chém Enemy đủ combo (cháy), bắn tên vào Enemy
 ##           -> EnemyRow2 cháy.
-## TC8 (UC8) Vùng chém đẩy xa 6 m -> chém đủ combo không cháy; vùng chém 8 x 4 x 8 m -> Dummy2 (cách ~3 m) cháy;
-##           bán kính bùng 0.2 m -> thùng cách 0.8 m không cháy; bán kính 5 m -> thùng cách 3 m cháy.
-## TC9  (UC6) Bắn 3 phát Cung Lửa (trúng quái, trúng thùng, trượt xuống sàn): 4 s sau không vệt lửa nào còn chạy / phát hạt,
-##            mọi vệt đã về pool (kiểm tra signal kết thúc của mũi tên thật sự gọi được hàm nhận).
-## TC10 (UC6) Sau khi vùng lửa chỗ trúng xong + vòng mờ hết: mọi FireTouch và FireTouchVfx tắt xử lý, vòng ẩn.
-## TC11 (UC4) Bắn EnemyRow3 còn 1 máu (chỉ dùng ở case này vì nó sẽ chết): nó chết, không cháy; thùng đứng cạnh vẫn cháy.
-## TC12 (UC6) Kiếm Lửa chém đủ combo 5 lần liên tiếp: số FireTouch không tăng, xong không cái nào bận.
-## TC13 (UC6) 3 s sau mọi lượt: không còn node lửa nào của fusion đang hiện (hạt đang phát / mesh hiện) trong sân thử.
+## TC8 (UC6) Vùng chém đẩy xa 6 m -> chém đủ combo không cháy; vùng chém 8 x 4 x 8 m -> Dummy2 (cách ~3 m) cháy.
+## TC12 (UC5) Kiếm Lửa chém đủ combo 5 lần liên tiếp: số FireTouch không tăng, xong không cái nào bận.
+## TC13 (UC5) Hết mọi lượt: không còn vùng lửa nào của Kiếm Lửa đang hiện (hạt đang phát / mesh hiện) trong sân thử.
+## TC14 (UC7) Cầm Kiếm Lửa, add_weapon(kiếm thường): tay và ô kiếm vẫn là Kiếm Lửa, có cả hai kiếm. Cầm kiếm thường,
+##            add_weapon(Kiếm Lửa): vẫn kiếm thường. Tiến trình trống, add_weapon(kiếm) và add_weapon(cung): vào đúng ô.
+## TC15 (UC8) Đếm fusion_changed: kiếm thường -> Kiếm Lửa (equip_owned_weapon) >= 1 lần, nguyên tố ô kiếm = Lửa;
+##            Kiếm Lửa -> kiếm thường >= 1 lần, nguyên tố = không; set_weapon(Kiếm Lửa) (đường tặng vũ khí) >= 1 lần;
+##            chọn lại đúng vũ khí đang cầm -> 0 lần.
+## TC16 (UC9) Cầm Kiếm Lửa chém đủ combo Dummy1: mọi FireTouch trong pool của buff Kiếm Lửa có Vfx đã ẩn hình mặc định.
 
 const SANDBOX := "res://tests/fire/sandbox/fire_sandbox.tscn"
 const SWORD := WeaponData.Slot.SWORD
 const BOW := WeaponData.Slot.BOW
 const SWORD_FIRE := "res://resources/combat/fusion/fire/sword_fire.tres"
-const BOW_FIRE := "res://resources/combat/fusion/fire/bow_fire.tres"
+const FIRE_SWORD := "res://resources/combat/weapons/fire_sword.tres"
 ## Chờ giữa hai lần bấm chém: đủ để nhát trước ra đòn, còn trong cửa sổ nối combo
 const SLASH_GAP := 0.32
 
@@ -44,6 +43,8 @@ var _fails: int = 0
 var _lv: Node
 var _p: Player
 var _home: Dictionary[String, Vector3] = {}
+## Kiếm thường có sẵn khi bắt đầu: đổi về nó để tắt Lửa trên kiếm
+var _sword: WeaponData
 
 
 func _ready() -> void:
@@ -61,14 +62,11 @@ func _run() -> void:
 	await _tc1_last_hit_only()
 	await _tc2_not_fused()
 	await _tc3_q_locked()
-	await _tc4_bow_burst()
-	await _tc5_bow_crate()
-	await _tc6_pool()
 	await _tc7_fire_sword_wind_bow()
 	await _tc8_extremes()
-	await _tc9_trails_end()
-	await _tc10_touch_vfx_ends()
-	await _tc11_dying_target()
+	await _tc14_add_keeps_hand()
+	await _tc15_switch_signals_fusion()
+	await _tc16_touch_visual()
 	await _tc12_combo_repeat()
 	_tc13_nothing_left()
 	print("RESULT fails=%d" % _fails)
@@ -91,12 +89,15 @@ func _setup() -> void:
 	for n: String in ["Dummy1", "Dummy2", "Enemy", "EnemyRow2", "CrateA"]:
 		_home[n] = (_lv.get_node(n) as Node3D).global_position
 	_check(GameState.get_owned_elements().any(func(e: ElementData) -> bool: return e.id == &"fire"), "setup: có nguyên tố Lửa (đã mở Phun Lửa)")
-	_check(load(SWORD_FIRE) is FusionData and load(BOW_FIRE) is FusionData, "setup: có Kiếm Lửa và Cung Lửa")
+	_check(load(SWORD_FIRE) is FusionData, "setup: có buff Kiếm Lửa")
+	_sword = GameState.get_weapon_in_slot(SWORD)
+	_check(_sword != null and _sword.built_in_fusion == null, "setup: đang cầm kiếm thường")
+	GameState.add_weapon(load(FIRE_SWORD) as WeaponData)
 
 
 func _tc1_last_hit_only() -> void:
 	await _reset()
-	_check(GameState.fuse(&"fire", SWORD), "TC1: ghép Lửa vào kiếm")
+	_check(_hold_fire_sword(), "TC1: cầm Kiếm Lửa")
 	var hp := _hp("Dummy1")
 	var lit: Array[bool] = await _combo_on("Dummy1")
 	var n := lit.size()
@@ -107,77 +108,34 @@ func _tc1_last_hit_only() -> void:
 	_check(early_ok, "TC1: các nhát trước nhát cuối không làm cháy %s" % str(lit))
 	_check(lit[n - 1], "TC1: nhát cuối làm cháy")
 	_check(_hp("Dummy1") <= hp - n, "TC1: mỗi nhát vẫn -1 máu như thường (%d -> %d sau %d nhát)" % [hp, _hp("Dummy1"), n])
-	GameState.unfuse(SWORD)
+	_hold_sword()
 
 
 func _tc2_not_fused() -> void:
 	await _reset()
 	var lit: Array[bool] = await _combo_on("Dummy1")
-	_check(not lit.has(true), "TC2: chưa ghép Lửa -> chém đủ combo không cháy %s" % str(lit))
+	_check(not lit.has(true), "TC2: kiếm thường -> chém đủ combo không cháy %s" % str(lit))
 
 
 func _tc3_q_locked() -> void:
 	await _reset()
-	GameState.fuse(&"fire", SWORD)
-	_check(GameState.is_ability_fused(FlameBreathData.ID), "TC3: ghép Lửa -> Phun Lửa bị khoá")
+	_check(not GameState.fuse(&"fire", SWORD), "TC3: Lửa không ghép được vào kiếm thường")
+	_check(GameState.get_active_fusion() == null, "TC3: kiếm thường không có buff Lửa")
+	_hold_fire_sword()
+	_check(not GameState.fuse(&"wind", SWORD), "TC3: Kiếm Lửa không ghép thêm nguyên tố khác")
+	_check(not GameState.is_ability_fused(FlameBreathData.ID), "TC3: cầm Kiếm Lửa -> Phun Lửa không bị khoá")
 	await _stand_before("Dummy1", 3.0)
 	_p.energy.set_current(_p.energy.get_max())
 	await _press(&"skill_fire")
 	await _f(4)
-	_check(String(_p.state_machine.current_state.name) != "FlameBreath", "TC3: bấm Q không phun khi đang ghép")
-	GameState.unfuse(SWORD)
-	await _wait(0.3)
-	_p.energy.set_current(_p.energy.get_max())
-	await _press(&"skill_fire")
-	await _f(4)
-	_check(String(_p.state_machine.current_state.name) == "FlameBreath", "TC3: tháo ra -> Q phun lại được")
+	_check(String(_p.state_machine.current_state.name) == "FlameBreath", "TC3: cầm Kiếm Lửa bấm Q vẫn phun")
 	await _wait(1.5)
-
-
-func _tc4_bow_burst() -> void:
-	await _reset()
-	GameState.fuse(&"fire", BOW)
-	_move("CrateA", _home["Enemy"] + Vector3(0.8, 0, 0))
-	await _shoot_at("Enemy")
-	_check(_burn("Enemy").is_burning(), "TC4: Cung Lửa trúng quái -> quái cháy")
-	_check(_burn("CrateA").is_burning(), "TC4: thùng đứng cạnh 0.8 m cũng cháy")
-	GameState.unfuse(BOW)
-
-
-func _tc5_bow_crate() -> void:
-	await _reset()
-	GameState.fuse(&"fire", BOW)
-	_move("CrateA", Vector3(14, 0, 14))
-	await _shoot_at("CrateA")
-	_check(_burn("CrateA").is_burning(), "TC5: tên trúng thùng gỗ (không máu) -> thùng cháy")
-	GameState.unfuse(BOW)
-
-
-func _tc6_pool() -> void:
-	await _reset()
-	var effect := (load(BOW_FIRE) as FusionData).effects[0] as IgniteOnImpactEffect
-	for i: int in 10:
-		effect.on_projectile_impact(_p, Vector3(14, 0.5, -14), Vector3.FORWARD)
-		await _f(1)
-	var touches := _touches()
-	_check(touches.size() <= effect.pool_size + 10 and touches.size() > 0, "TC6: có FireTouch trong pool (%d node)" % touches.size())
-	# Chờ 10 vùng vừa bắn liên tục trả về pool, rồi mới đếm lượt dùng có nghỉ
-	await _wait(effect.duration + 0.2)
-	var created := touches.size()
-	for i: int in 10:
-		effect.on_projectile_impact(_p, Vector3(14, 0.5, -14), Vector3.FORWARD)
-		await _wait(effect.duration + 0.1)
-	_check(_touches().size() == created, "TC6: dùng tiếp 10 lần có nghỉ không tạo node mới (%d -> %d)" % [created, _touches().size()])
-	await _wait(effect.duration + 0.2)
-	var busy := 0
-	for t: FireTouch in _touches():
-		busy += 1 if t.is_active() else 0
-	_check(busy == 0, "TC6: xong lượt -> mọi FireTouch đã trả về pool (%d đang bận)" % busy)
+	_hold_sword()
 
 
 func _tc7_fire_sword_wind_bow() -> void:
 	await _reset()
-	GameState.fuse(&"fire", SWORD)
+	_hold_fire_sword()
 	GameState.fuse(&"wind", BOW)
 	_move("EnemyRow2", _home["Enemy"] + Vector3(1.5, 0, 0))
 	# Chém đủ combo + giữ cung + tên bay mất ~2.6 s, lâu hơn thời gian cháy mặc định 2 s: kéo dài tạm trong test này
@@ -194,7 +152,7 @@ func _tc7_fire_sword_wind_bow() -> void:
 	await _shoot_at("Enemy")
 	_check(_burn("EnemyRow2").is_burning(), "TC7: + Cung Gió -> Lốc Lửa đốt quái đứng cạnh")
 	burn_data.duration = duration0
-	GameState.unfuse(SWORD)
+	_hold_sword()
 	GameState.unfuse(BOW)
 
 
@@ -204,101 +162,25 @@ func _tc8_extremes() -> void:
 	var fwd0 := sword.forward
 	# Vùng chém đẩy xa 6 m: không trúng hình nộm trước mặt
 	await _reset()
-	GameState.fuse(&"fire", SWORD)
+	_hold_fire_sword()
 	sword.forward = 6.0
 	var lit: Array[bool] = await _combo_on("Dummy1")
 	_check(not lit.has(true), "TC8: vùng chém đẩy xa 6 m -> không cháy")
 	sword.forward = fwd0
 	# Vùng chém 8 x 4 x 8 m: hình nộm bên cạnh (~3 m) cũng cháy
 	await _reset()
-	# _reset() tháo mọi ghép: ghép Lửa lại cho kiếm
-	GameState.fuse(&"fire", SWORD)
+	# _reset() đổi về kiếm thường: cầm lại Kiếm Lửa
+	_hold_fire_sword()
 	sword.area_size = Vector3(8, 4, 8)
 	await _combo_on("Dummy1")
 	_check(_burn("Dummy2").is_burning(), "TC8: vùng chém 8 x 4 x 8 m -> Dummy2 cách ~3 m cháy")
 	sword.area_size = size0
-	GameState.unfuse(SWORD)
-	# Bán kính bùng của cung
-	var bow := (load(BOW_FIRE) as FusionData).effects[0] as IgniteOnImpactEffect
-	var r0 := bow.radius
-	for c: Array in [[0.2, 0.8, false], [5.0, 3.0, true]]:
-		await _reset()
-		bow.radius = c[0]
-		_move("CrateA", Vector3(14, 0, -14) + Vector3(c[1], 0, 0))
-		bow.on_projectile_impact(_p, Vector3(14, 0.5, -14), Vector3.FORWARD)
-		await _wait(0.3)
-		var hit := _burn("CrateA").is_burning()
-		_check(hit == c[2], "TC8: bán kính bùng %.1f m, thùng cách %.1f m -> %s" % [c[0], c[1], "cháy" if hit else "không cháy"])
-	bow.radius = r0
-
-
-func _tc9_trails_end() -> void:
-	await _reset()
-	GameState.fuse(&"fire", BOW)
-	# Không bật vật lý thân quái: thân chạy thì quái tự trôi khỏi đường tên; tên vẫn trúng thân đứng hình
-	await _shoot_at("Enemy")
-	_move("CrateA", Vector3(14, 0, 14))
-	await _shoot_at("CrateA")
-	# Trượt: đứng giữa sân trống bắn thẳng, tên rơi xuống sàn / bay hết tầm
-	_p.teleport(Vector3(16, 0.2, -16), Vector3.FORWARD)
-	await _f(8)
-	_p.face_instantly(Vector3.FORWARD)
-	_p.energy.set_current(_p.energy.get_max())
-	Input.action_press(&"aim")
-	await _wait(0.9)
-	Input.action_release(&"aim")
-	await _wait(4.0)
-	var running := 0
-	var emitting := 0
-	var trails := _p.find_children("*", "FireArrowTrail", true, false)
-	for t: Node in trails:
-		running += 1 if t.is_processing() else 0
-		emitting += 1 if (t.get_node("Flames") as GPUParticles3D).emitting else 0
-	_check(trails.size() > 0, "TC9: có vệt lửa bám tên (%d node)" % trails.size())
-	_check(running == 0 and emitting == 0, "TC9: 4 s sau 3 phát (trúng quái / thùng / trượt) không vệt nào còn chạy (%d) hay phát lửa (%d)" % [running, emitting])
-	GameState.unfuse(BOW)
-
-
-func _tc10_touch_vfx_ends() -> void:
-	await _reset()
-	var effect := (load(BOW_FIRE) as FusionData).effects[0] as IgniteOnImpactEffect
-	effect.on_projectile_impact(_p, Vector3(14, 0.5, -14), Vector3.FORWARD)
-	await _wait(0.1)
-	var vfx_busy := false
-	for v: Node in _p.find_children("*", "FireTouchVfx", true, false):
-		vfx_busy = vfx_busy or v.is_processing()
-	_check(vfx_busy, "TC10: lúc vừa bùng, VFX vùng lửa đang chạy")
-	await _wait(1.0)
-	var busy := 0
-	var ring_visible := 0
-	for t: FireTouch in _touches():
-		busy += 1 if t.is_active() or t.is_physics_processing() else 0
-	for v: Node in _p.find_children("*", "FireTouchVfx", true, false):
-		busy += 1 if v.is_processing() else 0
-		ring_visible += 1 if (v.get_node("Ring") as Node3D).visible else 0
-	_check(busy == 0 and ring_visible == 0, "TC10: 1 s sau vùng lửa + VFX tắt hết xử lý (%d bận), vòng ẩn (%d hiện)" % [busy, ring_visible])
-
-
-func _tc11_dying_target() -> void:
-	await _reset()
-	GameState.fuse(&"fire", BOW)
-	# Đưa ra chỗ trống: chỗ cũ nằm thẳng hàng sau EnemyRow2, tên sẽ trúng con chắn giữa
-	_move("EnemyRow3", Vector3(16, 0, -8))
-	# Không bật vật lý thân quái: thân chạy thì quái tự trôi khỏi đường tên (test chập chờn); tên vẫn trúng thân đứng hình
-	(_lv.get_node("EnemyRow3/HealthComponent") as HealthComponent).current_health = 1
-	_move("CrateA", (_lv.get_node("EnemyRow3") as Node3D).global_position + Vector3(0.8, 0, 0))
-	await _shoot_at("EnemyRow3")
-	var enemy := _lv.get_node_or_null("EnemyRow3") as Enemy
-	var dead := enemy == null or enemy.is_dead()
-	_check(dead, "TC11: quái còn 1 máu trúng tên -> chết")
-	_check(enemy == null or not _burn("EnemyRow3").is_burning(), "TC11: quái đã chết không cháy")
-	_check(_burn("CrateA").is_burning(), "TC11: thùng đứng cạnh vẫn cháy")
-	GameState.unfuse(BOW)
+	_hold_sword()
 
 
 func _tc12_combo_repeat() -> void:
 	await _reset()
-	GameState.fuse(&"fire", SWORD)
+	_hold_fire_sword()
 	await _combo_on("Dummy1")
 	var created := _touches().size()
 	for i: int in 4:
@@ -310,14 +192,85 @@ func _tc12_combo_repeat() -> void:
 		busy += 1 if t.is_active() else 0
 	_check(_touches().size() == created, "TC12: 5 combo liên tiếp không tạo thêm FireTouch (%d -> %d)" % [created, _touches().size()])
 	_check(busy == 0, "TC12: xong mọi combo không FireTouch nào còn bận (%d)" % busy)
-	GameState.unfuse(SWORD)
+	_hold_sword()
+
+
+func _tc14_add_keeps_hand() -> void:
+	await _reset()
+	var fire_sword := load(FIRE_SWORD) as WeaponData
+	_hold_fire_sword()
+	GameState.add_weapon(_sword)
+	_check(GameState.get_weapon() == fire_sword and GameState.get_weapon_in_slot(SWORD) == fire_sword,
+		"TC14: cầm Kiếm Lửa, nhận thêm kiếm thường -> tay và ô kiếm vẫn là Kiếm Lửa (tay %s, ô %s)"
+		% [_weapon_name(GameState.get_weapon()), _weapon_name(GameState.get_weapon_in_slot(SWORD))])
+	var owned := GameState.get_owned_weapons(SWORD)
+	_check(owned.has(_sword) and owned.has(fire_sword), "TC14: Tab vẫn có cả hai kiếm (%d)" % owned.size())
+	_hold_sword()
+	GameState.add_weapon(fire_sword)
+	_check(GameState.get_weapon() == _sword and GameState.get_weapon_in_slot(SWORD) == _sword,
+		"TC14: cầm kiếm thường, nhận lại Kiếm Lửa -> không tự đổi (tay %s, ô %s)"
+		% [_weapon_name(GameState.get_weapon()), _weapon_name(GameState.get_weapon_in_slot(SWORD))])
+	# Ô còn trống (StarterKit, nhặt cung lần đầu): nhận là vào ô
+	var saved := GameState.progress.snapshot()
+	var bow := GameState.get_weapon_in_slot(BOW)
+	GameState.replace_progress(PlayerProgress.new())
+	GameState.add_weapon(_sword)
+	if bow:
+		GameState.add_weapon(bow)
+	_check(GameState.get_weapon_in_slot(SWORD) == _sword and (bow == null or GameState.get_weapon_in_slot(BOW) == bow),
+		"TC14: tiến trình trống, nhận kiếm / cung -> vào đúng ô")
+	GameState.replace_progress(saved)
+	await _f(2)
+
+
+func _tc15_switch_signals_fusion() -> void:
+	await _reset()
+	# Mảng để lambda đếm được (lambda chép biến thường theo giá trị)
+	var count: Array[int] = [0]
+	var counter := func() -> void: count[0] += 1
+	GameState.fusion_changed.connect(counter)
+	_hold_fire_sword()
+	var element := GameState.get_fused_element(SWORD)
+	_check(count[0] >= 1 and element != null and element.id == &"fire",
+		"TC15: kiếm thường -> Kiếm Lửa: báo fusion_changed (%d lần), nguyên tố ô kiếm = Lửa" % count[0])
+	count[0] = 0
+	_hold_sword()
+	_check(count[0] >= 1 and GameState.get_fused_element(SWORD) == null,
+		"TC15: Kiếm Lửa -> kiếm thường: báo fusion_changed (%d lần), ô kiếm hết nguyên tố" % count[0])
+	count[0] = 0
+	GameState.set_weapon(load(FIRE_SWORD) as WeaponData)
+	_check(count[0] >= 1, "TC15: set_weapon(Kiếm Lửa) (đường tặng vũ khí khi vào khu) báo fusion_changed (%d lần)" % count[0])
+	_hold_sword()
+	count[0] = 0
+	GameState.equip_owned_weapon(_sword)
+	GameState.set_weapon(_sword)
+	_check(count[0] == 0, "TC15: chọn lại đúng kiếm đang cầm -> không báo thừa (%d lần)" % count[0])
+	GameState.fusion_changed.disconnect(counter)
+
+
+func _tc16_touch_visual() -> void:
+	await _reset()
+	_check(_hold_fire_sword(), "TC16: cầm Kiếm Lửa")
+	await _combo_on("Dummy1")
+	var ignite := (load(SWORD_FIRE) as FusionData).effects[0] as IgniteOnLastHitEffect
+	var pool := _p.get_fusion_pool(ignite, ignite.touch_scene, ignite.pool_size)
+	var total := 0
+	var shown := 0
+	for slot: Node in pool.get_children():
+		var vfx := slot.get_node_or_null(^"Vfx") as FireTouchVfx
+		if vfx:
+			total += 1
+			shown += 1 if vfx.visual_enabled else 0
+	_check(total > 0 and shown == 0,
+		"TC16: vùng lửa bén của Kiếm Lửa ẩn hình mặc định, dùng hình riêng (%d / %d còn hiện hình mặc định)" % [shown, total])
+	_hold_sword()
 
 
 func _tc13_nothing_left() -> void:
 	var left: PackedStringArray = []
 	for n: Node in _p.find_children("*", "", true, false):
 		var owner_scene := n.owner if n.owner else n
-		if not (owner_scene is FireTouch or owner_scene is FireArrowTrail or n is FireTouch or n is FireArrowTrail):
+		if not (owner_scene is FireTouch or n is FireTouch):
 			continue
 		if n is GPUParticles3D and (n as GPUParticles3D).emitting:
 			left.append(String(_p.get_path_to(n)))
@@ -327,6 +280,19 @@ func _tc13_nothing_left() -> void:
 
 
 # ---------- tiện ích ----------
+
+func _hold_fire_sword() -> bool:
+	var ok := GameState.equip_owned_weapon(load(FIRE_SWORD) as WeaponData)
+	return ok and GameState.get_active_fusion() == load(SWORD_FIRE)
+
+
+func _hold_sword() -> void:
+	GameState.equip_owned_weapon(_sword)
+
+
+func _weapon_name(weapon: WeaponData) -> String:
+	return weapon.display_name if weapon else "không có"
+
 
 ## Bật thân quái chạy vật lý (tên trúng / hố kéo thật); xoá lực đẩy dồn lúc thân đứng hình
 func _wake(n: String) -> void:
@@ -375,8 +341,9 @@ func _stand_before(target: String, dist: float) -> void:
 	_p.face_instantly(Vector3.FORWARD)
 
 
-## Tắt lửa, đưa về chỗ cũ, tháo mọi ghép, chờ thùng hiện lại
+## Tắt lửa, đưa về chỗ cũ, về kiếm thường, tháo mọi ghép, chờ thùng hiện lại
 func _reset() -> void:
+	_hold_sword()
 	GameState.unfuse(SWORD)
 	GameState.unfuse(BOW)
 	for n: String in _home:

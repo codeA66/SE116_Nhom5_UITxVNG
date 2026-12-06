@@ -4,11 +4,12 @@ extends DevCheat
 
 const LEVELS_DIR := "res://levels/"
 const ZONE_SCRIPT := "res://levels/_base/zone_root.gd"
-## Chỉ đọc chừng này byte đầu file .tscn để tìm script gốc (ext_resource nằm ở đầu file)
-const HEADER_BYTES := 8192
+## Dòng "extends" nằm ở đầu script (sau class_name nếu có): chừng này byte là đủ
+const SCRIPT_HEAD_BYTES := 512
 
 var _zones: PackedStringArray = []
 var _checkpoints: Array[Checkpoint] = []
+var _script_path_regex: RegEx
 
 
 func _init() -> void:
@@ -63,10 +64,46 @@ func _find_zones(root: String) -> PackedStringArray:
 	return result
 
 
-## Scene khu = file .tscn có tham chiếu script ZoneRoot. Đọc phần đầu file thay vì load cả scene (nhanh hơn nhiều)
+## Scene khu = file .tscn có tham chiếu script ZoneRoot, hoặc script kế thừa ZoneRoot (đấu trường boss Gió...).
+## Chỉ đọc các dòng ext_resource ở đầu file thay vì load cả scene (nhanh hơn nhiều)
 func _is_zone(path: String) -> bool:
+	var header := _read_ext_resources(path)
+	if header.contains(ZONE_SCRIPT):
+		return true
+	if _script_path_regex == null:
+		_script_path_regex = RegEx.create_from_string("\\[ext_resource type=\"Script\"[^\\]]*path=\"([^\"]+\\.gd)\"")
+	for found: RegExMatch in _script_path_regex.search_all(header):
+		if _extends_zone_root(found.get_string(1)):
+			return true
+	return false
+
+
+## Script khai báo "extends ZoneRoot" ở mấy dòng đầu (chỉ đọc đầu file, không biên dịch script)
+func _extends_zone_root(script_path: String) -> bool:
+	for line: String in _read_head(script_path, SCRIPT_HEAD_BYTES).split("\n"):
+		if line.begins_with("extends "):
+			return line.strip_edges() == "extends ZoneRoot"
+	return false
+
+
+## Các dòng [ext_resource] của file .tscn. Godot luôn ghi chúng trước sub_resource / node nên dừng ở đó.
+## Không đọc theo số byte cố định: scene nhiều tài nguyên (khu Lửa tier 1) có script gốc nằm sau 8 KB đầu
+func _read_ext_resources(path: String) -> String:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
-		return false
-	var header := file.get_buffer(HEADER_BYTES).get_string_from_utf8()
-	return header.contains(ZONE_SCRIPT)
+		return ""
+	var lines := PackedStringArray()
+	while not file.eof_reached():
+		var line := file.get_line()
+		if line.begins_with("[sub_resource") or line.begins_with("[node"):
+			break
+		if line.begins_with("[ext_resource"):
+			lines.append(line)
+	return "\n".join(lines)
+
+
+func _read_head(path: String, bytes: int) -> String:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return ""
+	return file.get_buffer(bytes).get_string_from_utf8()

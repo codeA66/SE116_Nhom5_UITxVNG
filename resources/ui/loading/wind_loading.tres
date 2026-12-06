@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="WindLoadingStyle" format=3]
+
+[ext_resource type="Script" path="res://ui/transition/styles/wind/wind_loading_style.gd" id="1_style"]
+[ext_resource type="Resource" path="res://resources/world/zones/elements/wind.tres" id="2_zone"]
+[ext_resource type="Texture2D" path="res://assets/ui/loading/wind_pass.webp" id="3_art"]
+[ext_resource type="Texture2D" path="res://assets/ui/loading/wind_pass_rider.png" id="4_rider"]
+[ext_resource type="Shader" path="res://ui/transition/styles/wind/wind_art.gdshader" id="5_art_shader"]
+[ext_resource type="Shader" path="res://ui/transition/styles/wind/rider.gdshader" id="6_rider_shader"]
+[ext_resource type="Shader" path="res://ui/transition/styles/wind/mist.gdshader" id="7_mist_shader"]
+
+[sub_resource type="ShaderMaterial" id="ArtMaterial"]
+shader = ExtResource("5_art_shader")
+
+[sub_resource type="ShaderMaterial" id="RiderMaterial"]
+shader = ExtResource("6_rider_shader")
+
+[sub_resource type="ShaderMaterial" id="MistMaterial"]
+shader = ExtResource("7_mist_shader")
+
+[resource]
+script = ExtResource("1_style")
+rider = ExtResource("4_rider")
+rider_material = SubResource("RiderMaterial")
+mist_material = SubResource("MistMaterial")
+zone = ExtResource("2_zone")
+art = ExtResource("3_art")
+art_material = SubResource("ArtMaterial")
+progress_color = Color(0.8941176, 0.95686275, 0.85490197, 1)
+particle_color = Color(0.5058824, 0.61960787, 0.5568628, 1)
+particle_speed = Vector2(145, 220)
+particle_origin = Vector2(0.77, 0.52)
+particle_extents = Vector2(0.58, 0.4)
+particle_direction = Vector2(-1, -0.2)
+particle_spread = 9.0

@@ -18,6 +18,8 @@ extends AreaData
 @export var extra_scene_paths: PackedStringArray = PackedStringArray()  # Không dùng []: bản export release làm mất giá trị đã lưu
 ## Scene cũ của khu đã tách / đổi chỗ: save còn lưu checkpoint ở scene cũ thì chuyển sang scene mới (ZoneRedirect)
 @export var legacy_redirects: Array[ZoneRedirect] = []
+## Vũ khí tặng khi vào khu lần đầu (ZoneRoot cấp sau khi màn sáng): cầm luôn, hiện banner "Nhận được", chết không mất
+@export var arrival_weapons: Array[WeaponData] = []
 
 
 func has_scene() -> bool:

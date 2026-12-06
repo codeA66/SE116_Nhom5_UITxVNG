@@ -85,6 +85,7 @@ func get_weapon() -> WeaponData:
 
 
 func set_weapon(weapon: WeaponData) -> void:
+	var fusion_before := _fusion_state()
 	# Giữ API cũ: cấp vũ khí rồi chọn, không làm mất vũ khí ở ô còn lại.
 	if weapon:
 		_store_weapon(weapon)
@@ -92,13 +93,15 @@ func set_weapon(weapon: WeaponData) -> void:
 		return
 	progress.weapon = weapon
 	weapon_changed.emit(weapon)
+	_emit_fusion_if_changed(fusion_before)
 	progress_changed.emit()
 
 
+## Nhận vũ khí mà không cầm. Ô của nhóm đó trống thì vào ô; đã có vũ khí thì chỉ thêm vào danh sách đã có (đổi ở Tab)
 func add_weapon(weapon: WeaponData) -> void:
-	if weapon == null or progress.get_weapon_in_slot(weapon.slot) == weapon:
+	if weapon == null or get_owned_weapons(weapon.slot).has(weapon):
 		return
-	_store_weapon(weapon)
+	_add_weapon_into(progress, weapon)
 	progress_changed.emit()
 
 
@@ -123,10 +126,12 @@ func equip_owned_weapon(weapon: WeaponData) -> bool:
 		return false
 	if get_weapon_in_slot(weapon.slot) == weapon:
 		return true
+	var fusion_before := _fusion_state()
 	_store_weapon(weapon)
 	if progress.weapon and progress.weapon.slot == weapon.slot:
 		progress.weapon = weapon
 		weapon_changed.emit(weapon)
+	_emit_fusion_if_changed(fusion_before)
 	progress_changed.emit()
 	return true
 
@@ -139,18 +144,63 @@ func select_weapon(slot: WeaponData.Slot) -> bool:
 	return true
 
 
+## Vũ khí được tặng (vào khu...): không mất khi chết vì ghi luôn vào bản chụp checkpoint. equip = cầm luôn, chết
+## cũng hồi sinh với vũ khí này trên tay. Vẫn chỉ ghi file khi chạm checkpoint. false = đã có từ trước
+func grant_weapon_permanent(weapon: WeaponData, equip: bool) -> bool:
+	if weapon == null or get_owned_weapons(weapon.slot).has(weapon):
+		return false
+	if equip:
+		_store_weapon_into(_committed, weapon)
+	else:
+		_add_weapon_into(_committed, weapon)
+	if equip and (_committed.weapon == null or _committed.weapon.slot == weapon.slot):
+		_committed.weapon = weapon
+	if equip:
+		set_weapon(weapon)
+	else:
+		add_weapon(weapon)
+	return true
+
+
 ## Đặt vũ khí vào ô của nhóm nó. Vũ khí cũ trong ô vẫn nằm trong danh sách đã nhặt (không mất khi đổi)
 func _store_weapon(weapon: WeaponData) -> void:
-	if not progress.weapon_collection.has(weapon):
-		progress.weapon_collection.append(weapon)
-	for index in progress.weapons.size():
-		if progress.weapons[index].slot == weapon.slot:
-			var old := progress.weapons[index]
-			if old and not progress.weapon_collection.has(old):
-				progress.weapon_collection.append(old)
-			progress.weapons[index] = weapon
+	_store_weapon_into(progress, weapon)
+
+
+func _store_weapon_into(target: PlayerProgress, weapon: WeaponData) -> void:
+	if not target.weapon_collection.has(weapon):
+		target.weapon_collection.append(weapon)
+	for index in target.weapons.size():
+		if target.weapons[index].slot == weapon.slot:
+			var old := target.weapons[index]
+			if old and not target.weapon_collection.has(old):
+				target.weapon_collection.append(old)
+			target.weapons[index] = weapon
 			return
-	progress.weapons.append(weapon)
+	target.weapons.append(weapon)
+
+
+## Ô trống thì vào ô; ô đã có thì chỉ vào danh sách đã có. Không thay ô ở đây: tay vẫn cầm vũ khí cũ nên dấu
+## "Đang trang bị" trong Tab sẽ lệch với vũ khí thật trên tay (lệnh dev "Mở hết" từng gây lỗi này với Kiếm Lửa)
+func _add_weapon_into(target: PlayerProgress, weapon: WeaponData) -> void:
+	if target.get_weapon_in_slot(weapon.slot) == null:
+		_store_weapon_into(target, weapon)
+	elif not target.weapon_collection.has(weapon):
+		target.weapon_collection.append(weapon)
+
+
+## Nguyên tố từng ô + chiêu ghép đang dùng. Đổi vũ khí có thể đổi nguyên tố (Kiếm <-> Kiếm Lửa mang sẵn Lửa):
+## chụp trước / sau để báo fusion_changed cho HUD, VFX. Chỉ gọi lúc đổi vũ khí, không gọi mỗi frame
+func _fusion_state() -> Array:
+	var state: Array = [get_active_fusion()]
+	for slot: int in WeaponData.Slot.values():
+		state.append(get_fused_element(slot as WeaponData.Slot))
+	return state
+
+
+func _emit_fusion_if_changed(before: Array) -> void:
+	if _fusion_state() != before:
+		fusion_changed.emit()
 
 
 func has_ability(id: StringName) -> bool:
@@ -184,8 +234,11 @@ func get_owned_elements() -> Array[ElementData]:
 	return owned
 
 
-## Nguyên tố đang ghép ở ô vũ khí slot; null nếu chưa ghép
+## Nguyên tố của ô vũ khí slot: nguyên tố có sẵn của vũ khí đang trang bị, không có thì nguyên tố đang ghép; null nếu không có
 func get_fused_element(slot: WeaponData.Slot) -> ElementData:
+	var weapon := get_weapon_in_slot(slot)
+	if weapon and weapon.built_in_fusion:
+		return weapon.built_in_fusion.element
 	return _fusions.get_element(progress.fusions.get(slot, &""))
 
 
@@ -194,6 +247,8 @@ func get_active_fusion() -> FusionData:
 	var weapon := get_weapon()
 	if weapon == null:
 		return null
+	if weapon.built_in_fusion:
+		return weapon.built_in_fusion
 	var element := get_fused_element(weapon.slot)
 	return _fusions.get_fusion(weapon.slot, element.id) if element else null
 
@@ -205,10 +260,14 @@ func is_ability_fused(ability_id: StringName) -> bool:
 
 
 ## Ghép nguyên tố vào ô vũ khí. Nguyên tố đang ở vũ khí khác thì chuyển sang (mỗi nguyên tố chỉ ở một chỗ),
-## vũ khí đích đang có nguyên tố khác thì nguyên tố cũ được tháo ra (mỗi vũ khí một nguyên tố)
+## vũ khí đích đang có nguyên tố khác thì nguyên tố cũ được tháo ra (mỗi vũ khí một nguyên tố).
+## Từ chối khi bảng không có tổ hợp này (Lửa không ghép vào kiếm: đã có Kiếm Lửa) hoặc vũ khí mang sẵn nguyên tố
 func fuse(element_id: StringName, slot: WeaponData.Slot) -> bool:
 	var element := _fusions.get_element(element_id)
-	if element == null or not get_owned_elements().has(element) or get_weapon_in_slot(slot) == null:
+	var weapon := get_weapon_in_slot(slot)
+	if element == null or not get_owned_elements().has(element) or weapon == null:
+		return false
+	if weapon.built_in_fusion or _fusions.get_fusion(slot, element_id) == null:
 		return false
 	if progress.fusions.get(slot, &"") == element_id:
 		return true

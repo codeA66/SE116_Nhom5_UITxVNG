@@ -58,7 +58,7 @@ func _ready() -> void:
 
 
 func _run() -> void:
-	GameState.replace_progress(PlayerProgress.new())
+	_new_progress()
 	await _load(TIER_1)
 	_tc1_room_10()
 	await _tc2_gift()
@@ -161,8 +161,7 @@ func _charm_drop() -> Node3D:
 
 
 func _tc2b_owned_still_drops() -> void:
-	var progress := PlayerProgress.new()
-	GameState.replace_progress(progress)
+	_new_progress()
 	GameState.add_charm(load("res://resources/player/items/charms/special/arrow_rend_charm.tres") as CharmData)
 	await _load(TIER_1)
 	var keeper := _keeper()
@@ -273,8 +272,7 @@ func _tc6_to_9_arena() -> void:
 
 
 func _tc10_retry() -> void:
-	var progress := PlayerProgress.new()
-	GameState.replace_progress(progress)
+	_new_progress()
 	GameState.set_flag(INTRO_FLAG)
 	await _load(ARENA)
 	if _fight() == null or _intro() == null:
@@ -286,6 +284,12 @@ func _tc10_retry() -> void:
 
 
 # ---------- Tiện ích ----------
+
+## Tiến trình mới đã có sẵn Kiếm Lửa: vào khu Lửa không hiện màn nhận vũ khí (màn đó dừng game chờ bấm OK)
+func _new_progress() -> void:
+	GameState.replace_progress(PlayerProgress.new())
+	GameState.add_weapon(load("res://resources/combat/weapons/fire_sword.tres") as WeaponData)
+
 
 func _finish_lines(npc: Npc) -> void:
 	for index in 20:

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" uid="uid://cabvd0p6t1m7a" path="res://entities/_base/data/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" uid="uid://bco0nr7ogmwo" path="res://entities/_base/data/attack_data.gd" id="2_attack"]
+[ext_resource type="PackedScene" path="res://assets/models/shared/weapons/fire_sword/fire_sword.tscn" id="3_model"]
+[ext_resource type="Resource" path="res://resources/combat/attacks/sword/sword_slash_1.tres" id="4_slash1"]
+[ext_resource type="Resource" path="res://resources/combat/attacks/sword/sword_slash_2.tres" id="5_slash2"]
+[ext_resource type="Resource" path="res://resources/combat/attacks/sword/sword_slash_3.tres" id="6_slash3"]
+[ext_resource type="Texture2D" path="res://ui/hud/icons/fire_sword.svg" id="ui_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/items/fire_sword.png" id="menu_art"]
+[ext_resource type="Resource" uid="uid://chhp8yufdl6xj" path="res://resources/combat/fusion/fire/sword_fire.tres" id="7_fusion"]
+
+[resource]
+script = ExtResource("1_weapon")
+display_name = "Kiếm Lửa"
+icon = ExtResource("ui_icon")
+menu_art = ExtResource("menu_art")
+description = "Ba nhát chém nối nhau. Nhát cuối làm cháy mọi thứ dễ cháy trước mặt."
+model_scene = ExtResource("3_model")
+model_scale = 0.5
+combo = Array[ExtResource("2_attack")]([ExtResource("4_slash1"), ExtResource("5_slash2"), ExtResource("6_slash3")])
+built_in_fusion = ExtResource("7_fusion")
