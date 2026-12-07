@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_line.gd" id="line"]
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("line")
+text = "Đi cẩn thận. Thuốc tốt cũng không chữa được sự liều lĩnh."
+
+[resource]
+script = ExtResource("dialogue")
+context = &"farewell"
+lines = Array[ExtResource("line")]([SubResource("L0")])

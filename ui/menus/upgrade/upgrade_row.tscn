@@ -5,17 +5,24 @@
 [sub_resource type="StyleBoxFlat" id="Idle"]
 draw_center = false
 border_width_bottom = 1
-border_color = Color(0.52, 0.54, 0.49, 0.24)
+border_color = Color(0.52, 0.54, 0.49, 0.18)
 
 [sub_resource type="StyleBoxFlat" id="Selected"]
-bg_color = Color(0.175, 0.21, 0.184, 1)
+bg_color = Color(0.125, 0.188, 0.153, 1)
 border_width_left = 2
-border_color = Color(0.64, 0.76, 0.65, 1)
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.82, 0.70, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxEmpty" id="Focus"]
 
 [node name="UpgradeRow" type="Button"]
-custom_minimum_size = Vector2(0, 68)
+custom_minimum_size = Vector2(0, 72)
 toggle_mode = true
 theme_override_styles/normal = SubResource("Idle")
 theme_override_styles/hover = SubResource("Selected")
@@ -28,40 +35,48 @@ script = ExtResource("1_row")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 16.0
-offset_right = -12.0
+offset_left = 12.0
+offset_right = -14.0
 mouse_filter = 2
 theme_override_constants/separation = 12
 
 [node name="Icon" type="TextureRect" parent="Layout"]
 unique_name_in_owner = true
 texture_filter = 2
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="UpgradeName" type="Label" parent="Layout"]
-unique_name_in_owner = true
+[node name="Text" type="VBoxContainer" parent="Layout"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.92, 0.84, 1)
+theme_override_constants/separation = 4
+
+[node name="UpgradeName" type="Label" parent="Layout/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.91, 0.886, 0.824, 1)
 theme_override_font_sizes/font_size = 20
 text_overrun_behavior = 3
 
-[node name="Level" type="Label" parent="Layout"]
+[node name="Pips" type="Control" parent="Layout/Text"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(38, 0)
+custom_minimum_size = Vector2(98, 16)
 layout_mode = 2
+size_flags_horizontal = 0
 mouse_filter = 2
-horizontal_alignment = 2
 
-[node name="Pips" type="Control" parent="Layout"]
+[node name="Cost" type="Label" parent="Layout"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(98, 18)
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
-size_flags_vertical = 4
 mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 2
+vertical_alignment = 1
