@@ -19,7 +19,7 @@ func enter(_previous: StringName) -> void:
 		_aim_dir = enemy.get_facing_direction()
 	enemy.face_instantly(_aim_dir)
 	enemy.set_telegraph(true)
-	enemy.play_anim(ANIM_IDLE)
+	enemy.play_action(&"Windup")
 
 
 func exit() -> void:
@@ -39,6 +39,7 @@ func physics_update(delta: float) -> void:
 		if _elapsed >= _cast_time:
 			_fired = true
 			enemy.set_telegraph(false)
+			enemy.play_action(&"Throw")
 			enemy.call(&"fire_bolt", _aim_dir)
 	if _fired and _elapsed >= _cast_time + _recover_time:
 		state_machine.transition_to(enemy.chase_state if enemy.has_target() else IDLE)

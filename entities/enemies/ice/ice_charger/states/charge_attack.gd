@@ -32,7 +32,7 @@ func enter(_previous: StringName) -> void:
 	enemy.velocity.x = 0.0
 	enemy.velocity.z = 0.0
 	enemy.set_telegraph(true)
-	enemy.play_anim(ANIM_IDLE)
+	enemy.play_action(&"ChargeWindup")
 	if enemy.hitbox != null and not enemy.hitbox.hit_applied.is_connected(_on_hitbox_hit_applied):
 		enemy.hitbox.hit_applied.connect(_on_hitbox_hit_applied)
 
@@ -79,7 +79,9 @@ func _start_charge() -> void:
 	enemy.set_telegraph(false)
 	if enemy.data.attack != null:
 		enemy.hitbox.activate(enemy.data.attack)
-	enemy.play_anim(ANIM_RUN)
+	var cfg: Variant = enemy.get(&"charger_data")
+	var charge_anim_spd: float = float(cfg.get(&"charge_anim_speed")) if cfg != null else 1.6
+	enemy.play_action(ANIM_RUN, charge_anim_spd)
 	enemy.call(&"notify_charge_started")
 
 

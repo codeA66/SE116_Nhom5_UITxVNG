@@ -8,6 +8,9 @@
 [ext_resource type="PackedScene" path="res://objects/ice_puzzle/ice_surface/ice_surface.tscn" id="6_patch"]
 [ext_resource type="Script" path="res://entities/enemies/ice/frost_caster/states/frost_chase.gd" id="7_chase"]
 [ext_resource type="Script" path="res://entities/enemies/ice/frost_caster/states/cast_ice_bolt.gd" id="8_cast"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/snowman/snowman.glb" id="9_rig"]
+[ext_resource type="Material" path="res://resources/enemies/outline/ice_enemy_outline.tres" id="10_outline"]
+[ext_resource type="Material" path="res://resources/enemies/ice/frost_caster/frost_snowman_mat.tres" id="11_skin_mat"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_caster"]
 albedo_color = Color(0.45, 0.72, 0.88, 1)
@@ -19,12 +22,20 @@ height = 1.6
 
 [node name="FrostCaster" instance=ExtResource("1_base")]
 script = ExtResource("2_caster")
+skin_material = ExtResource("11_skin_mat")
 data = ExtResource("3_data")
+outline_material = ExtResource("10_outline")
 chase_state = &"FrostChase"
 attack_state = &"CastIceBolt"
 
 [node name="Body" parent="Model/Visual" index="0"]
+visible = false
 mesh = SubResource("Mesh_caster")
+
+[node name="Eye" parent="Model/Visual" index="1"]
+visible = false
+
+[node name="Rig" parent="Model/Visual" instance=ExtResource("9_rig")]
 
 [node name="FrostChase" type="Node" parent="StateMachine" index="7"]
 script = ExtResource("7_chase")

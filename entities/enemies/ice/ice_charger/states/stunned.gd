@@ -11,7 +11,7 @@ func enter(_previous: StringName) -> void:
 	_duration = float(cfg.get(&"crash_stun_time")) if cfg != null else 1.6
 	enemy.velocity.x = 0.0
 	enemy.velocity.z = 0.0
-	enemy.play_action(ANIM_HURT)
+	enemy.play_anim(&"Stunned")
 	enemy.call(&"notify_stun_started", _duration)
 
 

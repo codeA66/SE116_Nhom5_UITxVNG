@@ -5,6 +5,14 @@
 [ext_resource type="Resource" path="res://resources/enemies/ice/ice_charger/ice_charger_data.tres" id="3_data"]
 [ext_resource type="Script" path="res://entities/enemies/ice/ice_charger/states/charge_attack.gd" id="4_charge"]
 [ext_resource type="Script" path="res://entities/enemies/ice/ice_charger/states/stunned.gd" id="5_stun"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/ice_charger/ice_golem.glb" id="6_rig"]
+[ext_resource type="Material" path="res://resources/enemies/outline/ice_enemy_outline.tres" id="7_outline"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/armored_polar_bear/animations/general.tres" id="8_anim_general"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/armored_polar_bear/animations/movement_basic.tres" id="9_anim_move"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/armored_polar_bear/animations/movement_advanced.tres" id="10_anim_adv"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/armored_polar_bear/animations/combat_melee.tres" id="11_anim_melee"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/armored_polar_bear/animations/bear_actions.tres" id="12_anim_bear"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/ice_charger/ice_golem_actions.tres" id="13_anim_golem"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_charger"]
 albedo_color = Color(0.28, 0.52, 0.72, 1)
@@ -17,10 +25,29 @@ height = 1.6
 [node name="IceCharger" instance=ExtResource("1_base")]
 script = ExtResource("2_charger")
 data = ExtResource("3_data")
+outline_material = ExtResource("7_outline")
 attack_state = &"ChargeAttack"
 
 [node name="Body" parent="Model/Visual" index="0"]
+visible = false
 mesh = SubResource("Mesh_charger")
+
+[node name="Eye" parent="Model/Visual" index="1"]
+visible = false
+
+[node name="Rig" parent="Model/Visual" instance=ExtResource("6_rig")]
+transform = Transform3D(0.38, 0, 0, 0, 0.38, 0, 0, 0, 0.38, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="." index="2"]
+callback_mode_process = 0
+libraries = {
+&"BearActions": ExtResource("12_anim_bear"),
+&"CombatMelee": ExtResource("11_anim_melee"),
+&"General": ExtResource("8_anim_general"),
+&"GolemActions": ExtResource("13_anim_golem"),
+&"MovementAdvanced": ExtResource("10_anim_adv"),
+&"MovementBasic": ExtResource("9_anim_move")
+}
 
 [node name="ChargeAttack" type="Node" parent="StateMachine" index="7"]
 script = ExtResource("4_charge")

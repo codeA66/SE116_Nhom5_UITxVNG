@@ -1,0 +1,79 @@
+[gd_resource type="AnimationLibrary" format=3]
+
+[sub_resource type="Animation" id="Animation_charge_windup"]
+resource_name = "ChargeWindup"
+length = 0.45
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/Rig/Rig_Large/Skeleton3D:hips")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.959839, 0, 0.25, 1, 0, 0.84, -0.1, 0.45, 1, 0, 0.88, -0.06)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Visual/Rig/Rig_Large/Skeleton3D:spine")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0.028233, -0.130472, 0.006232, 0.99103, 0.25, 1, 0.216812, -0.126886, 0.031013, 0.967435, 0.45, 1, 0.216812, -0.126886, 0.031013, 0.967435)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Visual/Rig/Rig_Large/Skeleton3D:chest")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.25, 1, 0.156434, 0, 0, 0.987688, 0.45, 1, 0.156434, 0, 0, 0.987688)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Visual/Rig/Rig_Large/Skeleton3D:head")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0.055965, -0.03506, 0.003799, 0.99781, 0.25, 1, -0.100816, -0.035223, -0.001732, 0.99428, 0.45, 1, -0.100816, -0.035223, -0.001732, 0.99428)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Visual/Rig/Rig_Large/Skeleton3D:upperarm.l")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, -0.536306, 0.000575, -0.765275, 0.35599, 0.25, 1, -0.705512, -0.085564, -0.612799, 0.345555, 0.45, 1, -0.705512, -0.085564, -0.612799, 0.345555)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Visual/Rig/Rig_Large/Skeleton3D:upperarm.r")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, -0.60395, -0.098153, 0.688556, 0.389232, 0.25, 1, -0.752587, -0.001074, 0.521994, 0.401415, 0.45, 1, -0.752587, -0.001074, 0.521994, 0.401415)
+
+[sub_resource type="Animation" id="Animation_stunned"]
+resource_name = "Stunned"
+length = 0.8
+loop_mode = 1
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/Rig/Rig_Large/Skeleton3D:spine")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, -0.092754, -0.130259, -0.009715, 0.987084, 0.4, 1, -0.092754, -0.130259, -0.009715, 0.987084, 0.8, 1, -0.092754, -0.130259, -0.009715, 0.987084)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Visual/Rig/Rig_Large/Skeleton3D:chest")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0.104528, 0.994522, 0.4, 1, 0, 0, -0.104528, 0.994522, 0.8, 1, 0, 0, 0.104528, 0.994522)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Visual/Rig/Rig_Large/Skeleton3D:head")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0.054455, 0.13874, 0.01346, 0.988739, 0.4, 1, 0.055774, -0.207795, -0.005977, 0.976563, 0.8, 1, 0.054455, 0.13874, 0.01346, 0.988739)
+
+[resource]
+_data = {
+&"ChargeWindup": SubResource("Animation_charge_windup"),
+&"Stunned": SubResource("Animation_stunned")
+}

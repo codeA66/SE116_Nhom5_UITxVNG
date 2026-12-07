@@ -32,6 +32,18 @@ func _ready() -> void:
 	super()
 
 
+func play_anim(anim_name: StringName) -> void:
+	super(_resolve_clip(anim_name))
+
+
+func play_action(anim_name: StringName, speed: float = 1.0, blend: float = -1.0) -> void:
+	super(_resolve_clip(anim_name), speed, blend)
+
+
+func _action_clip(anim_name: StringName) -> StringName:
+	return _resolve_clip(anim_name)
+
+
 func notify_charge_started() -> void:
 	charge_started.emit()
 
@@ -53,6 +65,27 @@ func notify_rammed_enemy(other: Node) -> void:
 
 func notify_stun_started(duration: float) -> void:
 	stun_started.emit(duration)
+
+
+func _resolve_clip(logical_name: StringName) -> StringName:
+	if charger_data == null:
+		return logical_name
+	match logical_name:
+		EnemyState.ANIM_IDLE:
+			return charger_data.anim_idle
+		EnemyState.ANIM_WALK:
+			return charger_data.anim_walk
+		EnemyState.ANIM_RUN:
+			return charger_data.anim_run
+		EnemyState.ANIM_HURT:
+			return charger_data.anim_hurt
+		EnemyState.ANIM_DEATH:
+			return charger_data.anim_death
+		&"ChargeWindup":
+			return charger_data.anim_charge_windup
+		&"Stunned":
+			return charger_data.anim_stunned
+	return logical_name
 
 
 func _emit_tremor_points(points: float, shake: float) -> void:
