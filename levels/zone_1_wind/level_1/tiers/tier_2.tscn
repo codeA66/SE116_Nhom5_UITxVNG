@@ -1,0 +1,345 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bw2mjpgi3op5x" path="res://levels/_base/zone_root.gd" id="1_5r1qf"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_10_tier2_gate.scn" id="16_k8hea"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_22_crossroads.scn" id="17_fk1gq"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_23_watchtower.scn" id="18_gcewd"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_24_rampart.scn" id="19_gic63"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_25_arena.scn" id="20_aliqb"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_26_treasure.scn" id="21_1w4y3"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_27_boss_gate.scn" id="22_1stda"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_2a_wind_court.scn" id="23_1asvm"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_2b_laser_court.tscn" id="24_y68c7"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_2c_key_shrine.scn" id="25_w3hun"]
+[ext_resource type="PackedScene" path="res://levels/_base/tier_zone.tscn" id="26_t5yoq"]
+[ext_resource type="PackedScene" path="res://assets/vfx/wind/ambient/ambient_wind.tscn" id="28_riknd"]
+[ext_resource type="Shader" uid="uid://c5c8xq63t6i7f" path="res://assets/shaders/wind/shrine/wind_shrine_crystal.gdshader" id="53_qfpuw"]
+[ext_resource type="Shader" uid="uid://b7uj4at1leo6r" path="res://assets/shaders/wind/shrine/wind_shrine_ribbon.gdshader" id="54_3tqvj"]
+[ext_resource type="Shader" uid="uid://dswq0mnvxhdeq" path="res://assets/shaders/wind/shrine/wind_shrine_stone.gdshader" id="55_d5mwm"]
+[ext_resource type="Shader" uid="uid://7gqyebecexwq" path="res://assets/shaders/wind/shrine/wind_shrine_aura.gdshader" id="56_3xtpa"]
+[ext_resource type="Resource" path="res://resources/world/zones/areas/wind/tier_2.tres" id="area_tier_2"]
+[ext_resource type="PackedScene" path="res://levels/_base/area_title_trigger/area_title_trigger.tscn" id="area_title_trigger"]
+[ext_resource type="Resource" path="res://resources/world/zones/elements/wind.tres" id="area_wind"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/key/key_drop.tscn" id="bear_seal_drop"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/tier3_connection.tscn" id="tier3_bridge"]
+[ext_resource type="PackedScene" path="res://objects/core/checkpoint/checkpoint.tscn" id="tier3_checkpoint"]
+[ext_resource type="Script" uid="uid://dsy4kssiihtpf" path="res://objects/core/spawn_point/spawn_point.gd" id="trial_legacy_spawn"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/ability/wind_seal_upgrade.tscn" id="wind_seal_pickup"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/tiers/wind_environment.tscn" id="wind_environment"]
+[ext_resource type="PackedScene" path="res://objects/core/triggers/zone_seam/zone_seam.tscn" id="zone_seam"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/approach_rooms/laser_arena.tscn" id="laser_arena"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/approach_rooms/crumbling_laser_walk.tscn" id="crumbling_walk"]
+[ext_resource type="PackedScene" path="res://objects/world/water/water.tscn" id="water"]
+[ext_resource type="Script" path="res://objects/world/water/water_data.gd" id="water_data"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trydm"]
+resource_local_to_scene = true
+size = Vector3(24, 6, 22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nhm3y"]
+size = Vector3(110, 28, 124)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ead55"]
+render_priority = 0
+shader = ExtResource("53_qfpuw")
+shader_parameter/dormant_color = Color(0.54509807, 0.58431375, 0.5882353, 1)
+shader_parameter/active_color = Color(0.435294, 0.807843, 0.945098, 1)
+shader_parameter/edge_color = Color(0.282353, 0.721569, 0.94902, 1)
+shader_parameter/active_level = 0.0
+shader_parameter/emission_energy = 0.65
+shader_parameter/edge_energy = 1.1
+shader_parameter/edge_width = 1.0
+shader_parameter/spin_speed = 0.20943951023931956
+shader_parameter/float_amplitude = 0.035
+shader_parameter/float_speed = 1.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_slwaf"]
+render_priority = 0
+shader = ExtResource("54_3tqvj")
+shader_parameter/wind_color = Color(0.282353, 0.721569, 0.94902, 1)
+shader_parameter/active_level = 0.0
+shader_parameter/opacity = 0.6
+shader_parameter/is_inlay = true
+shader_parameter/spin_speed = 0.20944
+shader_parameter/float_amplitude = 0.035
+shader_parameter/float_speed = 1.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_33ku4"]
+resource_name = "Shrine_Faded_Moss"
+cull_mode = 2
+albedo_color = Color(0.23921569, 0.25490198, 0.2, 1)
+roughness = 0.94
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1h0j2"]
+render_priority = 0
+shader = ExtResource("55_d5mwm")
+shader_parameter/active_color = Color(0.341176, 0.698039, 0.788235, 1)
+shader_parameter/active_level = 0.0
+shader_parameter/tint_strength = 0.6
+shader_parameter/center_tint = 0.4
+shader_parameter/platform_radius = 0.925
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x0a73"]
+resource_name = "Shrine_Stone_0"
+cull_mode = 2
+albedo_color = Color(0.28627452, 0.28431374, 0.27058825, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i5uax"]
+resource_name = "Shrine_Stone_2"
+cull_mode = 2
+albedo_color = Color(0.2627451, 0.2647059, 0.2490196, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l6gf8"]
+resource_name = "Shrine_Stone_1"
+cull_mode = 2
+albedo_color = Color(0.31764707, 0.31176472, 0.2901961, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jks2u"]
+resource_name = "Shrine_Stone_3"
+cull_mode = 2
+albedo_color = Color(0.34705883, 0.3392157, 0.31568626, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8cjf3"]
+resource_name = "Shrine_Stone_4"
+cull_mode = 2
+albedo_color = Color(0.2372549, 0.24509804, 0.23529413, 1)
+roughness = 0.94
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_785rk"]
+render_priority = 0
+shader = ExtResource("54_3tqvj")
+shader_parameter/wind_color = Color(0.282353, 0.721569, 0.94902, 1)
+shader_parameter/active_level = 0.0
+shader_parameter/opacity = 0.45
+shader_parameter/is_inlay = false
+shader_parameter/spin_speed = 0.20943951023931956
+shader_parameter/float_amplitude = 0.035
+shader_parameter/float_speed = 1.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_h8yje"]
+render_priority = 0
+shader = ExtResource("56_3xtpa")
+shader_parameter/aura_color = Color(0.282353, 0.721569, 0.94902, 1)
+shader_parameter/active_level = 0.0
+shader_parameter/opacity = 0.085
+shader_parameter/float_amplitude = 0.035
+shader_parameter/float_speed = 1.4
+
+[sub_resource type="BoxShape3D" id="Tier3VisibilityShape"]
+size = Vector3(260, 90, 394)
+
+[sub_resource type="Resource" id="DockSeaData"]
+script = ExtResource("water_data")
+shallow_color = Color(0.3, 0.88, 0.85, 1)
+deep_color = Color(0.06, 0.38, 0.72, 1)
+crest_color = Color(0.55, 0.92, 0.95, 1)
+foam_color = Color(0.97, 1, 1, 1)
+shallow_opacity = 0.55
+deep_opacity = 0.97
+depth_fade_distance = 2.5
+foam_width = 0.45
+foam_line_distance = 0.9
+foam_line_width = 0.12
+foam_noise_scale = 0.35
+foam_speed = 0.4
+edge_foam_width = 0.3
+patch_scale = 5.0
+patch_opacity = 0.12
+sparkle_density = 0.015
+wave_1 = Vector4(1, 0.3, 6, 0.08)
+wave_1_speed = 1.2
+wave_2 = Vector4(-0.4, 1, 3.5, 0.05)
+wave_2_speed = 0.9
+wave_3 = Vector4(0.7, -0.7, 1.8, 0.02)
+wave_3_speed = 0.7
+grid_spacing = 0.5
+kill_depth_offset = 1.6
+
+[sub_resource type="BoxShape3D" id="ToTier3Shape"]
+size = Vector3(16, 9, 4)
+
+[node name="WindTier2" type="Node3D"]
+script = ExtResource("1_5r1qf")
+default_spawn_id = &"zone_1_wind.t2.ferry_landing"
+
+[node name="WindEnvironment" parent="." instance=ExtResource("wind_environment")]
+
+[node name="Rooms" type="Node3D" parent="." unique_id=921644482]
+
+[node name="Tier1" type="Node3D" parent="Rooms" unique_id=1378608155]
+
+[node name="Room10Tier2Gate" parent="Rooms/Tier1" unique_id=1701140262 instance=ExtResource("16_k8hea")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -92)
+
+[node name="SkyFerry" parent="Rooms/Tier1/Room10Tier2Gate"]
+start_state = &"Arrived"
+
+[node name="Tier2" type="Node3D" parent="Rooms" unique_id=617401060]
+
+[node name="T2Room22Crossroads" parent="Rooms/Tier2" unique_id=1387554986 instance=ExtResource("17_fk1gq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -152)
+
+[node name="T2Room23Watchtower" parent="Rooms/Tier2" unique_id=151882133 instance=ExtResource("18_gcewd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -152)
+
+[node name="T2Room24Rampart" parent="Rooms/Tier2" unique_id=1107923099 instance=ExtResource("19_gic63")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -176)
+
+[node name="T2Room25Arena" parent="Rooms/Tier2" unique_id=711716276 instance=ExtResource("20_aliqb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -202)
+
+[node name="T2Room26Treasure" parent="Rooms/Tier2" unique_id=142655249 instance=ExtResource("21_1w4y3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0, -204)
+
+[node name="CollisionShape3D" parent="Rooms/Tier2/T2Room26Treasure/BearFight/Trigger" index="0"]
+shape = SubResource("BoxShape3D_trydm")
+
+[node name="BearFightExitWarp" parent="Rooms/Tier2/T2Room26Treasure" index="9" unique_id=1998226843]
+unlock_flag = &"level_1.bear_wind_seal"
+
+[node name="BearSealDrop" parent="Rooms/Tier2/T2Room26Treasure" unique_id=1875965240 node_paths=PackedStringArray("encounter") instance=ExtResource("bear_seal_drop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 19.62, -1)
+encounter = NodePath("../BearFight")
+key_scene = ExtResource("wind_seal_pickup")
+key_id = &"level_1.bear_wind_seal"
+
+[node name="T2Room27BossGate" parent="Rooms/Tier2" unique_id=1058173484 instance=ExtResource("22_1stda")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -224)
+
+[node name="T2Room2aWindCourt" parent="Rooms/Tier2" unique_id=70577257 instance=ExtResource("23_1asvm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -152)
+
+[node name="T2Room2bLaserCourt" parent="Rooms/Tier2" unique_id=1564931690 instance=ExtResource("24_y68c7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -176)
+
+[node name="T2Room2cKeyShrine" parent="Rooms/Tier2" unique_id=1187230685 instance=ExtResource("25_w3hun")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -176)
+
+[node name="Tier2Zone" parent="." unique_id=1802627525 node_paths=PackedStringArray("hide_when_inside", "sun") instance=ExtResource("26_t5yoq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 26, -180)
+sun = NodePath("../WindEnvironment/Lighting/MoonLight")
+hide_when_inside = [NodePath("../Sea")]
+
+[node name="Shape" parent="Tier2Zone" index="0"]
+shape = SubResource("BoxShape3D_nhm3y")
+
+[node name="BearExitCheckpoint" parent="." unique_id=1893049437 instance=ExtResource("tier3_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -236.5)
+checkpoint_id = &"level_1.t2.bear_exit"
+
+[node name="Crystal" parent="BearExitCheckpoint/WindShrineVisual/Model/Wind_Shrine" index="0" unique_id=920716046]
+material_override = SubResource("ShaderMaterial_ead55")
+cast_shadow = 0
+
+[node name="Inlay" parent="BearExitCheckpoint/WindShrineVisual/Model/Wind_Shrine" index="1" unique_id=678421197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+material_overlay = SubResource("ShaderMaterial_slwaf")
+cast_shadow = 0
+
+[node name="Moss" parent="BearExitCheckpoint/WindShrineVisual/Model/Wind_Shrine" index="2" unique_id=1788105039]
+surface_material_override/0 = SubResource("StandardMaterial3D_33ku4")
+
+[node name="StoneBase" parent="BearExitCheckpoint/WindShrineVisual/Model/Wind_Shrine" index="3" unique_id=655925044]
+material_overlay = SubResource("ShaderMaterial_1h0j2")
+surface_material_override/0 = SubResource("StandardMaterial3D_x0a73")
+surface_material_override/1 = SubResource("StandardMaterial3D_i5uax")
+
+[node name="StoneRing" parent="BearExitCheckpoint/WindShrineVisual/Model/Wind_Shrine" index="4" unique_id=729224679]
+material_overlay = SubResource("ShaderMaterial_1h0j2")
+surface_material_override/0 = SubResource("StandardMaterial3D_x0a73")
+surface_material_override/1 = SubResource("StandardMaterial3D_l6gf8")
+surface_material_override/2 = SubResource("StandardMaterial3D_i5uax")
+surface_material_override/3 = SubResource("StandardMaterial3D_jks2u")
+surface_material_override/4 = SubResource("StandardMaterial3D_8cjf3")
+
+[node name="WindRibbons" parent="BearExitCheckpoint/WindShrineVisual/Model/Wind_Shrine" index="5" unique_id=1451432411]
+visible = false
+material_override = SubResource("ShaderMaterial_785rk")
+cast_shadow = 0
+
+[node name="Aura" parent="BearExitCheckpoint/WindShrineVisual" index="1"]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, 1.43, 0)
+visible = false
+material_override = SubResource("ShaderMaterial_h8yje")
+
+[node name="Spawn" parent="BearExitCheckpoint" index="2"]
+spawn_id = &"level_1.t2.bear_exit"
+
+[node name="Tier3Approach" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -375.645)
+
+[node name="LaserArena" parent="Tier3Approach" instance=ExtResource("laser_arena")]
+position = Vector3(0, 0, 144)
+
+[node name="CrumblingLaserWalk" parent="Tier3Approach" instance=ExtResource("crumbling_walk")]
+position = Vector3(2, 0, 84)
+
+[node name="Tier3Bridge" parent="." unique_id=1995548834 instance=ExtResource("tier3_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -375.645)
+
+[node name="Tier3ApproachZone" parent="." unique_id=697991845 node_paths=PackedStringArray("show_when_inside", "suspend_when_outside") instance=ExtResource("26_t5yoq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 26, -367)
+show_when_inside = [NodePath("../Tier3Approach"), NodePath("../Tier3Bridge")]
+suspend_when_outside = [NodePath("../Tier3Approach"), NodePath("../Tier3Bridge")]
+initialize_outside = true
+
+[node name="Shape" parent="Tier3ApproachZone" index="0"]
+shape = SubResource("Tier3VisibilityShape")
+
+[node name="AmbientWind" parent="." unique_id=259223168 instance=ExtResource("28_riknd")]
+wind_direction = Vector3(0.6, 0, -1)
+
+[node name="AreaTitles" type="Node" parent="." unique_id=1631060923]
+
+[node name="Zone" parent="AreaTitles" unique_id=458122764 instance=ExtResource("area_title_trigger")]
+area = ExtResource("area_wind")
+
+[node name="Tier2" parent="AreaTitles" unique_id=1666416022 instance=ExtResource("area_title_trigger")]
+area = ExtResource("area_tier_2")
+
+[node name="SpawnSeams" type="Node3D" parent="."]
+editor_description = "Ranh giới sang tier khác (ZoneSeam) và điểm xuất hiện khi từ tier kia sang."
+
+[node name="ToTier3" parent="SpawnSeams" instance=ExtResource("zone_seam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 25, -364)
+target_zone = "res://levels/zone_1_wind/level_1/tiers/tier_3.tscn"
+target_spawn_id = &"zone_1_wind.t3.court_arrival"
+
+[node name="Shape" parent="SpawnSeams/ToTier3" index="0"]
+shape = SubResource("ToTier3Shape")
+
+[node name="FerryLanding" type="Marker3D" parent="SpawnSeams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 15.62, -127)
+script = ExtResource("trial_legacy_spawn")
+spawn_id = &"zone_1_wind.t2.ferry_landing"
+
+[node name="CourtReturn" type="Marker3D" parent="SpawnSeams"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, 21.62, -352)
+script = ExtResource("trial_legacy_spawn")
+spawn_id = &"zone_1_wind.t2.court_return"
+
+[node name="Sea" parent="." instance=ExtResource("water")]
+editor_description = "Cùng biển với Room01Dock (tier 1): map cũ là một scene nên biển này phủ cả tier 2, 3 (thấy ở đoạn nối, chết khi rơi). Ẩn trong Tier2Zone / Tier3Zone như cũ."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.9, -20)
+data = SubResource("DockSeaData")
+size = Vector3(900, 4, 900)
+
+[connection signal="combat_ready" from="." to="AreaTitles/Zone" method="announce"]
+[connection signal="player_spawned" from="." to="AmbientWind" method="set_follow_target"]
+[connection signal="player_entered" from="Tier2Zone" to="AreaTitles/Tier2" method="announce"]
+[connection signal="player_spawned" from="." to="Tier2Zone" method="sync_to_spawn"]
+[connection signal="player_spawned" from="." to="Tier3ApproachZone" method="sync_to_spawn"]
+
+[editable path="Rooms/Tier2/T2Room26Treasure"]
+[editable path="Rooms/Tier2/T2Room26Treasure/BearFight"]
+[editable path="Tier2Zone"]
+[editable path="BearExitCheckpoint"]
+[editable path="BearExitCheckpoint/WindShrineVisual"]
+[editable path="BearExitCheckpoint/WindShrineVisual/Model"]
+[editable path="Rooms/Tier1/Room10Tier2Gate"]
+[editable path="Tier3ApproachZone"]
+[editable path="SpawnSeams/ToTier3"]

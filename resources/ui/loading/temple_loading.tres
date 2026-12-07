@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="LoadingStyle" format=3]
+
+[ext_resource type="Script" path="res://ui/transition/styles/loading_style.gd" id="1_style"]
+[ext_resource type="Resource" path="res://resources/world/zones/hub.tres" id="2_zone"]
+[ext_resource type="Texture2D" path="res://assets/ui/loading/temple_hub.webp" id="3_art"]
+[ext_resource type="Shader" path="res://ui/transition/styles/temple/temple_art.gdshader" id="4_art_shader"]
+
+[sub_resource type="ShaderMaterial" id="ArtMaterial"]
+shader = ExtResource("4_art_shader")
+
+[resource]
+script = ExtResource("1_style")
+zone = ExtResource("2_zone")
+art = ExtResource("3_art")
+art_material = SubResource("ArtMaterial")
+progress_color = Color(0.94, 0.87, 0.66, 1)
+particle_color = Color(0.86, 0.78, 0.52, 1)
+particle_speed = Vector2(14, 34)
+particle_origin = Vector2(0.62, 0.62)
+particle_extents = Vector2(0.3, 0.22)
+particle_direction = Vector2(0, -1)
+particle_gravity = Vector2(4, -3)
+particle_spread = 35.0

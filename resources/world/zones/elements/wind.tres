@@ -2,6 +2,24 @@
 
 [ext_resource type="Script" path="res://resources/world/zones/_base/zone_data.gd" id="1_zone"]
 [ext_resource type="Resource" path="res://resources/world/zones/gate_veil/wind.tres" id="2_gate_style"]
+[ext_resource type="Script" path="res://resources/world/zones/_base/zone_redirect.gd" id="3_redirect"]
+
+[sub_resource type="Resource" id="LegacyTier2"]
+script = ExtResource("3_redirect")
+from_scene = "res://levels/zone_1_wind/level_1/level_1.tscn"
+to_scene = "res://levels/zone_1_wind/level_1/tiers/tier_2.tscn"
+spawn_ids = PackedStringArray("level_1_t2_landing", "test_tier2_pad", "test_22", "test_23", "test_24", "test_25", "test_26", "test_27", "test_2a", "test_2b", "level_1.t2_laser_court", "test_2c", "level_1.t2.bear_exit")
+
+[sub_resource type="Resource" id="LegacyTier3"]
+script = ExtResource("3_redirect")
+from_scene = "res://levels/zone_1_wind/level_1/level_1.tscn"
+to_scene = "res://levels/zone_1_wind/level_1/tiers/tier_3.tscn"
+spawn_ids = PackedStringArray("level_1.tier3_boss_gate", "tier3_test_start", "level_1.tier3_entry", "wind_final_departure")
+
+[sub_resource type="Resource" id="LegacyTier1"]
+script = ExtResource("3_redirect")
+from_scene = "res://levels/zone_1_wind/level_1/level_1.tscn"
+to_scene = "res://levels/zone_1_wind/level_1/tiers/tier_1.tscn"
 
 [resource]
 script = ExtResource("1_zone")
@@ -9,7 +27,9 @@ id = &"wind"
 display_name = "Khu Gió"
 subtitle = "Cung Điện Trên Mây"
 color = Color(0.65, 0.88, 0.94, 1)
-scene_path = "res://levels/zone_1_wind/level_1/level_1.tscn"
+scene_path = "res://levels/zone_1_wind/level_1/tiers/tier_1.tscn"
 arrival_id = &"start"
 cleared_flag = &"zone.wind.cleared"
 gate_style = ExtResource("2_gate_style")
+extra_scene_paths = PackedStringArray("res://levels/zone_1_wind/level_1/tiers/tier_2.tscn", "res://levels/zone_1_wind/level_1/tiers/tier_3.tscn")
+legacy_redirects = Array[ExtResource("3_redirect")]([SubResource("LegacyTier2"), SubResource("LegacyTier3"), SubResource("LegacyTier1")])

@@ -64,7 +64,7 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 	for scene in data.extra_scenes:
 		_collect_item(scene)
 	var total: int = _pending.size()
-	var max_batch: int = maxi(data.batch_size, 1)
+	var max_batch: int = maxi(data.get_max_batch_size(), 1)
 	var min_batch: int = clampi(data.min_batch_size, 1, max_batch)
 	var batch_size: int = min_batch if data.frame_budget_ms > 0.0 else max_batch
 	var frames: int = maxi(data.frames, 1)

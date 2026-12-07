@@ -1,0 +1,529 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_floe_corner_out_4m.glb" id="floe_corner"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_floe_edge_4m.glb" id="floe_edge"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_floe_center_4m.glb" id="floe_center"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/shallow_ring_24m.glb" id="shallows"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_arena_floor_12m.glb" id="arena_floor"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_rim_4m.glb" id="rim"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/snow_bank_arc_3m.glb" id="corner_rim"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/dock_pier_4m.glb" id="dock"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/dock_pier_end.glb" id="dock_end"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/snow_bank_2m.glb" id="dock_rail"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_beacon_cairn.glb" id="beacon"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/snow_pine_l.glb" id="pine"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_cliff_chunk_a.glb" id="cliff"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_floe_small.glb" id="drift"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_warp/boat/ice_warp_boat.tscn" id="boat"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_combat_barrier/ice_combat_barrier.tscn" id="barrier"]
+
+[ext_resource type="PackedScene" path="res://objects/core/encounter/survival_encounter/summon_trial_encounter.tscn" id="trial"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_trial_altar/ice_trial_altar.tscn" id="altar"]
+[ext_resource type="Resource" path="res://abilities/ice_age/ice_age.tres" id="ice_age"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/ice_penguin/ice_penguin.tscn" id="penguin"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/snowman/snowman.tscn" id="snowman"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/snow_stoat/snow_stoat.tscn" id="w_stoat"]
+
+[sub_resource type="BoxShape3D" id="IslandFloor"]
+size = Vector3(24, 1, 24)
+
+[sub_resource type="BoxShape3D" id="StraightRim"]
+size = Vector3(4, 1.25, 0.68)
+
+[sub_resource type="BoxShape3D" id="CornerRim"]
+size = Vector3(2.56, 0.78, 0.8)
+
+[sub_resource type="BoxShape3D" id="CornerRimMiddle"]
+size = Vector3(1.45, 0.78, 0.8)
+
+[sub_resource type="BoxShape3D" id="DockDeck"]
+size = Vector3(2.2, 1, 6)
+
+[sub_resource type="BoxShape3D" id="DockRail"]
+size = Vector3(2, 0.78, 0.35)
+
+[sub_resource type="BoxShape3D" id="DockCap"]
+size = Vector3(2, 0.78, 0.62)
+
+[sub_resource type="BoxShape3D" id="DockShoulder"]
+size = Vector3(1.55, 0.78, 0.42)
+
+[sub_resource type="BoxShape3D" id="BeaconBase"]
+size = Vector3(1.25, 1.6, 1.25)
+
+[sub_resource type="BoxShape3D" id="PineTrunk"]
+size = Vector3(0.52, 1.5, 0.52)
+
+[node name="Room08IceTrial" type="Node3D" groups=["enemy_attack_pool_scope"]]
+
+[node name="Island" type="Node3D" parent="."]
+
+[node name="Floe11" parent="Island" instance=ExtResource("floe_corner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0, -10)
+
+[node name="Floe12" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 0, -10)
+
+[node name="Floe13" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, -10)
+
+[node name="Floe14" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0, -10)
+
+[node name="Floe15" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0, -10)
+
+[node name="Floe16" parent="Island" instance=ExtResource("floe_corner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -10)
+
+[node name="Floe21" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 0, -6)
+
+[node name="Floe22" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -6)
+
+[node name="Floe23" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -6)
+
+[node name="Floe24" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -6)
+
+[node name="Floe25" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -6)
+
+[node name="Floe26" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -6)
+
+[node name="Floe31" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 0, -2)
+
+[node name="Floe32" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -2)
+
+[node name="Floe33" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -2)
+
+[node name="Floe34" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -2)
+
+[node name="Floe35" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -2)
+
+[node name="Floe36" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -2)
+
+[node name="Floe41" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 0, 2)
+
+[node name="Floe42" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 2)
+
+[node name="Floe43" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 2)
+
+[node name="Floe44" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 2)
+
+[node name="Floe45" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2)
+
+[node name="Floe46" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, 2)
+
+[node name="Floe51" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 0, 6)
+
+[node name="Floe52" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 6)
+
+[node name="Floe53" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 6)
+
+[node name="Floe54" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 6)
+
+[node name="Floe55" parent="Island" instance=ExtResource("floe_center")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 6)
+
+[node name="Floe56" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, 6)
+
+[node name="Floe61" parent="Island" instance=ExtResource("floe_corner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 0, 10)
+
+[node name="Floe62" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 10)
+
+[node name="Floe63" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 10)
+
+[node name="Floe64" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 10)
+
+[node name="Floe65" parent="Island" instance=ExtResource("floe_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 10)
+
+[node name="Floe66" parent="Island" instance=ExtResource("floe_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 10)
+
+[node name="Shallows" parent="Island" instance=ExtResource("shallows")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
+
+[node name="ArenaFloor" parent="Island" instance=ExtResource("arena_floor")]
+transform = Transform3D(1.09553, 0, 0.232861, 0, 1, 0, -0.232861, 0, 1.09553, 0, 3.045, -0.65)
+
+[node name="Rim" type="Node3D" parent="."]
+
+[node name="Dock" type="Node3D" parent="."]
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="North1" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 3.04, -11.35)
+
+[node name="North2" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 3.04, -11.35)
+
+[node name="North3" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 3.04, -11.35)
+
+[node name="North4" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 3.04, -11.35)
+
+[node name="South2" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.04, 11.35)
+
+[node name="South3" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.04, 11.35)
+
+[node name="West1" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.35, 3.04, -6)
+
+[node name="West2" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.35, 3.04, -2)
+
+[node name="West3" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.35, 3.04, 2)
+
+[node name="West4" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.35, 3.04, 6)
+
+[node name="East1" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.35, 3.04, -6)
+
+[node name="East2" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.35, 3.04, -2)
+
+[node name="East3" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.35, 3.04, 2)
+
+[node name="East4" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.35, 3.04, 6)
+
+[node name="SouthWest" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 1, -7, 3.04, 11.35)
+
+[node name="SouthEast" parent="Rim" instance=ExtResource("rim")]
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 1, 7, 3.04, 11.35)
+
+[node name="NE" parent="Rim" instance=ExtResource("corner_rim")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8, 3.08, -8)
+
+[node name="NW" parent="Rim" instance=ExtResource("corner_rim")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, 3.08, -8)
+
+[node name="SE" parent="Rim" instance=ExtResource("corner_rim")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.08, 8)
+
+[node name="SW" parent="Rim" instance=ExtResource("corner_rim")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8, 3.08, 8)
+
+[node name="Pier" parent="Dock" instance=ExtResource("dock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14)
+
+[node name="PierEnd" parent="Dock" instance=ExtResource("dock_end")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 17)
+
+[node name="LeftRail1" parent="Dock" instance=ExtResource("dock_rail")]
+transform = Transform3D(0, 0, 0.36, 0, 1, 0, -1, 0, 0, -0.94, 3.055, 13)
+
+[node name="LeftRail2" parent="Dock" instance=ExtResource("dock_rail")]
+transform = Transform3D(0, 0, 0.36, 0, 1, 0, -1, 0, 0, -0.94, 3.055, 15)
+
+[node name="LeftRail3" parent="Dock" instance=ExtResource("dock_rail")]
+transform = Transform3D(0, 0, 0.36, 0, 1, 0, -1, 0, 0, -1.0, 3.055, 17)
+
+[node name="RightRail1" parent="Dock" instance=ExtResource("dock_rail")]
+transform = Transform3D(0, 0, 0.36, 0, 1, 0, -1, 0, 0, 0.94, 3.055, 13)
+
+[node name="RightRail2" parent="Dock" instance=ExtResource("dock_rail")]
+transform = Transform3D(0, 0, 0.36, 0, 1, 0, -1, 0, 0, 0.94, 3.055, 15)
+
+[node name="RightRail3" parent="Dock" instance=ExtResource("dock_rail")]
+transform = Transform3D(0, 0, 0.36, 0, 1, 0, -1, 0, 0, 1.0, 3.055, 17)
+
+[node name="EndRail" parent="Dock" instance=ExtResource("dock_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 17.61)
+
+[node name="LeftShoulder" parent="Dock" instance=ExtResource("dock_rail")]
+transform = Transform3D(0.590613, 0, -0.369397, 0, 1, 0, 0.461746, 0, 0.47249, -1.49, 3.1, 11.79)
+
+[node name="RightShoulder" parent="Dock" instance=ExtResource("dock_rail")]
+transform = Transform3D(0.590613, 0, 0.369397, 0, 1, 0, -0.461746, 0, 0.47249, 1.49, 3.1, 11.79)
+
+[node name="WestBeacon" parent="Dock" instance=ExtResource("beacon")]
+transform = Transform3D(0.620989, 0, -0.15483, 0, 0.64, 0, 0.15483, 0, 0.620989, -2.75, 3.08, 9.6)
+
+[node name="EastBeacon" parent="Dock" instance=ExtResource("beacon")]
+transform = Transform3D(0.620989, 0, 0.15483, 0, 0.64, 0, -0.15483, 0, 0.620989, 2.75, 3.08, 9.6)
+
+[node name="NorthWestPine" parent="Scenery" instance=ExtResource("pine")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -8.4, 3.045, -6.4)
+
+[node name="NorthEastPine" parent="Scenery" instance=ExtResource("pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7, 3.045, -6.7)
+
+[node name="SouthWestPine" parent="Scenery" instance=ExtResource("pine")]
+transform = Transform3D(0.72, 0, 0, 0, 0.72, 0, 0, 0, 0.72, -8.7, 3.045, 5.6)
+
+[node name="WestCliff" parent="Scenery" instance=ExtResource("cliff")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.7, -0.28937, 4.1)
+
+[node name="EastCliff" parent="Scenery" instance=ExtResource("cliff")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.8, -0.28937, -4.6)
+
+[node name="NorthCliff" parent="Scenery" instance=ExtResource("cliff")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.2, -0.28937, -12.9)
+
+[node name="WestDrift" parent="Scenery" instance=ExtResource("drift")]
+transform = Transform3D(0.920505, 0, 0.390731, 0, 1, 0, -0.390731, 0, 0.920505, -16.6, -0.22, 7)
+
+[node name="EastDrift" parent="Scenery" instance=ExtResource("drift")]
+transform = Transform3D(0.857167, 0, -0.515038, 0, 1, 0, 0.515038, 0, 0.857167, 16.7, -0.12, 6.8)
+
+[node name="NorthDrift" parent="Scenery" instance=ExtResource("drift")]
+transform = Transform3D(0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, 0.990268, 5.7, -0.05, -16.2)
+
+[node name="Collision" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Floor" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+shape = SubResource("IslandFloor")
+
+[node name="North1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 3.56, -11.35)
+shape = SubResource("StraightRim")
+
+[node name="North2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 3.56, -11.35)
+shape = SubResource("StraightRim")
+
+[node name="North3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 3.56, -11.35)
+shape = SubResource("StraightRim")
+
+[node name="North4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 3.56, -11.35)
+shape = SubResource("StraightRim")
+
+[node name="South2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.56, 11.35)
+shape = SubResource("StraightRim")
+
+[node name="South3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.56, 11.35)
+shape = SubResource("StraightRim")
+
+[node name="West1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.35, 3.56, -6)
+shape = SubResource("StraightRim")
+
+[node name="West2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.35, 3.56, -2)
+shape = SubResource("StraightRim")
+
+[node name="West3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.35, 3.56, 2)
+shape = SubResource("StraightRim")
+
+[node name="West4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.35, 3.56, 6)
+shape = SubResource("StraightRim")
+
+[node name="East1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.35, 3.56, -6)
+shape = SubResource("StraightRim")
+
+[node name="East2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.35, 3.56, -2)
+shape = SubResource("StraightRim")
+
+[node name="East3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.35, 3.56, 2)
+shape = SubResource("StraightRim")
+
+[node name="East4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.35, 3.56, 6)
+shape = SubResource("StraightRim")
+
+[node name="SouthWest" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 3.48, 11.35)
+shape = SubResource("DockRail")
+
+[node name="SouthEast" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 3.48, 11.35)
+shape = SubResource("DockRail")
+
+[node name="NEArc1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, -0.913545, 9.28, 3.42, -11.03)
+shape = SubResource("CornerRim")
+
+[node name="NEArc2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-0.406737, 0, 0.913545, 0, 1, 0, -0.913545, 0, -0.406737, 11.03, 3.42, -9.28)
+shape = SubResource("CornerRim")
+
+[node name="NWArc1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-0.406737, 0, -0.913545, 0, 1, 0, 0.913545, 0, -0.406737, -11.03, 3.42, -9.28)
+shape = SubResource("CornerRim")
+
+[node name="NWArc2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-0.913545, 0, -0.406737, 0, 1, 0, 0.406737, 0, -0.913545, -9.28, 3.42, -11.03)
+shape = SubResource("CornerRim")
+
+[node name="SEArc1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.406737, 0, 0.913545, 0, 1, 0, -0.913545, 0, 0.406737, 11.03, 3.42, 9.28)
+shape = SubResource("CornerRim")
+
+[node name="SEArc2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, 0.913545, 9.28, 3.42, 11.03)
+shape = SubResource("CornerRim")
+
+[node name="SWArc1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.913545, 0, -0.406737, 0, 1, 0, 0.406737, 0, 0.913545, -9.28, 3.42, 11.03)
+shape = SubResource("CornerRim")
+
+[node name="SWArc2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.406737, 0, -0.913545, 0, 1, 0, 0.913545, 0, 0.406737, -11.03, 3.42, 9.28)
+shape = SubResource("CornerRim")
+
+[node name="NEArcMiddle" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 10.37, 3.42, -10.37)
+shape = SubResource("CornerRimMiddle")
+
+[node name="NWArcMiddle" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -10.37, 3.42, -10.37)
+shape = SubResource("CornerRimMiddle")
+
+[node name="SEArcMiddle" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 10.37, 3.42, 10.37)
+shape = SubResource("CornerRimMiddle")
+
+[node name="SWArcMiddle" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -10.37, 3.42, 10.37)
+shape = SubResource("CornerRimMiddle")
+
+[node name="PierDeck" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 15)
+shape = SubResource("DockDeck")
+
+[node name="PierLeft1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.94, 3.46, 13)
+shape = SubResource("DockRail")
+
+[node name="PierLeft2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.94, 3.46, 15)
+shape = SubResource("DockRail")
+
+[node name="PierLeft3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.94, 3.46, 17)
+shape = SubResource("DockRail")
+
+[node name="PierRight1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.94, 3.46, 13)
+shape = SubResource("DockRail")
+
+[node name="PierRight2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.94, 3.46, 15)
+shape = SubResource("DockRail")
+
+[node name="PierRight3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.94, 3.46, 17)
+shape = SubResource("DockRail")
+
+[node name="PierCap" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.47, 17.61)
+shape = SubResource("DockCap")
+
+[node name="PierLeftShoulder" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.787, 0, -0.617, 0, 1, 0, 0.617, 0, 0.787, -1.49, 3.48, 11.79)
+shape = SubResource("DockShoulder")
+
+[node name="PierRightShoulder" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.787, 0, 0.617, 0, 1, 0, -0.617, 0, 0.787, 1.49, 3.48, 11.79)
+shape = SubResource("DockShoulder")
+
+[node name="WestBeacon" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, -2.75, 3.8, 9.6)
+shape = SubResource("BeaconBase")
+
+[node name="EastBeacon" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, 2.75, 3.8, 9.6)
+shape = SubResource("BeaconBase")
+
+[node name="NorthWestPine" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 3.75, -6.4)
+shape = SubResource("PineTrunk")
+
+[node name="NorthEastPine" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7, 3.75, -6.7)
+shape = SubResource("PineTrunk")
+
+[node name="SouthWestPine" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.7, 3.75, 5.6)
+shape = SubResource("PineTrunk")
+
+[node name="ArriveI8South" type="Marker3D" parent="." groups=["warp_target"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 15.4)
+editor_description = "Điểm vào trên cầu tàu, nằm ngoài vùng kích hoạt trận."
+
+[node name="BoatToHub" parent="." instance=ExtResource("boat")]
+position = Vector3(0, 2.3, 20.4)
+target_name = &"ArriveHubWest"
+required_flag = &"zone_3_ice.t1.room_08_trial"
+
+[node name="Trial" parent="." instance=ExtResource("trial")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+editor_description = "Thử thách nhận Băng Giá: tương tác tượng giữa đảo thì quái được triệu hồi liên tục (tối đa 6 con cùng lúc) tới đủ 30 con; hạ hết là thắng."
+persistent_id = &"zone_3_ice.t1.room_08_trial"
+trigger_size = Vector3(20, 4, 18)
+enemy_scenes = Array[PackedScene]([ExtResource("penguin"), ExtResource("snowman"), ExtResource("w_stoat")])
+total_to_summon = 30
+max_alive = 6
+summon_interval = 1.2
+start_delay = 0.6
+
+[node name="North" type="Marker3D" parent="Trial/SpawnPoints"]
+position = Vector3(0, 0, -7)
+
+[node name="East" type="Marker3D" parent="Trial/SpawnPoints"]
+position = Vector3(7, 0, 0)
+
+[node name="West" type="Marker3D" parent="Trial/SpawnPoints"]
+position = Vector3(-7, 0, 0)
+
+[node name="NorthEast" type="Marker3D" parent="Trial/SpawnPoints"]
+position = Vector3(5.5, 0, -5.5)
+
+[node name="NorthWest" type="Marker3D" parent="Trial/SpawnPoints"]
+position = Vector3(-5.5, 0, -5.5)
+
+[node name="IceTrialAltar" parent="." node_paths=PackedStringArray("trial") instance=ExtResource("altar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -1)
+ability = ExtResource("ice_age")
+trial = NodePath("../Trial")
+persistent_id = &"zone_3_ice.t1.room_08_ice_altar"
+
+[node name="DockBarrier" parent="." node_paths=PackedStringArray("encounter") instance=ExtResource("barrier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 11.35)
+encounter = NodePath("../Trial")

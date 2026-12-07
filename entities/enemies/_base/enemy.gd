@@ -5,6 +5,8 @@ extends Character
 ## Quái mới: New Inherited Scene từ enemy.tscn, gán EnemyData, thêm model vào Model/Visual, thêm state riêng nếu cần.
 
 signal died(enemy: Enemy)
+## Điều kiện được ngủ ngoài màn hình vừa đổi (có / mất mục tiêu, chết). OffscreenSleep nghe signal này
+signal offscreen_sleep_blockers_changed
 
 const ATTACK_POOL_SCOPE := &"enemy_attack_pool_scope"
 
@@ -14,6 +16,10 @@ const ATTACK_POOL_SCOPE := &"enemy_attack_pool_scope"
 @export var hit_flash_time: float = 0.06
 ## Phủ lên model trong lúc lấy đà ra đòn: báo trước cho người chơi né
 @export var telegraph_material: Material
+## Viền phủ thường trực lên model (tách quái khỏi nền cùng màu). Hit flash tạm thay chỗ rồi trả lại viền
+@export var outline_material: Material
+## Phủ lên model trong lúc bị đóng băng (kỹ năng Băng Giá); hit flash tạm thay chỗ rồi trả lại lớp băng
+@export var frozen_material: Material
 
 @export_group("Behaviour States")
 ## Tên node state dùng khi có mục tiêu. Quái có cách tiếp cận riêng (giữ khoảng cách, bay vòng...)
@@ -36,8 +42,11 @@ var target: Node3D:
 		target = value
 		if next_player:
 			next_player.targetability_changed.connect(_on_targetability_changed)
+		offscreen_sleep_blockers_changed.emit()
 ## Đòn gần nhất trúng quái, state Hurt đọc để đẩy lùi
 var last_hit: DamageInfo
+## Số giây đóng băng còn lại, state Frozen đọc và đếm lùi
+var freeze_time_left: float = 0.0
 var home_position: Vector3
 var _attack_cooldown_left: float = 0.0
 var _flash_tween: Tween
@@ -68,6 +77,8 @@ func _ready() -> void:
 	sensor.target_entered.connect(_on_target_entered)
 	hurtbox.hurt.connect(_on_hurt)
 	health.died.connect(_on_died)
+	if outline_material:
+		_set_overlay(null)
 
 
 func _pre_state_update(delta: float) -> void:
@@ -129,6 +140,11 @@ func reacquire_target() -> void:
 		target = sensor.target
 
 
+## Ngủ ngoài màn hình chỉ khi chưa phát hiện ai và còn sống: quái đang đuổi / đánh / diễn cảnh chết luôn chạy
+func can_sleep_offscreen() -> bool:
+	return not has_target() and not is_dead()
+
+
 ## Mục tiêu đã ra quá xa, hoặc quái bị kéo quá xa chỗ xuất phát
 func should_give_up_chase() -> bool:
 	return not has_target() or distance_to_target() > data.lose_range or distance_from_home() > data.leash_range
@@ -186,6 +202,11 @@ func play_action(anim_name: StringName, speed: float = 1.0, blend: float = -1.0)
 		super(anim_name, speed, blend)
 
 
+## Dừng hình animation (bị đóng băng) hoặc chạy tiếp; dùng speed_scale nên clip đang chạy giữ nguyên tư thế
+func set_animation_frozen(frozen: bool) -> void:
+	_anim.speed_scale = 0.0 if frozen else 1.0
+
+
 # ---------- Chết vì môi trường (KillZone / gai gọi tới) ----------
 
 func on_kill_zone_entered() -> void:
@@ -200,8 +221,38 @@ func is_dead() -> bool:
 	return health.is_dead()
 
 
+## Đóng băng duration giây (nhân freeze_multiplier). Đang đóng băng thì lấy thời gian dài hơn, không cộng dồn.
+## Trả false nếu quái miễn băng, đã chết hoặc scene quái không có state Frozen
+func freeze(duration: float) -> bool:
+	var time := duration * data.freeze_multiplier
+	if is_dead() or not data.freezable or time <= 0.0 or not state_machine.has_state(EnemyState.FROZEN):
+		return false
+	freeze_time_left = maxf(freeze_time_left, time)
+	if not is_frozen():
+		state_machine.transition_to(EnemyState.FROZEN)
+	return true
+
+
+func is_frozen() -> bool:
+	return state_machine.current_state != null and state_machine.current_state.name == EnemyState.FROZEN
+
+
 ## Ngủ yên (đứng sẵn trong phòng, trận chưa bắt đầu): tắt cảm biến nên không tự lao vào player.
 ## Bị đánh vẫn phản ứng như thường. Gọi trễ vì có thể chạy trong callback vật lý (player bước vào Trigger)
+## Hộp bao (toạ độ thế giới) của mọi mesh trong model; model trống thì là hộp 0 tại chân quái
+func get_model_aabb() -> AABB:
+	var box := AABB(global_position, Vector3.ZERO)
+	var first := true
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		if not mesh_node.is_visible_in_tree() or mesh_node.mesh == null:
+			continue
+		var b := mesh_node.global_transform * mesh_node.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
+
+
 func set_dormant(dormant: bool) -> void:
 	sensor.set_deferred(&"monitoring", not dormant)
 
@@ -251,7 +302,8 @@ func _on_hurt(info: DamageInfo, _damage_taken: int) -> void:
 		target = info.source as Node3D
 	_flash_hit()
 	# Đòn không làm khựng (tick cháy) thì cũng không đẩy nhẹ: lửa không bao giờ đẩy
-	if is_dead() or resists_knockback() or not info.staggers:
+	# Đang trong băng: vẫn mất máu nhưng không khựng, không bị đẩy ra khỏi băng
+	if is_dead() or is_frozen() or resists_knockback() or not info.staggers:
 		return
 	if data.stagger_on_hit and not is_attack_armored():
 		state_machine.transition_to(EnemyState.HURT)
@@ -261,7 +313,7 @@ func _on_hurt(info: DamageInfo, _damage_taken: int) -> void:
 
 
 func _on_wind_pushed(_impulse: Vector3) -> void:
-	if is_dead() or not data.stagger_on_wind or is_zero_approx(data.wind_multiplier):
+	if is_dead() or is_frozen() or not data.stagger_on_wind or is_zero_approx(data.wind_multiplier):
 		return
 	state_machine.transition_to(EnemyState.BLOWN)
 
@@ -271,6 +323,7 @@ func _on_died() -> void:
 	_area_speed_factor = 1.0
 	state_machine.transition_to(EnemyState.DEAD)
 	died.emit(self)
+	offscreen_sleep_blockers_changed.emit()
 
 
 func _flash_hit() -> void:
@@ -284,6 +337,9 @@ func _flash_hit() -> void:
 	_flash_tween.tween_callback(_set_overlay.bind(null))
 
 
+## mat = null: trả về lớp phủ thường trực (viền, nếu có)
 func _set_overlay(mat: Material) -> void:
+	if mat == null:
+		mat = frozen_material if frozen_material and is_frozen() else outline_material
 	for node in model.find_children("*", "GeometryInstance3D", true, false):
 		(node as GeometryInstance3D).material_overlay = mat

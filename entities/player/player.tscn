@@ -46,6 +46,9 @@
 [ext_resource type="PackedScene" path="res://abilities/wind_tornado/wind_tornado.tscn" id="97_tornado"]
 [ext_resource type="Script" path="res://abilities/flame_breath/fire_rain/fire_rain_state.gd" id="fr_state"]
 [ext_resource type="PackedScene" path="res://abilities/flame_breath/fire_rain/fire_rain.tscn" id="fr_scene"]
+[ext_resource type="Script" path="res://abilities/ice_age/ice_age_state.gd" id="ice_state"]
+[ext_resource type="PackedScene" path="res://abilities/ice_age/ice_age_area.tscn" id="ice_area"]
+[ext_resource type="PackedScene" path="res://assets/vfx/ice/ice_age/ice_age_vfx.tscn" id="ice_vfx"]
 [ext_resource type="PackedScene" path="res://assets/vfx/fire/fire_rain/fire_rain_aim_vfx.tscn" id="fr_aim"]
 [ext_resource type="Script" path="res://components/elements/fire/igniter/igniter_area.gd" id="47_igniter"]
 [ext_resource type="PackedScene" path="res://components/elements/fire/fire_wind/fire_wind.tscn" id="48_firewind"]
@@ -313,6 +316,14 @@ script = ExtResource("96_pool")
 scene = ExtResource("97_tornado")
 initial_size = 1
 
+[node name="IceAge" type="Node" parent="StateMachine"]
+script = ExtResource("ice_state")
+
+[node name="IceAgeArea" parent="StateMachine/IceAge" instance=ExtResource("ice_area")]
+
+[node name="IceAgeVfx" parent="StateMachine/IceAge" node_paths=PackedStringArray("area") instance=ExtResource("ice_vfx")]
+area = NodePath("../IceAgeArea")
+
 [node name="FireRain" type="Node" parent="StateMachine" node_paths=PackedStringArray("aim_visual")]
 script = ExtResource("fr_state")
 aim_visual = NodePath("AimVfx")
@@ -342,6 +353,10 @@ hitbox = NodePath("../Model/Hitbox")
 follow = NodePath("../Model")
 finisher_attack = ExtResource("34_slash3")
 alternate_slash = NodePath("../SongTramSlash")
+body_color = Color(0.75, 1.1, 1.4, 1)
+inner_color = Color(0.2, 0.75, 1.4, 1)
+edge_color = Color(0.1, 0.6, 1.4, 1)
+edge_intensity = 2.0
 
 [node name="MovementDust" parent="." node_paths=PackedStringArray("body", "state_machine") instance=ExtResource("36_dust")]
 body = NodePath("..")

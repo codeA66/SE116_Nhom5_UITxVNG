@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_trial_altar/ice_trial_altar.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/ice_pillar.glb" id="2_pillar"]
+[ext_resource type="Script" path="res://components/core/interaction/interactable_component.gd" id="3_interact"]
+[ext_resource type="PackedScene" path="res://components/feedback/loot_beam/ability_acquire/ability_acquire_vfx.tscn" id="4_acquisition"]
+
+[sub_resource type="StandardMaterial3D" id="Idle"]
+albedo_color = Color(0.5, 0.62, 0.72, 0.9)
+transparency = 1
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.4, 0.6, 0.8, 1)
+emission_energy_multiplier = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Active"]
+albedo_color = Color(0.45, 0.8, 1, 0.9)
+transparency = 1
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.3, 0.7, 1, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="StandardMaterial3D" id="Ready"]
+albedo_color = Color(0.85, 0.97, 1, 0.95)
+transparency = 1
+roughness = 0.1
+emission_enabled = true
+emission = Color(0.65, 0.92, 1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="StandardMaterial3D" id="Done"]
+albedo_color = Color(0.42, 0.5, 0.58, 0.85)
+transparency = 1
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CrystalMesh"]
+top_radius = 0.0
+bottom_radius = 0.42
+height = 1.4
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="BodyShape"]
+height = 2.4
+radius = 0.6
+
+[sub_resource type="SphereShape3D" id="RangeShape"]
+radius = 2.6
+
+[node name="IceTrialAltar" type="Node3D"]
+script = ExtResource("1_script")
+idle_material = SubResource("Idle")
+active_material = SubResource("Active")
+ready_material = SubResource("Ready")
+done_material = SubResource("Done")
+
+[node name="Pillar" parent="." instance=ExtResource("2_pillar")]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0, 0, 0)
+
+[node name="Crystal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, 0)
+cast_shadow = 0
+mesh = SubResource("CrystalMesh")
+surface_material_override/0 = SubResource("Idle")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BodyShape")
+
+[node name="InteractableComponent" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("3_interact")
+prompt_text = "THỬ THÁCH"
+prompt_offset = Vector3(0, 4.2, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractableComponent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("RangeShape")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+light_color = Color(0.55, 0.9, 1, 1)
+light_energy = 0.4
+omni_range = 8.0
+
+[node name="AbilityAcquireVfx" parent="." node_paths=PackedStringArray("source_visual") instance=ExtResource("4_acquisition")]
+source_visual = NodePath("../Crystal")

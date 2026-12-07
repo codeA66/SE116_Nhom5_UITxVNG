@@ -217,7 +217,7 @@ func _tc8_literals() -> void:
 
 func _tc9_loader_desktop() -> void:
 	_check(not OS.has_feature("web"), "TC9: test chạy ngoài web")
-	_check(not WebPackLoader.is_pending("res://levels/zone_1_wind/level_1/level_1.tscn"), "TC9: is_pending() = false")
+	_check(not WebPackLoader.is_pending("res://levels/zone_1_wind/level_1/tiers/tier_1.tscn"), "TC9: is_pending() = false")
 	var started := Time.get_ticks_msec()
 	var ok: bool = await WebPackLoader.ensure_for("res://levels/zone_2_fire/tier_1/tier_1.tscn")
 	_check(ok and Time.get_ticks_msec() - started < 100, "TC9: ensure_for() trả true ngay")

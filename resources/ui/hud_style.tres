@@ -38,6 +38,11 @@ script = ExtResource("2")
 strokes = Array[PackedVector2Array]([PackedVector2Array(-0.85, -0.95, -0.18, -0.54, 0.18, -0.54, 0.85, -0.95, 0.69, -0.04, 0.94, 0.21, 0.44, 0.65, 0, 0.97, -0.44, 0.65, -0.94, 0.21, -0.69, -0.04, -0.85, -0.95)])
 fills = Array[PackedVector2Array]([PackedVector2Array(-0.85, -0.95, -0.18, -0.54, 0.18, -0.54, 0.85, -0.95, 0.69, -0.04, 0.94, 0.21, 0.44, 0.65, 0, 0.97, -0.44, 0.65, -0.94, 0.21, -0.69, -0.04)])
 
+[sub_resource type="Resource" id="Ice"]
+script = ExtResource("2")
+strokes = Array[PackedVector2Array]([PackedVector2Array(0, -0.95, 0, 0.95), PackedVector2Array(-0.82, -0.48, 0.82, 0.48), PackedVector2Array(-0.82, 0.48, 0.82, -0.48), PackedVector2Array(-0.18, -0.78, 0, -0.6, 0.18, -0.78), PackedVector2Array(-0.18, 0.78, 0, 0.6, 0.18, 0.78)])
+fills = Array[PackedVector2Array]([PackedVector2Array(0, -0.22, 0.19, 0, 0, 0.22, -0.19, 0)])
+
 [sub_resource type="Resource" id="Jade"]
 script = ExtResource("2")
 strokes = Array[PackedVector2Array]([PackedVector2Array(0, -1, 0.7, -0.39, 0.58, 0.5, 0, 1, -0.58, 0.5, -0.7, -0.39, 0, -1), PackedVector2Array(0, -0.79, -0.24, -0.22, 0.23, 0.12, -0.1, 0.63), PackedVector2Array(-0.53, -0.34, 0.53, -0.34)])
@@ -65,6 +70,11 @@ atlas = ExtResource("4")
 region = Rect2(0, 0, 88, 88)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="IceArt"]
+atlas = ExtResource("4")
+region = Rect2(352, 0, 88, 88)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="WindArt"]
 atlas = ExtResource("4")
 region = Rect2(176, 0, 88, 88)
@@ -80,6 +90,7 @@ glyphs = Dictionary[StringName, ExtResource("2")]({
 &"energy_shell": SubResource("JadeTailShell"),
 &"flame_breath": SubResource("Fire"),
 &"health": SubResource("Fox"),
+&"ice_age": SubResource("Ice"),
 &"jade": SubResource("Jade"),
 &"sword": SubResource("Sword"),
 &"wind_blast": SubResource("Wind")
@@ -87,6 +98,7 @@ glyphs = Dictionary[StringName, ExtResource("2")]({
 texture_overrides = Dictionary[StringName, Texture2D]({
 &"bow": SubResource("BowArt"),
 &"flame_breath": SubResource("FireArt"),
+&"ice_age": SubResource("IceArt"),
 &"sword": SubResource("SwordArt"),
 &"wind_blast": SubResource("WindArt")
 })
@@ -115,6 +127,7 @@ skill_step = 49.0
 skill_anchors = Dictionary[StringName, Vector2]({
 &"bow": Vector2(1, 0),
 &"flame_breath": Vector2(3, 0),
+&"ice_age": Vector2(4, 0),
 &"sword": Vector2(0, 0),
 &"wind_blast": Vector2(2, 0)
 })
@@ -122,6 +135,7 @@ skill_icon_scale = 1.04
 skill_icon_colors = Dictionary[StringName, Color]({
 &"bow": Color(0.94, 0.91, 0.8, 1),
 &"flame_breath": Color(1, 0.7, 0.47, 1),
+&"ice_age": Color(0.72, 0.88, 1, 1),
 &"sword": Color(0.96, 0.86, 0.68, 1),
 &"wind_blast": Color(0.67, 0.88, 0.84, 1)
 })

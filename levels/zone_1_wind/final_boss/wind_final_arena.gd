@@ -1,7 +1,8 @@
 extends ZoneRoot
 ## Hồi máu khi vào đấu trường, chạy màn xuất hiện và đưa Foxy về miếu Tier 3 khi thua.
 
-const LEVEL_ONE_SCENE := "res://levels/zone_1_wind/level_1/level_1.tscn"
+## Thua ở đấu trường thì về checkpoint đầu tier 3 (map Gió đã tách theo tier)
+const TIER_THREE_SCENE := "res://levels/zone_1_wind/level_1/tiers/tier_3.tscn"
 const OFFERINGS_COMPLETED := &"level_1.tier3_offerings_completed"
 const OFFERING_CHECKPOINT := &"level_1.tier3_boss_gate"
 const TIER_THREE_ENTRY_CHECKPOINT := &"level_1.tier3_entry"
@@ -24,7 +25,7 @@ func _on_player_arrived(player: Player) -> void:
 func _respawn_at_tier_three_checkpoint(_player: Player) -> void:
 	# Khi mở riêng arena để thử, miếu phòng hiến tế có thể chưa được mở.
 	var checkpoint := OFFERING_CHECKPOINT if GameState.has_flag(OFFERINGS_COMPLETED) else TIER_THREE_ENTRY_CHECKPOINT
-	SceneManager.change_zone(LEVEL_ONE_SCENE, checkpoint, true)
+	SceneManager.change_zone(TIER_THREE_SCENE, checkpoint, true)
 
 
 func _on_fight_started(boss: Node3D) -> void:

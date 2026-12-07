@@ -30,10 +30,15 @@ func _ready() -> void:
 	# Hurtbox chỉ cần bị phát hiện, không tự quét
 	monitoring = false
 	monitorable = true
+	# Chỉ chạy mỗi tick khi đang đếm ngược bất tử: map có hàng chục hurtbox, đa số không bất tử.
+	# Giữ đếm theo delta vật lý (không dùng đồng hồ thật) để pause / hitstop vẫn dừng bất tử như cũ
+	set_physics_process(_invincible_timer > 0.0)
 
 
 func _physics_process(delta: float) -> void:
 	_invincible_timer = maxf(_invincible_timer - delta, 0.0)
+	if _invincible_timer <= 0.0:
+		set_physics_process(false)
 
 
 func is_invincible() -> bool:
@@ -48,6 +53,7 @@ func get_invincible_time() -> float:
 ## Dùng cho i-frames chủ động (dash, hồi sinh...)
 func set_invincible(duration: float) -> void:
 	_invincible_timer = maxf(_invincible_timer, duration)
+	_start_countdown()
 
 
 func is_alive() -> bool:
@@ -85,9 +91,15 @@ func receive_hit(info: DamageInfo) -> bool:
 				return true
 	# Lấy cái dài hơn: đòn xuyên bất tử (tick cháy, bẫy) trúng lúc đang dash không được cắt ngắn bất tử của dash
 	_invincible_timer = maxf(_invincible_timer, invincibility_time)
+	_start_countdown()
 	damage_taken = _apply_damage(damage_taken)
 	hurt.emit(info, damage_taken)
 	return true
+
+
+func _start_countdown() -> void:
+	if _invincible_timer > 0.0:
+		set_physics_process(true)
 
 
 func _apply_damage(amount: int) -> int:

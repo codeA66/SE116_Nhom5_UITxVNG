@@ -5,8 +5,6 @@
 [ext_resource type="Material" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_vertex_color.tres" id="3_wpu8r"]
 [ext_resource type="PackedScene" path="res://entities/npcs/gatekeeper/gatekeeper.tscn" id="4_gatekeeper"]
 [ext_resource type="PackedScene" path="res://entities/npcs/gatekeeper/toll_barrier/toll_barrier.tscn" id="5_toll_barrier"]
-[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/approach_rooms/laser_arena.tscn" id="6_arena"]
-[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/approach_rooms/crumbling_laser_walk.tscn" id="7_platforms"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/approach_rooms/keeper_court.tscn" id="8_keeper"]
 [ext_resource type="Resource" path="res://resources/world/npcs/gate/gate_reward.tres" id="9_reward"]
 [ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_line.gd" id="10_line"]
@@ -84,12 +82,6 @@ blend_shape_mode = 0
 [node name="Tier3Connection" type="Node3D" unique_id=814340064]
 
 [node name="ApproachRooms" type="Node3D" parent="."]
-
-[node name="LaserArena" parent="ApproachRooms" instance=ExtResource("6_arena")]
-position = Vector3(0, 0, 144)
-
-[node name="CrumblingLaserWalk" parent="ApproachRooms" instance=ExtResource("7_platforms")]
-position = Vector3(2, 0, 84)
 
 [node name="KeeperCourt" parent="ApproachRooms" instance=ExtResource("8_keeper")]
 position = Vector3(0, 0, 36)

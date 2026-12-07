@@ -50,6 +50,12 @@ extends Resource
 ## Bị cú thổi (kỹ năng gió) trúng thì mất kiểm soát tới khi hết lực đẩy, không tự đi ngược gió
 @export var stagger_on_wind: bool = true
 
+@export_group("Ice")
+## Bị kỹ năng băng (Băng Giá) đóng băng được không; tắt cho quái lớn / boss chỉ nhận sát thương
+@export var freezable: bool = true
+## Hệ số thời gian đóng băng: 0.5 = tan nhanh gấp đôi, 0 = không bao giờ bị đóng băng
+@export_range(0.0, 4.0, 0.05) var freeze_multiplier: float = 1.0
+
 @export_group("Death")
 ## Thời gian xác nằm lại trước khi biến mất (s)
 @export var corpse_time: float = 1.2

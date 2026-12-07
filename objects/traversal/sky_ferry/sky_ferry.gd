@@ -21,6 +21,9 @@ signal arrived
 @export var travel_route: Path3D
 ## Chặn khe bến khi thuyền không đậu ở đó (vật có va chạm và hình lan can). Để trống = không chặn
 @export var berth_blocker: CollisionObject3D
+## State lúc khu nạp; trống = initial_state của StateMachine. "Arrived" = thuyền đã đậu ở bến mới, dùng khi bến được
+## đặt lại ở scene tier sau (người chơi vừa đi thuyền sang)
+@export var start_state: StringName = &""
 
 ## Tốc độ hiện tại dọc đường bay (m/s), các state đọc/ghi
 var speed: float = 0.0
@@ -45,6 +48,13 @@ func _ready() -> void:
 		push_error("%s thiếu SkyFerryData hoặc đường bay, thuyền bị tắt" % get_path())
 		set_physics_process(false)
 		return
+	# StateMachine chờ owner (thuyền) ready rồi mới vào state đầu, nên đổi ở đây vẫn kịp
+	if not start_state.is_empty():
+		var first := state_machine.get_node_or_null(NodePath(start_state)) as State
+		if first:
+			state_machine.initial_state = first
+		else:
+			push_error("%s: không có state '%s'" % [get_path(), start_state])
 	_deck.body_entered.connect(_on_deck_entered)
 	_deck.body_exited.connect(_on_deck_exited)
 	if call_source and call_source.has_signal(&"activated"):

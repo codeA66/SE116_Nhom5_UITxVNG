@@ -11,3 +11,8 @@ func enter(previous: StringName) -> void:
 
 func on_stepped() -> void:
 	state_machine.transition_to(CRACKING)
+
+
+## Ô lành chỉ chờ signal bước lên, không cần chạy mỗi tick
+func needs_physics() -> bool:
+	return false

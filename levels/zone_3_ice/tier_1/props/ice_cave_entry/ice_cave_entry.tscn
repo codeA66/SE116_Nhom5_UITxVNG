@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_cave_entry/ice_cave_entry.gd" id="1_script"]
+
+[sub_resource type="BoxShape3D" id="TriggerShape"]
+resource_local_to_scene = true
+size = Vector3(3, 3, 1.2)
+
+[node name="IceCaveEntry" type="Node3D"]
+editor_description = "Cửa hang đi vào là chuyển. Gốc ở mặt sàn giữa miệng hang, +Z hướng ra ngoài; vùng lùi vào trong miệng hang."
+script = ExtResource("1_script")
+
+[node name="Trigger" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Trigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.6)
+shape = SubResource("TriggerShape")

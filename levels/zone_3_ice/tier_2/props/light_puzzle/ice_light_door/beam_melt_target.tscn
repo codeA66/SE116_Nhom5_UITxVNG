@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_2/props/light_puzzle/ice_light_door/beam_melt_target.gd" id="1_script"]
+
+[sub_resource type="BoxShape3D" id="FaceShape"]
+size = Vector3(2.72, 3.3, 0.2)
+
+[node name="BeamMeltTarget" type="Node3D"]
+editor_description = "Con của IceLightDoor: tia chiếu đủ lâu thì đặt unlock_flag của cửa. Body trên layer light_beam, trước mặt +Z của tấm băng."
+script = ExtResource("1_script")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1024
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0.12)
+shape = SubResource("FaceShape")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.9)
+light_energy = 0.0
+omni_range = 5.0

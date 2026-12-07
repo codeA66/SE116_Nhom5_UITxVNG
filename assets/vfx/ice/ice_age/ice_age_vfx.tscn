@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/vfx/ice/ice_age/ice_age_vfx.gd" id="1_vfx"]
+[ext_resource type="Shader" path="res://assets/vfx/ice/ice_age/ice_floor.gdshader" id="2_floor"]
+
+[sub_resource type="StandardMaterial3D" id="IceMaterial"]
+transparency = 1
+albedo_color = Color(0.75, 0.93, 1, 0.82)
+metallic_specular = 0.9
+roughness = 0.08
+rim_enabled = true
+rim = 0.8
+emission_enabled = true
+emission = Color(0.4, 0.78, 1, 1)
+emission_energy_multiplier = 0.7
+
+[sub_resource type="CylinderMesh" id="SpikeMesh"]
+material = SubResource("IceMaterial")
+top_radius = 0.0
+bottom_radius = 0.34
+height = 1.0
+radial_segments = 5
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="FloorMaterial"]
+render_priority = 0
+shader = ExtResource("2_floor")
+
+[sub_resource type="PlaneMesh" id="FloorMesh"]
+size = Vector2(2, 2)
+
+[sub_resource type="StandardMaterial3D" id="WaveMaterial"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.85, 0.97, 1, 0.75)
+
+[sub_resource type="TorusMesh" id="WaveMesh"]
+material = SubResource("WaveMaterial")
+inner_radius = 0.92
+outer_radius = 1.0
+rings = 48
+ring_segments = 6
+
+[sub_resource type="ParticleProcessMaterial" id="SnowProcess"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 2.0
+emission_ring_inner_radius = 0.0
+direction = Vector3(0, 1, 0)
+spread = 60.0
+initial_velocity_min = 2.0
+initial_velocity_max = 5.0
+gravity = Vector3(0, -3, 0)
+damping_min = 2.0
+damping_max = 4.0
+scale_min = 0.6
+scale_max = 1.4
+color = Color(0.92, 0.98, 1, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="SnowMaterial"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="SnowMesh"]
+material = SubResource("SnowMaterial")
+size = Vector2(0.25, 0.25)
+
+[sub_resource type="ParticleProcessMaterial" id="ShardProcess"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 1.5
+emission_ring_radius = 3.0
+emission_ring_inner_radius = 0.0
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 3.0
+initial_velocity_max = 6.0
+angular_velocity_min = -360.0
+angular_velocity_max = 360.0
+gravity = Vector3(0, -14, 0)
+scale_min = 0.5
+scale_max = 1.2
+
+[sub_resource type="BoxMesh" id="ShardMesh"]
+material = SubResource("IceMaterial")
+size = Vector3(0.14, 0.24, 0.08)
+
+[node name="IceAgeVfx" type="Node3D"]
+script = ExtResource("1_vfx")
+spike_mesh = SubResource("SpikeMesh")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+cast_shadow = 0
+material_override = SubResource("FloorMaterial")
+mesh = SubResource("FloorMesh")
+
+[node name="Wave" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("WaveMesh")
+
+[node name="Spikes" type="Node3D" parent="."]
+
+[node name="Snow" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+emitting = false
+visibility_aabb = AABB(-8, -2, -8, 16, 8, 16)
+amount = 48
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.95
+process_material = SubResource("SnowProcess")
+draw_pass_1 = SubResource("SnowMesh")
+
+[node name="Shards" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+cast_shadow = 0
+emitting = false
+visibility_aabb = AABB(-8, -2, -8, 16, 8, 16)
+amount = 40
+lifetime = 0.8
+one_shot = true
+explosiveness = 0.9
+process_material = SubResource("ShardProcess")
+draw_pass_1 = SubResource("ShardMesh")

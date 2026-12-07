@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_2/props/light_puzzle/ice_light_door/ice_light_door.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/ice_light_door.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="SlabShape"]
+size = Vector3(2.72, 3.3, 0.5)
+
+[node name="IceLightDoor" type="Node3D"]
+editor_description = "Tấm băng lấp khe cave_doorway_4m (đặt cùng vị trí, góc xoay). Thân world: chặn người chơi và tia. Có unlock_flag thì chìm xuống."
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -0.25)
+shape = SubResource("SlabShape")

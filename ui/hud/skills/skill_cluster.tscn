@@ -38,6 +38,13 @@ ability_id = &"flame_breath"
 input_action = &"skill_fire"
 glyph_id = &"flame_breath"
 active_states = Array[StringName]([&"FlameBreath"])
+[node name="IceSlot" type="Control" parent="."]
+mouse_filter = 2
+script = ExtResource("3")
+ability_id = &"ice_age"
+input_action = &"skill_ice"
+glyph_id = &"ice_age"
+active_states = Array[StringName]([&"IceAge"])
 [node name="BindingRefresh" type="Timer" parent="."]
 wait_time = 0.25
 autostart = true

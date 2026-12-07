@@ -247,7 +247,7 @@ func _run_worker() -> void:
 
 
 func _worker_zone() -> bool:
-	var scene: PackedScene = load("res://levels/zone_1_wind/level_1/level_1.tscn") as PackedScene
+	var scene: PackedScene = load("res://levels/zone_1_wind/level_1/tiers/tier_1.tscn") as PackedScene
 	var zone: Node3D = scene.instantiate() as Node3D
 	zone.set(&"shader_warmup", null)
 	get_tree().root.add_child(zone)

@@ -67,7 +67,7 @@ func build_world(map_scene: bool) -> void:
 	GameState.set_player_health(5)
 	GameState.set_player_energy(4)
 	if map_scene:
-		world = (load("res://levels/zone_1_wind/level_1/level_1.tscn") as PackedScene).instantiate() as Node3D
+		world = (load("res://levels/zone_1_wind/level_1/tiers/tier_1.tscn") as PackedScene).instantiate() as Node3D
 		add_child(world)
 		var deadline: int = Time.get_ticks_msec()+int(timeout_seconds*1000)
 		while not world.call(&"is_combat_ready") and Time.get_ticks_msec()<deadline: await get_tree().process_frame
