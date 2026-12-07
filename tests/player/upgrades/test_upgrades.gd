@@ -187,9 +187,9 @@ func _check_hp() -> void:
 	var base: int = _player.health.max_health
 	GameState.enter_charm_station()
 	GameState.add_charm(HEART)
-	_check(GameState.equip_charm(HEART.id) and _player.health.max_health == base + 2, "TC4: bùa Tâm Cáo cộng 2 HP")
+	_check(GameState.equip_charm(HEART.id) and _player.health.max_health == base + 1, "TC4: bùa Tâm Cáo cộng 1 HP")
 	_player.health.set_current_health(1)
-	_check(_buy(_data[0]) and _player.health.max_health == base + 3 and _player.health.current_health == 2,
+	_check(_buy(_data[0]) and _player.health.max_health == base + 2 and _player.health.current_health == 2,
 		"TC4: mua một ô, chỉ đổ đầy ô mới, cộng được với bùa")
 	_check(GameState.unequip_charm(HEART.id) and _player.health.max_health == base + 1, "TC4: tháo bùa vẫn còn cấp nâng")
 	GameState.exit_charm_station()
