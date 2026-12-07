@@ -20,6 +20,7 @@ const ORBIT_TEETH_PER_ARM: int = 3
 const WALL_SPIKE_COUNT: int = 10
 const WALL_AFTERMATH_HOLD: float = 0.62
 const WALL_AFTERMATH_FADE: float = 0.58
+const P2_SEAL_SHADER := preload("res://entities/bosses/ice/frostguard_jarl/fx/moves/phase2/blink/jarl_phase2_blink_seal.gdshader")
 
 var _boss: Enemy
 var _target: Node3D
@@ -45,6 +46,14 @@ var _exploded_at_wall: bool = false
 var _aoe_hit_player: bool = false
 var _seed: float = 0.0
 var _rift_scale: float = 1.95
+var _is_phase2_giant: bool = false
+var _suppress_barrage: bool = false
+var _hover_duration_override: float = -1.0
+var _dash_speed_override: float = -1.0
+var _dash_hit_radius_override: float = -1.0
+var _dash_damage_override: int = -1
+var _explosion_radius_override: float = -1.0
+var _explosion_damage_override: int = -1
 
 var _body_root: Node3D
 var _spin_pivot: Node3D
@@ -54,6 +63,8 @@ var _slash_flash_mesh: MeshInstance3D
 var _slash_flash_mat: ShaderMaterial
 var _rune_ring_root: Node3D
 var _rune_ring_mat: ShaderMaterial
+var _mini_halo_root: Node3D
+var _mini_halo_mat: ShaderMaterial
 var _dash_cone: MeshInstance3D
 var _dash_cone_mat: ShaderMaterial
 var _ground_glow: MeshInstance3D
@@ -90,8 +101,47 @@ func launch(
 	_fx = fx
 	_data = data if data != null else FrostguardJarlPhase1Data.new()
 	_seed = randf_range(0.0, 40.0)
+	_is_phase2_giant = false
+	_suppress_barrage = false
+	_hover_duration_override = -1.0
+	_dash_speed_override = -1.0
+	_dash_hit_radius_override = -1.0
+	_dash_damage_override = -1
+	_explosion_radius_override = -1.0
+	_explosion_damage_override = -1
 	_rift_scale = clampf(_data.xr_rift_scale, 0.65, 4.5)
+	_start_common(boss, world_pos, initial_dir)
 
+
+## Khởi chạy biến thể X-Rift Cực Đại Phase 2: kích thước lớn (tới 8.0x), KHÔNG bắn projectile,
+## mang vòng hào quang cổ tự mini xoay khóa theo Player suốt 3.0s rồi xoay 360 độ -> lùi đà -> phóng nổ tường AOE cực lớn.
+func launch_phase2_giant(
+	boss: Enemy,
+	fx: JarlIceFx,
+	p1_data: FrostguardJarlPhase1Data,
+	p2_data: FrostguardJarlPhase2Data,
+	world_pos: Vector3,
+	initial_dir: Vector3
+) -> void:
+	_boss = boss
+	_target = boss.target if (is_instance_valid(boss) and is_instance_valid(boss.target)) else null
+	_fx = fx
+	_data = p1_data if p1_data != null else FrostguardJarlPhase1Data.new()
+	var d2 := p2_data if p2_data != null else FrostguardJarlPhase2Data.new()
+	_seed = randf_range(0.0, 40.0)
+	_is_phase2_giant = true
+	_suppress_barrage = true
+	_rift_scale = clampf(d2.dual_xrift_scale, 1.2, 8.0)
+	_hover_duration_override = maxf(d2.dual_xrift_hover_duration, 0.25)
+	_dash_speed_override = maxf(d2.dual_xrift_dash_speed, 8.0)
+	_dash_hit_radius_override = maxf(d2.dual_xrift_dash_hit_radius, 0.8)
+	_dash_damage_override = maxi(d2.dual_xrift_dash_damage, 1)
+	_explosion_radius_override = maxf(d2.dual_xrift_explosion_radius, 1.8)
+	_explosion_damage_override = maxi(d2.dual_xrift_explosion_damage, 1)
+	_start_common(boss, world_pos, initial_dir)
+
+
+func _start_common(boss: Enemy, world_pos: Vector3, initial_dir: Vector3) -> void:
 	var flat_dir := Vector3(initial_dir.x, 0.0, initial_dir.z)
 	_facing_dir = flat_dir.normalized() if flat_dir.length_squared() > 0.001 else Vector3.BACK
 	_dash_dir = _facing_dir
@@ -104,7 +154,7 @@ func launch(
 	_shape_query.collide_with_areas = true
 	_shape_query.collide_with_bodies = false
 
-	# Kẹp vị trí mở vết nứt cách tường tối thiểu 1.2m nếu boss đứng quá sát tường arena.
+	# Kẹp vị trí mở vết nứt cách tường an toàn để cả X-Rift cực đại Phase 2 không lún nửa cánh vào vách đấu trường.
 	_floor_y = boss.global_position.y if is_instance_valid(boss) else 0.0
 	var safe_pos := _clamp_spawn_from_wall(boss, world_pos)
 	_rift_origin = safe_pos
@@ -113,12 +163,13 @@ func launch(
 	_build_rift_visuals()
 	_sync_transforms(0.0)
 
-	# Chớp xé không gian + tỏa mảnh băng nhỏ lúc vừa rạch mở vết nứt.
+	# Chớp xé không gian + tỏa mảnh băng lúc vừa rạch mở vết nứt.
 	if is_instance_valid(_fx):
-		_fx.spawn_shatter_burst(_rift_pos, 14, 7.2, 0.92)
+		var burst_cnt := 24 if _is_phase2_giant else 14
+		_fx.spawn_shatter_burst(_rift_pos, burst_cnt, 8.6 if _is_phase2_giant else 7.2, 1.15 if _is_phase2_giant else 0.92)
 		var host: Node = get_parent() if get_parent() != null else self
-		JarlSlashAftermath.spawn_flash_light(host, _rift_pos, 6.2, 11.0, 0.24)
-		JarlSlashAftermath.spawn_shockwave_v2(host, _rift_pos, 0.35, _rift_scale * 1.95, 0.30, _facing_dir)
+		JarlSlashAftermath.spawn_flash_light(host, _rift_pos, 5.8 if _is_phase2_giant else 6.2, _rift_scale * 4.5, 0.26)
+		JarlSlashAftermath.spawn_shockwave_v2(host, _rift_pos, 0.45, _rift_scale * 1.85, 0.34, _facing_dir)
 
 	_elapsed = 0.0
 	_total_time = 0.0
@@ -233,29 +284,44 @@ func _step_open_delay(delta: float) -> void:
 
 
 func _step_barrage(delta: float) -> void:
-	var dur := maxf(_data.xr_barrage_duration, 0.05)
-	_track_player_facing(delta, 4.8)
+	var dur := _hover_duration_override if _hover_duration_override > 0.0 else maxf(_data.xr_barrage_duration, 0.05)
+	_track_player_facing(delta, 5.4 if _is_phase2_giant else 4.8)
 
-	# Nhấp nhô lơ lửng tự nhiên + mặt cổng thở nhẹ tạo cảm giác vết nứt đang sống suốt 5 giây.
-	var bob_y := sin(_total_time * 3.1) * 0.16
+	# Nhấp nhô lơ lửng tự nhiên + mặt cổng thở nhẹ tạo cảm giác vết nứt đang sống & khóa mục tiêu.
+	var bob_y := sin(_total_time * 3.1) * (0.20 if _is_phase2_giant else 0.16)
 	_rift_pos = _rift_origin + Vector3.UP * bob_y
-	var breathe := 1.0 + sin(_total_time * 4.6) * 0.035 + _fire_pulse * 0.07
+	var lock_u := clampf(_elapsed / dur, 0.0, 1.0)
+	var breathe := 1.0 + sin(_total_time * (4.8 + lock_u * 3.2)) * 0.038 + _fire_pulse * 0.07
 	if is_instance_valid(_spin_pivot):
 		_spin_pivot.scale = Vector3.ONE * breathe
 
-	_set_portal_params(1.0, _fire_pulse, 0.0, 1.0)
-	if is_instance_valid(_core_light):
-		_core_light.light_energy = 2.8 + _fire_pulse * 3.6
-	_update_orbit_teeth(delta, 1.0 + _fire_pulse * 0.45, 0.0)
-	_sync_transforms(0.0)
+	if _suppress_barrage:
+		# Phase 2 X-Rift Cực Đại: KHÔNG bắn projectile — tích tụ áp suất lạnh & xoay vòng hào quang cổ tự mini khóa mục tiêu!
+		_set_portal_params(1.0, 0.08 + 0.14 * sin(_total_time * 6.0) * 0.5, lock_u * 0.42, 1.0)
+		if is_instance_valid(_core_light):
+			_core_light.light_energy = lerpf(2.6, 5.2, lock_u)
+		if is_instance_valid(_mini_halo_root):
+			_mini_halo_root.visible = true
+			_mini_halo_root.rotation.z += delta * lerpf(1.2, 4.4, lock_u)
+			if is_instance_valid(_mini_halo_mat):
+				_mini_halo_mat.set_shader_parameter(&"progress", 0.52 + lock_u * 0.42)
+				_mini_halo_mat.set_shader_parameter(&"fade", 0.92)
+		_update_orbit_teeth(delta, 1.25 + lock_u * 1.45, lock_u * 0.45)
+		_sync_transforms(0.0)
+	else:
+		_set_portal_params(1.0, _fire_pulse, 0.0, 1.0)
+		if is_instance_valid(_core_light):
+			_core_light.light_energy = 2.8 + _fire_pulse * 3.6
+		_update_orbit_teeth(delta, 1.0 + _fire_pulse * 0.45, 0.0)
+		_sync_transforms(0.0)
 
-	_fire_timer -= delta
-	if _fire_timer <= 0.0 and _elapsed < dur:
-		_fire_ice_barrage_step()
-		if _data.xr_fire_mode == FrostguardJarlPhase1Data.XRiftFireMode.BURST_VOLLEY:
-			_fire_timer = maxf(_data.xr_volley_interval, 0.10)
-		else:
-			_fire_timer = maxf(_data.xr_stream_interval, 0.06)
+		_fire_timer -= delta
+		if _fire_timer <= 0.0 and _elapsed < dur:
+			_fire_ice_barrage_step()
+			if _data.xr_fire_mode == FrostguardJarlPhase1Data.XRiftFireMode.BURST_VOLLEY:
+				_fire_timer = maxf(_data.xr_volley_interval, 0.10)
+			else:
+				_fire_timer = maxf(_data.xr_stream_interval, 0.06)
 
 	if _elapsed >= dur:
 		_begin_spin_windup()
@@ -305,9 +371,9 @@ func _begin_pullback() -> void:
 	_dash_dir = _compute_player_flat_dir()
 	_facing_dir = _dash_dir
 
-	# Giữ mục tiêu cao ngang thân Player (1.35m trên mặt sàn) khi lao để vừa va chạm chuẩn Foxy vừa đâm thẳng vào tường sân.
+	# Giữ mục tiêu cao ngang thân Player khi lao để vừa va chạm chuẩn Foxy vừa đâm thẳng vào tường sân.
 	var rel_h := maxf(_rift_origin.y - _floor_y, 0.8)
-	var dash_y := _floor_y + clampf(rel_h * 0.65, 1.05, 1.85)
+	var dash_y := _floor_y + (clampf(rel_h * 0.72, 1.35, 2.35) if _is_phase2_giant else clampf(rel_h * 0.65, 1.05, 1.85))
 	_pullback_start = _rift_pos
 	var pull_dist := maxf(_data.xr_pullback_distance, 0.0)
 	var desired_back := Vector3(_rift_pos.x, dash_y, _rift_pos.z) - _dash_dir * pull_dist
@@ -360,6 +426,8 @@ func _begin_dash() -> void:
 	_dash_dir = _facing_dir.normalized() if _facing_dir.length_squared() > 0.001 else Vector3.BACK
 	if is_instance_valid(_rune_ring_root):
 		_rune_ring_root.visible = false
+	if is_instance_valid(_mini_halo_root):
+		_mini_halo_root.visible = false
 	if is_instance_valid(_dash_cone):
 		_dash_cone.visible = true
 	if is_instance_valid(_spin_pivot):
@@ -372,7 +440,7 @@ func _begin_dash() -> void:
 
 
 func _step_dash(delta: float) -> void:
-	var speed := maxf(_data.xr_dash_speed, 4.0)
+	var speed := _dash_speed_override if _dash_speed_override > 0.0 else maxf(_data.xr_dash_speed, 4.0)
 	var max_dist := maxf(_data.xr_dash_max_distance, 4.0)
 	var step := speed * delta
 	var next_pos := _rift_pos + _dash_dir * step
@@ -386,7 +454,8 @@ func _step_dash(delta: float) -> void:
 
 	# Quét va chạm Player dọc đoạn lao tốc độ cao (chống tunneling) và chỉ gây sát thương đường bay đúng 1 lần.
 	if not _dash_hit_player:
-		var hit_r := maxf(_data.xr_dash_hit_radius, 0.4)
+		var hit_r := _dash_hit_radius_override if _dash_hit_radius_override > 0.0 else maxf(_data.xr_dash_hit_radius, 0.4)
+		var dash_dmg := _dash_damage_override if _dash_damage_override > 0 else _data.xr_dash_damage
 		_sphere.radius = hit_r
 		var seg_len := _rift_pos.distance_to(end_pos)
 		var samples := clampi(int(ceilf(seg_len / maxf(hit_r * 0.9, 0.45))), 1, 8)
@@ -399,7 +468,7 @@ func _step_dash(delta: float) -> void:
 				if hb != null and hb.owner is Player:
 					_dash_hit_player = true
 					var src: Node = _boss if is_instance_valid(_boss) else null
-					var info := DamageInfo.new(_data.xr_dash_damage, DamageInfo.Type.ICE, _dash_dir * _data.xr_dash_knockback, src)
+					var info := DamageInfo.new(dash_dmg, DamageInfo.Type.ICE, _dash_dir * _data.xr_dash_knockback, src)
 					info.direction = _dash_dir
 					hb.receive_hit(info)
 					if is_instance_valid(_fx):
@@ -421,7 +490,8 @@ func _step_dash(delta: float) -> void:
 func _trigger_wall_explosion(impact_pos: Vector3, wall_normal: Vector3) -> void:
 	_exploded_at_wall = true
 	var out_n := wall_normal.normalized() if wall_normal.length_squared() > 0.001 else -_dash_dir
-	var aoe_r := maxf(_data.xr_explosion_aoe_radius, 1.2)
+	var aoe_r := _explosion_radius_override if _explosion_radius_override > 0.0 else maxf(_data.xr_explosion_aoe_radius, 1.2)
+	var exp_dmg := _explosion_damage_override if _explosion_damage_override > 0 else _data.xr_explosion_damage
 
 	# 1. Gây sát thương AOE quanh tâm vụ nổ tường cho Player nếu nằm trong bán kính nổ.
 	if get_world_3d() != null:
@@ -438,7 +508,7 @@ func _trigger_wall_explosion(impact_pos: Vector3, wall_normal: Vector3) -> void:
 					push_dir = Vector3(out_n.x, 0.0, out_n.z)
 				push_dir = push_dir.normalized() if push_dir.length_squared() > 0.001 else Vector3.BACK
 				var src: Node = _boss if is_instance_valid(_boss) else null
-				var info := DamageInfo.new(_data.xr_explosion_damage, DamageInfo.Type.ICE, push_dir * _data.xr_explosion_knockback, src)
+				var info := DamageInfo.new(exp_dmg, DamageInfo.Type.ICE, push_dir * _data.xr_explosion_knockback, src)
 				info.direction = push_dir
 				hb.receive_hit(info)
 				break
@@ -637,6 +707,27 @@ func _build_rift_visuals() -> void:
 	_rune_ring_root.add_child(ring_horiz)
 	_body_root.add_child(_rune_ring_root)
 
+	# Vòng hào quang cổ tự Bắc Âu mini dành riêng cho X-Rift Cực Đại Phase 2 xoay quanh lõi suốt pha đứng khóa 3.0s.
+	if _is_phase2_giant:
+		_mini_halo_root = Node3D.new()
+		_mini_halo_root.name = &"XRiftMiniRuneHalo"
+		_mini_halo_mat = ShaderMaterial.new()
+		_mini_halo_mat.shader = P2_SEAL_SHADER
+		_mini_halo_mat.set_shader_parameter(&"mode", 0)
+		_mini_halo_mat.set_shader_parameter(&"progress", 0.55)
+		_mini_halo_mat.set_shader_parameter(&"fade", 0.90)
+		_mini_halo_mat.set_shader_parameter(&"seed", _seed + 7.2)
+		var halo_mi := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(_rift_scale * 2.25, _rift_scale * 2.25)
+		halo_mi.mesh = pm
+		halo_mi.material_override = _mini_halo_mat
+		halo_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		halo_mi.rotation.x = PI * 0.5
+		halo_mi.position = Vector3(0.0, 0.0, -0.12)
+		_mini_halo_root.add_child(halo_mi)
+		_body_root.add_child(_mini_halo_root)
+
 	# Đuôi luồng khí sao chổi bật lên trong pha lao tốc độ cao: miệng rộng ôm thân vết nứt, chóp nhọn vuốt dài về -Z.
 	_dash_cone_mat = JarlXRiftMeshes.make_x_rift_material(3, _seed + 19.2, 1.85)
 	_dash_cone = MeshInstance3D.new()
@@ -816,8 +907,22 @@ func _get_player_aim_point() -> Vector3:
 func _clamp_spawn_from_wall(boss: Enemy, desired_pos: Vector3) -> Vector3:
 	if not is_instance_valid(boss) or get_world_3d() == null:
 		return desired_pos
-	var boss_chest := Vector3(boss.global_position.x, desired_pos.y, boss.global_position.z)
 	var space := get_world_3d().direct_space_state
+	if _is_phase2_giant:
+		# X-Rift Cực Đại xuất hiện trực tiếp tại vị trí Player: đẩy nhẹ khỏi 4 hướng tường gần nhất để không lún vào vách.
+		var out_pos := desired_pos
+		var margin := clampf(_rift_scale * 0.42, 1.35, 2.8)
+		for check_dir: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
+			_ray.from = out_pos
+			_ray.to = out_pos + check_dir * margin
+			var w_hit := space.intersect_ray(_ray)
+			if not w_hit.is_empty():
+				var hp: Vector3 = w_hit["position"]
+				var dist := Vector2(hp.x - out_pos.x, hp.z - out_pos.z).length()
+				if dist < margin:
+					out_pos -= check_dir * (margin - dist)
+		return out_pos
+	var boss_chest := Vector3(boss.global_position.x, desired_pos.y, boss.global_position.z)
 	_ray.from = boss_chest
 	_ray.to = desired_pos + _facing_dir * 1.15
 	var hit := space.intersect_ray(_ray)

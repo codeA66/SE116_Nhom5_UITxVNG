@@ -201,6 +201,60 @@ extends Resource
 ## Tổng số mảnh băng bung ra trong vụ nổ vỡ đại đao quy mô lớn cuối chiêu (thuần hình ảnh, 0 sát thương).
 @export_range(12, 96, 2) var arc_shatter_shard_count: int = 44
 
+@export_group("Phase 2 Dual Dash X-Rift")
+## Bán kính vòng tròn tối thiểu quanh Player khi dịch chuyển vào đòn Song Dao Lướt Chém Chữ X (m).
+@export_range(3.0, 16.0, 0.2) var dual_dash_blink_radius_min: float = 7.4
+## Bán kính vòng tròn tối đa quanh Player khi dịch chuyển vào đòn Song Dao Lướt Chém Chữ X (m).
+@export_range(3.5, 18.0, 0.2) var dual_dash_blink_radius_max: float = 10.2
+## Thời gian gồng chéo song dao & hiện đường cảnh báo thẳng trên sàn trước khi phóng lao (s).
+@export_range(0.25, 1.5, 0.02) var dual_dash_windup_duration: float = 0.56
+## Tỉ lệ phần đầu pha windup đường cảnh báo còn bám theo Player trước khi khóa cứng hướng lao (0.1..0.9).
+@export_range(0.10, 0.90, 0.05) var dual_dash_track_ratio: float = 0.55
+## Quãng lao chuẩn xuyên qua vị trí Player kiểu anime cross-dash (tự kéo thêm vượt sau lưng Player nếu đứng xa, m).
+@export_range(4.0, 24.0, 0.25) var dual_dash_distance: float = 12.2
+## Giới hạn quãng lao tối đa xuyên đấu trường trong pha lướt chém chữ X (m).
+@export_range(6.0, 30.0, 0.5) var dual_dash_max_distance: float = 18.0
+## Thời lượng cơ sở của cú lao xuyên qua người Player (tự co giãn nhẹ theo quãng đường thực tế, s).
+@export_range(0.10, 0.60, 0.02) var dual_dash_duration: float = 0.24
+## Bề rộng đường cảnh báo & hitbox chém song dao chữ X dọc đường lao (m).
+@export_range(1.4, 6.0, 0.1) var dual_dash_width: float = 2.9
+## Sát thương khi trúng đòn lao chém song dao chữ X (mỗi mục tiêu trúng tối đa 1 lần).
+@export_range(1, 20, 1) var dual_dash_damage: int = 2
+## Lực đẩy lùi khi trúng đòn lao chém song dao chữ X.
+@export_range(0.0, 25.0, 0.5) var dual_dash_knockback: float = 10.5
+## Số lượng tượng Dư Ảnh Pha Lê Băng thả dọc đường lao (tối đa 3 theo pool).
+@export_range(1, 3, 1) var dual_dash_afterimage_count: int = 3
+## Thời gian gấu dừng giữ dáng mở rộng 2 tay chữ X cuối đường lao trước khi 2 dao lóe sáng kích X-Rift (s).
+@export_range(0.10, 1.20, 0.02) var dual_dash_end_hold: float = 0.40
+## Thời gian đầu cảnh báo chữ X trực tiếp bám sát vị trí Player (s).
+@export_range(0.05, 0.80, 0.02) var dual_xrift_warn_track: float = 0.20
+## Thời gian khóa cứng vị trí chữ X báo sắp rạch bùng (mặc định 0.20 + 0.30 = 0.50s, s).
+@export_range(0.10, 1.00, 0.02) var dual_xrift_warn_lock: float = 0.30
+## Bán kính vùng sát thương ngay khoảnh khắc chữ X rạch bùng mở vết nứt trực tiếp tại chỗ Player (m).
+@export_range(1.0, 8.0, 0.1) var dual_xrift_rip_radius: float = 2.85
+## Sát thương ngay khoảnh khắc chữ X rạch bùng mở vết nứt.
+@export_range(1, 20, 1) var dual_xrift_rip_damage: int = 2
+## Lực đẩy khi trúng nhát rạch bùng mở vết nứt chữ X.
+@export_range(0.0, 25.0, 0.5) var dual_xrift_rip_knockback: float = 10.0
+## Kích thước cực đại của Vết Nứt Chữ X Phase 2 (mở rộng tối đa tới 8.0x).
+@export_range(1.5, 8.0, 0.1) var dual_xrift_scale: float = 3.85
+## Độ cao tâm Vết Nứt Chữ X Cực Đại lơ lửng trên mặt sàn (m).
+@export_range(1.0, 5.0, 0.05) var dual_xrift_hover_height: float = 2.35
+## Thời gian X-Rift Cực Đại đứng yên mang vòng hào quang cổ tự mini xoay khóa theo Player (KHÔNG bắn đạn, s).
+@export_range(0.5, 8.0, 0.1) var dual_xrift_hover_duration: float = 3.0
+## Tốc độ phóng tên lửa của X-Rift Cực Đại sau nhịp xoay 360 độ & lùi lấy đà (m/s).
+@export_range(10.0, 70.0, 1.0) var dual_xrift_dash_speed: float = 36.0
+## Bán kính hitbox đường bay của X-Rift Cực Đại (m).
+@export_range(0.8, 7.0, 0.1) var dual_xrift_dash_hit_radius: float = 2.6
+## Sát thương khi bị X-Rift Cực Đại đâm trúng trên đường bay.
+@export_range(1, 20, 1) var dual_xrift_dash_damage: int = 2
+## Bán kính vụ nổ băng AOE cực lớn khi X-Rift Cực Đại đập vào tường (m).
+@export_range(2.0, 14.0, 0.2) var dual_xrift_explosion_radius: float = 7.2
+## Sát thương vụ nổ tường AOE của X-Rift Cực Đại.
+@export_range(1, 20, 1) var dual_xrift_explosion_damage: int = 2
+## Cường độ rung màn hình lúc lao chém chữ X & rạch bùng X-Rift (0..1).
+@export_range(0.0, 1.0, 0.02) var dual_dash_screen_shake: float = 0.42
+
 
 ## Tính khoảng cách phanh dừng chuẩn tầm chém ngọt (tôn trọng giá trị tay > 0, hoặc tự căn vào dải quét & khe gai băng khi để 0).
 func get_effective_arc_dash_stop_distance() -> float:

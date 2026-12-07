@@ -5,7 +5,7 @@ extends Node3D
 ## 2) Chớp nổ băng đổi giáp tức thì tại 2.50s: quả cầu sóng âm áp suất + 3 tầng sóng âm đồng tâm tỏa uy lực +
 ##    12 tia khí phản lực 360° + mảnh giáp cũ/tinh thể băng văng vỡ + mưa sao lấp lánh 4 cánh + chớp sáng + hitstop & rung màn hình.
 
-const BURST_SHADER := preload("res://entities/bosses/ice/frostguard_jarl/fx/moves/phase2/jarl_phase2_burst.gdshader")
+const BURST_SHADER := preload("res://entities/bosses/ice/frostguard_jarl/fx/moves/phase2/aura/jarl_phase2_burst.gdshader")
 const CLEAVE_SHADER := preload("res://entities/bosses/ice/frostguard_jarl/fx/shaders/jarl_ice_cleave.gdshader")
 
 const JET_STREAK_COUNT: int = 12

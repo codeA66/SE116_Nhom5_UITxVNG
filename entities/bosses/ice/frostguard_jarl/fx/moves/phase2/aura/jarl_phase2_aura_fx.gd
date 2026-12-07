@@ -6,7 +6,7 @@ extends Node3D
 ## 3) Hơi thở băng mỏng gắn xương đầu trước mõm;
 ## 4) Vòng xung cổ tự mở rộng từ vòng hào quang sau lưng mỗi khi Jarl gồng / ra chiêu (Reactive Halo).
 
-const AURA_SHADER := preload("res://entities/bosses/ice/frostguard_jarl/fx/moves/phase2/jarl_phase2_ground_aura.gdshader")
+const AURA_SHADER := preload("res://entities/bosses/ice/frostguard_jarl/fx/moves/phase2/aura/jarl_phase2_ground_aura.gdshader")
 const FOOTSTEP_POOL_SIZE: int = 8
 const PULSE_POOL_SIZE: int = 2
 
