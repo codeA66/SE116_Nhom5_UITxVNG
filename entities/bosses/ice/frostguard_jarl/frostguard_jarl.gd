@@ -25,6 +25,15 @@ const MOVE_2H_SLAM := &"jarl_2h_slam"
 const MOVE_SHIELD_BLOCK := &"jarl_shield_block"
 const MOVE_PHASE2_TRANSFORM := &"jarl_phase2_transform"
 const MOVE_PHASE2_BLINK_TEST := &"jarl_phase2_blink_test"
+const MOVE_P2_1H_GIANT_ARC := &"jarl_p2_1h_giant_arc"
+
+const PHASE2_ATTACK_STATES: Array[StringName] = [
+	&"JarlP2GiantArcSlash",
+	&"Jarl1HStab",
+	&"JarlDualXRift",
+	&"Jarl2HAttack",
+	&"Jarl2HSlam",
+]
 
 const NON_ATTACK_STATES: Array[StringName] = [
 	&"Idle", &"Patrol", &"Chase", &"JarlPhase1Advance", &"JarlPhase2Advance", &"JarlPhase2Blink",
@@ -256,16 +265,24 @@ func _filter_non_recent_states(candidates: Array) -> Array[StringName]:
 
 ## Chọn đòn tấn công Phase 2: bỏ hẳn Khiên Băng và không lặp lại 2 chiêu đã dùng gần nhất.
 func choose_next_phase2_state() -> StringName:
-	var all_candidates: Array[StringName] = []
-	for grp: StringName in [WEAPON_GROUP_1H, WEAPON_GROUP_DUAL, WEAPON_GROUP_2H]:
-		for st: Variant in STATE_BY_GROUP[grp]:
-			all_candidates.append(StringName(st))
-	var valid_states := _filter_non_recent_states(all_candidates)
+	var valid_states := _filter_non_recent_states(PHASE2_ATTACK_STATES)
 	if valid_states.is_empty():
-		valid_states = all_candidates
+		valid_states.assign(PHASE2_ATTACK_STATES)
 	var chosen_state: StringName = valid_states[_rng_phase1.randi_range(0, valid_states.size() - 1)]
 	_record_recent_state(chosen_state)
 	return chosen_state
+
+
+## Trả về khoảng bán kính vòng tròn quanh Player tối ưu khi tái kết tinh vào từng chiêu Phase 2.
+func get_phase2_blink_radius_for_state(state_name: StringName) -> Vector2:
+	if phase2_data == null:
+		return Vector2(-1.0, -1.0)
+	if state_name == &"JarlP2GiantArcSlash":
+		var stop_d := phase2_data.get_effective_arc_dash_stop_distance()
+		var r_min := maxf(phase2_data.arc_blink_radius_min, stop_d + 3.6)
+		var r_max := maxf(phase2_data.arc_blink_radius_max, r_min + 2.4)
+		return Vector2(r_min, r_max)
+	return Vector2(phase2_data.blink_circle_radius_min, phase2_data.blink_circle_radius_max)
 
 
 func finish_phase1_move() -> void:
@@ -520,6 +537,7 @@ func get_lab_moves() -> Array[Dictionary]:
 		{&"id": MOVE_SHIELD_BLOCK, &"title": "Khiên Băng (12s)"},
 		{&"id": MOVE_PHASE2_TRANSFORM, &"title": "Phase 2: Biến Hình Giáp Băng"},
 		{&"id": MOVE_PHASE2_BLINK_TEST, &"title": "Phase 2: Né & Tan Băng (3s)"},
+		{&"id": MOVE_P2_1H_GIANT_ARC, &"title": "Phase 2: 1H Đại Kiếm Chém Ngang"},
 	]
 
 
@@ -576,6 +594,8 @@ func play_lab_move(move_id: StringName, viewer: Node3D) -> bool:
 		set_physics_process(true)
 		state_machine.transition_to(&"JarlPhase2Advance")
 		return true
+	if move_id == MOVE_P2_1H_GIANT_ARC:
+		return _start_phase2_lab_move_via_blink(&"JarlP2GiantArcSlash", viewer)
 	var target_state := &""
 	match move_id:
 		MOVE_1H_SLASH:
@@ -603,6 +623,36 @@ func play_lab_move(move_id: StringName, viewer: Node3D) -> bool:
 	face_target_instantly()
 	set_physics_process(true)
 	state_machine.transition_to(target_state)
+	return true
+
+
+## Dùng chung cho mọi chiêu Phase 2 trong Menu O (trừ Phong Ấn Băng):
+## tự kích hoạt giáp Phase 2 -> tan băng biến mất -> xuất hiện trên đường tròn quanh Player & chạy song song windup chiêu thức.
+func _start_phase2_lab_move_via_blink(target_state: StringName, viewer: Node3D) -> bool:
+	if _phase2_blink_state == null or state_machine == null:
+		return false
+	stop_lab_move()
+	_preview_active = true
+	_preview_phase2_blink = false
+	_preview_saved_target = target
+	_preview_saved_invulnerable = hurtbox.invulnerable if hurtbox != null else false
+	if not _phase_two_active:
+		activate_phase_two_form()
+	elif health != null:
+		health.heal_full()
+	target = viewer
+	face_target_instantly()
+	set_physics_process(true)
+	var rad_band := get_phase2_blink_radius_for_state(target_state)
+	_phase2_blink_state.configure_blink(
+		JarlPhase2Blink.DodgeKind.BACKWARD,
+		target_state,
+		&"",
+		true,
+		rad_band.x,
+		rad_band.y
+	)
+	state_machine.transition_to(&"JarlPhase2Blink")
 	return true
 
 

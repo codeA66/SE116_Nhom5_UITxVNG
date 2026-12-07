@@ -140,3 +140,72 @@ extends Resource
 @export_range(8, 42, 2) var reform_shard_count: int = 22
 ## Cường độ rung màn hình nhẹ khi Jarl chốt khối tái kết tinh (0..0.6).
 @export_range(0.0, 0.6, 0.02) var reform_screen_shake: float = 0.18
+
+@export_group("Phase 2 Giant Arc Slash (1H)")
+## Bán kính vòng tròn tối thiểu quanh Player khi dịch chuyển vào đòn 1H Đại Kiếm Chém Ngang (đủ khoảng trống cho pha lướt áp sát, m).
+@export_range(3.0, 16.0, 0.2) var arc_blink_radius_min: float = 8.0
+## Bán kính vòng tròn tối đa quanh Player khi dịch chuyển vào đòn 1H Đại Kiếm Chém Ngang (m).
+@export_range(3.5, 18.0, 0.2) var arc_blink_radius_max: float = 10.4
+## 3 bậc phóng to chiều dài lưỡi kiếm ứng với 3 lần nháy sáng tụ lực (cán cầm luôn giữ 1.0x vừa tay gấu).
+@export var arc_stage_scales: Vector3 = Vector3(1.55, 2.38, 3.45)
+## Khoảng thời gian giữa mỗi đợt nháy sáng tăng kích thước lưỡi kiếm (s).
+@export_range(0.18, 1.2, 0.02) var arc_stage_interval: float = 0.44
+## Thời gian giữ im hoàn toàn sau khi thanh kiếm đạt kích thước tối đa trước khi bắt đầu lướt (s).
+@export_range(0.1, 1.5, 0.05) var arc_max_size_hold: float = 0.50
+## Khoảng cách gấu phanh dừng ngay trước mặt Player sau cú lướt (m). Để 0 = tự căn chuẩn vào vùng chém ngọt theo arc_inner_radius..arc_outer_radius.
+@export_range(0.0, 12.0, 0.1) var arc_dash_stop_distance: float = 0.0
+## Quãng lướt tối đa gấu có thể lướt tiến hoặc lướt lùi theo vị trí hiện tại của Player sau khi charge xong (0 sát thương lúc lướt, m).
+@export_range(2.0, 32.0, 0.25) var arc_dash_max_distance: float = 20.0
+## Thời gian cú lướt áp sát để lại dư ảnh pha lê băng (s).
+@export_range(0.10, 0.65, 0.02) var arc_dash_duration: float = 0.24
+## Số lượng tượng dư ảnh pha lê băng thả lại dọc đường lướt áp sát.
+@export_range(1, 6, 1) var arc_dash_afterimage_count: int = 3
+## Thời gian kiếm hút cuộn toàn bộ năng lượng vào lõi trong ngay sau khi phanh dừng rồi vung chém ngay (s).
+@export_range(0.08, 0.65, 0.02) var arc_condense_duration: float = 0.24
+## Thời gian pha quét chính cực nhanh đi hết toàn vòng cung (không dừng khựng, s).
+@export_range(0.08, 0.45, 0.01) var arc_fast_sweep_duration: float = 0.18
+## Góc bắt đầu đưa dao ngang sang bên phải thân gấu / trái màn hình (độ).
+@export_range(-140.0, -30.0, 2.0) var arc_start_angle_deg: float = -96.0
+## Góc kết thúc sau cú chém vòng cung sang bên trái thân gấu / phải màn hình (độ).
+@export_range(30.0, 140.0, 2.0) var arc_end_angle_deg: float = 96.0
+## Thời gian giữ nguyên dáng cuối animation trước khi thanh đại đao vỡ tan băng không gây sát thương (s).
+@export_range(0.1, 1.5, 0.05) var arc_end_hold_duration: float = 0.50
+## Tốc độ xoay thân bám theo vị trí Player trong lúc dao đang tăng kích thước (rad/s).
+@export_range(1.0, 14.0, 0.2) var arc_turn_speed: float = 6.2
+## Bán kính mép trong của vùng chém vòng cung & after-slash (m).
+@export_range(0.8, 5.0, 0.1) var arc_inner_radius: float = 2.0
+## Bán kính mép ngoài của vùng chém vòng cung & after-slash (m).
+@export_range(4.0, 14.0, 0.1) var arc_outer_radius: float = 8.1
+## Bề rộng rãnh khe nứt cong trên mặt sàn dọc theo quỹ đạo lưỡi dao (m).
+@export_range(1.4, 6.0, 0.1) var arc_rift_width: float = 3.2
+## Sát thương đòn quét melee của đại đao.
+@export_range(1, 20, 1) var arc_slash_damage: int = 2
+## Lực đẩy lùi khi trúng đòn quét melee của đại đao.
+@export_range(0.0, 25.0, 0.5) var arc_slash_knockback: float = 11.5
+## Độ trễ ngắn trước khi làn sóng mũi băng bắt đầu mọc tuần tự từ Trái -> Phải (s).
+@export_range(0.02, 0.8, 0.02) var arc_spike_delay: float = 0.12
+## Thời gian sóng mũi băng lan hết vòng cung từ Trái -> Phải (dùng chung cho cả sóng mọc & sóng biến mất, s).
+@export_range(0.15, 1.4, 0.02) var arc_spike_erupt_wave_duration: float = 0.44
+## Thời gian mỗi cụm mũi băng đứng trên rãnh trước khi vỡ tan tuần tự từ Trái -> Phải (s).
+@export_range(0.18, 1.6, 0.02) var arc_spike_hold_duration: float = 0.58
+## Chiều cao tối thiểu của mũi băng mọc dọc rãnh cong (m).
+@export_range(0.8, 4.5, 0.05) var arc_spike_height_min: float = 1.85
+## Chiều cao tối đa của mũi băng mọc dọc rãnh cong (m).
+@export_range(1.0, 5.5, 0.05) var arc_spike_height_max: float = 3.25
+## Sát thương khi trúng sóng mũi băng mọc lên dọc rãnh cong.
+@export_range(1, 20, 1) var arc_spike_damage: int = 1
+## Lực đẩy lùi khi trúng sóng mũi băng.
+@export_range(0.0, 20.0, 0.5) var arc_spike_knockback: float = 9.0
+## Cường độ rung màn hình lúc vung chém đại đao cực nhanh (0..1).
+@export_range(0.0, 1.0, 0.02) var arc_slash_screen_shake: float = 0.48
+## Tổng số mảnh băng bung ra trong vụ nổ vỡ đại đao quy mô lớn cuối chiêu (thuần hình ảnh, 0 sát thương).
+@export_range(12, 96, 2) var arc_shatter_shard_count: int = 44
+
+
+## Tính khoảng cách phanh dừng chuẩn tầm chém ngọt (tôn trọng giá trị tay > 0, hoặc tự căn vào dải quét & khe gai băng khi để 0).
+func get_effective_arc_dash_stop_distance() -> float:
+	if arc_dash_stop_distance > 0.05:
+		return arc_dash_stop_distance
+	var r_in := maxf(arc_inner_radius, 0.9)
+	var r_out := maxf(arc_outer_radius, r_in + 2.0)
+	return clampf(lerpf(r_in, r_out, 0.28), 2.8, maxf(r_out - 2.0, 3.0))

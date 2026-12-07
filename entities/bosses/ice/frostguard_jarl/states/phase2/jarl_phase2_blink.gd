@@ -35,6 +35,10 @@ var _blink_fx: JarlPhase2BlinkFx
 var _dodge_kind: DodgeKind = DodgeKind.BACKWARD
 var _next_attack_state: StringName = &""
 var _parallel_windup_clip: StringName = &""
+var _skip_dodge_step: bool = false
+var _custom_radius_min: float = -1.0
+var _custom_radius_max: float = -1.0
+var _handoff_parallel_reform: bool = false
 var _sub_phase: SubPhase = SubPhase.IDLE
 var _phase_elapsed: float = 0.0
 var _dodge_dir: Vector3 = Vector3.BACK
@@ -60,14 +64,21 @@ func _ready() -> void:
 
 
 ## Cấu hình hướng né & state tấn công sau khi tái kết tinh (truyền rỗng nếu chỉ test Menu O).
+## skip_dodge_step = true: bỏ bước nhảy né và vào thẳng hiệu ứng tan băng -> dịch chuyển -> tái kết tinh song song windup (dùng cho Menu O mọi chiêu Phase 2 trừ Phong Ấn Băng).
 func configure_blink(
 	kind: DodgeKind,
 	next_attack_state: StringName = &"",
-	parallel_windup_clip: StringName = &""
+	parallel_windup_clip: StringName = &"",
+	skip_dodge_step: bool = false,
+	custom_radius_min: float = -1.0,
+	custom_radius_max: float = -1.0
 ) -> void:
 	_dodge_kind = kind
 	_next_attack_state = next_attack_state
 	_parallel_windup_clip = parallel_windup_clip
+	_skip_dodge_step = skip_dodge_step
+	_custom_radius_min = custom_radius_min
+	_custom_radius_max = custom_radius_max
 
 
 func get_sub_phase_name() -> StringName:
@@ -110,6 +121,7 @@ func enter(_previous: StringName) -> void:
 	_afterimage_start_spawned = false
 	_bands_emitted = 0
 	_ambient_hidden_during_vanish = false
+	_handoff_parallel_reform = false
 	_vanish_origin_pos = _jarl.global_position
 	_blink_target_pos = _jarl.global_position
 
@@ -153,6 +165,11 @@ func enter(_previous: StringName) -> void:
 		_jarl.vfx.set_lock_hips_xz(true)
 		_jarl.vfx.clear_body_dissolve()
 
+	if _skip_dodge_step:
+		# Vào thẳng pha tan vỡ băng đầu-tới-chân (dùng cho test Menu O các chiêu thức Phase 2).
+		_enter_shatter_dissolve()
+		return
+
 	var step_dur := maxf(_data.dodge_step_duration, 0.16)
 	if _anim != null and _anim.has_animation(clip):
 		var clip_len := maxf(_anim.get_animation(clip).length, 0.1)
@@ -168,19 +185,22 @@ func enter(_previous: StringName) -> void:
 
 
 func exit() -> void:
+	var keep_reform := _handoff_parallel_reform
+	_handoff_parallel_reform = false
 	_sub_phase = SubPhase.IDLE
 	if not is_instance_valid(_jarl):
 		return
 	_restore_visibility_and_physics()
 	if _jarl.vfx != null:
 		_jarl.vfx.set_lock_hips_xz(false)
-		_jarl.vfx.clear_body_dissolve()
-		_jarl.vfx.set_phase2_ambient_fx_visible(true)
+		if not keep_reform:
+			_jarl.vfx.clear_body_dissolve()
+			_jarl.vfx.set_phase2_ambient_fx_visible(true)
 	if _jarl.hurtbox != null:
 		_jarl.hurtbox.invulnerable = _saved_invulnerable
 		_jarl.hurtbox.set_deferred(&"monitorable", _saved_monitorable)
 		_jarl.hurtbox.monitorable = _saved_monitorable
-	if _anim != null and not _anim.is_playing():
+	if not keep_reform and _anim != null and not _anim.is_playing():
 		_jarl.play_anim(&"Idle")
 
 
@@ -317,10 +337,29 @@ func _tick_seal_telegraph() -> void:
 
 
 func _enter_reform_crystallize() -> void:
+	_jarl.face_target_instantly()
+	# Nếu đã có đòn tấn công Phase 2 kế tiếp (chiến đấu thật hoặc test Menu O chiêu Phase 2):
+	# bàn giao NGAY LẬP TỨC sang state tấn công để animation windup + kết tinh vũ khí chạy SONG SONG mượt tuyệt đối trong lúc thân gấu tái kết tinh từ ấn cổ tự!
+	var next_st := _next_attack_state
+	if next_st.is_empty() and not _jarl.is_previewing_phase2_blink():
+		next_st = _jarl.choose_next_phase2_state()
+	if not _jarl.is_previewing_phase2_blink() and not next_st.is_empty():
+		_handoff_parallel_reform = true
+		_restore_visibility_and_physics()
+		if _jarl.vfx != null:
+			_jarl.vfx.begin_parallel_reform(
+				_jarl,
+				_data.reform_duration,
+				_data.blink_seal_radius,
+				_data.reform_screen_shake,
+				_data.reform_shard_count
+			)
+		state_machine.transition_to(next_st)
+		return
+
 	_sub_phase = SubPhase.REFORM_CRYSTALLIZE
 	_phase_elapsed = 0.0
 
-	_jarl.face_target_instantly()
 	if _jarl.vfx != null:
 		_jarl.vfx.set_lock_hips_xz(false)
 		_jarl.vfx.set_body_dissolve(1.0, _jarl.global_position.y)
@@ -406,8 +445,10 @@ func _pick_safe_circle_position() -> Vector3:
 		return _vanish_origin_pos
 	var center := _jarl.target.global_position
 	var base_y := _vanish_origin_pos.y
-	var r_min := maxf(_data.blink_circle_radius_min, 2.5)
-	var r_max := maxf(_data.blink_circle_radius_max, r_min)
+	var raw_min := _custom_radius_min if _custom_radius_min > 0.0 else _data.blink_circle_radius_min
+	var raw_max := _custom_radius_max if _custom_radius_max > 0.0 else _data.blink_circle_radius_max
+	var r_min := maxf(raw_min, 2.5)
+	var r_max := maxf(raw_max, r_min)
 
 	var from_player := (_vanish_origin_pos - center).slide(Vector3.UP)
 	var vanish_angle := atan2(from_player.z, from_player.x) if from_player.length_squared() > 0.04 else 0.0

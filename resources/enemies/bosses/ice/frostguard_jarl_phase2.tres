@@ -1,6 +1,20 @@
-[gd_resource type="Resource" script_class="FrostguardJarlPhase2Data" format=3]
+[gd_resource type="Resource" script_class="FrostguardJarlPhase2Data" format=3 uid="uid://bg4mswt6hcxih"]
 
-[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/data/frostguard_jarl_phase2_data.gd" id="1_p2_data"]
+[ext_resource type="Script" uid="uid://dj4br0r7ftdo3" path="res://entities/bosses/ice/frostguard_jarl/data/frostguard_jarl_phase2_data.gd" id="1_p2_data"]
 
 [resource]
 script = ExtResource("1_p2_data")
+arc_stage_scales = Vector3(3, 5, 7)
+arc_stage_interval = 1.0
+arc_max_size_hold = 1.0
+arc_end_hold_duration = 0.7999999999999999
+arc_inner_radius = 5.0
+arc_outer_radius = 14.0
+arc_rift_width = 6.0
+arc_slash_damage = 1
+arc_spike_delay = 0.8
+arc_spike_erupt_wave_duration = 0.99
+arc_spike_hold_duration = 0.74
+arc_spike_height_min = 3.0
+arc_spike_height_max = 4.8
+arc_slash_screen_shake = 0.8

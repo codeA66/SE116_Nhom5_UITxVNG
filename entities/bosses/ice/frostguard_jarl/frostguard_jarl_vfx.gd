@@ -8,11 +8,14 @@ enum WeaponMode {
 	ICE_DUAL_DAGGERS,
 	ICE_SHIELD,
 	ICE_AXE,
+	ICE_GIANT_DAGGER,
 }
 
 const ICE_SHADER := preload("res://entities/bosses/ice/frostguard_jarl/fx/shaders/ice_crystal_weapon.gdshader")
 const DISSOLVE_SHADER := preload("res://entities/bosses/ice/frostguard_jarl/fx/moves/phase2/blink/jarl_phase2_dissolve.gdshader")
+const GIANT_BLADE_ENERGY_SHADER := preload("res://entities/bosses/ice/frostguard_jarl/fx/moves/phase2/giant_arc/jarl_p2_giant_blade_energy.gdshader")
 const DAGGER_SCENE := preload("res://assets/models/bosses/ice/weapons/ice_dagger_makeshift.glb")
+const GIANT_DAGGER_SCENE := preload("res://assets/models/bosses/ice/weapons/ice_dagger_giant.glb")
 const SHIELD_SCENE := preload("res://assets/models/bosses/ice/weapons/ice_shield_aegis.glb")
 const AXE_SCENE := preload("res://assets/models/bosses/ice/weapons/ice_axe_makeshift.glb")
 const PHASE2_ADDONS_SCENE := preload("res://assets/models/bosses/ice/frostguard_jarl_phase2_addons.glb")
@@ -59,6 +62,8 @@ const PHASE2_ADDON_SPECS := {
 @export var dagger_left_pos: Vector3 = Vector3(0.03, 0.13, -0.02)
 @export var dagger_left_rot_deg: Vector3 = Vector3(0.0, 0.0, 0.0)
 @export var dagger_scale: float = 1.04
+@export var giant_dagger_right_pos: Vector3 = Vector3(0.0, 0.0, 0.0)
+@export var giant_dagger_right_rot_deg: Vector3 = Vector3(0.0, 0.0, 0.0)
 
 @export var shield_left_pos: Vector3 = Vector3(0.32, 0.06, 0.28)
 @export var shield_left_rot_deg: Vector3 = Vector3(0.0, 0.0, -90.0)
@@ -75,6 +80,10 @@ var _right_socket: BoneAttachment3D
 var _left_socket: BoneAttachment3D
 var _dagger_right: Node3D
 var _dagger_left: Node3D
+var _giant_dagger_right: Node3D
+var _giant_blade_r: Node3D
+var _giant_guard_r: Node3D
+var _giant_dagger_material: ShaderMaterial
 var _shield_left: Node3D
 var _axe_right: Node3D
 var _weapon_material: ShaderMaterial
@@ -136,6 +145,25 @@ var _dissolve_eye_mat: ShaderMaterial
 var _p2_afterimage_pool: JarlPhase2AfterimagePool
 var _p2_blink_fx: JarlPhase2BlinkFx
 
+# Tái kết tinh song song với pha windup chiêu Phase 2 (độc lập với FSM để không khựng hay lặp clip).
+var _parallel_reform_active: bool = false
+var _parallel_reform_elapsed: float = 0.0
+var _parallel_reform_duration: float = 0.40
+var _parallel_reform_owner: Node3D
+var _parallel_reform_seal_radius: float = 3.25
+var _parallel_reform_shake: float = 0.18
+
+# Trạng thái đại đao băng Phase 2 (scale mở rộng, hướng lưỡi khóa ngang & vỏ năng lượng Lam Cobalt tuôn trào).
+var _right_dagger_scale_mult: float = 1.0
+var _right_dagger_aim_active: bool = false
+var _right_dagger_aim_world: Vector3 = Vector3.RIGHT
+var _giant_energy_root: Node3D
+var _giant_energy_shell_mat: ShaderMaterial
+var _giant_energy_ribbon_mat: ShaderMaterial
+var _giant_energy_sparks: CPUParticles3D
+var _giant_energy_light: OmniLight3D
+var _giant_energy_level: float = 0.0
+
 static var _amber_eye_flare_mat: StandardMaterial3D
 
 
@@ -145,9 +173,13 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if not _phase2_active and _eye_flare_left <= 0.0:
+	if not _phase2_active and _eye_flare_left <= 0.0 and not _parallel_reform_active and not _right_dagger_aim_active:
 		set_process(false)
 		return
+	if _parallel_reform_active:
+		_tick_parallel_reform(delta)
+	if _right_dagger_aim_active:
+		_apply_right_dagger_world_aim()
 	if _eye_flare_left > 0.0:
 		_eye_flare_left = maxf(_eye_flare_left - delta, 0.0)
 		var u_eye := 1.0 - (_eye_flare_left / maxf(_eye_flare_duration, 0.05))
@@ -163,7 +195,7 @@ func _process(delta: float) -> void:
 			_eye_flare_r.visible = show_eye
 			_eye_flare_r.scale = Vector3(sc_x, sc_y, 1.0)
 	if not _phase2_active:
-		if _eye_flare_left <= 0.0:
+		if _eye_flare_left <= 0.0 and not _parallel_reform_active and not _right_dagger_aim_active:
 			set_process(false)
 		return
 	_p2_anim_time += delta
@@ -260,8 +292,8 @@ func set_phase2_ice_armor(enabled: bool) -> void:
 	if _p2_halo_mat != null:
 		_p2_halo_mat.set_shader_parameter(&"glow_boost", 0.0)
 
-	# Chỉ bật _process xoay vòng hào quang khi đang ở Phase 2 hoặc đang lóe tia mắt vàng.
-	set_process(enabled or _eye_flare_left > 0.0)
+	# Chỉ bật _process xoay vòng hào quang khi đang ở Phase 2 hoặc đang chạy hiệu ứng chủ động.
+	set_process(enabled or _eye_flare_left > 0.0 or _parallel_reform_active or _right_dagger_aim_active)
 
 
 ## Lóe 2 vệt sao ngang màu vàng hổ phách ngay trước mắt gấu ở khoảnh khắc gồng cơ biến hình Phase 2.
@@ -285,7 +317,7 @@ func clear_amber_eye_flare() -> void:
 		_eye_flare_l.visible = false
 	if is_instance_valid(_eye_flare_r):
 		_eye_flare_r.visible = false
-	set_process(_phase2_active)
+	set_process(_phase2_active or _parallel_reform_active or _right_dagger_aim_active)
 
 
 ## Reactive Halo: tăng tốc xoay, bừng sáng vòng hào quang & phóng vòng xung cổ tự khi Jarl tung chiêu ở Phase 2.
@@ -390,11 +422,223 @@ func get_afterimage_pool() -> JarlPhase2AfterimagePool:
 
 func clear_phase2_blink_fx() -> void:
 	_lock_hips_xz = false
+	_parallel_reform_active = false
+	_parallel_reform_owner = null
 	clear_body_dissolve()
 	if is_instance_valid(_p2_afterimage_pool):
 		_p2_afterimage_pool.clear_all()
 	if is_instance_valid(_p2_blink_fx):
 		_p2_blink_fx.force_cancel()
+
+
+## Chạy pha tái kết tinh ngược từ chân lên đỉnh sừng SONG SONG với bất kỳ chiêu tấn công Phase 2 nào đang windup.
+func begin_parallel_reform(
+	owner_node: Node3D,
+	reform_duration: float,
+	seal_radius: float,
+	screen_shake: float,
+	shard_count: int = 22
+) -> void:
+	if _skeleton == null or not is_instance_valid(owner_node):
+		return
+	_ensure_phase2_blink_nodes()
+	_parallel_reform_owner = owner_node
+	_parallel_reform_duration = maxf(reform_duration, 0.12)
+	_parallel_reform_elapsed = 0.0
+	_parallel_reform_seal_radius = maxf(seal_radius, 1.5)
+	_parallel_reform_shake = maxf(screen_shake, 0.0)
+	_parallel_reform_active = true
+	set_lock_hips_xz(false)
+	set_body_dissolve(1.0, owner_node.global_position.y)
+	if is_instance_valid(_p2_blink_fx):
+		_p2_blink_fx.begin_reform_crystallize(owner_node.global_position, _parallel_reform_duration, shard_count)
+	set_process(true)
+
+
+func is_parallel_reforming() -> bool:
+	return _parallel_reform_active
+
+
+func _tick_parallel_reform(delta: float) -> void:
+	if not is_instance_valid(_parallel_reform_owner):
+		_parallel_reform_active = false
+		clear_body_dissolve()
+		return
+	_parallel_reform_elapsed += delta
+	var u := clampf(_parallel_reform_elapsed / _parallel_reform_duration, 0.0, 1.0)
+	var dissolve_p := 1.0 - pow(u, 0.88)
+	set_body_dissolve(dissolve_p, _parallel_reform_owner.global_position.y)
+	if u >= 1.0:
+		_parallel_reform_active = false
+		clear_body_dissolve()
+		set_phase2_ambient_fx_visible(true)
+		pulse_phase2_halo_attack()
+		if is_instance_valid(_p2_blink_fx):
+			_p2_blink_fx.play_reform_complete_fx(
+				_parallel_reform_owner.global_position,
+				_parallel_reform_seal_radius,
+				_parallel_reform_shake
+			)
+		_parallel_reform_owner = null
+
+
+## Phóng to/thu nhỏ phần lưỡi & chắn tay của Đại Kiếm (thiết kế gốc Phase 1) trong khi GIỮ CỐ ĐỊNH cán Dagger_Handle = 1.0x vừa khít bàn tay gấu ở mọi mức scale trong .tres!
+func set_right_dagger_scale_mult(mult: float) -> void:
+	_right_dagger_scale_mult = maxf(mult, 0.35)
+	if is_instance_valid(_giant_blade_r):
+		var s_len := _right_dagger_scale_mult
+		# Chiều dài lưỡi phóng to trọn theo .tres; bề rộng/độ dày tăng thanh thoát hơn & cụm tinh thể chắn tay tăng vừa phải để không nuốt tay gấu.
+		var s_w := maxf(1.0 + (s_len - 1.0) * 0.56, 0.45)
+		var s_t := maxf(1.0 + (s_len - 1.0) * 0.48, 0.45)
+		_giant_blade_r.scale = Vector3(s_w, s_len, s_t)
+		if is_instance_valid(_giant_guard_r):
+			var g_x := clampf(1.0 + (s_len - 1.0) * 0.34, 0.50, 2.85)
+			var g_yz := clampf(1.0 + (s_len - 1.0) * 0.28, 0.50, 2.45)
+			_giant_guard_r.scale = Vector3(g_x, g_yz, g_yz)
+	elif is_instance_valid(_dagger_right):
+		_dagger_right.scale = Vector3.ONE * (dagger_scale * _right_dagger_scale_mult)
+
+
+## Khóa hướng trục lưỡi (+Y local) của kiếm/đại kiếm tay phải theo đúng hướng phẳng thế giới quanh đúng tâm cán cầm (0,0,0) trong bàn tay.
+func set_right_dagger_world_aim_dir(dir_world: Vector3) -> void:
+	if dir_world.length_squared() < 0.0004:
+		return
+	_right_dagger_aim_world = dir_world.normalized()
+	_right_dagger_aim_active = true
+	_apply_right_dagger_world_aim()
+	set_process(true)
+
+
+func clear_right_dagger_world_aim() -> void:
+	_right_dagger_aim_active = false
+	if is_instance_valid(_giant_dagger_right):
+		_giant_dagger_right.rotation_degrees = giant_dagger_right_rot_deg
+	if is_instance_valid(_dagger_right):
+		_dagger_right.rotation_degrees = dagger_right_rot_deg
+	set_process(_phase2_active or _eye_flare_left > 0.0 or _parallel_reform_active)
+
+
+func _apply_right_dagger_world_aim() -> void:
+	var blade_y := _right_dagger_aim_world.normalized()
+	if blade_y.is_zero_approx():
+		return
+	var up_ref := Vector3.UP if absf(blade_y.y) < 0.94 else Vector3.FORWARD
+	# Đặt cạnh sắc (local X) nằm ngang theo phương chém & mặt phẳng lưỡi (+Z) hướng lên camera 38m (det = +1).
+	var blade_x := blade_y.cross(up_ref).normalized()
+	var blade_z := blade_x.cross(blade_y).normalized()
+	var target_basis := Basis(blade_x, blade_y, blade_z).orthonormalized()
+	if is_instance_valid(_giant_dagger_right) and _giant_dagger_right.visible:
+		# Root đại kiếm LUÔN scale 1.0 để cán Dagger_Handle khớp khít lòng bàn tay gấu; chỉ BladePivot bên trong phóng to.
+		_giant_dagger_right.global_basis = target_basis
+	elif is_instance_valid(_dagger_right) and _dagger_right.visible:
+		var sc := dagger_scale * _right_dagger_scale_mult
+		_dagger_right.global_basis = target_basis * Basis.from_scale(Vector3.ONE * sc)
+
+
+## Bật/tắt & điều tiết luồng năng lượng Lam Cobalt tuôn trào (và co hút vào lõi kiếm khi condense_progress > 0).
+func set_giant_dagger_energy(charge_level: float, pulse_flash: float = 0.0, condense_progress: float = 0.0) -> void:
+	var c := clampf(charge_level, 0.0, 1.0)
+	var p := clampf(pulse_flash, 0.0, 2.0)
+	var cond := clampf(condense_progress, 0.0, 1.0)
+	_giant_energy_level = c
+	_ensure_giant_dagger_energy_nodes()
+	var sword_vis := (is_instance_valid(_giant_dagger_right) and _giant_dagger_right.visible) or (is_instance_valid(_dagger_right) and _dagger_right.visible)
+	var active := (c > 0.01 or p > 0.01) and sword_vis
+	if is_instance_valid(_giant_energy_root):
+		_giant_energy_root.visible = active
+	if _giant_energy_shell_mat != null:
+		_giant_energy_shell_mat.set_shader_parameter(&"charge_level", c)
+		_giant_energy_shell_mat.set_shader_parameter(&"pulse_flash", p)
+		_giant_energy_shell_mat.set_shader_parameter(&"condense_progress", cond)
+	if _giant_energy_ribbon_mat != null:
+		_giant_energy_ribbon_mat.set_shader_parameter(&"charge_level", c)
+		_giant_energy_ribbon_mat.set_shader_parameter(&"pulse_flash", p)
+		_giant_energy_ribbon_mat.set_shader_parameter(&"condense_progress", cond)
+	if is_instance_valid(_giant_energy_sparks):
+		_giant_energy_sparks.emitting = active and c >= 0.30 and cond < 0.72
+	if is_instance_valid(_giant_energy_light):
+		_giant_energy_light.visible = active
+		_giant_energy_light.light_energy = c * 1.65 + p * 0.90 + cond * 1.15
+		_giant_energy_light.omni_range = 4.2 + c * 4.8
+	# Đồng bộ lấp lánh bên trong lõi tinh thể đại kiếm Phase 1-style (không cháy trắng bệt).
+	var target_mat: ShaderMaterial = _giant_dagger_material if (is_instance_valid(_giant_dagger_right) and _giant_dagger_right.visible) else _weapon_material
+	if target_mat != null:
+		if active:
+			target_mat.set_shader_parameter(&"deep_color", Color(0.015, 0.08, 0.44, 1.0))
+			target_mat.set_shader_parameter(&"core_color", Color(0.08, 0.58, 1.0, 1.0))
+			target_mat.set_shader_parameter(&"sparkle_strength", 1.35 + c * 1.05 + cond * 0.95)
+			target_mat.set_shader_parameter(&"aura_pulse", 0.24 + c * 0.44 + cond * 0.55)
+			target_mat.set_shader_parameter(&"shimmer_speed", 2.4 + c * 2.8 + cond * 2.2)
+			target_mat.set_shader_parameter(&"shimmer_amount", 0.24 + c * 0.20 + cond * 0.14)
+			target_mat.set_shader_parameter(&"glow_boost", 0.22 + c * 0.58 + p * 0.52 + cond * 0.85)
+		else:
+			target_mat.set_shader_parameter(&"deep_color", Color(0.015, 0.11, 0.38, 1.0))
+			target_mat.set_shader_parameter(&"core_color", Color(0.09, 0.56, 1.0, 1.0))
+			target_mat.set_shader_parameter(&"sparkle_strength", 1.15 if target_mat == _giant_dagger_material else 0.0)
+			target_mat.set_shader_parameter(&"aura_pulse", 0.22 if target_mat == _giant_dagger_material else 0.0)
+			target_mat.set_shader_parameter(&"shimmer_speed", 1.8)
+			target_mat.set_shader_parameter(&"shimmer_amount", 0.20)
+			target_mat.set_shader_parameter(&"glow_boost", 0.0)
+
+
+## Trả về tọa độ thế giới dọc lưỡi kiếm tay phải theo tỉ lệ frac ∈ [0.0 (chân lưỡi sát chắn tay) -> 1.0 (mũi kiếm)].
+func get_right_sword_world_point(frac: float = 0.55) -> Vector3:
+	var f := clampf(frac, 0.0, 1.0)
+	if is_instance_valid(_giant_dagger_right) and _giant_dagger_right.visible and is_instance_valid(_giant_blade_r):
+		return _giant_blade_r.to_global(Vector3(0.0, lerpf(0.08, 1.36, f), 0.0))
+	if is_instance_valid(_dagger_right) and _dagger_right.visible:
+		return _dagger_right.to_global(Vector3(0.0, lerpf(0.10, 1.56, f), 0.0))
+	return get_right_hand_world_pos()
+
+
+func get_right_dagger_world_point(local_y: float = 0.85) -> Vector3:
+	if is_instance_valid(_giant_dagger_right) and _giant_dagger_right.visible:
+		return get_right_sword_world_point(clampf(local_y / 1.56, 0.0, 1.0))
+	if is_instance_valid(_dagger_right) and _dagger_right.visible:
+		return _dagger_right.to_global(Vector3(0.0, local_y, 0.0))
+	return get_right_hand_world_pos()
+
+
+## Trả về vector đơn vị hướng dọc lưỡi kiếm tay phải trong không gian thế giới.
+func get_right_dagger_world_axis() -> Vector3:
+	if is_instance_valid(_giant_dagger_right) and _giant_dagger_right.visible:
+		var s_axis := _giant_dagger_right.global_basis.y.normalized()
+		if not s_axis.is_zero_approx():
+			return s_axis
+	if is_instance_valid(_dagger_right) and _dagger_right.visible:
+		var axis := _dagger_right.global_basis.y.normalized()
+		if not axis.is_zero_approx():
+			return axis
+	return Vector3.RIGHT
+
+
+func get_right_sword_blade_node() -> Node3D:
+	if is_instance_valid(_giant_blade_r):
+		return _giant_blade_r
+	return _dagger_right
+
+
+## Nổ vỡ tan đại kiếm khổng lồ quy mô lớn (rải 4 điểm dọc suốt chiều dài lưỡi kiếm, thuần hình ảnh 0 sát thương).
+func shatter_giant_dagger(ice_fx: JarlIceFx = null, shard_count: int = 44, spread_speed: float = 6.8) -> void:
+	var burst_pts: Array[Vector3] = []
+	var has_blade := (is_instance_valid(_giant_dagger_right) and _giant_dagger_right.visible) or (is_instance_valid(_dagger_right) and _dagger_right.visible)
+	if has_blade:
+		for frac: float in [0.10, 0.38, 0.68, 0.96]:
+			burst_pts.append(get_right_sword_world_point(frac))
+	clear_right_dagger_world_aim()
+	set_giant_dagger_energy(0.0, 0.0, 0.0)
+	set_right_dagger_scale_mult(1.0)
+	set_weapon_mode(WeaponMode.NONE, false)
+	if ice_fx != null and not burst_pts.is_empty():
+		var per_pt := maxi(int(round(float(shard_count) / float(burst_pts.size()))), 8)
+		for idx: int in range(burst_pts.size()):
+			var pos: Vector3 = burst_pts[idx]
+			var sc := 1.15 + float(idx) * 0.12
+			ice_fx.spawn_shatter_burst(pos, per_pt, spread_speed, sc)
+			if idx == 1 or idx == 3:
+				ice_fx.spawn_shatter_flourish(pos, 1.45, 0.78)
+		var mid_pos: Vector3 = burst_pts[1].lerp(burst_pts[2], 0.5)
+		ice_fx.spawn_shockwave_ring(Vector3(mid_pos.x, 0.0, mid_pos.z), 0.55, 5.2, 0.36)
 
 
 func set_shield_visual_multiplier(mult: float) -> void:
@@ -407,8 +651,20 @@ func set_shield_visual_multiplier(mult: float) -> void:
 func set_weapon_mode(mode: WeaponMode, animate_conjure: bool = false, custom_duration: float = -1.0) -> void:
 	_current_mode = mode
 	_right_dagger_hidden_for_throw = false
+	_right_dagger_aim_active = false
+	_right_dagger_scale_mult = 1.0
 	if _dagger_right == null:
 		return
+	_dagger_right.rotation_degrees = dagger_right_rot_deg
+	_dagger_right.scale = Vector3.ONE * dagger_scale
+	if is_instance_valid(_giant_dagger_right):
+		_giant_dagger_right.rotation_degrees = giant_dagger_right_rot_deg
+		_giant_dagger_right.scale = Vector3.ONE
+	if is_instance_valid(_giant_blade_r):
+		_giant_blade_r.scale = Vector3.ONE
+	if is_instance_valid(_giant_guard_r):
+		_giant_guard_r.scale = Vector3.ONE
+	set_giant_dagger_energy(0.0, 0.0, 0.0)
 	_refresh_weapon_visibility()
 	if _shield_left != null:
 		_shield_left.scale = Vector3.ONE * (shield_scale * _shield_visual_multiplier)
@@ -428,9 +684,16 @@ func set_weapon_mode(mode: WeaponMode, animate_conjure: bool = false, custom_dur
 			if _shield_material != null:
 				_shield_material.set_shader_parameter(&"conjure_min_y", -1.62)
 				_shield_material.set_shader_parameter(&"conjure_max_y", 1.62)
+		WeaponMode.ICE_GIANT_DAGGER:
+			if _giant_dagger_material != null:
+				_giant_dagger_material.set_shader_parameter(&"conjure_min_y", -0.62)
+				_giant_dagger_material.set_shader_parameter(&"conjure_max_y", 1.62)
 		_:
 			_weapon_material.set_shader_parameter(&"conjure_min_y", -0.62)
 			_weapon_material.set_shader_parameter(&"conjure_max_y", 1.60)
+			if _giant_dagger_material != null:
+				_giant_dagger_material.set_shader_parameter(&"conjure_min_y", -0.62)
+				_giant_dagger_material.set_shader_parameter(&"conjure_max_y", 1.62)
 	if mode == WeaponMode.NONE:
 		_set_all_weapon_param(&"conjure_progress", 0.0)
 		return
@@ -461,7 +724,10 @@ func begin_conjure(mode: WeaponMode, duration: float, ice_fx: JarlIceFx = null, 
 ## Làm vỡ tan vũ khí đang cầm thành các mảnh băng văng khắp xung quanh rồi thu về NONE.
 func shatter_weapon(ice_fx: JarlIceFx = null, shard_count: int = 16, spread_speed: float = 5.2) -> void:
 	var burst_positions: Array[Vector3] = []
-	if _current_mode == WeaponMode.ICE_DAGGER_1H and _dagger_right != null and _dagger_right.visible:
+	if _current_mode == WeaponMode.ICE_GIANT_DAGGER:
+		if is_instance_valid(_giant_dagger_right) and _giant_dagger_right.visible:
+			burst_positions.append(get_right_sword_world_point(0.5))
+	elif _current_mode == WeaponMode.ICE_DAGGER_1H and _dagger_right != null and _dagger_right.visible:
 		burst_positions.append(_dagger_right.global_position)
 	elif _current_mode == WeaponMode.ICE_DUAL_DAGGERS:
 		if _dagger_right != null and _dagger_right.visible:
@@ -563,10 +829,13 @@ func get_skeleton() -> Skeleton3D:
 func _refresh_weapon_visibility() -> void:
 	if _dagger_right == null:
 		return
-	var show_r_dagger: bool = (_current_mode == WeaponMode.ICE_DAGGER_1H or _current_mode == WeaponMode.ICE_DUAL_DAGGERS) and not _right_dagger_hidden_for_throw
+	var show_giant: bool = (_current_mode == WeaponMode.ICE_GIANT_DAGGER) and not _right_dagger_hidden_for_throw
 	var show_shield: bool = (_current_mode == WeaponMode.ICE_SHIELD)
-	_dagger_right.visible = show_r_dagger
+	# Giữ nguyên thiết kế dao băng Phase 1 cho mọi đòn 1H/Dual; riêng đòn Đại Kiếm Chém Ngang dùng bản tách handle 1.0x khớp tay.
+	_dagger_right.visible = (_current_mode == WeaponMode.ICE_DAGGER_1H or _current_mode == WeaponMode.ICE_DUAL_DAGGERS) and not _right_dagger_hidden_for_throw
 	_dagger_left.visible = (_current_mode == WeaponMode.ICE_DUAL_DAGGERS)
+	if is_instance_valid(_giant_dagger_right):
+		_giant_dagger_right.visible = show_giant
 	_shield_left.visible = show_shield
 	_axe_right.visible = (_current_mode == WeaponMode.ICE_AXE)
 	if is_instance_valid(_shield_aura_root):
@@ -1014,6 +1283,20 @@ func _ensure_weapon_instances() -> void:
 	if _weapon_material == null:
 		_weapon_material = _create_ice_material(weapon_emission, -0.62, 1.60)
 		_weapon_material.set_shader_parameter(&"vertex_color_weight", 0.72)
+	if _giant_dagger_material == null:
+		# Chất liệu băng lấp lánh đồng bộ thiết kế Phase 1 cho đòn Đại Kiếm Chém Ngang (giữ nguyên mặt vát vertex-color).
+		_giant_dagger_material = _create_ice_material(weapon_emission * 1.12, -0.62, 1.62)
+		_giant_dagger_material.set_shader_parameter(&"vertex_color_weight", 0.74)
+		_giant_dagger_material.set_shader_parameter(&"deep_color", Color(0.015, 0.10, 0.42, 1.0))
+		_giant_dagger_material.set_shader_parameter(&"core_color", Color(0.10, 0.58, 1.0, 1.0))
+		_giant_dagger_material.set_shader_parameter(&"edge_color", Color(0.90, 0.99, 1.0, 1.0))
+		_giant_dagger_material.set_shader_parameter(&"fresnel_power", 2.25)
+		_giant_dagger_material.set_shader_parameter(&"fresnel_strength", 1.75)
+		_giant_dagger_material.set_shader_parameter(&"roughness_value", 0.06)
+		_giant_dagger_material.set_shader_parameter(&"metallic_value", 0.10)
+		_giant_dagger_material.set_shader_parameter(&"sparkle_strength", 1.15)
+		_giant_dagger_material.set_shader_parameter(&"aura_pulse", 0.22)
+		_giant_dagger_material.set_shader_parameter(&"shimmer_amount", 0.22)
 	if _shield_material == null:
 		_shield_material = _create_ice_material(shield_emission, -1.62, 1.62)
 		_shield_material.set_shader_parameter(&"vertex_color_weight", 0.78)
@@ -1026,6 +1309,10 @@ func _ensure_weapon_instances() -> void:
 		_dagger_right = _spawn_weapon(DAGGER_SCENE, _right_socket, "IceDaggerR", dagger_right_pos, dagger_right_rot_deg, dagger_scale, _weapon_material)
 	if _dagger_left == null:
 		_dagger_left = _spawn_weapon(DAGGER_SCENE, _left_socket, "IceDaggerL", dagger_left_pos, dagger_left_rot_deg, dagger_scale, _weapon_material)
+	if _giant_dagger_right == null:
+		_giant_dagger_right = _spawn_weapon(GIANT_DAGGER_SCENE, _right_socket, "IceDaggerGiantR", giant_dagger_right_pos, giant_dagger_right_rot_deg, 1.0, _giant_dagger_material)
+		_giant_blade_r = _giant_dagger_right.find_child("Dagger_Blade", true, false) as Node3D
+		_giant_guard_r = _giant_dagger_right.find_child("Dagger_Guard", true, false) as Node3D
 	if _shield_left == null:
 		_shield_left = _spawn_weapon(SHIELD_SCENE, _left_socket, "IceShieldL", shield_left_pos, shield_left_rot_deg, shield_scale * _shield_visual_multiplier, _shield_material)
 		_attach_shield_sparkle_aura(_shield_left)
@@ -1105,6 +1392,8 @@ func _update_shield_aura_intensity(boost: float) -> void:
 func _set_all_weapon_param(param: StringName, val: Variant) -> void:
 	if _weapon_material != null:
 		_weapon_material.set_shader_parameter(param, val)
+	if _giant_dagger_material != null:
+		_giant_dagger_material.set_shader_parameter(param, val)
 	if _shield_material != null:
 		_shield_material.set_shader_parameter(param, val)
 
@@ -1133,6 +1422,121 @@ func _ensure_phase2_blink_nodes() -> void:
 		_p2_blink_fx = JarlPhase2BlinkFx.new()
 		_p2_blink_fx.name = "JarlPhase2BlinkFx"
 		add_child(_p2_blink_fx)
+
+
+func _ensure_giant_dagger_energy_nodes() -> void:
+	var host_blade: Node3D = _giant_blade_r if is_instance_valid(_giant_blade_r) else _dagger_right
+	if _giant_energy_root != null or not is_instance_valid(host_blade):
+		return
+	_giant_energy_root = Node3D.new()
+	_giant_energy_root.name = &"GiantDaggerEnergyAura"
+	_giant_energy_root.visible = false
+	host_blade.add_child(_giant_energy_root)
+
+	_giant_energy_shell_mat = ShaderMaterial.new()
+	_giant_energy_shell_mat.shader = GIANT_BLADE_ENERGY_SHADER
+	_giant_energy_shell_mat.set_shader_parameter(&"layer_role", 0.0)
+	_giant_energy_shell_mat.set_shader_parameter(&"charge_level", 0.0)
+	_giant_energy_shell_mat.set_shader_parameter(&"pulse_flash", 0.0)
+	_giant_energy_shell_mat.set_shader_parameter(&"condense_progress", 0.0)
+
+	var y_top := 1.38 if is_instance_valid(_giant_blade_r) else 1.60
+	var y_bot := 0.04 if is_instance_valid(_giant_blade_r) else -0.04
+	var shell_mi := MeshInstance3D.new()
+	shell_mi.name = &"BladeEnergyShell"
+	shell_mi.mesh = _build_blade_energy_shell_mesh(0.25, 0.14, 0.03, y_bot, y_top, 10)
+	shell_mi.material_override = _giant_energy_shell_mat
+	shell_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_giant_energy_root.add_child(shell_mi)
+
+	_giant_energy_ribbon_mat = ShaderMaterial.new()
+	_giant_energy_ribbon_mat.shader = GIANT_BLADE_ENERGY_SHADER
+	_giant_energy_ribbon_mat.set_shader_parameter(&"layer_role", 1.0)
+	_giant_energy_ribbon_mat.set_shader_parameter(&"charge_level", 0.0)
+	_giant_energy_ribbon_mat.set_shader_parameter(&"pulse_flash", 0.0)
+	_giant_energy_ribbon_mat.set_shader_parameter(&"condense_progress", 0.0)
+
+	var ribbon_mi := MeshInstance3D.new()
+	ribbon_mi.name = &"BladeEnergySpiralRibbon"
+	ribbon_mi.mesh = _build_blade_energy_shell_mesh(0.42, 0.25, 0.06, y_bot - 0.02, y_top + 0.06, 12)
+	ribbon_mi.material_override = _giant_energy_ribbon_mat
+	ribbon_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_giant_energy_root.add_child(ribbon_mi)
+
+	_giant_energy_sparks = CPUParticles3D.new()
+	_giant_energy_sparks.name = &"BladeEnergySparks"
+	_giant_energy_sparks.amount = 18
+	_giant_energy_sparks.lifetime = 0.55
+	var sq := QuadMesh.new()
+	sq.size = Vector2(0.18, 0.18)
+	_giant_energy_sparks.mesh = sq
+	_giant_energy_sparks.material_override = JarlShieldMeshes.get_sparkle_material()
+	_giant_energy_sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_giant_energy_sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_giant_energy_sparks.emission_box_extents = Vector3(0.28, (y_top - y_bot) * 0.45, 0.18)
+	_giant_energy_sparks.position = Vector3(0.0, (y_top + y_bot) * 0.5, 0.0)
+	_giant_energy_sparks.direction = Vector3(0.0, 1.0, 0.0)
+	_giant_energy_sparks.spread = 32.0
+	_giant_energy_sparks.initial_velocity_min = 0.9
+	_giant_energy_sparks.initial_velocity_max = 2.4
+	_giant_energy_sparks.gravity = Vector3.ZERO
+	_giant_energy_sparks.scale_amount_min = 0.45
+	_giant_energy_sparks.scale_amount_max = 1.25
+	_giant_energy_sparks.emitting = false
+	_giant_energy_root.add_child(_giant_energy_sparks)
+
+	_giant_energy_light = OmniLight3D.new()
+	_giant_energy_light.name = &"BladeEnergyLight"
+	_giant_energy_light.light_color = Color(0.22, 0.80, 1.0)
+	_giant_energy_light.omni_range = 6.5
+	_giant_energy_light.light_energy = 0.0
+	_giant_energy_light.shadow_enabled = false
+	_giant_energy_light.position = Vector3(0.0, (y_top + y_bot) * 0.5, 0.0)
+	_giant_energy_light.visible = false
+	_giant_energy_root.add_child(_giant_energy_light)
+
+
+## Dựng vỏ năng lượng vát nhọn ôm dọc thân lưỡi dao băng (local Y từ y_min -> y_max, UV.y = 0..1 chuôi -> mũi).
+static func _build_blade_energy_shell_mesh(
+	rx_base: float,
+	rz_base: float,
+	r_tip: float,
+	y_min: float,
+	y_max: float,
+	radial_segs: int
+) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const RINGS: int = 8
+	for r_i: int in range(RINGS):
+		var v0 := float(r_i) / float(RINGS)
+		var v1 := float(r_i + 1) / float(RINGS)
+		var y0 := lerpf(y_min, y_max, v0)
+		var y1 := lerpf(y_min, y_max, v1)
+		# Phình nhẹ giữa lưỡi rồi vuốt sắc nhọn về mũi dao cho ôm khít hình dáng ice_dagger_makeshift.
+		var prof0 := sin(clampf(v0 * 0.92 + 0.08, 0.0, 1.0) * PI * 0.85)
+		var prof1 := sin(clampf(v1 * 0.92 + 0.08, 0.0, 1.0) * PI * 0.85)
+		var sx0 := lerpf(r_tip, rx_base, pow(prof0, 0.65))
+		var sz0 := lerpf(r_tip, rz_base, pow(prof0, 0.65))
+		var sx1 := lerpf(r_tip, rx_base, pow(prof1, 0.65))
+		var sz1 := lerpf(r_tip, rz_base, pow(prof1, 0.65))
+		for s: int in range(radial_segs):
+			var u0 := float(s) / float(radial_segs)
+			var u1 := float(s + 1) / float(radial_segs)
+			var a0 := u0 * TAU
+			var a1 := u1 * TAU
+			var p00 := Vector3(cos(a0) * sx0, y0, sin(a0) * sz0)
+			var p10 := Vector3(cos(a1) * sx0, y0, sin(a1) * sz0)
+			var p11 := Vector3(cos(a1) * sx1, y1, sin(a1) * sz1)
+			var p01 := Vector3(cos(a0) * sx1, y1, sin(a0) * sz1)
+			st.set_uv(Vector2(u0, v0)); st.add_vertex(p00)
+			st.set_uv(Vector2(u1, v0)); st.add_vertex(p10)
+			st.set_uv(Vector2(u1, v1)); st.add_vertex(p11)
+			st.set_uv(Vector2(u0, v0)); st.add_vertex(p00)
+			st.set_uv(Vector2(u1, v1)); st.add_vertex(p11)
+			st.set_uv(Vector2(u0, v1)); st.add_vertex(p01)
+	st.generate_normals()
+	return st.commit()
 
 
 func _ensure_dissolve_materials() -> void:

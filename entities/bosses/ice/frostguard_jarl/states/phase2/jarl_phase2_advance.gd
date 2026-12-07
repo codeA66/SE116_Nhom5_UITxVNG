@@ -220,5 +220,6 @@ func _trigger_blink(kind: JarlPhase2Blink.DodgeKind) -> void:
 	if blink_state == null:
 		return
 	var next_attack := &"" if _jarl.is_previewing_phase2_blink() else _jarl.choose_next_phase2_state()
-	blink_state.configure_blink(kind, next_attack)
+	var rad_band := _jarl.get_phase2_blink_radius_for_state(next_attack)
+	blink_state.configure_blink(kind, next_attack, &"", false, rad_band.x, rad_band.y)
 	state_machine.transition_to(&"JarlPhase2Blink")

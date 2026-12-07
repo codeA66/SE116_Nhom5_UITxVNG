@@ -31,6 +31,7 @@
 [ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase2/jarl_phase2_transform.gd" id="s_phase2_tf"]
 [ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase2/jarl_phase2_advance.gd" id="s_phase2_adv"]
 [ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase2/jarl_phase2_blink.gd" id="s_phase2_blink"]
+[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase2/jarl_p2_giant_arc_slash.gd" id="s_p2_giant_arc"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_watch.gd" id="watch"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_display.gd" id="display"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/attack/wild_skill_attack.gd" id="skill_attack"]
@@ -133,6 +134,9 @@ script = ExtResource("s_phase2_adv")
 
 [node name="JarlPhase2Blink" type="Node" parent="StateMachine"]
 script = ExtResource("s_phase2_blink")
+
+[node name="JarlP2GiantArcSlash" type="Node" parent="StateMachine"]
+script = ExtResource("s_p2_giant_arc")
 
 [node name="Watch" type="Node" parent="StateMachine"]
 script = ExtResource("watch")
