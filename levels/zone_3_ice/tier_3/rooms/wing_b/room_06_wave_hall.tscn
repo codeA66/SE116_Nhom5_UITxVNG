@@ -3,8 +3,10 @@
 [ext_resource type="Material" path="res://levels/zone_3_ice/tier_3/tier_3_snow_floor_mat.tres" id="1_floor"]
 [ext_resource type="Material" path="res://levels/zone_3_ice/_shared/ice_wall_mat.tres" id="2_wall"]
 [ext_resource type="Material" path="res://levels/zone_3_ice/_shared/materials/ice_dark_stone_mat.tres" id="3_dark"]
-[ext_resource type="PackedScene" path="res://objects/ice_hazards/ground_ice_wave/ground_ice_wave.tscn" id="4_wave"]
 [ext_resource type="PackedScene" path="res://objects/ice_puzzle/ice_pillar/ice_pillar.tscn" id="5_icepillar"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/mechanics/ice_pillar_crystal_b.glb" id="10_p_b"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/mechanics/ice_pillar_rune_c.glb" id="11_p_c"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/mechanics/ice_pillar_spire_d.glb" id="12_p_d"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_bastion_pillar.tscn" id="6_pillar"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_gate_arch.tscn" id="7_arch"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_lantern_post.tscn" id="8_lantern"]
@@ -183,36 +185,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 101.5, 4, -43.5)
 [node name="Crystal_SE" parent="." instance=ExtResource("9_crystal")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108.5, 4, -22.5)
 
-[node name="Wave_1" parent="." instance=ExtResource("4_wave")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83, 4, -26)
-wave_direction = Vector3(1, 0, 0)
-wave_distance = 26.0
-wave_interval = 3.2
-
-[node name="Wave_2" parent="." instance=ExtResource("4_wave")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 109, 4, -33)
-wave_direction = Vector3(-1, 0, 0)
-wave_distance = 26.0
-wave_interval = 3.8
-
-[node name="Wave_3" parent="." instance=ExtResource("4_wave")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83, 4, -40)
-wave_direction = Vector3(1, 0, 0)
-wave_distance = 26.0
-wave_interval = 4.2
-
 [node name="HallPillar_SW" parent="." instance=ExtResource("5_icepillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87, 4, -26)
 respawn_delay = 8.0
+custom_model = ExtResource("10_p_b")
 
 [node name="HallPillar_SE" parent="." instance=ExtResource("5_icepillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 105, 4, -26)
 respawn_delay = 8.0
+custom_model = ExtResource("11_p_c")
 
 [node name="HallPillar_NW" parent="." instance=ExtResource("5_icepillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87, 4, -40)
 respawn_delay = 8.0
+custom_model = ExtResource("12_p_d")
 
 [node name="HallPillar_NE" parent="." instance=ExtResource("5_icepillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 105, 4, -40)
 respawn_delay = 8.0
+custom_model = ExtResource("10_p_b")

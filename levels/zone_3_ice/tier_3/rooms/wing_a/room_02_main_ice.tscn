@@ -10,6 +10,9 @@
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_gate_arch.tscn" id="8_arch"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_lantern_post.tscn" id="9_lantern"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_crystal_cluster.tscn" id="10_crystal"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/mechanics/ice_pillar_crystal_b.glb" id="12_p_b"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/mechanics/ice_pillar_rune_c.glb" id="13_p_c"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/mechanics/ice_pillar_spire_d.glb" id="14_p_d"]
 
 [sub_resource type="BoxShape3D" id="Shape_f0"]
 size = Vector3(28, 1, 38)
@@ -276,18 +279,22 @@ show_visual = false
 [node name="CoverPillar_SW" parent="." instance=ExtResource("6_icepillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, 5)
 respawn_delay = 6.0
+custom_model = ExtResource("12_p_b")
 
 [node name="CoverPillar_SE" parent="." instance=ExtResource("6_icepillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 5)
 respawn_delay = 6.0
+custom_model = ExtResource("14_p_d")
 
 [node name="CoverPillar_MW" parent="." instance=ExtResource("6_icepillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -9)
 respawn_delay = 6.0
+custom_model = ExtResource("13_p_c")
 
 [node name="CoverPillar_ME" parent="." instance=ExtResource("6_icepillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -9)
 respawn_delay = 6.0
+custom_model = ExtResource("12_p_b")
 
 [node name="CoverPillar_NW" parent="." instance=ExtResource("6_icepillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -14)
@@ -296,3 +303,4 @@ respawn_delay = 6.0
 [node name="CoverPillar_NE" parent="." instance=ExtResource("6_icepillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -14)
 respawn_delay = 6.0
+custom_model = ExtResource("14_p_d")

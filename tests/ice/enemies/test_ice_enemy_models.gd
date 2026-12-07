@@ -3,13 +3,13 @@ extends Node
 ## Chạy: mở tests/ice/enemies/test_ice_enemy_models.tscn rồi F6, hoặc headless. Không ghi save thật.
 ##
 ## ===== USE CASE =====
-## UC1 IceCharger dùng model Ice Golem khối hộp gắn xương Armored_Polar_Bear (23 xương), cao tương đương bản cũ (~1.65 m).
+## UC1 IceCharger dùng model Ice Golem khối hộp gắn xương Armored_Polar_Bear (23 xương), cao lớn (~2.25 m).
 ## UC2 IceCharger có đủ animation dùng lại + GolemActions/ChargeWindup & GolemActions/Stunned, state ChargeAttack & Stunned phát đúng clip.
 ## UC3 SnowStalker dùng model Snow Fox nhỏ hơn gắn xương Werewolf (56 xương), cao ~1.0 m.
 ## UC4 SnowStalker có đủ animation dùng lại + FoxActions/Hurt, tốc độ animation tăng trong DeepSnow và dừng hẳn khi đóng băng.
 ##
 ## ===== TEST CASE =====
-## TC1 (UC1) IceCharger ẩn Body/Eye tạm, có Rig + Skeleton3D >= 20 xương + MeshInstance3D hiển thị, AABB cao trong [1.45, 1.95] m, chân sát y=0.
+## TC1 (UC1) IceCharger ẩn Body/Eye tạm, có Rig + Skeleton3D >= 20 xương + MeshInstance3D hiển thị, AABB cao trong [1.90, 2.50] m, chân sát y=0.
 ## TC2 (UC2) IceCharger AnimationPlayer đủ 6 clip, track của ChargeWindup & Stunned hợp lệ, ChargeAttack phát ChargeWindup rồi Running_A, Stunned phát Stunned.
 ## TC3 (UC3) SnowStalker ẩn Body/Eye tạm, có Rig + Skeleton3D >= 50 xương + MeshInstance3D hiển thị, AABB cao trong [0.80, 1.25] m (< IceCharger), chân sát y=0.
 ## TC4 (UC4) SnowStalker AnimationPlayer đủ 6 clip, track của FoxActions/Hurt hợp lệ, vào DeepSnow tăng speed_scale > 1.0, rời về <= 1.0, đóng băng giữ 0.0.
@@ -75,7 +75,7 @@ func _tc1_and_tc2_ice_charger(charger_scene: PackedScene) -> float:
 	var aabb: AABB = charger.get_model_aabb()
 	var height: float = aabb.size.y
 	var bottom_offset: float = aabb.position.y - charger.global_position.y
-	_check(height >= 1.45 and height <= 1.95, "TC1: chiều cao IceCharger trong [1.45, 1.95] m (thực tế=%.3f m)" % height)
+	_check(height >= 1.90 and height <= 2.50, "TC1: chiều cao IceCharger trong [1.90, 2.50] m (thực tế=%.3f m)" % height)
 	_check(bottom_offset >= -0.25 and bottom_offset <= 0.25, "TC1: chân IceCharger sát y=0 (offset=%.3f m)" % bottom_offset)
 
 	var anim: AnimationPlayer = charger.get_node_or_null(^"AnimationPlayer") as AnimationPlayer

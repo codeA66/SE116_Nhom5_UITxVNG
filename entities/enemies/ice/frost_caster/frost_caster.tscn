@@ -5,12 +5,11 @@
 [ext_resource type="Resource" path="res://resources/enemies/ice/frost_caster/frost_caster_data.tres" id="3_data"]
 [ext_resource type="Script" path="res://components/core/object_pool/object_pool.gd" id="4_pool"]
 [ext_resource type="PackedScene" path="res://entities/enemies/ice/frost_caster/ice_bolt/ice_bolt.tscn" id="5_bolt"]
-[ext_resource type="PackedScene" path="res://objects/ice_puzzle/ice_surface/ice_surface.tscn" id="6_patch"]
+[ext_resource type="PackedScene" path="res://entities/enemies/ice/frost_caster/frost_patch/frost_patch.tscn" id="6_patch"]
 [ext_resource type="Script" path="res://entities/enemies/ice/frost_caster/states/frost_chase.gd" id="7_chase"]
 [ext_resource type="Script" path="res://entities/enemies/ice/frost_caster/states/cast_ice_bolt.gd" id="8_cast"]
-[ext_resource type="PackedScene" path="res://assets/models/enemies/snowman/snowman.glb" id="9_rig"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/frost_caster/ice_cube_caster.glb" id="9_rig"]
 [ext_resource type="Material" path="res://resources/enemies/outline/ice_enemy_outline.tres" id="10_outline"]
-[ext_resource type="Material" path="res://resources/enemies/ice/frost_caster/frost_snowman_mat.tres" id="11_skin_mat"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_caster"]
 albedo_color = Color(0.45, 0.72, 0.88, 1)
@@ -22,7 +21,6 @@ height = 1.6
 
 [node name="FrostCaster" instance=ExtResource("1_base")]
 script = ExtResource("2_caster")
-skin_material = ExtResource("11_skin_mat")
 data = ExtResource("3_data")
 outline_material = ExtResource("10_outline")
 chase_state = &"FrostChase"

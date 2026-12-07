@@ -9,6 +9,9 @@
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_gate_arch.tscn" id="8_arch"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_lantern_post.tscn" id="9_lantern"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_crystal_cluster.tscn" id="10_crystal"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/mechanics/ice_pillar_crystal_b.glb" id="11_p_b"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/mechanics/ice_pillar_rune_c.glb" id="12_p_c"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/mechanics/ice_pillar_spire_d.glb" id="13_p_d"]
 
 [sub_resource type="BoxShape3D" id="Shape_f0"]
 size = Vector3(28, 1, 24)
@@ -132,9 +135,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 109.25, 4, -86.25)
 [node name="Arch_S" parent="." instance=ExtResource("8_arch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 4, -63)
 
-[node name="BonusSnow" parent="." instance=ExtResource("6_snow")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 4, -68)
-zone_size = Vector3(14, 2, 5)
+[node name="BonusSnow_1" parent="." instance=ExtResource("6_snow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.5, 4, -68)
+zone_size = Vector3(4.4, 2, 4)
+
+[node name="BonusSnow_2" parent="." instance=ExtResource("6_snow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 4, -67.5)
+zone_size = Vector3(4.2, 2, 3.6)
+
+[node name="BonusSnow_3" parent="." instance=ExtResource("6_snow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 103.5, 4, -68.5)
+zone_size = Vector3(4.4, 2, 4)
+
+[node name="BonusSnow_4" parent="." instance=ExtResource("6_snow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.5, 4, -76)
+zone_size = Vector3(4, 2, 4.4)
+
+[node name="BonusSnow_5" parent="." instance=ExtResource("6_snow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104.5, 4, -76.5)
+zone_size = Vector3(4.2, 2, 4.2)
 
 [node name="Lantern_NW" parent="." instance=ExtResource("9_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 4, -83)
@@ -152,28 +171,34 @@ transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.5, 4, -72.5)
 shatter_radius = 4.8
 shatter_damage = 3
+custom_model = ExtResource("11_p_b")
 
 [node name="ChainPillar_2" parent="." instance=ExtResource("5_icepillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98.5, 4, -72.5)
 shatter_radius = 4.8
 shatter_damage = 3
+custom_model = ExtResource("13_p_d")
 
 [node name="ChainPillar_3" parent="." instance=ExtResource("5_icepillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 4, -75)
 shatter_radius = 4.8
 shatter_damage = 3
+custom_model = ExtResource("12_p_c")
 
 [node name="ChainPillar_4" parent="." instance=ExtResource("5_icepillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.5, 4, -77.5)
 shatter_radius = 4.8
 shatter_damage = 3
+custom_model = ExtResource("13_p_d")
 
 [node name="ChainPillar_5" parent="." instance=ExtResource("5_icepillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98.5, 4, -77.5)
 shatter_radius = 4.8
 shatter_damage = 3
+custom_model = ExtResource("11_p_b")
 
 [node name="ChainPillar_6" parent="." instance=ExtResource("5_icepillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 4, -80)
 shatter_radius = 4.8
 shatter_damage = 3
+custom_model = ExtResource("12_p_c")

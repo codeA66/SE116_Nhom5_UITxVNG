@@ -16,6 +16,11 @@ const TremorBus := preload("res://objects/ice_hazards/_base/ice_tremor_bus.gd")
 ## 0 = vỡ vĩnh viễn; > 0 = tự mọc lại sau bấy nhiêu giây
 @export_range(0.0, 60.0, 0.1) var respawn_delay: float = 0.0
 @export var pillar_size: Vector3 = Vector3(1.2, 2.2, 1.2)
+@export var custom_model: PackedScene
+@export_group("Visual")
+@export var base_material: Material
+@export var ice_material: Material
+@export var accent_material: Material
 @export_group("Tremor")
 @export_range(0.0, 60.0, 0.5) var tremor_radius: float = 22.0
 @export_range(0.0, 50.0, 0.5) var tremor_intensity: float = 4.0
@@ -36,7 +41,16 @@ var _shatter_attack: AttackData
 func _ready() -> void:
 	set_process(false)
 	set_physics_process(false)
+	if custom_model != null:
+		var old_visual: Node = _mesh.get_node_or_null(^"VisualModel")
+		if old_visual != null:
+			_mesh.remove_child(old_visual)
+			old_visual.queue_free()
+		var custom_inst: Node = custom_model.instantiate()
+		custom_inst.name = &"VisualModel"
+		_mesh.add_child(custom_inst)
 	_sync_dimensions()
+	_apply_pillar_palette()
 	_health.max_health = maxi(max_hits, 1)
 	_health.heal_full()
 	_health.died.connect(_on_died)
@@ -103,6 +117,37 @@ func _sync_dimensions() -> void:
 	hurt_box.size = pillar_size + Vector3(0.2, 0.0, 0.2)
 	_hurtbox_shape.shape = hurt_box
 	_hurtbox_shape.position.y = pillar_size.y * 0.5
+
+
+func _apply_pillar_palette() -> void:
+	if base_material == null and ice_material == null and accent_material == null:
+		return
+	var visual: Node = _mesh.get_node_or_null(^"VisualModel")
+	if visual != null:
+		_apply_palette_recursive(visual)
+	elif _mesh.mesh != null and ice_material != null:
+		_mesh.material_override = ice_material
+
+
+func _apply_palette_recursive(node: Node) -> void:
+	var mesh_inst: MeshInstance3D = node as MeshInstance3D
+	if mesh_inst != null and mesh_inst.mesh != null:
+		var surface_count: int = mesh_inst.mesh.get_surface_count()
+		for i: int in range(surface_count):
+			var mat: Material = _resolve_surface_material(i)
+			if mat != null:
+				# Dùng chung material override để mọi biến thể cột băng có cùng một palette mà không duplicate
+				mesh_inst.set_surface_override_material(i, mat)
+	for child: Node in node.get_children():
+		_apply_palette_recursive(child)
+
+
+func _resolve_surface_material(surface_index: int) -> Material:
+	if surface_index == 0:
+		return base_material
+	if surface_index == 1:
+		return ice_material
+	return accent_material if accent_material != null else ice_material
 
 
 func _on_died() -> void:

@@ -13,6 +13,11 @@ const SurfaceZoneScript := preload("res://objects/ice_puzzle/_base/player_surfac
 		zone_size = value
 		if is_node_ready():
 			_sync_geometry()
+@export var show_visual: bool = true:
+	set(value):
+		show_visual = value
+		if is_node_ready():
+			_sync_visual_visibility()
 @export var slide_direction: Vector3 = Vector3(1.0, 0.0, 0.0):
 	set(value):
 		slide_direction = value
@@ -70,6 +75,12 @@ func _physics_process(delta: float) -> void:
 
 func _sync_geometry() -> void:
 	SurfaceZoneScript.sync_box_geometry(_collision, _visual, zone_size, 0.04)
+	_sync_visual_visibility()
+
+
+func _sync_visual_visibility() -> void:
+	if _visual != null:
+		_visual.visible = show_visual
 
 
 func _update_dir() -> void:
