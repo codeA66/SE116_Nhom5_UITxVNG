@@ -11,6 +11,7 @@ enum WeaponMode {
 }
 
 const ICE_SHADER := preload("res://entities/bosses/ice/frostguard_jarl/fx/shaders/ice_crystal_weapon.gdshader")
+const DISSOLVE_SHADER := preload("res://entities/bosses/ice/frostguard_jarl/fx/moves/phase2/blink/jarl_phase2_dissolve.gdshader")
 const DAGGER_SCENE := preload("res://assets/models/bosses/ice/weapons/ice_dagger_makeshift.glb")
 const SHIELD_SCENE := preload("res://assets/models/bosses/ice/weapons/ice_shield_aegis.glb")
 const AXE_SCENE := preload("res://assets/models/bosses/ice/weapons/ice_axe_makeshift.glb")
@@ -122,6 +123,18 @@ var _eye_flare_l: MeshInstance3D
 var _eye_flare_r: MeshInstance3D
 var _eye_flare_left: float = 0.0
 var _eye_flare_duration: float = 0.28
+var _lock_hips_xz: bool = false
+var _hips_bone_idx: int = -2
+
+# Trạng thái tan băng Voronoi đầu-tới-chân, dư ảnh pha lê & VFX dịch chuyển Phase 2.
+var _dissolve_active: bool = false
+var _dissolve_saved_mats: Dictionary[MeshInstance3D, Material] = {}
+var _dissolve_armor_mat: ShaderMaterial
+var _dissolve_fur_mat: ShaderMaterial
+var _dissolve_tabard_mat: ShaderMaterial
+var _dissolve_eye_mat: ShaderMaterial
+var _p2_afterimage_pool: JarlPhase2AfterimagePool
+var _p2_blink_fx: JarlPhase2BlinkFx
 
 static var _amber_eye_flare_mat: StandardMaterial3D
 
@@ -307,6 +320,83 @@ func get_phase2_halo_mesh() -> MeshInstance3D:
 	return _p2_halo_mesh
 
 
+## Khóa dịch chuyển mặt phẳng XZ của xương hips (giữ nguyên độ nhún trục Y) khi chạy clip Dodge_*
+## để di chuyển thật bằng CharacterBody3D.move_and_slide() không bị lệch hitbox hay xuyên tường.
+func set_lock_hips_xz(locked: bool) -> void:
+	_lock_hips_xz = locked
+
+
+## Ẩn/hiện tạm các lớp hiệu ứng thường trực Phase 2 (vòng chân, hạt sao, hơi thở, đèn rim) khi gấu tan biến.
+func set_phase2_ambient_fx_visible(vis: bool) -> void:
+	var show := vis and _phase2_active
+	if is_instance_valid(_p2_aura_sparkles):
+		_p2_aura_sparkles.visible = show
+		_p2_aura_sparkles.emitting = show
+	if is_instance_valid(_p2_rim_light):
+		_p2_rim_light.visible = show
+	if is_instance_valid(_p2_aura_fx):
+		_p2_aura_fx.set_active(show)
+
+
+## Quét hiệu ứng tan băng Voronoi theo chiều cao World Y trên toàn bộ thân gấu & 12 phụ kiện Phase 2.
+## progress = 0.0 (khối đặc nguyên vẹn) -> 1.0 (tan biến hoàn toàn từ đỉnh sừng xuống bàn chân).
+func set_body_dissolve(progress: float, boss_origin_y: float) -> void:
+	if _skeleton == null:
+		return
+	var p := clampf(progress, 0.0, 1.0)
+	_ensure_dissolve_materials()
+	if not _dissolve_active:
+		_dissolve_active = true
+		_dissolve_saved_mats.clear()
+		_apply_dissolve_to_all_meshes()
+	for mat: ShaderMaterial in [_dissolve_armor_mat, _dissolve_fur_mat, _dissolve_tabard_mat, _dissolve_eye_mat]:
+		if mat != null:
+			mat.set_shader_parameter(&"dissolve_progress", p)
+			mat.set_shader_parameter(&"boss_origin_y", boss_origin_y)
+
+
+## Gỡ shader tan băng & khôi phục chính xác toàn bộ vật liệu gốc (giáp băng Phase 2, lông, mắt, khố).
+func clear_body_dissolve() -> void:
+	if not _dissolve_active:
+		return
+	_dissolve_active = false
+	for mi: MeshInstance3D in _dissolve_saved_mats:
+		if is_instance_valid(mi):
+			mi.material_override = _dissolve_saved_mats[mi]
+	_dissolve_saved_mats.clear()
+
+
+## Chụp tức thời tư thế hiện tại thành tượng dư ảnh pha lê băng bằng Object Pool (< 0.03ms CPU, không stall GPU).
+func spawn_crystal_afterimage(duration: float = 0.44, hdr_boost: float = 1.85) -> void:
+	if _rig_root == null or _skeleton == null:
+		return
+	_ensure_phase2_blink_nodes()
+	if not is_instance_valid(_p2_afterimage_pool):
+		return
+	var halo_rz := _p2_halo_mesh.rotation.z if is_instance_valid(_p2_halo_mesh) else 0.0
+	var halo_py := _p2_halo_mesh.position.y if is_instance_valid(_p2_halo_mesh) else 0.0
+	_p2_afterimage_pool.spawn_snapshot(_rig_root, _skeleton, duration, hdr_boost, halo_rz, halo_py, _phase2_active)
+
+
+func get_phase2_blink_fx() -> JarlPhase2BlinkFx:
+	_ensure_phase2_blink_nodes()
+	return _p2_blink_fx
+
+
+func get_afterimage_pool() -> JarlPhase2AfterimagePool:
+	_ensure_phase2_blink_nodes()
+	return _p2_afterimage_pool
+
+
+func clear_phase2_blink_fx() -> void:
+	_lock_hips_xz = false
+	clear_body_dissolve()
+	if is_instance_valid(_p2_afterimage_pool):
+		_p2_afterimage_pool.clear_all()
+	if is_instance_valid(_p2_blink_fx):
+		_p2_blink_fx.force_cancel()
+
+
 func set_shield_visual_multiplier(mult: float) -> void:
 	_shield_visual_multiplier = maxf(mult, 0.4)
 	if _shield_left != null:
@@ -488,7 +578,15 @@ func _refresh_weapon_visibility() -> void:
 
 
 func _apply_procedural_pose_to_skeleton(skel: Skeleton3D) -> void:
-	if skel == null or (_bone_pose_overrides.is_empty() and _bone_pose_offsets_deg.is_empty()):
+	if skel == null:
+		return
+	if _lock_hips_xz:
+		if _hips_bone_idx == -2:
+			_hips_bone_idx = skel.find_bone(&"hips")
+		if _hips_bone_idx >= 0:
+			var hp: Vector3 = skel.get_bone_pose_position(_hips_bone_idx)
+			skel.set_bone_pose_position(_hips_bone_idx, Vector3(0.0, hp.y, 0.0))
+	if _bone_pose_overrides.is_empty() and _bone_pose_offsets_deg.is_empty():
 		return
 	for bone_name: StringName in _bone_pose_overrides:
 		var idx: int = _bone_idx_cache.get(bone_name, -2)
@@ -1023,3 +1121,76 @@ func _create_ice_material(emission: float, min_y: float, max_y: float) -> Shader
 
 func _set_conjure_progress(value: float) -> void:
 	_set_all_weapon_param(&"conjure_progress", value)
+
+
+func _ensure_phase2_blink_nodes() -> void:
+	if _p2_afterimage_pool == null:
+		_p2_afterimage_pool = JarlPhase2AfterimagePool.new()
+		_p2_afterimage_pool.name = "JarlPhase2AfterimagePool"
+		add_child(_p2_afterimage_pool)
+		_p2_afterimage_pool.setup(_rig_root.scale if is_instance_valid(_rig_root) else Vector3(1.02, 1.02, 1.02))
+	if _p2_blink_fx == null:
+		_p2_blink_fx = JarlPhase2BlinkFx.new()
+		_p2_blink_fx.name = "JarlPhase2BlinkFx"
+		add_child(_p2_blink_fx)
+
+
+func _ensure_dissolve_materials() -> void:
+	if _dissolve_armor_mat != null:
+		return
+	_dissolve_armor_mat = ShaderMaterial.new()
+	_dissolve_armor_mat.shader = DISSOLVE_SHADER
+	_dissolve_armor_mat.set_shader_parameter(&"material_mode", 0)
+	_dissolve_armor_mat.set_shader_parameter(&"sparkle_strength", _p2_sparkle_strength)
+	_dissolve_armor_mat.set_shader_parameter(&"emission_strength", _p2_emission_strength)
+
+	_dissolve_fur_mat = ShaderMaterial.new()
+	_dissolve_fur_mat.shader = DISSOLVE_SHADER
+	_dissolve_fur_mat.set_shader_parameter(&"material_mode", 1)
+	_dissolve_fur_mat.set_shader_parameter(&"albedo_tint", Color(0.95, 0.97, 1.0, 1.0))
+	_dissolve_fur_mat.set_shader_parameter(&"sparkle_strength", 1.25)
+
+	_dissolve_tabard_mat = ShaderMaterial.new()
+	_dissolve_tabard_mat.shader = DISSOLVE_SHADER
+	_dissolve_tabard_mat.set_shader_parameter(&"material_mode", 2)
+	_dissolve_tabard_mat.set_shader_parameter(&"albedo_tint", Color(0.06, 0.24, 0.62, 1.0))
+	_dissolve_tabard_mat.set_shader_parameter(&"sparkle_strength", 1.45)
+
+	_dissolve_eye_mat = ShaderMaterial.new()
+	_dissolve_eye_mat.shader = DISSOLVE_SHADER
+	_dissolve_eye_mat.set_shader_parameter(&"material_mode", 2)
+	_dissolve_eye_mat.set_shader_parameter(&"albedo_tint", Color(1.0, 0.62, 0.08, 1.0))
+	_dissolve_eye_mat.set_shader_parameter(&"emission_strength", 1.85)
+
+
+func _apply_dissolve_to_all_meshes() -> void:
+	for child: Node in _skeleton.get_children():
+		var mi := child as MeshInstance3D
+		if mi == null or not mi.visible:
+			continue
+		var m_name := StringName(mi.name)
+		_dissolve_saved_mats[mi] = mi.material_override
+		if m_name == &"Frostguard_Eyes":
+			mi.material_override = _dissolve_eye_mat
+		elif PHASE2_ARMOR_MESH_ROLES.has(m_name):
+			mi.material_override = _dissolve_armor_mat
+		elif mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var arrs := mi.mesh.surface_get_arrays(0)
+			if arrs.size() > Mesh.ARRAY_COLOR and arrs[Mesh.ARRAY_COLOR] != null:
+				mi.material_override = _dissolve_fur_mat
+			else:
+				mi.material_override = _dissolve_tabard_mat
+		else:
+			mi.material_override = _dissolve_armor_mat
+
+	for addon_name: StringName in _p2_addon_meshes:
+		var addon_mi: MeshInstance3D = _p2_addon_meshes[addon_name]
+		if not is_instance_valid(addon_mi) or not addon_mi.visible:
+			continue
+		_dissolve_saved_mats[addon_mi] = addon_mi.material_override
+		var spec: Dictionary = PHASE2_ADDON_SPECS.get(addon_name, {})
+		var role: StringName = spec.get(&"role", &"crystal")
+		if role == &"tabard_wing" or role == &"tabard_core" or role == &"rune":
+			addon_mi.material_override = _dissolve_tabard_mat
+		else:
+			addon_mi.material_override = _dissolve_armor_mat

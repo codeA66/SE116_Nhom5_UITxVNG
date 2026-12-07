@@ -24,10 +24,11 @@ const MOVE_2H_ATTACK := &"jarl_2h_attack"
 const MOVE_2H_SLAM := &"jarl_2h_slam"
 const MOVE_SHIELD_BLOCK := &"jarl_shield_block"
 const MOVE_PHASE2_TRANSFORM := &"jarl_phase2_transform"
+const MOVE_PHASE2_BLINK_TEST := &"jarl_phase2_blink_test"
 
 const NON_ATTACK_STATES: Array[StringName] = [
-	&"Idle", &"Patrol", &"Chase", &"JarlPhase1Advance", &"Hurt", &"Dead", &"Blown",
-	&"JarlThroneIntro", &"JarlPhase2Transform",
+	&"Idle", &"Patrol", &"Chase", &"JarlPhase1Advance", &"JarlPhase2Advance", &"JarlPhase2Blink",
+	&"Hurt", &"Dead", &"Blown", &"JarlThroneIntro", &"JarlPhase2Transform",
 ]
 
 const STATE_BY_GROUP := {
@@ -54,6 +55,7 @@ var _recent_weapon_groups: Array[StringName] = []
 var _attacks_since_shield: int = 0
 var _recent_states: Array[StringName] = []
 var _preview_active: bool = false
+var _preview_phase2_blink: bool = false
 var _preview_saved_target: Node3D
 var _preview_saved_invulnerable: bool = false
 var _rng_phase1 := RandomNumberGenerator.new()
@@ -73,6 +75,8 @@ var _loot_drop: LootDropComponent
 @onready var _shield_state: JarlShieldBlock = get_node_or_null(^"StateMachine/JarlShieldBlock") as JarlShieldBlock
 @onready var _throne_intro_state: JarlThroneIntro = get_node_or_null(^"StateMachine/JarlThroneIntro") as JarlThroneIntro
 @onready var _phase2_transform_state: JarlPhase2Transform = get_node_or_null(^"StateMachine/JarlPhase2Transform") as JarlPhase2Transform
+@onready var _phase2_advance_state: JarlPhase2Advance = get_node_or_null(^"StateMachine/JarlPhase2Advance") as JarlPhase2Advance
+@onready var _phase2_blink_state: JarlPhase2Blink = get_node_or_null(^"StateMachine/JarlPhase2Blink") as JarlPhase2Blink
 
 
 func _ready() -> void:
@@ -125,6 +129,24 @@ func is_transforming_phase_two() -> bool:
 
 func get_phase2_transform_state() -> JarlPhase2Transform:
 	return _phase2_transform_state
+
+
+func get_phase2_advance_state() -> JarlPhase2Advance:
+	return _phase2_advance_state
+
+
+func get_phase2_blink_state() -> JarlPhase2Blink:
+	return _phase2_blink_state
+
+
+func is_previewing_phase2_blink() -> bool:
+	return _preview_phase2_blink
+
+
+func clear_hit_flash_overlay() -> void:
+	if _flash_tween:
+		_flash_tween.kill()
+	_set_overlay(null)
 
 
 func resists_knockback() -> bool:
@@ -232,9 +254,24 @@ func _filter_non_recent_states(candidates: Array) -> Array[StringName]:
 	return out
 
 
+## Chọn đòn tấn công Phase 2: bỏ hẳn Khiên Băng và không lặp lại 2 chiêu đã dùng gần nhất.
+func choose_next_phase2_state() -> StringName:
+	var all_candidates: Array[StringName] = []
+	for grp: StringName in [WEAPON_GROUP_1H, WEAPON_GROUP_DUAL, WEAPON_GROUP_2H]:
+		for st: Variant in STATE_BY_GROUP[grp]:
+			all_candidates.append(StringName(st))
+	var valid_states := _filter_non_recent_states(all_candidates)
+	if valid_states.is_empty():
+		valid_states = all_candidates
+	var chosen_state: StringName = valid_states[_rng_phase1.randi_range(0, valid_states.size() - 1)]
+	_record_recent_state(chosen_state)
+	return chosen_state
+
+
 func finish_phase1_move() -> void:
 	if _preview_active:
 		_preview_active = false
+		_preview_phase2_blink = false
 		target = _preview_saved_target
 		_preview_saved_target = null
 		if hurtbox != null:
@@ -244,7 +281,24 @@ func finish_phase1_move() -> void:
 		return
 	if is_dead():
 		return
+	if _phase_two_active and _phase2_advance_state != null and has_target():
+		state_machine.transition_to(&"JarlPhase2Advance")
+		return
 	state_machine.transition_to(chase_state if has_target() else &"Idle")
+
+
+## Kết thúc nút test Menu O cho Phase 2 Né & Tan Băng: dừng gọn về Idle theo đúng yêu cầu.
+func finish_phase2_blink_preview() -> void:
+	_preview_active = false
+	_preview_phase2_blink = false
+	target = _preview_saved_target
+	_preview_saved_target = null
+	if hurtbox != null:
+		hurtbox.invulnerable = _preview_saved_invulnerable
+		hurtbox.monitorable = true
+	if state_machine != null:
+		state_machine.transition_to(&"Idle")
+	preview_finished.emit()
 
 
 func is_previewing_move() -> bool:
@@ -368,7 +422,8 @@ func finish_phase2_transform(start_combat: bool) -> void:
 			hurtbox.invulnerable = false
 		if is_instance_valid(viewer_ref):
 			target = viewer_ref
-		state_machine.transition_to(chase_state if has_target() else &"Idle")
+		var next_chase := &"JarlPhase2Advance" if (_phase_two_active and _phase2_advance_state != null) else chase_state
+		state_machine.transition_to(next_chase if has_target() else &"Idle")
 	else:
 		state_machine.transition_to(&"Idle")
 	phase2_transform_finished.emit(start_combat)
@@ -424,6 +479,15 @@ func extinguish_burn() -> void:
 		_burnable.extinguish()
 
 
+## ArrowProjectile gọi ngay trước lúc tính trúng đòn (đảm bảo bắn cận chiến vẫn né sạch sẽ 0 sát thương).
+func try_proactive_arrow_dodge(arrow: ArrowProjectile, flight_dir: Vector3) -> bool:
+	if state_machine == null or _phase2_advance_state == null:
+		return false
+	if state_machine.current_state != _phase2_advance_state:
+		return false
+	return _phase2_advance_state.try_proactive_arrow_dodge(arrow, flight_dir)
+
+
 ## ArrowProjectile gọi khi mũi tên chạm vùng Boss đang giữ khiên băng.
 func handle_shield_arrow_hit(_arrow: ArrowProjectile, hit_pos: Vector3, _flight_dir: Vector3, element_id: StringName) -> bool:
 	if not is_shield_blocking():
@@ -455,6 +519,7 @@ func get_lab_moves() -> Array[Dictionary]:
 		{&"id": MOVE_2H_SLAM, &"title": "2H: Nứt Băng Đuổi 4s"},
 		{&"id": MOVE_SHIELD_BLOCK, &"title": "Khiên Băng (12s)"},
 		{&"id": MOVE_PHASE2_TRANSFORM, &"title": "Phase 2: Biến Hình Giáp Băng"},
+		{&"id": MOVE_PHASE2_BLINK_TEST, &"title": "Phase 2: Né & Tan Băng (3s)"},
 	]
 
 
@@ -490,6 +555,27 @@ func play_lab_move(move_id: StringName, viewer: Node3D) -> bool:
 		state_machine.transition_to(&"JarlPhase2Transform")
 		phase2_transform_started.emit()
 		return true
+	if move_id == MOVE_PHASE2_BLINK_TEST:
+		if _phase2_advance_state == null or _phase2_blink_state == null:
+			return false
+		stop_lab_move()
+		_preview_active = true
+		_preview_phase2_blink = true
+		_preview_saved_target = target
+		_preview_saved_invulnerable = hurtbox.invulnerable if hurtbox != null else false
+		if not _phase_two_active:
+			activate_phase_two_form()
+		elif health != null:
+			health.heal_full()
+		# Mở tạm hurtbox để Player đánh tay hoặc bắn cung test trực tiếp khi Lab AI đang TẮT.
+		if hurtbox != null:
+			hurtbox.invulnerable = false
+			hurtbox.monitorable = true
+		target = viewer
+		face_target_instantly()
+		set_physics_process(true)
+		state_machine.transition_to(&"JarlPhase2Advance")
+		return true
 	var target_state := &""
 	match move_id:
 		MOVE_1H_SLASH:
@@ -524,6 +610,7 @@ func stop_lab_move() -> void:
 	var was_preview := _preview_active
 	var was_transforming := _phase_two_transforming
 	_preview_active = false
+	_preview_phase2_blink = false
 	_phase_two_transforming = false
 	if _preview_saved_target != null:
 		target = _preview_saved_target
@@ -532,6 +619,7 @@ func stop_lab_move() -> void:
 		state_machine.transition_to(&"Idle")
 	if was_preview and hurtbox != null:
 		hurtbox.invulnerable = _preview_saved_invulnerable
+		hurtbox.monitorable = true
 	if was_transforming:
 		set_arena_charge_dim(0.0)
 		if not _phase_two_active:
@@ -541,6 +629,7 @@ func stop_lab_move() -> void:
 	if ice_fx != null:
 		ice_fx.cancel_all(false)
 	if vfx != null:
+		vfx.clear_phase2_blink_fx()
 		vfx.clear_bone_pose_overrides()
 		vfx.clear_bone_pose_offsets()
 		vfx.set_weapon_mode(FrostguardJarlVfx.WeaponMode.NONE, false)
@@ -555,9 +644,13 @@ func _on_jarl_state_changed(_from: StringName, to: StringName) -> void:
 func _on_hurt(info: DamageInfo, damage_taken: int) -> void:
 	if _phase_two_transforming:
 		return
+	if _preview_phase2_blink and health != null and health.current_health <= 5:
+		health.heal_full()
 	if _phase_two_active and vfx != null:
 		vfx.trigger_phase2_halo_hit_tremor()
 	super(info, damage_taken)
+	if state_machine != null and state_machine.current_state == _phase2_advance_state and _phase2_advance_state != null:
+		_phase2_advance_state.on_damage_received(info, damage_taken)
 
 
 func _on_died() -> void:
@@ -624,9 +717,11 @@ func _on_burnable_ignited() -> void:
 func _cancel_effects(dead_enemy: Enemy) -> void:
 	super(dead_enemy)
 	_preview_active = false
+	_preview_phase2_blink = false
 	if ice_fx != null:
 		ice_fx.cancel_all(true)
 	if vfx != null:
+		vfx.clear_phase2_blink_fx()
 		vfx.clear_bone_pose_overrides()
 		vfx.clear_bone_pose_offsets()
 		vfx.set_weapon_mode(FrostguardJarlVfx.WeaponMode.NONE, false)

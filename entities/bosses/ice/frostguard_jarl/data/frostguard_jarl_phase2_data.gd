@@ -94,3 +94,49 @@ extends Resource
 @export_range(0.2, 3.5, 0.05) var footstep_trail_lifetime: float = 1.15
 ## Hệ số tăng tốc xoay vòng hào quang khi Jarl gồng / ra chiêu ở Phase 2.
 @export_range(1.0, 8.0, 0.1) var reactive_halo_boost_mult: float = 3.6
+
+@export_group("Phase 2 Rest & Blink Dodge")
+## Thời gian nghỉ di chuyển áp sát Player giữa các đòn tấn công ở Phase 2 (s).
+@export_range(0.5, 8.0, 0.1) var rest_duration: float = 3.0
+## Tốc độ di chuyển áp sát Player trong pha nghỉ Phase 2 (m/s).
+@export_range(2.0, 14.0, 0.2) var rest_run_speed: float = 5.4
+## Khoảng cách dừng trước mặt Player trong pha nghỉ Phase 2 (m).
+@export_range(1.5, 8.0, 0.1) var rest_stop_distance: float = 3.4
+## Tốc độ xoay người theo Player trong pha nghỉ Phase 2 (rad/s).
+@export_range(1.0, 14.0, 0.2) var rest_turn_speed: float = 5.6
+## Tỉ lệ chủ động dùng Dodge_Left/Dodge_Right né mũi tên đang bay tới trong pha nghỉ Phase 2 (0..1; mặc định 40%).
+@export_range(0.0, 1.0, 0.05) var arrow_dodge_chance: float = 0.40
+## Bán kính phát hiện mũi tên đang lao tới để bật né kịp thời trước khi chạm người (m).
+@export_range(2.0, 16.0, 0.25) var arrow_detect_radius: float = 6.5
+## Nửa bề rộng hành lang đe dọa quanh thân gấu để xác định mũi tên đang nhắm trúng gấu (m).
+@export_range(0.6, 4.0, 0.05) var arrow_threat_half_width: float = 1.65
+## Tổng sát thương đánh thường / chiêu thức trong 3s nghỉ đủ kích hoạt Dodge_Backwards (mặc định vừa đủ 3).
+@export_range(1, 30, 1) var damage_dodge_threshold: int = 3
+## Quãng trượt ngang khi dùng Dodge_Left / Dodge_Right (m).
+@export_range(1.0, 8.0, 0.1) var dodge_side_distance: float = 3.3
+## Quãng trượt lùi khi dùng Dodge_Backwards (m).
+@export_range(1.0, 9.0, 0.1) var dodge_back_distance: float = 4.2
+## Thời lượng pha bước né (Dodge_Left / Dodge_Right / Dodge_Backwards) trước khi bắt đầu tan vỡ băng (s).
+@export_range(0.18, 0.9, 0.02) var dodge_step_duration: float = 0.36
+## Thời gian quét cắt tan băng từ đỉnh sừng xuống bàn chân (s).
+@export_range(0.14, 0.9, 0.02) var dissolve_duration: float = 0.40
+## Thời gian tàng hình chờ trước khi mở ấn cổ tự ở vị trí mới (s).
+@export_range(0.05, 1.0, 0.02) var vanish_pause_duration: float = 0.22
+## Thời gian mở Ấn cổ tự Bắc Âu 8 cánh báo hiệu trước khi thân gấu bắt đầu tái kết tinh (s).
+@export_range(0.05, 0.8, 0.02) var seal_telegraph_duration: float = 0.20
+## Thời gian thân gấu tái kết tinh ngược từ ấn cổ tự lên đỉnh sừng (s).
+@export_range(0.14, 0.9, 0.02) var reform_duration: float = 0.40
+## Bán kính vòng tròn tối thiểu quanh Player khi chọn điểm xuất hiện tái kết tinh (m).
+@export_range(3.0, 18.0, 0.25) var blink_circle_radius_min: float = 6.8
+## Bán kính vòng tròn tối đa quanh Player khi chọn điểm xuất hiện tái kết tinh (m).
+@export_range(3.5, 22.0, 0.25) var blink_circle_radius_max: float = 9.4
+## Bán kính Ấn cổ tự 8 cánh tại điểm xuất hiện (m).
+@export_range(1.5, 6.0, 0.1) var blink_seal_radius: float = 3.25
+## Thời gian tồn tại của dư ảnh pha lê băng (Frozen Crystal Afterimage) lúc né (s).
+@export_range(0.12, 1.2, 0.02) var afterimage_fade_duration: float = 0.44
+## Tổng số mảnh băng sapphire văng ra trải đều 5 tầng từ đầu tới chân lúc tan vỡ.
+@export_range(10, 90, 2) var dissolve_shard_count: int = 40
+## Số mảnh băng xoáy hút tụ vào thân gấu trong pha tái kết tinh.
+@export_range(8, 42, 2) var reform_shard_count: int = 22
+## Cường độ rung màn hình nhẹ khi Jarl chốt khối tái kết tinh (0..0.6).
+@export_range(0.0, 0.6, 0.02) var reform_screen_shake: float = 0.18
