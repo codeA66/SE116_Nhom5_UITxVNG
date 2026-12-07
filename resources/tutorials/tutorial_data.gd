@@ -44,7 +44,7 @@ extends Resource
 func create_detail_entry() -> DetailEntry:
 	var entry := DetailEntry.new()
 	entry.title = title
-	entry.subtitle = category.to_upper()
+	entry.subtitle = tr(category).to_upper()
 	entry.art_ability = art_ability
 	entry.art_texture = art_texture if art_texture else icon
 	entry.sections = sections.duplicate(true)

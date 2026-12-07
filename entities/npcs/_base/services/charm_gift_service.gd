@@ -29,7 +29,7 @@ func _on_open() -> void:
 		finish()
 		return
 	var line := DialogueLine.new()
-	line.text = gift_line.format({"charm": charm.display_name})
+	line.text = tr(gift_line).format({"charm": tr(charm.display_name)})
 	var lines: Array[DialogueLine] = [line]
 	var result: int = await npc.say(lines)
 	finish(result == DialogueBox.RESULT_CANCELLED)
