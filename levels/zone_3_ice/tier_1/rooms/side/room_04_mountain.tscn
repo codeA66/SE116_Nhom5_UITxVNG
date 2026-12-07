@@ -20,10 +20,12 @@
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/snow_bank_2m.glb" id="18_5otwj"]
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/mtn_cave_entrance.glb" id="19_sxu4p"]
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/snow_bank_corner_pier.glb" id="20_ttgcl"]
-[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ice_warp_boat.tscn" id="21_po4n7"]
-[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ice_warp_boat.gd" id="22_vccvg"]
-[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ice_cave_door.tscn" id="23_lveqy"]
-[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ice_warp_point.gd" id="24_iiuos"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_warp/boat/ice_warp_boat.tscn" id="21_po4n7"]
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/boat/ice_warp_boat.gd" id="22_vccvg"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_cave_entry/ice_cave_entry.tscn" id="cave_entry"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_cave_entry/seal/ice_cave_seal.tscn" id="cave_seal"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/mtn_rock_l.glb" id="cave_rock_l"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/mtn_rock_m.glb" id="cave_rock_m"]
 [ext_resource type="PackedScene" path="res://objects/core/encounter/wave_encounter/wave_encounter.tscn" id="25_a4i30"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/ice_penguin/ice_penguin.tscn" id="40_penguin"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/snowman/snowman.tscn" id="41_snowman"]
@@ -31,7 +33,54 @@
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_combat_barrier/ice_combat_barrier.tscn" id="27_11sva"]
 [ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_combat_barrier/ice_combat_barrier.gd" id="28_sn37k"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/avalanche_yeti/avalanche_yeti.tscn" id="w_yeti"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/snow_mortar/snow_mortar.tscn" id="w_mortar"]
 
+[ext_resource type="PackedScene" path="res://components/elements/ice/slippery_slope/slippery_slope.tscn" id="slip_slope"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_spike_sea_m.glb" id="gate_spike_m"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_spike_sea_l.glb" id="gate_spike_l"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_torch_standing.glb" id="gate_torch"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/mtn_rock_s.glb" id="gate_rock_s"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_floe_small.glb" id="gate_floe"]
+[ext_resource type="PackedScene" path="res://assets/vfx/ambient/flame/stylized_flame.tscn" id="flame_fx"]
+
+[sub_resource type="ConvexPolygonShape3D" id="HullCaveJambR"]
+points = PackedVector3Array(2.500, 7.100, -10.900, 2.500, 7.120, -10.880, 2.400, 5.500, -10.900, 2.400, 5.520, -10.880, 2.029, 5.500, -10.499, 2.000, 6.700, -10.000, 1.851, 5.534, -10.900, 1.700, 7.816, -10.930, 1.025, 6.787, -10.057, 1.020, 7.566, -10.930)
+
+[sub_resource type="ConvexPolygonShape3D" id="HullCaveJambL"]
+points = PackedVector3Array(-1.020, 7.716, -10.930, -1.036, 5.500, -10.316, -1.087, 6.933, -9.846, -1.417, 7.737, -10.900, -1.700, 7.764, -10.930, -1.756, 5.578, -10.900, -1.917, 5.500, -10.493, -2.000, 6.700, -10.000, -2.300, 5.500, -10.900, -2.300, 5.520, -10.880, -2.500, 6.900, -10.900, -2.500, 6.920, -10.880)
+
+[sub_resource type="ConvexPolygonShape3D" id="HullCaveRockBack"]
+points = PackedVector3Array(3.084, 6.583, -12.535, 2.921, 5.293, -12.583, 2.645, 6.634, -13.573, 2.621, 5.339, -13.756, 2.455, 7.422, -12.603, 2.392, 6.596, -11.605, 2.286, 7.412, -13.060, 2.273, 5.301, -11.568, 2.231, 7.455, -12.166, 1.480, 7.337, -10.778, 1.378, 5.325, -10.426, 1.318, 8.749, -12.261, 1.115, 7.320, -14.126, 0.687, 8.745, -11.461, 0.680, 8.739, -13.202, 0.626, 5.360, -15.197, 0.143, 6.615, -15.029, -0.237, 8.736, -11.158, -0.303, 7.436, -14.730, -0.518, 8.726, -12.975, -0.601, 5.217, -15.392, -0.643, 8.728, -12.105, -0.770, 7.372, -14.906, -0.891, 7.446, -10.241, -0.895, 6.491, -15.227, -0.936, 5.350, -10.216, -1.279, 7.313, -14.559, -1.569, 6.481, -14.634, -1.653, 5.191, -14.578, -1.776, 7.469, -12.085, -2.848, 5.385, -12.093)
+
+[sub_resource type="ConvexPolygonShape3D" id="HullCaveRockLeft"]
+points = PackedVector3Array(-5.154, 5.482, -10.553, -5.079, 6.154, -10.412, -4.765, 5.350, -10.908, -3.957, 6.723, -11.820, -3.755, 5.456, -12.008, -5.073, 5.284, -9.697, -4.263, 7.461, -10.921, -4.877, 5.989, -9.694, -4.584, 6.439, -9.795, -3.747, 7.501, -11.243, -4.009, 7.434, -10.331, -4.251, 6.399, -9.575, -3.246, 7.515, -11.190, -4.278, 5.182, -9.242, -4.205, 5.867, -9.337, -2.744, 6.699, -11.772, -2.721, 6.770, -11.568, -2.507, 5.506, -11.807, -3.394, 7.447, -10.190, -2.950, 5.355, -10.919, -2.997, 7.493, -10.686, -3.119, 6.648, -9.622, -2.061, 5.445, -10.840, -1.905, 6.199, -10.096, -2.288, 6.173, -9.424, -2.215, 5.454, -9.408, -1.616, 5.504, -10.033)
+
+[sub_resource type="ConvexPolygonShape3D" id="HullPineCanopy5"]
+points = PackedVector3Array(2.812, 6.050, -10.165, 2.856, 6.550, -10.158, 3.030, 6.842, -9.613, 3.170, 6.842, -10.638, 3.174, 7.266, -9.714, 3.273, 6.050, -9.001, 3.296, 6.550, -9.135, 3.341, 7.266, -10.502, 3.449, 7.634, -10.342, 3.455, 7.634, -9.729, 3.488, 6.050, -11.227, 3.820, 5.500, -10.056, 3.853, 6.842, -9.034, 3.873, 7.266, -9.161, 3.901, 5.500, -9.872, 3.957, 7.634, -9.324, 4.000, 5.500, -10.165, 4.034, 7.634, -10.679, 4.111, 5.500, -9.857, 4.125, 7.266, -10.822, 4.144, 5.500, -10.052, 4.150, 6.842, -10.988, 4.478, 6.050, -8.771, 4.559, 7.634, -9.603, 4.637, 7.634, -10.317, 4.649, 7.266, -9.445, 4.777, 6.050, -11.044, 4.813, 7.266, -10.276, 4.954, 6.842, -10.363, 5.351, 6.050, -9.813)
+
+[sub_resource type="ConvexPolygonShape3D" id="HullCaveCrystalL1"]
+points = PackedVector3Array(-2.788, 5.324, -8.899, -2.426, 5.513, -8.496, -2.959, 6.972, -9.096, -2.488, 5.397, -9.408, -2.034, 5.661, -8.645, -1.884, 5.616, -8.799, -1.769, 5.595, -9.036, -1.943, 6.477, -9.052)
+
+[sub_resource type="ConvexPolygonShape3D" id="HullCaveCrystalL2"]
+points = PackedVector3Array(-3.084, 5.387, -8.296, -2.782, 5.604, -8.325, -3.553, 6.346, -8.494, -3.196, 5.332, -8.662, -2.706, 5.677, -8.595, -2.702, 5.621, -8.726, -2.754, 5.560, -8.878, -3.001, 6.090, -8.907)
+
+[sub_resource type="ConvexPolygonShape3D" id="HullCaveCrystalR1"]
+points = PackedVector3Array(2.482, 5.428, -8.456, 2.876, 5.425, -8.833, 2.678, 6.986, -8.677, 2.013, 5.544, -8.749, 2.750, 5.503, -9.229, 2.589, 5.465, -9.357, 2.360, 5.475, -9.457, 2.551, 6.307, -9.499)
+
+[sub_resource type="ConvexPolygonShape3D" id="HullCaveCrystalR2"]
+points = PackedVector3Array(3.193, 5.362, -8.293, 3.195, 5.426, -8.631, 3.461, 6.327, -8.292, 2.890, 5.510, -8.178, 2.984, 5.561, -8.724, 2.854, 5.571, -8.705, 2.715, 5.607, -8.637, 2.928, 6.103, -8.646)
+
+[sub_resource type="ConvexPolygonShape3D" id="HullCaveTorchL"]
+points = PackedVector3Array(-2.288, 5.500, -7.709, -2.041, 5.500, -7.462, -2.182, 7.400, -7.738, -2.012, 7.400, -7.568, -1.905, 7.550, -7.590, -2.159, 7.550, -7.847, -1.973, 7.985, -7.788, -1.946, 7.985, -7.774, -2.197, 5.500, -8.047, -1.703, 5.500, -7.553, -2.120, 7.400, -7.970, -1.780, 7.400, -7.630, -1.968, 7.985, -7.818, -1.924, 7.985, -7.796, -1.938, 7.985, -7.823, -1.823, 7.550, -7.963, -1.787, 7.550, -7.927, -1.888, 7.400, -8.032, -1.718, 7.400, -7.862, -1.859, 5.500, -8.138, -1.612, 5.500, -7.891)
+
+[sub_resource type="ConvexPolygonShape3D" id="HullCaveTorchR"]
+points = PackedVector3Array(1.612, 5.500, -7.709, 1.859, 5.500, -7.462, 1.718, 7.400, -7.738, 1.888, 7.400, -7.568, 1.995, 7.550, -7.590, 1.741, 7.550, -7.847, 1.927, 7.985, -7.788, 1.954, 7.985, -7.774, 1.703, 5.500, -8.047, 2.197, 5.500, -7.553, 1.780, 7.400, -7.970, 2.120, 7.400, -7.630, 1.932, 7.985, -7.818, 1.976, 7.985, -7.796, 1.962, 7.985, -7.823, 2.077, 7.550, -7.963, 2.113, 7.550, -7.927, 2.012, 7.400, -8.032, 2.182, 7.400, -7.862, 2.041, 5.500, -8.138, 2.288, 5.500, -7.891)
+
+[sub_resource type="ConvexPolygonShape3D" id="HullCaveRockS1"]
+points = PackedVector3Array(-3.535, 5.515, -7.216, -3.490, 5.778, -7.272, -3.277, 5.508, -7.074, -3.392, 5.461, -7.341, -3.272, 5.760, -7.226, -3.796, 5.402, -7.872, -3.712, 5.969, -7.863, -3.048, 5.447, -7.289, -3.197, 6.359, -7.599, -3.367, 6.356, -7.827, -3.136, 5.410, -7.578, -2.848, 5.511, -7.322, -3.539, 5.966, -8.288, -2.965, 6.361, -7.609, -3.530, 5.406, -8.337, -2.757, 5.987, -7.442, -3.206, 6.357, -8.021, -2.994, 6.359, -8.026, -2.832, 6.361, -7.840, -3.013, 6.014, -8.264, -2.566, 5.987, -7.848, -2.882, 5.982, -8.252, -2.925, 5.461, -8.322, -2.548, 5.510, -7.949)
+
+[sub_resource type="ConvexPolygonShape3D" id="HullCaveRockS2"]
+points = PackedVector3Array(3.693, 5.512, -7.210, 3.661, 5.735, -7.262, 3.881, 5.507, -7.375, 3.634, 5.467, -7.360, 3.761, 5.720, -7.422, 3.096, 5.418, -7.193, 3.127, 5.897, -7.257, 3.775, 5.455, -7.619, 3.486, 6.227, -7.590, 3.255, 6.224, -7.521, 3.520, 5.424, -7.633, 3.807, 5.509, -7.787, 2.839, 5.895, -7.517, 3.545, 6.229, -7.778, 2.803, 5.421, -7.539, 3.738, 5.912, -7.894, 3.147, 6.225, -7.705, 3.205, 6.227, -7.875, 3.400, 6.229, -7.950, 3.010, 5.935, -7.929, 3.471, 5.912, -8.164, 3.058, 5.908, -8.029, 2.990, 5.467, -8.015, 3.396, 5.509, -8.207)
 [sub_resource type="ArrayMesh" id="ArrayMesh_7ihgq"]
 _surfaces = [{
 "aabb": AABB(-15.4, 3.042, -6.3, 3.7999992, 2.47, 10.97),
@@ -433,6 +482,43 @@ size = Vector3(2.4, 1.1, 0.66)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_w5wd6"]
 size = Vector3(2.4, 1.1, 0.66)
+
+[sub_resource type="StandardMaterial3D" id="RampRimMat"]
+albedo_color = Color(0.56, 0.62, 0.69, 1)
+roughness = 0.9
+
+[sub_resource type="BoxShape3D" id="WallShape_RampR1"]
+size = Vector3(0.75, 3.8, 9.78682)
+
+[sub_resource type="PrismMesh" id="RimMesh_RampR1"]
+material = SubResource("RampRimMat")
+left_to_right = 0.3
+size = Vector3(0.5, 0.45, 9.1868)
+
+[sub_resource type="BoxShape3D" id="WallShape_RampR2"]
+size = Vector3(0.75, 3.8, 9.38101)
+
+[sub_resource type="PrismMesh" id="RimMesh_RampR2"]
+material = SubResource("RampRimMat")
+left_to_right = 0.3
+size = Vector3(0.5, 0.45, 8.781)
+
+[sub_resource type="BoxShape3D" id="WallShape_RampR3"]
+size = Vector3(0.75, 3.8, 9.1058)
+
+[sub_resource type="PrismMesh" id="RimMesh_RampR3"]
+material = SubResource("RampRimMat")
+left_to_right = 0.3
+size = Vector3(0.5, 0.45, 8.5058)
+
+[sub_resource type="BoxShape3D" id="SlipShape_RampR1"]
+size = Vector3(3.6, 1.6, 9.78682)
+
+[sub_resource type="BoxShape3D" id="SlipShape_RampR2"]
+size = Vector3(3.6, 1.6, 9.38101)
+
+[sub_resource type="BoxShape3D" id="SlipShape_RampR4"]
+size = Vector3(3.6, 1.6, 9.1058)
 
 [node name="Room04Mountain" type="Node3D" unique_id=1048039234]
 
@@ -982,151 +1068,151 @@ transform = Transform3D(0.97890306, 0, -0.20432521, 0, 1, 0, 0.20432521, 0, 0.97
 transform = Transform3D(-0.32176995, 0, -0.9468179, 0, 1, 0, 0.9468179, 0, -0.32176995, -10, 8, -16)
 
 [node name="ice_cliff_chunk_b" type="Node3D" parent="Visual" unique_id=155326981 instance=ExtResource("10_ix11g")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.58, 0, 0)
+transform = Transform3D(-0, 0, 1, 0, 1, 0, -1, 0, -0, 20.58, 0.278664, 0)
 
 [node name="ice_cliff_chunk_a" type="Node3D" parent="Visual" unique_id=1825509051 instance=ExtResource("11_blk5j")]
-transform = Transform3D(-0.12048328, 0, 0.99271536, 0, 1, 0, -0.99271536, 0, -0.12048328, 20.58, 0, -2.499)
+transform = Transform3D(-0.120483, 0, 0.992715, 0, 1, 0, -0.992715, 0, -0.120483, 20.58, 0.26063, -2.499)
 
 [node name="ice_cliff_chunk_b2" type="Node3D" parent="Visual" unique_id=321404500 instance=ExtResource("10_ix11g")]
-transform = Transform3D(-0.23938085, 0, 0.97092575, 0, 1, 0, -0.97092575, 0, -0.23938085, 20.572, 0, -5.07)
+transform = Transform3D(-0.239381, 0, 0.970926, 0, 1, 0, -0.970926, 0, -0.239381, 20.572, 0.278664, -5.07)
 
 [node name="ice_cliff_chunk_a2" type="Node3D" parent="Visual" unique_id=1729047372 instance=ExtResource("11_blk5j")]
-transform = Transform3D(-0.35461733, 0, 0.9350115, 0, 1, 0, -0.9350115, 0, -0.35461733, 20.522, 0, -7.783)
+transform = Transform3D(-0.354617, 0, 0.935011, 0, 1, 0, -0.935011, 0, -0.354617, 20.522, 0.26063, -7.783)
 
 [node name="ice_cliff_chunk_b3" type="Node3D" parent="Visual" unique_id=494757818 instance=ExtResource("10_ix11g")]
-transform = Transform3D(-0.46468762, 0, 0.8854747, 0, 1, 0, -0.8854747, 0, -0.46468762, 20.337, 0, -10.674)
+transform = Transform3D(-0.464688, 0, 0.885475, 0, 1, 0, -0.885475, 0, -0.464688, 20.337, 0.278664, -10.674)
 
 [node name="ice_cliff_chunk_a3" type="Node3D" parent="Visual" unique_id=680957909 instance=ExtResource("11_blk5j")]
-transform = Transform3D(-0.568131, 0, 0.82293814, 0, 1, 0, -0.82293814, 0, -0.568131, 19.805, 0, -13.67)
+transform = Transform3D(-0.568131, 0, 0.822938, 0, 1, 0, -0.822938, 0, -0.568131, 19.805, 0.26063, -13.67)
 
 [node name="ice_cliff_chunk_b4" type="Node3D" parent="Visual" unique_id=322126629 instance=ExtResource("10_ix11g")]
-transform = Transform3D(-0.6631426, 0, 0.7484931, 0, 1, 0, -0.7484931, 0, -0.6631426, 18.591, 0, -16.471)
+transform = Transform3D(-0.663143, 0, 0.748493, 0, 1, 0, -0.748493, 0, -0.663143, 18.591, 0.278664, -16.471)
 
 [node name="ice_cliff_chunk_a4" type="Node3D" parent="Visual" unique_id=1584440379 instance=ExtResource("11_blk5j")]
-transform = Transform3D(-0.7484931, 0, 0.6631426, 0, 1, 0, -0.6631426, 0, -0.7484931, 16.471, 0, -18.591)
+transform = Transform3D(-0.748493, 0, 0.663143, 0, 1, 0, -0.663143, 0, -0.748493, 16.471, 0.26063, -18.591)
 
 [node name="ice_cliff_chunk_b5" type="Node3D" parent="Visual" unique_id=243535839 instance=ExtResource("10_ix11g")]
-transform = Transform3D(-0.82293814, 0, 0.56813097, 0, 1, 0, -0.56813097, 0, -0.82293814, 13.67, 0, -19.805)
+transform = Transform3D(-0.822938, 0, 0.568131, 0, 1, 0, -0.568131, 0, -0.822938, 13.67, 0.278664, -19.805)
 
 [node name="ice_cliff_chunk_a5" type="Node3D" parent="Visual" unique_id=452799618 instance=ExtResource("11_blk5j")]
-transform = Transform3D(-0.8854747, 0, 0.4646876, 0, 1, 0, -0.4646876, 0, -0.8854747, 10.674, 0, -20.337)
+transform = Transform3D(-0.885475, 0, 0.464688, 0, 1, 0, -0.464688, 0, -0.885475, 10.674, 0.26063, -20.337)
 
 [node name="ice_cliff_chunk_b6" type="Node3D" parent="Visual" unique_id=619687210 instance=ExtResource("10_ix11g")]
-transform = Transform3D(-0.9350115, 0, 0.35461742, 0, 1, 0, -0.35461742, 0, -0.9350115, 7.783, 0, -20.522)
+transform = Transform3D(-0.935011, 0, 0.354617, 0, 1, 0, -0.354617, 0, -0.935011, 7.783, 0.278664, -20.522)
 
 [node name="ice_cliff_chunk_a6" type="Node3D" parent="Visual" unique_id=1893547989 instance=ExtResource("11_blk5j")]
-transform = Transform3D(-0.97092575, 0, 0.23938096, 0, 1, 0, -0.23938096, 0, -0.97092575, 5.07, 0, -20.572)
+transform = Transform3D(-0.970926, 0, 0.239381, 0, 1, 0, -0.239381, 0, -0.970926, 5.07, 0.26063, -20.572)
 
 [node name="ice_cliff_chunk_b7" type="Node3D" parent="Visual" unique_id=1693519202 instance=ExtResource("10_ix11g")]
-transform = Transform3D(-0.99271536, 0, 0.12048339, 0, 1, 0, -0.12048339, 0, -0.99271536, 2.499, 0, -20.58)
+transform = Transform3D(-0.992715, 0, 0.120483, 0, 1, 0, -0.120483, 0, -0.992715, 2.499, 0.278664, -20.58)
 
 [node name="ice_cliff_chunk_a7" type="Node3D" parent="Visual" unique_id=1789256606 instance=ExtResource("11_blk5j")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, -20.58)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, 0.26063, -20.58)
 
 [node name="ice_cliff_chunk_b8" type="Node3D" parent="Visual" unique_id=346721852 instance=ExtResource("10_ix11g")]
-transform = Transform3D(-0.99271536, 0, -0.12048339, 0, 1, 0, 0.12048339, 0, -0.99271536, -2.499, 0, -20.58)
+transform = Transform3D(-0.992715, 0, -0.120483, 0, 1, 0, 0.120483, 0, -0.992715, -2.499, 0.278664, -20.58)
 
 [node name="ice_cliff_chunk_a8" type="Node3D" parent="Visual" unique_id=2104356631 instance=ExtResource("11_blk5j")]
-transform = Transform3D(-0.97092575, 0, -0.23938096, 0, 1, 0, 0.23938096, 0, -0.97092575, -5.07, 0, -20.572)
+transform = Transform3D(-0.970926, 0, -0.239381, 0, 1, 0, 0.239381, 0, -0.970926, -5.07, 0.26063, -20.572)
 
 [node name="ice_cliff_chunk_b9" type="Node3D" parent="Visual" unique_id=1881782254 instance=ExtResource("10_ix11g")]
-transform = Transform3D(-0.9350115, 0, -0.35461742, 0, 1, 0, 0.35461742, 0, -0.9350115, -7.783, 0, -20.522)
+transform = Transform3D(-0.935011, 0, -0.354617, 0, 1, 0, 0.354617, 0, -0.935011, -7.783, 0.278664, -20.522)
 
 [node name="ice_cliff_chunk_a9" type="Node3D" parent="Visual" unique_id=2127516244 instance=ExtResource("11_blk5j")]
-transform = Transform3D(-0.8854747, 0, -0.4646876, 0, 1, 0, 0.4646876, 0, -0.8854747, -10.674, 0, -20.337)
+transform = Transform3D(-0.885475, 0, -0.464688, 0, 1, 0, 0.464688, 0, -0.885475, -10.674, 0.26063, -20.337)
 
 [node name="ice_cliff_chunk_b10" type="Node3D" parent="Visual" unique_id=824489106 instance=ExtResource("10_ix11g")]
-transform = Transform3D(-0.82293814, 0, -0.56813097, 0, 1, 0, 0.56813097, 0, -0.82293814, -13.67, 0, -19.805)
+transform = Transform3D(-0.822938, 0, -0.568131, 0, 1, 0, 0.568131, 0, -0.822938, -13.67, 0.278664, -19.805)
 
 [node name="ice_cliff_chunk_a10" type="Node3D" parent="Visual" unique_id=1010622104 instance=ExtResource("11_blk5j")]
-transform = Transform3D(-0.7484931, 0, -0.6631426, 0, 1, 0, 0.6631426, 0, -0.7484931, -16.471, 0, -18.591)
+transform = Transform3D(-0.748493, 0, -0.663143, 0, 1, 0, 0.663143, 0, -0.748493, -16.471, 0.26063, -18.591)
 
 [node name="ice_cliff_chunk_b11" type="Node3D" parent="Visual" unique_id=1795936068 instance=ExtResource("10_ix11g")]
-transform = Transform3D(-0.6631426, 0, -0.7484931, 0, 1, 0, 0.7484931, 0, -0.6631426, -18.591, 0, -16.471)
+transform = Transform3D(-0.663143, 0, -0.748493, 0, 1, 0, 0.748493, 0, -0.663143, -18.591, 0.278664, -16.471)
 
 [node name="ice_cliff_chunk_a11" type="Node3D" parent="Visual" unique_id=4230513 instance=ExtResource("11_blk5j")]
-transform = Transform3D(-0.568131, 0, -0.82293814, 0, 1, 0, 0.82293814, 0, -0.568131, -19.805, 0, -13.67)
+transform = Transform3D(-0.568131, 0, -0.822938, 0, 1, 0, 0.822938, 0, -0.568131, -19.805, 0.26063, -13.67)
 
 [node name="ice_cliff_chunk_b12" type="Node3D" parent="Visual" unique_id=148844746 instance=ExtResource("10_ix11g")]
-transform = Transform3D(-0.46468762, 0, -0.8854747, 0, 1, 0, 0.8854747, 0, -0.46468762, -20.337, 0, -10.674)
+transform = Transform3D(-0.464688, 0, -0.885475, 0, 1, 0, 0.885475, 0, -0.464688, -20.337, 0.278664, -10.674)
 
 [node name="ice_cliff_chunk_a12" type="Node3D" parent="Visual" unique_id=629565435 instance=ExtResource("11_blk5j")]
-transform = Transform3D(-0.35461733, 0, -0.9350115, 0, 1, 0, 0.9350115, 0, -0.35461733, -20.522, 0, -7.783)
+transform = Transform3D(-0.354617, 0, -0.935011, 0, 1, 0, 0.935011, 0, -0.354617, -20.522, 0.26063, -7.783)
 
 [node name="ice_cliff_chunk_b13" type="Node3D" parent="Visual" unique_id=1309440241 instance=ExtResource("10_ix11g")]
-transform = Transform3D(-0.23938085, 0, -0.97092575, 0, 1, 0, 0.97092575, 0, -0.23938085, -20.572, 0, -5.07)
+transform = Transform3D(-0.239381, 0, -0.970926, 0, 1, 0, 0.970926, 0, -0.239381, -20.572, 0.278664, -5.07)
 
 [node name="ice_cliff_chunk_a13" type="Node3D" parent="Visual" unique_id=1827009257 instance=ExtResource("11_blk5j")]
-transform = Transform3D(-0.12048328, 0, -0.99271536, 0, 1, 0, 0.99271536, 0, -0.12048328, -20.58, 0, -2.499)
+transform = Transform3D(-0.120483, 0, -0.992715, 0, 1, 0, 0.992715, 0, -0.120483, -20.58, 0.26063, -2.499)
 
 [node name="ice_cliff_chunk_b14" type="Node3D" parent="Visual" unique_id=324634315 instance=ExtResource("10_ix11g")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -20.58, 0, 0)
+transform = Transform3D(-0, 0, -1, 0, 1, 0, 1, 0, -0, -20.58, 0.278664, 0)
 
 [node name="ice_cliff_chunk_a14" type="Node3D" parent="Visual" unique_id=2031378944 instance=ExtResource("11_blk5j")]
-transform = Transform3D(0.12048332, 0, -0.99271536, 0, 1, 0, 0.99271536, 0, 0.12048332, -20.58, 0, 2.499)
+transform = Transform3D(0.120483, 0, -0.992715, 0, 1, 0, 0.992715, 0, 0.120483, -20.58, 0.26063, 2.499)
 
 [node name="ice_cliff_chunk_b15" type="Node3D" parent="Visual" unique_id=1814760170 instance=ExtResource("10_ix11g")]
-transform = Transform3D(0.23938088, 0, -0.97092575, 0, 1, 0, 0.97092575, 0, 0.23938088, -20.572, 0, 5.07)
+transform = Transform3D(0.239381, 0, -0.970926, 0, 1, 0, 0.970926, 0, 0.239381, -20.572, 0.278664, 5.07)
 
 [node name="ice_cliff_chunk_a15" type="Node3D" parent="Visual" unique_id=1093962491 instance=ExtResource("11_blk5j")]
-transform = Transform3D(0.35461736, 0, -0.9350115, 0, 1, 0, 0.9350115, 0, 0.35461736, -20.522, 0, 7.783)
+transform = Transform3D(0.354617, 0, -0.935011, 0, 1, 0, 0.935011, 0, 0.354617, -20.522, 0.26063, 7.783)
 
 [node name="ice_cliff_chunk_b16" type="Node3D" parent="Visual" unique_id=680498610 instance=ExtResource("10_ix11g")]
-transform = Transform3D(0.46468753, 0, -0.88547474, 0, 1, 0, 0.88547474, 0, 0.46468753, -20.337, 0, 10.674)
+transform = Transform3D(0.464688, 0, -0.885475, 0, 1, 0, 0.885475, 0, 0.464688, -20.337, 0.278664, 10.674)
 
 [node name="ice_cliff_chunk_a16" type="Node3D" parent="Visual" unique_id=1253415474 instance=ExtResource("11_blk5j")]
-transform = Transform3D(0.568131, 0, -0.8229381, 0, 1, 0, 0.8229381, 0, 0.568131, -19.805, 0, 13.67)
+transform = Transform3D(0.568131, 0, -0.822938, 0, 1, 0, 0.822938, 0, 0.568131, -19.805, 0.26063, 13.67)
 
 [node name="ice_cliff_chunk_b17" type="Node3D" parent="Visual" unique_id=377291133 instance=ExtResource("10_ix11g")]
-transform = Transform3D(0.6631428, 0, -0.7484929, 0, 1, 0, 0.7484929, 0, 0.6631428, -18.591, 0, 16.471)
+transform = Transform3D(0.663143, 0, -0.748493, 0, 1, 0, 0.748493, 0, 0.663143, -18.591, 0.278664, 16.471)
 
 [node name="ice_cliff_chunk_a17" type="Node3D" parent="Visual" unique_id=1604314704 instance=ExtResource("11_blk5j")]
-transform = Transform3D(0.7484929, 0, -0.6631428, 0, 1, 0, 0.6631428, 0, 0.7484929, -16.471, 0, 18.591)
+transform = Transform3D(0.748493, 0, -0.663143, 0, 1, 0, 0.663143, 0, 0.748493, -16.471, 0.26063, 18.591)
 
 [node name="ice_cliff_chunk_b18" type="Node3D" parent="Visual" unique_id=1516143351 instance=ExtResource("10_ix11g")]
-transform = Transform3D(0.82293814, 0, -0.568131, 0, 1, 0, 0.568131, 0, 0.82293814, -13.67, 0, 19.805)
+transform = Transform3D(0.822938, 0, -0.568131, 0, 1, 0, 0.568131, 0, 0.822938, -13.67, 0.278664, 19.805)
 
 [node name="ice_cliff_chunk_a18" type="Node3D" parent="Visual" unique_id=2079295566 instance=ExtResource("11_blk5j")]
-transform = Transform3D(0.88547474, 0, -0.4646875, 0, 1, 0, 0.4646875, 0, 0.88547474, -10.674, 0, 20.337)
+transform = Transform3D(0.885475, 0, -0.464687, 0, 1, 0, 0.464687, 0, 0.885475, -10.674, 0.26063, 20.337)
 
 [node name="ice_cliff_chunk_b19" type="Node3D" parent="Visual" unique_id=1332955995 instance=ExtResource("10_ix11g")]
-transform = Transform3D(0.9350115, 0, -0.35461745, 0, 1, 0, 0.35461745, 0, 0.9350115, -7.783, 0, 20.522)
+transform = Transform3D(0.935011, 0, -0.354617, 0, 1, 0, 0.354617, 0, 0.935011, -7.783, 0.278664, 20.522)
 
 [node name="ice_cliff_chunk_a19" type="Node3D" parent="Visual" unique_id=1556883536 instance=ExtResource("11_blk5j")]
-transform = Transform3D(0.97092575, 0, -0.23938085, 0, 1, 0, 0.23938085, 0, 0.97092575, -5.07, 0, 20.572)
+transform = Transform3D(0.970926, 0, -0.239381, 0, 1, 0, 0.239381, 0, 0.970926, -5.07, 0.26063, 20.572)
 
 [node name="ice_cliff_chunk_a20" type="Node3D" parent="Visual" unique_id=680557860 instance=ExtResource("11_blk5j")]
-transform = Transform3D(0.97092575, 0, 0.23938085, 0, 1, 0, -0.23938085, 0, 0.97092575, 5.07, 0, 20.572)
+transform = Transform3D(0.970926, 0, 0.239381, 0, 1, 0, -0.239381, 0, 0.970926, 5.07, 0.26063, 20.572)
 
 [node name="ice_cliff_chunk_b20" type="Node3D" parent="Visual" unique_id=1961575507 instance=ExtResource("10_ix11g")]
-transform = Transform3D(0.9350115, 0, 0.35461745, 0, 1, 0, -0.35461745, 0, 0.9350115, 7.783, 0, 20.522)
+transform = Transform3D(0.935011, 0, 0.354617, 0, 1, 0, -0.354617, 0, 0.935011, 7.783, 0.278664, 20.522)
 
 [node name="ice_cliff_chunk_a21" type="Node3D" parent="Visual" unique_id=992623877 instance=ExtResource("11_blk5j")]
-transform = Transform3D(0.88547474, 0, 0.4646875, 0, 1, 0, -0.4646875, 0, 0.88547474, 10.674, 0, 20.337)
+transform = Transform3D(0.885475, 0, 0.464687, 0, 1, 0, -0.464687, 0, 0.885475, 10.674, 0.26063, 20.337)
 
 [node name="ice_cliff_chunk_b21" type="Node3D" parent="Visual" unique_id=1084092495 instance=ExtResource("10_ix11g")]
-transform = Transform3D(0.82293814, 0, 0.568131, 0, 1, 0, -0.568131, 0, 0.82293814, 13.67, 0, 19.805)
+transform = Transform3D(0.822938, 0, 0.568131, 0, 1, 0, -0.568131, 0, 0.822938, 13.67, 0.278664, 19.805)
 
 [node name="ice_cliff_chunk_a22" type="Node3D" parent="Visual" unique_id=608608077 instance=ExtResource("11_blk5j")]
-transform = Transform3D(0.7484929, 0, 0.6631428, 0, 1, 0, -0.6631428, 0, 0.7484929, 16.471, 0, 18.591)
+transform = Transform3D(0.748493, 0, 0.663143, 0, 1, 0, -0.663143, 0, 0.748493, 16.471, 0.26063, 18.591)
 
 [node name="ice_cliff_chunk_b22" type="Node3D" parent="Visual" unique_id=162251493 instance=ExtResource("10_ix11g")]
-transform = Transform3D(0.6631428, 0, 0.7484929, 0, 1, 0, -0.7484929, 0, 0.6631428, 18.591, 0, 16.471)
+transform = Transform3D(0.663143, 0, 0.748493, 0, 1, 0, -0.748493, 0, 0.663143, 18.591, 0.278664, 16.471)
 
 [node name="ice_cliff_chunk_a23" type="Node3D" parent="Visual" unique_id=111477720 instance=ExtResource("11_blk5j")]
-transform = Transform3D(0.568131, 0, 0.8229381, 0, 1, 0, -0.8229381, 0, 0.568131, 19.805, 0, 13.67)
+transform = Transform3D(0.568131, 0, 0.822938, 0, 1, 0, -0.822938, 0, 0.568131, 19.805, 0.26063, 13.67)
 
 [node name="ice_cliff_chunk_b23" type="Node3D" parent="Visual" unique_id=1172680917 instance=ExtResource("10_ix11g")]
-transform = Transform3D(0.46468753, 0, 0.88547474, 0, 1, 0, -0.88547474, 0, 0.46468753, 20.337, 0, 10.674)
+transform = Transform3D(0.464688, 0, 0.885475, 0, 1, 0, -0.885475, 0, 0.464688, 20.337, 0.278664, 10.674)
 
 [node name="ice_cliff_chunk_a24" type="Node3D" parent="Visual" unique_id=1332216345 instance=ExtResource("11_blk5j")]
-transform = Transform3D(0.35461736, 0, 0.9350115, 0, 1, 0, -0.9350115, 0, 0.35461736, 20.522, 0, 7.783)
+transform = Transform3D(0.354617, 0, 0.935011, 0, 1, 0, -0.935011, 0, 0.354617, 20.522, 0.26063, 7.783)
 
 [node name="ice_cliff_chunk_b24" type="Node3D" parent="Visual" unique_id=1609067915 instance=ExtResource("10_ix11g")]
-transform = Transform3D(0.23938088, 0, 0.97092575, 0, 1, 0, -0.97092575, 0, 0.23938088, 20.572, 0, 5.07)
+transform = Transform3D(0.239381, 0, 0.970926, 0, 1, 0, -0.970926, 0, 0.239381, 20.572, 0.278664, 5.07)
 
 [node name="ice_cliff_chunk_a25" type="Node3D" parent="Visual" unique_id=566555321 instance=ExtResource("11_blk5j")]
-transform = Transform3D(0.12048332, 0, 0.99271536, 0, 1, 0, -0.99271536, 0, 0.12048332, 20.58, 0, 2.499)
+transform = Transform3D(0.120483, 0, 0.992715, 0, 1, 0, -0.992715, 0, 0.120483, 20.58, 0.26063, 2.499)
 
 [node name="shallow_ring_32m" type="Node3D" parent="Visual" unique_id=704320307 instance=ExtResource("12_hfibj")]
 transform = Transform3D(1.25, 0, 0, 0, 1, 0, 0, 0, 1.25, 0, -0.42, 0)
@@ -1152,13 +1238,13 @@ mesh = SubResource("ArrayMesh_w2cg5")
 transform = Transform3D(1.435, 0, 0, 0, 1, 0, 0, 0, 1, -2.565, 3, 18.6)
 
 [node name="ice_rim_2m65" type="Node3D" parent="Visual" unique_id=2005948789 instance=ExtResource("5_w77b7")]
-transform = Transform3D(-6.272584e-08, 0, 1, 0, 1, 0, -1.435, 0, -4.371139e-08, 18.6, 3, 3.435)
+transform = Transform3D(-6.272584e-08, 0, 1, 0, 1, 0, -1.435, 0, -4.371139e-08, 18.63, 3, 3.435)
 
 [node name="ice_rim_2m66" type="Node3D" parent="Visual" unique_id=616722503 instance=ExtResource("5_w77b7")]
 transform = Transform3D(1.435, 0, 0, 0, 1, 0, 0, 0, 1, 2.565, 3, 18.6)
 
 [node name="ice_rim_2m67" type="Node3D" parent="Visual" unique_id=203819335 instance=ExtResource("5_w77b7")]
-transform = Transform3D(-6.272584e-08, 0, 1, 0, 1, 0, -1.435, 0, -4.371139e-08, 18.6, 3, 8.565)
+transform = Transform3D(-6.272584e-08, 0, 1, 0, 1, 0, -1.435, 0, -4.371139e-08, 18.63, 3, 8.565)
 
 [node name="dock_pier_4m" type="Node3D" parent="Visual" unique_id=1667377645 instance=ExtResource("15_mpxqi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 22)
@@ -1215,7 +1301,8 @@ transform = Transform3D(0.6, 0, 0, 0, 1, 0, 0, 0, 0.6, 28.6, 3, 5)
 transform = Transform3D(0.6, 0, 0, 0, 1, 0, 0, 0, 0.6, 28.6, 3, 7)
 
 [node name="mtn_cave_entrance" type="Node3D" parent="Visual" unique_id=896370567 instance=ExtResource("19_sxu4p")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3, -1.86)
+editor_description = "Cửa hang giữa thềm cao phía đông (sàn 5.5), quay ra phía camera. Đá CaveRock* ôm phía sau và bên trái cho thành mỏm đá. Mô hình gốc mở cửa về -Z nên xoay 180°."
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 5.5, -10)
 
 [node name="Collision" type="StaticBody3D" parent="." unique_id=576433314]
 collision_mask = 0
@@ -1740,22 +1827,205 @@ shape = SubResource("BoxShape3D_w5wd6")
 
 [node name="BoatEast" type="Node3D" parent="." unique_id=672256538 instance=ExtResource("21_po4n7")]
 editor_description = "Gốc đặt ở mặt nước đầu bến (y = mặt cầu tàu − 0,7), trục dài +Z hướng ra biển. Vùng bấm dài 10 m với tới người đứng sau tấm chắn cuối bến."
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 32.4, 2.3, 6)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 33, 2.3, 6)
 script = ExtResource("22_vccvg")
 target_name = &"ArriveI5West"
 
-[node name="CaveDoor" type="Node3D" parent="." unique_id=158202850 instance=ExtResource("23_lveqy")]
-editor_description = "Vùng bấm trước cửa hang (hình cửa hang đặt riêng trong phòng). Gốc ở mặt sàn ngay trước cửa, +Z hướng ra ngoài."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3, -1.86)
-script = ExtResource("24_iiuos")
+[node name="CaveGate" type="Node3D" parent="Visual"]
+editor_description = "Đồ trang trí cổng hang I4 (nhũ băng, tinh thể, đuốc, vũng băng, đá) theo ảnh tham khảo hang băng. Va chạm trong CaveCollision."
+
+[node name="CaveIcicle1" parent="Visual/CaveGate" instance=ExtResource("gate_spike_m")]
+editor_description = "Nhũ băng (spike lật ngược) treo mép trước vòm cửa hang. Giữa lỗ cửa đầu nhọn cao hơn sàn trên 2 m."
+transform = Transform3D(-0.14772, 0, 0.02605, 0, -0.25918, 0, 0.02605, 0, 0.14772, -2.25, 8.25, -9.1)
+
+[node name="CaveIcicle2" parent="Visual/CaveGate" instance=ExtResource("gate_spike_m")]
+editor_description = "Nhũ băng (spike lật ngược) treo mép trước vòm cửa hang. Giữa lỗ cửa đầu nhọn cao hơn sàn trên 2 m."
+transform = Transform3D(-0.11491, 0, 0.09642, 0, -0.15119, 0, 0.09642, 0, 0.11491, -1.65, 8.25, -9.1)
+
+[node name="CaveIcicle3" parent="Visual/CaveGate" instance=ExtResource("gate_spike_m")]
+editor_description = "Nhũ băng (spike lật ngược) treo mép trước vòm cửa hang. Giữa lỗ cửa đầu nhọn cao hơn sàn trên 2 m."
+transform = Transform3D(-0.03882, 0, 0.14489, 0, -0.12959, 0, 0.14489, 0, 0.03882, -1.2, 8.25, -9.1)
+
+[node name="CaveIcicle4" parent="Visual/CaveGate" instance=ExtResource("gate_spike_m")]
+editor_description = "Nhũ băng (spike lật ngược) treo mép trước vòm cửa hang. Giữa lỗ cửa đầu nhọn cao hơn sàn trên 2 m."
+transform = Transform3D(-0.11276, 0, 0.04104, 0, -0.09719, 0, 0.04104, 0, 0.11276, -0.6, 8.05, -9.1)
+
+[node name="CaveIcicle5" parent="Visual/CaveGate" instance=ExtResource("gate_spike_m")]
+editor_description = "Nhũ băng (spike lật ngược) treo mép trước vòm cửa hang. Giữa lỗ cửa đầu nhọn cao hơn sàn trên 2 m."
+transform = Transform3D(-0.06, 0, 0.10392, 0, -0.10799, 0, 0.10392, 0, 0.06, -0.1, 8.05, -9.1)
+
+[node name="CaveIcicle6" parent="Visual/CaveGate" instance=ExtResource("gate_spike_m")]
+editor_description = "Nhũ băng (spike lật ngược) treo mép trước vòm cửa hang. Giữa lỗ cửa đầu nhọn cao hơn sàn trên 2 m."
+transform = Transform3D(-0.11954, 0, 0.01046, 0, -0.08639, 0, 0.01046, 0, 0.11954, 0.45, 8.05, -9.1)
+
+[node name="CaveIcicle7" parent="Visual/CaveGate" instance=ExtResource("gate_spike_m")]
+editor_description = "Nhũ băng (spike lật ngược) treo mép trước vòm cửa hang. Giữa lỗ cửa đầu nhọn cao hơn sàn trên 2 m."
+transform = Transform3D(-0.07713, 0, 0.09193, 0, -0.09719, 0, 0.09193, 0, 0.07713, 0.85, 8.05, -9.1)
+
+[node name="CaveIcicle8" parent="Visual/CaveGate" instance=ExtResource("gate_spike_m")]
+editor_description = "Nhũ băng (spike lật ngược) treo mép trước vòm cửa hang. Giữa lỗ cửa đầu nhọn cao hơn sàn trên 2 m."
+transform = Transform3D(-0.1299, 0, 0.075, 0, -0.12959, 0, 0.075, 0, 0.1299, 1.25, 8.25, -9.1)
+
+[node name="CaveIcicle9" parent="Visual/CaveGate" instance=ExtResource("gate_spike_m")]
+editor_description = "Nhũ băng (spike lật ngược) treo mép trước vòm cửa hang. Giữa lỗ cửa đầu nhọn cao hơn sàn trên 2 m."
+transform = Transform3D(-0.02605, 0, 0.14772, 0, -0.15119, 0, 0.14772, 0, 0.02605, 1.7, 8.25, -9.1)
+
+[node name="CaveIcicle10" parent="Visual/CaveGate" instance=ExtResource("gate_spike_m")]
+editor_description = "Nhũ băng (spike lật ngược) treo mép trước vòm cửa hang. Giữa lỗ cửa đầu nhọn cao hơn sàn trên 2 m."
+transform = Transform3D(-0.14489, 0, 0.03882, 0, -0.25918, 0, 0.03882, 0, 0.14489, 2.3, 8.25, -9.1)
+
+[node name="CaveCrystalL1" parent="Visual/CaveGate" instance=ExtResource("gate_spike_l")]
+editor_description = "Tinh thể băng đánh dấu cửa hang (luật map 13)."
+transform = Transform3D(0.18236, 0.04547, -0.0684, -0.04838, 0.19406, 0, 0.06637, 0.01655, 0.18794, -2.35, 5.5, -8.95)
+
+[node name="CaveCrystalL2" parent="Visual/CaveGate" instance=ExtResource("gate_spike_l")]
+editor_description = "Tinh thể băng đánh dấu cửa hang (luật map 13)."
+transform = Transform3D(0.03996, 0.01949, -0.12216, -0.05699, 0.11684, 0, 0.1098, 0.05355, 0.04446, -2.95, 5.5, -8.55)
+
+[node name="CaveCrystalR1" parent="Visual/CaveGate" instance=ExtResource("gate_spike_l")]
+editor_description = "Tinh thể băng đánh dấu cửa hang (luật map 13)."
+transform = Transform3D(-0.06305, 0.01572, -0.17854, 0.04597, 0.18436, 0, 0.17324, -0.04319, -0.06498, 2.45, 5.5, -8.9)
+
+[node name="CaveCrystalR2" parent="Visual/CaveGate" instance=ExtResource("gate_spike_l")]
+editor_description = "Tinh thể băng đánh dấu cửa hang (luật map 13)."
+transform = Transform3D(-0.10135, 0.04943, -0.04104, 0.0526, 0.10786, 0, 0.03689, -0.01799, -0.11276, 3, 5.5, -8.45)
+
+[node name="CaveTorchL" parent="Visual/CaveGate" instance=ExtResource("gate_torch")]
+editor_description = "Đuốc băng hai bên lối vào hang, cùng kiểu đuốc trong hang."
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, -1.95, 5.5, -7.8)
+
+[node name="Flame" parent="Visual/CaveGate/CaveTorchL/ice_torch_standing"]
+visible = false
+
+[node name="StylizedFlame" parent="Visual/CaveGate/CaveTorchL" instance=ExtResource("flame_fx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+flame_size = Vector2(0.55, 0.9)
+ember_amount = 6
+
+[node name="CaveTorchR" parent="Visual/CaveGate" instance=ExtResource("gate_torch")]
+editor_description = "Đuốc băng hai bên lối vào hang, cùng kiểu đuốc trong hang."
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, 1.95, 5.5, -7.8)
+
+[node name="Flame" parent="Visual/CaveGate/CaveTorchR/ice_torch_standing"]
+visible = false
+
+[node name="StylizedFlame" parent="Visual/CaveGate/CaveTorchR" instance=ExtResource("flame_fx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+flame_size = Vector2(0.55, 0.9)
+ember_amount = 6
+
+[node name="CaveRockS1" parent="Visual/CaveGate" instance=ExtResource("gate_rock_s")]
+editor_description = "Đá nhỏ viền lối vào hang."
+transform = Transform3D(0.99586, 0, -0.83562, 0, 1.3, 0, 0.83562, 0, 0.99586, -3.15, 5.5, -7.85)
+
+[node name="CaveRockS2" parent="Visual/CaveGate" instance=ExtResource("gate_rock_s")]
+editor_description = "Đá nhỏ viền lối vào hang."
+transform = Transform3D(-0.37622, 0, -1.0337, 0, 1.1, 0, 1.0337, 0, -0.37622, 3.3, 5.5, -7.7)
+
+[node name="CavePuddle" parent="Visual/CaveGate" instance=ExtResource("gate_floe")]
+editor_description = "Vũng băng trước cửa hang: mặt trên cao hơn sàn 4 cm, phần dưới chìm trong đảo."
+transform = Transform3D(0.59416, 0, -0.0835, 0, 1, 0, 0.07655, 0, 0.54465, 0, 3.64, -8.2)
+
+[node name="CaveSeal" parent="." instance=ExtResource("cave_seal")]
+editor_description = "Đá bít miệng hang: Thổi Gió vào thì vỡ, lộ mặt cổng trắng. Mở rồi thì CaveEntry mới chuyển cảnh (required_flag cùng cờ)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, -10)
+persistent_id = &"zone_3_ice.t1.room_04_cave_seal"
+
+[node name="CaveEntry" parent="." instance=ExtResource("cave_entry")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, -10)
 target_name = &"ArriveCaveIn"
+required_flag = &"zone_3_ice.t1.room_04_cave_seal"
+trigger_size = Vector3(2, 3, 1.2)
 
 [node name="ArriveI4Cave" type="Marker3D" parent="." unique_id=1276695552 groups=["warp_target"]]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5, 3, 0.7399999)
+editor_description = "Điểm ra khỏi hang: trước miệng hang 2.7 m, ngoài vùng CaveEntry, nhìn ra phía camera."
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 5.5, -7.3)
+
+[node name="CaveRockBack" parent="." instance=ExtResource("cave_rock_l")]
+transform = Transform3D(-2.2, 0, -1.9233e-07, 0, 2.1, 0, 1.9233e-07, 0, -2.2, 0, 5.5, -12.3)
+
+[node name="CaveRockLeft" parent="." instance=ExtResource("cave_rock_m")]
+transform = Transform3D(1.5588, 0, 0.9, 0, 1.8, 0, -0.9, 0, 1.5588, -3.4, 5.5, -10.8)
+
+[node name="CaveCollision" type="StaticBody3D" parent="."]
+editor_description = "Va chạm của mỏm đá quanh cửa hang: khối lồi tính từ đỉnh model thật, lưu theo toạ độ phòng (không đi theo model). Dời hay xoay model cửa hang, đá, cây, tinh thể, đuốc trong Visual/CaveGate thì phải tính lại khối lồi tương ứng. Lỗ vòm x -1..1 để trống."
+
+[node name="CaveJambR" type="CollisionShape3D" parent="CaveCollision"]
+editor_description = "Khối lồi bọc má phải cửa hang (đỉnh model, phần thấp hơn 2,4 m). Lỗ cửa x -1..1 để trống."
+shape = SubResource("HullCaveJambR")
+
+[node name="CaveJambL" type="CollisionShape3D" parent="CaveCollision"]
+editor_description = "Khối lồi bọc má trái cửa hang (đỉnh model, phần thấp hơn 2,4 m). Lỗ cửa x -1..1 để trống."
+shape = SubResource("HullCaveJambL")
+
+[node name="CaveRockBack" type="CollisionShape3D" parent="CaveCollision"]
+editor_description = "Khối lồi bọc tảng đá sau cửa hang (đỉnh model)."
+shape = SubResource("HullCaveRockBack")
+
+[node name="CaveRockLeft" type="CollisionShape3D" parent="CaveCollision"]
+editor_description = "Khối lồi bọc tảng đá trái cửa hang (đỉnh model, theo hướng xoay)."
+shape = SubResource("HullCaveRockLeft")
+
+[node name="PineCanopy5" type="CollisionShape3D" parent="CaveCollision"]
+editor_description = "Khối lồi bọc tán thấp (dưới 2,3 m) của cây thông lớn cạnh cửa hang; thân vẫn có PineTrunk5."
+shape = SubResource("HullPineCanopy5")
+
+[node name="CaveCrystalL1" type="CollisionShape3D" parent="CaveCollision"]
+editor_description = "Khối lồi bọc CaveCrystalL1 (đỉnh model)."
+shape = SubResource("HullCaveCrystalL1")
+
+[node name="CaveCrystalL2" type="CollisionShape3D" parent="CaveCollision"]
+editor_description = "Khối lồi bọc CaveCrystalL2 (đỉnh model)."
+shape = SubResource("HullCaveCrystalL2")
+
+[node name="CaveCrystalR1" type="CollisionShape3D" parent="CaveCollision"]
+editor_description = "Khối lồi bọc CaveCrystalR1 (đỉnh model)."
+shape = SubResource("HullCaveCrystalR1")
+
+[node name="CaveCrystalR2" type="CollisionShape3D" parent="CaveCollision"]
+editor_description = "Khối lồi bọc CaveCrystalR2 (đỉnh model)."
+shape = SubResource("HullCaveCrystalR2")
+
+[node name="CaveTorchL" type="CollisionShape3D" parent="CaveCollision"]
+editor_description = "Khối lồi bọc CaveTorchL (đỉnh model)."
+shape = SubResource("HullCaveTorchL")
+
+[node name="CaveTorchR" type="CollisionShape3D" parent="CaveCollision"]
+editor_description = "Khối lồi bọc CaveTorchR (đỉnh model)."
+shape = SubResource("HullCaveTorchR")
+
+[node name="CaveRockS1" type="CollisionShape3D" parent="CaveCollision"]
+editor_description = "Khối lồi bọc CaveRockS1 (đỉnh model)."
+shape = SubResource("HullCaveRockS1")
+
+[node name="CaveRockS2" type="CollisionShape3D" parent="CaveCollision"]
+editor_description = "Khối lồi bọc CaveRockS2 (đỉnh model)."
+shape = SubResource("HullCaveRockS2")
+
+[node name="CaveLight" type="OmniLight3D" parent="."]
+editor_description = "Đèn xanh băng ở miệng hang cho dễ thấy lối vào (luật map 13)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, -8.4)
+light_color = Color(0.6, 0.85, 1, 1)
+light_energy = 1.4
+omni_range = 6.0
+
+[node name="CaveCrystalLightL" type="OmniLight3D" parent="."]
+editor_description = "Ánh xanh của tinh thể cạnh cửa hang."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 6.7, -8.4)
+light_color = Color(0.5, 0.85, 1, 1)
+light_energy = 1.0
+omni_range = 3.5
+
+[node name="CaveCrystalLightR" type="OmniLight3D" parent="."]
+editor_description = "Ánh xanh của tinh thể cạnh cửa hang."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 6.7, -8.35)
+light_color = Color(0.5, 0.85, 1, 1)
+light_energy = 1.0
+omni_range = 3.5
 
 [node name="Encounter" type="Node3D" parent="." unique_id=538407017 instance=ExtResource("25_a4i30")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 7)
-editor_description = "Trận 3 đợt: đợt 1 (2 chim cánh cụt + 2 người tuyết); đợt 2 (2 chồn tuyết + 2 chim cánh cụt); đợt 3 (yeti, 2 chồn tuyết, người tuyết)."
+editor_description = "Trận 3 đợt: đợt 1 (2 chim cánh cụt + 2 người tuyết); đợt 2 (2 chồn tuyết, 2 chim cánh cụt, 1 pháo tuyết trên thềm cao 5.5 m phía đông); đợt 3 (yeti, 2 chồn tuyết, người tuyết)."
 persistent_id = &"zone_3_ice.t1.room_04"
 trigger_size = Vector3(16, 4, 14)
 
@@ -1785,6 +2055,9 @@ position = Vector3(-10, 0, 3)
 [node name="PenguinEast" parent="Encounter/Waves/Wave2" instance=ExtResource("40_penguin")]
 position = Vector3(10, 0, 3)
 
+[node name="MortarTerrace" parent="Encounter/Waves/Wave2" instance=ExtResource("w_mortar")]
+position = Vector3(8, 2.5, -15)
+
 [node name="Wave3" type="Node3D" parent="Encounter/Waves"]
 
 [node name="Yeti" parent="Encounter/Waves/Wave3" instance=ExtResource("w_yeti")]
@@ -1810,3 +2083,96 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 18.6
 collision_mask = 0
 script = ExtResource("28_sn37k")
 encounter = NodePath("../Encounter")
+
+[node name="RampR1WallL" type="CollisionShape3D" parent="Collision"]
+; tường vô hình mép dốc: chỉ đi lên/xuống
+transform = Transform3D(-1, 0, 0, 0, 0.967628, 0.25238, 0, 0.25238, -0.967628, -11.325, 3.44252, -0.279523)
+shape = SubResource("WallShape_RampR1")
+
+[node name="RampR1RimL" type="MeshInstance3D" parent="Visual"]
+; gờ tuyết mép dốc (báo hiệu có chắn)
+transform = Transform3D(-1, 0, 0, 0, 0.967628, 0.25238, 0, 0.25238, -0.967628, -11.45, 4.44402, -0.018309)
+cast_shadow = 0
+mesh = SubResource("RimMesh_RampR1")
+
+[node name="RampR1WallR" type="CollisionShape3D" parent="Collision"]
+; tường vô hình mép dốc: chỉ đi lên/xuống
+transform = Transform3D(-1, 0, 0, 0, 0.967628, 0.25238, 0, 0.25238, -0.967628, -15.675, 3.44252, -0.279523)
+shape = SubResource("WallShape_RampR1")
+
+[node name="RampR1RimR" type="MeshInstance3D" parent="Visual"]
+; gờ tuyết mép dốc (báo hiệu có chắn)
+transform = Transform3D(-1, 0, 0, 0, 0.967628, 0.25238, 0, 0.25238, -0.967628, -15.55, 4.44402, -0.018309)
+cast_shadow = 0
+mesh = SubResource("RimMesh_RampR1")
+
+[node name="RampR2WallL" type="CollisionShape3D" parent="Collision"]
+; tường vô hình mép dốc: chỉ đi lên/xuống
+transform = Transform3D(-1, 0, 0, 0, 0.964715, 0.263298, 0, 0.263298, -0.964715, 14.775, 5.94499, -11.5988)
+shape = SubResource("WallShape_RampR2")
+
+[node name="RampR2RimL" type="MeshInstance3D" parent="Visual"]
+; gờ tuyết mép dốc (báo hiệu có chắn)
+transform = Transform3D(-1, 0, 0, 0, 0.964715, 0.263298, 0, 0.263298, -0.964715, 14.65, 6.94347, -11.3263)
+cast_shadow = 0
+mesh = SubResource("RimMesh_RampR2")
+
+[node name="RampR2WallR" type="CollisionShape3D" parent="Collision"]
+; tường vô hình mép dốc: chỉ đi lên/xuống
+transform = Transform3D(-1, 0, 0, 0, 0.964715, 0.263298, 0, 0.263298, -0.964715, 10.425, 5.94499, -11.5988)
+shape = SubResource("WallShape_RampR2")
+
+[node name="RampR2RimR" type="MeshInstance3D" parent="Visual"]
+; gờ tuyết mép dốc (báo hiệu có chắn)
+transform = Transform3D(-1, 0, 0, 0, 0.964715, 0.263298, 0, 0.263298, -0.964715, 10.55, 6.94347, -11.3263)
+cast_shadow = 0
+mesh = SubResource("RimMesh_RampR2")
+
+[node name="RampR3WallL" type="CollisionShape3D" parent="Collision"]
+; tường vô hình mép dốc: chỉ đi lên/xuống
+transform = Transform3D(0, 0.257346, -0.966319, 0, 0.966319, 0.257346, 1, 0, 0, 6.53126, 8.44363, -18.975)
+shape = SubResource("WallShape_RampR3")
+
+[node name="RampR3RimL" type="MeshInstance3D" parent="Visual"]
+; gờ tuyết mép dốc (báo hiệu có chắn)
+transform = Transform3D(0, 0.257346, -0.966319, 0, 0.966319, 0.257346, 1, 0, 0, 6.79761, 9.44377, -18.85)
+cast_shadow = 0
+mesh = SubResource("RimMesh_RampR3")
+
+[node name="RampR3WallR" type="CollisionShape3D" parent="Collision"]
+; tường vô hình mép dốc: chỉ đi lên/xuống
+transform = Transform3D(0, 0.257346, -0.966319, 0, 0.966319, 0.257346, 1, 0, 0, 6.53126, 8.44363, -14.625)
+shape = SubResource("WallShape_RampR3")
+
+[node name="RampR3RimR" type="MeshInstance3D" parent="Visual"]
+; gờ tuyết mép dốc (báo hiệu có chắn)
+transform = Transform3D(0, 0.257346, -0.966319, 0, 0.966319, 0.257346, 1, 0, 0, 6.79761, 9.44377, -14.75)
+cast_shadow = 0
+mesh = SubResource("RimMesh_RampR3")
+
+[node name="SlipRampR1" parent="." instance=ExtResource("slip_slope")]
+; dốc băng trơn: quán tính + đứng yên thì tuột
+transform = Transform3D(-1, 0, 0, 0, 0.967628, 0.25238, 0, 0.25238, -0.967628, -13.5, 5.0391, 0.136904)
+
+[node name="Shape" parent="SlipRampR1" index="0"]
+shape = SubResource("SlipShape_RampR1")
+
+[node name="SlipRampR2" parent="." instance=ExtResource("slip_slope")]
+; dốc băng trơn: quán tính + đứng yên thì tuột
+transform = Transform3D(-1, 0, 0, 0, 0.964715, 0.263298, 0, 0.263298, -0.964715, 12.6, 7.53677, -11.1644)
+
+[node name="Shape" parent="SlipRampR2" index="0"]
+shape = SubResource("SlipShape_RampR2")
+
+[node name="SlipRampR3" parent="." instance=ExtResource("slip_slope")]
+; dốc băng trơn: quán tính + đứng yên thì tuột
+transform = Transform3D(0, 0.257346, -0.966319, 0, 0.966319, 0.257346, 1, 0, 0, 6.95588, 10.0381, -16.8)
+
+[node name="Shape" parent="SlipRampR3" index="0"]
+shape = SubResource("SlipShape_RampR4")
+
+[editable path="Visual/CaveGate/CaveTorchL"]
+[editable path="Visual/CaveGate/CaveTorchR"]
+[editable path="SlipRampR1"]
+[editable path="SlipRampR2"]
+[editable path="SlipRampR3"]

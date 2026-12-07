@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://objects/core/encounter/encounter.tscn" id="1_base"]
+[ext_resource type="Script" path="res://objects/core/encounter/survival_encounter/summon_trial_encounter.gd" id="2_script"]
+
+[node name="Encounter" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+
+[node name="SpawnPoints" type="Node3D" parent="." index="2"]
+editor_description = "Mỗi node con (Marker3D) là một chỗ quái có thể được triệu hồi. Không có thì quái ra ở gốc trận."

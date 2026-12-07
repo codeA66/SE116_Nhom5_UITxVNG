@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://levels/zone_3_ice/_shared/ice_floor_mat.tres" id="1_floor"]
+[ext_resource type="Material" path="res://levels/zone_3_ice/_shared/ice_wall_mat.tres" id="2_wall"]
+[ext_resource type="Material" path="res://levels/zone_3_ice/_shared/materials/ice_dark_stone_mat.tres" id="4_dark"]
+[ext_resource type="PackedScene" path="res://objects/ice_hazards/ice_chute/ice_chute.tscn" id="5_chute"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_lantern_post.tscn" id="6_lantern"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/mechanics/ice_chute_ramp_12m.glb" id="7_ramp"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/mechanics/ice_chute_wall_south_14m.glb" id="8_wall_s"]
+
+[sub_resource type="BoxShape3D" id="Shape_land"]
+size = Vector3(2, 1, 8.72)
+
+[sub_resource type="BoxMesh" id="Mesh_land"]
+size = Vector3(2, 1, 8.72)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_slope"]
+points = PackedVector3Array(-6, -2.8, -4.3, -6, -2.8, 4.3, -6, -2, -4.3, -6, -2, 4.3, 6, 1.2, -4.3, 6, 1.2, 4.3, 6, 2, -4.3, 6, 2, 4.3)
+
+[sub_resource type="BoxMesh" id="Mesh_pier_bot"]
+size = Vector3(2.4, 6.4, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_pier_top"]
+size = Vector3(2.4, 10.4, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_wN"]
+size = Vector3(14.64, 8.35, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_wN"]
+size = Vector3(14.64, 8.35, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_wSH"]
+size = Vector3(7.28, 3.4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_wSL"]
+size = Vector3(7.28, 3.35, 0.6)
+
+[node name="IceChuteBridge16m" type="Node3D"]
+
+[node name="TopLanding" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 3.5, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="TopLanding"]
+material_override = ExtResource("1_floor")
+mesh = SubResource("Mesh_land")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TopLanding"]
+shape = SubResource("Shape_land")
+
+[node name="BottomLanding" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, -0.5, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="BottomLanding"]
+material_override = ExtResource("1_floor")
+mesh = SubResource("Mesh_land")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BottomLanding"]
+shape = SubResource("Shape_land")
+
+[node name="ChuteSlope" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ChuteSlope"]
+shape = SubResource("Shape_slope")
+
+[node name="RampVisual" parent="." instance=ExtResource("7_ramp")]
+
+[node name="IceChuteRamp12m" parent="RampVisual" index="0"]
+material_override = ExtResource("1_floor")
+
+[node name="Pier_Bot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -5.2, 0)
+cast_shadow = 0
+material_override = ExtResource("4_dark")
+mesh = SubResource("Mesh_pier_bot")
+
+[node name="Pier_Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -3.2, 0)
+cast_shadow = 0
+material_override = ExtResource("4_dark")
+mesh = SubResource("Mesh_pier_top")
+
+[node name="Wall_N" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.025, -4.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Wall_N"]
+material_override = ExtResource("2_wall")
+mesh = SubResource("Mesh_wN")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall_N"]
+shape = SubResource("Shape_wN")
+
+[node name="Wall_S_High" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.68, 3.5, 4.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall_S_High"]
+shape = SubResource("Shape_wSH")
+
+[node name="Wall_S_Low" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.68, 1.525, 4.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall_S_Low"]
+shape = SubResource("Shape_wSL")
+
+[node name="Wall_S_Visual" parent="." instance=ExtResource("8_wall_s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.7)
+
+[node name="IceChuteWallSouth14m" parent="Wall_S_Visual" index="0"]
+material_override = ExtResource("2_wall")
+
+[node name="Lantern_Top" parent="." instance=ExtResource("6_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 4, -3.5)
+
+[node name="Lantern_Bot" parent="." instance=ExtResource("6_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0, 3.4)
+
+[node name="ReturnChute" parent="." instance=ExtResource("5_chute")]
+transform = Transform3D(0.948683, -0.316228, 0, 0.316228, 0.948683, 0, 0, 0, 1, -0.0158, 2.0474, 0)
+zone_size = Vector3(11, 2, 6)
+show_visual = false
+slide_direction = Vector3(-1, 0, 0)
+push_speed = 10.0
+
+[editable path="RampVisual"]
+[editable path="Wall_S_Visual"]

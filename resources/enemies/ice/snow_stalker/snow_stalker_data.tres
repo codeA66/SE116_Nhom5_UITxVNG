@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SnowStalkerData" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/ice/snow_stalker/snow_stalker_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://resources/enemies/ice/snow_stalker/snow_stalker_movement.tres" id="2_move"]
+[ext_resource type="Resource" path="res://resources/enemies/ice/snow_stalker/snow_stalker_attack.tres" id="3_attack"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Snow Stalker"
+max_health = 3
+movement = ExtResource("2_move")
+detect_range = 8.0
+lose_range = 13.0
+leash_range = 16.0
+attack = ExtResource("3_attack")
+attack_range = 1.6
+hitbox_reach = 1.4
+attack_cooldown = 1.0
+snow_speed_mult = 1.35
+normal_speed_mult = 0.85
+anim_idle = &"idle"
+anim_walk = &"walk"
+anim_run = &"run"
+anim_attack = &"attack"
+anim_hurt = &"FoxActions/Hurt"
+anim_death = &"death"
+snow_anim_speed_mult = 1.35
+normal_anim_speed_mult = 1.0

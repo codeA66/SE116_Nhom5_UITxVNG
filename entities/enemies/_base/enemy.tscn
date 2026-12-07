@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://entities/enemies/_base/states/status/hurt.gd" id="10_hurt"]
 [ext_resource type="Script" path="res://entities/enemies/_base/states/status/dead.gd" id="11_dead"]
 [ext_resource type="Script" path="res://entities/enemies/_base/states/status/blown.gd" id="12_blown"]
+[ext_resource type="Script" path="res://entities/enemies/_base/states/status/frozen.gd" id="frozen_state"]
+[ext_resource type="PackedScene" path="res://assets/vfx/ice/frozen_shell/frozen_shell.tscn" id="frozen_shell"]
 [ext_resource type="Script" path="res://components/feedback/hit_feedback/hit_feedback_component.gd" id="13_feedback"]
 [ext_resource type="Resource" path="res://resources/feedback/hit/enemy_hit.tres" id="14_feedbackdata"]
 [ext_resource type="Script" path="res://components/feedback/death_effect/death_effect_component.gd" id="15_death"]
@@ -30,6 +32,11 @@ radius = 1.5
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flash"]
 shading_mode = 0
 albedo_color = Color(1, 1, 1, 0.85)
+transparency = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_frozen"]
+shading_mode = 0
+albedo_color = Color(0.6, 0.9, 1, 0.22)
 transparency = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_telegraph"]
@@ -69,6 +76,7 @@ script = ExtResource("2_enemy")
 data = ExtResource("3_data")
 hit_flash_material = SubResource("StandardMaterial3D_flash")
 telegraph_material = SubResource("StandardMaterial3D_telegraph")
+frozen_material = SubResource("StandardMaterial3D_frozen")
 
 [node name="Body" type="MeshInstance3D" parent="Model/Visual"]
 editor_description = "Hình tạm: thay bằng model thật ở quái kế thừa."
@@ -125,6 +133,9 @@ script = ExtResource("11_dead")
 [node name="Blown" type="Node" parent="StateMachine"]
 script = ExtResource("12_blown")
 
+[node name="Frozen" type="Node" parent="StateMachine"]
+script = ExtResource("frozen_state")
+
 [node name="HitFeedbackComponent" type="Node" parent="." node_paths=PackedStringArray("hurtbox", "squash_stretch")]
 script = ExtResource("13_feedback")
 hurtbox = NodePath("../HurtboxComponent")
@@ -155,6 +166,8 @@ match_shape_of = NodePath("../HurtboxComponent/CollisionShape3D")
 [node name="BurningVfx" parent="." node_paths=PackedStringArray("burnable") instance=ExtResource("burn_vfx")]
 burnable = NodePath("../BurnableComponent")
 
+
+[node name="FrozenShell" parent="." instance=ExtResource("frozen_shell")]
 
 [node name="LootDropComponent" type="Node" parent="." node_paths=PackedStringArray("health", "body")]
 script = ExtResource("jade_drop")

@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_2/props/light_puzzle/light_receiver/light_receiver.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/light_receiver.glb" id="2_model"]
+
+[sub_resource type="CylinderShape3D" id="BodyShape"]
+height = 1.7
+radius = 0.45
+
+[node name="LightReceiver" type="Node3D"]
+editor_description = "Bệ nhận sáng: thân world + light_beam, hấp thụ tia. Tia giữ đủ charge_time thì đặt unlock_flag."
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1025
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("BodyShape")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+light_color = Color(0.62, 0.93, 1, 1)
+light_energy = 0.3
+omni_range = 6.0
+
+[node name="ChargeTimer" type="Timer" parent="."]
+one_shot = true

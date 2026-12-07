@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/rooms/side/room_05_key.tscn" id="9_5acal"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/rooms/main/room_06_rest.tscn" id="10_e2wkd"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/rooms/side/room_07_combat.tscn" id="room_07"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/rooms/side/room_08_ice_trial.tscn" id="room_08"]
 
 [sub_resource type="Environment" id="Environment_t8wjs"]
 background_mode = 1
@@ -100,3 +101,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -124, 0, -220)
 
 [node name="Room07Combat" parent="." instance=ExtResource("room_07")]
 position = Vector3(84, 0, -84)
+
+[node name="Room08IceTrial" parent="." instance=ExtResource("room_08")]
+position = Vector3(-200, 0, -120)

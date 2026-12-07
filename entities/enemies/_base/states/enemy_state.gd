@@ -9,6 +9,7 @@ const CHASE := &"Chase"
 const ATTACK := &"Attack"
 const HURT := &"Hurt"
 const BLOWN := &"Blown"
+const FROZEN := &"Frozen"
 const DEAD := &"Dead"
 
 ## Tên animation mặc định; model nào có clip trùng tên thì tự chạy, không có thì bỏ qua

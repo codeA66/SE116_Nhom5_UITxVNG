@@ -1,0 +1,285 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/_base/zone_root.gd" id="1"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/ice_lighting.tscn" id="2"]
+[ext_resource type="Script" path="res://objects/core/spawn_point/spawn_point.gd" id="3"]
+[ext_resource type="PackedScene" path="res://objects/core/checkpoint/ice/ice_checkpoint.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://objects/core/portal/portal.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://objects/core/encounter/encounter.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://objects/gates/stone_gate/stone_gate.tscn" id="7"]
+[ext_resource type="Script" path="res://objects/wind_puzzle/flag_source/flag_source.gd" id="8"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_3/rooms/wing_a/room_01_hub.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_3/rooms/wing_a/room_02_main_ice.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_3/rooms/wing_a/room_03_side_pillars.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_3/rooms/wing_a/room_04_icicle_yard.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_3/rooms/wing_a/room_05_super_slip.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_3/rooms/wing_b/room_06_wave_hall.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_3/rooms/wing_b/room_07_chain_bonus.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_3/rooms/wing_b/room_08_key_shrine.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_3/rooms/wing_b/room_09_chute_loop.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://entities/enemies/ice/ice_charger/ice_charger.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://entities/enemies/ice/frost_caster/frost_caster.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_backdrop.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://objects/ice_hazards/icicle_tremor_controller/icicle_tremor_controller.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_connectors/bridges/ice_bridge_16m.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_connectors/bridges/ice_bridge_24m.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_connectors/bridges/ice_corridor_turn_l.tscn" id="24"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_connectors/bridges/ice_stair_bridge_12m.tscn" id="25"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_connectors/fillers/filler_guard_post_18m.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_connectors/fillers/filler_treasure_shrine_16m.tscn" id="27"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_connectors/fillers/filler_overlook_14m.tscn" id="28"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_connectors/fillers/ice_soul_jade_chest.tscn" id="29"]
+[ext_resource type="PackedScene" path="res://objects/ice_puzzle/deep_snow/deep_snow.tscn" id="31"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_3/tier_3_deco.tscn" id="32"]
+
+[node name="Zone3IceTier3" type="Node3D"]
+script = ExtResource("1")
+
+[node name="IceLighting" parent="." instance=ExtResource("2")]
+
+[node name="IceBackdrop" parent="." instance=ExtResource("20")]
+
+[node name="Tier3Deco" parent="." instance=ExtResource("32")]
+
+[node name="IcicleTremorController" parent="." instance=ExtResource("21")]
+
+[node name="Rooms" type="Node3D" parent="."]
+
+[node name="room_01_hub" parent="Rooms" instance=ExtResource("9")]
+[node name="room_02_main_ice" parent="Rooms" instance=ExtResource("10")]
+[node name="room_03_side_pillars" parent="Rooms" instance=ExtResource("11")]
+[node name="room_04_icicle_yard" parent="Rooms" instance=ExtResource("12")]
+[node name="room_05_super_slip" parent="Rooms" instance=ExtResource("13")]
+[node name="room_06_wave_hall" parent="Rooms" instance=ExtResource("14")]
+[node name="room_07_chain_bonus" parent="Rooms" instance=ExtResource("15")]
+[node name="room_08_key_shrine" parent="Rooms" instance=ExtResource("16")]
+[node name="room_09_chute_loop" parent="Rooms" instance=ExtResource("17")]
+
+[node name="Connectors" type="Node3D" parent="."]
+
+[node name="Bridge_HubToMain" parent="Connectors" instance=ExtResource("22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 24)
+
+[node name="Bridge_HubToPillars" parent="Connectors" instance=ExtResource("22")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20, 0, 42)
+
+[node name="Bridge_HubToWest" parent="Connectors" instance=ExtResource("22")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20, 0, 42)
+
+[node name="WestGuardPost" parent="Connectors" instance=ExtResource("26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 0, 42)
+
+[node name="WestSnowPatch_1" parent="Connectors" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41, 0, 37.5)
+zone_size = Vector3(4.2, 2, 3.8)
+
+[node name="WestSnowPatch_2" parent="Connectors" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 0, 38.5)
+zone_size = Vector3(4, 2, 3.6)
+
+[node name="WestSnowPatch_3" parent="Connectors" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.5, 0, 42.5)
+zone_size = Vector3(3.8, 2, 3.8)
+
+[node name="WestSnowPatch_4" parent="Connectors" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.5, 0, 45.5)
+zone_size = Vector3(3.8, 2, 3.8)
+
+[node name="Bridge_WestNorth" parent="Connectors" instance=ExtResource("22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 0, 25)
+
+[node name="Corridor_WestTurn" parent="Connectors" instance=ExtResource("24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 0, 11)
+
+[node name="WestTreasureShrine" parent="Connectors" instance=ExtResource("27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 0, 11)
+
+[node name="StairBridge_03To04" parent="Connectors" instance=ExtResource("25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 0, 19)
+
+[node name="Bridge_04ToOverlook" parent="Connectors" instance=ExtResource("22")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 58, 2, 7)
+
+[node name="Overlook_Slip" parent="Connectors" instance=ExtResource("28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73, 2, 7)
+
+[node name="StairBridge_05To06" parent="Connectors" instance=ExtResource("25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, 2, -19)
+
+[node name="Bridge_06To07" parent="Connectors" instance=ExtResource("22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 4, -55)
+
+[node name="Bridge_06To08" parent="Connectors" instance=ExtResource("23")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 68, 4, -33)
+
+[node name="Start" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 48)
+script = ExtResource("3")
+spawn_id = &"start"
+
+[node name="PortalTier3Exit" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30.5)
+portal_id = &"t3_exit"
+target_zone = ""
+target_portal_id = &""
+rift_tint = Color(0.45, 0.88, 1, 1)
+
+[node name="CheckpointHub" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 44)
+checkpoint_id = &"zone_3_ice.t3.cp_hub"
+
+[node name="CheckpointSlip" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73, 2, 7)
+checkpoint_id = &"zone_3_ice.t3.cp_slip"
+
+[node name="ChestWestShrine" parent="." instance=ExtResource("29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -51, 0.06, 11)
+persistent_id = &"zone_3_ice.t3.chest_west"
+
+[node name="ChestNorthBonus" parent="." instance=ExtResource("29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 4, -83.5)
+persistent_id = &"zone_3_ice.t3.chest_bonus"
+
+[node name="SoulJadeReward" parent="ChestNorthBonus" index="3"]
+amount = 40
+
+[node name="EncounterMain" parent="." instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+persistent_id = &"zone_3_ice.t3.enc_main"
+trigger_size = Vector3(22, 4, 28)
+
+[node name="IceCharger_1" parent="EncounterMain/Enemies" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -15)
+
+[node name="IceCharger_2" parent="EncounterMain/Enemies" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -15)
+
+[node name="FrostCaster_1" parent="EncounterMain/Enemies" instance=ExtResource("19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18)
+
+[node name="EncounterPillars" parent="." instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0, 42)
+persistent_id = &"zone_3_ice.t3.enc_pillars"
+trigger_size = Vector3(22, 4, 16)
+
+[node name="IceCharger_1" parent="EncounterPillars/Enemies" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -5)
+
+[node name="IceCharger_2" parent="EncounterPillars/Enemies" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -5)
+
+[node name="FrostCaster_1" parent="EncounterPillars/Enemies" instance=ExtResource("19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 3)
+
+[node name="EncounterIcicles" parent="." instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 2, 7)
+persistent_id = &"zone_3_ice.t3.enc_icicles"
+trigger_size = Vector3(24, 4, 18)
+
+[node name="IceCharger_1" parent="EncounterIcicles/Enemies" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -2)
+
+[node name="FrostCaster_1" parent="EncounterIcicles/Enemies" instance=ExtResource("19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -5)
+
+[node name="FrostCaster_2" parent="EncounterIcicles/Enemies" instance=ExtResource("19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 5)
+
+[node name="EncounterArena" parent="." instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, 2, 7)
+persistent_id = &"zone_3_ice.t3.enc_arena"
+trigger_size = Vector3(26, 4, 20)
+
+[node name="IceCharger_1" parent="EncounterArena/Enemies" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -10.5)
+
+[node name="IceCharger_2" parent="EncounterArena/Enemies" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -10.5)
+
+[node name="IceCharger_3" parent="EncounterArena/Enemies" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 0)
+
+[node name="FrostCaster_1" parent="EncounterArena/Enemies" instance=ExtResource("19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10.5)
+
+[node name="EncounterWaveHall" parent="." instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 4, -33)
+persistent_id = &"zone_3_ice.t3.enc_wave"
+trigger_size = Vector3(24, 4, 20)
+
+[node name="IceCharger_1" parent="EncounterWaveHall/Enemies" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -9)
+
+[node name="FrostCaster_1" parent="EncounterWaveHall/Enemies" instance=ExtResource("19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0)
+
+[node name="FrostCaster_2" parent="EncounterWaveHall/Enemies" instance=ExtResource("19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
+
+[node name="EncounterBonus" parent="." instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 4, -75)
+persistent_id = &"zone_3_ice.t3.enc_bonus"
+trigger_size = Vector3(22, 4, 18)
+
+[node name="FrostCaster_1" parent="EncounterBonus/Enemies" instance=ExtResource("19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -5)
+
+[node name="FrostCaster_2" parent="EncounterBonus/Enemies" instance=ExtResource("19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -5)
+
+[node name="IceCharger_1" parent="EncounterBonus/Enemies" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 3)
+
+[node name="FrostCaster_3" parent="EncounterBonus/Enemies" instance=ExtResource("19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 3)
+
+[node name="EncounterKey" parent="." instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 4, -26)
+persistent_id = &"zone_3_ice.t3.enc_key"
+trigger_size = Vector3(20, 4, 20)
+
+[node name="IceCharger_1" parent="EncounterKey/Enemies" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -7)
+
+[node name="IceCharger_2" parent="EncounterKey/Enemies" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -7)
+
+[node name="FrostCaster_1" parent="EncounterKey/Enemies" instance=ExtResource("19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9)
+
+[node name="EncounterWestAmbush" parent="." instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 0, 42)
+persistent_id = &"zone_3_ice.t3.enc_west_guard"
+trigger_size = Vector3(14, 4, 14)
+
+[node name="IceCharger_1" parent="EncounterWestAmbush/Enemies" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -1)
+
+[node name="FrostCaster_2" parent="EncounterWestAmbush/Enemies" instance=ExtResource("19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -1)
+
+[node name="FrostCaster_1" parent="EncounterWestAmbush/Enemies" instance=ExtResource("19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 5)
+
+[node name="EncounterWestShrine" parent="." instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 0, 11)
+persistent_id = &"zone_3_ice.t3.enc_west_shrine"
+trigger_size = Vector3(12, 4, 12)
+
+[node name="IceCharger_2" parent="EncounterWestShrine/Enemies" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+
+[node name="IceCharger_1" parent="EncounterWestShrine/Enemies" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+
+[node name="GateTier3Exit_Source" type="Node" parent="."]
+script = ExtResource("8")
+flag = &"zone_3_ice.t3.enc_key"
+
+[node name="GateTier3Exit" parent="." node_paths=PackedStringArray("sources") instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -22)
+sources = [NodePath("../GateTier3Exit_Source")]
+persistent_id = &"zone_3_ice.t3.gate_exit"
+sink_depth = 3.3
+
+[editable path="ChestNorthBonus"]

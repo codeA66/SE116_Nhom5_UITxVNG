@@ -311,6 +311,24 @@ func _skill_tests() -> void:
 	_check(fire_slot.is_cooling_down() and not _slot.is_cooling_down(),"signal chung lọc đúng id, không làm ô gió hồi lại")
 	await wait_seconds(0.5)
 	_check(not fire_slot.is_cooling_down(),"ô lửa kết thúc cooldown từ signal chung")
+	# Ô Băng Giá (phím V): ẩn khi chưa nhận, hiện khi có kỹ năng, nhận cooldown đúng id, nằm bên phải ô lửa
+	var ice_slot: Slot = actor.get_node_or_null("HUD/GameHud/SkillCluster/IceSlot") as Slot
+	_check(ice_slot != null,"HUD có ô Băng Giá")
+	if ice_slot != null:
+		_check(ice_slot.input_action == &"skill_ice","ô băng dùng phím skill_ice")
+		_check(hud_style.texture_overrides.has(&"ice_age") and hud_style.glyphs.has(&"ice_age"),"style có icon + glyph băng")
+		_check(ice_slot.position.x > fire_slot.position.x,"ô băng nằm bên phải ô lửa")
+		var had_ice: bool = GameState.has_ability(&"ice_age")
+		if not had_ice:
+			_check(not bool(ice_slot.call(&"is_available")),"chưa nhận Băng Giá thì ô băng rỗng")
+			GameState.unlock_ability(load("res://abilities/ice_age/ice_age.tres") as AbilityData)
+			await get_tree().process_frame
+		_check(bool(ice_slot.call(&"is_available")),"nhận Băng Giá thì ô băng hiện icon")
+		actor.skill_cooldown_started.emit(&"ice_age",0.3)
+		_check(ice_slot.is_cooling_down() and not fire_slot.is_cooling_down(),"cooldown băng chỉ chạy trên ô băng")
+		await _shot("skill_ice_slot")
+		await wait_seconds(0.5)
+		_check(not ice_slot.is_cooling_down(),"ô băng hết cooldown")
 	_slot.set_active(true)
 	await wait_seconds(0.2)
 	_check(_slot.selected and _slot.scale.x>1.0,"active tăng scale/viền")

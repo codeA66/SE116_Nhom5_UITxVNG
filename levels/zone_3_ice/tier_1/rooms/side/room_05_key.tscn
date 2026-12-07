@@ -21,8 +21,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_spike_sea_m.glb" id="19_wy2kc"]
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/mtn_peak_s.glb" id="20_d2cdw"]
 [ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/snow_bank_corner_pier.glb" id="21_bwi3w"]
-[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ice_warp_boat.tscn" id="22_fju1c"]
-[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/ice_warp_boat.gd" id="23_6kgy1"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_warp/boat/ice_warp_boat.tscn" id="22_fju1c"]
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_1/props/ice_warp/boat/ice_warp_boat.gd" id="23_6kgy1"]
 [ext_resource type="PackedScene" path="res://objects/core/encounter/survival_encounter/survival_encounter.tscn" id="24_htm0r"]
 [ext_resource type="Script" path="res://objects/core/encounter/survival_encounter/survival_encounter.gd" id="25_ntq72"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/props/ice_key_crystal/ice_key_crystal.tscn" id="26_7gxt0"]
@@ -562,19 +562,19 @@ transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.965
 transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 8.6, 3, 0.5)
 
 [node name="ice_cliff_chunk_a" type="Node3D" parent="Visual" unique_id=1825509051 instance=ExtResource("16_htyq6")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.9, -0.3, -5)
+transform = Transform3D(-0, 0, 1, 0, 1, 0, -1, 0, -0, 12.9, -0.03937, -5)
 
 [node name="ice_cliff_chunk_b" type="Node3D" parent="Visual" unique_id=155326981 instance=ExtResource("17_65lhn")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.9, -0.3, 6)
+transform = Transform3D(-0, 0, 1, 0, 1, 0, -1, 0, -0, 12.9, -0.021336, 6)
 
 [node name="ice_cliff_chunk_b2" type="Node3D" parent="Visual" unique_id=1910363324 instance=ExtResource("17_65lhn")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5, -0.3, -12.9)
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 5, -0.021336, -12.9)
 
 [node name="ice_cliff_chunk_a2" type="Node3D" parent="Visual" unique_id=1136231214 instance=ExtResource("16_htyq6")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6, -0.3, -12.9)
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -6, -0.03937, -12.9)
 
 [node name="ice_cliff_chunk_a3" type="Node3D" parent="Visual" unique_id=1297117543 instance=ExtResource("16_htyq6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -0.3, 12.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -0.03937, 12.9)
 
 [node name="ice_spike_sea_l" type="Node3D" parent="Visual" unique_id=1119429295 instance=ExtResource("18_vs6i6")]
 transform = Transform3D(0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, 0.81915206, 22, 0, -12)
@@ -945,7 +945,7 @@ shape = SubResource("BoxShape3D_7cwb4")
 
 [node name="BoatSouth" type="Node3D" parent="." unique_id=1423278542 instance=ExtResource("22_fju1c")]
 editor_description = "Gốc đặt ở mặt nước đầu bến (y = mặt cầu tàu − 0,7), trục dài +Z hướng ra biển. Vùng bấm dài 10 m với tới người đứng sau tấm chắn cuối bến."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 24.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 25)
 script = ExtResource("23_6kgy1")
 target_name = &"ArriveHubEast"
 required_flag = &"zone_3_ice.t1.key_crystal"

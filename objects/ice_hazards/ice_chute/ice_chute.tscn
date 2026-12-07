@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/ice_hazards/ice_chute/ice_chute.gd" id="1_chute"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_chute"]
+size = Vector3(6, 2, 3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_chute"]
+albedo_color = Color(0.28, 0.62, 0.78, 1)
+roughness = 0.2
+
+[sub_resource type="BoxMesh" id="BoxMesh_chute"]
+material = SubResource("Mat_chute")
+size = Vector3(6, 0.08, 3)
+
+[node name="IceChute" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_chute")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape_chute")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_chute")

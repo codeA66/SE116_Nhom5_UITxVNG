@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/snow_mortar/mortar_attack.tres" id="mortar_data"]
 [ext_resource type="Script" path="res://components/core/object_pool/object_pool.gd" id="pool"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/ice/snow_mortar/projectile/mortar_shell.tscn" id="shell"]
+[ext_resource type="Material" path="res://resources/enemies/outline/ice_enemy_outline.tres" id="outline_mat"]
 
 [sub_resource type="Resource" id="stats"]
 script = ExtResource("data")
@@ -32,6 +33,7 @@ corpse_time = 1.0
 size = Vector3(2.2, 2.0, 1.5)
 
 [node name="SnowMortar" instance=ExtResource("base")]
+outline_material = ExtResource("outline_mat")
 script = ExtResource("script")
 data = SubResource("stats")
 chase_state = &"MortarAttack"

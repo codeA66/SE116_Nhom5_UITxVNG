@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/ice_hazards/warm_brazier/warm_brazier.gd" id="1_brazier"]
+[ext_resource type="Script" path="res://components/elements/cold/warm_zone.gd" id="2_warm"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/mechanics/warm_brazier.glb" id="3_model"]
+
+[sub_resource type="CylinderShape3D" id="CylShape_base"]
+radius = 0.45
+height = 0.8
+
+[sub_resource type="SphereShape3D" id="Sphere_warm"]
+radius = 3.5
+
+[node name="WarmBrazier" type="Node3D"]
+script = ExtResource("1_brazier")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("CylShape_base")
+
+[node name="VisualModel" parent="." instance=ExtResource("3_model")]
+
+[node name="WarmLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+light_color = Color(1, 0.65, 0.3, 1)
+light_energy = 2.0
+omni_range = 5.0
+
+[node name="WarmZone" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_warm")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WarmZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("Sphere_warm")
