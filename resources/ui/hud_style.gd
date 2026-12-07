@@ -85,6 +85,22 @@ const Glyph = preload("res://ui/hud/skills/glyphs/hud_glyph.gd")
 @export var energy_warn_time: float = 0.32
 @export var energy_shake: float = 4.0
 @export var energy_shake_speed: float = 45.0
+## Hồi linh lực: vòng sáng nở ra từ viền bình rồi tan, để mắt người chơi thấy ngay nhát chém vừa nạp
+@export var energy_gain_ring_time: float = 0.35
+## Vòng sáng nở thêm bao nhiêu px so với viền bình
+@export var energy_gain_ring_spread: float = 10.0
+## Độ dày vòng sáng, tính theo số lần nét chuẩn
+@export_range(0,8) var energy_gain_ring_width: float = 2.5
+## Bình phình thêm bao nhiêu phần lúc hồi (0,06 = 6%)
+@export_range(0,0.3) var energy_gain_bounce: float = 0.06
+@export var energy_gain_bounce_time: float = 0.25
+## Bọt nổi trong bình lúc đứng yên (0 = tắt)
+@export_range(0,8) var energy_bubble_count: int = 5
+## Số lượt nổi mỗi giây của một bọt (0,35 ≈ 3 giây từ đáy lên mặt)
+@export_range(0,3) var energy_bubble_speed: float = 0.35
+## Bán kính bọt, tính theo cỡ lòng bình
+@export_range(0,0.2) var energy_bubble_size: float = 0.035
+@export_range(0,1) var energy_bubble_opacity: float = 0.7
 @export var energy_label: String = "LINH LỰC"
 @export var energy_font_size: int = 12
 @export var energy_pip_diameter: float = 6.0

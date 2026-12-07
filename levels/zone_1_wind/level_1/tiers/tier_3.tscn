@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://bw2mjpgi3op5x" path="res://levels/_base/zone_root.gd" id="1_5r1qf"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/cung_dien_trong_may.ogg" id="wind_music"]
 [ext_resource type="PackedScene" path="res://levels/_base/tier_zone.tscn" id="26_t5yoq"]
 [ext_resource type="PackedScene" path="res://assets/vfx/wind/ambient/ambient_wind.tscn" id="28_riknd"]
 [ext_resource type="Resource" path="res://resources/world/zones/areas/wind/tier_3.tres" id="area_tier_3"]
@@ -52,6 +53,7 @@ size = Vector3(16, 9, 4)
 
 [node name="WindTier3" type="Node3D"]
 script = ExtResource("1_5r1qf")
+background_music = ExtResource("wind_music")
 default_spawn_id = &"level_1.tier3_entry"
 
 [node name="WindEnvironment" parent="." instance=ExtResource("wind_environment")]

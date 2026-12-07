@@ -40,10 +40,15 @@ var _duration: float = 0.0
 var _flow_direction: float = 0.0
 var _tutorial_attention: float = 0.0
 var _tutorial_tween: Tween
+## Thời gian từ lần hồi linh lực gần nhất (vòng sáng + bình nảy); INF = không có hiệu ứng
+var _gain_age: float = INF
 
 @export_group("Hướng dẫn")
 @export var tutorial_fade_time: float = 0.18
 @export var tutorial_font_size: int = 19
+
+## Chỗ cắm âm "ting" khi hồi; chưa gán stream thì im lặng
+@onready var _gain_sound: AudioStreamPlayer = $GainSound
 
 ## Khởi tạo hình trước, chờ component sẵn sàng trước khi đọc giá trị ban đầu.
 func _ready() -> void:
@@ -113,6 +118,7 @@ func apply_style() -> void:
 		_frame_rect.position = Vector2((size.x-_frame_rect.size.x)*0.5,0)
 		_surface.position = _frame_rect.position+vessel_uv.position*_frame_rect.size
 		_surface.size = vessel_uv.size*_frame_rect.size
+	_apply_bounce()
 	if not Engine.is_editor_hint():
 		$SpecialChargeRing.place_around(_frame_rect)
 	_material.set_shader_parameter(&"ink",style.empty_ink)
@@ -122,6 +128,10 @@ func apply_style() -> void:
 	_material.set_shader_parameter(&"wave_frequency",style.energy_wave_frequency)
 	_material.set_shader_parameter(&"idle_wave",clampf(style.energy_idle_wave,0,1))
 	_material.set_shader_parameter(&"facet_strength",clampf(style.energy_facet_strength,0.0,0.3))
+	_material.set_shader_parameter(&"bubble_count",clampi(style.energy_bubble_count,0,8))
+	_material.set_shader_parameter(&"bubble_speed",clampf(style.energy_bubble_speed,0.0,3.0))
+	_material.set_shader_parameter(&"bubble_size",clampf(style.energy_bubble_size,0.0,0.2))
+	_material.set_shader_parameter(&"bubble_opacity",clampf(style.energy_bubble_opacity,0.0,1.0))
 	_shell = style.glyphs.get(&"energy_shell")
 	_fox_head = style.glyphs.get(&"energy_fox_head")
 	_fox_cream = style.glyphs.get(&"energy_fox_cream")
@@ -182,6 +192,10 @@ func _refresh(current: int, max_value: int) -> void:
 	_age = 0.0
 	_flow_direction = signf(float(_unit_count - previous_units))
 	_duration = style.energy_drop_time if _flow_direction < 0.0 else style.energy_fill_time
+	if _flow_direction > 0.0:
+		_gain_age = 0.0
+		if _gain_sound.stream != null:
+			_gain_sound.play()
 	if _target>=1.0 and _from<_target: _ready_age = 0.0
 	elif _target<1.0: _ready_age = INF
 	set_process(true)
@@ -198,6 +212,8 @@ func _process(delta: float) -> void:
 	_age += delta
 	_warn_age += delta
 	_ready_age += delta
+	_gain_age += delta
+	_apply_bounce()
 	var fill_t: float = clampf(_age/maxf(_duration,0.001),0.0,1.0)
 	var eased: float = 1.0 - pow(1.0 - fill_t, 3.0) if _flow_direction < 0.0 else smoothstep(0.0, 1.0, fill_t)
 	_fill_ratio = lerpf(_from, _target, eased)
@@ -219,7 +235,10 @@ func _process(delta: float) -> void:
 	_material.set_shader_parameter(&"flash",_pulse)
 	_write_fill()
 	queue_redraw()
-	if fill_t >= 1.0 and _pulse <= 0.0 and not _warn_active: set_process(false)
+	if fill_t >= 1.0 and _pulse <= 0.0 and not _warn_active and not _gain_active():
+		# Xoá mốc cũ để lần đổi style / hạ mực sau không làm sống lại nhịp nảy đã xong
+		_gain_age = INF
+		set_process(false)
 ## Uniform thay đổi là scalar; không viết lại mesh hoặc tạo texture trong animation.
 func _write_fill() -> void:
 	if _material == null: return
@@ -233,7 +252,11 @@ func _draw() -> void:
 	var radius: float = maxf(diameter*0.5-style.stroke_width()*2.0,1.0)
 	var rim: Color = style.gold.lerp(style.damage_color,_warning)
 	if style.energy_frame_texture != null:
+		# Khung nảy cùng lõi chất lỏng quanh tâm khung; không đụng scale của widget vì GameHud dùng nó co giãn HUD
+		var bounce: float = _bounce_scale()
+		draw_set_transform(_frame_rect.get_center()*(1.0-bounce),0,Vector2.ONE*bounce)
 		draw_texture_rect(style.energy_frame_texture,_frame_rect,false)
+		draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
 		if _warning > 0.0:
 			var vessel: Rect2 = Rect2(_surface.position,_surface.size)
 			draw_arc(vessel.get_center(),vessel.size.y*0.5,0,TAU,style.energy_curve_steps,
@@ -258,6 +281,8 @@ func _draw() -> void:
 		if _fox_head != null: _fox_head.draw_on(self, crest, crest_size, style.energy_fox_color, style.stroke_width())
 		if _fox_cream != null: _fox_cream.draw_on(self, crest, crest_size, style.ivory, style.stroke_width())
 		if _fox_ink != null: _fox_ink.draw_on(self, crest, crest_size, style.ink, style.stroke_width())
+	if _gain_active():
+		_draw_gain_ring()
 	if _font != null and size.x >= _caption_width:
 		_draw_caption(_caption,size.y-_pip_band())
 	_draw_units()
@@ -278,6 +303,42 @@ func _draw_tutorial_attention() -> void:
 		tutorial_font_size, style.text_outline_size, Color(style.text_outline_color, _tutorial_attention))
 	draw_string(_font, baseline, caption, HORIZONTAL_ALIGNMENT_CENTER, size.x,
 		tutorial_font_size, Color(style.ivory, _tutorial_attention))
+
+func _gain_active() -> bool:
+	if style == null: return false
+	return _gain_age < maxf(style.energy_gain_ring_time,style.energy_gain_bounce_time)
+
+
+## 1 khi đứng yên; lúc hồi phình lên rồi về đúng 1 khi hết thời gian nảy.
+func _bounce_scale() -> float:
+	if style == null: return 1.0
+	var t: float = clampf(_gain_age/maxf(style.energy_gain_bounce_time,style.minimum_duration),0.0,1.0)
+	if t >= 1.0: return 1.0
+	return 1.0 + clampf(style.energy_gain_bounce,0.0,0.3)*sin(t*PI)
+
+
+func _apply_bounce() -> void:
+	if not is_instance_valid(_surface): return
+	_surface.pivot_offset = _surface.size*0.5
+	_surface.scale = Vector2.ONE*_bounce_scale()
+
+
+## Vòng sáng nở từ viền bình rồi tan; chỉ vẽ arc, không tạo node.
+## Lõi ngà + viền mực để đọc được trên lông cáo cam (màu lửa trùng màu lông), quầng ngoài mang màu nguyên tố.
+func _draw_gain_ring() -> void:
+	var t: float = clampf(_gain_age/maxf(style.energy_gain_ring_time,style.minimum_duration),0.0,1.0)
+	var width: float = style.stroke_width()*clampf(style.energy_gain_ring_width,0.0,8.0)*(1.0-0.5*t)
+	if t >= 1.0 or width <= 0.0: return
+	var vessel: Rect2 = Rect2(_surface.position,_surface.size)
+	var spread: float = maxf(style.energy_gain_ring_spread,0.0)*(1.0-pow(1.0-t,3.0))
+	var radius: float = minf(vessel.size.x,vessel.size.y)*0.5+spread
+	var center: Vector2 = vessel.get_center()
+	var fade: float = pow(1.0-t,2.0)
+	draw_arc(center,radius,0,TAU,style.energy_curve_steps,Color(_tint,0.45*fade),width*2.4,true)
+	draw_arc(center,radius,0,TAU,style.energy_curve_steps,Color(style.text_outline_color,0.85*fade),
+		width+style.stroke_width()*2.0,true)
+	draw_arc(center,radius,0,TAU,style.energy_curve_steps,Color(style.ivory,fade),width,true)
+
 
 ## Đặt dải hạt dưới nhãn để mực trong bình vẫn liền mạch.
 func _pip_band() -> float:
