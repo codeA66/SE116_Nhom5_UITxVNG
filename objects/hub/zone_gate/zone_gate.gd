@@ -35,6 +35,11 @@ func _ready() -> void:
 	_apply(_compute_open(), true)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and zone != null:
+		_refresh_label()
+
+
 func is_open() -> bool:
 	return _open
 
@@ -65,13 +70,18 @@ func _apply(open: bool, initial: bool) -> void:
 	_portal.set_active(_enterable)
 	# Vách chặn theo cổng chứ không theo _enterable: cổng còn diễn cảnh mở thì vẫn chặn, kẻo player lọt qua rơi xuống hố
 	_on_portal_entry_changed(_portal.is_entry_open())
-	var hint := ""
-	if not _enterable:
-		hint = not_ready_hint if not zone.has_scene() else UnlockCondition.first_hint(conditions)
-	_label.text = zone.display_name if hint.is_empty() else "%s\n%s" % [zone.display_name, hint]
+	_refresh_label()
 	_label.modulate = zone.color
 	if open and not was_open and not initial:
 		opened.emit()
+
+
+func _refresh_label() -> void:
+	var hint := ""
+	if not _enterable:
+		hint = not_ready_hint if not zone.has_scene() else UnlockCondition.first_hint(conditions)
+	var zone_name: String = tr(zone.display_name)
+	_label.text = zone_name if hint.is_empty() else "%s\n%s" % [zone_name, tr(hint)]
 
 
 func _on_portal_entry_changed(open: bool) -> void:

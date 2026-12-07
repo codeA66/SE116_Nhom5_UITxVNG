@@ -34,6 +34,7 @@ var _frame_rect: Rect2
 var _unit_count: int = 0
 var _unit_text: String = ""
 var _unit_text_width: float = 0.0
+var _caption: String = ""
 var _caption_width: float = 0.0
 var _duration: float = 0.0
 var _flow_direction: float = 0.0
@@ -77,11 +78,19 @@ func _ready() -> void:
 ## Không giữ chuyển động/rung khi widget rời scene.
 func _exit_tree() -> void:
 	if _warn_active: position = _rest
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and style != null:
+		_refresh_caption()
+		queue_redraw()
+
+
 ## Style có thể được đổi ở preview, không phải tạo lại material.
 func apply_style() -> void:
 	theme = style.theme
 	_font = get_theme_default_font()
-	_caption_width = _measure_caption(style.energy_label)
+	_refresh_caption()
 	custom_minimum_size = Vector2(clampf(style.energy_size.x,1.0,maxf(style.energy_size_limit.x,1)),clampf(style.energy_size.y,1.0,maxf(style.energy_size_limit.y,1)))
 	size = custom_minimum_size
 	if _warn_active:
@@ -250,7 +259,7 @@ func _draw() -> void:
 		if _fox_cream != null: _fox_cream.draw_on(self, crest, crest_size, style.ivory, style.stroke_width())
 		if _fox_ink != null: _fox_ink.draw_on(self, crest, crest_size, style.ink, style.stroke_width())
 	if _font != null and size.x >= _caption_width:
-		_draw_caption(style.energy_label,size.y-_pip_band())
+		_draw_caption(_caption,size.y-_pip_band())
 	_draw_units()
 	if _tutorial_attention > 0.0 and _font != null:
 		_draw_tutorial_attention()
@@ -278,6 +287,11 @@ func _update_unit_text() -> void:
 	_unit_text = "%d / %d" % [_unit_count,_maximum]
 	_unit_text_width = _measure_caption(_unit_text)
 ## Đo chữ lúc thay dữ liệu hoặc style để không shape lại mỗi khung.
+func _refresh_caption() -> void:
+	_caption = tr(style.energy_label)
+	_caption_width = _measure_caption(_caption)
+
+
 func _measure_caption(label: String) -> float:
 	if _font == null: return 0.0
 	return _font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(style.energy_font_size,1)).x

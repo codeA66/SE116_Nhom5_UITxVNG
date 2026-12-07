@@ -138,6 +138,17 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 	const statusOverlay = document.getElementById('status');
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
+	const localeKey = 'foxy.locale';
+	let locale = 'vi';
+	try {
+		if (localStorage.getItem(localeKey) === 'en') {
+			locale = 'en';
+		}
+	} catch (err) {
+		// Trình duyệt có thể chặn lưu trữ khi game chạy trong iframe.
+	}
+	const statusText = (vi, en) => locale === 'en' ? en : vi;
+	document.documentElement.lang = locale;
 
 	let initializing = true;
 	let statusMode = '';
@@ -263,11 +274,11 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 			if (known) {
 				statusProgress.value = Math.min(loaded, total);
 				statusProgress.max = total;
-				statusDetail.textContent = 'Đang tải dữ liệu game: ' + mb(loaded) + ' / ' + mb(total) + ' MB';
+				statusDetail.textContent = statusText('Đang tải dữ liệu game: ', 'Downloading game data: ') + mb(loaded) + ' / ' + mb(total) + ' MB';
 			} else {
 				statusProgress.removeAttribute('value');
 				statusProgress.removeAttribute('max');
-				statusDetail.textContent = 'Đang tải dữ liệu game: ' + mb(loaded) + ' MB';
+				statusDetail.textContent = statusText('Đang tải dữ liệu game: ', 'Downloading game data: ') + mb(loaded) + ' MB';
 			}
 		}
 
@@ -352,10 +363,10 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 			const gzip = head[0] === 0x1f && head[1] === 0x8b;
 			const pck = new DataView(head.buffer, head.byteOffset, 4).getUint32(0, true) === PCK_MAGIC;
 			if (!gzip && !pck) {
-				throw new SkipUrl(url + ' không phải dữ liệu pck');
+				throw new SkipUrl(url + statusText(' không phải dữ liệu pck', ' is not a valid PCK file'));
 			}
 			if (gzip && !CAN_GUNZIP) {
-				throw new SkipUrl(url + ' cần giải nén nhưng trình duyệt không hỗ trợ');
+				throw new SkipUrl(url + statusText(' cần giải nén nhưng trình duyệt không hỗ trợ', ' requires decompression, which this browser does not support'));
 			}
 			// Đếm byte nhận được (trước khi giải nén) để thanh tiến trình khớp với tổng của bản đang tải
 			pack.total = fileSize(url) || pack.total;
@@ -384,7 +395,7 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 			const stream = gzip ? counted.pipeThrough(new DecompressionStream('gzip')) : counted;
 			const buffer = await collect(stream, fileSize(pack.name));
 			if (buffer.byteLength < 4 || new DataView(buffer).getUint32(0, true) !== PCK_MAGIC) {
-				throw new SkipUrl(url + ' giải nén ra không phải dữ liệu pck');
+				throw new SkipUrl(url + statusText(' giải nén ra không phải dữ liệu pck', ' did not decompress to a valid PCK file'));
 			}
 			return buffer;
 		}
@@ -450,13 +461,22 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 					}
 				}
 			}
-			throw lastError || new Error('Không tải được ' + pack.name);
+			throw lastError || new Error(statusText('Không tải được ', 'Could not download ') + pack.name);
 		}
 
 		// Cầu nối với WebPackLoader (GDScript): game đọc manifestJson, gán onProgress/onReady/onError rồi gọi request
 		const zoneLoads = {};
 		const foxyPacks = {
 			manifestJson: JSON.stringify(FOXY_PACKS || { zones: {}, prefetch: [] }),
+			setLocale: function (value) {
+				locale = value === 'en' ? 'en' : 'vi';
+				document.documentElement.lang = locale;
+				try {
+					localStorage.setItem(localeKey, locale);
+				} catch (err) {
+					// Trang vẫn dùng ngôn ngữ vừa chọn trong phiên hiện tại.
+				}
+			},
 			onProgress: null,
 			onReady: null,
 			onError: null,
