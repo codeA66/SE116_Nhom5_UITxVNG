@@ -3,8 +3,8 @@ extends RefCounted
 ## Một lần gây sát thương. Mọi nguồn (kiếm, bẫy, quái, kỹ năng) đều tạo gói này,
 ## nên Hurtbox không cần biết sát thương đến từ đâu.
 
-## Loại sát thương. Thêm nguyên tố mới (gió, lửa...) chỉ cần thêm một giá trị ở đây
-enum Type { PHYSICAL, FIRE, WIND }
+## Loại sát thương. Thêm nguyên tố mới (gió, lửa, băng...) chỉ cần thêm một giá trị ở đây
+enum Type { PHYSICAL, FIRE, WIND, ICE }
 
 var amount: int
 var type: Type

@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/_base/enemy.tscn" id="base"]
+[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/frostguard_jarl.gd" id="script"]
+[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/frostguard_jarl_vfx.gd" id="vfx_script"]
+[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/fx/jarl_ice_fx.gd" id="ice_fx_script"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/ice/frostguard_jarl_data.tres" id="data"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/ice/frostguard_jarl_phase1.tres" id="phase1_data"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/ice/frostguard_jarl_phase2.tres" id="phase2_data"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/ice/frostguard_jarl_intro.tres" id="intro_data"]
+[ext_resource type="PackedScene" path="res://assets/models/bosses/ice/frostguard_jarl.glb" id="rig"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/skills/enemy_skill_emitter.gd" id="emitter"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/armored_polar_bear/animations/general.tres" id="anim0"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/armored_polar_bear/animations/bear_actions.tres" id="bear_actions"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/armored_polar_bear/animations/movement_basic.tres" id="anim1"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/armored_polar_bear/animations/movement_advanced.tres" id="anim2"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/armored_polar_bear/animations/combat_melee.tres" id="anim3"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/armored_polar_bear/animations/simulation.tres" id="anim4"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/armored_polar_bear/animations/special.tres" id="anim5"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/bosses/ice/animations/jarl_combat.tres" id="jarl_combat"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/bosses/ice/animations/jarl_throne.tres" id="jarl_throne"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_patrol.gd" id="patrol"]
+[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase1/jarl_phase1_advance.gd" id="phase1_adv"]
+[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase1/daggers/jarl_1h_slash.gd" id="s_1h_slash"]
+[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase1/daggers/jarl_1h_stab.gd" id="s_1h_stab"]
+[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase1/daggers/jarl_dual_x_rift.gd" id="s_dual_xr"]
+[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase1/axe/jarl_2h_attack.gd" id="s_2h_atk"]
+[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase1/axe/jarl_2h_slam.gd" id="s_2h_slam"]
+[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase1/shield/jarl_shield_block.gd" id="s_shield"]
+[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/throne/jarl_throne_intro.gd" id="s_throne_intro"]
+[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase2/jarl_phase2_transform.gd" id="s_phase2_tf"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_watch.gd" id="watch"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_display.gd" id="display"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/attack/wild_skill_attack.gd" id="skill_attack"]
+[ext_resource type="Resource" path="res://resources/enemies/loot/drop_large.tres" id="jade_loot_large"]
+
+[sub_resource type="CapsuleShape3D" id="Body"]
+resource_local_to_scene = true
+radius = 0.96
+height = 4.125
+
+[sub_resource type="CapsuleShape3D" id="Hurt"]
+resource_local_to_scene = true
+radius = 1.05
+height = 4.125
+
+[sub_resource type="BoxShape3D" id="Hit"]
+resource_local_to_scene = true
+size = Vector3(2.25, 2.7, 3.3)
+
+[node name="FrostguardJarl" groups=["enemies"] instance=ExtResource("base")]
+script = ExtResource("script")
+data = ExtResource("data")
+phase1_data = ExtResource("phase1_data")
+phase2_data = ExtResource("phase2_data")
+intro_data = ExtResource("intro_data")
+chase_state = &"JarlPhase1Advance"
+attack_state = &"SkillAttack"
+
+[node name="CollisionShape3D" parent="." index="0"]
+position = Vector3(0, 2.0625, 0)
+shape = SubResource("Body")
+
+[node name="Body" parent="Model/Visual" index="0"]
+visible = false
+
+[node name="Eye" parent="Model/Visual" index="1"]
+visible = false
+
+[node name="Rig" parent="Model/Visual" instance=ExtResource("rig")]
+scale = Vector3(1.02, 1.02, 1.02)
+
+[node name="CollisionShape3D" parent="Model/Hitbox" index="0"]
+position = Vector3(0, 1.85625, 1.35)
+shape = SubResource("Hit")
+
+[node name="AnimationPlayer" parent="." index="2"]
+callback_mode_process = 0
+libraries = {
+&"BearActions": ExtResource("bear_actions"),
+&"General": ExtResource("anim0"),
+&"MovementBasic": ExtResource("anim1"),
+&"MovementAdvanced": ExtResource("anim2"),
+&"CombatMelee": ExtResource("anim3"),
+&"JarlCombat": ExtResource("jarl_combat"),
+&"JarlThrone": ExtResource("jarl_throne"),
+&"Simulation": ExtResource("anim4"),
+&"Special": ExtResource("anim5")
+}
+
+[node name="CollisionShape3D" parent="HurtboxComponent" index="0"]
+position = Vector3(0, 2.0625, 0)
+shape = SubResource("Hurt")
+
+[node name="CollisionShape3D" parent="WindReceiverComponent" index="0"]
+position = Vector3(0, 2.0625, 0)
+shape = SubResource("Body")
+
+[node name="Patrol" parent="StateMachine" index="1"]
+script = ExtResource("patrol")
+
+[node name="JarlPhase1Advance" type="Node" parent="StateMachine"]
+script = ExtResource("phase1_adv")
+
+[node name="Jarl1HSlash" type="Node" parent="StateMachine"]
+script = ExtResource("s_1h_slash")
+
+[node name="Jarl1HStab" type="Node" parent="StateMachine"]
+script = ExtResource("s_1h_stab")
+
+[node name="JarlDualXRift" type="Node" parent="StateMachine"]
+script = ExtResource("s_dual_xr")
+
+[node name="Jarl2HAttack" type="Node" parent="StateMachine"]
+script = ExtResource("s_2h_atk")
+
+[node name="Jarl2HSlam" type="Node" parent="StateMachine"]
+script = ExtResource("s_2h_slam")
+
+[node name="JarlShieldBlock" type="Node" parent="StateMachine"]
+script = ExtResource("s_shield")
+
+[node name="JarlThroneIntro" type="Node" parent="StateMachine"]
+script = ExtResource("s_throne_intro")
+
+[node name="JarlPhase2Transform" type="Node" parent="StateMachine"]
+script = ExtResource("s_phase2_tf")
+
+[node name="Watch" type="Node" parent="StateMachine"]
+script = ExtResource("watch")
+
+[node name="Display" type="Node" parent="StateMachine"]
+script = ExtResource("display")
+
+[node name="SkillAttack" type="Node" parent="StateMachine"]
+script = ExtResource("skill_attack")
+
+[node name="SkillEmitter" type="Node" parent="."]
+script = ExtResource("emitter")
+
+[node name="FrostguardJarlVfx" type="Node3D" parent="."]
+script = ExtResource("vfx_script")
+
+[node name="JarlIceFx" type="Node3D" parent="."]
+script = ExtResource("ice_fx_script")
+
+[node name="LootDropComponent" parent="."]
+drop_table = ExtResource("jade_loot_large")

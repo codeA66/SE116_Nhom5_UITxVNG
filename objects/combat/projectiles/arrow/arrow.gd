@@ -57,6 +57,9 @@ var _visual_trail_length: float = 0.0
 var _reported_enemy_damage: bool = false
 var _damage_being_applied: DamageInfo
 var _confirmed_damage: int = 0
+var _deflected: bool = false
+var _deflect_vel: Vector3 = Vector3.ZERO
+var _deflect_left: float = 0.0
 ## Truy vấn quét khối cầu tạo một lần, mỗi frame chỉ đổi vị trí / quãng (không cấp phát trong vòng lặp nóng)
 var _sweep: PhysicsShapeQueryParameters3D
 var _sweep_shape: SphereShape3D
@@ -90,6 +93,9 @@ func launch(attack: AttackData, speed: float, lifetime: float, direction: Vector
 	_previous_position = origin
 	_traveled = 0.0
 	_fading = false
+	_deflected = false
+	_deflect_vel = Vector3.ZERO
+	_deflect_left = 0.0
 	_visual_trail_length = 0.0
 	_reported_enemy_damage = false
 	set_default_visual_enabled(true)
@@ -112,6 +118,16 @@ func get_attack() -> AttackData:
 
 
 func _physics_process(delta: float) -> void:
+	if _deflected:
+		_deflect_left -= delta
+		_deflect_vel.y -= 24.0 * delta
+		global_position += _deflect_vel * delta
+		_model.rotation_degrees += Vector3(680.0, 260.0, 420.0) * delta
+		if _deflect_left <= 0.0:
+			_model.rotation_degrees = Vector3.ZERO
+			_deflected = false
+			_finish()
+		return
 	if _fading:
 		_update_fade(delta)
 		return
@@ -139,8 +155,17 @@ func _physics_process(delta: float) -> void:
 		if hurtbox == null and collider:
 			hurtbox = collider.get_node_or_null(^"HurtboxComponent") as HurtboxComponent
 		if hurtbox:
-			var source: Node = _source if is_instance_valid(_source) else null
 			var flight_direction: Vector3 = _velocity.normalized()
+			var element_id: StringName = get_meta(&"fusion_element_id", &"")
+			if hurtbox.owner != null and hurtbox.owner.has_method(&"handle_shield_arrow_hit") and bool(hurtbox.owner.call(&"handle_shield_arrow_hit", self, hit_position, flight_direction, element_id)):
+				_deflected = true
+				_deflect_left = 0.55
+				_deflect_vel = Vector3(-flight_direction.x * 4.5, 11.5, -flight_direction.z * 4.5)
+				global_position = hit_position - flight_direction * 0.15
+				_trail.visible = false
+				_stop_flight_particles()
+				return
+			var source: Node = _source if is_instance_valid(_source) else null
 			var info: DamageInfo = DamageInfo.new(_damage, _attack.damage_type, flight_direction * _attack.knockback, source)
 			info.set_contact(hit_position, flight_direction)
 			info.apply_weapon_damage_bonus(self)
@@ -221,6 +246,9 @@ func _sweep_targets(space: PhysicsDirectSpaceState3D, motion: Vector3) -> Dictio
 ## ObjectPool gọi khi nhả về
 func pool_released() -> void:
 	set_physics_process(false)
+	_deflected = false
+	_fading = false
+	_model.rotation_degrees = Vector3.ZERO
 	_stop_flight_particles()
 
 

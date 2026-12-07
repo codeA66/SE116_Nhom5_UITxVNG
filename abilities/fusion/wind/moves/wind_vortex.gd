@@ -104,6 +104,14 @@ func pool_released() -> void:
 
 func _on_receiver_entered(area: Area3D) -> void:
 	var receiver := area as WindReceiverComponent
+	if _left > 0.0 and receiver != null and receiver.owner != null and receiver.owner.has_method(&"try_absorb_wind_skill") and bool(receiver.owner.call(&"try_absorb_wind_skill", &"wind_vortex", global_position, Vector3.ZERO)):
+		_left = 0.0
+		_area.set_deferred(&"monitoring", false)
+		_receivers.clear()
+		_swirl.stop(0.18)
+		_linger_left = 0.18
+		stopped.emit()
+		return
 	# Chỉ hút quái: bỏ qua người bắn và vật nhận gió không phải quái (đá, thuyền, đạn...)
 	if receiver and receiver.owner is Enemy and not receiver in _receivers:
 		_receivers.append(receiver)

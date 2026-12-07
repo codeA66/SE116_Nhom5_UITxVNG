@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/variants/polar_bear_cub/polar_bear_cub.tscn" id="bear_cub"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/monkey_chieftain/monkey_chieftain.tscn" id="chief"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/monkey_grunt/monkey_grunt.tscn" id="grunt"]
+[ext_resource type="PackedScene" uid="uid://c4qjkuxi1vgxd" path="res://assets/models/map_ice/boss_arena/ice_boss_teleport_pillar.glb" id="ice_pillar_glb"]
 [ext_resource type="PackedScene" path="res://tests/enemies/new_enemy_test/animation_lab/animation_lab.tscn" id="lab"]
 [ext_resource type="PackedScene" path="res://entities/bosses/dragons/ashwing_drake.tscn" id="lab_ashwing_drake"]
 [ext_resource type="PackedScene" path="res://entities/bosses/beasts/bear.tscn" id="lab_bear"]
@@ -18,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://entities/bosses/dragons/dragon_terror_bringer.tscn" id="lab_dragon_terror_bringer"]
 [ext_resource type="PackedScene" path="res://entities/bosses/dragons/dragon_usurper.tscn" id="lab_dragon_usurper"]
 [ext_resource type="PackedScene" path="res://entities/bosses/fire/war_elephant.tscn" id="lab_elephant"]
+[ext_resource type="PackedScene" path="res://entities/bosses/ice/frostguard_jarl/frostguard_jarl.tscn" id="lab_frostguard_jarl"]
 [ext_resource type="Script" uid="uid://bfsxpea20gw4" path="res://components/core/interaction/interactable_component.gd" id="lab_interaction"]
 [ext_resource type="PackedScene" path="res://entities/bosses/fire/pyralon.tscn" id="lab_pyralon"]
 [ext_resource type="PackedScene" path="res://entities/bosses/beasts/rhino.tscn" id="lab_rhino"]
@@ -64,6 +66,13 @@ radius = 0.54
 
 [sub_resource type="SphereShape3D" id="WindBossPillarReach"]
 radius = 1.6
+
+[sub_resource type="CylinderShape3D" id="IceBossPillarBody"]
+height = 1.65
+radius = 0.72
+
+[sub_resource type="SphereShape3D" id="IceBossPillarReach"]
+radius = 1.8
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.12, 0.23, 0.36, 1)
@@ -148,6 +157,27 @@ prompt_offset = Vector3(0, 1, 0)
 [node name="Reach" type="CollisionShape3D" parent="WindBossPillar/InteractableComponent" unique_id=1075390599]
 shape = SubResource("WindBossPillarReach")
 
+[node name="IceBossPillar" type="StaticBody3D" parent="." unique_id=719205435]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 14)
+collision_mask = 0
+
+[node name="Visual" parent="IceBossPillar" unique_id=719205436 instance=ExtResource("ice_pillar_glb")]
+
+[node name="Collision" type="CollisionShape3D" parent="IceBossPillar" unique_id=719205437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("IceBossPillarBody")
+
+[node name="InteractableComponent" type="Area3D" parent="IceBossPillar" unique_id=719205438]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("lab_interaction")
+prompt_text = "Vào phòng Boss Băng"
+prompt_offset = Vector3(0, 1.9, 0)
+
+[node name="Reach" type="CollisionShape3D" parent="IceBossPillar/InteractableComponent" unique_id=719205439]
+shape = SubResource("IceBossPillarReach")
+
 [node name="LabReturn" type="Marker3D" parent="." unique_id=944999979]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.04, 11.6)
 
@@ -156,7 +186,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0, 0)
 player = NodePath("../Player")
 entrance = NodePath("../LabPillar/InteractableComponent")
 outside_arrival = NodePath("../LabReturn")
-roster = Array[PackedScene]([ExtResource("bear"), ExtResource("bear_cub"), ExtResource("wolf"), ExtResource("wolf_cub"), ExtResource("chief"), ExtResource("grunt"), ExtResource("15_5qixk"), ExtResource("lab_elephant"), ExtResource("lab_pyralon"), ExtResource("lab_sabretooth"), ExtResource("lab_dragon_nightmare"), ExtResource("lab_dragon_soul_eater"), ExtResource("lab_dragon_terror_bringer"), ExtResource("lab_dragon_usurper"), ExtResource("lab_ashwing_drake"), ExtResource("lab_bear"), ExtResource("lab_rhino")])
+roster = Array[PackedScene]([ExtResource("bear"), ExtResource("bear_cub"), ExtResource("wolf"), ExtResource("wolf_cub"), ExtResource("chief"), ExtResource("grunt"), ExtResource("15_5qixk"), ExtResource("lab_elephant"), ExtResource("lab_pyralon"), ExtResource("lab_sabretooth"), ExtResource("lab_dragon_nightmare"), ExtResource("lab_dragon_soul_eater"), ExtResource("lab_dragon_terror_bringer"), ExtResource("lab_dragon_usurper"), ExtResource("lab_ashwing_drake"), ExtResource("lab_bear"), ExtResource("lab_rhino"), ExtResource("lab_frostguard_jarl")])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1767321464]
 environment = SubResource("Environment")
@@ -237,6 +267,9 @@ roll_clip_curl = Vector2(0.11111111, 0.33333334)
 roll_clip_recover_start = 0.7777777777777778
 landing_duration = 0.2
 hard_landing_speed = 3.0
+land_shake_trauma = 0.3
+land_shake_min_speed = 8.0
+land_shake_max_speed = 18.0
 run_reference_speed = 2.4
 min_run_playback = 0.85
 max_run_playback = 1.65

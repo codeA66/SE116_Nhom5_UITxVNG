@@ -4,6 +4,7 @@ extends Node3D
 @export var training_mode: bool = true
 @export var auto_spawn_ashwing_intro: bool = true
 @export var ashwing_scene: PackedScene = preload("res://entities/bosses/dragons/ashwing_drake.tscn")
+@export_file("*.tscn") var return_scene: String = "res://tests/enemies/new_enemy_test/new_enemy_test.tscn"
 
 @onready var player: FoxyPlayer = $Player
 @onready var training: CheckButton = $HUD/Training
@@ -24,8 +25,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if key.keycode == KEY_R:
-		_reset()
+	if key.keycode == KEY_U:
+		_return_to_test_hub()
 		get_viewport().set_input_as_handled()
 
 
@@ -55,5 +56,9 @@ func _on_damaged(_amount: int) -> void:
 		player.health.heal_full()
 
 
-func _reset() -> void:
-	get_tree().reload_current_scene()
+func _return_to_test_hub() -> void:
+	if SceneManager.is_busy() or return_scene.is_empty():
+		return
+	if get_tree().paused:
+		get_tree().paused = false
+	SceneManager.change_zone(return_scene)

@@ -68,6 +68,12 @@ func _on_area_entered(area: Area3D) -> void:
 		_magma_selector.offer(receiver)
 		return
 
+	if receiver.owner != null and receiver.owner.has_method(&"try_absorb_wind_skill") and bool(receiver.owner.call(&"try_absorb_wind_skill", &"wind_blast", global_position, f_norm)):
+		_already_pushed.append(receiver)
+		dissipated.emit()
+		deactivate()
+		return
+
 	_already_pushed.append(receiver)
 	receiver.push_from_blast(f_norm * _data.push_speed, global_position, _data.width * 0.5)
 	_hit_owner(receiver, f_norm)
@@ -95,6 +101,6 @@ func _hit_owner(receiver: WindReceiverComponent, direction: Vector3) -> void:
 	var hurtbox := receiver.owner.get_node_or_null(^"HurtboxComponent") as HurtboxComponent
 	if hurtbox == null:
 		return
-	var info := DamageInfo.new(_data.damage, DamageInfo.Type.PHYSICAL, Vector3.ZERO, owner)
+	var info := DamageInfo.new(_data.damage, DamageInfo.Type.WIND, Vector3.ZERO, owner)
 	info.direction = direction
 	hurtbox.receive_hit(info)

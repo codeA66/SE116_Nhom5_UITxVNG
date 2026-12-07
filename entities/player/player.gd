@@ -157,6 +157,7 @@ var _base_max_health: int = 0
 var _fusion_table: FusionTable
 var _fusion_warmup_sources: Array[Node] = []
 var _fusion_warmup_prepared: bool = false
+var _impale_payload: Dictionary = {}
 
 @onready var energy: EnergyComponent = $EnergyComponent
 ## Hệ số chỉ số từ bùa / buff (tốc độ chém...); nơi dùng tự đọc lúc cần
@@ -417,6 +418,46 @@ func can_attack() -> bool:
 ## Buff ghép của vũ khí đang cầm; null nếu chưa ghép
 func get_fusion() -> FusionData:
 	return GameState.get_active_fusion()
+
+
+## Nguyên tố đang bọc trên kiếm khi Player đang cầm kiếm (vd &"fire", &"wind"), hoặc &"" nếu không có.
+func get_active_melee_element_id() -> StringName:
+	var fusion := get_fusion()
+	if fusion == null or fusion.weapon_slot != WeaponData.Slot.SWORD or fusion.element == null:
+		return &""
+	return fusion.element.id
+
+
+func begin_impale(anchor_pos: Vector3, lift_height: float, lift_time: float, tip_world: Vector3 = Vector3.INF) -> void:
+	if health != null and health.is_dead():
+		return
+	_impale_payload = {
+		"anchor": anchor_pos,
+		"height": lift_height,
+		"lift_time": lift_time,
+		"tip_world": tip_world,
+	}
+	state_machine.transition_to(PlayerState.IMPALED)
+
+
+func release_impale() -> void:
+	if not is_impaled():
+		return
+	velocity = Vector3(0.0, -2.0, 0.0)
+	if health != null and health.is_dead():
+		state_machine.transition_to(PlayerState.DEAD)
+	elif is_on_floor():
+		state_machine.transition_to(PlayerState.IDLE if get_move_direction().is_zero_approx() else PlayerState.RUN)
+	else:
+		state_machine.transition_to(PlayerState.FALL)
+
+
+func is_impaled() -> bool:
+	return state_machine != null and state_machine.current_state != null and state_machine.current_state.name == PlayerState.IMPALED
+
+
+func get_impale_payload() -> Dictionary:
+	return _impale_payload
 
 
 ## State Attack báo hitbox cận chiến vừa bật: chạy các buff nguyên tố của vũ khí (nhát cuối phóng gió, phản đạn...)
@@ -1130,6 +1171,7 @@ func _launch_projectile(weapon: WeaponData, attack: AttackData, direction: Vecto
 		_projectile_fusions[arrow] = fusion
 	else:
 		_projectile_fusions.erase(arrow)
+	arrow.set_meta(&"fusion_element_id", element.id if fusion and element else &"")
 	arrow.global_position = spawn
 	# Chỉ tên gốc do vũ khí cung bắn mới được nhận bonus; đạn phụ fusion dùng pool riêng.
 	if weapon.slot == WeaponData.Slot.BOW:
