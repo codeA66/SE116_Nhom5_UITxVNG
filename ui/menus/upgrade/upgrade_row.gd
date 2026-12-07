@@ -18,6 +18,10 @@ const GEM_RIGHT: Vector2 = Vector2(4.0, 0.0)
 const COST_READY: Color = Color("#9fd1b2")
 const COST_SHORT: Color = Color("#8a8a80")
 const MAXED_TEXT: String = "Tối đa"
+## Hàng không chọn lùi xuống để hàng đang chọn nổi lên
+const NAME_ACTIVE: Color = Color(0.94, 0.91, 0.85)
+const NAME_IDLE: Color = Color(0.73, 0.72, 0.67)
+const ICON_IDLE_ALPHA: float = 0.72
 
 var data: UpgradeData
 var _current_level: int
@@ -57,6 +61,8 @@ func refresh(active: bool) -> void:
 	_cost.text = MAXED_TEXT if cost < 0 else str(cost)
 	var affordable: bool = cost >= 0 and GameState.can_afford(GameState.UPGRADE_CURRENCY, cost)
 	_cost.add_theme_color_override(&"font_color", COST_READY if affordable else COST_SHORT)
+	_title.add_theme_color_override(&"font_color", NAME_ACTIVE if active else NAME_IDLE)
+	_icon.modulate.a = 1.0 if active else ICON_IDLE_ALPHA
 	_pips.queue_redraw()
 	set_pressed_no_signal(active)
 

@@ -19,6 +19,13 @@ const RING_SOCKET: Color = Color("#2a332c")
 const RING_JADE: Color = Color("#9fd1b2")
 const RING_WIDTH: float = 3.0
 const RING_POINTS: int = 40
+## Ô phím ở chân màn: cùng kiểu với chân màn túi đồ
+const FOOTER_FONT: int = 15
+const FOOTER_KEY_GAP: int = 8
+const FOOTER_INK: Color = Color(0.94, 0.91, 0.85)
+const FOOTER_DIM: Color = Color(0.69, 0.69, 0.64)
+const FOOTER_KEY_FILL: Color = Color(0.0, 0.0, 0.0, 0.45)
+const FOOTER_KEY_BORDER: Color = Color(0.69, 0.69, 0.64, 0.7)
 
 @export_range(0.0, 1.0, 0.01) var purchase_fx_time: float = 0.30
 @export_range(0.0, 2.0, 0.01) var result_hold_time: float = 0.65
@@ -52,12 +59,15 @@ var _pop_tween: Tween
 var _feedback_row: UpgradeRow
 var _holding: bool = false
 var _hold_progress: float = 0.0
+# Mỗi mục chân màn: [chữ trước phím, ô phím, chữ sau phím]; dựng một lần, chỉ đổi chữ khi đổi phím / ngôn ngữ
+var _footer_prefixes: Array[Label] = []
+var _footer_keys: Array[KeyGlyph] = []
+var _footer_labels: Array[Label] = []
 
 @onready var _frame: Control = $Frame
 @onready var _rows_box: VBoxContainer = %Rows
-@onready var _balance: Label = %Balance
 @onready var _jade_delta: Label = %JadeDelta
-@onready var _hints: Label = %Hints
+@onready var _footer: HBoxContainer = %Footer
 @onready var _status: Label = %Status
 @onready var _close: Button = %Close
 @onready var _buy: Button = %Buy
@@ -135,6 +145,12 @@ func _process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	_release_controls()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and visible:
+		_refresh_hints()
+		_refresh()
 
 
 ## allow_locked_controls: NPC đã khoá điều khiển cáo lúc nói chuyện thì vẫn cho mở
@@ -230,7 +246,7 @@ func _show_refusal(data: UpgradeData) -> void:
 	else:
 		var missing: int = cost - GameState.get_currency(GameState.UPGRADE_CURRENCY)
 		# Đủ tiền mà vẫn bị từ chối = GameState đang khoá một giao dịch khác
-		_status.text = shortage_line.format({"missing": missing}) if missing > 0 else failed_line
+		_status.text = tr(shortage_line).format({"missing": missing}) if missing > 0 else failed_line
 	_status.show()
 
 
@@ -324,7 +340,6 @@ func _step_selection(direction: int) -> void:
 func _refresh() -> void:
 	if not visible:
 		return
-	_balance.text = "%d Ngọc Hồn" % GameState.get_currency(GameState.UPGRADE_CURRENCY)
 	for row: UpgradeRow in _rows:
 		row.refresh(row.data == _selected)
 	_refresh_detail()
@@ -333,8 +348,46 @@ func _refresh() -> void:
 func _refresh_hints() -> void:
 	var hold_key: String = _key_label(hold_action)
 	_hold_key.text = hold_key
-	_hints.text = "%s / %s  chọn        Giữ %s  luyện        %s  rời đi" % [
-		_key_label(&"move_forward"), _key_label(&"move_back"), hold_key, _key_label(&"ui_cancel")]
+	var entries: Array[PackedStringArray] = [
+		PackedStringArray(["", "%s / %s" % [_key_label(&"move_forward"), _key_label(&"move_back")], tr("Chọn")]),
+		PackedStringArray([tr("Giữ"), hold_key, tr("Luyện")]),
+		PackedStringArray(["", _key_label(&"ui_cancel"), tr("Rời đi")]),
+	]
+	while _footer_keys.size() < entries.size():
+		_add_footer_entry()
+	for i: int in entries.size():
+		_footer_prefixes[i].text = entries[i][0]
+		_footer_prefixes[i].visible = not entries[i][0].is_empty()
+		_footer_keys[i].text = entries[i][1]
+		_footer_labels[i].text = entries[i][2]
+
+
+func _add_footer_entry() -> void:
+	var group: HBoxContainer = HBoxContainer.new()
+	group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	group.add_theme_constant_override(&"separation", FOOTER_KEY_GAP)
+	var prefix: Label = _footer_label()
+	var key: KeyGlyph = KeyGlyph.new()
+	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	key.font_size = FOOTER_FONT
+	key.text_color = FOOTER_INK
+	key.fill_color = FOOTER_KEY_FILL
+	key.border_color = FOOTER_KEY_BORDER
+	var label: Label = _footer_label()
+	group.add_child(prefix)
+	group.add_child(key)
+	group.add_child(label)
+	_footer.add_child(group)
+	_footer_prefixes.append(prefix)
+	_footer_keys.append(key)
+	_footer_labels.append(label)
+
+
+func _footer_label() -> Label:
+	var label: Label = Label.new()
+	label.add_theme_font_size_override(&"font_size", FOOTER_FONT)
+	label.add_theme_color_override(&"font_color", FOOTER_DIM)
+	return label
 
 
 func _key_label(action: StringName) -> String:
@@ -371,7 +424,7 @@ func _refresh_detail() -> void:
 	var line: String = _selected.flavor
 	if maxed:
 		line = _selected.maxed_flavor if not _selected.maxed_flavor.is_empty() else maxed_line
-	_flavor.text = "“%s”" % line
+	_flavor.text = "“%s”" % tr(line)
 	_flavor.visible = not line.is_empty()
 	_preview_unit.text = preview[2]
 	var showing_result: bool = not _purchase_result.is_empty()
@@ -382,12 +435,12 @@ func _refresh_detail() -> void:
 	_next_value.text = _purchase_result[1] if showing_result else preview[1]
 	_preview_value.modulate = Color(0.67, 0.66, 0.62) if has_comparison else Color.WHITE
 	if showing_result:
-		_preview_level.text = "Đã luyện · Cấp %d / %d" % [level, _selected.get_max_level()]
+		_preview_level.text = tr("Đã luyện · Cấp %d / %d") % [level, _selected.get_max_level()]
 	elif has_comparison:
-		_preview_level.text = "Cấp %d → %d" % [level, next]
+		_preview_level.text = tr("Cấp %d → %d") % [level, next]
 	else:
-		_preview_level.text = "Cấp %d / %d" % [level, _selected.get_max_level()]
-	_price.text = "Đã luyện tối đa" if maxed else "%d Ngọc Hồn" % cost
+		_preview_level.text = tr("Cấp %d / %d") % [level, _selected.get_max_level()]
+	_price.text = "Đã luyện tối đa" if maxed else tr("%d Ngọc Hồn") % cost
 	var affordable: bool = not maxed and GameState.can_afford(GameState.UPGRADE_CURRENCY, cost)
 	_price.add_theme_color_override(&"font_color", PRICE_READY if affordable else PRICE_SHORT)
 	# Thiếu tiền vẫn bấm được để người bán nói còn thiếu bao nhiêu; chỉ khoá khi đã đầy cấp
