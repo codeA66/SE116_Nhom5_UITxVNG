@@ -5,6 +5,8 @@
 [ext_resource type="Resource" path="res://resources/ui/loading/wind_loading.tres" id="2_wind"]
 [ext_resource type="Resource" path="res://resources/ui/loading/fire_loading.tres" id="3_fire"]
 [ext_resource type="Resource" path="res://resources/ui/loading/temple_loading.tres" id="5_temple"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/cong_may.ogg" id="6_music"]
+[ext_resource type="Theme" path="res://ui/theme/menu_theme.tres" id="7_theme"]
 
 [sub_resource type="Gradient" id="ParticleShape"]
 offsets = PackedFloat32Array(0, 0.35, 1)
@@ -24,17 +26,17 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.72, 1, 1, 1, 0.72, 1, 1, 1, 0)
 
 [sub_resource type="StyleBoxFlat" id="ProgressTrack"]
 bg_color = Color(0.07, 0.055, 0.07, 0.82)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_left = 2
-corner_radius_bottom_right = 2
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
 
 [sub_resource type="StyleBoxFlat" id="ProgressFill"]
 bg_color = Color(1, 1, 1, 0.85)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_left = 2
-corner_radius_bottom_right = 2
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
 
 [node name="LoadingScreen" type="CanvasLayer"]
 process_mode = 3
@@ -42,6 +44,10 @@ layer = 129
 visible = false
 script = ExtResource("1")
 styles = Array[ExtResource("4_style")]([ExtResource("2_wind"), ExtResource("3_fire"), ExtResource("5_temple")])
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_music")
+bus = &"Music"
 
 [node name="Root" type="Control" parent="."]
 layout_mode = 3
@@ -85,11 +91,11 @@ mouse_filter = 2
 
 [node name="Progress" type="ProgressBar" parent="Root"]
 layout_mode = 1
-anchor_left = 0.70
-anchor_right = 0.94
-anchor_top = 0.91
-anchor_bottom = 0.91
-offset_bottom = 4.0
+anchor_left = 0.25
+anchor_right = 0.75
+anchor_top = 0.92
+anchor_bottom = 0.92
+offset_bottom = 6.0
 mouse_filter = 2
 theme_override_styles/background = SubResource("ProgressTrack")
 theme_override_styles/fill = SubResource("ProgressFill")
@@ -99,9 +105,25 @@ show_percentage = false
 
 [node name="Marker" type="ColorRect" parent="Root/Progress"]
 layout_mode = 0
-offset_top = -2.0
+offset_top = -1.0
 offset_right = 8.0
-offset_bottom = 6.0
+offset_bottom = 7.0
 pivot_offset = Vector2(4, 4)
 rotation = 0.785398
 mouse_filter = 2
+
+[node name="Percent" type="Label" parent="Root"]
+layout_mode = 1
+anchor_left = 0.75
+anchor_top = 0.92
+anchor_right = 0.75
+anchor_bottom = 0.92
+offset_left = 14.0
+offset_top = -9.0
+offset_right = 74.0
+offset_bottom = 15.0
+mouse_filter = 2
+theme = ExtResource("7_theme")
+theme_override_font_sizes/font_size = 16
+text = "0%"
+vertical_alignment = 1

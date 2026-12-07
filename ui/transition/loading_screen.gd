@@ -1,8 +1,11 @@
 class_name LoadingScreen
 extends CanvasLayer
 ## Giữ tranh và hiệu ứng trên màn hình trong lúc thay scene.
+## Thanh tiến trình chia theo các bước tải (đọc file, dựng khu, warmup shader); bước nào chưa báo tiến độ thì thanh vẫn bò
+## chậm dần về cuối bước đó, để người chơi không thấy thanh đứng im.
 
-const RESOURCE_SHARE: float = 0.88
+## Thứ tự các bước một lần đổi khu; SceneManager / ZoneRoot báo bước nào đang chạy
+enum Stage { READ, BUILD, PREPARE }
 
 ## Mỗi khu có màn tải có tranh là một LoadingStyle; khu không có style thì SceneManager dùng màn mờ đen
 @export var styles: Array[LoadingStyle] = []
@@ -10,10 +13,27 @@ const RESOURCE_SHARE: float = 0.88
 @export_group("Tiến độ")
 @export var progress_response: float = 5.0
 @export var marker_pulse_speed: float = 3.5
+## Phần thanh cho từng bước (đọc file, dựng khu, warmup shader) trên PC, tự chuẩn hoá về tổng 1.
+## Đo 07/12/2026 (MX230, có shader cache): Gió 3,1 / 0,7 / 7,9 s, Lửa 1,6 / 1,1 / 1,7 s, Hub 3,6 / 0,2 / 1,3 s
+@export var desktop_stage_weights: Vector3 = Vector3(0.35, 0.10, 0.55)
+## Như trên cho bản web (chưa đo riêng trên web: tạm bằng PC)
+@export var web_stage_weights: Vector3 = Vector3(0.35, 0.10, 0.55)
+## Giữa hai lần báo tiến độ, sau chừng này giây thanh bò được ~63% khoảng còn lại tới stage_creep_limit của bước
+@export_range(0.1, 30.0, 0.1) var stage_creep_time: float = 2.5
+## Tối đa bao nhiêu phần của một bước được bò khi chưa có báo cáo thật (chừa chỗ để báo cáo thật đẩy tiếp)
+@export_range(0.0, 1.0, 0.01) var stage_creep_limit: float = 0.85
 
 var _style: LoadingStyle
 var _elapsed: float = 0.0
 var _target_progress: float = 0.0
+var _stage: Stage = Stage.READ
+## Phần đã đi của bước hiện tại lúc nhận báo cáo gần nhất; thanh bò tiếp từ đây chứ không bò lại từ 0
+var _stage_base: float = 0.0
+## Thời gian từ báo cáo gần nhất của bước hiện tại
+var _since_report: float = 0.0
+## Phần thanh của từng bước, đã chuẩn hoá theo nền tảng lúc _ready
+var _weights: PackedFloat32Array = []
+var _shown_percent: int = -1
 
 ## Style gọi tới các node này để điều khiển nhân vật / lớp sương
 @onready var traveler: Sprite2D = $Root/Traveler
@@ -23,15 +43,22 @@ var _target_progress: float = 0.0
 @onready var _particles: CPUParticles2D = $Root/Particles
 @onready var _progress: ProgressBar = $Root/Progress
 @onready var _marker: ColorRect = $Root/Progress/Marker
+@onready var _percent: Label = $Root/Percent
+@onready var _music: AudioStreamPlayer = $Music
 
 
 func _ready() -> void:
+	var weights: Vector3 = web_stage_weights if OS.has_feature("web") else desktop_stage_weights
+	var total: float = maxf(weights.x + weights.y + weights.z, 0.0001)
+	_weights = PackedFloat32Array([weights.x / total, weights.y / total, weights.z / total])
 	set_process(false)
 
 
 func _process(delta: float) -> void:
 	_elapsed += delta
+	_since_report += delta
 	_update_traveler()
+	_target_progress = maxf(_target_progress, _stage_target())
 	_progress.value = move_toward(_progress.value, _target_progress, progress_response * delta)
 	_update_marker()
 
@@ -44,8 +71,12 @@ func present(path: String, duration: float) -> void:
 	_style = _find_style(path)
 	_elapsed = 0.0
 	_target_progress = 0.0
+	_stage = Stage.READ
+	_stage_base = 0.0
+	_since_report = 0.0
 	_progress.value = 0.0
 	_progress.modulate = _style.progress_color
+	_percent.modulate = _style.progress_color
 	_art.texture = _style.art
 	_art.material = _style.art_material
 	_style.begin(self)
@@ -57,32 +88,73 @@ func present(path: String, duration: float) -> void:
 	set_process(true)
 	_particles.restart()
 	_particles.emitting = true
-	await _fade_to(1.0, duration)
+	_music.volume_linear = 1.0
+	_music.play()
+	await _fade_to(1.0, duration).finished
 
 
 func dismiss(duration: float) -> void:
-	await _fade_to(0.0, duration)
+	var fade: Tween = _fade_to(0.0, duration)
+	fade.parallel().tween_property(_music, ^"volume_linear", 0.0, duration)
+	await fade.finished
+	_music.stop()
 	_particles.emitting = false
 	set_process(false)
 	hide()
 
 
+## Bước đọc file ở luồng nền, 0 → 1
 func set_load_progress(fraction: float) -> void:
-	_target_progress = maxf(_target_progress, clampf(fraction, 0.0, 1.0) * RESOURCE_SHARE)
+	_report_stage(Stage.READ, fraction)
 
 
-## Phần sau khi tải xong scene (biên dịch shader...): lấp đoạn RESOURCE_SHARE → 1
+## Đã đọc xong, bắt đầu dựng khu (change_scene: thường đứng một frame dài)
+func begin_build() -> void:
+	_report_stage(Stage.BUILD, 0.0)
+
+
+## Phần sau khi dựng khu (biên dịch shader...), 0 → 1
 func set_prepare_progress(fraction: float) -> void:
 	if not visible:
 		return
-	var share: float = RESOURCE_SHARE + clampf(fraction, 0.0, 1.0) * (1.0 - RESOURCE_SHARE)
-	_target_progress = maxf(_target_progress, share)
+	_report_stage(Stage.PREPARE, fraction)
 
 
 func complete_load() -> void:
 	_target_progress = 1.0
 	_progress.value = 1.0
 	_update_marker()
+
+
+## Bước sau ghi đè bước trước (bước trước coi như xong); báo lại bước cũ thì bỏ qua để thanh không lùi
+func _report_stage(stage: Stage, fraction: float) -> void:
+	if stage < _stage:
+		return
+	if stage > _stage:
+		_stage = stage
+		_stage_base = 0.0
+	else:
+		# Giữ phần đã bò được, báo cáo thấp hơn chỗ thanh đang đứng thì không kéo lùi
+		_stage_base = _stage_fraction_now()
+	_stage_base = maxf(_stage_base, clampf(fraction, 0.0, 1.0))
+	_since_report = 0.0
+	_target_progress = maxf(_target_progress, _stage_target())
+
+
+## Đích của thanh: đầu bước hiện tại + phần đã đi trong bước
+func _stage_target() -> float:
+	if _weights.is_empty():
+		return 0.0
+	var start: float = 0.0
+	for i: int in _stage:
+		start += _weights[i]
+	return start + _weights[_stage] * _stage_fraction_now()
+
+
+## Phần đã đi trong bước: từ báo cáo gần nhất bò chậm dần về stage_creep_limit cho tới báo cáo kế tiếp
+func _stage_fraction_now() -> float:
+	var room: float = maxf(stage_creep_limit - _stage_base, 0.0)
+	return _stage_base + room * (1.0 - exp(-_since_report / stage_creep_time))
 
 
 func _update_traveler() -> void:
@@ -103,6 +175,11 @@ func _find_style(path: String) -> LoadingStyle:
 func _update_marker() -> void:
 	_marker.position.x = _progress.size.x * _progress.value - _marker.size.x * 0.5
 	_marker.modulate.a = 1.0 if _progress.value >= 1.0 else 0.72 + 0.28 * sin(_elapsed * marker_pulse_speed)
+	# Chỉ dựng chuỗi mới khi số phần trăm đổi, không tạo chuỗi mỗi frame
+	var percent: int = floori(_progress.value * 100.0)
+	if percent != _shown_percent:
+		_shown_percent = percent
+		_percent.text = "%d%%" % percent
 
 
 func _configure_particles() -> void:
@@ -117,7 +194,7 @@ func _configure_particles() -> void:
 	_particles.color = _style.particle_color
 
 
-func _fade_to(alpha: float, duration: float) -> void:
+func _fade_to(alpha: float, duration: float) -> Tween:
 	var tween: Tween = create_tween()
 	tween.tween_property(_root, ^"modulate:a", alpha, duration)
-	await tween.finished
+	return tween
