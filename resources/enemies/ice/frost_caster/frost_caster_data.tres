@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FrostCasterData" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/ice/frost_caster/frost_caster_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://resources/enemies/ice/frost_caster/frost_caster_movement.tres" id="2_move"]
+[ext_resource type="Resource" path="res://resources/enemies/ice/frost_caster/ice_bolt_data.tres" id="3_bolt"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Frost Caster"
+max_health = 3
+movement = ExtResource("2_move")
+detect_range = 11.0
+lose_range = 16.0
+leash_range = 18.0
+attack_range = 10.5
+attack_cooldown = 1.4
+bolt = ExtResource("3_bolt")
+preferred_min_range = 4.5
+cast_time = 0.55
+recover_time = 0.35
+los_check_interval = 0.12
+los_mask = 1

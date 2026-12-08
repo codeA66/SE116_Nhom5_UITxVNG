@@ -35,7 +35,7 @@ func get_detail() -> DetailEntry:
 		for stat: Dictionary in entry.stats:
 			if stat["label"] == "Năng lượng":
 				stat["label"] = "Linh lực"
-				stat["value"] = "%d / mũi" % weapon.energy_cost
+				stat["value"] = tr("%d / mũi") % weapon.energy_cost
 			elif stat["label"] == "Hồi":
 				stat["label"] = "Hồi cung"
 	if not equipped:

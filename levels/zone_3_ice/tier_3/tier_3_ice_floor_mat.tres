@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/ice/ice_mountain_ground.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/snow_color = Color(0.32, 0.42, 0.52, 1)
+shader_parameter/snow_alt_color = Color(0.27, 0.37, 0.48, 1)
+shader_parameter/rock_color = Color(0.22, 0.32, 0.42, 1)
+shader_parameter/rock_shadow_color = Color(0.18, 0.27, 0.37, 1)
+shader_parameter/rock_amount = 0.04
+shader_parameter/drift_strength = 0.14
+shader_parameter/roughness_snow = 0.24
+shader_parameter/roughness_rock = 0.28

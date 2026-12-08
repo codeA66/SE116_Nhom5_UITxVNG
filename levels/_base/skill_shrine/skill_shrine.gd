@@ -22,12 +22,10 @@ signal activated
 @export var acquire_data: AbilityAcquireData = preload("res://resources/feedback/ability_acquire/ability_acquire_shrine.tres")
 
 @export_group("Mood")
-## Tối dần quanh sách khi đến gần (0..1) và thời gian chuyển
-@export_range(0.0, 1.0) var approach_dim: float = 0.55
+## Không làm tối / rút màu màn hình: lớp phủ đọc screen texture vẽ hỏng trên bản web (màn xanh nhạt che kín, 08/12/2026).
+## Thời gian đèn / cột năng lượng chuyển khi đến gần hoặc rời bệ
 @export var approach_time: float = 1.2
-## Học xong: rút màu, phủ sương (0..1), giữ bao lâu trước khi dịch chuyển
-@export_range(0.0, 1.0) var spent_desaturate: float = 0.85
-@export_range(0.0, 1.0) var spent_fog: float = 0.25
+## Học xong: giữ bao lâu (đèn tắt dần) trước khi dịch chuyển
 @export var spent_time: float = 1.6
 @export_group("Aura")
 @export var idle_aura: float = 0.55
@@ -47,9 +45,7 @@ signal activated
 
 var player: Player
 
-var _mood_tween: Tween
 var _light_tween: Tween
-var _camera: Camera3D
 
 @onready var book: AbilityPickup = get_node_or_null(^"Book") as AbilityPickup
 @onready var state_machine: StateMachine = $StateMachine
@@ -59,8 +55,6 @@ var _camera: Camera3D
 @onready var _glow: OmniLight3D = $Glow
 @onready var _rune: MeshInstance3D = $Pedestal/RuneRing
 @onready var _approach: Area3D = $ApproachArea
-@onready var _mood: ColorRect = $Mood/Screen
-@onready var _mood_material: ShaderMaterial = _mood.material as ShaderMaterial
 
 
 ## Gán kỹ năng, cờ và nhịp trình diễn cho sách trước khi sách vào cây (trình diễn đọc dữ liệu ở _enter_tree)
@@ -76,9 +70,6 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	set_process(false)
-	_mood.hide()
-	_apply_mood(Vector3.ZERO)
 	var accent: Color = ability.accent_color if ability else Color.WHITE
 	_aura.set_color(aura_color)
 	if book:
@@ -103,19 +94,6 @@ func _ready() -> void:
 				acquisition.cancelled.connect(_on_acquisition_cancelled)
 
 
-## Chỉ chạy khi lớp không khí đang hiện: tâm vùng sáng bám theo chỗ sách trên màn hình
-func _process(_delta: float) -> void:
-	if _camera == null or not is_instance_valid(_camera):
-		_camera = get_viewport().get_camera_3d()
-		if _camera == null:
-			return
-	var focus_point: Vector3 = global_position + Vector3.UP
-	if not _camera.is_position_behind(focus_point):
-		var size: Vector2 = get_viewport().get_visible_rect().size
-		_mood_material.set_shader_parameter(&"focus", _camera.unproject_position(focus_point) / size)
-		_mood_material.set_shader_parameter(&"aspect", size.x / maxf(size.y, 1.0))
-
-
 ## Đúng khi kỹ năng của phòng đã học (sách không còn)
 func is_learned() -> bool:
 	return GameState.has_flag(persistent_id) or (ability != null and GameState.has_ability(ability.id))
@@ -124,25 +102,6 @@ func is_learned() -> bool:
 ## Cho cổng đá: đã học thì coi như nguồn đang bật
 func is_active() -> bool:
 	return is_learned()
-
-
-## Chuyển không khí phòng (tối quanh sách, rút màu, sương) trong time giây; tất cả về 0 thì tắt hẳn lớp phủ
-func set_mood(dim: float, desaturate: float, fog: float, time: float) -> void:
-	if _mood_tween and _mood_tween.is_valid():
-		_mood_tween.kill()
-	var target := Vector3(dim, desaturate, fog)
-	if not target.is_zero_approx():
-		_mood.show()
-		set_process(true)
-	var start := Vector3(float(_mood_material.get_shader_parameter(&"dim")), float(_mood_material.get_shader_parameter(&"desaturate")), float(_mood_material.get_shader_parameter(&"fog")))
-	# Rút sương trước khi fade dịch chuyển mở lại để màn hình mới không còn lượt vẽ của phòng cũ.
-	var duration: float = time
-	if acquire_data.continuous_energy and target.is_zero_approx() and start.z > 0.0:
-		duration = minf(duration, SceneManager.fade_duration)
-	_mood_tween = create_tween()
-	_mood_tween.tween_method(_apply_mood, start, target, maxf(duration, 0.001))
-	if target.is_zero_approx():
-		_mood_tween.tween_callback(_hide_mood)
 
 
 ## Mức sáng của cột năng lượng, đèn rọi và gió trôi về bệ theo trạng thái
@@ -178,17 +137,6 @@ func warp_to_arrival() -> bool:
 		return false
 	await SceneManager.warp_player(player, spawn.global_position, spawn.get_facing())
 	return true
-
-
-func _apply_mood(value: Vector3) -> void:
-	_mood_material.set_shader_parameter(&"dim", value.x)
-	_mood_material.set_shader_parameter(&"desaturate", value.y)
-	_mood_material.set_shader_parameter(&"fog", value.z)
-
-
-func _hide_mood() -> void:
-	_mood.hide()
-	set_process(false)
 
 
 func _on_body_entered(body: Node3D) -> void:

@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/ice_puzzle/cracking_ice/cracking_ice.gd" id="1_crack"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_crack"]
+size = Vector3(4, 2, 4)
+
+[sub_resource type="StandardMaterial3D" id="Mat_crack"]
+albedo_color = Color(0.36, 0.56, 0.68, 1)
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="BoxMesh_crack"]
+material = SubResource("Mat_crack")
+size = Vector3(4, 0.05, 4)
+
+[node name="CrackingIce" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_crack")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape_crack")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_crack")
+
+[node name="StateTimer" type="Timer" parent="."]
+one_shot = true

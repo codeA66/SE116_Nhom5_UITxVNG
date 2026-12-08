@@ -1,0 +1,199 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://levels/zone_3_ice/_shared/materials/ice_wood_bridge_mat.tres" id="1_deck"]
+[ext_resource type="Material" path="res://levels/zone_3_ice/_shared/ice_wall_mat.tres" id="2_wall"]
+[ext_resource type="Material" path="res://levels/zone_3_ice/_shared/materials/ice_dark_stone_mat.tres" id="3_dark"]
+[ext_resource type="PackedScene" path="res://levels/zone_3_ice/_shared/modules/ice_gate_arch.tscn" id="4_arch"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/walls/railing_ice_2m.glb" id="5_rail2"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/walls/railing_ice_4m.glb" id="6_rail4"]
+
+[sub_resource type="BoxShape3D" id="Shape_deck"]
+size = Vector3(8, 1, 24)
+
+[sub_resource type="BoxMesh" id="Mesh_deck"]
+size = Vector3(8, 1, 24)
+
+[sub_resource type="BoxShape3D" id="Shape_rail_end"]
+size = Vector3(0.45, 1.2, 5.7)
+
+[sub_resource type="BoxShape3D" id="Shape_rail_mid"]
+size = Vector3(0.45, 1.2, 8.6)
+
+[sub_resource type="BoxShape3D" id="Shape_curb"]
+size = Vector3(0.4, 1.2, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_curb"]
+size = Vector3(0.4, 1.2, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_pier"]
+size = Vector3(6.4, 7.4, 2)
+
+[node name="IceBridge24m" type="Node3D"]
+
+[node name="Deck" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Deck"]
+material_override = ExtResource("1_deck")
+mesh = SubResource("Mesh_deck")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Deck"]
+shape = SubResource("Shape_deck")
+
+[node name="Parapet_LN" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.725, 0.65, -8.55)
+collision_layer = 1
+collision_mask = 0
+
+[node name="RailingVisual_1" parent="Parapet_LN" instance=ExtResource("5_rail2")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.36, 0, 0, 0, -0.6, -1.42)
+
+[node name="RailingVisual_2" parent="Parapet_LN" instance=ExtResource("5_rail2")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.36, 0, 0, 0, -0.6, 1.42)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Parapet_LN"]
+shape = SubResource("Shape_rail_end")
+
+[node name="Parapet_LM" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.725, 0.65, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="RailingVisual_1" parent="Parapet_LM" instance=ExtResource("6_rail4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.02, 0, 0, 0, -0.6, -2.1)
+
+[node name="RailingVisual_2" parent="Parapet_LM" instance=ExtResource("6_rail4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.02, 0, 0, 0, -0.6, 2.1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Parapet_LM"]
+shape = SubResource("Shape_rail_mid")
+
+[node name="Parapet_LS" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.725, 0.65, 8.55)
+collision_layer = 1
+collision_mask = 0
+
+[node name="RailingVisual_1" parent="Parapet_LS" instance=ExtResource("5_rail2")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.36, 0, 0, 0, -0.6, -1.42)
+
+[node name="RailingVisual_2" parent="Parapet_LS" instance=ExtResource("5_rail2")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.36, 0, 0, 0, -0.6, 1.42)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Parapet_LS"]
+shape = SubResource("Shape_rail_end")
+
+[node name="Parapet_RN" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.725, 0.65, -8.55)
+collision_layer = 1
+collision_mask = 0
+
+[node name="RailingVisual_1" parent="Parapet_RN" instance=ExtResource("5_rail2")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.36, 0, 0, 0, -0.6, -1.42)
+
+[node name="RailingVisual_2" parent="Parapet_RN" instance=ExtResource("5_rail2")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.36, 0, 0, 0, -0.6, 1.42)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Parapet_RN"]
+shape = SubResource("Shape_rail_end")
+
+[node name="Parapet_RM" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.725, 0.65, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="RailingVisual_1" parent="Parapet_RM" instance=ExtResource("6_rail4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.02, 0, 0, 0, -0.6, -2.1)
+
+[node name="RailingVisual_2" parent="Parapet_RM" instance=ExtResource("6_rail4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.02, 0, 0, 0, -0.6, 2.1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Parapet_RM"]
+shape = SubResource("Shape_rail_mid")
+
+[node name="Parapet_RS" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.725, 0.65, 8.55)
+collision_layer = 1
+collision_mask = 0
+
+[node name="RailingVisual_1" parent="Parapet_RS" instance=ExtResource("5_rail2")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.36, 0, 0, 0, -0.6, -1.42)
+
+[node name="RailingVisual_2" parent="Parapet_RS" instance=ExtResource("5_rail2")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.36, 0, 0, 0, -0.6, 1.42)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Parapet_RS"]
+shape = SubResource("Shape_rail_end")
+
+[node name="Curb_NL" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 0.65, -11.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Curb_NL"]
+material_override = ExtResource("2_wall")
+mesh = SubResource("Mesh_curb")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Curb_NL"]
+shape = SubResource("Shape_curb")
+
+[node name="Curb_NR" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0.65, -11.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Curb_NR"]
+material_override = ExtResource("2_wall")
+mesh = SubResource("Mesh_curb")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Curb_NR"]
+shape = SubResource("Shape_curb")
+
+[node name="Curb_SL" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 0.65, 11.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Curb_SL"]
+material_override = ExtResource("2_wall")
+mesh = SubResource("Mesh_curb")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Curb_SL"]
+shape = SubResource("Shape_curb")
+
+[node name="Curb_SR" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0.65, 11.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Curb_SR"]
+material_override = ExtResource("2_wall")
+mesh = SubResource("Mesh_curb")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Curb_SR"]
+shape = SubResource("Shape_curb")
+
+[node name="Arch_N" parent="." instance=ExtResource("4_arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+
+[node name="Arch_S" parent="." instance=ExtResource("4_arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+
+[node name="Pier_N" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.75, -8)
+cast_shadow = 0
+material_override = ExtResource("3_dark")
+mesh = SubResource("Mesh_pier")
+
+[node name="Pier_M" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.75, 0)
+cast_shadow = 0
+material_override = ExtResource("3_dark")
+mesh = SubResource("Mesh_pier")
+
+[node name="Pier_S" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.75, 8)
+cast_shadow = 0
+material_override = ExtResource("3_dark")
+mesh = SubResource("Mesh_pier")

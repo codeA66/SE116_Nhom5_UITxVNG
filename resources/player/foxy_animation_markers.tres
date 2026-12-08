@@ -39,6 +39,42 @@ clip = &"Attack_3"
 marker = &"hit_end"
 time = 0.133
 
+[sub_resource type="Resource" id="Marker_run_left"]
+script = ExtResource("2_marker")
+clip = &"Run"
+marker = &"foot_left"
+time = 0.033333
+
+[sub_resource type="Resource" id="Marker_run_right"]
+script = ExtResource("2_marker")
+clip = &"Run"
+marker = &"foot_right"
+time = 0.266667
+
+[sub_resource type="Resource" id="Marker_run_sword_left"]
+script = ExtResource("2_marker")
+clip = &"Run_Sword"
+marker = &"foot_left"
+time = 0.033333
+
+[sub_resource type="Resource" id="Marker_run_sword_right"]
+script = ExtResource("2_marker")
+clip = &"Run_Sword"
+marker = &"foot_right"
+time = 0.266667
+
+[sub_resource type="Resource" id="Marker_run_bow_left"]
+script = ExtResource("2_marker")
+clip = &"Run_Bow"
+marker = &"foot_left"
+time = 0.033333
+
+[sub_resource type="Resource" id="Marker_run_bow_right"]
+script = ExtResource("2_marker")
+clip = &"Run_Bow"
+marker = &"foot_right"
+time = 0.266667
+
 [resource]
 script = ExtResource("1_set")
-markers = Array[ExtResource("2_marker")]([SubResource("Marker_a1_start"), SubResource("Marker_a1_end"), SubResource("Marker_a2_start"), SubResource("Marker_a2_end"), SubResource("Marker_a3_start"), SubResource("Marker_a3_end")])
+markers = Array[ExtResource("2_marker")]([SubResource("Marker_a1_start"), SubResource("Marker_a1_end"), SubResource("Marker_a2_start"), SubResource("Marker_a2_end"), SubResource("Marker_a3_start"), SubResource("Marker_a3_end"), SubResource("Marker_run_left"), SubResource("Marker_run_right"), SubResource("Marker_run_sword_left"), SubResource("Marker_run_sword_right"), SubResource("Marker_run_bow_left"), SubResource("Marker_run_bow_right")])

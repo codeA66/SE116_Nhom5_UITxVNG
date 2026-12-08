@@ -39,8 +39,8 @@ func is_carried(index: int) -> bool:
 func label_text() -> String:
 	var placed: int = placed_count()
 	if placed == 0:
-		return label_format % [collected_count(), total()]
-	return placed_label_format % [collected_count(), total(), placed, total()]
+		return tr(label_format) % [collected_count(), total()]
+	return tr(placed_label_format) % [collected_count(), total(), placed, total()]
 
 
 func _count(flags: Array[StringName]) -> int:

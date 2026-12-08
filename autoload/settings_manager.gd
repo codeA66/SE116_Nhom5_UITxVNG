@@ -171,6 +171,10 @@ func _apply(key: StringName) -> void:
 		ScreenShake.strength = current.screen_shake
 	elif key == &"locale":
 		TranslationServer.set_locale(current.locale)
+		if OS.has_feature("web"):
+			var shell := JavaScriptBridge.get_interface("foxyPacks")
+			if shell != null and shell.get(&"setLocale") != null:
+				shell.setLocale(current.locale)
 
 
 func _apply_volume(bus_name: StringName, linear: float) -> void:

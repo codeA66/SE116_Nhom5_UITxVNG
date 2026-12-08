@@ -8,6 +8,7 @@ signal zone_ready
 
 const FADE_LAYER_SCENE := preload("res://ui/transition/fade_layer.tscn")
 const LOADING_SCREEN_SCENE: PackedScene = preload("res://ui/transition/loading_screen.tscn")
+const ZONE_MUSIC := preload("res://ui/transition/zone_music.gd")
 const PHYSICS_DRAIN := preload("res://ui/transition/scene_physics_drain.gd")
 ## Scene không có ZoneRoot sẽ không báo zone_ready: chờ tối đa chừng này frame rồi vẫn sáng lại
 const ZONE_READY_TIMEOUT_FRAMES := 30
@@ -30,6 +31,7 @@ var _restore_on_load: bool = false
 var _respawning: bool = false
 var _fade: FadeLayer
 var _loading_screen: LoadingScreen
+var _zone_music: ZoneMusic
 ## Giữ prefab player suốt phiên: không giữ thì mỗi lần đổi khu / hồi sinh phải tải lại player trên luồng chính
 ## (đo ở map gió: đứng hình ~2.8 s). Nhả ở _exit_tree để engine tắt không còn tài nguyên bị giữ
 var _player_scene: PackedScene
@@ -43,6 +45,10 @@ func _ready() -> void:
 	add_child(_fade)
 	_loading_screen = LOADING_SCREEN_SCENE.instantiate() as LoadingScreen
 	add_child(_loading_screen)
+	_zone_music = ZONE_MUSIC.new()
+	_zone_music.name = &"ZoneMusic"
+	add_child(_zone_music)
+	get_tree().scene_changed.connect(_on_scene_changed)
 
 
 func _exit_tree() -> void:
@@ -103,6 +109,7 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 	if illustrated and not pack_pending and not prefetched:
 		request_error = ResourceLoader.load_threaded_request(zone_path, "PackedScene")
 	if illustrated:
+		_zone_music.suspend_for_loading()
 		await _loading_screen.present(zone_path, fade_duration)
 	else:
 		await _fade.fade_out(fade_duration)
@@ -128,6 +135,7 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 			packed = ResourceLoader.load_threaded_get(zone_path) as PackedScene
 			if illustrated and packed:
 				_loading_screen.set_load_progress(1.0)
+				_loading_screen.begin_build()
 		if packed == null:
 			_restore_on_load = false
 			push_error("SceneManager: không tải được '%s'" % zone_path)
@@ -207,6 +215,21 @@ func _reveal_zone(illustrated: bool) -> void:
 		await _loading_screen.dismiss(fade_duration)
 	else:
 		await _fade.fade_in(fade_duration)
+	_sync_zone_music()
+
+
+func _on_scene_changed() -> void:
+	# Về menu từ Pause đổi scene trực tiếp. Đổi khu đợi màn tải rút rồi mới phát.
+	if not _busy:
+		_sync_zone_music()
+
+
+func _sync_zone_music() -> void:
+	var scene: Node = get_tree().current_scene
+	var track: AudioStream
+	if scene != null and scene.has_method(&"get_background_music"):
+		track = scene.call(&"get_background_music") as AudioStream
+	_zone_music.follow_track(track, fade_duration)
 
 
 ## Hồi sinh tại checkpoint gần nhất (kể cả khi đang ở khu khác); chưa có checkpoint thì về khu đầu game

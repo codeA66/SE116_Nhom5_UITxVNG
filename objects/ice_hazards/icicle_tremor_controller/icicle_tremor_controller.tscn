@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/ice_hazards/icicle_tremor_controller/icicle_tremor_controller.gd" id="1_ctrl"]
+[ext_resource type="Script" path="res://components/core/object_pool/object_pool.gd" id="2_pool"]
+
+[node name="IcicleTremorController" type="Node3D"]
+script = ExtResource("1_ctrl")
+
+[node name="IciclePool" type="Node" parent="."]
+script = ExtResource("2_pool")
+initial_size = 0

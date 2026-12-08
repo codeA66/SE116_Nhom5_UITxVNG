@@ -1,0 +1,153 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://levels/zone_3_ice/_shared/materials/ice_lake_mat.tres" id="1_lake"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/structures/iceberg_backdrop_a.glb" id="2_berg_a"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/structures/iceberg_backdrop_b.glb" id="3_berg_b"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/props/pine_snow_m.glb" id="4_pine"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_spike_sea_l.glb" id="5_spike_l"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_spike_sea_m.glb" id="6_spike_m"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/mtn_rock_l.glb" id="7_rock_l"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/mtn_peak_s.glb" id="8_peak_s"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/snow_pine_l.glb" id="9_pine_l"]
+[ext_resource type="Shader" path="res://assets/shaders/ice/mountain_mist.gdshader" id="10_mist"]
+
+[sub_resource type="PlaneMesh" id="Mesh_lake"]
+size = Vector2(560, 560)
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_mist_high"]
+render_priority = 0
+shader = ExtResource("10_mist")
+shader_parameter/mist_color = Color(0.8, 0.9, 0.98, 1)
+shader_parameter/shadow_tint = Color(0.52, 0.68, 0.84, 1)
+shader_parameter/density = 0.42
+shader_parameter/noise_scale = 0.02
+shader_parameter/wind_speed = Vector2(0.015, 0.008)
+shader_parameter/threshold = 0.38
+shader_parameter/softness = 0.35
+shader_parameter/clear_center = Vector2(30, -18)
+shader_parameter/clear_radius = 32.0
+shader_parameter/outer_fade_radius = 250.0
+
+[sub_resource type="PlaneMesh" id="Mesh_mist_high"]
+material = SubResource("ShaderMat_mist_high")
+size = Vector2(540, 540)
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_mist_low"]
+render_priority = 0
+shader = ExtResource("10_mist")
+shader_parameter/mist_color = Color(0.72, 0.84, 0.95, 1)
+shader_parameter/shadow_tint = Color(0.44, 0.6, 0.78, 1)
+shader_parameter/density = 0.65
+shader_parameter/noise_scale = 0.016
+shader_parameter/wind_speed = Vector2(-0.01, 0.012)
+shader_parameter/threshold = 0.3
+shader_parameter/softness = 0.38
+shader_parameter/clear_center = Vector2(30, -18)
+shader_parameter/clear_radius = 24.0
+shader_parameter/outer_fade_radius = 250.0
+
+[sub_resource type="PlaneMesh" id="Mesh_mist_low"]
+material = SubResource("ShaderMat_mist_low")
+size = Vector2(540, 540)
+
+[node name="IceBackdrop" type="Node3D"]
+
+[node name="FrozenLake" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -8.5, -18)
+cast_shadow = 0
+material_override = ExtResource("1_lake")
+mesh = SubResource("Mesh_lake")
+
+[node name="MistLayerHigh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -4.2, -18)
+cast_shadow = 0
+mesh = SubResource("Mesh_mist_high")
+
+[node name="MistLayerLow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -6.4, -18)
+cast_shadow = 0
+mesh = SubResource("Mesh_mist_low")
+
+[node name="Berg_NW" parent="." instance=ExtResource("2_berg_a")]
+transform = Transform3D(1.39078, 0, 0.56191, 0, 1.5, 0, -0.56191, 0, 1.39078, -118, -12, -88)
+
+[node name="Berg_W" parent="." instance=ExtResource("3_berg_b")]
+transform = Transform3D(1.3523, 0, -0.362347, 0, 1.4, 0, 0.362347, 0, 1.3523, -122, -10, 26)
+
+[node name="Berg_N" parent="." instance=ExtResource("3_berg_b")]
+transform = Transform3D(1.57569, 0, 0.277837, 0, 1.7, 0, -0.277837, 0, 1.57569, 32, -10, -145)
+
+[node name="Berg_NE" parent="." instance=ExtResource("2_berg_a")]
+transform = Transform3D(1.22873, 0, -0.860365, 0, 1.5, 0, 0.860365, 0, 1.22873, 168, -12, -112)
+
+[node name="Berg_E" parent="." instance=ExtResource("3_berg_b")]
+transform = Transform3D(1.31557, 0, 0.478828, 0, 1.4, 0, -0.478828, 0, 1.31557, 176, -10, 18)
+
+[node name="Berg_SE" parent="." instance=ExtResource("2_berg_a")]
+transform = Transform3D(1.29904, 0, -0.75, 0, 1.5, 0, 0.75, 0, 1.29904, 154, -12, 108)
+
+[node name="Berg_SW" parent="." instance=ExtResource("3_berg_b")]
+transform = Transform3D(1.31557, 0, 0.478828, 0, 1.4, 0, -0.478828, 0, 1.31557, -92, -10, 112)
+
+[node name="Pine_HubSW" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, -18, -8.55, 56)
+
+[node name="Pine_HubSE" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 18, -8.55, 56)
+
+[node name="Pine_BridgeW" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, -18, -8.55, 24)
+
+[node name="Pine_BridgeE" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(1.9, 0, 0, 0, 1.9, 0, 0, 0, 1.9, 16, -8.55, 24)
+
+[node name="Pine_WestCliff" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, -56, -8.55, 48)
+
+[node name="Pine_ShrineW" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, -68, -8.55, 10)
+
+[node name="Pine_OverlookS" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 66, -8.55, 22)
+
+[node name="Pine_ExitNW" parent="." instance=ExtResource("4_pine")]
+transform = Transform3D(1.9, 0, 0, 0, 1.9, 0, 0, 0, 1.9, -16, -8.55, -42)
+
+[node name="SeaSpike_HubW" parent="." instance=ExtResource("5_spike_l")]
+transform = Transform3D(1.4, 0, 0.4, 0, 1.5, 0, -0.4, 0, 1.4, -24, -8.65, 62)
+
+[node name="SeaSpike_HubE" parent="." instance=ExtResource("6_spike_m")]
+transform = Transform3D(1.3, 0, -0.5, 0, 1.4, 0, 0.5, 0, 1.3, 24, -8.65, 58)
+
+[node name="SeaSpike_West" parent="." instance=ExtResource("5_spike_l")]
+transform = Transform3D(1.5, 0, -0.3, 0, 1.6, 0, 0.3, 0, 1.5, -64, -8.65, 36)
+
+[node name="SeaSpike_Mid" parent="." instance=ExtResource("6_spike_m")]
+transform = Transform3D(1.4, 0, 0.6, 0, 1.4, 0, -0.6, 0, 1.4, -24, -8.65, -2)
+
+[node name="SeaSpike_North" parent="." instance=ExtResource("5_spike_l")]
+transform = Transform3D(1.6, 0, 0.2, 0, 1.6, 0, -0.2, 0, 1.6, 18, -8.65, -54)
+
+[node name="SeaSpike_East" parent="." instance=ExtResource("6_spike_m")]
+transform = Transform3D(1.4, 0, -0.4, 0, 1.5, 0, 0.4, 0, 1.4, 124, -8.65, -48)
+
+[node name="LakeRock_SW" parent="." instance=ExtResource("7_rock_l")]
+transform = Transform3D(2.2, 0, 0.7, 0, 2, 0, -0.7, 0, 2.2, -32, -8.65, 70)
+
+[node name="LakeRock_SE" parent="." instance=ExtResource("7_rock_l")]
+transform = Transform3D(2, 0, -0.8, 0, 1.9, 0, 0.8, 0, 2, 62, -8.65, 64)
+
+[node name="LakeRock_NE" parent="." instance=ExtResource("7_rock_l")]
+transform = Transform3D(2.4, 0, 0.5, 0, 2.2, 0, -0.5, 0, 2.4, 128, -8.65, -86)
+
+[node name="LakePeak_NW" parent="." instance=ExtResource("8_peak_s")]
+transform = Transform3D(1.8, 0, 0.5, 0, 1.9, 0, -0.5, 0, 1.8, -58, -8.65, -54)
+
+[node name="LakePeak_SE" parent="." instance=ExtResource("8_peak_s")]
+transform = Transform3D(2, 0, -0.6, 0, 2.1, 0, 0.6, 0, 2, 134, -8.65, 34)
+
+[node name="LakePine_EastA" parent="." instance=ExtResource("9_pine_l")]
+transform = Transform3D(2.2, 0, 0.4, 0, 2.3, 0, -0.4, 0, 2.2, 120, -8.65, -14)
+
+[node name="LakePine_North" parent="." instance=ExtResource("9_pine_l")]
+transform = Transform3D(2.1, 0, -0.5, 0, 2.2, 0, 0.5, 0, 2.1, 64, -8.65, -72)

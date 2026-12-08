@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://tests/player/upgrades/test_upgrades.gd" id="1_test"]
-[ext_resource type="PackedScene" path="res://levels/temple_center/hub/upgrade_station/upgrade_station.tscn" id="2_station"]
+[ext_resource type="PackedScene" path="res://entities/npcs/jade_rabbit/jade_rabbit.tscn" id="2_station"]
 [ext_resource type="PackedScene" path="res://objects/combat/training_dummy/training_dummy.tscn" id="3_dummy"]
 [ext_resource type="PackedScene" path="res://objects/core/checkpoint/checkpoint.tscn" id="4_checkpoint"]
 
@@ -49,7 +49,7 @@ mesh = SubResource("FloorMesh")
 [node name="Start" type="Marker3D" parent="ManualArena"]
 position = Vector3(0, 0.06, 3.5)
 
-[node name="UpgradeStation" parent="ManualArena" instance=ExtResource("2_station")]
+[node name="JadeRabbit" parent="ManualArena" instance=ExtResource("2_station")]
 position = Vector3(-3.2, 0, 2.5)
 
 [node name="CharmCheckpoint" parent="ManualArena" instance=ExtResource("4_checkpoint")]

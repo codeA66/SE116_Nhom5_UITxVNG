@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/ice/ice_wood_bridge.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/wood_color = Color(0.21, 0.145, 0.10, 1)
+shader_parameter/wood_alt_color = Color(0.175, 0.12, 0.085, 1)
+shader_parameter/seam_color = Color(0.085, 0.06, 0.045, 1)
+shader_parameter/snow_frost_color = Color(0.29, 0.37, 0.46, 1)
+shader_parameter/plank_width = 0.55
+shader_parameter/gap_width = 0.045
+shader_parameter/frost_edge = 0.28

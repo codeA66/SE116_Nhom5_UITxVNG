@@ -25,6 +25,7 @@
 [ext_resource type="Resource" uid="uid://1qcwmfithx5u" path="res://resources/tutorials/data/tut_dash.tres" id="25_tut_dash"]
 [ext_resource type="Script" path="res://objects/hub/zone_gate/password/password_unlock.gd" id="27_password"]
 [ext_resource type="PackedScene" path="res://objects/hub/zone_gate/password/password_gate.tscn" id="28_password_gate"]
+[ext_resource type="PackedScene" path="res://entities/npcs/jade_rabbit/jade_rabbit.tscn" id="29_jade_rabbit"]
 
 [sub_resource type="Resource" id="AfterWind"]
 script = ExtResource("12_cleared")
@@ -153,6 +154,9 @@ data = ExtResource("5_awaken_cut")
 focus_target = NodePath("../ThunderFocus")
 trigger_source = NodePath("../Thunder")
 trigger_signal = &"awaken_started"
+
+[node name="JadeRabbit" parent="." instance=ExtResource("29_jade_rabbit")]
+transform = Transform3D(0.524, 0, 0.852, 0, 1, 0, -0.852, 0, 0.524, 6.5, 0, 21)
 
 [node name="CenterFocus" type="Marker3D" parent="."]
 position = Vector3(0, 6, 0)

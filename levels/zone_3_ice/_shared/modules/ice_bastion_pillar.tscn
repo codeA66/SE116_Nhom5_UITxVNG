@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/structures/bastion_pillar.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_pillar"]
+size = Vector3(1.45, 4.95, 1.45)
+
+[node name="IceBastionPillar" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.475, 0)
+shape = SubResource("Shape_pillar")
+
+[node name="BastionPillarVisual" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)

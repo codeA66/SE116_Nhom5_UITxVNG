@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/ice_hazards/falling_icicle/falling_icicle.gd" id="1_icicle"]
+[ext_resource type="Script" path="res://components/combat/damage_area/explosion_component.gd" id="2_exp"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_ring"]
+albedo_color = Color(0.45, 0.88, 1, 0.72)
+emission_enabled = true
+emission = Color(0.4, 0.85, 1, 1)
+emission_energy_multiplier = 0.85
+transparency = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_ring"]
+material = SubResource("Mat_ring")
+top_radius = 2.2
+bottom_radius = 2.2
+height = 0.03
+
+[node name="FallingIcicle" type="Node3D"]
+script = ExtResource("1_icicle")
+
+[node name="WarningRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("Mesh_ring")
+
+[node name="ExplosionComponent" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+script = ExtResource("2_exp")
+ignite_targets = false
+burst_color = Color(0.55, 0.9, 1, 1)
+
+[node name="CycleTimer" type="Timer" parent="."]
+one_shot = true

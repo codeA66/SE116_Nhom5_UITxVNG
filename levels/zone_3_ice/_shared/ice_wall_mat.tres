@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/ice/ice_cliff_wall.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/rock_color = Color(0.16, 0.21, 0.28, 1)
+shader_parameter/rock_alt_color = Color(0.125, 0.17, 0.23, 1)
+shader_parameter/crevice_color = Color(0.085, 0.115, 0.16, 1)
+shader_parameter/snow_top_color = Color(0.30, 0.38, 0.48, 1)
+shader_parameter/strata_scale = 0.85
+shader_parameter/roughness_base = 0.93
