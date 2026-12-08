@@ -210,6 +210,8 @@ extends Resource
 @export_range(0.25, 1.5, 0.02) var dual_dash_windup_duration: float = 0.56
 ## Tỉ lệ phần đầu pha windup đường cảnh báo còn bám theo Player trước khi khóa cứng hướng lao (0.1..0.9).
 @export_range(0.10, 0.90, 0.05) var dual_dash_track_ratio: float = 0.55
+## Thời gian tụ năng lượng vào song đao và bừng sáng báo né ở cuối pha windup ngay trước khi bật lướt (s).
+@export_range(0.08, 0.60, 0.02) var dual_dash_condense_duration: float = 0.20
 ## Quãng lao chuẩn xuyên qua vị trí Player kiểu anime cross-dash (tự kéo thêm vượt sau lưng Player nếu đứng xa, m).
 @export_range(4.0, 24.0, 0.25) var dual_dash_distance: float = 12.2
 ## Giới hạn quãng lao tối đa xuyên đấu trường trong pha lướt chém chữ X (m).
@@ -264,6 +266,8 @@ extends Resource
 @export_range(0.40, 2.20, 0.02) var dash_cleave_windup_duration: float = 0.96
 ## Tỉ lệ phần đầu pha gồng đường cảnh báo lao còn bám theo Player trước khi khóa hướng (0.15..0.90).
 @export_range(0.15, 0.90, 0.05) var dash_cleave_track_ratio: float = 0.56
+## Thời gian tụ năng lượng vào đầu rìu và bừng sáng báo né ở cuối pha windup ngay trước khi bật lướt bổ (s).
+@export_range(0.08, 0.60, 0.02) var dash_cleave_condense_duration: float = 0.20
 ## Hệ số phóng to nhẹ 1 nhịp duy nhất của rìu băng 2H trong pha gồng (mặc định ~1.22x).
 @export_range(1.0, 2.2, 0.02) var dash_cleave_axe_scale: float = 1.22
 ## Quãng lao chuẩn xuyên qua sau lưng Player trong lúc bổ rìu chéo xuống (m).

@@ -28,8 +28,10 @@ var _last_direct_warning: JarlP2DirectXWarning
 var _phase: Phase = Phase.WINDUP
 var _phase_elapsed: float = 0.0
 var _cross_glint_fired: bool = false
+var _pre_dash_condense_fired: bool = false
 var _direct_x_fired: bool = false
 var _dash_spark_stage: int = 0
+var _condense_fxs: Array[JarlPhase2WeaponCondenseFx] = []
 
 var _dash_dir: Vector3 = Vector3.BACK
 var _dash_distance: float = 12.0
@@ -74,6 +76,10 @@ func get_last_direct_warning() -> JarlP2DirectXWarning:
 	return _last_direct_warning
 
 
+func did_pre_dash_condense_fire() -> bool:
+	return _pre_dash_condense_fired
+
+
 func enter(_previous: StringName) -> void:
 	_jarl = enemy as FrostguardJarl
 	if _jarl == null:
@@ -86,7 +92,9 @@ func enter(_previous: StringName) -> void:
 	_phase = Phase.WINDUP
 	_phase_elapsed = 0.0
 	_cross_glint_fired = false
+	_pre_dash_condense_fired = false
 	_direct_x_fired = false
+	_clear_condense_fxs()
 	_dash_moved = 0.0
 	_dash_afterimages_spawned = 0
 	_dash_spark_stage = 0
@@ -120,6 +128,7 @@ func exit() -> void:
 	if not is_instance_valid(_jarl):
 		return
 	_restore_player_body_collision()
+	_clear_condense_fxs()
 	if _anim != null:
 		_anim.speed_scale = 1.0
 	if _jarl.vfx != null:
@@ -153,9 +162,11 @@ func physics_update(delta: float) -> void:
 func _tick_windup(delta: float) -> void:
 	var dur := maxf(_data.dual_dash_windup_duration, 0.20)
 	var u := clampf(_phase_elapsed / dur, 0.0, 1.0)
-	var track_ratio := clampf(_data.dual_dash_track_ratio, 0.10, 0.90)
+	var condense_dur := clampf(_data.dual_dash_condense_duration, 0.06, dur * 0.45)
+	var condense_start_u := clampf(1.0 - condense_dur / dur, 0.50, 0.94)
+	# Khóa hướng lao trước khi vào nhịp 0.20s tụ năng lượng & bừng sáng cuối pha windup (phương án 1.A).
+	var track_ratio := minf(clampf(_data.dual_dash_track_ratio, 0.10, 0.90), condense_start_u)
 
-	# Đầu pha windup xoay & cập nhật đường cảnh báo theo Player; phần sau khóa cứng hướng lao để Player kịp né ngang.
 	var lock_u := 0.0
 	if u < track_ratio:
 		if _jarl.has_target():
@@ -170,20 +181,29 @@ func _tick_windup(delta: float) -> void:
 		_anim.seek(lerpf(CLIP_T_WINDUP_START, CLIP_T_CROSS_PEAK, anim_u), true, true)
 	_apply_dash_pose(lerpf(-6.0, 6.0, anim_u), 0.0)
 
+	# Nhịp 0.20s cuối trước khi bật lướt: tụ năng lượng hút vào cả 2 lưỡi song đao rồi bừng sáng chói báo Player né!
+	if not _pre_dash_condense_fired and u >= condense_start_u:
+		_pre_dash_condense_fired = true
+		_spawn_dual_dagger_condense(condense_dur)
+
 	if _jarl.vfx != null:
-		_jarl.vfx.set_weapon_glow_boost(lerpf(0.25, 2.25, u))
+		if u < condense_start_u:
+			_jarl.vfx.set_weapon_glow_boost(lerpf(0.25, 2.25, u / maxf(condense_start_u, 0.05)))
+		else:
+			var cu := clampf((u - condense_start_u) / maxf(1.0 - condense_start_u, 0.04), 0.0, 1.0)
+			_jarl.vfx.set_weapon_glow_boost(lerpf(2.35, 5.85, pow(cu, 1.35)))
 
 	if is_instance_valid(_dash_fx):
 		var reveal_u := clampf(u / maxf(track_ratio * 0.85, 0.15), 0.15, 1.08)
 		_dash_fx.update_lane(_jarl.global_position, _dash_dir, _dash_distance, reveal_u, lock_u)
 
-	# Lóe sao băng tại điểm 2 dao bắt chéo trước ngực ngay lúc khóa hướng lao.
+	# Lóe sao nhẹ lúc vừa khóa hướng lao.
 	if not _cross_glint_fired and u >= track_ratio:
 		_cross_glint_fired = true
 		if _jarl.vfx != null:
 			var mid_hand := (_jarl.vfx.get_right_hand_world_pos() + _jarl.vfx.get_left_hand_world_pos()) * 0.5
 			var host: Node = _jarl.get_parent() if _jarl.get_parent() != null else _jarl
-			JarlSlashAftermath.spawn_anticipation_flare(host, mid_hand, 2.05, 0.22)
+			JarlSlashAftermath.spawn_anticipation_flare(host, mid_hand, 1.95, 0.20)
 			_jarl.vfx.pulse_phase2_halo_attack()
 
 	if u >= 1.0:
@@ -221,6 +241,7 @@ func _enter_dash_slash() -> void:
 
 	# Đạp chân bung bụi băng & thả dư ảnh pha lê đầu tiên ngay điểm xuất phát cú lao.
 	if _jarl.vfx != null:
+		_jarl.vfx.set_weapon_glow_boost(2.6)
 		_jarl.vfx.spawn_crystal_afterimage(_data.afterimage_fade_duration, 1.95)
 		_dash_afterimages_spawned = 1
 		var bfx := _jarl.vfx.get_phase2_blink_fx()
@@ -420,6 +441,46 @@ func _measure_safe_dash_space(origin: Vector3, dir_flat: Vector3, want_dist: flo
 				return try_d
 		try_d = maxf(try_d - 1.5, 0.0)
 	return 0.0
+
+
+func _spawn_dual_dagger_condense(duration: float) -> void:
+	_clear_condense_fxs()
+	if _jarl == null or _jarl.vfx == null:
+		return
+	var host: Node = _jarl.get_parent() if _jarl.get_parent() != null else _jarl
+	var fx_r := JarlPhase2WeaponCondenseFx.spawn(
+		host,
+		_jarl,
+		func() -> Vector3:
+			return _jarl.vfx.get_right_hand_world_pos() if (is_instance_valid(_jarl) and _jarl.vfx != null) else Vector3.ZERO,
+		duration,
+		2.25,
+		2.75,
+		9
+	)
+	var fx_l := JarlPhase2WeaponCondenseFx.spawn(
+		host,
+		_jarl,
+		func() -> Vector3:
+			return _jarl.vfx.get_left_hand_world_pos() if (is_instance_valid(_jarl) and _jarl.vfx != null) else Vector3.ZERO,
+		duration,
+		2.25,
+		2.75,
+		9
+	)
+	if fx_r != null:
+		_condense_fxs.append(fx_r)
+	if fx_l != null:
+		_condense_fxs.append(fx_l)
+	_jarl.vfx.pulse_phase2_halo_attack()
+	ScreenShake.add_trauma(0.08)
+
+
+func _clear_condense_fxs() -> void:
+	for fx: JarlPhase2WeaponCondenseFx in _condense_fxs:
+		if is_instance_valid(fx):
+			fx.force_cancel()
+	_condense_fxs.clear()
 
 
 func _restore_player_body_collision() -> void:

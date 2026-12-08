@@ -42,7 +42,9 @@ var _axe_popped: bool = false
 var _axe_pop_elapsed: float = 1.0
 var _cur_axe_scale: float = 1.0
 var _lock_glint_fired: bool = false
+var _pre_dash_condense_fired: bool = false
 var _dash_spark_stage: int = 0
+var _condense_fx: JarlPhase2WeaponCondenseFx
 
 var _dash_dir: Vector3 = Vector3.BACK
 var _dash_distance: float = 12.0
@@ -91,6 +93,10 @@ func did_axe_pop() -> bool:
 	return _axe_popped
 
 
+func did_pre_dash_condense_fire() -> bool:
+	return _pre_dash_condense_fired
+
+
 func get_active_cleave() -> JarlGroundCleave:
 	return _cleave
 
@@ -113,6 +119,8 @@ func enter(_previous: StringName) -> void:
 	_axe_pop_elapsed = 1.0
 	_cur_axe_scale = 1.0
 	_lock_glint_fired = false
+	_pre_dash_condense_fired = false
+	_clear_condense_fx()
 	_dash_moved = 0.0
 	_dash_afterimages_spawned = 0
 	_dash_spark_stage = 0
@@ -146,6 +154,7 @@ func exit() -> void:
 		return
 	_restore_player_body_collision()
 	_clear_resonance_halo()
+	_clear_condense_fx()
 	if _anim != null:
 		_anim.speed_scale = 1.0
 	if _jarl.vfx != null:
@@ -220,8 +229,15 @@ func _tick_windup(delta: float) -> void:
 			ScreenShake.add_trauma(0.12)
 
 	# Nhịp 2 — Đứng yên giữ tư thế giơ rìu cao trên đầu (t=0.40) + hiện đường cảnh báo lướt bám rồi khóa hướng!
-	var hold_u := clampf((u - WINDUP_RAISE_FRAC) / maxf(1.0 - WINDUP_RAISE_FRAC, 0.05), 0.0, 1.0)
-	var track_in_hold := clampf((_data.dash_cleave_track_ratio - WINDUP_RAISE_FRAC) / maxf(1.0 - WINDUP_RAISE_FRAC, 0.05), 0.25, 0.78)
+	var hold_span := maxf(1.0 - WINDUP_RAISE_FRAC, 0.05)
+	var hold_u := clampf((u - WINDUP_RAISE_FRAC) / hold_span, 0.0, 1.0)
+	var condense_dur := clampf(_data.dash_cleave_condense_duration, 0.06, dur * hold_span * 0.55)
+	var condense_start_hold_u := clampf(1.0 - condense_dur / (dur * hold_span), 0.42, 0.94)
+	# Đảm bảo khóa cứng hướng lao trước khi vào nhịp 0.20s tụ năng lượng & bừng sáng đầu rìu (phương án 1.A).
+	var track_in_hold := minf(
+		clampf((_data.dash_cleave_track_ratio - WINDUP_RAISE_FRAC) / hold_span, 0.25, 0.78),
+		condense_start_hold_u
+	)
 	var lock_u := 0.0
 	if hold_u < track_in_hold:
 		if _jarl.has_target():
@@ -236,8 +252,17 @@ func _tick_windup(delta: float) -> void:
 		_anim.seek(CLIP_T_OVERHEAD_PEAK, true, true)
 	_apply_dash_pose(-14.0)
 
+	# Nhịp 0.20s cuối trước khi bật lướt bổ: tụ năng lượng hút mạnh vào đầu rìu 2H rồi bừng sáng chói báo Player né!
+	if not _pre_dash_condense_fired and hold_u >= condense_start_hold_u:
+		_pre_dash_condense_fired = true
+		_spawn_axe_condense(condense_dur)
+
 	if _jarl.vfx != null:
-		_jarl.vfx.set_weapon_glow_boost(lerpf(1.85, 3.15, hold_u))
+		if hold_u < condense_start_hold_u:
+			_jarl.vfx.set_weapon_glow_boost(lerpf(1.75, 2.75, hold_u / maxf(condense_start_hold_u, 0.05)))
+		else:
+			var cu := clampf((hold_u - condense_start_hold_u) / maxf(1.0 - condense_start_hold_u, 0.04), 0.0, 1.0)
+			_jarl.vfx.set_weapon_glow_boost(lerpf(2.85, 6.2, pow(cu, 1.35)))
 
 	if is_instance_valid(_dash_fx):
 		var reveal_u := clampf(hold_u / maxf(track_in_hold * 0.72, 0.14), 0.12, 1.08)
@@ -248,7 +273,7 @@ func _tick_windup(delta: float) -> void:
 		_lock_glint_fired = true
 		if _jarl.vfx != null:
 			var host: Node = _jarl.get_parent() if _jarl.get_parent() != null else _jarl
-			JarlSlashAftermath.spawn_anticipation_flare(host, _jarl.vfx.get_axe_head_world_pos(), 2.45, 0.22)
+			JarlSlashAftermath.spawn_anticipation_flare(host, _jarl.vfx.get_axe_head_world_pos(), 2.25, 0.20)
 
 	if u >= 1.0:
 		_enter_dash_slam()
@@ -282,6 +307,7 @@ func _enter_dash_slam() -> void:
 		ScreenShake.add_trauma(_data.dash_cleave_screen_shake * 0.45)
 
 	if _jarl.vfx != null:
+		_jarl.vfx.set_weapon_glow_boost(2.8)
 		_jarl.vfx.spawn_crystal_afterimage(_data.afterimage_fade_duration, 1.95)
 		_dash_afterimages_spawned = 1
 		var bfx := _jarl.vfx.get_phase2_blink_fx()
@@ -593,6 +619,32 @@ func _spawn_resonance_halo(pos: Vector3) -> void:
 	_resonance_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	host.add_child(_resonance_halo)
 	_resonance_halo.global_position = pos
+
+
+func _spawn_axe_condense(duration: float) -> void:
+	_clear_condense_fx()
+	if _jarl == null or _jarl.vfx == null:
+		return
+	var host: Node = _jarl.get_parent() if _jarl.get_parent() != null else _jarl
+	var scale_k := clampf(_cur_axe_scale, 1.0, 2.0)
+	_condense_fx = JarlPhase2WeaponCondenseFx.spawn(
+		host,
+		_jarl,
+		func() -> Vector3:
+			return _jarl.vfx.get_axe_head_world_pos() if (is_instance_valid(_jarl) and _jarl.vfx != null) else Vector3.ZERO,
+		duration,
+		2.85 * clampf(0.82 + scale_k * 0.22, 1.0, 1.35),
+		3.45 * clampf(0.85 + scale_k * 0.18, 1.0, 1.30),
+		16
+	)
+	_jarl.vfx.pulse_phase2_halo_attack()
+	ScreenShake.add_trauma(0.10)
+
+
+func _clear_condense_fx() -> void:
+	if is_instance_valid(_condense_fx):
+		_condense_fx.force_cancel()
+	_condense_fx = null
 
 
 func _clear_resonance_halo() -> void:
