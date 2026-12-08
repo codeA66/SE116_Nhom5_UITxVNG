@@ -40,11 +40,14 @@ func enter(_previous: StringName) -> void:
 		_skill.vfx_color_primary, _skill.vfx_color_secondary
 	)
 	_rhino.vfx.set_charge_intensity(0.35)
+	_rhino.play_sfx(&"charge_windup")
 
 
 func exit() -> void:
 	if _rhino == null:
 		return
+	_rhino.stop_sfx(&"charge_windup")
+	_rhino.stop_sfx(&"charge_rush")
 	_rhino.fx.hide_telegraph()
 	_rhino.vfx.set_charge_vfx_active(false)
 	_rhino.vfx.set_charge_intensity(0.0)
@@ -109,6 +112,8 @@ func physics_update(delta: float) -> void:
 func _begin_charge() -> void:
 	_phase = Phase.CHARGE
 	_timer = 0.0
+	_rhino.stop_sfx(&"charge_windup")
+	_rhino.play_sfx(&"charge_rush")
 	_rhino.fx.hide_telegraph()
 	_rhino.vfx.set_charge_vfx_active(true)
 	_rhino.vfx.set_charge_intensity(1.45)
@@ -125,6 +130,7 @@ func _begin_charge() -> void:
 func _begin_recover() -> void:
 	_phase = Phase.RECOVER
 	_timer = 0.0
+	_rhino.stop_sfx(&"charge_rush")
 	_rhino.record_charge_completed()
 	_rhino.vfx.set_charge_vfx_active(false)
 	if _rhino.hitbox.is_active():
@@ -150,6 +156,8 @@ func _find_front_wall_collision() -> KinematicCollision3D:
 
 
 func _on_wall_impact(col: KinematicCollision3D) -> void:
+	# Ngắt ngay tiếng lao gió để tiếng đập tường trong RhinoStunned vang gọn, không bị chồng âm.
+	_rhino.stop_sfx(&"charge_rush")
 	var hit_pos := col.get_position()
 	var hit_normal := col.get_normal()
 	var bounce_dir := Vector3(hit_normal.x, 0.0, hit_normal.z)

@@ -59,6 +59,7 @@ func enter(_previous: StringName) -> void:
 func exit() -> void:
 	if _rhino == null:
 		return
+	_rhino.stop_sfx(&"roar")
 	_rhino.hurtbox.invulnerable = false
 	_rhino.vfx.set_charge_intensity(0.0)
 	var cut := _rhino.introduction
@@ -103,6 +104,7 @@ func _begin_shout() -> void:
 	_timer = 0.0
 	_rings_emitted = 0
 	_rhino.play_action(SHOUT_ANIM, SHOUT_SPEED, 0.08)
+	_rhino.play_sfx(&"roar")
 	_rhino.fx.spawn_wall_impact_explosion(
 		_rhino.global_position + _rhino.forward_flat() * 1.4 + Vector3.UP * 1.2,
 		_rhino.forward_flat(),

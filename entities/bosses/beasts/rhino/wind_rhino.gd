@@ -25,6 +25,7 @@ var _introduced: bool = false
 var _death_emitted: bool = false
 
 @onready var vfx: WindRhinoVfx = $WindRhinoVfx
+@onready var sfx: ActionSfxComponent = get_node_or_null(^"ActionSfxComponent") as ActionSfxComponent
 @onready var introduction: CameraCutscene = $Introduction
 @onready var death_framing: CameraCutscene = $DeathFraming
 
@@ -205,7 +206,29 @@ func finish_death_preview() -> void:
 	complete_skill(null, true, true)
 
 
+func play_sfx(event: StringName, volume_offset_db: float = 0.0) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play(event, volume_offset_db)
+
+
+func stop_sfx(event: StringName) -> void:
+	if sfx != null:
+		sfx.stop(event)
+
+
+func stop_all_sfx() -> void:
+	if sfx != null:
+		sfx.stop_all()
+
+
+func stop_lab_move() -> void:
+	stop_all_sfx()
+	super()
+
+
 func reset_combat() -> void:
+	stop_all_sfx()
 	cancel_introduction()
 	if death_framing != null and death_framing.is_processing():
 		death_framing.cancel_playback()
