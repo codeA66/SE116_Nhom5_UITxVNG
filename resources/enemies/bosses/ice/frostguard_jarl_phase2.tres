@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_p2_data")
+arrow_dodge_chance = 0.6
 arc_stage_scales = Vector3(5, 7, 10)
 arc_stage_interval = 1.0
 arc_max_size_hold = 1.0
@@ -21,6 +22,7 @@ arc_slash_screen_shake = 0.8
 dual_dash_blink_radius_min = 8.0
 dual_dash_blink_radius_max = 14.1
 dual_dash_windup_duration = 1.01
+dual_dash_condense_duration = 0.5
 dual_dash_distance = 22.5
 dual_dash_max_distance = 30.0
 dual_dash_duration = 0.30000000000000004
@@ -38,6 +40,7 @@ dual_xrift_explosion_radius = 7.0
 dual_xrift_explosion_damage = 1
 dual_dash_screen_shake = 0.66
 dash_cleave_windup_duration = 1.2000000000000002
+dash_cleave_condense_duration = 0.4
 dash_cleave_axe_scale = 1.7
 dash_cleave_dash_distance = 24.0
 dash_cleave_max_distance = 30.0

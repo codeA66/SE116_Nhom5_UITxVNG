@@ -5,8 +5,8 @@ extends EnemyState
 ##    + hiện đường cảnh báo thẳng trên mặt sàn bám Player đầu pha rồi khóa cứng hướng lao;
 ## 2) Lao vút xuyên qua vị trí Player kiểu anime cross-dash (tạm tắt va chạm thân với Player để không đẩy kẹt),
 ##    để lại 3 Dư Ảnh Pha Lê Băng + dải After-Slash chữ X 2 tầng stylized, gây sát thương dọc đường lao (tối đa 1 hit);
-## 3) Dừng giữ dáng mở rộng 2 tay chữ X cuối đường lao 0.40s -> 2 dao lóe sáng kích hoạt Cảnh Báo Chữ X trực tiếp tại Player
-##    (track 0.20s -> khóa 0.30s -> rạch bùng sát thương & mở JarlXRift Cực Đại chạy độc lập không bắn đạn) -> vỡ tan song dao & về nghỉ tự do.
+## 3) Dừng giữ dáng mở rộng 2 tay chữ X cuối đường lao 0.40s -> 2 dao lóe sáng kích hoạt Cảnh Báo Dòng Chảy Không Gian tại Player
+##    (track 0.20s -> khóa 0.30s -> bùng nổ Chém Chữ X Không Gian Cực Đại 5 tầng trực tiếp gây 1 hit sát thương lớn, rồi tan mượt) -> vỡ tan song dao & về nghỉ tự do.
 
 const CLIP := &"BearActions/Claw_Windup"
 const CLIP_T_WINDUP_START: float = 0.14

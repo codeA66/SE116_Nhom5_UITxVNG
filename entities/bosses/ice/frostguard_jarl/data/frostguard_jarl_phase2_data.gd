@@ -254,8 +254,12 @@ extends Resource
 @export_range(2.0, 14.0, 0.2) var dual_xrift_explosion_radius: float = 7.2
 ## Sát thương vụ nổ tường AOE của X-Rift Cực Đại.
 @export_range(1, 20, 1) var dual_xrift_explosion_damage: int = 2
-## Cường độ rung màn hình lúc lao chém chữ X & rạch bùng X-Rift (0..1).
+## Cường độ rung màn hình lúc lao chém chữ X & bùng nổ chém chữ X (0..1).
 @export_range(0.0, 1.0, 0.02) var dual_dash_screen_shake: float = 0.42
+## Thời gian khựng hình cực ngắn đúng khoảnh khắc dấu X bùng nổ chém không gian (s).
+@export_range(0.0, 0.15, 0.005) var dual_xrift_detonation_hitstop: float = 0.045
+## Thời gian dư âm vết rạch chữ X & rãnh vực băng trên sàn khép tan mượt sau khi bùng nổ (0 sát thương, s).
+@export_range(0.20, 1.80, 0.04) var dual_xrift_aftermath_duration: float = 0.72
 
 @export_group("Phase 2 Dash Sky Cleave (2H)")
 ## Bán kính vòng tròn tối thiểu quanh Player khi dịch chuyển vào đòn 2H Lướt Bổ Rìu Trời Giáng (m).
