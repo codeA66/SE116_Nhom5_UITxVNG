@@ -11,8 +11,8 @@ extends EnemyState
 const CLIP := &"BearActions/Claw_Windup"
 const CLIP_T_WINDUP_START: float = 0.14
 const CLIP_T_CROSS_PEAK: float = 0.88
-const CLIP_T_OPEN_END: float = 1.28
-const CLIP_T_HOLD_END: float = 1.40
+const CLIP_T_OPEN_END: float = 1.12
+const CLIP_T_HOLD_END: float = 1.22
 const CONJURE_DURATION: float = 0.28
 const WALL_CLEARANCE: float = 1.50
 const PLAYER_BODY_LAYER: int = 2
@@ -29,6 +29,7 @@ var _phase: Phase = Phase.WINDUP
 var _phase_elapsed: float = 0.0
 var _cross_glint_fired: bool = false
 var _direct_x_fired: bool = false
+var _dash_spark_stage: int = 0
 
 var _dash_dir: Vector3 = Vector3.BACK
 var _dash_distance: float = 12.0
@@ -88,6 +89,7 @@ func enter(_previous: StringName) -> void:
 	_direct_x_fired = false
 	_dash_moved = 0.0
 	_dash_afterimages_spawned = 0
+	_dash_spark_stage = 0
 	_dash_hits.clear()
 	_saved_collision_mask = _jarl.collision_mask
 	_player_body_ghosted = false
@@ -193,6 +195,7 @@ func _enter_dash_slash() -> void:
 	_phase_elapsed = 0.0
 	_dash_moved = 0.0
 	_dash_afterimages_spawned = 0
+	_dash_spark_stage = 0
 	_dash_hits.clear()
 	_prev_dash_pos = _jarl.global_position
 
@@ -252,6 +255,15 @@ func _tick_dash_slash(delta: float) -> void:
 	if is_instance_valid(_dash_fx):
 		_dash_fx.update_dash_progress(eased, _dash_moved)
 
+	# Bắn thêm mảnh băng định hướng dọc 2 nhịp giữa đường lao cho cảm giác cắt xé không khí dày lớp hơn.
+	if _jarl.ice_fx != null:
+		if _dash_spark_stage == 0 and u >= 0.34:
+			_dash_spark_stage = 1
+			_jarl.ice_fx.spawn_directional_shatter(_jarl.global_position + Vector3.UP * 1.4, -_dash_dir, 10, 7.6, 0.90)
+		elif _dash_spark_stage == 1 and u >= 0.68:
+			_dash_spark_stage = 2
+			_jarl.ice_fx.spawn_directional_shatter(_jarl.global_position + Vector3.UP * 1.35, -_dash_dir, 10, 8.2, 0.92)
+
 	# Thả đều 3 tượng Dư Ảnh Pha Lê Băng dọc suốt đường lao.
 	var want_ghosts := clampi(_data.dual_dash_afterimage_count, 1, JarlPhase2AfterimagePool.POOL_SIZE)
 	if want_ghosts > 1 and _dash_afterimages_spawned < want_ghosts:
@@ -273,6 +285,8 @@ func _enter_end_hold() -> void:
 	_restore_player_body_collision()
 	if is_instance_valid(_dash_fx):
 		_dash_fx.finish_dash_trails()
+	if _jarl.ice_fx != null:
+		_jarl.ice_fx.spawn_directional_shatter(_jarl.global_position + Vector3.UP * 0.45, _dash_dir, 12, 7.2, 0.85)
 	if _jarl.vfx != null:
 		_jarl.vfx.set_weapon_glow_boost(1.1)
 
