@@ -1,7 +1,7 @@
 extends Node
 ## Chuyển tier 1 → tier 2 đi qua scene thật (va chạm, input và SceneManager):
 ## 1. Đã đeo Bùa Đoạt Tiễn và hạ hổ (đặt cờ): cổng phòng 10 hiện, đi bộ vào -> đấu trường hổ.
-## 2. Ở đấu trường, cổng ra đã hiện: đi bộ thật vào cổng -> đổi scene sang levels/zone_2_fire/tier_2/tier_2.tscn.
+## 2. Ở đấu trường, cổng ra đã hiện (chưa có Phun Lửa nên không phải nhặt sách thưởng mới mở): đi bộ thật vào cổng -> đổi scene sang levels/zone_2_fire/tier_2/tier_2.tscn.
 ## 3. Player xuất hiện ở điểm "start" của tier 2 và đứng vững.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/tier_2/split/tier_transition_test.tscn
 

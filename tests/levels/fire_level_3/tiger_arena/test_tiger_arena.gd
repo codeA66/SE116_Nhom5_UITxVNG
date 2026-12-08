@@ -11,9 +11,12 @@ extends Node
 ## UC5  Nạp lại tier 1 sau khi cổng đã mở -> cổng hiện sẵn.
 ## UC6  Tới đấu trường: song sắt mở, hổ nằm yên trong ổ, cổng ra tier 2 chưa có.
 ## UC7  Bước vào sân: cắt cảnh nhìn hổ (khoá điều khiển), song sắt sập; cắt cảnh xong thì trận bắt đầu.
-## UC8  Hạ hổ: lưu cờ level_3.boss_defeated, song sắt mở, cổng sang tier 2 hiện.
-## UC9  Vào lại đấu trường sau khi thắng: không có hổ, song sắt mở, cổng tier 2 hiện sẵn, không chiếu cắt cảnh.
+## UC8  Hạ hổ khi CHƯA có Phun Lửa: lưu cờ level_3.boss_defeated, song sắt mở, sách Mưa Hỏa Tiễn hiện giữa sân
+##      (chưa nhặt được), cổng sang tier 2 mở luôn để không kẹt.
+## UC9  Vào lại đấu trường sau khi thắng: không có hổ, song sắt mở, cổng tier 2 hiện sẵn, sách vẫn nằm chờ, không chiếu cắt cảnh.
 ## UC10 Chết rồi vào lại (đã xem cắt cảnh, chưa thắng): bước vào là đánh ngay, không chiếu lại, song sắt vẫn sập.
+## UC11 Hạ hổ khi ĐÃ có Phun Lửa: sách hiện, cổng ra CHƯA mở; nhặt sách -> Phun Lửa lên cấp 2, cổng ra mở.
+##      Vào lại: sách không còn, cổng ra hiện sẵn.
 ##
 ## ===== TEST CASE =====
 ## TC1 (UC1)  tier_1: không có Room10BossFight, file không tham chiếu boss_1.tscn; Room10Keeper là Npc nằm trong
@@ -29,9 +32,12 @@ extends Node
 ## TC6 (UC6)  Nạp đấu trường: player ở mốc vào, song sắt mở (va chạm tắt), trận chưa chạy, cổng ra chưa hiện.
 ## TC7 (UC7)  Đưa player vào sân -> cắt cảnh chạy, player bị khoá, song sắt sập (va chạm bật); hết cắt cảnh -> trận
 ##            chạy, boss là FireSabretooth, player điều khiển lại được, cờ intro_seen.
-## TC8 (UC8)  Boss phát died -> cờ boss_defeated, song sắt mở, cổng ra trong cây trỏ tier_2 / start.
-## TC9 (UC9)  Nạp lại đấu trường -> không boss, song sắt mở, cổng ra hiện, cắt cảnh không chạy khi đi vào.
+## TC8 (UC8)  Không có Phun Lửa, boss phát died -> cờ boss_defeated, song sắt mở, RewardReveal/FireRainBook trong cây,
+##            cổng ra trong cây trỏ tier_2 / start.
+## TC9 (UC9)  Nạp lại đấu trường -> không boss, song sắt mở, cổng ra hiện, sách còn, cắt cảnh không chạy khi đi vào.
 ## TC10 (UC10) Tiến trình chỉ có intro_seen: đi vào -> trận chạy ngay (không cắt cảnh), song sắt sập.
+## TC11 (UC11) Có Phun Lửa + intro_seen: hạ hổ -> sách trong cây, cổng ra chưa có; đứng cạnh sách bấm interact thật
+##            -> cờ sách, Phun Lửa cấp 2, cổng ra trong cây; nạp lại -> không sách, cổng ra hiện.
 
 const TIER_1 := "res://levels/zone_2_fire/tier_1/tier_1.tscn"
 const ARENA := "res://levels/zone_2_fire/tier_1/tiger_arena/tiger_arena.tscn"
@@ -41,6 +47,8 @@ const GIFT_FLAG := &"level_3.tiger.charm_given"
 const PORTAL_FLAG := &"level_3.tiger.portal_open"
 const INTRO_FLAG := &"level_3.tiger.intro_seen"
 const BOSS_FLAG := &"level_3.boss_defeated"
+const BOOK_FLAG := &"level_3.tiger.fire_rain_book"
+const FLAME_BREATH := preload("res://abilities/flame_breath/flame_breath.tres")
 ## Phòng 10 trong toạ độ thế giới của tier 1 (x, z nhỏ nhất / lớn nhất)
 const ROOM_10 := Rect2(148.0, 32.0, 28.0, 28.0)
 
@@ -68,6 +76,7 @@ func _run() -> void:
 	_check(_portal_in_tree(), "TC5: nạp lại tier 1 -> cổng dịch chuyển hiện sẵn")
 	await _tc6_to_9_arena()
 	await _tc10_retry()
+	await _tc11_book_opens_exit()
 	await _tc2b_owned_still_drops()
 	_finish()
 
@@ -226,6 +235,11 @@ func _exit_in_tree() -> bool:
 	return portal != null and portal.is_inside_tree()
 
 
+func _book() -> Node3D:
+	var book := _zone.get_node_or_null("RewardReveal/FireRainBook") as Node3D
+	return book if book != null and book.is_inside_tree() and not book.is_queued_for_deletion() else null
+
+
 func _intro() -> CameraCutscene:
 	return _zone.get_node_or_null("TigerIntro") as CameraCutscene
 
@@ -244,6 +258,7 @@ func _tc6_to_9_arena() -> void:
 	_check(_fight() != null and not _fight().is_running(), "TC6: trận chưa chạy, hổ nằm yên")
 	_check(_zone.get_node_or_null("EntryGate") != null and not _gate_closed(), "TC6: song sắt đang mở")
 	_check(not _exit_in_tree(), "TC6: cổng ra tier 2 chưa hiện")
+	_check(_book() == null, "TC6: sách thưởng chưa hiện")
 	if _fight() == null or _intro() == null:
 		return
 	await _enter_arena()
@@ -262,11 +277,13 @@ func _tc6_to_9_arena() -> void:
 	await _wait(1.2)
 	_check(GameState.has_flag(BOSS_FLAG), "TC8: hạ hổ -> cờ level_3.boss_defeated")
 	_check(not _gate_closed(), "TC8: song sắt mở lại")
-	_check(_exit_in_tree(), "TC8: cổng sang tier 2 hiện")
+	_check(_book() != null, "TC8: sách Mưa Hỏa Tiễn hiện")
+	_check(_exit_in_tree(), "TC8: chưa có Phun Lửa -> cổng sang tier 2 mở luôn")
 	var exit := _zone.get_node_or_null("ExitReveal/Portal") as Portal
 	_check(exit != null and exit.target_zone == TIER_2 and exit.target_portal_id == &"start", "TC8: cổng ra trỏ tier 2 / start")
 	await _load(ARENA)
 	_check(_fight().boss == null and not _gate_closed() and _exit_in_tree(), "TC9: vào lại sau khi thắng -> không hổ, song sắt mở, cổng ra hiện")
+	_check(_book() != null, "TC9: sách chưa nhặt vẫn nằm chờ")
 	await _enter_arena()
 	_check(not _intro().is_processing() and _player.controls_enabled and not _gate_closed(), "TC9: không chiếu cắt cảnh, không sập song sắt")
 
@@ -281,6 +298,42 @@ func _tc10_retry() -> void:
 	await _wait(0.5)
 	_check(not _intro().is_processing() and _fight().is_running(), "TC10: đã xem cắt cảnh -> bước vào là đánh ngay")
 	_check(_gate_closed(), "TC10: song sắt vẫn sập")
+
+
+func _tc11_book_opens_exit() -> void:
+	_new_progress()
+	GameState.unlock_ability(FLAME_BREATH)
+	GameState.set_flag(INTRO_FLAG)
+	await _load(ARENA)
+	if _fight() == null:
+		return
+	await _enter_arena()
+	await _wait(0.5)
+	if not _fight().is_running():
+		_check(false, "TC11: trận không chạy")
+		return
+	var boss := _fight().boss
+	boss.emit_signal(&"died", boss)
+	await _wait(1.2)
+	var book := _book()
+	_check(book != null, "TC11: có Phun Lửa -> sách hiện")
+	_check(not _exit_in_tree(), "TC11: chưa nhặt sách -> cổng ra chưa mở")
+	if book == null:
+		return
+	_player.teleport(book.global_position + Vector3.BACK * 0.8, Vector3.FORWARD)
+	await _wait(0.4)
+	await _press(&"interact")
+	var t := 0.0
+	while not GameState.has_flag(BOOK_FLAG) and t < 10.0:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	_check(GameState.has_flag(BOOK_FLAG), "TC11: bấm interact cạnh sách -> nhặt được")
+	_check(GameState.get_ability_level(FLAME_BREATH) == 2, "TC11: Phun Lửa lên cấp 2 (cấp %d)" % GameState.get_ability_level(FLAME_BREATH))
+	await _wait(0.3)
+	_check(_exit_in_tree(), "TC11: nhặt sách -> cổng ra mở")
+	await _wait(3.0)
+	await _load(ARENA)
+	_check(_book() == null and _exit_in_tree(), "TC11: nạp lại -> không còn sách, cổng ra hiện sẵn")
 
 
 # ---------- Tiện ích ----------
