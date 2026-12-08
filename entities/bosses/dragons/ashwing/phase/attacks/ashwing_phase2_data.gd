@@ -48,7 +48,7 @@ extends Resource
 @export_range(0.0, 12.0, 0.1) var p2_tornado_stage3_pull_speed: float = 4.4
 @export_range(1, 5, 1) var p2_tornado_damage: int = 1
 @export_range(0.2, 2.0, 0.05) var p2_tornado_contact_tick: float = 0.65
-@export_range(4, 12, 1) var p2_tornado_blade_count: int = 8
+@export_range(0, 12, 1) var p2_tornado_blade_count: int = 0
 ## Tốc độ bắn 8 lưỡi gió (> tốc độ chạy 6.0 m/s của Player để buộc né/dash).
 @export_range(7.0, 32.0, 0.5) var p2_tornado_blade_speed: float = 16.5
 @export_range(1, 5, 1) var p2_tornado_blade_damage: int = 1
@@ -108,8 +108,8 @@ extends Resource
 @export_group("P2-4 - Bouncing Wing Laser (3 Wall Hits)")
 ## Tổng số lần tia laser gió chạm tường (3 lần chạm tường -> 2 lần nảy nhắm lại Player).
 @export_range(1, 5, 1) var p2_tri_laser_wall_hits: int = 3
-## Số vệt gió bung ra ở lần chạm tường cuối cùng.
-@export_range(1, 7, 1) var p2_tri_laser_final_blade_count: int = 3
+## Số vệt gió bung ra ở lần chạm tường cuối cùng (0 = đã tắt).
+@export_range(0, 7, 1) var p2_tri_laser_final_blade_count: int = 0
 ## Nhịp chớp tụ sáng tại tường trước khi bật hướng thẳng tới vị trí hiện tại của Player (s).
 @export_range(0.0, 0.5, 0.02) var p2_tri_laser_bounce_pause: float = 0.12
 @export_range(12.0, 65.0, 1.0) var p2_tri_laser_speed: float = 34.0

@@ -336,7 +336,7 @@ func _detonate_wall_blast(blast_pos: Vector3, rebound_dir: Vector3) -> void:
 	ScreenShake.add_trauma_at(0.58, blast_pos, 12.0, 32.0)
 	if is_instance_valid(_field.boss):
 		_field.boss.play_sfx_at(&"wall_wind_blast", blast_pos)
-	_spawn_rebound_blades(blast_pos + rebound_dir * 0.85, rebound_dir)
+	# Đã bỏ 3 vệt gió trượt sàn khi tia laser gió Phase 1 trúng tường.
 
 
 func _spawn_rebound_blades(origin: Vector3, center_dir: Vector3) -> void:

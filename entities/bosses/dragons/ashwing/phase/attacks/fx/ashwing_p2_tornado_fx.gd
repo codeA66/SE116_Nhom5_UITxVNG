@@ -488,34 +488,8 @@ func _erupt_8_wind_blades(origin: Vector3, final_scale: float) -> void:
 	_diss_high.show()
 	_diss_mat.set_shader_parameter(&"alpha_mult", 1.25)
 
-	var count := mini(maxi(_p2.p2_tornado_blade_count, 4), MAX_BLADES)
-	_spawned_blade_count = count
-	var b_scale := _p2.p2_tornado_blade_scale
-	for i: int in count:
-		var ang := (float(i) / float(count)) * TAU
-		var dir := Vector3(cos(ang), 0.0, sin(ang)).normalized()
-		var wall := _field.probe_forward_wall(origin, dir, 48.0, 1.0)
-		var b := _blades[i]
-		b.active = true
-		b.shattering = false
-		b.pos = Vector3(origin.x, _field.arena_center.y + 0.06, origin.z)
-		b.dir = dir
-		b.speed = _p2.p2_tornado_blade_speed
-		b.max_dist = maxf(float(wall.dist), 2.5)
-		b.traveled = 0.0
-		b.shatter_age = 0.0
-		b.hit_ids.clear()
-		var yaw := atan2(dir.x, dir.z)
-		b.mesh.global_position = b.pos
-		b.mesh.rotation.y = yaw
-		b.mesh.scale = Vector3(b_scale, 1.0, b_scale)
-		b.mesh.show()
-		b.wake.global_position = b.pos
-		b.wake.rotation.y = yaw
-		b.wake.scale = Vector3(b_scale, 1.0, b_scale)
-		b.wake.show()
-		b.blade_mat.set_shader_parameter(&"alpha_mult", 1.28)
-		b.wake_mat.set_shader_parameter(&"alpha_mult", 1.05)
+	# Đã bỏ 8 vệt gió trượt sàn khi lốc xoáy lớn form cuối tan biến.
+	_spawned_blade_count = 0
 
 
 func _step_dissipation(delta: float) -> void:

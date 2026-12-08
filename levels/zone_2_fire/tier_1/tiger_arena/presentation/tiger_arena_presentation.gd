@@ -5,8 +5,8 @@ const HEAT_SHADER: Shader = preload("res://levels/zone_2_fire/tier_1/tiger_arena
 const MAGMA_SHADER: Shader = preload("res://levels/zone_2_fire/tier_1/tiger_arena/presentation/tiger_arena_magma.gdshader")
 const DUST_TEXTURE: Texture2D = preload("res://assets/vfx/shared/charms/charm_ultimate/shot/residue/skystrike_dust.png")
 const BRAZIER_POINTS: Array[Vector3] = [
-	Vector3(-11.8, 2.36, 11.9), Vector3(11.8, 2.36, 11.9),
-	Vector3(-11.8, 2.36, -11.9), Vector3(11.8, 2.36, -11.9),
+	Vector3(-17.4, 2.36, 17.5), Vector3(17.4, 2.36, 17.5),
+	Vector3(-17.4, 2.36, -17.5), Vector3(17.4, 2.36, -17.5),
 ]
 const BASIN_FLOW := Vector2(0.012, 0.0028)
 const CASCADE_FLOW := Vector2(0.0, -0.066)
@@ -15,8 +15,8 @@ const BURST_FLASH_TIME := 0.40
 
 
 @export_group("Intro")
-@export var cage_wait_position: Vector3 = Vector3(0.0, 0.32, -16.3)
-@export var cage_mouth_position: Vector3 = Vector3(0.0, 2.6, -13.2)
+@export var cage_wait_position: Vector3 = Vector3(0.0, 0.32, -21.9)
+@export var cage_mouth_position: Vector3 = Vector3(0.0, 2.6, -18.8)
 @export_range(0.2, 2.0, 0.01) var jump_duration: float = 0.77
 @export_range(0.0, 4.0, 0.05) var jump_height: float = 1.16
 @export_range(0.05, 1.0, 0.01) var flame_spacing: float = 0.28
@@ -370,10 +370,10 @@ func _build_vfx() -> void:
 		for mark: float in [1.96, 3.80]:
 			var slit: MeshInstance3D = MeshInstance3D.new()
 			slit.mesh = led_mesh
-			slit.position = Vector3(side * 5.53, mark, -12.65)
+			slit.position = Vector3(side * 5.53, mark, -18.25)
 			slit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(slit)
-	_cage_lamp = _make_light(Vector3(-2.9, 5.1, -11.65), Color(1.0, 0.57, 0.33), 10.0)
+	_cage_lamp = _make_light(Vector3(-2.9, 5.1, -17.25), Color(1.0, 0.57, 0.33), 10.0)
 	_flash = _make_light(cage_mouth_position + Vector3(0, 0.38, 1.45), Color(1.0, 0.32, 0.075), 8.8)
 
 	var smoke: StandardMaterial3D = StandardMaterial3D.new()

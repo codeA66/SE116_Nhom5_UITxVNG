@@ -468,7 +468,7 @@ func _detonate_laser_wall(slot: LaserSlot) -> void:
 			_launch_bounce_segment(slot)
 	else:
 		slot.active = false
-		_spawn_rebound_blades(blast_pos + slot.wall_normal * 0.85, slot.wall_normal, _p2.p2_tri_laser_final_blade_count)
+		# Đã bỏ 3 vệt gió trượt sàn ở lần chạm tường thứ 3 Phase 2.
 
 
 func _step_wall_blast(bl: WallBlastSlot, delta: float) -> void:
