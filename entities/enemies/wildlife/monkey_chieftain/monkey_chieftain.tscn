@@ -19,6 +19,10 @@
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/skills/states/chieftain_introduction.gd" id="introduction"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/abilities/chieftain_peel_boost.gd" id="peel_boost"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/abilities/chieftain_pathfinder.gd" id="pathfinder"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="sfx_comp"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/monkey_chieftain/monkey_chieftain_sfx.tres" id="sfx_set"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/boss_music/boss_music_component.gd" id="music_comp"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/monkey_chieftain/monkey_chieftain_music.tres" id="music_set"]
 [sub_resource type="CapsuleShape3D" id="Body"]
 resource_local_to_scene = true
 radius = 0.576
@@ -98,3 +102,18 @@ script = ExtResource("peel_boost")
 
 [node name="Pathfinder" type="Node" parent="."]
 script = ExtResource("pathfinder")
+
+[node name="ActionSfxComponent" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+script = ExtResource("sfx_comp")
+sfx = ExtResource("sfx_set")
+voices = 8
+unit_size = 22.0
+max_distance = 65.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0
+panning_strength = 0.65
+
+[node name="BossMusicComponent" type="Node" parent="."]
+script = ExtResource("music_comp")
+music_set = ExtResource("music_set")

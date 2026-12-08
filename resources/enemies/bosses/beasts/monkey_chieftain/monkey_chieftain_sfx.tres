@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ActionSfxSet" format=3]
+
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/core/chest_beat_roar.ogg" id="2_chest"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/core/battlecry_buff.ogg" id="3_buff"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/core/peel_boost.ogg" id="4_peel"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/core/hurt_grunt.ogg" id="5_hurt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/core/death_collapse.ogg" id="6_death"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/leap_charge_jump.ogg" id="7_leap"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/earth_slam.ogg" id="8_slam"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/boulder_throw.ogg" id="9_throw"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/boulder_impact.ogg" id="10_boulder_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/shard_impact.ogg" id="11_shard_hit"]
+
+[resource]
+script = ExtResource("1_set")
+streams = Dictionary[StringName, AudioStream]({
+&"battlecry_buff": ExtResource("3_buff"),
+&"boulder_impact": ExtResource("10_boulder_hit"),
+&"boulder_throw": ExtResource("9_throw"),
+&"chest_beat_roar": ExtResource("2_chest"),
+&"death_collapse": ExtResource("6_death"),
+&"earth_slam": ExtResource("8_slam"),
+&"hurt_grunt": ExtResource("5_hurt"),
+&"leap_charge_jump": ExtResource("7_leap"),
+&"peel_boost": ExtResource("4_peel"),
+&"shard_impact": ExtResource("11_shard_hit")
+})
+volume_db = 1.5
+event_volumes_db = Dictionary[StringName, float]({
+&"battlecry_buff": 0.0,
+&"boulder_impact": 1.5,
+&"boulder_throw": 0.0,
+&"chest_beat_roar": 1.0,
+&"death_collapse": 1.0,
+&"earth_slam": 2.0,
+&"hurt_grunt": -5.5,
+&"leap_charge_jump": -0.5,
+&"peel_boost": -1.5,
+&"shard_impact": -2.0
+})
+pitch_variation = 0.06
