@@ -305,6 +305,52 @@ extends Resource
 ## Cường độ rung màn hình lúc lao bổ rìu & lưỡi chém trời chạm sàn (0..1).
 @export_range(0.0, 1.0, 0.02) var dash_cleave_screen_shake: float = 0.80
 
+@export_group("Phase 2 Blink Dagger Chaos (1H)")
+## Bán kính vòng tròn tối thiểu quanh Player khi dịch chuyển mở màn đòn 1H Ném Dao Hỗn Loạn x5 (m).
+@export_range(3.0, 16.0, 0.2) var swap_blink_radius_min: float = 7.4
+## Bán kính vòng tròn tối đa quanh Player khi dịch chuyển mở màn đòn 1H Ném Dao Hỗn Loạn x5 (m).
+@export_range(3.5, 18.0, 0.2) var swap_blink_radius_max: float = 10.6
+## Số lần lặp liên tục chuỗi Hoán đổi <-> Chém 1H Arc <-> Dao lơ lửng phóng lệch pha (mặc định 5).
+@export_range(1, 10, 1) var swap_repeat_count: int = 5
+## Tốc độ pha vung tay ném dao mở đầu (CombatMelee/Melee_1H_Stab).
+@export_range(0.25, 2.0, 0.02) var swap_initial_windup_speed: float = 0.56
+## Thời gian gấu đứng Idle_A chờ sau khi cú ném dao mở đầu găm vào tường trước nhịp đổi chỗ #1 (s).
+@export_range(0.10, 2.0, 0.05) var swap_initial_wall_wait: float = 0.65
+## Thời gian hiện tia băng Lam Cobalt nối Gấu <-> Dao báo hiệu vị trí sắp hoán đổi (0 sát thương, s).
+@export_range(0.08, 0.80, 0.02) var swap_telegraph_time: float = 0.22
+## Độ trễ từ khoảnh khắc hoán đổi tới lúc gấu tung sóng chém 1H Arc ngang (s).
+@export_range(0.08, 0.80, 0.02) var swap_slash_delay: float = 0.23
+## Độ trễ từ khoảnh khắc hoán đổi tới lúc dao lơ lửng tại vị trí cũ của gấu phóng hướng Player (mặc định lệch sau sóng chém 0.35s, s).
+@export_range(0.16, 1.40, 0.02) var swap_dagger_launch_delay: float = 0.58
+## Khoảng nghỉ ngắn giữa các nhịp hoán đổi sau khi dao vừa găm tường (s).
+@export_range(0.06, 1.0, 0.02) var swap_cycle_gap: float = 0.20
+## Tốc độ bay của dao băng Phase 2 trong chuỗi ném hỗn loạn (m/s).
+@export_range(12.0, 95.0, 1.0) var swap_dagger_speed: float = 38.0
+## Tầm bay tối đa của dao băng nếu không chạm vách tường (m).
+@export_range(6.0, 65.0, 0.5) var swap_dagger_max_distance: float = 42.0
+## Bán kính hitbox dao bay xuyên Player (m).
+@export_range(0.3, 3.0, 0.05) var swap_dagger_hit_radius: float = 0.90
+## Sát thương khi trúng dao băng bay xuyên qua.
+@export_range(1, 20, 1) var swap_dagger_damage: int = 1
+## Lực đẩy khi trúng dao băng bay.
+@export_range(0.0, 24.0, 0.5) var swap_dagger_knockback: float = 8.0
+## Bán kính cụm mũi băng mọc ra gây sát thương tại điểm dao găm vào tường (m).
+@export_range(0.6, 5.0, 0.1) var swap_wall_spike_radius: float = 1.95
+## Sát thương cụm mũi băng tại điểm dao găm tường.
+@export_range(1, 20, 1) var swap_wall_spike_damage: int = 1
+## Tốc độ bay của sóng chém ngang 1H Arc (không tạo rift sàn, m/s).
+@export_range(10.0, 80.0, 1.0) var swap_arc_speed: float = 28.0
+## Bề rộng sóng chém ngang 1H Arc (m).
+@export_range(1.6, 10.0, 0.1) var swap_arc_width: float = 4.2
+## Tầm bay tối đa của sóng chém ngang 1H Arc (m).
+@export_range(6.0, 65.0, 0.5) var swap_arc_max_distance: float = 42.0
+## Sát thương sóng chém ngang 1H Arc.
+@export_range(1, 20, 1) var swap_arc_damage: int = 1
+## Lực đẩy lùi khi trúng sóng chém ngang 1H Arc.
+@export_range(0.0, 24.0, 0.5) var swap_arc_knockback: float = 8.5
+## Cường độ rung màn hình nhẹ mỗi nhịp hoán đổi & chém sóng (0..1).
+@export_range(0.0, 1.0, 0.02) var swap_screen_shake: float = 0.34
+
 
 ## Tính khoảng cách phanh dừng chuẩn tầm chém ngọt (tôn trọng giá trị tay > 0, hoặc tự căn vào dải quét & khe gai băng khi để 0).
 func get_effective_arc_dash_stop_distance() -> float:
