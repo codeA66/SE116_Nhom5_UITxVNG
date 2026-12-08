@@ -139,10 +139,11 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
 	const localeKey = 'foxy.locale';
-	let locale = 'vi';
+	// Mặc định tiếng Anh, chỉ đổi khi người chơi đã chọn tiếng Việt (khớp SettingsData.locale)
+	let locale = 'en';
 	try {
-		if (localStorage.getItem(localeKey) === 'en') {
-			locale = 'en';
+		if (localStorage.getItem(localeKey) === 'vi') {
+			locale = 'vi';
 		}
 	} catch (err) {
 		// Trình duyệt có thể chặn lưu trữ khi game chạy trong iframe.
@@ -469,7 +470,7 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 		const foxyPacks = {
 			manifestJson: JSON.stringify(FOXY_PACKS || { zones: {}, prefetch: [] }),
 			setLocale: function (value) {
-				locale = value === 'en' ? 'en' : 'vi';
+				locale = value === 'vi' ? 'vi' : 'en';
 				document.documentElement.lang = locale;
 				try {
 					localStorage.setItem(localeKey, locale);
