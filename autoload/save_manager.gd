@@ -21,6 +21,9 @@ const PHYSICS_DRAIN := preload("res://ui/transition/scene_physics_drain.gd")
 const ZONE_REGISTRY_PATH := "res://resources/world/zones/zone_registry.tres"
 ## Tăng khi đổi định dạng file, kèm xử lý chuyển đổi trong from_dict
 const SAVE_VERSION := 7
+## Chạy scene trong thư mục này (test, sandbox) thì tự dùng TEST_STORAGE_DIR, không bao giờ đụng save thật
+const TEST_SCENE_PREFIX := "res://tests/"
+const TEST_STORAGE_DIR := "user://test_runs/"
 
 var current_slot: int = 1
 ## Thư mục chứa các file hồ sơ. Test đổi sang thư mục riêng để không bao giờ đụng save thật của người chơi
@@ -31,7 +34,11 @@ var _saving_blocked: bool = false
 
 
 func _ready() -> void:
-	migrate_legacy_save(LEGACY_PATH)
+	# Phải đổi thư mục trước mọi lần đọc/ghi: test quên block_saving() từng ghi đè save thật của người chơi
+	if is_test_run(OS.get_cmdline_args()):
+		use_storage_dir(TEST_STORAGE_DIR)
+	else:
+		migrate_legacy_save(LEGACY_PATH)
 	current_slot = _read_last_slot()
 	load_game()
 	GameState.progress_committed.connect(save_game)
@@ -42,6 +49,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Phím xóa save chỉ có trong bản debug, bản export không bị ảnh hưởng
 	if OS.is_debug_build() and event.is_action_pressed(&"debug_reset_save") and not event.is_echo():
 		reset_game()
+
+
+## args có scene nằm trong TEST_SCENE_PREFIX (chạy test từ dòng lệnh hoặc F6 trong editor)
+func is_test_run(args: PackedStringArray) -> bool:
+	for arg in args:
+		if arg.begins_with(TEST_SCENE_PREFIX):
+			return true
+	return false
 
 
 ## Đổi thư mục chứa hồ sơ (test dùng thư mục riêng). Đọc lại ô dùng lần cuối trong thư mục đó
