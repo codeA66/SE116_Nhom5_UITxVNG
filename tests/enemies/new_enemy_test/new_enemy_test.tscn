@@ -8,9 +8,9 @@
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/variants/banana_bomber/banana_bomber.tscn" id="15_5qixk"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/armored_polar_bear/armored_polar_bear.tscn" id="bear"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/variants/polar_bear_cub/polar_bear_cub.tscn" id="bear_cub"]
+[ext_resource type="Script" uid="uid://cfdss46u4rmg2" path="res://tests/enemies/new_enemy_test/boss_labs/boss_portal_pillar.gd" id="boss_portal_pillar"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/monkey_chieftain/monkey_chieftain.tscn" id="chief"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/monkey_grunt/monkey_grunt.tscn" id="grunt"]
-[ext_resource type="Script" path="res://tests/enemies/new_enemy_test/boss_labs/boss_portal_pillar.gd" id="boss_portal_pillar"]
 [ext_resource type="PackedScene" uid="uid://c4qjkuxi1vgxd" path="res://assets/models/map_ice/boss_arena/ice_boss_teleport_pillar.glb" id="ice_pillar_glb"]
 [ext_resource type="PackedScene" path="res://tests/enemies/new_enemy_test/animation_lab/animation_lab.tscn" id="lab"]
 [ext_resource type="PackedScene" path="res://entities/bosses/dragons/ashwing_drake.tscn" id="lab_ashwing_drake"]
@@ -30,6 +30,7 @@
 [ext_resource type="Script" uid="uid://bh6rk7xi8ofdw" path="res://entities/enemies/wildlife/_shared/monkey_squad.gd" id="squad"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/werewolf/werewolf.tscn" id="wolf"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/variants/werewolf_cub/werewolf_cub.tscn" id="wolf_cub"]
+[ext_resource type="Script" path="res://tests/enemies/new_enemy_test/real_play/real_play_pillar.gd" id="real_play_pillar"]
 
 [sub_resource type="StandardMaterial3D" id="WallMaterial"]
 albedo_color = Color(0.29, 0.38, 0.42, 1)
@@ -115,18 +116,17 @@ prompt_offset = Vector3(0, 1, 0)
 [node name="Reach" type="CollisionShape3D" parent="LabPillar/InteractableComponent" unique_id=2143341913]
 shape = SubResource("LabPillarReach")
 
-[node name="TitleLabel" type="Label3D" parent="LabPillar"]
+[node name="TitleLabel" type="Label3D" parent="LabPillar" unique_id=904898684]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
 pixel_size = 0.0095
 billboard = 1
-shaded = false
 modulate = Color(0.86, 0.92, 0.96, 1)
 outline_modulate = Color(0.04, 0.06, 0.1, 0.96)
 text = "Phòng Thử Quái"
 font_size = 38
 outline_size = 10
 
-[node name="WindRhinoPillar" type="StaticBody3D" parent="."]
+[node name="WindRhinoPillar" type="StaticBody3D" parent="." unique_id=958985017]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 14.5)
 collision_mask = 0
 script = ExtResource("boss_portal_pillar")
@@ -138,7 +138,7 @@ pillar_color = Color(0.18, 0.62, 0.68, 1)
 emission_color = Color(0.12, 0.68, 0.78, 1)
 label_color = Color(0.76, 0.98, 1, 1)
 
-[node name="WindBearPillar" type="StaticBody3D" parent="."]
+[node name="WindBearPillar" type="StaticBody3D" parent="." unique_id=1116133670]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, 14.5)
 collision_mask = 0
 script = ExtResource("boss_portal_pillar")
@@ -162,7 +162,7 @@ pillar_color = Color(0.18, 0.62, 0.68, 1)
 emission_color = Color(0.12, 0.68, 0.78, 1)
 label_color = Color(0.76, 0.98, 1, 1)
 
-[node name="FireTigerPillar" type="StaticBody3D" parent="."]
+[node name="FireTigerPillar" type="StaticBody3D" parent="." unique_id=2101538472]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 14.5)
 collision_mask = 0
 script = ExtResource("boss_portal_pillar")
@@ -174,7 +174,7 @@ pillar_color = Color(0.84, 0.28, 0.12, 1)
 emission_color = Color(1, 0.34, 0.08, 1)
 label_color = Color(1, 0.88, 0.72, 1)
 
-[node name="FireElephantPillar" type="StaticBody3D" parent="."]
+[node name="FireElephantPillar" type="StaticBody3D" parent="." unique_id=63556323]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 14.5)
 collision_mask = 0
 script = ExtResource("boss_portal_pillar")
@@ -186,7 +186,7 @@ pillar_color = Color(0.84, 0.28, 0.12, 1)
 emission_color = Color(1, 0.34, 0.08, 1)
 label_color = Color(1, 0.88, 0.72, 1)
 
-[node name="FirePyralonPillar" type="StaticBody3D" parent="."]
+[node name="FirePyralonPillar" type="StaticBody3D" parent="." unique_id=49487947]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 14.5)
 collision_mask = 0
 script = ExtResource("boss_portal_pillar")
@@ -410,3 +410,8 @@ wind_detonation_delay = 0.08
 blast_radius = 3.2
 blast_push = 9.0
 hit_flash_time = 0.06
+
+[node name="RealPlayPillar" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 19.5)
+collision_mask = 0
+script = ExtResource("real_play_pillar")
