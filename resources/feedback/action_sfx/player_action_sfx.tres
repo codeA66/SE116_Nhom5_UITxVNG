@@ -1,16 +1,45 @@
 [gd_resource type="Resource" script_class="ActionSfxSet" format=3]
 
 [ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_gio_01.wav" id="2_sword_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_gio_02.wav" id="3_sword_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_gio_03.wav" id="4_sword_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_lua_01.wav" id="5_fire_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_lua_02.wav" id="6_fire_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_lua_03.wav" id="7_fire_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_01.wav" id="8_step_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_02.wav" id="9_step_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_03.wav" id="10_step_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_04.wav" id="11_step_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/foxy_chem_trung.wav" id="12_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/foxy_bi_danh.wav" id="13_hurt"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_footsteps"]
+streams_count = 4
+stream_0/stream = ExtResource("8_step_1")
+stream_1/stream = ExtResource("9_step_2")
+stream_2/stream = ExtResource("10_step_3")
+stream_3/stream = ExtResource("11_step_4")
 
 [resource]
 script = ExtResource("1_set")
 streams = Dictionary[StringName, AudioStream]({
 &"swing": null,
-&"hit": null,
+&"sword_swing_1": ExtResource("2_sword_1"),
+&"sword_swing_2": ExtResource("3_sword_2"),
+&"sword_swing_3": ExtResource("4_sword_3"),
+&"fire_swing_1": ExtResource("5_fire_1"),
+&"fire_swing_2": ExtResource("6_fire_2"),
+&"fire_swing_3": ExtResource("7_fire_3"),
+&"hit": ExtResource("12_hit"),
 &"roll": null,
-&"footstep": null,
-&"hurt": null,
+&"footstep": SubResource("AudioStreamRandomizer_footsteps"),
+&"hurt": ExtResource("13_hurt"),
 &"death": null,
 &"land": null,
 &"pickup": null
+})
+melee_swing_events = Dictionary[StringName, PackedStringArray]({
+&"": PackedStringArray("sword_swing_1", "sword_swing_2", "sword_swing_3"),
+&"fire": PackedStringArray("fire_swing_1", "fire_swing_2", "fire_swing_3")
 })

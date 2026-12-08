@@ -5,6 +5,7 @@ extends Player
 
 ## Chạm đất mạnh (cùng ngưỡng với clip Land): bụi chân, âm thanh... nghe signal này, không cần player biết
 signal hard_landed(impact_speed: float)
+signal footstep_contact
 
 const LIBRARY_NAME: StringName = &"foxy"
 const BOW_ANIMATIONS: GDScript = preload("res://entities/player/foxy/foxy_bow_animations.gd")
@@ -14,6 +15,7 @@ const FLAT_SHADER: Shader = preload("res://assets/shaders/character/foxy_flat.gd
 const BLINK_SHAPE: StringName = &"Blink"
 ## Chuyển cảnh mặc định của clip hành động khi state không yêu cầu riêng
 const ACTION_BLEND: float = 0.05
+const FOOTSTEP_MARKERS: Array[StringName] = [&"foot_left", &"foot_right"]
 
 @export_group("Preview")
 ## Chỉ bật trong scene thử: không thay đổi tiến trình hoặc file save
@@ -103,6 +105,8 @@ const ACTION_BLEND: float = 0.05
 @export var max_run_playback: float = 1.65
 @export var locomotion_blend: float = 0.08
 @export var run_playback_response: float = 12.0
+## Bỏ tiếng bước khi chân vẫn chạy tại chỗ vì bị chặn.
+@export_range(0.0, 1.0, 0.01) var footstep_min_speed: float = 0.15
 
 @export_group("Look")
 @export var outline_color: Color = Color(0.17, 0.08, 0.05)
@@ -409,6 +413,7 @@ func _install_animations(imported: AnimationPlayer) -> void:
 	})
 	if animation_markers:
 		animation_markers.apply_to(library)
+		_install_footstep_tracks(library, model_root.get_path_to(self))
 	var socket := get_node(^"WeaponSocket") as BoneAttachment3D
 	socket.external_skeleton = socket.get_path_to(skeleton)
 	socket.bone_name = bow_hand_bone
@@ -416,6 +421,33 @@ func _install_animations(imported: AnimationPlayer) -> void:
 	_anim.add_animation_library(LIBRARY_NAME, library)
 	imported.stop()
 	imported.active = false
+
+
+func _install_footstep_tracks(library: AnimationLibrary, target_path: NodePath) -> void:
+	for clip: StringName in library.get_animation_list():
+		var animation := library.get_animation(clip)
+		var track: int = -1
+		for marker: StringName in FOOTSTEP_MARKERS:
+			if not animation.has_marker(marker):
+				continue
+			if track < 0:
+				track = animation.add_track(Animation.TYPE_METHOD)
+				animation.track_set_path(track, target_path)
+			animation.track_insert_key(track, animation.get_marker_time(marker), {
+				"method": &"_on_footstep_contact",
+				"args": [StringName("%s/%s" % [LIBRARY_NAME, clip])],
+			})
+
+
+func _on_footstep_contact(clip: StringName) -> void:
+	if not controls_enabled or _anim.current_animation != clip or not is_on_floor():
+		return
+	var state := state_machine.current_state
+	if state == null or state.name != PlayerState.RUN:
+		return
+	var motion := get_real_velocity()
+	if Vector2(motion.x, motion.z).length_squared() > footstep_min_speed * footstep_min_speed:
+		footstep_contact.emit()
 
 
 func _apply_toon_materials(root: Node) -> void:

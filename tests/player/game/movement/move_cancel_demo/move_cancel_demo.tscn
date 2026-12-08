@@ -1,0 +1,151 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bw2mjpgi3op5x" path="res://levels/_base/zone_root.gd" id="1_zone"]
+[ext_resource type="PackedScene" uid="uid://ogqrogwu58gt" path="res://entities/player/player.tscn" id="2_player"]
+[ext_resource type="Script" uid="uid://dsy4kssiihtpf" path="res://objects/core/spawn_point/spawn_point.gd" id="3_spawn"]
+[ext_resource type="Script" uid="uid://ds6rl86j2n1w4" path="res://tests/player/game/movement/move_cancel_demo/move_cancel_demo.gd" id="4_demo"]
+[ext_resource type="Resource" uid="uid://d0jdvk16wwpd3" path="res://resources/combat/weapons/sword.tres" id="5_sword"]
+[ext_resource type="PackedScene" path="res://objects/combat/training_dummy/training_dummy.tscn" id="6_dummy"]
+[ext_resource type="Theme" uid="uid://b0egty3e0khf3" path="res://ui/theme/menu_theme.tres" id="7_theme"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_top_color = Color(0.32, 0.4, 0.55, 1)
+sky_horizon_color = Color(0.55, 0.58, 0.62, 1)
+ground_bottom_color = Color(0.12, 0.12, 0.14, 1)
+ground_horizon_color = Color(0.55, 0.58, 0.62, 1)
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 3
+ambient_light_energy = 0.6
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="FloorMat"]
+albedo_color = Color(0.3, 0.31, 0.34, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorMat")
+size = Vector3(80, 1, 80)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(80, 1, 80)
+
+[sub_resource type="StyleBoxFlat" id="ReadoutBox"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.03, 0.045, 0.055, 0.78)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="MoveCancelDemo" type="Node3D"]
+script = ExtResource("1_zone")
+shader_warmup = null
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8660254, -0.38302222, 0.32139382, 0, 0.6427876, 0.76604444, -0.5, -0.66341394, 0.5566704, 0, 10, 0)
+light_energy = 0.8
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="Start" type="Marker3D" parent="."]
+script = ExtResource("3_spawn")
+spawn_id = &"start"
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="DummyLeft" parent="." instance=ExtResource("6_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -2)
+
+[node name="DummyCenter" parent="." instance=ExtResource("6_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.5)
+
+[node name="DummyRight" parent="." instance=ExtResource("6_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -2)
+
+[node name="Demo" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("4_demo")
+weapon = ExtResource("5_sword")
+
+[node name="RateTimer" type="Timer" parent="Demo"]
+wait_time = 0.25
+autostart = true
+
+[node name="Hud" type="CanvasLayer" parent="Demo"]
+layer = 20
+
+[node name="ReadoutPanel" type="PanelContainer" parent="Demo/Hud"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+theme = ExtResource("7_theme")
+theme_override_styles/panel = SubResource("ReadoutBox")
+
+[node name="Readout" type="Label" parent="Demo/Hud/ReadoutPanel"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 18
+text = "F2 · Chọn kiểu"
+
+[node name="Picker" type="CenterContainer" parent="Demo/Hud"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("7_theme")
+
+[node name="Panel" type="PanelContainer" parent="Demo/Hud/Picker"]
+theme_override_styles/panel = SubResource("ReadoutBox")
+
+[node name="Options" type="VBoxContainer" parent="Demo/Hud/Picker/Panel"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Demo/Hud/Picker/Panel/Options"]
+theme_override_font_sizes/font_size = 22
+text = "Chọn kiểu đánh"
+horizontal_alignment = 1
+
+[node name="CancelButton" type="Button" parent="Demo/Hud/Picker/Panel/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 44)
+text = "1 · Di chuyển NGẮT đòn"
+
+[node name="NoCancelButton" type="Button" parent="Demo/Hud/Picker/Panel/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 44)
+text = "2 · Di chuyển KHÔNG ngắt đòn"
+
+[node name="Hint" type="Label" parent="Demo/Hud/Picker/Panel/Options"]
+theme_override_font_sizes/font_size = 14
+text = "F2 / Esc: đóng"
+horizontal_alignment = 1

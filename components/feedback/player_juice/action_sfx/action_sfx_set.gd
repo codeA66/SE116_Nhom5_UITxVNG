@@ -5,6 +5,8 @@ extends Resource
 
 ## Tên sự kiện -> âm thanh
 @export var streams: Dictionary[StringName, AudioStream] = {}
+## Tên sự kiện theo thứ tự combo. Khóa rỗng dùng cho kiếm chưa ghép nguyên tố.
+@export var melee_swing_events: Dictionary[StringName, PackedStringArray] = {}
 @export var volume_db: float = 0.0
 ## Lệch cao độ ngẫu nhiên (±) để tiếng lặp lại liên tục (bước chân, vung kiếm) không đơn điệu
 @export_range(0.0, 0.5) var pitch_variation: float = 0.08

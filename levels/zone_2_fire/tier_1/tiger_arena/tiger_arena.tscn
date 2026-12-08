@@ -11,6 +11,9 @@
 [ext_resource type="Resource" path="res://resources/world/cutscenes/tiger_intro.tres" id="intro_data"]
 [ext_resource type="Script" path="res://objects/combat/spawner_cage/flag_reveal.gd" id="flag_reveal"]
 [ext_resource type="PackedScene" path="res://objects/core/portal/portal.tscn" id="portal"]
+[ext_resource type="Script" path="res://objects/core/encounter/boss_fight/reward_gate/boss_reward_gate.gd" id="reward_gate"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/ability/fire/fire_rain_book.tscn" id="fire_rain_book"]
+[ext_resource type="Resource" uid="uid://bbpu4dp2vnrxy" path="res://abilities/flame_breath/flame_breath.tres" id="flame_breath"]
 
 [ext_resource type="PackedScene" path="res://assets/models/map_fire/fire_kit/tiger_arena/tiger_arena_architecture.glb" id="arena_model"]
 [ext_resource type="PackedScene" path="res://assets/models/map_fire/fire_kit/tiger_arena/tiger_arena_cage_door.glb" id="cage_door"]
@@ -306,6 +309,15 @@ trigger_source = NodePath("../TigerFight")
 trigger_signal = &"intro_requested"
 
 
+[node name="RewardGate" type="Node" parent="." node_paths=PackedStringArray("fight")]
+editor_description = "Hạ hổ: máy quay cảnh chết xong thì sách Mưa Hỏa Tiễn hiện giữa đấu trường. Nhặt sách thì cổng ra mở. Chưa có Phun Lửa / đã tối đa cấp lúc hạ hổ: cổng mở luôn, sách nằm lại chờ."
+script = ExtResource("reward_gate")
+fight = NodePath("../TigerFight")
+reward_flag = &"level_3.tiger.reward_ready"
+pickup_flag = &"level_3.tiger.fire_rain_book"
+upgrade_skill = ExtResource("flame_breath")
+exit_flag = &"level_3.tiger.exit_open"
+
 [node name="ArenaPresentation" type="Node3D" parent="."]
 script = ExtResource("presentation")
 ash_wave_shader = SubResource("Shader_ash_wave")
@@ -317,9 +329,17 @@ light_energy = 0.0
 omni_range = 6.2
 omni_attenuation = 1.45
 
+[node name="RewardReveal" type="Node3D" parent="."]
+script = ExtResource("flag_reveal")
+flag = &"level_3.tiger.reward_ready"
+
+[node name="FireRainBook" parent="RewardReveal" instance=ExtResource("fire_rain_book")]
+position = Vector3(0, 0.32, 0)
+persistent_id = &"level_3.tiger.fire_rain_book"
+
 [node name="ExitReveal" type="Node3D" parent="."]
 script = ExtResource("flag_reveal")
-flag = &"level_3.boss_defeated"
+flag = &"level_3.tiger.exit_open"
 
 [node name="Portal" parent="ExitReveal" instance=ExtResource("portal")]
 position = Vector3(12.2, 0.32, 0)
