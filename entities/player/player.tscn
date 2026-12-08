@@ -404,9 +404,11 @@ hitbox = NodePath("../Model/Hitbox")
 state_machine = NodePath("../StateMachine")
 state_events = Dictionary[StringName, StringName]({
 &"Dash": &"roll",
-&"Hurt": &"hurt",
 &"Dead": &"death"
 })
 
 [connection signal="hard_landed" from="." to="MovementDust" method="play_landing"]
 [connection signal="hard_landed" from="." to="ActionSfx" method="play_land"]
+[connection signal="footstep_contact" from="." to="ActionSfx" method="play_footstep"]
+[connection signal="melee_combo_swing" from="." to="ActionSfx" method="play_melee_combo_swing"]
+[connection signal="damaged" from="HealthComponent" to="ActionSfx" method="play_hurt"]
