@@ -95,6 +95,7 @@ var _shield_halo: MeshInstance3D
 var _conjure_tween: Tween
 var _current_mode: WeaponMode = WeaponMode.NONE
 var _shield_visual_multiplier: float = 1.48
+var _axe_scale_mult: float = 1.0
 var _right_dagger_hidden_for_throw: bool = false
 var _bone_pose_offsets_deg: Dictionary[StringName, Vector3] = {}
 var _bone_pose_overrides: Dictionary[StringName, Quaternion] = {}
@@ -647,16 +648,30 @@ func set_shield_visual_multiplier(mult: float) -> void:
 		_shield_left.scale = Vector3.ONE * (shield_scale * _shield_visual_multiplier)
 
 
+## Phóng to/thu nhỏ nhẹ rìu băng 2H (dùng cho nhịp to nhẹ ~1.22x ở đòn Lướt Bổ Rìu Phase 2, tự reset về 1.0x khi đổi vũ khí).
+func set_axe_scale_mult(mult: float) -> void:
+	_axe_scale_mult = maxf(mult, 0.4)
+	if is_instance_valid(_axe_right):
+		_axe_right.scale = Vector3.ONE * (axe_scale * _axe_scale_mult)
+
+
+func get_axe_scale_mult() -> float:
+	return _axe_scale_mult
+
+
 ## Đổi vũ khí băng đang hiển thị (dùng cho preview hoặc các state moveset).
 func set_weapon_mode(mode: WeaponMode, animate_conjure: bool = false, custom_duration: float = -1.0) -> void:
 	_current_mode = mode
 	_right_dagger_hidden_for_throw = false
 	_right_dagger_aim_active = false
 	_right_dagger_scale_mult = 1.0
+	_axe_scale_mult = 1.0
 	if _dagger_right == null:
 		return
 	_dagger_right.rotation_degrees = dagger_right_rot_deg
 	_dagger_right.scale = Vector3.ONE * dagger_scale
+	if is_instance_valid(_axe_right):
+		_axe_right.scale = Vector3.ONE * axe_scale
 	if is_instance_valid(_giant_dagger_right):
 		_giant_dagger_right.rotation_degrees = giant_dagger_right_rot_deg
 		_giant_dagger_right.scale = Vector3.ONE

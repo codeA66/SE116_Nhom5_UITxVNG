@@ -255,6 +255,52 @@ extends Resource
 ## Cường độ rung màn hình lúc lao chém chữ X & rạch bùng X-Rift (0..1).
 @export_range(0.0, 1.0, 0.02) var dual_dash_screen_shake: float = 0.42
 
+@export_group("Phase 2 Dash Sky Cleave (2H)")
+## Bán kính vòng tròn tối thiểu quanh Player khi dịch chuyển vào đòn 2H Lướt Bổ Rìu Trời Giáng (m).
+@export_range(3.0, 16.0, 0.2) var dash_cleave_blink_radius_min: float = 7.4
+## Bán kính vòng tròn tối đa quanh Player khi dịch chuyển vào đòn 2H Lướt Bổ Rìu Trời Giáng (m).
+@export_range(3.5, 18.0, 0.2) var dash_cleave_blink_radius_max: float = 10.4
+## Thời gian gồng rìu (lâu hơn +0.4s) để rìu nháy phóng to 1 nhịp & tụ năng lượng Lam Cobalt trước khi lao (s).
+@export_range(0.40, 2.20, 0.02) var dash_cleave_windup_duration: float = 0.96
+## Tỉ lệ phần đầu pha gồng đường cảnh báo lao còn bám theo Player trước khi khóa hướng (0.15..0.90).
+@export_range(0.15, 0.90, 0.05) var dash_cleave_track_ratio: float = 0.56
+## Hệ số phóng to nhẹ 1 nhịp duy nhất của rìu băng 2H trong pha gồng (mặc định ~1.22x).
+@export_range(1.0, 2.2, 0.02) var dash_cleave_axe_scale: float = 1.22
+## Quãng lao chuẩn xuyên qua sau lưng Player trong lúc bổ rìu chéo xuống (m).
+@export_range(4.0, 24.0, 0.25) var dash_cleave_dash_distance: float = 12.2
+## Quãng lao tối đa xuyên đấu trường của pha lướt bổ rìu (m).
+@export_range(6.0, 30.0, 0.5) var dash_cleave_max_distance: float = 18.0
+## Thời lượng cơ sở của cú lao bổ rìu chéo (tự co giãn mượt theo quãng lao thực tế, s).
+@export_range(0.10, 0.60, 0.02) var dash_cleave_dash_duration: float = 0.25
+## Bề rộng đường cảnh báo & hitbox lao bổ rìu chéo xuống (m).
+@export_range(1.5, 6.5, 0.1) var dash_cleave_dash_width: float = 3.2
+## Sát thương khi trúng pha lao bổ rìu chéo xuống (mỗi mục tiêu tối đa 1 hit).
+@export_range(1, 20, 1) var dash_cleave_dash_damage: int = 2
+## Lực hất ngang khi trúng đường lao bổ rìu.
+@export_range(0.0, 25.0, 0.5) var dash_cleave_dash_knockback: float = 11.0
+## Số tượng Dư Ảnh Pha Lê Băng thả dọc đường lao bổ rìu (tối đa 3 theo pool).
+@export_range(1, 3, 1) var dash_cleave_afterimage_count: int = 3
+## Thời gian gấu dừng giữ dáng cắm rìu cuối đường lao trước khi lóe rìu + ấn cổ tự 8 cánh gọi Chém Trời Giáng (s).
+@export_range(0.12, 1.40, 0.02) var dash_cleave_end_hold: float = 0.50
+## Chiều dài dải Chém Trời Giáng Mở Rộng Phase 2 (dài hơn hẳn 11.5m của Phase 1, m).
+@export_range(8.0, 38.0, 0.5) var dash_cleave_sky_length: float = 22.0
+## Bề rộng dải cảnh báo & lưỡi Chém Trời Giáng Mở Rộng Phase 2 (m).
+@export_range(1.5, 7.5, 0.1) var dash_cleave_sky_width: float = 3.4
+## Thời gian đầu dải Chém Trời Giáng vừa bám vị trí vừa xoay nhẹ theo góc Player (s).
+@export_range(0.05, 1.00, 0.02) var dash_cleave_sky_track_duration: float = 0.34
+## Góc xoay bám tối đa (± độ) của dải Chém Trời Giáng theo góc di chuyển Player trước khi khóa cứng.
+@export_range(0.0, 75.0, 1.0) var dash_cleave_sky_track_max_deg: float = 30.0
+## Thời gian giữ khóa sau khi rìu lóe sáng + ấn cổ tự 8 cánh trước khi lưỡi chém trời giáng xuống (s).
+@export_range(0.08, 1.20, 0.02) var dash_cleave_sky_lock_delay: float = 0.30
+## Thời gian lưỡi Chém Trời Giáng quét dọc hết chiều dài mở rộng (s).
+@export_range(0.10, 1.00, 0.02) var dash_cleave_sky_sweep_duration: float = 0.34
+## Sát thương khi trúng lưỡi Chém Trời Giáng Mở Rộng Phase 2.
+@export_range(1, 20, 1) var dash_cleave_sky_damage: int = 2
+## Lực đẩy lùi khi trúng Chém Trời Giáng Mở Rộng.
+@export_range(0.0, 28.0, 0.5) var dash_cleave_sky_knockback: float = 12.5
+## Cường độ rung màn hình lúc lao bổ rìu & lưỡi chém trời chạm sàn (0..1).
+@export_range(0.0, 1.0, 0.02) var dash_cleave_screen_shake: float = 0.80
+
 
 ## Tính khoảng cách phanh dừng chuẩn tầm chém ngọt (tôn trọng giá trị tay > 0, hoặc tự căn vào dải quét & khe gai băng khi để 0).
 func get_effective_arc_dash_stop_distance() -> float:

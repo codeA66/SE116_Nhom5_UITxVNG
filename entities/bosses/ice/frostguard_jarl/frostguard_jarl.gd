@@ -27,12 +27,13 @@ const MOVE_PHASE2_TRANSFORM := &"jarl_phase2_transform"
 const MOVE_PHASE2_BLINK_TEST := &"jarl_phase2_blink_test"
 const MOVE_P2_1H_GIANT_ARC := &"jarl_p2_1h_giant_arc"
 const MOVE_P2_DUAL_DASH_XRIFT := &"jarl_p2_dual_dash_x_rift"
+const MOVE_P2_2H_DASH_SKY_CLEAVE := &"jarl_p2_2h_dash_sky_cleave"
 
 const PHASE2_ATTACK_STATES: Array[StringName] = [
 	&"JarlP2GiantArcSlash",
 	&"Jarl1HStab",
 	&"JarlP2DualDashXRift",
-	&"Jarl2HAttack",
+	&"JarlP2DashSkyCleave",
 	&"Jarl2HSlam",
 ]
 
@@ -285,6 +286,8 @@ func get_phase2_blink_radius_for_state(state_name: StringName) -> Vector2:
 		return Vector2(r_min, r_max)
 	if state_name == &"JarlP2DualDashXRift":
 		return Vector2(phase2_data.dual_dash_blink_radius_min, phase2_data.dual_dash_blink_radius_max)
+	if state_name == &"JarlP2DashSkyCleave":
+		return Vector2(phase2_data.dash_cleave_blink_radius_min, phase2_data.dash_cleave_blink_radius_max)
 	return Vector2(phase2_data.blink_circle_radius_min, phase2_data.blink_circle_radius_max)
 
 
@@ -542,6 +545,7 @@ func get_lab_moves() -> Array[Dictionary]:
 		{&"id": MOVE_PHASE2_BLINK_TEST, &"title": "Phase 2: Né & Tan Băng (3s)"},
 		{&"id": MOVE_P2_1H_GIANT_ARC, &"title": "Phase 2: 1H Đại Kiếm Chém Ngang"},
 		{&"id": MOVE_P2_DUAL_DASH_XRIFT, &"title": "Phase 2: Song Dao Lướt Chém Chữ X"},
+		{&"id": MOVE_P2_2H_DASH_SKY_CLEAVE, &"title": "Phase 2: 2H Lướt Bổ Rìu Trời Giáng"},
 	]
 
 
@@ -602,6 +606,8 @@ func play_lab_move(move_id: StringName, viewer: Node3D) -> bool:
 		return _start_phase2_lab_move_via_blink(&"JarlP2GiantArcSlash", viewer)
 	if move_id == MOVE_P2_DUAL_DASH_XRIFT:
 		return _start_phase2_lab_move_via_blink(&"JarlP2DualDashXRift", viewer)
+	if move_id == MOVE_P2_2H_DASH_SKY_CLEAVE:
+		return _start_phase2_lab_move_via_blink(&"JarlP2DashSkyCleave", viewer)
 	var target_state := &""
 	match move_id:
 		MOVE_1H_SLASH:
