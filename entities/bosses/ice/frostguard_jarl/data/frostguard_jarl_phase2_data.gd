@@ -393,6 +393,58 @@ extends Resource
 ## Bán kính vòng tròn tối đa quanh Player khi Gấu tái kết tinh sau chiêu Phong Ấn Băng (m).
 @export_range(3.5, 18.0, 0.2) var seal_reform_radius_max: float = 10.2
 
+@export_group("Phase 2 Giant Slam (2H)")
+## Bán kính vòng tròn tối thiểu quanh Player khi dịch chuyển vào đòn 2H Đại Rìu Chẻ Đôi Mặt Đất (m).
+@export_range(3.0, 18.0, 0.2) var slam_blink_radius_min: float = 8.0
+## Bán kính vòng tròn tối đa quanh Player khi dịch chuyển vào đòn 2H Đại Rìu Chẻ Đôi Mặt Đất (m).
+@export_range(3.5, 22.0, 0.2) var slam_blink_radius_max: float = 11.2
+## 3 bậc phóng to Đại Rìu Băng 2H ứng với 3 đợt nháy sáng tụ lực.
+@export var slam_stage_scales: Vector3 = Vector3(1.50, 2.30, 3.30)
+## Khoảng thời gian giữa mỗi bậc phóng to Đại Rìu (s).
+@export_range(0.14, 1.20, 0.02) var slam_stage_interval: float = 0.44
+## Thời gian giữ im Đại Rìu ở kích thước cực đại trước khi khóa hướng & tụ sáng bổ xuống (s).
+@export_range(0.10, 1.50, 0.05) var slam_max_hold: float = 0.50
+## Thời gian tụ năng lượng & bừng sáng đầu Đại Rìu ngay trước khi giáng dọc xuống sàn (s).
+@export_range(0.08, 0.65, 0.02) var slam_condense_duration: float = 0.22
+## Thời lượng pha bổ dọc Đại Rìu cực nhanh từ đỉnh đầu xuống chạm mặt đất (s).
+@export_range(0.08, 0.45, 0.01) var slam_strike_duration: float = 0.16
+## Tốc độ xoay thân bám theo Player trong lúc gồng 3 bậc & giữ Max Size (rad/s).
+@export_range(1.0, 14.0, 0.2) var slam_turn_speed: float = 6.0
+## Chiều dài tối đa của khe vực băng chính chẻ đôi mặt đất (tự dừng sát tường arena, m).
+@export_range(6.0, 42.0, 0.5) var slam_split_length: float = 26.0
+## Bề rộng khe vực băng chính chẻ đôi mặt đất & hitbox đường thẳng (m).
+@export_range(1.6, 8.5, 0.1) var slam_split_width: float = 4.2
+## Sát thương khi trúng đường bổ Đại Rìu & khe vực chính chẻ đôi mặt đất.
+@export_range(1, 20, 1) var slam_split_damage: int = 1
+## Lực hất văng ngang khi trúng đường bổ chẻ đôi mặt đất.
+@export_range(0.0, 28.0, 0.5) var slam_split_knockback: float = 13.5
+## Thời gian khựng hình HitStop đúng khoảnh khắc Đại Rìu chẻ toạc mặt sàn (s).
+@export_range(0.0, 0.16, 0.005) var slam_hitstop_duration: float = 0.055
+## Cường độ rung màn hình khi Đại Rìu giáng xuống chẻ đôi mặt đất (0..1).
+@export_range(0.0, 1.0, 0.02) var slam_screen_shake: float = 0.90
+## Thời gian gấu giữ dáng cắm Đại Rìu trên sàn trước khi nổ vỡ đại rìu & đứng dậy (s).
+@export_range(0.20, 2.50, 0.05) var slam_end_hold: float = 0.78
+## Tổng số vệt nứt băng đuổi sinh ra luân phiên 2 bên Trái / Phải từ khe chẻ chính (mặc định 6).
+@export_range(0, 12, 1) var slam_fissure_count: int = 6
+## Khoảng thời gian giữa mỗi lần phóng vệt nứt luân phiên Trái / Phải (mặc định 0.50s).
+@export_range(0.10, 1.50, 0.02) var slam_fissure_spawn_interval: float = 0.50
+## Chu kỳ rời rạc để mỗi vệt nứt bẻ hướng về Player 1 lần (mặc định 1.00s, giữa các nhịp chạy ngoằn ngoèo ngẫu nhiên).
+@export_range(0.25, 3.00, 0.05) var slam_fissure_reaim_interval: float = 1.00
+## Thời gian chạy đuổi của mỗi vệt nứt băng trước khi vỡ tan (s).
+@export_range(0.60, 8.00, 0.1) var slam_fissure_duration: float = 3.20
+## Tốc độ lao ngoằn ngoèo của từng vệt nứt băng đuổi (m/s).
+@export_range(3.0, 22.0, 0.2) var slam_fissure_speed: float = 9.2
+## Bề rộng rãnh & hitbox đầu mũi của từng vệt nứt băng đuổi (m).
+@export_range(0.8, 4.5, 0.1) var slam_fissure_width: float = 1.95
+## Sát thương khi bị 1 vệt nứt băng đuổi đâm xuyên Impaled.
+@export_range(1, 20, 1) var slam_fissure_damage: int = 1
+## Chiều cao nhấc Player lên ngọn băng khi bị 1 vệt nứt đâm xuyên (m).
+@export_range(1.0, 5.0, 0.1) var slam_impale_lift_height: float = 2.65
+## Thời gian mọc ngọn băng nhấc Player lên đỉnh (s).
+@export_range(0.05, 0.50, 0.01) var slam_impale_lift_time: float = 0.14
+## Thời gian giữ ngọn băng trước khi nổ vỡ thả Player sau khi 1 vệt đã đâm xuyên (s).
+@export_range(0.15, 2.50, 0.05) var slam_impale_shatter_delay: float = 0.65
+
 
 ## Tính khoảng cách phanh dừng chuẩn tầm chém ngọt (tôn trọng giá trị tay > 0, hoặc tự căn vào dải quét & khe gai băng khi để 0).
 func get_effective_arc_dash_stop_distance() -> float:

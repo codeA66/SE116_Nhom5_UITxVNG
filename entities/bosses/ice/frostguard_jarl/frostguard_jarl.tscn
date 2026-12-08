@@ -36,6 +36,7 @@
 [ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase2/attacks/jarl_p2_dash_sky_cleave.gd" id="s_p2_dash_cleave"]
 [ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase2/attacks/jarl_p2_blink_dagger_chaos.gd" id="s_p2_blink_dagger"]
 [ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase2/attacks/jarl_p2_glacial_seal.gd" id="s_p2_glacial_seal"]
+[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase2/attacks/jarl_p2_giant_slam.gd" id="s_p2_giant_slam"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_watch.gd" id="watch"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_display.gd" id="display"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/attack/wild_skill_attack.gd" id="skill_attack"]
@@ -153,6 +154,9 @@ script = ExtResource("s_p2_blink_dagger")
 
 [node name="JarlP2GlacialSeal" type="Node" parent="StateMachine"]
 script = ExtResource("s_p2_glacial_seal")
+
+[node name="JarlP2GiantSlam" type="Node" parent="StateMachine"]
+script = ExtResource("s_p2_giant_slam")
 
 [node name="Watch" type="Node" parent="StateMachine"]
 script = ExtResource("watch")
