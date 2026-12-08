@@ -12,14 +12,21 @@ const MOVE_DEATH_PREVIEW := &"death_preview"
 @export var auto_introduction: bool = true
 @export_range(0.1, 1.0, 0.05) var true_death_time_scale: float = 0.55
 
+@export_group("Âm thanh")
+@export_range(0.5, 8.0, 0.1) var footstep_stride_distance: float = 2.6
+
 var pending_stun_duration: float = 2.0
 var intro_base_offset: Vector3 = Vector3(3.8, 3.2, 7.6)
 var death_base_offset: Vector3 = Vector3(4.4, 3.4, 7.4)
 
 var _introduced: bool = false
 var _death_emitted: bool = false
+var _footstep_distance: float = 0.0
+var _footstep_alt: bool = false
 
 @onready var vfx: WindBearVfx = $WindBearVfx
+@onready var sfx: ActionSfxComponent = get_node_or_null(^"ActionSfxComponent") as ActionSfxComponent
+@onready var boss_music: BossMusicComponent = get_node_or_null(^"BossMusicComponent") as BossMusicComponent
 @onready var introduction: CameraCutscene = $Introduction
 @onready var death_framing: CameraCutscene = $DeathFraming
 
@@ -39,6 +46,24 @@ func _ready() -> void:
 	if death_framing != null and death_framing.data != null:
 		death_base_offset = death_framing.data.shot_offset
 	vfx.setup(_rig, model)
+	if hurtbox != null:
+		hurtbox.hurt.connect(_on_hurt_sfx)
+	call_deferred(&"_sync_initial_music")
+
+
+func move_toward_direction(direction: Vector3, delta: float) -> void:
+	super(direction, delta)
+	if direction.length_squared() <= 0.001 or not is_on_floor() or is_dead():
+		_footstep_distance = 0.0
+		return
+	var horiz_speed := Vector2(velocity.x, velocity.z).length()
+	if horiz_speed <= 0.2:
+		return
+	_footstep_distance += horiz_speed * delta
+	if _footstep_distance >= footstep_stride_distance:
+		_footstep_distance = 0.0
+		_footstep_alt = not _footstep_alt
+		play_sfx(&"footstep_heavy_v1" if _footstep_alt else &"footstep_heavy_v2", 0.0, 0.0, 0.22)
 
 
 func intro_pending() -> bool:
@@ -111,6 +136,7 @@ func get_lab_moves() -> Array[Dictionary]:
 func play_lab_move(move_id: StringName, viewer: Node3D) -> bool:
 	if move_id == MOVE_WAKE_INTRO:
 		stop_lab_move()
+		start_boss_music()
 		_preview_active = true
 		_preview_saved_ai_target = target
 		target = viewer
@@ -132,13 +158,58 @@ func play_lab_move(move_id: StringName, viewer: Node3D) -> bool:
 		return true
 	if move_id == MOVE_DEATH_PREVIEW:
 		stop_lab_move()
+		stop_boss_music()
 		_preview_active = true
 		_preview_saved_ai_target = target
 		target = viewer
 		set_physics_process(true)
 		state_machine.transition_to(EnemyState.DEAD)
 		return true
+	start_boss_music()
 	return super(move_id, viewer)
+
+
+func play_sfx(event: StringName, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play(event, volume_offset_db, pitch_offset, min_interval)
+
+
+func play_sfx_at(event: StringName, world_pos: Vector3, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play_at(event, world_pos, volume_offset_db, pitch_offset, min_interval)
+
+
+func stop_sfx(event: StringName) -> void:
+	if sfx != null:
+		sfx.stop(event)
+
+
+func stop_all_sfx() -> void:
+	if sfx != null:
+		sfx.stop_all()
+
+
+func is_sfx_playing(event: StringName) -> bool:
+	return sfx != null and sfx.is_playing_event(event)
+
+
+func start_boss_music(fade_override: float = -1.0) -> bool:
+	if boss_music == null:
+		return false
+	return boss_music.play_phase(0, fade_override)
+
+
+func stop_boss_music(fade_override: float = -1.0) -> void:
+	if boss_music != null:
+		boss_music.stop_music(fade_override)
+
+
+func stop_lab_move() -> void:
+	stop_all_sfx()
+	_footstep_distance = 0.0
+	super()
 
 
 func enter_stun(duration: float) -> void:
@@ -169,6 +240,8 @@ func finish_death_preview() -> void:
 
 
 func reset_combat() -> void:
+	stop_all_sfx()
+	_footstep_distance = 0.0
 	cancel_introduction()
 	if death_framing != null and death_framing.is_processing():
 		death_framing.cancel_playback()
@@ -178,10 +251,28 @@ func reset_combat() -> void:
 
 
 func _on_died() -> void:
+	stop_boss_music()
 	_area_speed_factors.clear()
 	_area_speed_factor = 1.0
 	_death_emitted = false
 	state_machine.transition_to(EnemyState.DEAD)
+
+
+func _sync_initial_music() -> void:
+	if not is_inside_tree() or process_mode == Node.PROCESS_MODE_DISABLED or is_dead():
+		return
+	start_boss_music()
+
+
+func _on_target_entered(body: Node3D) -> void:
+	super(body)
+	if not is_dead():
+		start_boss_music()
+
+
+func _on_hurt_sfx(_info: DamageInfo, damage: int) -> void:
+	if damage > 0 and not is_dead():
+		play_sfx(&"hit_spirit", 0.0, 0.0, 0.08)
 
 
 func _on_reset_visuals() -> void:

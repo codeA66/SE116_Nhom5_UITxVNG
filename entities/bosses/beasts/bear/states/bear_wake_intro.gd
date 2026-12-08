@@ -100,6 +100,8 @@ func _begin_roar() -> void:
 	_phase = Phase.ROARING
 	_timer = 0.0
 	_rings_emitted = 0
+	_bear.start_boss_music()
+	_bear.play_sfx(&"intro_roar")
 	_bear.play_action(ROAR_ANIM, ROAR_SPEED, 0.10)
 	_bear.vfx.set_roar_vortex_active(true)
 

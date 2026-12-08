@@ -32,6 +32,7 @@ func enter(_previous: StringName) -> void:
 	_saved_body_layer = _bear.collision_layer
 	_saved_hurt_layer = _bear.hurtbox.collision_layer
 
+	_bear.stop_boss_music()
 	_bear.cancel_introduction()
 	_bear.fx.clear_all()
 	_bear.vfx.set_roar_vortex_active(false)
@@ -51,6 +52,7 @@ func enter(_previous: StringName) -> void:
 		_anim.play(DEAD_ANIM, 0.08, COLLAPSE_SPEED, true)
 		_anim.seek(maxf(clip_len - 0.01, 0.0), true)
 
+	_bear.play_sfx(&"death_fall")
 	HitStop.begin_cinematic(self, clampf(_bear.true_death_time_scale, 0.15, 1.0))
 
 	var viewer := _bear.resolve_viewer_player()
@@ -120,5 +122,6 @@ func _begin_corpse_solid() -> void:
 func _begin_dissolve() -> void:
 	_phase = Phase.DISSOLVING
 	_timer = 0.0
+	_bear.play_sfx(&"spirit_ascend")
 	_bear.set_deferred(&"collision_layer", 0)
 	_bear.vfx.begin_corpse_dissolve(CORPSE_DISSOLVE_TIME)

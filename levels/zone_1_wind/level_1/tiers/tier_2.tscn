@@ -31,6 +31,10 @@
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/approach_rooms/crumbling_laser_walk.tscn" id="crumbling_walk"]
 [ext_resource type="PackedScene" path="res://objects/world/water/water.tscn" id="water"]
 [ext_resource type="Script" path="res://objects/world/water/water_data.gd" id="water_data"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/wind_palace_audio/wind_palace_audio.gd" id="wind_palace_audio"]
+
+[sub_resource type="BoxShape3D" id="BearAmbienceZoneShape"]
+size = Vector3(28, 12, 26)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_trydm"]
 resource_local_to_scene = true
@@ -206,6 +210,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 19.62, -1)
 encounter = NodePath("../BearFight")
 key_scene = ExtResource("wind_seal_pickup")
 key_id = &"level_1.bear_wind_seal"
+
+[node name="WindPalaceAudio" type="Node3D" parent="Rooms/Tier2/T2Room26Treasure" node_paths=PackedStringArray("trigger_area")]
+script = ExtResource("wind_palace_audio")
+auto_start = false
+trigger_area = NodePath("AmbienceZone")
+
+[node name="AmbienceZone" type="Area3D" parent="Rooms/Tier2/T2Room26Treasure/WindPalaceAudio"]
+position = Vector3(1, 22.62, -1)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/Tier2/T2Room26Treasure/WindPalaceAudio/AmbienceZone"]
+shape = SubResource("BearAmbienceZoneShape")
 
 [node name="T2Room27BossGate" parent="Rooms/Tier2" unique_id=1058173484 instance=ExtResource("22_1stda")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -224)

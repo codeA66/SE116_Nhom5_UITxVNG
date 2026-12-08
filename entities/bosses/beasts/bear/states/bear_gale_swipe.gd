@@ -41,6 +41,7 @@ func exit() -> void:
 		_anim.speed_scale = 1.0
 	if _bear == null:
 		return
+	_bear.stop_sfx(&"gale_charge")
 	_bear.fx.hide_telegraph()
 	_bear.vfx.set_claw_charge(0.0)
 
@@ -106,6 +107,7 @@ func _begin_anticipation() -> void:
 		_ant_duration = maxf(follow_base / pace, 0.18)
 	var ant_clip: StringName = _skill.anticipation_animation if not _skill.anticipation_animation.is_empty() else &"Bear_IdleCombat"
 	_bear.play_action(ant_clip, 1.0, 0.14)
+	_bear.play_sfx(&"gale_charge", 0.0, 0.06 if _swipes_done > 0 else 0.0)
 	_bear.vfx.set_claw_charge(0.35 if _swipes_done == 0 else 0.55)
 
 
@@ -124,6 +126,7 @@ func _start_swipe() -> void:
 func _fire_claw_wave(swipe_idx: int) -> void:
 	ScreenShake.add_trauma(_skill.camera_trauma)
 	var origin := _bear.global_position + _aim_dir * 2.5 + Vector3(0.0, 1.0, 0.0)
+	_bear.play_sfx_at(&"gale_swipe_wave", origin, 0.0, 0.07 if swipe_idx % 2 == 1 else 0.0)
 	var tilt := 0.24 if swipe_idx % 2 == 0 else -0.24
 	_bear.fx.spawn_crescent_wave(
 		origin, _aim_dir, _skill.wave_speed, _skill.wave_range,

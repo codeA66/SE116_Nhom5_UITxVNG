@@ -13,6 +13,10 @@
 [ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_dead.gd" id="st_dead"]
 [ext_resource type="PackedScene" path="res://objects/world/camera_cutscene/camera_cutscene.tscn" id="cutscene"]
 [ext_resource type="Script" path="res://objects/world/camera_cutscene/camera_cutscene_data.gd" id="cutscene_data"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="sfx_comp"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/bear/bear_sfx.tres" id="sfx_set"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/boss_music/boss_music_component.gd" id="music_comp"]
+[ext_resource type="Resource" path="res://resources/feedback/boss_music/wind_bear_music.tres" id="music_set"]
 
 [sub_resource type="BoxShape3D" id="Body"]
 size = Vector3(2.8, 3.2, 5.0)
@@ -94,3 +98,18 @@ manual_only = true
 data = SubResource("DeathView")
 focus_target = NodePath("..")
 manual_only = true
+
+[node name="ActionSfxComponent" type="Node3D" parent="."]
+position = Vector3(0, 1.6, 0)
+script = ExtResource("sfx_comp")
+sfx = ExtResource("sfx_set")
+voices = 8
+unit_size = 28.0
+max_distance = 75.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0
+panning_strength = 0.65
+
+[node name="BossMusicComponent" type="Node" parent="."]
+script = ExtResource("music_comp")
+music_set = ExtResource("music_set")

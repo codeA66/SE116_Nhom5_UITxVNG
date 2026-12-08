@@ -46,6 +46,7 @@ func enter(_previous: StringName) -> void:
 		_skill.vfx_color_primary, _skill.vfx_color_secondary
 	)
 	_bear.vfx.set_fujin_charge(0.45)
+	_bear.play_sfx(&"fujin_roar_charge")
 
 
 func exit() -> void:
@@ -53,6 +54,7 @@ func exit() -> void:
 		_anim.speed_scale = 1.0
 	if _bear == null:
 		return
+	_bear.stop_sfx(&"fujin_roar_charge")
 	_bear.fx.hide_telegraph()
 	_bear.vfx.set_roar_vortex_active(false)
 	_bear.vfx.set_fujin_charge(0.0)
@@ -117,6 +119,7 @@ func _begin_roar() -> void:
 	_phase = Phase.ROAR
 	_timer = 0.0
 	_ring_timer = 0.0
+	_bear.stop_sfx(&"fujin_roar_charge")
 	_bear.fx.hide_telegraph()
 	_bear.vfx.set_roar_vortex_active(true)
 	if _anim.current_animation != ROAR_CLIP:
@@ -128,6 +131,7 @@ func _begin_roar() -> void:
 
 func _emit_typhoon_ring(index: int) -> void:
 	ScreenShake.add_trauma(_skill.camera_trauma * (1.0 if index == 0 else 0.72))
+	_bear.play_sfx(&"fujin_ring_blast", 0.0, float(index) * 0.04)
 	var col_a := _skill.vfx_color_primary if index % 2 == 0 else _skill.vfx_color_secondary
 	var col_b := _skill.vfx_color_secondary if index % 2 == 0 else _skill.vfx_color_primary
 	# Vòng sóng bão chính gây sát thương cao rực & dày để đọc tức thì.

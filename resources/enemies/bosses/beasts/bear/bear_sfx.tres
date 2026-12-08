@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="ActionSfxSet" format=3]
+
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_bear/core/footstep_heavy_v1.ogg" id="2_step1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_bear/core/footstep_heavy_v2.ogg" id="3_step2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_bear/core/hit_spirit.ogg" id="4_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_bear/core/intro_roar.ogg" id="5_intro"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_bear/skills/gale_charge.ogg" id="6_gcharge"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_bear/skills/gale_swipe_wave.ogg" id="7_gswipe"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_bear/skills/fujin_roar_charge.ogg" id="8_fcharge"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_bear/skills/fujin_ring_blast.ogg" id="9_fblast"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_bear/slam_death/cloud_leap.ogg" id="10_leap"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_bear/slam_death/cloud_slam.ogg" id="11_slam"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_bear/slam_death/death_fall.ogg" id="12_death"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_bear/slam_death/spirit_ascend.ogg" id="13_ascend"]
+
+[resource]
+script = ExtResource("1_set")
+streams = Dictionary[StringName, AudioStream]({
+&"footstep_heavy_v1": ExtResource("2_step1"),
+&"footstep_heavy_v2": ExtResource("3_step2"),
+&"hit_spirit": ExtResource("4_hit"),
+&"intro_roar": ExtResource("5_intro"),
+&"gale_charge": ExtResource("6_gcharge"),
+&"gale_swipe_wave": ExtResource("7_gswipe"),
+&"fujin_roar_charge": ExtResource("8_fcharge"),
+&"fujin_ring_blast": ExtResource("9_fblast"),
+&"cloud_leap": ExtResource("10_leap"),
+&"cloud_slam": ExtResource("11_slam"),
+&"death_fall": ExtResource("12_death"),
+&"spirit_ascend": ExtResource("13_ascend")
+})
+volume_db = 2.0
+event_volumes_db = Dictionary[StringName, float]({
+&"footstep_heavy_v1": -3.5,
+&"footstep_heavy_v2": -3.5,
+&"hit_spirit": -1.5,
+&"intro_roar": 1.5,
+&"gale_charge": -2.0,
+&"gale_swipe_wave": 0.5,
+&"fujin_roar_charge": -1.5,
+&"fujin_ring_blast": 1.5,
+&"cloud_leap": -1.0,
+&"cloud_slam": 2.5,
+&"death_fall": 2.0,
+&"spirit_ascend": -1.0
+})
+pitch_variation = 0.05

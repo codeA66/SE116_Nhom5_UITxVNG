@@ -32,11 +32,17 @@ signal passage_opened
 @export var lift_height: float = 0.28
 @export var separation: float = 0.14
 
+@export_group("Audio")
+@export var break_sound: AudioStream = preload("res://assets/audio/ambience/wind_palace/wind_palace_gate_break.ogg")
+@export_range(-40.0, 12.0, 0.5) var break_volume_db: float = 2.0
+@export var audio_bus: StringName = &"SFX"
+
 var opened: bool = false
 var _opening: bool = false
 var _elapsed: float = 0.0
 var _rest: Array[Vector3] = []
 var _materials: Array[ShaderMaterial] = []
+var _audio: AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -61,6 +67,17 @@ func _ready() -> void:
 	_set_charge(0.0)
 	if cinematic:
 		cinematic.shot_reached.connect(_collapse)
+	if break_sound != null:
+		_audio = AudioStreamPlayer3D.new()
+		_audio.name = &"BreakSoundPlayer"
+		_audio.bus = audio_bus
+		_audio.stream = break_sound
+		_audio.volume_db = break_volume_db
+		_audio.unit_size = 24.0
+		_audio.max_distance = 75.0
+		_audio.attenuation_filter_cutoff_hz = 20500.0
+		_audio.attenuation_filter_db = 0.0
+		add_child(_audio)
 	if GameState.has_flag(required_flag):
 		_finish()
 	else:
@@ -109,6 +126,11 @@ func _collapse() -> void:
 
 func _disintegrate() -> void:
 	var duration: float = maxf(open_duration, 0.001)
+	if _audio != null and break_sound != null:
+		if _audio.stream != break_sound:
+			_audio.stream = break_sound
+		_audio.volume_db = break_volume_db
+		_audio.play()
 	var dissolve: Tween = create_tween().set_parallel()
 	for index: int in leaves.size():
 		leaves[index].position = _rest[index]

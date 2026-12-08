@@ -49,6 +49,7 @@ func enter(_previous: StringName) -> void:
 	)
 	_bear.vfx.set_fujin_charge(0.45)
 	_bear.vfx.set_claw_charge(0.45)
+	_bear.play_sfx(&"gale_charge", -2.0, -0.08)
 
 
 func exit() -> void:
@@ -56,6 +57,7 @@ func exit() -> void:
 		_anim.speed_scale = 1.0
 	if _bear == null:
 		return
+	_bear.stop_sfx(&"gale_charge")
 	_bear.fx.hide_telegraph()
 	_bear.vfx.set_fujin_charge(0.0)
 	_bear.vfx.set_claw_charge(0.0)
@@ -128,6 +130,8 @@ func _begin_leap() -> void:
 		_skill.vfx_color_primary, _skill.vfx_color_secondary
 	)
 	var clip := _skill.animation if not _skill.animation.is_empty() else &"Bear_Jump_Notransform"
+	_bear.stop_sfx(&"gale_charge")
+	_bear.play_sfx(&"cloud_leap")
 	_bear.play_action(clip, _skill.anim_speed * _bear.pace_scale(), 0.06)
 	_bear.fx.spawn_impact_burst(_start_pos, 6, 4.2, 0.34, Color(0.88, 0.98, 0.98), 0.72, 0.75)
 
@@ -138,6 +142,7 @@ func _on_slam_impact() -> void:
 	_bear.velocity = Vector3.ZERO
 	var impact_pos := _bear.global_position
 	ScreenShake.add_trauma(_skill.camera_trauma * 1.25)
+	_bear.play_sfx_at(&"cloud_slam", impact_pos)
 
 	# Sát thương vùng giáng xuống + hiệu ứng va chạm nhiều tầng gọn sạch (không bắn slash gió).
 	_bear.fx.deal_radial_damage(impact_pos, _skill.area_radius, 1.9, _skill.damage, _skill.push_force)
