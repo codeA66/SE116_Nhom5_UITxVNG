@@ -34,6 +34,7 @@ var _fails: int = 0
 var _hub: Node3D
 var _p: Player
 var _opened: int = 0
+var _saved_locale: String = ""
 
 
 func _ready() -> void:
@@ -45,6 +46,9 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	# Test so khớp chữ tiếng Việt, còn game mặc định tiếng Anh: ghim locale để kết quả không phụ thuộc cấu hình máy.
+	_saved_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("vi")
 	var stand_in := Node.new()
 	get_tree().root.add_child(stand_in)
 	get_tree().current_scene = stand_in
@@ -70,6 +74,7 @@ func _run() -> void:
 
 
 func _finish() -> void:
+	TranslationServer.set_locale(_saved_locale)
 	print("RESULT fails=%d" % _fails)
 	get_tree().quit()
 
