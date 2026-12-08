@@ -134,6 +134,9 @@ func complete_skill(skill: EnemySkillData, completed: bool, cooldown_started: bo
 
 
 func play_anim(clip: StringName) -> void:
+	# Không cho WildChase/WildIdle ghi đè clip `run`/`idle` lên chuỗi mở màn sleep -> wakeup -> fight idle01.
+	if _intro_stage > 0 and clip in [&"Idle", &"Walk", &"Run"]:
+		return
 	if auto_introduction and not _introduced and _intro_stage == 0 and clip in [&"Idle", &"Walk", &"Run"]:
 		super(SLEEP)
 	else:

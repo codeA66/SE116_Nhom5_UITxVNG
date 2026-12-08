@@ -36,10 +36,10 @@ static func get_presets() -> Array[RealBossPreset]:
 	p2.zone_group = "Map Gió"
 	p2.zone_path = "res://levels/zone_1_wind/level_1/tiers/tier_2.tscn"
 	p2.spawn_id = &"zone_1_wind.t2.ferry_landing"
-	p2.anchor_node_path = "Rooms/Tier2/T2Room26Treasure/BearFightExitLanding"
-	p2.fallback_anchor_path = "Rooms/Tier2/T2Room26Treasure/BearFightBarrier"
-	p2.anchor_offset = Vector3(0.0, 0.15, 0.0)
-	p2.fallback_offset = Vector3(4.6, 0.15, 0.0)
+	p2.anchor_node_path = "Rooms/Tier2/T2Room26Treasure/BearFightBarrier"
+	p2.fallback_anchor_path = ""
+	p2.anchor_offset = Vector3(-1.2, 0.15, 0.0)
+	p2.fallback_offset = Vector3.ZERO
 	p2.facing = Vector3(-1.0, 0.0, 0.0)
 	p2.weapons = [
 		"res://resources/combat/weapons/sword.tres",
@@ -67,7 +67,7 @@ static func get_presets() -> Array[RealBossPreset]:
 	p3.zone_path = "res://levels/zone_1_wind/level_1/tiers/tier_3.tscn"
 	p3.spawn_id = &"level_1.tier3_entry"
 	p3.anchor_node_path = "Rooms/Tier3/OfferingPuzzle/FiveBananaGate"
-	p3.anchor_offset = Vector3(0.0, 0.25, 5.5)
+	p3.anchor_offset = Vector3(0.0, 0.25, -18.0)
 	p3.facing = Vector3(0.0, 0.0, -1.0)
 	p3.weapons = [
 		"res://resources/combat/weapons/sword.tres",

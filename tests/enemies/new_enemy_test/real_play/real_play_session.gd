@@ -187,10 +187,11 @@ func _apply_loadout(preset: RealBossPreset, full_kit: bool) -> void:
 			var w := load(path) as WeaponData
 			if w != null:
 				GameState.add_weapon(w)
-				if not path.ends_with("bow.tres"):
+				if w.slot == WeaponData.Slot.SWORD and not w.is_ranged():
 					last_melee = w
 		if last_melee != null:
-			GameState.equip_owned_weapon(last_melee)
+			# Phải dùng set_weapon vì equip_owned_weapon giữ tay trống nếu progress.weapon đang null.
+			GameState.set_weapon(last_melee)
 
 		for ab_path: String in preset.abilities.keys():
 			var ab := load(ab_path) as AbilityData
@@ -217,10 +218,15 @@ func _unlock_full_kit() -> void:
 		var ab := load(path) as AbilityData
 		if ab != null:
 			abilities.append(ab)
+	var default_melee: WeaponData = null
 	for path: String in _scan_tres("res://resources/combat/weapons/"):
 		var w := load(path) as WeaponData
 		if w != null:
 			GameState.add_weapon(w)
+			if w.slot == WeaponData.Slot.SWORD and not w.is_ranged():
+				default_melee = w
+	if default_melee != null:
+		GameState.set_weapon(default_melee)
 	for path: String in _scan_tres("res://resources/player/items/charms/"):
 		var ch := load(path) as CharmData
 		if ch != null:
