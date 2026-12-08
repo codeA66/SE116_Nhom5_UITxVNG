@@ -80,6 +80,7 @@ func enter(_previous: StringName) -> void:
 			_drake.cyclone_surge.activate_instant_phase_two()
 		else:
 			_drake.cyclone_surge.clear_petrification()
+	_drake.stop_boss_music()
 
 	if _anim != null and _anim.has_animation(CLIP_ROAR):
 		_anim.speed_scale = 1.0

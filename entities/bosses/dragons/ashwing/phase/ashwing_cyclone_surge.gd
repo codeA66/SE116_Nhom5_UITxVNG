@@ -124,6 +124,7 @@ func activate_instant_phase_two() -> void:
 	_stream_material.set_shader_parameter(&"opacity_mult", 1.0)
 	var time := _data.burst_time + _data.crawl_duration + 0.8
 	_update_effect(time, 0.016)
+	phase_surge_started.emit()
 	set_process(true)
 
 

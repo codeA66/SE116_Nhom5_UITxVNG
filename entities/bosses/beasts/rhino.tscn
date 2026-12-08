@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://objects/world/camera_cutscene/camera_cutscene_data.gd" id="cutscene_data"]
 [ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="sfx_comp"]
 [ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/rhino/rhino_sfx.tres" id="sfx_set"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/boss_music/boss_music_component.gd" id="music_comp"]
+[ext_resource type="Resource" path="res://resources/feedback/boss_music/wind_rhino_music.tres" id="music_set"]
 
 [sub_resource type="BoxShape3D" id="Body"]
 size = Vector3(2.3, 3.0, 4.8)
@@ -101,3 +103,7 @@ max_distance = 75.0
 attenuation_filter_cutoff_hz = 20500.0
 attenuation_filter_db = 0.0
 panning_strength = 0.65
+
+[node name="BossMusicComponent" type="Node" parent="."]
+script = ExtResource("music_comp")
+music_set = ExtResource("music_set")

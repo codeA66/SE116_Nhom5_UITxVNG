@@ -87,6 +87,7 @@ var _loot_drop: LootDropComponent
 @onready var wind_field: AshwingWindField = $WindField
 @onready var phase2_field: PHASE2_FIELD_SCRIPT = get_node_or_null("Phase2Field") as PHASE2_FIELD_SCRIPT
 @onready var sfx: ActionSfxComponent = get_node_or_null(^"ActionSfxComponent") as ActionSfxComponent
+@onready var boss_music: BossMusicComponent = get_node_or_null(^"BossMusicComponent") as BossMusicComponent
 
 
 func _ready() -> void:
@@ -119,6 +120,10 @@ func _ready() -> void:
 	if intro != null:
 		intro.setup(self, intro_data)
 	cyclone_surge.setup(self, _skeleton, cyclone_data)
+	if not cyclone_surge.phase_surge_started.is_connected(_on_phase_surge_started):
+		cyclone_surge.phase_surge_started.connect(_on_phase_surge_started)
+	if not cyclone_surge.phase_reset.is_connected(_on_phase_reset):
+		cyclone_surge.phase_reset.connect(_on_phase_reset)
 	if wind_field != null:
 		wind_field.setup(self, phase1_data)
 	if phase2_field != null:
@@ -128,9 +133,11 @@ func _ready() -> void:
 		_anim.play(&"idle", 0.0)
 		_anim.advance(0.0)
 	died.connect(_on_drake_died)
+	call_deferred(&"_sync_initial_music")
 
 
 func play_introduction(viewer: Player) -> void:
+	start_boss_music(0)
 	if intro != null:
 		intro.play_for(viewer)
 
@@ -160,6 +167,17 @@ func stop_sfx(event: StringName) -> void:
 func stop_all_sfx() -> void:
 	if sfx != null:
 		sfx.stop_all()
+
+
+func start_boss_music(phase_index: int = 0, fade_override: float = -1.0) -> bool:
+	if boss_music == null:
+		return false
+	return boss_music.play_phase(phase_index, fade_override)
+
+
+func stop_boss_music(fade_override: float = -1.0) -> void:
+	if boss_music != null:
+		boss_music.stop_music(fade_override)
 
 
 func cancel_phase1_attacks(reset_auto_tail: bool = false) -> void:
@@ -229,6 +247,7 @@ func is_previewing_death() -> bool:
 
 func play_petrify_death_preview(viewer: Node3D) -> void:
 	reset_combat(false)
+	stop_boss_music()
 	_preview_move = DEATH_MOVE_ID
 	_preview_death = true
 	encounter_complete = false
@@ -289,6 +308,7 @@ func play_phase1_move(id: StringName, viewer: Node3D) -> void:
 	if not PHASE1_MOVE_TO_STATE.has(id):
 		return
 	reset_combat(false)
+	start_boss_music(1 if is_phase_two() else 0)
 	_preview_move = id
 	target = viewer
 	set_physics_process(true)
@@ -308,6 +328,7 @@ func play_phase2_move(id: StringName, viewer: Node3D) -> void:
 	reset_combat(false)
 	if id == &"p2_tail_rasenshuriken" and not is_phase_two():
 		cyclone_surge.activate_instant_phase_two()
+	start_boss_music(1 if is_phase_two() else 0)
 	_preview_move = id
 	target = viewer
 	set_physics_process(true)
@@ -433,13 +454,37 @@ func _on_died() -> void:
 		return
 	encounter_complete = true
 	_preview_death = false
+	stop_boss_music()
 	state_machine.transition_to(&"AshwingP2Death")
 
 
 func _on_drake_died(_enemy: Enemy) -> void:
 	cancel_phase1_attacks()
+	stop_boss_music()
 	if wing_gust != null:
 		wing_gust.stop()
+
+
+func _sync_initial_music() -> void:
+	if not is_inside_tree() or process_mode == Node.PROCESS_MODE_DISABLED or is_dead() or _petrified:
+		return
+	start_boss_music(1 if is_phase_two() else 0)
+
+
+func _on_target_entered(body: Node3D) -> void:
+	super(body)
+	if not is_dead() and not _petrified and not encounter_complete:
+		start_boss_music(1 if is_phase_two() else 0)
+
+
+func _on_phase_surge_started() -> void:
+	if not _petrified and not encounter_complete and not _preview_death:
+		start_boss_music(1)
+
+
+func _on_phase_reset() -> void:
+	if boss_music != null and boss_music.is_playing_music() and not _petrified and not encounter_complete and not _preview_death:
+		start_boss_music(0, 0.8)
 
 
 func _configure_clip_loops() -> void:

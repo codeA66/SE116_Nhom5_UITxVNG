@@ -20,6 +20,7 @@ var _using_cutscene: bool = false
 
 func enter(_previous: StringName) -> void:
 	_rhino = enemy as WindRhino
+	_rhino.start_boss_music()
 	_phase = Phase.ZOOM_IN
 	_timer = 0.0
 	_rings_emitted = 0
