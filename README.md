@@ -10,6 +10,16 @@ vào vũ khí (kiếm, cung) và nâng cấp được.
 
 - GDD: <https://docs.google.com/document/d/1qCVMmGQN1oJioUDbPiM-4gmw_NNKXITcRHQCiNvJGJo>
 
+## Chơi thử
+
+Không cần cài Godot, chơi bản đã đóng gói trên itch.io:
+
+- **Bản web** (chơi ngay trên trình duyệt, nên dùng Chrome/Edge): <https://ledangquangtht.itch.io/nhom5-foxy-of-the-year>
+- **Bản Windows** (tải về, giải nén, chạy file `.exe`): <https://ledangquangtht.itch.io/nhom5-foxy-of-the-year-window>
+
+Bản web lần đầu vào khu mới sẽ tải và biên dịch shader khá lâu, màn hình có thể giật hoặc đứng vài giây; cứ để chạy
+tiếp. Phím điều khiển xem ở mục [Điều khiển](#điều-khiển).
+
 ## Tình trạng
 
 | Phần | Trạng thái |
@@ -17,7 +27,8 @@ vào vũ khí (kiếm, cung) và nâng cấp được.
 | Đền Trung Tâm (hub) | Có trong game (`levels/temple_center/hub`) |
 | Khu Gió | Có trong game (`levels/zone_1_wind`) |
 | Khu Lửa | Có trong game (`levels/zone_2_fire`) |
-| Khu Băng, khu Sét | Chưa làm |
+| Khu Băng | Có trong game, 3 tầng (`levels/zone_3_ice`) |
+| Khu Sét | Chưa làm |
 
 ## Bắt đầu
 
@@ -45,6 +56,7 @@ Chỉ hỗ trợ bàn phím + chuột.
 | Shift | Lăn né (dash) |
 | E | Kỹ năng Gió |
 | Q | Kỹ năng Lửa |
+| V | Kỹ năng Băng |
 | R | Bùa đặc biệt |
 | F | Tương tác / nhặt |
 | Tab | Túi đồ, kỹ năng, bùa (Z / C đổi trang) |
