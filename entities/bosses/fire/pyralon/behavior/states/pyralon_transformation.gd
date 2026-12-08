@@ -56,6 +56,7 @@ func enter(_previous: StringName) -> void:
 	_visual.position = Vector3.ZERO
 	if _bird.phase:
 		_bird.phase.show_phase_two_form(false)
+	_bird.stop_boss_music(1.8)
 	# Trở về dáng đứng mặc định 1 nhịp mượt để tránh giựt hình khi vừa bị đánh hết máu, đồng thời phát phản lực đẩy player ra!
 	# Chạy AnimationPlayer ở mode IDLE trong lúc chuẩn bị & cất cánh để xương cập nhật mượt ở mọi tần số quét (60/120/144Hz),
 	# đồng thời hủy SquashStretch từ đòn kết liễu (gọi trễ vì HitFeedback chạy ngay sau tín hiệu died).
@@ -293,6 +294,7 @@ func _step_slowmo_zoom_land(delta: float, config: PyralonData) -> void:
 		_timer = 0.0
 		_bird.animation_player().speed_scale = 1.0
 		HitStop.end_cinematic(self)
+		_bird.start_boss_music(1, 0.40)
 		if _bird.phase:
 			_bird.phase.start_transform_while_zoomed()
 		else:

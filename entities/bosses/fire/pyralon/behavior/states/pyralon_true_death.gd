@@ -38,6 +38,7 @@ func enter(_previous: StringName) -> void:
 	if visual:
 		visual.position = Vector3.ZERO
 	_bird.model.show()
+	_bird.stop_boss_music(2.2)
 	var anim := _bird.animation_player()
 	anim.speed_scale = 1.0
 	anim.play(PyralonRig.COLLAPSE, 0.14)

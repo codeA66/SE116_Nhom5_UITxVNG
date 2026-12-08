@@ -1,0 +1,153 @@
+[gd_resource type="Resource" script_class="ActionSfxSet" format=3]
+
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/core/cage_rattle.ogg" id="2_rattle"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/core/cage_smash.ogg" id="3_smash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/core/intro_land.ogg" id="4_land"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/core/roar_intro.ogg" id="5_roar"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/core/growl_idle.ogg" id="6_growl"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/core/footstep_run.ogg" id="7_step"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/feedback/hit_p1.ogg" id="8_hit1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/feedback/hit_p2.ogg" id="9_hit2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/feedback/reaction_snarl.ogg" id="10_snarl"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/attacks/pounce_leap.ogg" id="11_leap"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/attacks/bite_windup.ogg" id="12_bwind"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/attacks/bite_clamp.ogg" id="13_bclamp"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/attacks/claw_swipe.ogg" id="14_swipe"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/attacks/raged_slam.ogg" id="15_raged"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/transform_death/p2_collapse.ogg" id="16_col"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/transform_death/p2_down_tension.ogg" id="17_down"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/transform_death/p2_getup_ignite.ogg" id="18_getup"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/transform_death/p2_transform_roar.ogg" id="19_troar"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/transform_death/true_death_drain.ogg" id="20_drain"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/transform_death/true_death_ash_blast.ogg" id="21_ash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/beam_prep/p2_flame_body_loop.ogg" id="22_fbody"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/beam_prep/p2_beam_pushback.ogg" id="23_bpush"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/beam_prep/p2_barrier_draw_rise.ogg" id="24_brise"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/beam_prep/p2_barrier_deflect.ogg" id="25_bdef"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/beam_prep/p2_beam_charge.ogg" id="26_bchg"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/beam_fire/p2_beam_lock.ogg" id="27_block"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/beam_fire/p2_beam_fire_burst.ogg" id="28_bfire"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/beam_fire/p2_beam_sustain_loop.ogg" id="29_bsust"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/beam_fire/p2_beam_wall_scorch.ogg" id="30_bscorch"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/beam_fire/p2_beam_dissipate.ogg" id="31_bdiss"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/blitz_finale/p2_finale_dive_portal.ogg" id="32_fdive"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/blitz_finale/p2_finale_warn_build.ogg" id="33_fwarn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/blitz_finale/p2_finale_detonation.ogg" id="34_fdet"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/blitz_finale/p2_blitz_tunnel_warn.ogg" id="35_bwarn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/blitz_finale/p2_blitz_slash_dash.ogg" id="36_bdash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/blitz_finale/p2_flame_reform.ogg" id="37_reform"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/fang/p2_fang_cast.ogg" id="38_fcast"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/fang/p2_fang_chomp_loop.ogg" id="39_fchomp"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/fang/p2_fang_wind_deflect.ogg" id="40_fwind"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/fang/p2_fang_hit_player.ogg" id="41_fhit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/fang/p2_fang_wall_crash.ogg" id="42_fwall"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/fang/p2_fang_dissipate.ogg" id="43_fdiss"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/cross_claw/p2_crossclaw_warn.ogg" id="44_cwarn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/cross_claw/p2_crossclaw_slash_1.ogg" id="45_csl1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/cross_claw/p2_crossclaw_slash_2.ogg" id="46_csl2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/cross_claw/p2_fissure_charge.ogg" id="47_fischg"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/cross_claw/p2_fissure_erupt.ogg" id="48_fiser"]
+
+[resource]
+script = ExtResource("1_set")
+streams = Dictionary[StringName, AudioStream]({
+&"cage_rattle": ExtResource("2_rattle"),
+&"cage_smash": ExtResource("3_smash"),
+&"footstep_run": ExtResource("7_step"),
+&"growl_idle": ExtResource("6_growl"),
+&"hit_p1": ExtResource("8_hit1"),
+&"hit_p2": ExtResource("9_hit2"),
+&"intro_land": ExtResource("4_land"),
+&"p1_bite_clamp": ExtResource("13_bclamp"),
+&"p1_bite_windup": ExtResource("12_bwind"),
+&"p1_claw_swipe": ExtResource("14_swipe"),
+&"p1_pounce_leap": ExtResource("11_leap"),
+&"p1_raged_slam": ExtResource("15_raged"),
+&"p2_barrier_deflect": ExtResource("25_bdef"),
+&"p2_barrier_draw_rise": ExtResource("24_brise"),
+&"p2_beam_charge": ExtResource("26_bchg"),
+&"p2_beam_dissipate": ExtResource("31_bdiss"),
+&"p2_beam_fire_burst": ExtResource("28_bfire"),
+&"p2_beam_lock": ExtResource("27_block"),
+&"p2_beam_pushback": ExtResource("23_bpush"),
+&"p2_beam_sustain_loop": ExtResource("29_bsust"),
+&"p2_beam_wall_scorch": ExtResource("30_bscorch"),
+&"p2_blitz_slash_dash": ExtResource("36_bdash"),
+&"p2_blitz_tunnel_warn": ExtResource("35_bwarn"),
+&"p2_collapse": ExtResource("16_col"),
+&"p2_crossclaw_slash_1": ExtResource("45_csl1"),
+&"p2_crossclaw_slash_2": ExtResource("46_csl2"),
+&"p2_crossclaw_warn": ExtResource("44_cwarn"),
+&"p2_down_tension": ExtResource("17_down"),
+&"p2_fang_cast": ExtResource("38_fcast"),
+&"p2_fang_chomp": ExtResource("39_fchomp"),
+&"p2_fang_dissipate": ExtResource("43_fdiss"),
+&"p2_fang_hit_player": ExtResource("41_fhit"),
+&"p2_fang_wall_crash": ExtResource("42_fwall"),
+&"p2_fang_wind_deflect": ExtResource("40_fwind"),
+&"p2_finale_detonation": ExtResource("34_fdet"),
+&"p2_finale_dive_portal": ExtResource("32_fdive"),
+&"p2_finale_warn_build": ExtResource("33_fwarn"),
+&"p2_fissure_charge": ExtResource("47_fischg"),
+&"p2_fissure_erupt": ExtResource("48_fiser"),
+&"p2_flame_body_loop": ExtResource("22_fbody"),
+&"p2_flame_reform": ExtResource("37_reform"),
+&"p2_getup_ignite": ExtResource("18_getup"),
+&"p2_transform_roar": ExtResource("19_troar"),
+&"reaction_snarl": ExtResource("10_snarl"),
+&"roar_intro": ExtResource("5_roar"),
+&"true_death_ash_blast": ExtResource("21_ash"),
+&"true_death_drain": ExtResource("20_drain")
+})
+volume_db = 2.0
+event_volumes_db = Dictionary[StringName, float]({
+&"cage_rattle": -0.5,
+&"cage_smash": 2.5,
+&"footstep_run": -5.0,
+&"growl_idle": -4.0,
+&"hit_p1": -2.0,
+&"hit_p2": -2.0,
+&"intro_land": 1.0,
+&"p1_bite_clamp": 1.0,
+&"p1_bite_windup": -1.5,
+&"p1_claw_swipe": 0.5,
+&"p1_pounce_leap": 0.5,
+&"p1_raged_slam": 1.5,
+&"p2_barrier_deflect": -0.5,
+&"p2_barrier_draw_rise": -1.0,
+&"p2_beam_charge": 0.0,
+&"p2_beam_dissipate": -0.5,
+&"p2_beam_fire_burst": 3.0,
+&"p2_beam_lock": 0.5,
+&"p2_beam_pushback": 1.0,
+&"p2_beam_sustain_loop": -1.0,
+&"p2_beam_wall_scorch": -3.0,
+&"p2_blitz_slash_dash": 1.5,
+&"p2_blitz_tunnel_warn": -2.0,
+&"p2_collapse": 1.0,
+&"p2_crossclaw_slash_1": 2.0,
+&"p2_crossclaw_slash_2": 2.0,
+&"p2_crossclaw_warn": -2.0,
+&"p2_down_tension": -2.0,
+&"p2_fang_cast": 1.0,
+&"p2_fang_chomp": -2.5,
+&"p2_fang_dissipate": -2.5,
+&"p2_fang_hit_player": 1.5,
+&"p2_fang_wall_crash": 2.0,
+&"p2_fang_wind_deflect": 1.0,
+&"p2_finale_detonation": 3.5,
+&"p2_finale_dive_portal": 1.0,
+&"p2_finale_warn_build": -1.0,
+&"p2_fissure_charge": -4.0,
+&"p2_fissure_erupt": 1.0,
+&"p2_flame_body_loop": -9.0,
+&"p2_flame_reform": 1.0,
+&"p2_getup_ignite": 0.5,
+&"p2_transform_roar": 3.0,
+&"reaction_snarl": 0.0,
+&"roar_intro": 2.0,
+&"true_death_ash_blast": 3.0,
+&"true_death_drain": 1.0
+})
+pitch_variation = 0.04

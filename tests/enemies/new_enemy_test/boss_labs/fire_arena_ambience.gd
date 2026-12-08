@@ -38,6 +38,8 @@ static var _elephant_magma_shader: Shader
 @export var architecture_path: NodePath = ^"../Architecture/ArenaModel"
 @export var cage_door_path: NodePath = ^"../Architecture/CageDoor"
 
+var _audio: FireArenaAudio
+
 
 func _ready() -> void:
 	set_process(false)
@@ -50,6 +52,15 @@ func _ready() -> void:
 			_setup_elephant()
 		ArenaKind.PYRALON:
 			_setup_pyralon()
+	_setup_audio()
+
+
+func _setup_audio() -> void:
+	_audio = FireArenaAudio.new()
+	_audio.name = &"FireArenaAudio"
+	_audio.include_lava_cascade = arena_kind == ArenaKind.TIGER or arena_kind == ArenaKind.PYRALON
+	_audio.initial_heat = 0.65 if arena_kind == ArenaKind.ELEPHANT else 0.45
+	add_child(_audio)
 
 
 static func _ensure_shared_textures() -> void:

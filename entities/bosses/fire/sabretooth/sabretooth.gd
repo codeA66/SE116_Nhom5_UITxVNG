@@ -37,6 +37,8 @@ var _path_query := PhysicsRayQueryParameters3D.new()
 @onready var fire_vfx: SabretoothFireVfx = $FireVfx
 @onready var p2_combat: SabretoothP2Combat = $P2Combat
 @onready var finale_blast: ExplosionComponent = $FinaleBlast
+@onready var sfx: ActionSfxComponent = get_node_or_null(^"ActionSfxComponent") as ActionSfxComponent
+@onready var boss_music: BossMusicComponent = get_node_or_null(^"BossMusicComponent") as BossMusicComponent
 @onready var _body_shape: CollisionShape3D = $CollisionShape3D
 @onready var _hurt_shape: CollisionShape3D = $HurtboxComponent/CollisionShape3D
 
@@ -55,6 +57,7 @@ func _ready() -> void:
 	_path_query.exclude = [get_rid(), fire_vfx.barrier_rid()]
 	if p2_combat:
 		p2_combat.exclude_ray_rid(fire_vfx.barrier_rid())
+	call_deferred(&"_sync_initial_music")
 
 
 func _pre_state_update(delta: float) -> void:
@@ -217,9 +220,50 @@ func preview_skill(skill: SabretoothSkill, viewer: Node3D) -> void:
 	phase_two_chain = skill.skill_id == &"phase_two_sequence"
 	if skill.phase_two_only and not phase_two_chain:
 		phase.show_flame_form()
+		start_boss_music(1)
+	else:
+		start_boss_music(0)
 	target = viewer
 	set_physics_process(true)
 	begin_skill(skill)
+
+
+func play_sfx(event: StringName, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play(event, volume_offset_db, pitch_offset, min_interval)
+
+
+func play_sfx_at(event: StringName, world_pos: Vector3, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play_at(event, world_pos, volume_offset_db, pitch_offset, min_interval)
+
+
+func stop_sfx(event: StringName) -> void:
+	if sfx != null:
+		sfx.stop(event)
+
+
+func stop_all_sfx() -> void:
+	if sfx != null:
+		sfx.stop_all()
+
+
+func is_sfx_playing(event: StringName) -> bool:
+	return sfx != null and sfx.is_playing_event(event)
+
+
+func start_boss_music(phase_index: int = -1, fade_override: float = -1.0) -> bool:
+	if boss_music == null:
+		return false
+	var target_phase := phase_index if phase_index >= 0 else (1 if phase != null and phase.is_in_phase_two else 0)
+	return boss_music.play_phase(target_phase, fade_override)
+
+
+func stop_boss_music(fade_override: float = -1.0) -> void:
+	if boss_music != null:
+		boss_music.stop_music(fade_override)
 
 
 func finish_attack(completed: bool) -> void:
@@ -239,6 +283,7 @@ func finish_attack(completed: bool) -> void:
 
 
 func stop_preview_skill() -> void:
+	stop_all_sfx()
 	if not manual_skill:
 		return
 	state_machine.transition_to(&"Idle")
@@ -377,6 +422,7 @@ func _noticed_hit(_info: DamageInfo, damage: int) -> void:
 	threat_left = 0.7
 	if damage <= 0 or is_dead():
 		return
+	play_sfx(&"hit_p2" if phase != null and phase.is_in_phase_two else &"hit_p1", 0.0, 0.0, 0.07)
 	_recent_attack_left = profile.recent_attack_time
 	if is_phase_one() and not manual_skill and not phase_one_turn_pending and not phase_one_reaction_used and state_machine.current_state.name == &"TigerPhaseOneHunt":
 		phase_one_reaction_pending = true
@@ -403,5 +449,19 @@ func _intercept_barrier_hit(info: DamageInfo) -> bool:
 	if offset.length() < maxf(radius - 0.5, 1.5):
 		return false
 	var dir := offset.normalized() if offset.length_squared() > 0.001 else Vector3.BACK
-	CombatFx.spawn_hit(center + dir * radius + Vector3.UP * 1.1, dir, Color("#ff7c24"), 0.85)
+	var impact_pos := center + dir * radius + Vector3.UP * 1.1
+	CombatFx.spawn_hit(impact_pos, dir, Color("#ff7c24"), 0.85)
+	play_sfx_at(&"p2_barrier_deflect", impact_pos, 0.0, 0.0, 0.08)
 	return true
+
+
+func _sync_initial_music() -> void:
+	if not is_inside_tree() or process_mode == Node.PROCESS_MODE_DISABLED or is_dead():
+		return
+	start_boss_music()
+
+
+func _on_target_entered(body: Node3D) -> void:
+	super(body)
+	if not is_dead():
+		start_boss_music()

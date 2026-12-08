@@ -75,6 +75,8 @@ func is_phase_two_lit() -> bool:
 
 
 func _on_intro_started() -> void:
+	if is_instance_valid(_pyralon):
+		_pyralon.start_boss_music(0)
 	var cue: Tween = _begin_lighting_cue()
 	for index: int in _flames.size():
 		var delay: float = float(index % PILLAR_COUNT) * flame_spacing
@@ -89,6 +91,7 @@ func _on_fight_started(boss: Node3D) -> void:
 	var pyralon := boss as Pyralon
 	_pyralon = pyralon
 	if pyralon != null:
+		pyralon.start_boss_music()
 		if pyralon.phase and pyralon.phase.framing:
 			pyralon.phase.framing.shot_reached.connect(_start_phase_surge, CONNECT_ONE_SHOT)
 		if pyralon.phase:

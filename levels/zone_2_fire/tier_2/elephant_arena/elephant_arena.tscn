@@ -48,6 +48,7 @@ var _fires: Array[Node3D] = []
 var _magma: ShaderMaterial
 var _flame_quad: QuadMesh
 var _ember_mesh: BoxMesh
+var _audio: FireArenaAudio
 
 @onready var _fight: BossFight = $\"../ElephantFight\"
 @onready var _environment: WorldEnvironment = $Environment
@@ -81,6 +82,12 @@ func _ready() -> void:
 		_make_pair(Vector3(x, 1.62, 14.55), Vector3(x, 1.62, -14.55))
 	_fight.started.connect(_on_started, CONNECT_ONE_SHOT)
 	_fight.defeated.connect(_open_exit, CONNECT_ONE_SHOT)
+	_audio = FireArenaAudio.new()
+	_audio.name = &\"FireArenaAudio\"
+	_audio.include_lava_cascade = false
+	_audio.initial_heat = -0.35
+	add_child(_audio)
+	_audio.bind_gate($\"../EntryGate\")
 	if _fight.is_defeated:
 		_reveal(false)
 		_set_exit_open(false)
@@ -161,6 +168,9 @@ func _ignite(index: int, animated: bool) -> void:
 		burst.restart()
 		lamp.light_energy = 2.65
 		flare.tween_property(lamp, ^\"light_energy\", 0.93, 0.45)
+	if _audio != null and pair.get_child_count() > 0:
+		var mid: Vector3 = (pair.get_child(0) as Node3D).global_position
+		_audio.play_brazier_ignite(mid, 0.06)
 
 
 func _on_started(boss: Node3D) -> void:
@@ -180,6 +190,8 @@ func _reveal(animated: bool) -> void:
 		return
 	var cue: Tween = create_tween().set_parallel(true)
 	cue.tween_method(_set_reveal, 0.0, 1.0, 0.92)
+	if _audio != null:
+		_audio.set_heat_level(0.55, 0.92)
 	for index: int in range(ROW_X.size(), _fires.size()):
 		cue.tween_callback(_ignite.bind(index, true)).set_delay(float(index - ROW_X.size()) * 0.105)
 
@@ -193,6 +205,9 @@ func _set_reveal(weight: float) -> void:
 
 func _open_exit() -> void:
 	_set_exit_open(true)
+	if _audio != null:
+		_audio.set_heat_level(-0.6, 1.2)
+		_audio.play_portcullis_open(_exit_light.global_position if _exit_light != null else Vector3.ZERO)
 
 
 func _set_exit_open(animated: bool) -> void:

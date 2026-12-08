@@ -102,6 +102,8 @@ var _excluded: Array[RID]
 var _stomp_hitbox: HitboxComponent
 var _stomp_shape: CylinderShape3D
 
+@onready var _elephant: WarElephant = get_parent() as WarElephant
+
 
 func _ready() -> void:
 	top_level = true
@@ -193,6 +195,8 @@ func leave_trail(at: Vector3) -> void:
 	var ground := _ground(at)
 	if ground.is_finite():
 		_add_patch(ground, trail_radius, true)
+		if _elephant != null:
+			_elephant.play_sfx_at(&"lava_trail_sizzle", ground, 0.0, 0.0, 0.32)
 
 
 func warn_stomp(at: Vector3, radius: float, duration: float) -> void:
@@ -243,6 +247,9 @@ func send_wave(at: Vector3, forward: Vector3) -> void:
 
 func clear() -> void:
 	_leave_lava()
+	if _elephant != null:
+		_elephant.stop_sfx(&"lava_pool_ambience")
+		_elephant.stop_sfx(&"lava_burn_warn")
 	cancel_stomp()
 	_stomp_vfx.stop()
 	_meshes.release_all()
@@ -286,6 +293,8 @@ func _physics_process(delta: float) -> void:
 			_patches.remove_at(i)
 			continue
 		wet = wet or _player_at(patch.at, patch.radius, 0.65)
+	if _patches.is_empty() and _elephant != null and _elephant.is_sfx_playing(&"lava_pool_ambience"):
+		_elephant.stop_sfx(&"lava_pool_ambience")
 	_update_burn(wet, delta)
 	if _stomp_warning_left > 0.0:
 		_stomp_warning_left = maxf(_stomp_warning_left - delta, 0.0)
@@ -304,13 +313,20 @@ func _update_burn(wet: bool, delta: float) -> void:
 		_warning.reset_physics_interpolation()
 		_warning.show()
 		_wet = true
+		if _elephant != null:
+			_elephant.play_sfx(&"lava_burn_warn")
 	_burn += delta
 	if _burn >= burn_interval:
 		_burn = 0.0
 		_deal_hit()
+		if _elephant != null:
+			_elephant.stop_sfx(&"lava_burn_warn")
+			_elephant.play_sfx_at(&"lava_burn_tick", _target.global_position if is_instance_valid(_target) else global_position)
 		if not _valid_target():
 			_leave_lava()
 			return
+		if _elephant != null:
+			_elephant.play_sfx(&"lava_burn_warn")
 	_warning_material.set_shader_parameter(&"fill", _burn / burn_interval)
 
 
@@ -319,6 +335,8 @@ func _leave_lava() -> void:
 		return
 	_wet = false
 	_burn = 0.0
+	if _elephant != null:
+		_elephant.stop_sfx(&"lava_burn_warn")
 	if is_instance_valid(_target):
 		_target.set_terrain_speed(self, 1.0)
 	_warning.hide()
@@ -349,6 +367,8 @@ func _add_patch(at: Vector3, radius: float, trail: bool) -> void:
 	patch.mesh.global_position = draw_at
 	patch.mesh.reset_physics_interpolation()
 	_patches.append(patch)
+	if _elephant != null and not _elephant.is_sfx_playing(&"lava_pool_ambience"):
+		_elephant.play_sfx(&"lava_pool_ambience")
 	set_physics_process(true)
 
 
@@ -392,6 +412,8 @@ func _update_drop(drop: Drop, index: int, delta: float) -> void:
 	if launched:
 		if is_instance_valid(drop.trunk):
 			drop.from = drop.trunk.trunk_tip()
+		if _elephant != null:
+			_elephant.play_sfx_at(&"lava_drop_fall", drop.to, -2.0 if not drop.makes_pool else 0.0, 0.0, 0.28)
 		drop.mesh = _take_mesh(_drop_mesh, _drop_material)
 		drop.mesh.scale = Vector3.ONE * (drop.radius * 0.78)
 		drop.mesh.global_position = drop.from
@@ -420,6 +442,8 @@ func _update_drop(drop: Drop, index: int, delta: float) -> void:
 		_deal_hit()
 	if drop.makes_pool:
 		_add_patch(drop.to, drop.radius, false)
+	if _elephant != null:
+		_elephant.play_sfx_at(&"lava_drop_impact", drop.to, 0.0 if drop.makes_pool else -2.5, 0.0, 0.14)
 	_spawn_splash(drop.to, drop.radius * (1.0 if drop.makes_pool else 0.76))
 	_markers.release(drop.warning)
 	_meshes.release(drop.mesh)
@@ -538,6 +562,8 @@ func _queue_eruption(patch: Patch, delay: float) -> void:
 
 func _erupt(patch: Patch) -> void:
 	_spawn_splash(patch.at, patch.radius, true)
+	if _elephant != null:
+		_elephant.play_sfx_at(&"pool_erupt", patch.at, 0.0, 0.0, 0.14)
 	var heading := randf_range(0.0, TAU)
 	var landings := PackedVector3Array()
 	var extent := arena_size * 0.5 - Vector2.ONE * (drop_radius + 0.25)

@@ -28,6 +28,8 @@
 [ext_resource type="PackedScene" path="res://entities/bosses/fire/pyralon/combat/pyralon_fire_fx.tscn" id="fire_fx"]
 [ext_resource type="PackedScene" path="res://entities/bosses/fire/pyralon/combat/pyralon_sky_crater.tscn" id="sky_crater"]
 [ext_resource type="Script" path="res://components/combat/damage_area/explosion_component.gd" id="explosion"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/boss_music/boss_music_component.gd" id="music_comp"]
+[ext_resource type="Resource" path="res://resources/feedback/boss_music/pyralon_music.tres" id="music_set"]
 
 [sub_resource type="CapsuleShape3D" id="Body"]
 radius = 0.52
@@ -209,3 +211,7 @@ initial_velocity_max = 2.6
 scale_amount_min = 0.28
 scale_amount_max = 0.95
 color_ramp = SubResource("EmberColors")
+
+[node name="BossMusicComponent" type="Node" parent="."]
+script = ExtResource("music_comp")
+music_set = ExtResource("music_set")

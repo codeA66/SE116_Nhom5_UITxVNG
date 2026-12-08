@@ -34,6 +34,7 @@ func enter(_previous: StringName) -> void:
 	_actor.model.show()
 	_actor.motion.play(&"Growling", 0.0, true)
 	_actor.fire_vfx.update_reform(_spot, 0.0)
+	_actor.play_sfx_at(&"p2_flame_reform", _spot)
 
 
 func exit() -> void:
