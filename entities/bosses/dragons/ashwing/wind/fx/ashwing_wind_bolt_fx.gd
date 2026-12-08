@@ -429,6 +429,8 @@ func _step_rebound_blade(blade: ReboundBlade, delta: float) -> void:
 		blade.shatter_mid.show()
 		blade.shatter_high.show()
 		blade.shatter_ribbon_mat.set_shader_parameter(&"alpha_mult", 1.24)
+		if is_instance_valid(_field.boss):
+			_field.boss.play_sfx_at(&"blade_shatter", blade.shatter_pos, 0.0, 0.0, 0.12)
 		return
 
 	blade.pos = next_pos

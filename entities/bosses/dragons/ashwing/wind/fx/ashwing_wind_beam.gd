@@ -70,6 +70,7 @@ var _cone_dir: Vector3 = Vector3.FORWARD
 var _cone_radius: float = 1.6
 var _cone_max_dist: float = 16.0
 var _cone_hit_done: bool = false
+var _cone_dissipate_played: bool = false
 var _cone_fade: float = 0.0
 var _scar_age: float = -1.0
 var _scar_alpha: float = 0.0
@@ -196,6 +197,7 @@ func fire_bite_cone(origin: Vector3, forward_dir: Vector3) -> void:
 	_cone_max_dist = clampf(float(wall_info.dist) + 0.6, 5.0, CONE_MESH_SPAN)
 	_cone_radius = 1.6
 	_cone_hit_done = false
+	_cone_dissipate_played = false
 	_cone_fade = 1.0
 	_cone_active = true
 	_scar_age = 0.0
@@ -374,6 +376,7 @@ func clear() -> void:
 		_field.boss.stop_sfx(&"beam_charge")
 		_field.boss.stop_sfx(&"beam_fire")
 	_cone_active = false
+	_cone_dissipate_played = false
 	_cone_fade = 0.0
 	_scar_age = -1.0
 	_scar_alpha = 0.0
@@ -496,6 +499,9 @@ func _step_bite_cone(delta: float) -> void:
 		_check_cone_hit()
 		if _cone_radius >= _cone_max_dist:
 			_cone_active = false
+			if not _cone_dissipate_played and is_instance_valid(_field.boss):
+				_cone_dissipate_played = true
+				_field.boss.play_sfx_at(&"cone_dissipate", _cone_origin + _cone_dir * (_cone_max_dist * 0.5))
 	else:
 		_cone_fade = maxf(0.0, _cone_fade - delta * 3.6)
 
@@ -840,6 +846,8 @@ func _step_homing_orb(orb: HomingOrb, delta: float, eye_pos: Vector3) -> void:
 			_trigger_mini_pop(end_pos, maxf(pop_r * 0.58, 0.75))
 			if pop_r > 0.05 and pop_dmg > 0:
 				_field.damage_sphere(end_pos, pop_r, pop_dmg, 6.5, end_pos)
+		if is_instance_valid(_field.boss):
+			_field.boss.play_sfx_at(&"orb_vanish", end_pos, 0.0, 0.0, 0.14)
 		return
 
 	# Luôn giữ tham chiếu Player mới nhất dù boss đã kết thúc đòn, tránh orb bay mất dấu ở góc xa.
@@ -898,6 +906,8 @@ func _step_homing_orb(orb: HomingOrb, delta: float, eye_pos: Vector3) -> void:
 			_trigger_mini_pop(hit_pos, 1.15)
 		else:
 			_trigger_burst(hit_pos, 1.35)
+		if is_instance_valid(_field.boss):
+			_field.boss.play_sfx_at(&"orb_vanish", hit_pos, 0.5, 0.06, 0.12)
 
 
 func _rebuild_curved_trail(mesh: ImmediateMesh, pts: PackedVector3Array, eye_pos: Vector3, head_width: float) -> void:

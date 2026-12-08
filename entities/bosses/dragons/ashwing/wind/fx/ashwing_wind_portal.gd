@@ -149,6 +149,8 @@ func _physics_process(delta: float) -> void:
 		if _rain_elapsed >= d.portal_rain_duration:
 			_volley_active = false
 			_portal_open = false
+			if is_instance_valid(_field.boss):
+				_field.boss.play_sfx_at(&"portal_close", _anchor_pos)
 
 	var target_alpha := 1.0 if _portal_open else 0.0
 	_portal_alpha = move_toward(_portal_alpha, target_alpha, delta * 3.8)

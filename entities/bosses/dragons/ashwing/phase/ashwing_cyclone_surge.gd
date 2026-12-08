@@ -31,6 +31,7 @@ var _camera_used: bool = false
 var _env_triggered: bool = false
 var _charge_sfx_played: bool = false
 var _burst_sfx_played: bool = false
+var _settle_sfx_played: bool = false
 var _flight_blend: float = 0.0
 var _last_effect_time: float = 0.0
 var _chest: int = -1
@@ -154,9 +155,11 @@ func cancel_preview() -> void:
 	_previewing = false
 	_charge_sfx_played = false
 	_burst_sfx_played = false
+	_settle_sfx_played = false
 	if is_instance_valid(_actor):
 		_actor.stop_sfx(&"cyclone_charge")
 		_actor.stop_sfx(&"cyclone_burst")
+		_actor.stop_sfx(&"cyclone_settle")
 	_camera.cancel()
 	if not _phase_two:
 		_hide_effect()
@@ -172,11 +175,13 @@ func reset() -> void:
 	_env_triggered = false
 	_charge_sfx_played = false
 	_burst_sfx_played = false
+	_settle_sfx_played = false
 	_camera_used = false
 	_flight_blend = 0.0
 	if is_instance_valid(_actor):
 		_actor.stop_sfx(&"cyclone_charge")
 		_actor.stop_sfx(&"cyclone_burst")
+		_actor.stop_sfx(&"cyclone_settle")
 	_hide_effect()
 	if had_env:
 		phase_reset.emit()
@@ -269,6 +274,9 @@ func _update_effect(time: float, delta: float, pose_is_final: bool = false) -> v
 		if is_inside_tree():
 			get_tree().call_group(&"wind_sanctuary_ambience", &"set_storm_tier", 1, 2.2)
 	var crawl := clampf(burst_age / maxf(_data.crawl_duration, 0.05), 0.0, 1.0) if burst_age >= 0.0 else 0.0
+	if _previewing and not _phase_two and not _settle_sfx_played and crawl >= _data.tail_bloom_progress and is_instance_valid(_actor):
+		_settle_sfx_played = true
+		_actor.play_sfx(&"cyclone_settle")
 	var pulse := exp(-4.8 * burst_age) if burst_age >= 0.0 else 0.0
 
 	var tail_rig: AshwingP2TailRig = _actor.phase2_field.tail_rig if _actor.phase2_field != null else null

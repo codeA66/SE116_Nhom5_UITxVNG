@@ -18,6 +18,12 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/strikes/beam_fire.ogg" id="16_beam_fire"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/strikes/orb_split.ogg" id="17_orb_split"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/strikes/wall_wind_blast.ogg" id="18_wall_blast"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/core/cyclone_settle.ogg" id="19_cyc_settle"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/dissipate/portal_close.ogg" id="20_portal_close"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/dissipate/tornado_dissipate.ogg" id="21_tor_diss"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/dissipate/cone_dissipate.ogg" id="22_cone_diss"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/dissipate/orb_vanish.ogg" id="23_orb_vanish"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/dissipate/blade_shatter.ogg" id="24_blade_shatter"]
 
 [resource]
 script = ExtResource("1_set")
@@ -38,26 +44,38 @@ streams = Dictionary[StringName, AudioStream]({
 &"beam_charge": ExtResource("15_beam_chg"),
 &"beam_fire": ExtResource("16_beam_fire"),
 &"orb_split": ExtResource("17_orb_split"),
-&"wall_wind_blast": ExtResource("18_wall_blast")
+&"wall_wind_blast": ExtResource("18_wall_blast"),
+&"cyclone_settle": ExtResource("19_cyc_settle"),
+&"portal_close": ExtResource("20_portal_close"),
+&"tornado_dissipate": ExtResource("21_tor_diss"),
+&"cone_dissipate": ExtResource("22_cone_diss"),
+&"orb_vanish": ExtResource("23_orb_vanish"),
+&"blade_shatter": ExtResource("24_blade_shatter")
 })
 volume_db = 2.0
 event_volumes_db = Dictionary[StringName, float]({
 &"dragon_roar": 2.0,
-&"cyclone_charge": 0.0,
-&"cyclone_burst": 2.5,
-&"wing_flap": -3.0,
-&"wing_gust": -1.0,
-&"portal_open": -0.5,
-&"orb_drop_blast": -3.0,
-&"tornado_warn": -2.5,
-&"tornado_erupt": 0.5,
-&"wing_charge": -1.5,
-&"wing_bolt_fire": 1.0,
-&"bite_charge": -1.5,
-&"bite_cone_slam": 2.0,
-&"beam_charge": -1.0,
-&"beam_fire": 2.0,
-&"orb_split": 0.0,
-&"wall_wind_blast": 2.0
+&"cyclone_charge": 0.5,
+&"cyclone_burst": 3.0,
+&"cyclone_settle": 0.0,
+&"wing_flap": -3.5,
+&"wing_gust": -1.5,
+&"portal_open": 0.0,
+&"orb_drop_blast": -2.5,
+&"portal_close": -1.5,
+&"tornado_warn": -1.5,
+&"tornado_erupt": 1.0,
+&"tornado_dissipate": -1.5,
+&"wing_charge": -0.5,
+&"wing_bolt_fire": 1.5,
+&"bite_charge": -0.5,
+&"bite_cone_slam": 2.5,
+&"cone_dissipate": -2.0,
+&"beam_charge": 0.0,
+&"beam_fire": 2.5,
+&"orb_split": 0.5,
+&"orb_vanish": -3.0,
+&"wall_wind_blast": 2.5,
+&"blade_shatter": -1.5
 })
 pitch_variation = 0.04
