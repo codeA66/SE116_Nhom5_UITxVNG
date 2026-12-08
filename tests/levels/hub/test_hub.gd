@@ -31,6 +31,9 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	# Test so khớp chữ tiếng Việt, còn game mặc định tiếng Anh: ghim locale để kết quả không phụ thuộc cấu hình máy.
+	var saved_locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("vi")
 	_grant_fire_password()
 	GameState.replace_progress(PlayerProgress.new())
 	# Bỏ đoạn camera giới thiệu (khóa điều khiển ~8 s); đoạn này kiểm tra riêng bằng ảnh chụp
@@ -49,6 +52,7 @@ func _run() -> void:
 	_portal_deadline_ms = Time.get_ticks_msec() + PORTAL_BUDGET_MS
 	if await _enter_gate("WindGate", "UC7", WIND):
 		await _uc8_enter_fire_gate()
+	TranslationServer.set_locale(saved_locale)
 	print("RESULT fails=%d" % _fails)
 	get_tree().quit(0 if _fails == 0 else 1)
 

@@ -36,6 +36,9 @@ func _ready() -> void:
 
 func _run() -> void:
 	var saved := GameState.progress
+	# Test so khớp chữ tiếng Việt, còn game mặc định tiếng Anh: ghim locale để kết quả không phụ thuộc cấu hình máy.
+	var saved_locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("vi")
 	GameState.replace_progress(_fixture())
 	# Nền giả cảnh game phía sau màn Tab
 	var scene_fill := ColorRect.new()
@@ -55,6 +58,7 @@ func _run() -> void:
 	_uc9_save()
 	await _uc10_extreme()
 	GameState.replace_progress(saved)
+	TranslationServer.set_locale(saved_locale)
 	print("RESULT fails=%d" % _fails)
 	get_tree().quit()
 
