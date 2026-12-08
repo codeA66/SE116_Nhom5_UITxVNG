@@ -9,8 +9,8 @@
 [ext_resource type="Shader" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/wind_soul_sequence/vfx/trail/wind_soul_trail.gdshader" id="trail"]
 [ext_resource type="PackedScene" path="res://assets/models/enemies/blenderimport/monkey_chieftain/Monkey_Chieftain.glb" id="monkey_rig"]
 [ext_resource type="PackedScene" path="res://assets/models/bosses/beasts/wind_rhino.glb" id="wolf_rig"]
-[ext_resource type="PackedScene" path="res://assets/models/enemies/blenderimport/armored_polar_bear/Armored_Polar_Bear_Large.glb" id="bear_rig"]
-[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/armored_polar_bear/animations/general.tres" id="bear_pose"]
+[ext_resource type="PackedScene" path="res://assets/models/bosses/beasts/wind_bear.glb" id="bear_rig"]
+
 
 [sub_resource type="BoxShape3D" id="Audience"]
 size = Vector3(35, 8, 26)
@@ -103,13 +103,7 @@ visible = false
 rotation = Vector3(0, 0.53, 0)
 
 [node name="Rig" parent="Ghosts/Bear/Visual" instance=ExtResource("bear_rig")]
-scale = Vector3(0.68, 0.68, 0.68)
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="Ghosts/Bear"]
-root_node = NodePath("..")
-libraries = {
-&"General": ExtResource("bear_pose")
-}
+scale = Vector3(0.85, 0.85, 0.85)
 
 [node name="Souls" type="Node3D" parent="."]
 

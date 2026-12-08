@@ -21,11 +21,20 @@ void fragment() {
 		if (d > 1.0) {
 			discard;
 		}
-		rim = smoothstep(0.90, 0.98, d) * (1.0 - smoothstep(0.98, 1.0, d));
-		float wave_edge = fill_progress;
-		float inner_ring = smoothstep(wave_edge - 0.09, wave_edge, d) * (1.0 - smoothstep(wave_edge, wave_edge + 0.03, d));
-		fill_mask = (1.0 - smoothstep(wave_edge - 0.02, wave_edge + 0.02, d)) * (0.16 + 0.24 * fill_progress);
-		alpha = max(rim * 0.95, max(inner_ring * 0.90, fill_mask));
+		float ang = atan(p.y, p.x);
+		// Vành ngoài sắc nét + vòng chỉ đôi bên trong để đọc chính xác bán kính nguy hiểm
+		float outer_ring = smoothstep(0.925, 0.965, d) * (1.0 - smoothstep(0.975, 1.0, d));
+		float inner_border = smoothstep(0.875, 0.892, d) * (1.0 - smoothstep(0.898, 0.915, d)) * 0.55;
+		// Vạch phong ấn xoay nhẹ bên rìa trong cảnh báo
+		float ticks = pow(max(sin(ang * 8.0 + TIME * 2.2), 0.0), 6.0) * smoothstep(0.78, 0.87, d) * (1.0 - smoothstep(0.89, 0.94, d));
+		float swirl = sin(ang * 6.0 - d * 10.0 + TIME * 4.5) * 0.5 + 0.5;
+		rim = clamp(outer_ring + inner_border + ticks * 0.65, 0.0, 1.0);
+
+		float wave_edge = max(fill_progress, 0.02);
+		float inner_ring = smoothstep(wave_edge - 0.075, wave_edge - 0.01, d) * (1.0 - smoothstep(wave_edge, wave_edge + 0.025, d));
+		float center_ring = smoothstep(0.11, 0.145, d) * (1.0 - smoothstep(0.155, 0.19, d)) * 0.45;
+		fill_mask = (1.0 - smoothstep(wave_edge - 0.02, wave_edge + 0.02, d)) * (0.14 + 0.26 * fill_progress + swirl * 0.07);
+		alpha = max(rim * 0.98, max(inner_ring * 0.96, max(center_ring, fill_mask)));
 	} else if (shape_mode == 1) {
 		// Làn thẳng: UV.y chạy từ 0 (gốc boss) -> 1 (mũi làn)
 		float edge_x = abs(p.x);

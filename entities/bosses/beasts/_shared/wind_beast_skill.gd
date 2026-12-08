@@ -25,6 +25,8 @@ extends EnemySkillData
 @export_range(0.0, 18.0, 0.2) var wall_bounce_speed: float = 6.8
 ## Thời gian chờ thêm sau khi chạy xong animation Get_Hit khi đập tường (giây).
 @export_range(0.0, 3.0, 0.05) var wall_hit_extra_wait: float = 0.5
+## Thời gian gồng báo trước cho các đòn bồi tiếp theo (như lần cào 2). 0 = không chờ.
+@export_range(0.0, 2.0, 0.05) var followup_anticipation_time: float = 0.0
 @export var anticipation_animation: StringName = &""
 @export var recover_animation: StringName = &""
 
@@ -38,7 +40,7 @@ extends EnemySkillData
 @export_range(0.0, 25.0, 0.5) var push_force: float = 10.0
 
 @export_group("Sóng gió & VFX")
-@export_range(1, 12, 1) var wave_count: int = 1
+@export_range(0, 12, 1) var wave_count: int = 1
 @export_range(0.0, 1.5, 0.05) var wave_interval: float = 0.24
 @export_range(2.0, 36.0, 0.5) var wave_speed: float = 16.0
 @export_range(0.6, 8.0, 0.1) var wave_width: float = 3.2
