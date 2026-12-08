@@ -67,21 +67,24 @@ func _run() -> void:
 
 func _check_locale_switch() -> void:
 	Settings.use_config_path(TEST_DIR + "settings.cfg")
-	_check(TranslationServer.get_locale() == "vi", "locale mặc định là vi")
+	_check(TranslationServer.get_locale() == "en", "locale mặc định là en")
 	var prompt: Label = _menu.get_node("UI/Root/TitleScreen/Prompt") as Label
-	Settings.set_value(&"locale", "en")
-	await get_tree().process_frame
-	_check(prompt.atr(prompt.text) == "Press Any Key", "vi → en: dòng tiêu đề đổi ngay")
-	await _capture_locale("title_en")
-	var config: ConfigFile = ConfigFile.new()
-	_check(config.load(TEST_DIR + "settings.cfg") == OK and config.get_value("language", "locale", "") == "en",
-		"ngôn ngữ được lưu vào settings.cfg")
-	Settings.load_settings()
-	_check(TranslationServer.get_locale() == "en", "đọc lại cấu hình giữ tiếng Anh")
 	Settings.set_value(&"locale", "vi")
 	await get_tree().process_frame
-	_check(prompt.atr(prompt.text) == "Nhấn phím bất kỳ", "en → vi: dòng tiêu đề đổi lại")
+	_check(prompt.atr(prompt.text) == "Nhấn phím bất kỳ", "en → vi: dòng tiêu đề đổi ngay")
 	await _capture_locale("title_vi")
+	var config: ConfigFile = ConfigFile.new()
+	_check(config.load(TEST_DIR + "settings.cfg") == OK and config.get_value("language", "locale", "") == "vi",
+		"ngôn ngữ được lưu vào settings.cfg")
+	Settings.load_settings()
+	_check(TranslationServer.get_locale() == "vi", "đọc lại cấu hình giữ tiếng Việt")
+	Settings.set_value(&"locale", "en")
+	await get_tree().process_frame
+	_check(prompt.atr(prompt.text) == "Press Any Key", "vi → en: dòng tiêu đề đổi lại")
+	await _capture_locale("title_en")
+	# Các UC sau giữ nguyên ngữ cảnh tiếng Việt như trước khi đổi mặc định
+	Settings.set_value(&"locale", "vi")
+	await get_tree().process_frame
 
 
 func _capture_menu_locale(screen_name: String) -> void:
