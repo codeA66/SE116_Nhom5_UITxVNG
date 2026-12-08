@@ -9,12 +9,18 @@ extends EnemyState
 ##    (JarlGroundCleave dài hơn hẳn Phase 1, xoay bám nhẹ theo góc Player trước khi khóa 0.30s);
 ## 4) Giữ dáng cắm rìu cho tới khi lưỡi chém trời giáng xong -> vỡ rìu & chạy đoạn thu tay mượt rồi kết thúc state.
 
+## Mốc xương đo thật trong JarlCombat/Melee_2H_Attack (len=1.40s):
+## 0.04->0.40: giơ rìu lên đỉnh cao nhất trên đầu (hand.r Y=3.14);
+## 0.40->0.82: bổ trọn nhát rìu nặng từ đỉnh đầu xuống cắm sát sàn (hand.r Y=1.45);
+## 0.90->1.40: thu rìu đứng thẳng hồi tư thế.
 const CLIP := &"JarlCombat/Melee_2H_Attack"
 const FALLBACK_CLIP := &"CombatMelee/Melee_2H_Attack"
 const CLIP_T_WINDUP_START: float = 0.04
-const CLIP_T_PEAK: float = 0.56
+const CLIP_T_OVERHEAD_PEAK: float = 0.40
+const CLIP_T_PLANTED_IMPACT: float = 0.82
 const CLIP_T_PLANTED: float = 0.90
-const CONJURE_DURATION: float = 0.30
+const WINDUP_RAISE_FRAC: float = 0.34
+const CONJURE_DURATION: float = 0.28
 const WALL_CLEARANCE: float = 1.50
 const PLAYER_BODY_LAYER: int = 2
 
@@ -36,6 +42,7 @@ var _axe_popped: bool = false
 var _axe_pop_elapsed: float = 1.0
 var _cur_axe_scale: float = 1.0
 var _lock_glint_fired: bool = false
+var _dash_spark_stage: int = 0
 
 var _dash_dir: Vector3 = Vector3.BACK
 var _dash_distance: float = 12.0
@@ -108,6 +115,7 @@ func enter(_previous: StringName) -> void:
 	_lock_glint_fired = false
 	_dash_moved = 0.0
 	_dash_afterimages_spawned = 0
+	_dash_spark_stage = 0
 	_dash_hits.clear()
 	_saved_collision_mask = _jarl.collision_mask
 	_player_body_ghosted = false
@@ -181,24 +189,28 @@ func physics_update(delta: float) -> void:
 func _tick_windup(delta: float) -> void:
 	var dur := maxf(_data.dash_cleave_windup_duration, 0.35)
 	var u := clampf(_phase_elapsed / dur, 0.0, 1.0)
-	var track_ratio := clampf(_data.dash_cleave_track_ratio, 0.15, 0.90)
-
-	var lock_u := 0.0
-	if u < track_ratio:
+	# Chia rõ 2 nhịp trước khi lướt:
+	# 1) [0 .. WINDUP_RAISE_FRAC]: Giơ rìu lên đỉnh cao nhất trên đầu (t=0.04 -> 0.40), rìu kết tinh xong & bùng xung phồng nhẹ 1.22x tại đỉnh;
+	# 2) [WINDUP_RAISE_FRAC .. 1.0]: Đứng yên GIỮ CHẶT rìu trên đỉnh t=0.40 (không bổ xuống trước!) đồng thời trải đường cảnh báo lướt bám rồi khóa hướng!
+	if u < WINDUP_RAISE_FRAC:
 		if _jarl.has_target():
 			_jarl.turn_toward_target(delta, 7.6)
 		_dash_dir = _jarl.get_facing_direction()
 		_dash_distance = _compute_target_dash_distance(_dash_dir)
-	else:
-		lock_u = clampf((u - track_ratio) / maxf(1.0 - track_ratio, 0.05), 0.0, 1.0)
 
-	var anim_u := 1.0 - pow(1.0 - u, 2.0)
-	if _anim != null and _anim.current_animation == _active_clip:
-		_anim.seek(lerpf(CLIP_T_WINDUP_START, CLIP_T_PEAK, anim_u), true, true)
-	_apply_dash_pose(lerpf(-6.0, 4.0, anim_u))
+		var raise_u := clampf(u / WINDUP_RAISE_FRAC, 0.0, 1.0)
+		var raise_ease := 1.0 - pow(1.0 - raise_u, 2.2)
+		if _anim != null and _anim.current_animation == _active_clip:
+			_anim.seek(lerpf(CLIP_T_WINDUP_START, CLIP_T_OVERHEAD_PEAK, raise_ease), true, true)
+		_apply_dash_pose(lerpf(-4.0, -14.0, raise_ease))
+		if _jarl.vfx != null:
+			_jarl.vfx.set_weapon_glow_boost(lerpf(0.25, 1.45, raise_u))
+		if is_instance_valid(_dash_fx):
+			_dash_fx.update_lane(_jarl.global_position, _dash_dir, _dash_distance, 0.04, 0.0, 0.0)
+		return
 
-	# Nháy phóng to nhẹ rìu 1 nhịp duy nhất (~1.22x) + bùng năng lượng Lam Cobalt quanh đầu rìu giữa pha gồng!
-	if not _axe_popped and u >= 0.42:
+	# Chạm đúng đỉnh giơ rìu (t = 0.40): nháy phóng to nhẹ rìu 1 nhịp duy nhất (~1.22x) + bùng xung Lam Cobalt quanh đầu rìu!
+	if not _axe_popped:
 		_axe_popped = true
 		_axe_pop_elapsed = 0.0
 		if _jarl.vfx != null:
@@ -207,19 +219,36 @@ func _tick_windup(delta: float) -> void:
 			_jarl.vfx.pulse_phase2_halo_attack()
 			ScreenShake.add_trauma(0.12)
 
+	# Nhịp 2 — Đứng yên giữ tư thế giơ rìu cao trên đầu (t=0.40) + hiện đường cảnh báo lướt bám rồi khóa hướng!
+	var hold_u := clampf((u - WINDUP_RAISE_FRAC) / maxf(1.0 - WINDUP_RAISE_FRAC, 0.05), 0.0, 1.0)
+	var track_in_hold := clampf((_data.dash_cleave_track_ratio - WINDUP_RAISE_FRAC) / maxf(1.0 - WINDUP_RAISE_FRAC, 0.05), 0.25, 0.78)
+	var lock_u := 0.0
+	if hold_u < track_in_hold:
+		if _jarl.has_target():
+			_jarl.turn_toward_target(delta, 7.2)
+		_dash_dir = _jarl.get_facing_direction()
+		_dash_distance = _compute_target_dash_distance(_dash_dir)
+	else:
+		lock_u = clampf((hold_u - track_in_hold) / maxf(1.0 - track_in_hold, 0.05), 0.0, 1.0)
+
+	# Giữ nguyên khung hình đỉnh giơ rìu (CLIP_T_OVERHEAD_PEAK = 0.40) tuyệt đối không hạ tay bổ xuống sớm!
+	if _anim != null and _anim.current_animation == _active_clip:
+		_anim.seek(CLIP_T_OVERHEAD_PEAK, true, true)
+	_apply_dash_pose(-14.0)
+
 	if _jarl.vfx != null:
-		var glow_base := lerpf(0.3, 1.4, u) if not _axe_popped else lerpf(1.9, 3.0, clampf((u - 0.42) / 0.58, 0.0, 1.0))
-		_jarl.vfx.set_weapon_glow_boost(glow_base)
+		_jarl.vfx.set_weapon_glow_boost(lerpf(1.85, 3.15, hold_u))
 
 	if is_instance_valid(_dash_fx):
-		var reveal_u := clampf(u / maxf(track_ratio * 0.85, 0.15), 0.15, 1.08)
-		_dash_fx.update_lane(_jarl.global_position, _dash_dir, _dash_distance, reveal_u, lock_u)
+		var reveal_u := clampf(hold_u / maxf(track_in_hold * 0.72, 0.14), 0.12, 1.08)
+		var lane_fade := clampf(hold_u / 0.16, 0.0, 1.0) * 0.94
+		_dash_fx.update_lane(_jarl.global_position, _dash_dir, _dash_distance, reveal_u, lock_u, lane_fade)
 
-	if not _lock_glint_fired and u >= track_ratio:
+	if not _lock_glint_fired and hold_u >= track_in_hold:
 		_lock_glint_fired = true
 		if _jarl.vfx != null:
 			var host: Node = _jarl.get_parent() if _jarl.get_parent() != null else _jarl
-			JarlSlashAftermath.spawn_anticipation_flare(host, _jarl.vfx.get_axe_head_world_pos(), 2.3, 0.22)
+			JarlSlashAftermath.spawn_anticipation_flare(host, _jarl.vfx.get_axe_head_world_pos(), 2.45, 0.22)
 
 	if u >= 1.0:
 		_enter_dash_slam()
@@ -230,6 +259,7 @@ func _enter_dash_slam() -> void:
 	_phase_elapsed = 0.0
 	_dash_moved = 0.0
 	_dash_afterimages_spawned = 0
+	_dash_spark_stage = 0
 	_dash_hits.clear()
 	_prev_dash_pos = _jarl.global_position
 
@@ -277,12 +307,23 @@ func _tick_dash_slam(delta: float) -> void:
 	_sweep_dash_damage(_prev_dash_pos, next_pred)
 	_prev_dash_pos = _jarl.global_position
 
+	# Lướt CÙNG LÚC bổ trọn quỹ đạo rìu nặng từ đỉnh đầu (0.40) cắm phập xuống sàn (0.82)!
+	var chop_u := pow(eased, 0.88)
 	if _anim != null and _anim.current_animation == _active_clip:
-		_anim.seek(lerpf(CLIP_T_PEAK, CLIP_T_PLANTED, eased), true, true)
-	_apply_dash_pose(16.0 * sin(u * PI))
+		_anim.seek(lerpf(CLIP_T_OVERHEAD_PEAK, CLIP_T_PLANTED_IMPACT, chop_u), true, true)
+	_apply_dash_pose(lerpf(-14.0, 20.0, chop_u))
 
 	if is_instance_valid(_dash_fx):
 		_dash_fx.update_dash_progress(eased, _dash_moved)
+
+	# Hất văng mảnh băng nặng sang 2 bên dọc đường rìu bổ xuống cày sàn.
+	if _jarl.ice_fx != null:
+		if _dash_spark_stage == 0 and u >= 0.30:
+			_dash_spark_stage = 1
+			_jarl.ice_fx.spawn_directional_shatter(_jarl.global_position + Vector3.UP * 1.15, -_dash_dir, 12, 8.2, 0.96)
+		elif _dash_spark_stage == 1 and u >= 0.66:
+			_dash_spark_stage = 2
+			_jarl.ice_fx.spawn_directional_shatter(_jarl.global_position + Vector3.UP * 0.70, -_dash_dir, 14, 8.8, 1.0)
 
 	var want_ghosts := clampi(_data.dash_cleave_afterimage_count, 1, JarlPhase2AfterimagePool.POOL_SIZE)
 	if want_ghosts > 1 and _dash_afterimages_spawned < want_ghosts:
@@ -305,24 +346,26 @@ func _enter_end_hold() -> void:
 	if is_instance_valid(_dash_fx):
 		_dash_fx.finish_dash_trails()
 	if _anim != null and _anim.current_animation == _active_clip:
-		_anim.seek(CLIP_T_PLANTED, true, true)
-	_apply_dash_pose(4.0)
+		_anim.seek(CLIP_T_PLANTED_IMPACT, true, true)
+	_apply_dash_pose(12.0)
 
-	# Chấn động nhẹ khi đầu rìu bổ phập xuống đất cuối đường lao.
+	# Chấn động nặng & bụi băng hất về phía trước đúng khoảnh khắc đầu rìu bổ phập xuống đất cuối đường lao.
 	var host: Node = _jarl.get_parent() if _jarl.get_parent() != null else _jarl
 	var axe_p := _jarl.vfx.get_axe_head_world_pos() if _jarl.vfx != null else (_jarl.global_position + _dash_dir * 1.5)
-	JarlSlashAftermath.spawn_shockwave_v2(host, Vector3(axe_p.x, _jarl.global_position.y + 0.08, axe_p.z), 0.38, 3.6, 0.32, Vector3.UP)
+	JarlSlashAftermath.spawn_shockwave_v2(host, Vector3(axe_p.x, _jarl.global_position.y + 0.08, axe_p.z), 0.42, 4.4, 0.36, Vector3.UP)
 	if _jarl.ice_fx != null:
-		_jarl.ice_fx.spawn_shatter_burst(axe_p, 12, 6.4, 0.95)
+		_jarl.ice_fx.spawn_shatter_burst(axe_p, 16, 7.6, 1.05)
+		_jarl.ice_fx.spawn_directional_shatter(Vector3(axe_p.x, _jarl.global_position.y + 0.45, axe_p.z), _dash_dir, 14, 9.2, 1.0)
 	if _data.dash_cleave_screen_shake > 0.01:
-		ScreenShake.add_trauma(_data.dash_cleave_screen_shake * 0.38)
+		ScreenShake.add_trauma(_data.dash_cleave_screen_shake * 0.44)
 
 
 func _tick_end_hold() -> void:
 	var hold_dur := maxf(_data.dash_cleave_end_hold, 0.08)
 	var u := clampf(_phase_elapsed / hold_dur, 0.0, 1.0)
 	if _anim != null and _anim.current_animation == _active_clip:
-		_anim.seek(CLIP_T_PLANTED, true, true)
+		_anim.seek(lerpf(CLIP_T_PLANTED_IMPACT, CLIP_T_PLANTED, minf(u * 2.5, 1.0)), true, true)
+	_apply_dash_pose(lerpf(12.0, 4.0, minf(u * 2.5, 1.0)))
 	if _jarl.vfx != null:
 		_jarl.vfx.set_weapon_glow_boost(lerpf(1.1, 3.1, u))
 	if u >= 1.0:
