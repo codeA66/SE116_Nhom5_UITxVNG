@@ -44,6 +44,8 @@ func fissure(at: Vector3, target: Node3D) -> void:
 	_chip_timer = 0.0
 	mode = Mode.FISSURE
 	set_physics_process(true)
+	if _field.actor != null:
+		_field.actor.play_sfx_at(&"fissure_crawl", _center, 0.0, 1.0, 0.0, false)
 
 
 func slash(at: Vector3, direction: Vector3, speed: float) -> void:
@@ -68,6 +70,8 @@ func slash(at: Vector3, direction: Vector3, speed: float) -> void:
 
 
 func cancel() -> void:
+	if _field != null and _field.actor != null:
+		_field.actor.stop_sfx(&"fissure_crawl")
 	_field.release_effect(_arc_fx)
 	_arc_fx = null
 	mode = Mode.OFF
@@ -118,6 +122,8 @@ func _step_fissure(delta: float) -> void:
 		_last_trace = _center
 
 	if caught:
+		if _field.actor != null:
+			_field.actor.stop_sfx(&"fissure_crawl")
 		mode = Mode.LOCKED
 		_age = 0.0
 		# Tạo vùng đất đá nứt toác lớn dưới chân player (không vòng tròn cảnh báo đỏ) trước khi phụt lửa.

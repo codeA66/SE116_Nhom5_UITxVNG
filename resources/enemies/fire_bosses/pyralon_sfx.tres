@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="ActionSfxSet" format=3]
+
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/core/wing_beat_heavy.ogg" id="2_wing_beat"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/core/wind_push_blast.ogg" id="3_wind_push"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/core/axe_swing_heavy.ogg" id="4_axe_swing"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/core/feather_throw.ogg" id="5_feather_throw"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/core/feather_throw_loop.ogg" id="6_feather_loop"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/feathers/feather_stick_burn.ogg" id="7_stick_burn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/feathers/feather_uproot.ogg" id="8_uproot"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/fang/p2_fang_wind_deflect.ogg" id="9_deflect"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/feathers/gold_warn.ogg" id="10_gold_warn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/feathers/gold_explode.ogg" id="11_gold_explode"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/phase_1/axe_slam_impact.ogg" id="12_axe_slam"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/phase_1/fissure_crawl.ogg" id="13_fissure"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/phase_1/geyser_erupt.ogg" id="14_geyser"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/phase_1/fire_arc_wave.ogg" id="15_fire_arc"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/phase_2/axe_command_stamp.ogg" id="16_cmd_stamp"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/phase_2/vertical_slash_rift.ogg" id="17_vslash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/phase_2/chain_launch_bind.ogg" id="18_chain"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/phase_2/rift_close.ogg" id="19_rift_close"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/phase_2/resonance_slam_wave.ogg" id="20_resonance"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/skydive_cinematic/skydive_warn.ogg" id="21_sky_warn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/skydive_cinematic/skydive_impact.ogg" id="22_sky_impact"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/skydive_cinematic/skydive_final_meteor.ogg" id="23_sky_final"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/skydive_cinematic/p2_ashen_ignite.ogg" id="24_p2_ignite"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/pyralon/skydive_cinematic/true_death_collapse.ogg" id="25_true_death"]
+
+[resource]
+script = ExtResource("1_set")
+streams = Dictionary[StringName, AudioStream]({
+&"axe_command_stamp": ExtResource("16_cmd_stamp"),
+&"axe_slam_impact": ExtResource("12_axe_slam"),
+&"axe_swing_heavy": ExtResource("4_axe_swing"),
+&"chain_launch_bind": ExtResource("18_chain"),
+&"feather_stick_burn": ExtResource("7_stick_burn"),
+&"feather_throw": ExtResource("5_feather_throw"),
+&"feather_throw_loop": ExtResource("6_feather_loop"),
+&"feather_uproot": ExtResource("8_uproot"),
+&"feather_wind_deflect": ExtResource("9_deflect"),
+&"fire_arc_wave": ExtResource("15_fire_arc"),
+&"fissure_crawl": ExtResource("13_fissure"),
+&"geyser_erupt": ExtResource("14_geyser"),
+&"gold_explode": ExtResource("11_gold_explode"),
+&"gold_warn": ExtResource("10_gold_warn"),
+&"p2_ashen_ignite": ExtResource("24_p2_ignite"),
+&"resonance_slam_wave": ExtResource("20_resonance"),
+&"rift_close": ExtResource("19_rift_close"),
+&"skydive_final_meteor": ExtResource("23_sky_final"),
+&"skydive_impact": ExtResource("22_sky_impact"),
+&"skydive_warn": ExtResource("21_sky_warn"),
+&"true_death_collapse": ExtResource("25_true_death"),
+&"vertical_slash_rift": ExtResource("17_vslash"),
+&"wind_push_blast": ExtResource("3_wind_push"),
+&"wing_beat_heavy": ExtResource("2_wing_beat")
+})
+volume_db = 2.0
+event_volumes_db = Dictionary[StringName, float]({
+&"axe_command_stamp": 0.5,
+&"axe_slam_impact": 2.5,
+&"axe_swing_heavy": 0.5,
+&"chain_launch_bind": 1.5,
+&"feather_stick_burn": -4.0,
+&"feather_throw": -2.5,
+&"feather_throw_loop": -2.5,
+&"feather_uproot": 0.0,
+&"feather_wind_deflect": 0.0,
+&"fire_arc_wave": 1.5,
+&"fissure_crawl": -2.0,
+&"geyser_erupt": 1.5,
+&"gold_explode": -0.5,
+&"gold_warn": -2.5,
+&"p2_ashen_ignite": 2.0,
+&"resonance_slam_wave": 2.5,
+&"rift_close": -0.5,
+&"skydive_final_meteor": 3.5,
+&"skydive_impact": 2.0,
+&"skydive_warn": 0.0,
+&"true_death_collapse": 2.0,
+&"vertical_slash_rift": 1.5,
+&"wind_push_blast": 1.0,
+&"wing_beat_heavy": -1.0
+})
+pitch_variation = 0.05

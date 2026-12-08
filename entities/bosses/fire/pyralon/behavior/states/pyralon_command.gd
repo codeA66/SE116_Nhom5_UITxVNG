@@ -36,6 +36,7 @@ func _step_axe(delta: float) -> void:
 		if bird.field.send_next_gold():
 			var point := bird.field.floor_at(bird.pose.axe_end())
 			bird.field.command_pulse(point)
+			bird.play_sfx_at(&"axe_command_stamp", point)
 	if progress >= 1.0:
 		_beat -= 1.0
 		_struck = false

@@ -1,12 +1,27 @@
-[gd_resource type="Resource" script_class="LoadingStyle" format=3]
+[gd_resource type="Resource" script_class="LoadingStyle" format=3 uid="uid://0mbbfi0ofi4a"]
 
-[ext_resource type="Script" path="res://ui/transition/styles/loading_style.gd" id="1_style"]
+[ext_resource type="Script" uid="uid://coa1i3h88dbr8" path="res://ui/transition/styles/loading_style.gd" id="1_style"]
 [ext_resource type="Resource" path="res://resources/world/zones/hub.tres" id="2_zone"]
-[ext_resource type="Texture2D" path="res://assets/ui/loading/temple_hub.webp" id="3_art"]
-[ext_resource type="Shader" path="res://ui/transition/styles/temple/temple_art.gdshader" id="4_art_shader"]
+[ext_resource type="Texture2D" uid="uid://cqcio7jlfrhla" path="res://assets/ui/loading/temple_hub.webp" id="3_art"]
+[ext_resource type="Shader" uid="uid://bht2kly2xyd0g" path="res://ui/transition/styles/temple/temple_art.gdshader" id="4_art_shader"]
 
 [sub_resource type="ShaderMaterial" id="ArtMaterial"]
 shader = ExtResource("4_art_shader")
+shader_parameter/drift_period = 14.0
+shader_parameter/drift_amount = Vector2(0.008, 0.004)
+shader_parameter/zoom_amount = 0.016
+shader_parameter/glow_center = Vector2(0.615, 0.35)
+shader_parameter/glow_radius = Vector2(0.065, 0.12)
+shader_parameter/glow_color = Color(0.95, 0.86, 0.55, 1)
+shader_parameter/glow_strength = 0.1
+shader_parameter/island_a = Vector2(0.195, 0.2)
+shader_parameter/island_b = Vector2(0.31, 0.25)
+shader_parameter/island_c = Vector2(0.237, 0.33)
+shader_parameter/island_radius = Vector2(0.075, 0.11)
+shader_parameter/island_bob = 0.006
+shader_parameter/cloud_color = Color(0.93, 0.91, 0.86, 1)
+shader_parameter/cloud_speed = 0.016
+shader_parameter/cloud_strength = 0.22
 
 [resource]
 script = ExtResource("1_style")
@@ -18,6 +33,5 @@ particle_color = Color(0.86, 0.78, 0.52, 1)
 particle_speed = Vector2(14, 34)
 particle_origin = Vector2(0.62, 0.62)
 particle_extents = Vector2(0.3, 0.22)
-particle_direction = Vector2(0, -1)
 particle_gravity = Vector2(4, -3)
 particle_spread = 35.0

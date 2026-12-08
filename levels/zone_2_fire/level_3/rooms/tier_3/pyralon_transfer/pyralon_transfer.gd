@@ -8,6 +8,11 @@ extends Node3D
 @export_range(0.1, 5.0) var descent_time: float = 0.65
 @export_range(0.1, 5.0) var expansion_time: float = 1.25
 @export_range(0.1, 3.0) var cover_time: float = 0.35
+@export_group("Âm thanh")
+@export var beam_sound: AudioStream = preload("res://assets/audio/ambience/pyralon_arena/pyralon_transfer_beam.ogg")
+@export_range(-24.0, 12.0, 0.5) var beam_volume_db: float = 0.0
+
+var _beam_player: AudioStreamPlayer
 
 @onready var _interaction: InteractableComponent = $Interaction
 @onready var _shot: CameraCutscene = $Shot
@@ -16,9 +21,18 @@ extends Node3D
 
 
 func _ready() -> void:
+	_beam_player = AudioStreamPlayer.new()
+	_beam_player.name = &"TransferBeamAudio"
+	_beam_player.bus = &"SFX"
+	add_child(_beam_player)
 	_interaction.availability_check = _can_enter
 	_interaction.interacted.connect(_start)
 	_shot.shot_reached.connect(_illuminate)
+
+
+func _exit_tree() -> void:
+	if _beam_player != null and _beam_player.playing:
+		_beam_player.stop()
 
 
 func _can_enter(actor: Node3D) -> bool:
@@ -41,6 +55,10 @@ func _illuminate() -> void:
 	_beam.position.y = height * 1.5
 	_beam.scale = Vector3(0.3, 1.0, 0.3)
 	_beam.show()
+	if _beam_player != null and beam_sound != null:
+		_beam_player.stream = beam_sound
+		_beam_player.volume_db = beam_volume_db
+		_beam_player.play()
 	var light: Tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	light.tween_property(_beam, ^"position:y", height * 0.5, descent_time)
 	light.tween_property(_beam, ^"scale", Vector3(radius, 1.0, radius), expansion_time)

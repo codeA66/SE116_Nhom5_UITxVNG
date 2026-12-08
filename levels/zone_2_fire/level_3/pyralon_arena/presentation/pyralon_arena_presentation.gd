@@ -5,6 +5,8 @@ const HEAT_SHADER: Shader = preload("res://assets/shaders/fire/flame/flame_cards
 const ENVIRONMENT_SHADER: Shader = preload("res://levels/zone_2_fire/level_3/pyralon_arena/presentation/pyralon_arena_environment.gdshader")
 const WING_INLAY_SHADER: Shader = preload("res://levels/zone_2_fire/level_3/pyralon_arena/presentation/pyralon_wing_inlay.gdshader")
 const WING_MASK: Texture2D = preload("res://assets/models/map_fire/fire_kit/pyralon_arena/textures/pyralon_wing_mask.png")
+const FURNACE_AMBIENCE_STREAM: AudioStream = preload("res://assets/audio/ambience/pyralon_arena/pyralon_furnace_ambience.ogg")
+const WING_SWEEP_STREAM: AudioStream = preload("res://assets/audio/ambience/pyralon_arena/pyralon_floor_wing_sweep.ogg")
 
 const PILLAR_COUNT := 8
 const WALL_TORCH_FACES: Array[int] = [1, 2, 3, 5]
@@ -43,6 +45,7 @@ var _lighting_tween: Tween
 var _wing_material: ShaderMaterial
 var _wing_tween: Tween
 var _phase_surge_started: bool = false
+var _arena_audio: FireArenaAudio
 
 @onready var _fight: BossFight = $"../PyralonFight"
 @onready var _intro: CameraCutscene = $"../PyralonIntro"
@@ -57,6 +60,13 @@ func _ready() -> void:
 	_build_vfx()
 	_setup_environment()
 	_setup_wing_inlay()
+	_arena_audio = FireArenaAudio.new()
+	_arena_audio.name = &"FireArenaAudio"
+	_arena_audio.include_lava_cascade = true
+	_arena_audio.extra_loop_stream = FURNACE_AMBIENCE_STREAM
+	_arena_audio.initial_heat = -1.0 if _fight.is_defeated else 0.15
+	add_child(_arena_audio)
+	_arena_audio.bind_gate(get_node_or_null(^"../EntryGate"))
 	_pyralon = _fight.boss as Pyralon
 	_fight.started.connect(_on_fight_started)
 	_fight.defeated.connect(_on_defeated)
@@ -77,10 +87,14 @@ func is_phase_two_lit() -> bool:
 func _on_intro_started() -> void:
 	if is_instance_valid(_pyralon):
 		_pyralon.start_boss_music(0)
+	if _arena_audio != null:
+		_arena_audio.set_heat_level(0.35, 0.9)
 	var cue: Tween = _begin_lighting_cue()
 	for index: int in _flames.size():
 		var delay: float = float(index % PILLAR_COUNT) * flame_spacing
 		cue.tween_method(_set_brazier.bind(index), idle_flame_power, fight_flame_power, 0.55).set_delay(delay)
+		if _arena_audio != null and index < PILLAR_COUNT:
+			cue.tween_callback(_arena_audio.play_brazier_ignite.bind(_flames[index].global_position, 0.18)).set_delay(delay)
 
 
 func _on_intro_finished() -> void:
@@ -119,10 +133,14 @@ func _start_phase_surge() -> void:
 	if _phase_surge_started:
 		return
 	_phase_surge_started = true
+	if _arena_audio != null:
+		_arena_audio.set_heat_level(1.0, 1.2)
 	var rise: Tween = _begin_lighting_cue()
 	for index: int in _flames.size():
 		var delay: float = float(index % PILLAR_COUNT) * 0.10
 		rise.tween_method(_set_brazier.bind(index), fight_flame_power, phase_two_flame_power, 0.45).set_delay(delay)
+		if _arena_audio != null and index < PILLAR_COUNT:
+			rise.tween_callback(_arena_audio.play_brazier_ignite.bind(_flames[index].global_position, 0.15)).set_delay(delay)
 	if _ash_rain != null:
 		_ash_rain.emitting = true
 
@@ -133,6 +151,8 @@ func _on_defeated() -> void:
 
 
 func _set_cool_room() -> void:
+	if _arena_audio != null:
+		_arena_audio.set_heat_level(-1.0, 1.5)
 	if _wing_tween:
 		_wing_tween.kill()
 	_end_wing_sweep()
@@ -334,6 +354,8 @@ func _setup_wing_inlay() -> void:
 
 
 func _play_wing_sweep() -> void:
+	if _arena_audio != null:
+		_arena_audio.play_one_shot_at(WING_SWEEP_STREAM, Vector3.ZERO, 1.5, 1.0)
 	if _wing_material == null or wing_sweep_gain <= 0.0:
 		return
 	# Quét sau khi camera biến hình trả góc gameplay để thấy trọn luồng sáng.

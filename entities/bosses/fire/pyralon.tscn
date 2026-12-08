@@ -30,6 +30,8 @@
 [ext_resource type="Script" path="res://components/combat/damage_area/explosion_component.gd" id="explosion"]
 [ext_resource type="Script" path="res://components/feedback/player_juice/boss_music/boss_music_component.gd" id="music_comp"]
 [ext_resource type="Resource" path="res://resources/feedback/boss_music/pyralon_music.tres" id="music_set"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="sfx_comp"]
+[ext_resource type="Resource" path="res://resources/enemies/fire_bosses/pyralon_sfx.tres" id="sfx_set"]
 
 [sub_resource type="CapsuleShape3D" id="Body"]
 radius = 0.52
@@ -211,6 +213,17 @@ initial_velocity_max = 2.6
 scale_amount_min = 0.28
 scale_amount_max = 0.95
 color_ramp = SubResource("EmberColors")
+
+[node name="ActionSfxComponent" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+script = ExtResource("sfx_comp")
+sfx = ExtResource("sfx_set")
+voices = 10
+unit_size = 24.0
+max_distance = 75.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0
+panning_strength = 0.65
 
 [node name="BossMusicComponent" type="Node" parent="."]
 script = ExtResource("music_comp")

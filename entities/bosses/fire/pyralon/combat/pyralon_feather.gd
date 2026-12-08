@@ -308,6 +308,8 @@ func trigger_domino(delay: float, warn_time: float) -> void:
 		mode = Mode.WARNING
 		_deadline = _warning_duration
 		_field.command_feather_flash(global_position)
+		if _field.actor != null:
+			_field.actor.play_sfx_at(&"gold_warn", global_position, 0.0, 1.0, 0.14)
 	else:
 		mode = Mode.DOMINO_WAIT
 		_fire_mat.set_shader_parameter(&"heat", 0.34)
@@ -326,6 +328,8 @@ func on_blast(impulse: Vector3) -> void:
 	elif _gold and mode != Mode.OFF:
 		_wind += impulse
 		_wind = _wind.limit_length(15.0)
+		if _field.actor != null:
+			_field.actor.play_sfx_at(&"feather_wind_deflect", global_position, -2.0, 1.08, 0.12)
 
 
 func _physics_process(delta: float) -> void:
@@ -376,6 +380,8 @@ func _step_crimson_fly(delta: float) -> void:
 		_trail.visible = false
 		_set_wind_enabled(false)
 		CombatFx.spawn_hit(at, normal, Color("#ff2434"), 0.36)
+		if _field.actor != null:
+			_field.actor.play_sfx_at(&"feather_stick_burn", at, -1.0, 1.06, 0.11)
 		if mode == Mode.CRIMSON_WALL_FLY:
 			mode = Mode.CRIMSON_WALL_STUCK
 			_age = 0.0
@@ -415,6 +421,8 @@ func _step_crimson_lift(_delta: float) -> void:
 		_trail.visible = true
 		_set_wind_enabled(true)
 		CombatFx.spawn_hit(global_position, aim_dir, Color("#ff3842"), 0.34)
+		if _field.actor != null:
+			_field.actor.play_sfx_at(&"feather_throw", global_position, -2.0, 1.12, 0.09)
 
 
 func _step_white(delta: float) -> void:
@@ -473,11 +481,15 @@ func _step_gold(delta: float) -> void:
 		_warning_duration = _data.gold_hover_warning_time
 		_deadline = _warning_duration
 		_blade.material_override = _gold_hot_material
+		if _field.actor != null:
+			_field.actor.play_sfx_at(&"gold_warn", global_position, 0.0, 1.0, 0.14)
 	elif mode == Mode.CHASE and near:
 		mode = Mode.WARNING
 		_warning_duration = _data.gold_warning_time
 		_deadline = minf(_deadline, _age + _warning_duration)
 		_blade.material_override = _gold_hot_material
+		if _field.actor != null:
+			_field.actor.play_sfx_at(&"gold_warn", global_position, 0.0, 1.0, 0.14)
 
 	var drift := Vector3(sin(_age * 1.5 + _phase), 0.0, cos(_age * 1.8 + _phase)) * 0.28
 	if mode == Mode.CHASE and to_target.is_finite():
@@ -509,6 +521,8 @@ func _step_gold(delta: float) -> void:
 			_age = 0.0
 			_deadline = _warning_duration
 			_field.command_feather_flash(global_position)
+			if _field.actor != null:
+				_field.actor.play_sfx_at(&"gold_warn", global_position, 0.0, 1.0, 0.14)
 	var in_warning := mode == Mode.WARNING
 	_ring.visible = in_warning
 	if mode in [Mode.WARNING, Mode.CHASE]:

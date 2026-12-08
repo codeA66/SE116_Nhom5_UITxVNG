@@ -86,6 +86,9 @@ func launch_wall_crimson_feathers() -> int:
 			launched += 1
 	if launched > 0:
 		_crimson_return_total = maxi(_crimson_return_total, _crimson_returning.size())
+		if actor != null:
+			actor.play_sfx(&"feather_uproot")
+			actor.play_sfx(&"feather_throw", -1.5, 1.08, 0.08)
 	return launched
 
 
@@ -103,6 +106,8 @@ func queue_ground_crimson_uproot() -> int:
 			queued += 1
 	if queued > 0:
 		_crimson_return_total = maxi(_crimson_return_total, _crimson_returning.size())
+		if actor != null:
+			actor.play_sfx(&"feather_uproot", 0.0, 1.0, 0.15)
 	return queued
 
 
@@ -204,12 +209,16 @@ func white_impact(at: Vector3, normal: Vector3, flight_dir: Vector3 = Vector3.DO
 	# Lông trắng (hoặc lông đỏ lượt bay 2) cắm theo góc bay thật rồi bén lửa cháy dần từ đỉnh xuống gốc thành tro trong 1.6s.
 	var fx := effect(PyralonFireFx.Kind.WHITE_IMPACT, at, normal, Vector2.ONE * 0.78, 1.60)
 	fx.set_embed_direction(flight_dir, crimson)
+	if actor != null:
+		actor.play_sfx_at(&"feather_stick_burn", at, 0.0, 1.0, 0.10)
 	if normal.y <= 0.4:
 		CombatFx.spawn_hit(at, normal, Color("#ff3842") if crimson else Color("#ffd493"), 0.42)
 
 
 func white_deflect(at: Vector3, velocity: Vector3) -> void:
 	effect(PyralonFireFx.Kind.EMBER_BURST, at, velocity, Vector2.ONE * 0.72, 0.36)
+	if actor != null:
+		actor.play_sfx_at(&"feather_wind_deflect", at, 0.0, 1.0, 0.09)
 
 
 func wall_splash(at: Vector3, normal: Vector3, width: float) -> void:
@@ -234,10 +243,14 @@ func fissure_chip(at: Vector3) -> void:
 func explode_gold(at: Vector3) -> void:
 	var floor_point := floor_at(at)
 	explode(at, floor_point, profile.gold_blast_radius, PyralonFireFx.Kind.BURST)
+	if actor != null:
+		actor.play_sfx_at(&"gold_explode", at, 0.0, 1.0, 0.065)
 
 
 func explode_geyser(center: Vector3, floor_point: Vector3, radius: float) -> void:
 	explode(center, floor_point, radius, PyralonFireFx.Kind.GEYSER)
+	if actor != null:
+		actor.play_sfx_at(&"geyser_erupt", floor_point)
 
 
 func explode(center: Vector3, vfx_point: Vector3, radius: float, fx_kind: PyralonFireFx.Kind = PyralonFireFx.Kind.BURST) -> void:

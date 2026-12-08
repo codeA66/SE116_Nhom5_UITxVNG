@@ -9,7 +9,7 @@ enum ArenaKind {
 	PYRALON,
 }
 
-const HEAT_SHADER: Shader = preload("res://levels/zone_2_fire/tier_1/tiger_arena/presentation/tiger_arena_heat.gdshader")
+const HEAT_SHADER: Shader = preload("res://assets/shaders/fire/flame/flame_cards.gdshader")
 const TIGER_MAGMA_SHADER: Shader = preload("res://levels/zone_2_fire/tier_1/tiger_arena/presentation/tiger_arena_magma.gdshader")
 const PYRALON_ENV_SHADER: Shader = preload("res://levels/zone_2_fire/level_3/pyralon_arena/presentation/pyralon_arena_environment.gdshader")
 const BASALT_VERTEX_COLOR: Material = preload("res://assets/models/map_fire/fire_vertex_color.tres")
@@ -59,6 +59,8 @@ func _setup_audio() -> void:
 	_audio = FireArenaAudio.new()
 	_audio.name = &"FireArenaAudio"
 	_audio.include_lava_cascade = arena_kind == ArenaKind.TIGER or arena_kind == ArenaKind.PYRALON
+	if arena_kind == ArenaKind.PYRALON:
+		_audio.extra_loop_stream = preload("res://assets/audio/ambience/pyralon_arena/pyralon_furnace_ambience.ogg")
 	_audio.initial_heat = 0.65 if arena_kind == ArenaKind.ELEPHANT else 0.45
 	add_child(_audio)
 

@@ -42,6 +42,7 @@ var _floor_snap: float
 @onready var field: PyralonField = $Field
 @onready var phase: PyralonPhase = $Phase
 @onready var phase_three: PyralonPhaseThree = $PhaseThree
+@onready var sfx: ActionSfxComponent = get_node_or_null(^"ActionSfxComponent") as ActionSfxComponent
 @onready var boss_music: BossMusicComponent = get_node_or_null(^"BossMusicComponent") as BossMusicComponent
 @onready var _body_shape: CollisionShape3D = $CollisionShape3D
 @onready var _hurt_shape: CollisionShape3D = $HurtboxComponent/CollisionShape3D
@@ -144,6 +145,8 @@ func reset_combat() -> void:
 	for skill: EnemySkillData in wildlife.skills:
 		_cooldowns[skill.skill_id] = 0.0
 	field.clear()
+	if sfx != null:
+		sfx.stop_all()
 	_sync_initial_music()
 
 
@@ -157,6 +160,23 @@ func start_boss_music(phase_index: int = -1, fade_override: float = -1.0) -> boo
 func stop_boss_music(fade_override: float = -1.0) -> void:
 	if boss_music != null:
 		boss_music.stop_music(fade_override)
+
+
+func play_sfx(event_name: StringName, volume_offset_db: float = 0.0, pitch_scale: float = 1.0, min_interval: float = 0.0, randomize_pitch: bool = true) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play(event_name, volume_offset_db, pitch_scale - 1.0, min_interval, randomize_pitch)
+
+
+func play_sfx_at(event_name: StringName, world_pos: Vector3, volume_offset_db: float = 0.0, pitch_scale: float = 1.0, min_interval: float = 0.0, randomize_pitch: bool = true) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play_at(event_name, world_pos, volume_offset_db, pitch_scale - 1.0, min_interval, randomize_pitch)
+
+
+func stop_sfx(event_name: StringName) -> void:
+	if sfx != null:
+		sfx.stop(event_name)
 
 
 func body_set_collision(active: bool) -> void:
@@ -173,6 +193,8 @@ func restore_preview() -> void:
 	var visual := get_node_or_null("Model/Visual") as Node3D
 	if visual:
 		visual.position = Vector3.ZERO
+	if sfx != null:
+		sfx.stop_all()
 	body_set_collision(true)
 	if not encounter_complete:
 		return
@@ -296,6 +318,8 @@ func _on_died() -> void:
 
 func _clear_after_death(_enemy: Enemy) -> void:
 	field.clear()
+	if sfx != null:
+		sfx.stop_all()
 
 
 func _sync_initial_music() -> void:

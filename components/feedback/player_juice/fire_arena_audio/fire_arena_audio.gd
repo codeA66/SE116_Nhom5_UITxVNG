@@ -16,6 +16,7 @@ const SILENT_DB: float = -48.0
 @export var brazier_stream: AudioStream = preload("res://assets/audio/ambience/fire_arena/fire_brazier_ignite.ogg")
 @export var gate_slam_stream: AudioStream = preload("res://assets/audio/ambience/fire_arena/fire_arena_gate_slam.ogg")
 @export var portcullis_open_stream: AudioStream = preload("res://assets/audio/ambience/fire_arena/fire_arena_portcullis_open.ogg")
+@export var extra_loop_stream: AudioStream = null
 
 @export_group("Volumes (dB)")
 @export_range(-40.0, 0.0, 0.5) var cool_volcano_db: float = -24.0
@@ -24,6 +25,9 @@ const SILENT_DB: float = -48.0
 @export_range(-40.0, 0.0, 0.5) var cool_cascade_db: float = -27.0
 @export_range(-40.0, 0.0, 0.5) var base_cascade_db: float = -17.5
 @export_range(-40.0, 0.0, 0.5) var hot_cascade_db: float = -12.0
+@export_range(-40.0, 0.0, 0.5) var cool_extra_db: float = -26.0
+@export_range(-40.0, 0.0, 0.5) var base_extra_db: float = -16.0
+@export_range(-40.0, 0.0, 0.5) var hot_extra_db: float = -11.0
 @export_range(-24.0, 12.0, 0.5) var brazier_db: float = -5.5
 @export_range(-24.0, 12.0, 0.5) var gate_slam_db: float = 0.5
 @export_range(-24.0, 12.0, 0.5) var portcullis_open_db: float = -1.5
@@ -35,6 +39,7 @@ const SILENT_DB: float = -48.0
 
 var _volcano_player: AudioStreamPlayer
 var _cascade_player: AudioStreamPlayer
+var _extra_player: AudioStreamPlayer
 var _fx_players: Array[AudioStreamPlayer3D] = []
 var _next_fx_voice: int = 0
 var _last_brazier_ms: int = -1000000
@@ -47,6 +52,8 @@ func _ready() -> void:
 	set_physics_process(false)
 	_volcano_player = _make_loop_player(&"VolcanoAmbience", volcano_stream)
 	_cascade_player = _make_loop_player(&"LavaCascadeAmbience", cascade_stream if include_lava_cascade else null)
+	if extra_loop_stream != null:
+		_extra_player = _make_loop_player(&"ExtraArenaAmbience", extra_loop_stream)
 	for i: int in fx_voices:
 		var p := AudioStreamPlayer3D.new()
 		p.name = &"FireArenaFx_%d" % i
@@ -71,6 +78,8 @@ func _exit_tree() -> void:
 		_volcano_player.stop()
 	if _cascade_player != null:
 		_cascade_player.stop()
+	if _extra_player != null:
+		_extra_player.stop()
 	for p: AudioStreamPlayer3D in _fx_players:
 		if p != null and p.playing:
 			p.stop()
@@ -156,6 +165,8 @@ func _start_loops() -> void:
 		_volcano_player.play()
 	if include_lava_cascade and _cascade_player != null and _cascade_player.stream != null and not _cascade_player.playing:
 		_cascade_player.play()
+	if _extra_player != null and _extra_player.stream != null and not _extra_player.playing:
+		_extra_player.play()
 
 
 func _apply_heat(heat: float) -> void:
@@ -166,6 +177,9 @@ func _apply_heat(heat: float) -> void:
 	if _cascade_player != null and include_lava_cascade:
 		var c_db := lerpf(cool_cascade_db, base_cascade_db, _heat + 1.0) if _heat < 0.0 else lerpf(base_cascade_db, hot_cascade_db, _heat)
 		_cascade_player.volume_db = c_db
+	if _extra_player != null:
+		var e_db := lerpf(cool_extra_db, base_extra_db, _heat + 1.0) if _heat < 0.0 else lerpf(base_extra_db, hot_extra_db, _heat)
+		_extra_player.volume_db = e_db
 
 
 func _pick_fx_voice() -> int:

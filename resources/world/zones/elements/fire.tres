@@ -1,18 +1,18 @@
-[gd_resource type="Resource" script_class="ZoneData" format=3]
+[gd_resource type="Resource" script_class="ZoneData" format=3 uid="uid://83m2lnxfkljl"]
 
-[ext_resource type="Script" path="res://resources/world/zones/_base/zone_data.gd" id="1_zone"]
+[ext_resource type="Script" uid="uid://cmt2uxcykgwp5" path="res://resources/world/zones/_base/zone_data.gd" id="1_zone"]
 [ext_resource type="Resource" path="res://resources/world/zones/gate_veil/fire.tres" id="2_gate_style"]
-[ext_resource type="Script" path="res://entities/_base/data/weapon_data.gd" id="3_weapon_script"]
+[ext_resource type="Script" uid="uid://cabvd0p6t1m7a" path="res://entities/_base/data/weapon_data.gd" id="3_weapon_script"]
 [ext_resource type="Resource" path="res://resources/combat/weapons/fire_sword.tres" id="4_fire_sword"]
+[ext_resource type="Script" uid="uid://dk8p35shok3a6" path="res://resources/world/zones/_base/zone_redirect.gd" id="4_iw03r"]
 
 [resource]
 script = ExtResource("1_zone")
-id = &"fire"
-display_name = "Khu Lửa"
-subtitle = "Núi Lửa Đỏ"
 color = Color(1, 0.45, 0.15, 1)
 scene_path = "res://levels/zone_2_fire/tier_1/tier_1.tscn"
-arrival_id = &"start"
 cleared_flag = &"zone.fire.cleared"
 gate_style = ExtResource("2_gate_style")
 arrival_weapons = Array[ExtResource("3_weapon_script")]([ExtResource("4_fire_sword")])
+id = &"fire"
+display_name = "Khu Lửa"
+subtitle = "Núi Lửa Đỏ"
