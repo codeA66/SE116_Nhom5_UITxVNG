@@ -12,9 +12,9 @@ const ICE_WEAPON_SHADER := preload("res://entities/bosses/ice/frostguard_jarl/fx
 const GIANT_SWORD_SCENE := preload("res://assets/models/bosses/ice/weapons/ice_dagger_giant.glb")
 const PRISON_FX_SCRIPT := preload("res://entities/bosses/ice/frostguard_jarl/fx/moves/glacial_seal/jarl_p2_seal_prison_fx.gd")
 
-const PORTAL_HEIGHT: float = 8.4
-const SWORD_SCALE := Vector3(3.75, 5.15, 3.75)
-# Trong ice_dagger_giant.glb (lật 180° chỉ mũi xuống -Y): mũi kiếm tại local_y ≈ +1.48 -> khoảng cách tâm gốc tới mũi ≈ 1.48 * 5.15 = 7.62m.
+const DEFAULT_PORTAL_HEIGHT: float = 8.4
+const DEFAULT_SWORD_SCALE := Vector3(3.75, 5.15, 3.75)
+# Trong ice_dagger_giant.glb (lật 180° chỉ mũi xuống -Y): mũi kiếm tại local_y ≈ +1.48.
 const SWORD_TIP_LOCAL_Y: float = 1.48
 
 enum Stage { IDLE, EMERGE, PLUNGE, LINGER, DONE }
@@ -28,6 +28,8 @@ var _stage: Stage = Stage.IDLE
 var _elapsed: float = 0.0
 var _impact_pos: Vector3 = Vector3.ZERO
 var _impact_radius: float = 3.1
+var _portal_height: float = DEFAULT_PORTAL_HEIGHT
+var _sword_scale: Vector3 = DEFAULT_SWORD_SCALE
 var _did_impact: bool = false
 var _hit_player: bool = false
 
@@ -71,6 +73,12 @@ func launch(
 	_prison = prison
 	_impact_pos = impact_floor_pos
 	_impact_radius = maxf(_data.seal_sword_impact_radius, 1.0)
+	_portal_height = clampf(_data.seal_sword_drop_height, 3.0, 32.0)
+	_sword_scale = Vector3(
+		maxf(_data.seal_sword_scale.x, 0.2),
+		maxf(_data.seal_sword_scale.y, 0.2),
+		maxf(_data.seal_sword_scale.z, 0.2)
+	)
 	_did_impact = false
 	_hit_player = false
 	_rng.randomize()
@@ -107,6 +115,20 @@ func did_impact() -> bool:
 
 func did_hit_player() -> bool:
 	return _hit_player
+
+
+func get_portal_height() -> float:
+	return _portal_height
+
+
+func get_applied_sword_scale() -> Vector3:
+	return _sword_scale
+
+
+func get_sword_tip_world_y() -> float:
+	if is_instance_valid(_sword_pivot):
+		return _sword_pivot.global_position.y - SWORD_TIP_LOCAL_Y * _sword_scale.y
+	return _impact_pos.y
 
 
 func force_cancel() -> void:
@@ -155,10 +177,10 @@ func _tick_emerge(delta: float) -> void:
 		_ground_sigil_mat.set_shader_parameter(&"fade", open_u * 0.92)
 
 	# Đại Kiếm Băng từ từ lộ mũi trồi thẳng xuống qua mặt phẳng cổng Pháp Trận (world_clip_max_y = portal_world_y)!
-	var tip_len := SWORD_TIP_LOCAL_Y * SWORD_SCALE.y
-	var portal_world_y := _impact_pos.y + PORTAL_HEIGHT
-	var start_y := PORTAL_HEIGHT + tip_len + 0.30
-	var poised_y := PORTAL_HEIGHT + tip_len - 4.45
+	var tip_len := _get_tip_length()
+	var portal_world_y := _impact_pos.y + _portal_height
+	var start_y := _portal_height + tip_len + 0.30
+	var poised_y := _get_poised_pivot_y()
 	if is_instance_valid(_sword_pivot):
 		_sword_pivot.position.y = lerpf(start_y, poised_y, ease_descend)
 		# Rung nhẹ uy áp ở 15% cuối ngay trước khi bổ phập xuống.
@@ -195,10 +217,8 @@ func _tick_plunge(delta: float) -> void:
 	if is_instance_valid(_tier_mid):
 		_tier_mid.rotation.y -= delta * 3.4
 
-	var tip_len := SWORD_TIP_LOCAL_Y * SWORD_SCALE.y
-	var poised_y := PORTAL_HEIGHT + tip_len - 4.45
-	# Mũi kiếm cắm ngập sâu ~1.25m vào mặt sàn đấu trường để thế kiếm cắm uy nghi cực chất.
-	var embedded_y := tip_len - 1.25
+	var poised_y := _get_poised_pivot_y()
+	var embedded_y := _get_embedded_pivot_y()
 	if is_instance_valid(_sword_pivot):
 		_sword_pivot.position.x = 0.0
 		_sword_pivot.position.z = 0.0
@@ -313,7 +333,7 @@ func _build_magic_circle_and_sword() -> void:
 	var seed_v := _rng.randf_range(0.0, 20.0)
 	_portal_root = Node3D.new()
 	_portal_root.name = &"NordicMagicCircle3Tier"
-	_portal_root.position = Vector3(0.0, PORTAL_HEIGHT, 0.0)
+	_portal_root.position = Vector3(0.0, _portal_height, 0.0)
 	add_child(_portal_root)
 	_tier_mats.clear()
 
@@ -343,12 +363,12 @@ func _build_magic_circle_and_sword() -> void:
 	# Đại Kiếm Băng Khổng Lồ (dùng ice_dagger_giant.glb lật 180° hướng mũi thẳng xuống đất).
 	_sword_pivot = Node3D.new()
 	_sword_pivot.name = &"ColossalSkyGreatsword"
-	_sword_pivot.position = Vector3(0.0, PORTAL_HEIGHT + SWORD_TIP_LOCAL_Y * SWORD_SCALE.y + 0.35, 0.0)
+	_sword_pivot.position = Vector3(0.0, _portal_height + _get_tip_length() + 0.30, 0.0)
 	add_child(_sword_pivot)
 
 	var sword_inst := GIANT_SWORD_SCENE.instantiate() as Node3D
 	sword_inst.rotation_degrees = Vector3(0.0, 22.0, 180.0)
-	sword_inst.scale = SWORD_SCALE
+	sword_inst.scale = _sword_scale
 	_sword_pivot.add_child(sword_inst)
 
 	_sword_mats.clear()
@@ -372,17 +392,36 @@ func _build_magic_circle_and_sword() -> void:
 		sm.set_shader_parameter(&"conjure_min_y", -0.68)
 		sm.set_shader_parameter(&"conjure_max_y", 1.68)
 		sm.set_shader_parameter(&"conjure_progress", 1.0)
-		sm.set_shader_parameter(&"world_clip_max_y", _impact_pos.y + PORTAL_HEIGHT)
+		sm.set_shader_parameter(&"world_clip_max_y", _impact_pos.y + _portal_height)
 		mi.material_override = sm
 		_sword_mats.append(sm)
 
 	_sky_light = OmniLight3D.new()
 	_sky_light.light_color = Color(0.22, 0.84, 1.0)
-	_sky_light.omni_range = 16.0
+	_sky_light.omni_range = maxf(16.0, _portal_height * 1.9)
 	_sky_light.light_energy = 2.4
 	_sky_light.shadow_enabled = false
-	_sky_light.position = Vector3(0.0, PORTAL_HEIGHT - 1.5, 0.0)
+	_sky_light.position = Vector3(0.0, maxf(_portal_height - 1.5, 1.5), 0.0)
 	add_child(_sky_light)
+
+
+func _get_tip_length() -> float:
+	return SWORD_TIP_LOCAL_Y * _sword_scale.y
+
+
+## Tự kẹp quãng trồi mũi kiếm dưới Pháp Trận theo drop_height để độ cao thấp vẫn giữ mũi cách sàn an toàn (>= 2.35m).
+func _get_poised_pivot_y() -> float:
+	var tip_len := _get_tip_length()
+	var max_protrude := maxf(_portal_height - 2.35, 0.65)
+	var protrude := clampf(_portal_height * 0.52, 0.65, max_protrude)
+	return _portal_height + tip_len - protrude
+
+
+## Độ cắm sâu tỉ lệ theo chiều dài lưỡi kiếm để kiếm ngắn không chìm mất cán và kiếm dài vẫn cắm gọn chắc chắn.
+func _get_embedded_pivot_y() -> float:
+	var tip_len := _get_tip_length()
+	var embed_depth := clampf(tip_len * 0.16, 0.45, minf(1.55, tip_len * 0.35))
+	return tip_len - embed_depth
 
 
 func _build_impact_burst_visuals() -> void:

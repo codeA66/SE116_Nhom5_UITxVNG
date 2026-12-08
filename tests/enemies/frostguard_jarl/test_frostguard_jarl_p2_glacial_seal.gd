@@ -11,6 +11,7 @@ extends Node3D
 ##  UC4 (uc4): Khắc hệ Lửa bí mật #1 (Kiếm Lửa) -> đang cầm fire_sword.tres, chỉ cần 1 cú chuột trái là bừng lửa phá tan khối băng ngay lập tức.
 ##  UC5 (uc5): Khắc hệ Lửa bí mật #2 -> (a) FlameBreath cấp 1 bấm skill_fire phá tan khối băng & tự phun lửa ngay; (b) FireRain cấp 2 ngắm trượt vị trí Player -> vẫn bị đóng băng; ngắm trúng vị trí Player -> cầu lửa/dải cháy làm vỡ tan khối băng ngay.
 ##  UC6 (uc6): Thông số cực đoan (1 click, orbit ngắn, bán kính lớn 4.5m/5.0m) + hủy chiêu / boss chết giữa lúc Player đang Frozen -> Player được giải phóng sạch, animation chạy lại bình thường, không còn node mồ côi.
+##  UC7 (uc7): Tùy chỉnh seal_sword_scale (Vector3 không vuông/lệch) & seal_sword_drop_height (rất cao 14.5m & rất thấp 4.2m) -> Pháp Trận 3 tầng dịch chuyển đúng độ cao drop_height, scale Đại Kiếm khớp chính xác, mũi kiếm không chọc đất sớm ở pha EMERGE và cắm gọn xuống sàn ở pha IMPACT.
 
 const JARL_PATH := "res://entities/bosses/ice/frostguard_jarl/frostguard_jarl.tscn"
 const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
@@ -58,6 +59,7 @@ func _run() -> void:
 		"uc4": _t_uc4_fire_sword_one_click_break,
 		"uc5": _t_uc5_flame_breath_and_fire_rain,
 		"uc6": _t_uc6_extremes_and_cancel_safety,
+		"uc7": _t_uc7_sword_scale_and_drop_height,
 	}
 	for key: String in suites:
 		if only.is_empty() or key in only:
@@ -562,3 +564,93 @@ func _t_uc6_extremes_and_cancel_safety() -> void:
 	_check(t.player.controls_enabled, "UC6: Điều khiển Player được khôi phục sau khi hủy chiêu")
 	_check(t.boss.model.visible, "UC6: Gấu hiện lại khi hủy chiêu giữa lúc ẩn thân")
 	await _end_trial(t)
+
+
+# ---------- UC7: Tùy chỉnh seal_sword_scale (Vector3 lệch) & seal_sword_drop_height (cao / thấp cực đoan) ----------
+
+func _t_uc7_sword_scale_and_drop_height() -> void:
+	# 7A: Đại kiếm bản rộng bất đối xứng (6.2, 2.8, 1.9) thả từ độ cao lớn 14.5m.
+	var want_scale_a := Vector3(6.2, 2.8, 1.9)
+	var want_height_a := 14.5
+	var t1 := await _make_trial({
+		"phase2_mod": func(p2: Resource) -> void:
+			_fast_seal_mod(p2)
+			if "seal_sword_emerge_duration" in p2:
+				p2.set(&"seal_sword_emerge_duration", 0.45)
+			if "seal_sword_scale" in p2:
+				p2.set(&"seal_sword_scale", want_scale_a)
+			if "seal_sword_drop_height" in p2:
+				p2.set(&"seal_sword_drop_height", want_height_a)
+	})
+	var p2_res: Resource = t1.boss.get(&"phase2_data") as Resource
+	var has_exports := p2_res != null and ("seal_sword_scale" in p2_res) and ("seal_sword_drop_height" in p2_res)
+	_check(has_exports, "UC7: FrostguardJarlPhase2Data có đủ export seal_sword_scale & seal_sword_drop_height")
+	if not has_exports:
+		await _end_trial(t1)
+		return
+
+	var seal_st1 := _seal_state(t1)
+	t1.boss.call(&"play_lab_move", MOVE_GLACIAL_SEAL_ID, t1.player)
+	var sealed1 := await _until(func() -> bool:
+		return _is_player_frozen(t1), 3.5)
+	_check(sealed1, "UC7a: Đóng băng thành công ở cấu hình độ cao lớn 14.5m")
+
+	var sword_fx1: Node = seal_st1.call(&"get_sky_sword_fx") if seal_st1 != null and seal_st1.has_method(&"get_sky_sword_fx") else null
+	_check(is_instance_valid(sword_fx1), "UC7a: Sinh node JarlP2SkyGreatswordFx hợp lệ")
+	if is_instance_valid(sword_fx1):
+		var portal1 := sword_fx1.get_node_or_null(^"NordicMagicCircle3Tier") as Node3D
+		_check(portal1 != null and absf(portal1.position.y - want_height_a) < 0.05,
+			"UC7a: Pháp Trận 3 tầng di chuyển đúng độ cao 14.5m (got %.2f)" % (portal1.position.y if portal1 != null else -1.0))
+		var applied_scale1: Vector3 = sword_fx1.call(&"get_applied_sword_scale") if sword_fx1.has_method(&"get_applied_sword_scale") else Vector3.ZERO
+		_check(applied_scale1.is_equal_approx(want_scale_a),
+			"UC7a: Đại Kiếm áp đúng scale Vector3 lệch %s (got %s)" % [want_scale_a, applied_scale1])
+		# Chờ gần cuối pha EMERGE -> mũi kiếm vẫn cao trên mặt đất (không chọc sàn sớm).
+		await _frames(18)
+		var emerge_tip_y1: float = float(sword_fx1.call(&"get_sword_tip_world_y")) if sword_fx1.has_method(&"get_sword_tip_world_y") else -99.0
+		_check(emerge_tip_y1 > 1.5, "UC7a: Trong pha EMERGE mũi kiếm không chọc đất sớm (tip_y=%.2fm)" % emerge_tip_y1)
+
+	var hit1 := await _until(func() -> bool:
+		return bool(seal_st1.call(&"did_sky_sword_impact")), 4.0)
+	_check(hit1, "UC7a: Đại Kiếm thả từ 14.5m cắm chạm đất hoàn tất")
+	if is_instance_valid(sword_fx1) and sword_fx1.has_method(&"get_sword_tip_world_y"):
+		var imp_tip_y1: float = float(sword_fx1.call(&"get_sword_tip_world_y"))
+		_check(imp_tip_y1 <= 0.05, "UC7a: Khi cắm đất mũi kiếm găm gọn xuống sàn (tip_y=%.2fm)" % imp_tip_y1)
+	t1.boss.call(&"stop_lab_move")
+	await _end_trial(t1)
+
+	# 7B: Đại kiếm rất dài & mảnh (1.2, 8.5, 1.2) thả từ độ cao thấp 4.2m.
+	var want_scale_b := Vector3(1.2, 8.5, 1.2)
+	var want_height_b := 4.2
+	var t2 := await _make_trial({
+		"phase2_mod": func(p2: Resource) -> void:
+			_fast_seal_mod(p2)
+			if "seal_sword_emerge_duration" in p2:
+				p2.set(&"seal_sword_emerge_duration", 0.45)
+			if "seal_sword_scale" in p2:
+				p2.set(&"seal_sword_scale", want_scale_b)
+			if "seal_sword_drop_height" in p2:
+				p2.set(&"seal_sword_drop_height", want_height_b)
+	})
+	var seal_st2 := _seal_state(t2)
+	t2.boss.call(&"play_lab_move", MOVE_GLACIAL_SEAL_ID, t2.player)
+	var sealed2 := await _until(func() -> bool:
+		return _is_player_frozen(t2), 3.5)
+	_check(sealed2, "UC7b: Đóng băng thành công ở cấu hình độ cao thấp 4.2m & kiếm dài 8.5")
+
+	var sword_fx2: Node = seal_st2.call(&"get_sky_sword_fx")
+	if is_instance_valid(sword_fx2):
+		var portal2 := sword_fx2.get_node_or_null(^"NordicMagicCircle3Tier") as Node3D
+		_check(portal2 != null and absf(portal2.position.y - want_height_b) < 0.05,
+			"UC7b: Pháp Trận 3 tầng hạ đúng độ cao 4.2m (got %.2f)" % (portal2.position.y if portal2 != null else -1.0))
+		var applied_scale2: Vector3 = sword_fx2.call(&"get_applied_sword_scale") if sword_fx2.has_method(&"get_applied_sword_scale") else Vector3.ZERO
+		_check(applied_scale2.is_equal_approx(want_scale_b),
+			"UC7b: Đại Kiếm áp đúng scale mảnh dài %s (got %s)" % [want_scale_b, applied_scale2])
+		await _frames(18)
+		var emerge_tip_y2: float = float(sword_fx2.call(&"get_sword_tip_world_y")) if sword_fx2.has_method(&"get_sword_tip_world_y") else -99.0
+		_check(emerge_tip_y2 >= 1.2, "UC7b: Ở độ cao thấp 4.2m mũi kiếm vẫn kẹp gọn trên mặt đất khi EMERGE (tip_y=%.2fm)" % emerge_tip_y2)
+
+	var hit2 := await _until(func() -> bool:
+		return bool(seal_st2.call(&"did_sky_sword_impact")), 4.0)
+	_check(hit2, "UC7b: Đại Kiếm dài 8.5 từ 4.2m cắm chạm đất hoàn tất")
+	t2.boss.call(&"stop_lab_move")
+	await _end_trial(t2)

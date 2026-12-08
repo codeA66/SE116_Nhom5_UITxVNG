@@ -370,6 +370,10 @@ extends Resource
 @export_range(1, 30, 1) var seal_break_clicks: int = 10
 ## Thời gian Pháp Trận 3 tầng mở trên đỉnh đầu & Đại Kiếm Băng từ từ lộ mũi trồi xuống trước cú giáng (s).
 @export_range(0.40, 8.0, 0.05) var seal_sword_emerge_duration: float = 3.20
+## Độ cao của Pháp Trận 3 tầng trên không & mốc mũi Đại Kiếm bắt đầu lộ ra rơi xuống (m).
+@export_range(3.5, 24.0, 0.2) var seal_sword_drop_height: float = 8.4
+## Kích thước Đại Kiếm Trời Giáng theo 3 trục (X, Z: bề rộng & độ dày bản kiếm; Y: chiều dài lưỡi kiếm).
+@export var seal_sword_scale: Vector3 = Vector3(3.75, 5.15, 3.75)
 ## Thời gian cú cắm phập cuối cùng của Đại Kiếm từ đỉnh pháp trận xuống mặt đất (s).
 @export_range(0.08, 0.65, 0.01) var seal_sword_plunge_duration: float = 0.22
 ## Bán kính sát thương đơn điểm & vụ nổ băng khi mũi Đại Kiếm Trời Giáng cắm xuống sàn (m).
