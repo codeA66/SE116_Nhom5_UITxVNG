@@ -90,6 +90,8 @@ func enter(_previous: StringName) -> void:
 
 func exit() -> void:
 	_release_camera()
+	if is_instance_valid(_drake):
+		_drake.stop_sfx(&"p2_petrify_statue")
 	if _roar_vfx != null:
 		_roar_vfx.stop()
 	if _anim != null:
@@ -110,6 +112,7 @@ func physics_update(delta: float) -> void:
 		Stage.ROAR_TO_PEAK:
 			if not _roar_wave_fired and _timer >= minf(0.48, _freeze_time * 0.55):
 				_roar_wave_fired = true
+				_drake.play_sfx(&"dragon_roar")
 				var head_pos := _drake.get_bone_world_position(&"head")
 				if _roar_vfx != null:
 					_roar_vfx.play_at(head_pos, _drake.global_position)
@@ -152,6 +155,8 @@ func physics_update(delta: float) -> void:
 
 
 func _freeze_on_roar_frame() -> void:
+	_drake.stop_sfx(&"dragon_roar")
+	_drake.play_sfx(&"p2_petrify_statue")
 	if _anim != null and _anim.has_animation(CLIP_ROAR):
 		_anim.play(CLIP_ROAR, 0.0)
 		_anim.seek(_freeze_time, true)

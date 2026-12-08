@@ -847,7 +847,10 @@ func _step_homing_orb(orb: HomingOrb, delta: float, eye_pos: Vector3) -> void:
 			if pop_r > 0.05 and pop_dmg > 0:
 				_field.damage_sphere(end_pos, pop_r, pop_dmg, 6.5, end_pos)
 		if is_instance_valid(_field.boss):
-			_field.boss.play_sfx_at(&"orb_vanish", end_pos, 0.0, 0.0, 0.14)
+			if do_pop:
+				_field.boss.play_sfx_at(&"p2_orb_miniblast", end_pos, 0.0, 0.0, 0.10)
+			else:
+				_field.boss.play_sfx_at(&"orb_vanish", end_pos, 0.0, 0.0, 0.14)
 		return
 
 	# Luôn giữ tham chiếu Player mới nhất dù boss đã kết thúc đòn, tránh orb bay mất dấu ở góc xa.

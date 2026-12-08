@@ -145,10 +145,14 @@ func spawn_merging_wave(phase2_data: P2_DATA = null) -> void:
 	_stage = Stage.WARNING
 	_stage_age = 0.0
 	_spawned_blade_count = 0
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx(&"tornado_warn")
 	set_physics_process(true)
 
 
 func clear() -> void:
+	if is_instance_valid(_field) and is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"p2_tornado_apex")
 	_stage = Stage.IDLE
 	_stage_age = 0.0
 	_diss_age = -1.0
@@ -261,6 +265,8 @@ func _step_warning(delta: float) -> void:
 	if _stage_age >= _p2.p2_tornado_warning_time:
 		_stage = Stage.STAGE_FOUR
 		_stage_age = 0.0
+		if is_instance_valid(_field.boss):
+			_field.boss.play_sfx(&"tornado_erupt")
 		for slot: TornadoSlot in _slots:
 			if not slot.active:
 				continue
@@ -287,6 +293,8 @@ func _step_stage_four(delta: float) -> void:
 func _begin_merge_pairs() -> void:
 	_stage = Stage.MERGE_PAIRS
 	_stage_age = 0.0
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx(&"p2_tornado_merge")
 	var active_ids := _active_slot_indices()
 	if active_ids.size() <= 2:
 		_begin_stage_two(active_ids)
@@ -390,6 +398,8 @@ func _step_stage_two(delta: float) -> void:
 func _begin_merge_final() -> void:
 	_stage = Stage.MERGE_FINAL
 	_stage_age = 0.0
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx(&"p2_tornado_merge", 0.5, 0.08)
 	var active_ids := _active_slot_indices()
 	if active_ids.size() <= 1:
 		_begin_stage_apex(active_ids[0] if not active_ids.is_empty() else 0)
@@ -441,6 +451,8 @@ func _begin_stage_apex(keeper_idx: int) -> void:
 	var keeper := _slots[keeper_idx]
 	keeper.cur_scale = _active_scale_mult
 	_show_slot_body(keeper, 1.18, true)
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"p2_tornado_apex", keeper.pos)
 
 
 func _step_stage_apex(delta: float) -> void:
@@ -471,6 +483,9 @@ func _step_stage_apex(delta: float) -> void:
 
 func _erupt_8_wind_blades(origin: Vector3, final_scale: float) -> void:
 	_diss_origin = origin
+	if is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"p2_tornado_apex")
+		_field.boss.play_sfx_at(&"tornado_dissipate", origin)
 	_diss_radius = _field.data.tornado_radius * final_scale
 	_diss_age = 0.0
 	var rot_0 := _rng.randf_range(0.0, TAU)

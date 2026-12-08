@@ -96,3 +96,4 @@ func _on_prison_locked() -> void:
 	_roar_played = true
 	_roar_elapsed = 0.0
 	_drake.play_action(CLIP_ROAR, 1.0, 0.10)
+	_drake.play_sfx(&"dragon_roar")

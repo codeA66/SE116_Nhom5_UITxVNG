@@ -58,6 +58,7 @@ var _bolt_wall_dist: float = 16.0
 var _bolt_wall_pos: Vector3 = Vector3.ZERO
 var _bolt_wall_normal: Vector3 = Vector3.FORWARD
 var _bolt_hit_done: bool = false
+var _bolt_sfx_alt: bool = false
 var _bolt_core: MeshInstance3D
 var _bolt_fins: MeshInstance3D
 var _bolt_rings: Array[MeshInstance3D] = []
@@ -150,7 +151,8 @@ func fire_wing_bolt(origin: Vector3, dir_xz: Vector3) -> void:
 	ScreenShake.add_trauma_at(0.22, _bolt_pos, 8.0, 24.0)
 	if is_instance_valid(_field.boss):
 		_field.boss.stop_sfx(&"wing_charge")
-		_field.boss.play_sfx_at(&"wing_bolt_fire", _bolt_origin)
+		_bolt_sfx_alt = not _bolt_sfx_alt
+		_field.boss.play_sfx_at(&"wing_bolt_fire_v2" if _bolt_sfx_alt else &"wing_bolt_fire", _bolt_origin)
 
 	_sync_bolt_meshes()
 	_bolt_core.show()

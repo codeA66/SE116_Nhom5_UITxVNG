@@ -60,6 +60,7 @@ func enter(_previous: StringName) -> void:
 
 	_phase = Phase.TAKEOFF
 	_drake.play_action(CLIP_TAKEOFF, 1.0, 0.10)
+	_drake.play_sfx(&"wing_gust")
 
 
 func exit() -> void:
@@ -130,6 +131,7 @@ func physics_update(delta: float) -> void:
 			_drake.model.position.y = p2.p2_spirit_hover_height
 			if not _breath_triggered and _age >= minf(1.05, _breath_len * 0.4):
 				_breath_triggered = true
+				_drake.play_sfx(&"p2_mist_exhale")
 				if _spirit != null:
 					_spirit.begin_mist_and_sequence(p2)
 			if _anim.current_animation != CLIP_BREATH or pos_t >= _breath_len - 0.06:
@@ -165,6 +167,7 @@ func physics_update(delta: float) -> void:
 				_drake.model.reset_physics_interpolation()
 				_phase = Phase.LANDING
 				_age = 0.0
+				_drake.play_sfx(&"wing_flap")
 		Phase.LANDING:
 			var u_land := smoothstep(0.0, 0.85, clampf(pos_t / maxf(_landing_len, 0.1), 0.0, 1.0))
 			_drake.model.position.y = lerpf(_land_handoff_y, 0.0, u_land)

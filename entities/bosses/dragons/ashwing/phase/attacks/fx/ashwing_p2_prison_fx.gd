@@ -194,6 +194,8 @@ func open_portal(phase2_data: P2_DATA = null) -> void:
 	_portal_mesh.show()
 	_portal_outer.show()
 	_portal_collar.show()
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"portal_open", _anchor_pos)
 	set_physics_process(true)
 
 
@@ -216,6 +218,9 @@ func begin_volley(phase2_data: P2_DATA = null) -> void:
 
 
 func clear() -> void:
+	if is_instance_valid(_field) and is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"p2_hex_orbit_lock")
+		_field.boss.stop_sfx(&"p2_sky_pillar_charge")
 	_stage = PrisonStage.IDLE
 	_stage_age = 0.0
 	_portal_open = false
@@ -358,6 +363,8 @@ func _physics_process(delta: float) -> void:
 		if _rain_elapsed >= _p2.p2_portal_rain_duration:
 			_volley_active = false
 			_portal_open = false
+			if is_instance_valid(_field.boss):
+				_field.boss.play_sfx_at(&"portal_close", _anchor_pos)
 			_ensure_missing_anchors_promoted()
 			if _stage == PrisonStage.RAIN:
 				_stage = PrisonStage.HOVER_WAIT
@@ -521,6 +528,8 @@ func _detonate_rain_orb(slot: RainOrbSlot) -> void:
 
 	var blast_r := get_active_blast_radius()
 	_field.damage_sphere(slot.end_pos + Vector3.UP * 0.7, blast_r, _p2.p2_portal_orb_damage, _field.data.portal_orb_knockback, slot.end_pos)
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"orb_drop_blast", slot.end_pos, 0.0, 0.0, 0.14)
 
 	if slot.becomes_anchor and hovering_anchor_count() < _anchor_target_count:
 		slot.becomes_anchor = false
@@ -619,6 +628,8 @@ func _begin_orbit_approach() -> void:
 	_orbit_base_angle = _rng.randf_range(0.0, TAU)
 	_orbit_spin_angle = 0.0
 	_orbit_center = _current_player_orbit_center()
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"p2_hex_orbit_lock", _orbit_center)
 	for i: int in _anchor_target_count:
 		var a := _anchors[i]
 		a.approach_start = a.pos
@@ -788,6 +799,9 @@ func _lock_hex_prison() -> void:
 		mc.mat.set_shader_parameter(&"alpha_mult", 0.0)
 		mc.mesh.show()
 
+	if is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"p2_hex_orbit_lock")
+		_field.boss.play_sfx_at(&"p2_sky_pillar_charge", _hex_center)
 	prison_locked.emit()
 
 
@@ -844,6 +858,9 @@ func _activate_giant_pillar() -> void:
 	_pillar_base_ring.show()
 
 	ScreenShake.add_trauma_at(0.75, _hex_center, 14.0, 34.0)
+	if is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"p2_sky_pillar_charge")
+		_field.boss.play_sfx_at(&"p2_sky_pillar_blast", _hex_center)
 	_try_deal_pillar_damage()
 
 
@@ -881,6 +898,8 @@ func _try_deal_pillar_damage() -> void:
 func _begin_pillar_shrink() -> void:
 	_stage = PrisonStage.PILLAR_SHRINK
 	_stage_age = 0.0
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"portal_close", _hex_center, -1.5)
 	for e: HexEdgeSlot in _edges:
 		e.blocker_shape.disabled = true
 		e.receiver.enabled = false
@@ -958,6 +977,8 @@ func _on_edge_wind_pushed(_impulse: Vector3, idx: int) -> void:
 	e.shatter_ring.scale = Vector3(1.1, 1.1, 1.1)
 	e.shatter_ring.show()
 	e.shatter_mat.set_shader_parameter(&"alpha_mult", 1.35)
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"p2_hex_wall_shatter", e.shatter_pos)
 
 
 func _step_edge_shatter(e: HexEdgeSlot, delta: float) -> void:

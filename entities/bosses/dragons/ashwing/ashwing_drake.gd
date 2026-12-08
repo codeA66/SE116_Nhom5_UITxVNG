@@ -169,6 +169,10 @@ func stop_all_sfx() -> void:
 		sfx.stop_all()
 
 
+func is_sfx_playing(event: StringName) -> bool:
+	return sfx != null and sfx.is_playing_event(event)
+
+
 func start_boss_music(phase_index: int = 0, fade_override: float = -1.0) -> bool:
 	if boss_music == null:
 		return false
