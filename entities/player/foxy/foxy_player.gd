@@ -213,6 +213,8 @@ func get_action_marker_time(anim_name: StringName, marker: StringName) -> float:
 
 func _pre_state_update(delta: float) -> void:
 	super(delta)
+	if is_animation_frozen():
+		return
 	var grounded := is_on_floor()
 	var state := state_machine.current_state
 	if state != null and state.name == PlayerState.RUN and _landing_remaining <= 0.0:
@@ -316,6 +318,13 @@ func _update_sword_visibility() -> void:
 	var equipped := get_weapon()
 	if is_instance_valid(_sword_mesh):
 		_sword_mesh.visible = equipped != null and equipped.slot == WeaponData.Slot.SWORD
+
+
+func force_draw_sword_briefly(duration: float = 0.7) -> void:
+	if _holster != null:
+		_holster.force_draw_temporarily(duration)
+	if is_instance_valid(_sword_mesh):
+		_sword_mesh.visible = true
 
 
 ## Clip kéo cung đứng yên (speed 0); tua theo độ kéo để tay khớp đúng với dây

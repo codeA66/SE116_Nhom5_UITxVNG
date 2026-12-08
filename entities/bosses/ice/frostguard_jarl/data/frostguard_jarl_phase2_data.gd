@@ -355,6 +355,40 @@ extends Resource
 ## Cường độ rung màn hình nhẹ mỗi nhịp hoán đổi & chém sóng (0..1).
 @export_range(0.0, 1.0, 0.02) var swap_screen_shake: float = 0.34
 
+@export_group("Phase 2 Glacial Seal")
+## Thời gian 8 khối cube băng trong suốt lấp lánh xoay bám cứng quanh Player trước khi dừng lóe sáng (s).
+@export_range(0.20, 6.0, 0.05) var seal_orbit_duration: float = 2.0
+## Thời gian các khối cube dừng hẳn, lóe sáng & nảy nhẹ cảnh báo sắp kẹp phong ấn (s).
+@export_range(0.10, 2.0, 0.02) var seal_pause_duration: float = 0.50
+## Cửa sổ lùi nhẹ lấy đà và MỞ KHÓA bám vị trí — Player có thể Dash né thoát đúng nhịp này (s).
+@export_range(0.08, 1.0, 0.02) var seal_pullback_duration: float = 0.22
+## Thời gian các khối cube lao vụt từ điểm lùi vào tâm hợp nhất đóng băng (s).
+@export_range(0.06, 0.45, 0.01) var seal_snap_duration: float = 0.14
+## Bán kính bắt phong ấn tại tâm lúc 8 khối cube lao khép lại (m).
+@export_range(0.8, 6.0, 0.1) var seal_capture_radius: float = 2.35
+## Số lần nhấn chuột trái cần thiết để đập vỡ Khối Băng Phong Ấn khi không dùng khắc hệ Lửa.
+@export_range(1, 30, 1) var seal_break_clicks: int = 10
+## Thời gian Pháp Trận 3 tầng mở trên đỉnh đầu & Đại Kiếm Băng từ từ lộ mũi trồi xuống trước cú giáng (s).
+@export_range(0.40, 8.0, 0.05) var seal_sword_emerge_duration: float = 3.20
+## Thời gian cú cắm phập cuối cùng của Đại Kiếm từ đỉnh pháp trận xuống mặt đất (s).
+@export_range(0.08, 0.65, 0.01) var seal_sword_plunge_duration: float = 0.22
+## Bán kính sát thương đơn điểm & vụ nổ băng khi mũi Đại Kiếm Trời Giáng cắm xuống sàn (m).
+@export_range(1.0, 8.0, 0.1) var seal_sword_impact_radius: float = 3.10
+## Sát thương khi bị Đại Kiếm Trời Giáng cắm trúng (theo chuẩn HurtboxComponent Player = 1 máu).
+@export_range(1, 20, 1) var seal_sword_damage: int = 1
+## Lực hất văng khi trúng cú cắm Đại Kiếm Trời Giáng.
+@export_range(0.0, 28.0, 0.5) var seal_sword_knockback: float = 13.5
+## Thời gian khựng hình HitStop khoảnh khắc Đại Kiếm cắm xuống mặt đất (s).
+@export_range(0.0, 0.16, 0.005) var seal_sword_hitstop: float = 0.055
+## Cường độ rung màn hình khi Đại Kiếm cắm xuống mặt đất (0..1).
+@export_range(0.0, 1.0, 0.02) var seal_sword_screen_shake: float = 0.88
+## Thời gian Đại Kiếm cắm lưu lại trên mặt đất rồi tan biến bằng pha lê trước khi Gấu tái kết tinh (s).
+@export_range(0.20, 2.5, 0.05) var seal_sword_linger_duration: float = 0.85
+## Bán kính vòng tròn tối thiểu quanh Player khi Gấu tái kết tinh sau chiêu Phong Ấn Băng (m).
+@export_range(3.0, 16.0, 0.2) var seal_reform_radius_min: float = 7.4
+## Bán kính vòng tròn tối đa quanh Player khi Gấu tái kết tinh sau chiêu Phong Ấn Băng (m).
+@export_range(3.5, 18.0, 0.2) var seal_reform_radius_max: float = 10.2
+
 
 ## Tính khoảng cách phanh dừng chuẩn tầm chém ngọt (tôn trọng giá trị tay > 0, hoặc tự căn vào dải quét & khe gai băng khi để 0).
 func get_effective_arc_dash_stop_distance() -> float:

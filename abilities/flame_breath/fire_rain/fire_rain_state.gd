@@ -38,6 +38,21 @@ func get_line_direction() -> Vector3:
 	return _direction
 
 
+## Dùng cho state bị phong ấn băng tái sử dụng cùng nguồn chuột/aim/pool mà không lặp logic.
+func sample_cursor_point() -> Vector3:
+	return _cursor_point()
+
+
+func get_aim_visual() -> FireRainAimVfx:
+	return aim_visual
+
+
+func launch_pooled_rain(start: Vector3, direction: Vector3, data: FireRainData) -> FireRain:
+	var fire_rain := _pool.acquire() as FireRain
+	fire_rain.launch(player, data, start, direction)
+	return fire_rain
+
+
 func enter(_previous: StringName) -> void:
 	_data = _current_form()
 	_aiming = true

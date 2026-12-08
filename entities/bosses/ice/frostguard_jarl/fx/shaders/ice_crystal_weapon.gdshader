@@ -26,9 +26,12 @@ uniform float conjure_progress : hint_range(0.0, 1.0) = 1.0;
 uniform float conjure_min_y = -0.62;
 uniform float conjure_max_y = 1.60;
 uniform float conjure_edge_width : hint_range(0.02, 0.4) = 0.14;
+// Ngưỡng cắt theo độ cao thế giới Y (mặc định 9999 = tắt; Đại Kiếm Trời Giáng dùng để lộ mũi trồi xuống từ Pháp Trận trên không).
+uniform float world_clip_max_y = 9999.0;
 
 varying vec3 v_local_pos;
 varying vec3 v_color;
+varying float v_world_y;
 
 vec2 hash22(vec2 p) {
 	p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
@@ -61,9 +64,14 @@ float voronoi_crack(vec2 x) {
 void vertex() {
 	v_local_pos = VERTEX;
 	v_color = COLOR.rgb;
+	v_world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 
 void fragment() {
+	if (v_world_y > world_clip_max_y) {
+		discard;
+	}
+	float portal_seam = (world_clip_max_y < 9000.0) ? (1.0 - smoothstep(0.0, 0.55, world_clip_max_y - v_world_y)) : 0.0;
 	float height_span = max(conjure_max_y - conjure_min_y, 0.01);
 	float height_t = clamp((v_local_pos.y - conjure_min_y) / height_span, 0.0, 1.0);
 
@@ -140,5 +148,6 @@ void fragment() {
 	EMISSION = rim_tint * ((emission_strength + glow_boost) * (0.18 + edge_emit))
 		+ mix(core_color.rgb, edge_color.rgb, 0.78) * sparkle
 		+ edge_color.rgb * frontier * 2.8
+		+ mix(core_color.rgb, edge_color.rgb, 0.85) * portal_seam * 3.4
 		+ crack_col * crack_mask * 1.45;
 }

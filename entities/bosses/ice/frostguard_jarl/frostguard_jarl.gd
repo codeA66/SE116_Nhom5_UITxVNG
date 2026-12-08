@@ -29,12 +29,14 @@ const MOVE_P2_1H_GIANT_ARC := &"jarl_p2_1h_giant_arc"
 const MOVE_P2_DUAL_DASH_XRIFT := &"jarl_p2_dual_dash_x_rift"
 const MOVE_P2_2H_DASH_SKY_CLEAVE := &"jarl_p2_2h_dash_sky_cleave"
 const MOVE_P2_1H_BLINK_DAGGER_CHAOS := &"jarl_p2_1h_blink_dagger_chaos"
+const MOVE_P2_GLACIAL_SEAL := &"jarl_p2_glacial_seal"
 
 const PHASE2_ATTACK_STATES: Array[StringName] = [
 	&"JarlP2GiantArcSlash",
 	&"JarlP2BlinkDaggerChaos",
 	&"JarlP2DualDashXRift",
 	&"JarlP2DashSkyCleave",
+	&"JarlP2GlacialSeal",
 	&"Jarl2HSlam",
 ]
 
@@ -291,6 +293,8 @@ func get_phase2_blink_radius_for_state(state_name: StringName) -> Vector2:
 		return Vector2(phase2_data.dash_cleave_blink_radius_min, phase2_data.dash_cleave_blink_radius_max)
 	if state_name == &"JarlP2BlinkDaggerChaos":
 		return Vector2(phase2_data.swap_blink_radius_min, phase2_data.swap_blink_radius_max)
+	if state_name == &"JarlP2GlacialSeal":
+		return Vector2(phase2_data.seal_reform_radius_min, phase2_data.seal_reform_radius_max)
 	return Vector2(phase2_data.blink_circle_radius_min, phase2_data.blink_circle_radius_max)
 
 
@@ -550,6 +554,7 @@ func get_lab_moves() -> Array[Dictionary]:
 		{&"id": MOVE_P2_DUAL_DASH_XRIFT, &"title": "Phase 2: Song Dao Lướt Chém Chữ X"},
 		{&"id": MOVE_P2_2H_DASH_SKY_CLEAVE, &"title": "Phase 2: 2H Lướt Bổ Rìu Trời Giáng"},
 		{&"id": MOVE_P2_1H_BLINK_DAGGER_CHAOS, &"title": "Phase 2: 1H Ném Dao Hỗn Loạn x5"},
+		{&"id": MOVE_P2_GLACIAL_SEAL, &"title": "Phase 2: Phong Ấn Băng & Đại Kiếm"},
 	]
 
 
@@ -614,6 +619,8 @@ func play_lab_move(move_id: StringName, viewer: Node3D) -> bool:
 		return _start_phase2_lab_move_via_blink(&"JarlP2DashSkyCleave", viewer)
 	if move_id == MOVE_P2_1H_BLINK_DAGGER_CHAOS:
 		return _start_phase2_lab_move_via_blink(&"JarlP2BlinkDaggerChaos", viewer)
+	if move_id == MOVE_P2_GLACIAL_SEAL:
+		return _start_phase2_lab_move_via_blink(&"JarlP2GlacialSeal", viewer)
 	var target_state := &""
 	match move_id:
 		MOVE_1H_SLASH:

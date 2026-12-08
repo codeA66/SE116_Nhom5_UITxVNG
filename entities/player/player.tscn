@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://entities/player/states/action/dash.gd" id="19_dash"]
 [ext_resource type="Script" path="res://entities/player/states/status/hurt.gd" id="23_hurt"]
 [ext_resource type="Script" path="res://entities/player/states/status/impaled.gd" id="23_impaled"]
+[ext_resource type="Script" path="res://entities/player/states/status/frozen.gd" id="23_frozen"]
 [ext_resource type="Script" path="res://entities/player/states/status/dead.gd" id="24_dead"]
 [ext_resource type="PackedScene" path="res://abilities/wind_blast/wind_blast_area.tscn" id="26_blast"]
 [ext_resource type="Script" path="res://entities/player/states/action/wind_blast.gd" id="27_blaststate"]
@@ -291,6 +292,9 @@ script = ExtResource("23_hurt")
 
 [node name="Impaled" type="Node" parent="StateMachine"]
 script = ExtResource("23_impaled")
+
+[node name="Frozen" type="Node" parent="StateMachine"]
+script = ExtResource("23_frozen")
 
 [node name="Dead" type="Node" parent="StateMachine" node_paths=PackedStringArray("presentation")]
 script = ExtResource("24_dead")

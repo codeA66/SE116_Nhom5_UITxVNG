@@ -39,6 +39,7 @@ var _skip_dodge_step: bool = false
 var _custom_radius_min: float = -1.0
 var _custom_radius_max: float = -1.0
 var _handoff_parallel_reform: bool = false
+var _handoff_hidden: bool = false
 var _sub_phase: SubPhase = SubPhase.IDLE
 var _phase_elapsed: float = 0.0
 var _dodge_dir: Vector3 = Vector3.BACK
@@ -107,6 +108,25 @@ func get_blink_target_pos() -> Vector3:
 	return _blink_target_pos
 
 
+## Cho state ẩn thân (JarlP2GlacialSeal) kế thừa nguyên thông số vật lý/hurtbox gốc để khôi phục chuẩn 100%.
+func get_saved_physics_state() -> Dictionary:
+	return {
+		"invulnerable": _saved_invulnerable,
+		"monitorable": _saved_monitorable,
+		"collision_layer": _saved_collision_layer,
+		"collision_mask": _saved_collision_mask,
+	}
+
+
+## Cho phép chiêu ẩn thân tái sử dụng bộ chọn tọa độ an toàn trên đường tròn quanh Player.
+func pick_safe_circle_position(r_min: float, r_max: float) -> Vector3:
+	_custom_radius_min = r_min
+	_custom_radius_max = r_max
+	if is_instance_valid(_jarl):
+		_vanish_origin_pos = _jarl.global_position
+	return _pick_safe_circle_position()
+
+
 func enter(_previous: StringName) -> void:
 	_jarl = enemy as FrostguardJarl
 	if _jarl == null:
@@ -122,6 +142,7 @@ func enter(_previous: StringName) -> void:
 	_bands_emitted = 0
 	_ambient_hidden_during_vanish = false
 	_handoff_parallel_reform = false
+	_handoff_hidden = false
 	_vanish_origin_pos = _jarl.global_position
 	_blink_target_pos = _jarl.global_position
 
@@ -186,9 +207,15 @@ func enter(_previous: StringName) -> void:
 
 func exit() -> void:
 	var keep_reform := _handoff_parallel_reform
+	var keep_hidden := _handoff_hidden
 	_handoff_parallel_reform = false
+	_handoff_hidden = false
 	_sub_phase = SubPhase.IDLE
 	if not is_instance_valid(_jarl):
+		return
+	if keep_hidden:
+		if _jarl.vfx != null:
+			_jarl.vfx.set_lock_hips_xz(false)
 		return
 	_restore_visibility_and_physics()
 	if _jarl.vfx != null:
@@ -312,6 +339,15 @@ func _enter_vanished_pause() -> void:
 func _tick_vanished_pause() -> void:
 	var pause_dur := maxf(_data.vanish_pause_duration, 0.04)
 	if _phase_elapsed >= pause_dur:
+		var next_st := _next_attack_state
+		if next_st.is_empty() and not _jarl.is_previewing_phase2_blink():
+			next_st = _jarl.choose_next_phase2_state()
+			_next_attack_state = next_st
+		# Đòn Phong Ấn Băng giữ gấu ẩn thân hoàn toàn (không mở ấn tái xuất sớm) rồi bàn giao thẳng cho JarlP2GlacialSeal!
+		if not _jarl.is_previewing_phase2_blink() and next_st == &"JarlP2GlacialSeal":
+			_handoff_hidden = true
+			state_machine.transition_to(&"JarlP2GlacialSeal")
+			return
 		_enter_seal_telegraph()
 
 

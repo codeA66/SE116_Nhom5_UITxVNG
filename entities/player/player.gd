@@ -158,6 +158,10 @@ var _fusion_table: FusionTable
 var _fusion_warmup_sources: Array[Node] = []
 var _fusion_warmup_prepared: bool = false
 var _impale_payload: Dictionary = {}
+var _frozen_prison: Node
+var _frozen_anchor: Vector3 = Vector3.ZERO
+var _animation_frozen: bool = false
+var _saved_anim_speed_scale: float = 1.0
 
 @onready var energy: EnergyComponent = $EnergyComponent
 ## Hệ số chỉ số từ bùa / buff (tốc độ chém...); nơi dùng tự đọc lúc cần
@@ -458,6 +462,82 @@ func is_impaled() -> bool:
 
 func get_impale_payload() -> Dictionary:
 	return _impale_payload
+
+
+## Đóng băng Player vào khối băng phong ấn: giữ nguyên đúng frame animation hiện tại cho tới khi phá băng hoặc bị Đại Kiếm đánh trúng.
+func begin_glacial_freeze(prison_node: Node, anchor_pos: Vector3) -> void:
+	if health != null and health.is_dead():
+		return
+	_frozen_prison = prison_node
+	_frozen_anchor = anchor_pos
+	if state_machine != null and state_machine.has_node(NodePath(String(PlayerState.FROZEN))):
+		state_machine.transition_to(PlayerState.FROZEN)
+
+
+func release_glacial_freeze(transition_to_state: StringName = &"") -> void:
+	_frozen_prison = null
+	if not is_glacial_frozen():
+		set_animation_frozen(false)
+		return
+	if health != null and health.is_dead():
+		state_machine.transition_to(PlayerState.DEAD)
+	elif not transition_to_state.is_empty() and state_machine.has_node(NodePath(String(transition_to_state))):
+		state_machine.transition_to(transition_to_state)
+	elif is_on_floor():
+		state_machine.transition_to(PlayerState.IDLE if get_move_direction().is_zero_approx() else PlayerState.RUN)
+	else:
+		state_machine.transition_to(PlayerState.FALL)
+
+
+func is_glacial_frozen() -> bool:
+	return state_machine != null and state_machine.current_state != null and state_machine.current_state.name == PlayerState.FROZEN
+
+
+func get_frozen_prison() -> Node:
+	return _frozen_prison if is_instance_valid(_frozen_prison) else null
+
+
+func get_frozen_anchor() -> Vector3:
+	return _frozen_anchor
+
+
+func set_animation_frozen(frozen: bool) -> void:
+	if _anim == null:
+		_animation_frozen = frozen
+		return
+	if frozen:
+		if not _animation_frozen:
+			_saved_anim_speed_scale = _anim.speed_scale
+			_animation_frozen = true
+		_anim.pause()
+	elif _animation_frozen:
+		_animation_frozen = false
+		_anim.speed_scale = _saved_anim_speed_scale
+		if not _anim.is_playing() and not _anim.current_animation.is_empty():
+			_anim.play()
+
+
+func is_animation_frozen() -> bool:
+	return _animation_frozen
+
+
+func is_attack_blocked_by_ui() -> bool:
+	return _attack_blocked_by_ui
+
+
+## Dạng kỹ năng Lửa (FlameBreath cấp 1 hoặc FireRain cấp 2) đang khả dụng (đã mở khóa, không đang ghép vũ khí, hết hồi chiêu).
+func get_available_fire_skill_form() -> SkillData:
+	var base := get_ability(FlameBreathData.ID) as SkillData
+	if base == null or not is_skill_available(base.id):
+		return null
+	if _skill_cooldowns.get(base.id, 0.0) > 0.0:
+		return null
+	return get_skill_form(base)
+
+
+## Lớp con (FoxyPlayer) ghi đè để rút kiếm hiện rõ trên tay khi phá băng bằng Kiếm Lửa.
+func force_draw_sword_briefly(_duration: float = 0.7) -> void:
+	pass
 
 
 ## State Attack báo hitbox cận chiến vừa bật: chạy các buff nguyên tố của vũ khí (nhát cuối phóng gió, phản đạn...)
