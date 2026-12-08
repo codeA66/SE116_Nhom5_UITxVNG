@@ -117,6 +117,8 @@ func begin_mist_and_sequence(phase2_data: DATA = null) -> void:
 
 
 func clear() -> void:
+	if is_instance_valid(_field) and is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"p2_bow_draw")
 	_stage = Stage.IDLE
 	_age = 0.0
 	_spin = 0.0
@@ -277,6 +279,8 @@ func _step_waves(delta: float) -> void:
 		_age = 0.0
 		for w: ANIM.Weapon in _weapons:
 			ANIM.dissolve(w, 0.0)
+		if is_instance_valid(_field.boss):
+			_field.boss.play_sfx(&"p2_weapons_dissolve")
 		dissolve_started.emit()
 
 
@@ -287,6 +291,8 @@ func _start_weapon() -> void:
 	_activation_order.append(w.kind)
 	_next_kind += 1
 	_next_attack = _age + _data.p2_spirit_skill_interval
+	if w.kind == ANIM.Kind.BOW and is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"p2_bow_draw", w.root.global_position)
 	weapon_started.emit(_round, w.kind, dive)
 
 
@@ -326,6 +332,8 @@ func _step_weapon(w: ANIM.Weapon, delta: float) -> void:
 				ScreenShake.add_trauma_at(0.28, w.point, 8.0, 24.0)
 				CombatFx.spawn_hit(w.point + Vector3.UP * 0.45, Vector3.UP, Color("#48f2e6"), 0.85)
 				_field.damage_sphere(w.point + Vector3.UP * 0.7, radius, _data.p2_spirit_emerge_damage, 7.5, w.point)
+				if is_instance_valid(_field.boss):
+					_field.boss.play_sfx_at(&"p2_weapon_summon" if w.kind % 2 == 0 else &"p2_weapon_summon_v2", w.point)
 		ANIM.Stage.EMERGE:
 			w.age += delta
 			var u := minf(w.age / EMERGE_DURATION, 1.0)
@@ -364,12 +372,16 @@ func _resolve_weapon(w: ANIM.Weapon, event: ANIM.Event) -> void:
 			_projectiles.impact(slam_pos, 2.35, true)
 			ScreenShake.add_trauma_at(0.32, slam_pos, 9.0, 26.0)
 			CombatFx.spawn_hit(slam_pos + Vector3.UP * 0.35, -w.aim, Color("#48f2e6"), 0.95)
+			if is_instance_valid(_field.boss):
+				_field.boss.play_sfx_at(&"p2_spirit_slash", slam_pos)
 		ANIM.Event.SWORD_SLASH:
 			_hits[1] += 1
 			var cast_pos := point + w.aim * 1.15
 			_projectiles.slash(cast_pos, w.aim, true, _data.p2_spirit_sword_wave_speed, _data)
 			_projectiles.airburst(cast_pos + Vector3.UP * 0.65, w.aim, 2.15)
 			CombatFx.spawn_hit(cast_pos + Vector3.UP * 0.65, -w.aim, Color("#48f2e6"), 0.90)
+			if is_instance_valid(_field.boss):
+				_field.boss.play_sfx_at(&"p2_spirit_slash_v2", cast_pos)
 		ANIM.Event.SWORD_LAND:
 			_hits[2] += 1
 			var radius := _data.p2_spirit_sword_plunge_radius
@@ -377,10 +389,14 @@ func _resolve_weapon(w: ANIM.Weapon, event: ANIM.Event) -> void:
 			ScreenShake.add_trauma_at(0.42, w.point, 10.0, 28.0)
 			CombatFx.spawn_hit(w.point + Vector3.UP * 0.4, Vector3.UP, Color("#48f2e6"), 1.15)
 			_field.damage_sphere(w.point + Vector3.UP * 0.65, radius, damage, 9.5, w.point)
+			if is_instance_valid(_field.boss):
+				_field.boss.play_sfx_at(&"p2_sword_plunge", w.point)
 		ANIM.Event.SPEAR_LAUNCH:
 			var tip_launch := point + w.aim * (w.reach * w.scale_factor * 0.5)
 			_projectiles.airburst(tip_launch, w.aim, 2.45)
 			ScreenShake.add_trauma_at(0.24, tip_launch, 8.0, 24.0)
+			if is_instance_valid(_field.boss):
+				_field.boss.play_sfx_at(&"p2_spear_dash", tip_launch)
 		ANIM.Event.SPEAR_DASH, ANIM.Event.SPEAR_WALL:
 			if not w.damage_done:
 				var tip := point + w.aim * (w.reach * w.scale_factor * 0.58)
@@ -394,10 +410,15 @@ func _resolve_weapon(w: ANIM.Weapon, event: ANIM.Event) -> void:
 				_projectiles.airburst(w.wall_point + Vector3.UP * 1.0 + w.wall_inward * 0.25, w.wall_inward, radius * 0.95)
 				ScreenShake.add_trauma_at(0.38, w.wall_point, 10.0, 30.0)
 				CombatFx.spawn_hit(w.wall_point + Vector3.UP * 1.0, w.wall_inward, Color("#48f2e6"), 1.25)
+				if is_instance_valid(_field.boss):
+					_field.boss.play_sfx_at(&"wall_wind_blast", w.wall_point, -1.0)
 				if not w.damage_done:
 					_field.damage_sphere(w.wall_point, radius, damage, 10.5, w.wall_point)
 		ANIM.Event.ARROW_RELEASE:
 			_projectiles.fire_arrow(w.release_position, w.aim, _data.p2_spirit_arrow_speed, _data.p2_spirit_arrow_scale)
+			if is_instance_valid(_field.boss):
+				_field.boss.stop_sfx(&"p2_bow_draw")
+				_field.boss.play_sfx_at(&"p2_bow_release", w.release_position)
 			_hits[4] += 1
 			arrow_released.emit(_round)
 			if _round < _data.p2_spirit_round_count:

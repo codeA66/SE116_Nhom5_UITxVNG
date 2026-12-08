@@ -13,6 +13,8 @@ const DEBRIS_SEED: int = 409
 const SEAL_U_MAX: float = 2.22
 const SEAL_STEPS: int = 110
 
+signal lightning_flashed
+
 var _ambience: Node3D
 var _storm_mat: ShaderMaterial
 var _wind_seal: MeshInstance3D
@@ -101,6 +103,7 @@ func force_lightning_flash() -> void:
 	_lightning_age = 0.0
 	_lightning_center = Vector2(_rng.randf_range(0.18, 0.82), _rng.randf_range(0.18, 0.52))
 	_update_lightning_visuals(0.78)
+	lightning_flashed.emit()
 
 
 func _resolve_scene_nodes() -> void:

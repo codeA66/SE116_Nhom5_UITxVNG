@@ -50,6 +50,7 @@ func exit() -> void:
 	if _anim != null:
 		_anim.speed_scale = 1.0
 	if is_instance_valid(_drake):
+		_drake.stop_sfx(&"wing_charge")
 		_drake.restore_move_speed()
 		if _drake.wind_field != null:
 			_drake.wind_field.bolt_fx.hide_wing_shroud()
@@ -124,3 +125,4 @@ func _begin_charge() -> void:
 	_phase = WingPhase.CHARGE
 	_drake.play_action(CLIP, 1.0, 0.12)
 	_drake.animation_player().speed_scale = _drake.phase1_data.wing_charge_speed
+	_drake.play_sfx(&"wing_charge")

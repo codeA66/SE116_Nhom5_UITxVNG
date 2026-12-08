@@ -46,6 +46,7 @@ func enter(_previous: StringName) -> void:
 
 
 func exit() -> void:
+	_actor.stop_sfx(&"p2_finale_warn_build")
 	_visual.position = Vector3.ZERO
 	_actor.model.rotation.x = 0.0
 	_actor.velocity = Vector3.ZERO
@@ -102,6 +103,8 @@ func physics_update(delta: float) -> void:
 		_actor.velocity = Vector3.ZERO
 		_actor.fire_vfx.vanish(_landing)
 		_actor.fire_vfx.show_void_seam(_landing, _dive_dir, 0.25)
+		_actor.play_sfx_at(&"p2_finale_dive_portal", _landing)
+		_actor.play_sfx_at(&"p2_finale_warn_build", _landing)
 		_actor.phase.set_portal_clip(true, _landing + Vector3.UP * 0.04, Vector3.UP)
 		_actor.body_set_collision(false)
 		return
@@ -128,6 +131,8 @@ func physics_update(delta: float) -> void:
 			return
 		_exploded = true
 		_time = 0.0
+		_actor.stop_sfx(&"p2_finale_warn_build")
+		_actor.play_sfx_at(&"p2_finale_detonation", _landing)
 		_actor.fire_vfx.hide_void_seam()
 		_actor.fire_vfx.burst(_landing)
 		ScreenShake.add_trauma_at(0.72, _landing, data.finale_radius * 0.72, data.finale_radius * 2.1)
@@ -150,6 +155,7 @@ func physics_update(delta: float) -> void:
 
 func _launch() -> void:
 	_flying = true
+	_actor.play_sfx(&"p1_pounce_leap")
 	var rate := _actor.profile.pounce_animation_rate
 	_time = -(_actor.profile.bridge_duration + LEAP_FRAMES.x) / rate
 	_flight_start = _actor.global_position

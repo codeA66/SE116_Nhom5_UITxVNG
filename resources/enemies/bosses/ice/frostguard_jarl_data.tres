@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WildEnemyData" format=3 uid="uid://tu0c6dq8tumg"]
+
+[ext_resource type="Script" uid="uid://kxfld7qttmo4" path="res://entities/enemies/wildlife/_shared/wild_enemy_data.gd" id="data"]
+[ext_resource type="Resource" path="res://entities/enemies/wildlife/armored_polar_bear/movement.tres" id="move"]
+[ext_resource type="Script" uid="uid://spirok3yst3w" path="res://entities/enemies/wildlife/_shared/skills/enemy_skill_data.gd" id="skill"]
+
+[resource]
+script = ExtResource("data")
+idle_animation = &"General/Idle_A"
+walk_animation = &"MovementBasic/Walking_A"
+run_animation = &"MovementBasic/Running_A"
+hurt_animation = &"General/Hit_A"
+death_animation = &"General/Death_A"
+model_scale = 1.02
+display_name = "Frostguard Jarl (Băng)"
+max_health = 60
+movement = ExtResource("move")
+detect_range = 62.0
+lose_range = 80.0
+leash_range = 999.0
+attack_range = 2.85
+hitbox_reach = 3.0
+attack_cooldown = 0.0
+patrol_radius = 1.5
+patrol_wait_min = 1.5
+patrol_wait_max = 3.0
+patrol_speed_scale = 0.32
+stagger_on_hit = false
+wind_multiplier = 0.0
+stagger_on_wind = false
+corpse_time = 2.5

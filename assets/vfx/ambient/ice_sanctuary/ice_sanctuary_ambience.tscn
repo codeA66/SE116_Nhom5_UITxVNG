@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/vfx/ambient/ice_sanctuary/ice_sanctuary_ambience.gd" id="script"]
+[ext_resource type="Shader" path="res://assets/vfx/ambient/ice_sanctuary/shaders/arctic_aurora_sky.gdshader" id="sky_shader"]
+[ext_resource type="Texture2D" path="res://assets/models/map_ice/boss_arena/textures/aurora_backdrop.png" id="aurora_tex"]
+[ext_resource type="Shader" path="res://assets/vfx/ambient/ice_sanctuary/shaders/glacier_ice_floor.gdshader" id="floor_shader"]
+[ext_resource type="Shader" path="res://assets/vfx/ambient/ice_sanctuary/shaders/ice_rune_glow.gdshader" id="rune_shader"]
+[ext_resource type="Shader" path="res://entities/bosses/ice/frostguard_jarl/fx/shaders/ice_crystal_weapon.gdshader" id="crystal_shader"]
+
+[sub_resource type="ShaderMaterial" id="SkyMaterial"]
+shader = ExtResource("sky_shader")
+shader_parameter/aurora_painting = ExtResource("aurora_tex")
+shader_parameter/exposure = 0.92
+shader_parameter/drift_amount = 0.018
+shader_parameter/drift_speed_mult = 1.0
+shader_parameter/aurora_intensity = 0.28
+shader_parameter/aurora_speed = 0.55
+shader_parameter/frost_darken = 0.0
+shader_parameter/aurora_color_a = Color(0.12, 0.92, 0.72, 1)
+shader_parameter/aurora_color_b = Color(0.18, 0.66, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="IceFloorMaterial"]
+shader = ExtResource("floor_shader")
+shader_parameter/ice_tint = Color(0.14, 0.28, 0.46, 1)
+shader_parameter/crack_deep_color = Color(0.03, 0.08, 0.18, 1)
+shader_parameter/crack_glow_color = Color(0.1, 0.32, 0.5, 1)
+shader_parameter/sparkle_color = Color(0.78, 0.92, 1, 1)
+shader_parameter/vertex_color_weight = 0.76
+shader_parameter/crack_scale = 0.24
+shader_parameter/crack_strength = 0.42
+shader_parameter/glow_strength = 0.035
+shader_parameter/fresnel_strength = 0.16
+shader_parameter/sparkle_density = 18.0
+shader_parameter/sparkle_strength = 0.52
+shader_parameter/base_roughness = 0.34
+
+[sub_resource type="StandardMaterial3D" id="IceCrackMaterial"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_color = Color(0.55, 0.72, 0.88, 1)
+roughness = 0.28
+emission_enabled = true
+emission = Color(0.06, 0.22, 0.38, 1)
+emission_energy_multiplier = 0.14
+
+[sub_resource type="ShaderMaterial" id="RuneMaterial"]
+shader = ExtResource("rune_shader")
+shader_parameter/core_color = Color(0.12, 0.72, 0.96, 1)
+shader_parameter/highlight_color = Color(0.56, 0.9, 1, 1)
+shader_parameter/vertex_color_weight = 0.65
+shader_parameter/emission_strength = 0.62
+shader_parameter/pulse_speed = 1.35
+shader_parameter/pulse_amount = 0.14
+
+[sub_resource type="ShaderMaterial" id="CrystalMaterial"]
+shader = ExtResource("crystal_shader")
+shader_parameter/core_color = Color(0.16, 0.63, 1, 1)
+shader_parameter/edge_color = Color(0.68, 0.93, 1, 1)
+shader_parameter/deep_color = Color(0.05, 0.24, 0.56, 1)
+shader_parameter/vertex_color_weight = 0.78
+shader_parameter/fresnel_power = 2.4
+shader_parameter/fresnel_strength = 1.25
+shader_parameter/emission_strength = 0.75
+shader_parameter/shimmer_speed = 1.5
+shader_parameter/shimmer_amount = 0.14
+shader_parameter/roughness_value = 0.14
+shader_parameter/metallic_value = 0.08
+shader_parameter/conjure_progress = 1.0
+
+[sub_resource type="ParticleProcessMaterial" id="SnowProcess"]
+emission_shape = 3
+emission_box_extents = Vector3(18, 6, 20)
+direction = Vector3(0.45, -0.35, 0.2)
+spread = 28.0
+initial_velocity_min = 0.8
+initial_velocity_max = 2.0
+gravity = Vector3(0, -0.35, 0)
+scale_min = 0.55
+scale_max = 1.2
+
+[sub_resource type="StandardMaterial3D" id="SnowMeshMat"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.84, 0.96, 1, 0.68)
+transparency = 1
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="SnowQuad"]
+material = SubResource("SnowMeshMat")
+size = Vector2(0.11, 0.11)
+
+[sub_resource type="ParticleProcessMaterial" id="BlizzardProcess"]
+particle_flag_align_y = true
+emission_shape = 3
+emission_box_extents = Vector3(22, 9, 22)
+direction = Vector3(0.86, -0.32, 0.36)
+spread = 16.0
+initial_velocity_min = 14.0
+initial_velocity_max = 23.0
+gravity = Vector3(0, -1.2, 0)
+scale_min = 0.65
+scale_max = 1.45
+
+[node name="IceSanctuaryAmbience" type="Node3D"]
+script = ExtResource("script")
+sky_material = SubResource("SkyMaterial")
+ice_floor_material = SubResource("IceFloorMaterial")
+crack_material = SubResource("IceCrackMaterial")
+rune_material = SubResource("RuneMaterial")
+crystal_material = SubResource("CrystalMaterial")
+snow_particle_count = 48
+
+[node name="ArcticSnowMotes" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
+cast_shadow = 0
+amount = 48
+lifetime = 6.0
+preprocess = 2.0
+visibility_aabb = AABB(-24, -8, -30, 48, 18, 60)
+process_material = SubResource("SnowProcess")
+draw_pass_1 = SubResource("SnowQuad")
+
+[node name="BlizzardGusts" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 8, -4)
+visible = false
+cast_shadow = 0
+emitting = false
+amount = 120
+lifetime = 2.2
+visibility_aabb = AABB(-26, -10, -30, 56, 20, 60)
+process_material = SubResource("BlizzardProcess")
+draw_pass_1 = SubResource("SnowQuad")
+
+[node name="LowFrostMist" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+visible = false
+cast_shadow = 0
+emitting = false
+amount = 22
+lifetime = 4.6
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.7
+emission_ring_radius = 17.5
+emission_ring_inner_radius = 11.5
+direction = Vector3(0.85, 0.08, 0.35)
+spread = 24.0
+gravity = Vector3(0, 0.06, 0)
+initial_velocity_min = 1.6
+initial_velocity_max = 3.4
+scale_amount_min = 0.85
+scale_amount_max = 1.65

@@ -35,6 +35,7 @@ func physics_update(delta: float) -> void:
 		_slammed = true
 		var butt_pt := bird.field.floor_at(bird.pose.axe_end())
 		var boss_floor := bird.field.floor_at(bird.global_position)
+		bird.play_sfx_at(&"resonance_slam_wave", boss_floor, 0.0, 1.0, 0.0, false)
 		bird.field.command_pulse(butt_pt)
 		bird.field.effect(PyralonFireFx.Kind.RESONANCE_WAVE, boss_floor, Vector3.ZERO, Vector2.ONE * minf(config.resonance_push_radius, 28.0), 0.72)
 		bird.field.push_target_outward(boss_floor, config.resonance_push_radius, config.resonance_push_speed)

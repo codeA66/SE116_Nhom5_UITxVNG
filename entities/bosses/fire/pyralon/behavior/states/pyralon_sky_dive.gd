@@ -15,6 +15,7 @@ var _phase_time: float = 0.0
 var _dive_index: int = 0
 var _wind_pushed: bool = false
 var _sky_hidden: bool = false
+var _launch_beat_index: int = 0
 var _current_radius: float = 3.0
 var _target_spot: Vector3 = Vector3.ZERO
 var _warning_fx: PyralonFireFx
@@ -33,11 +34,13 @@ func enter(previous: StringName) -> void:
 	_dive_index = 0
 	_wind_pushed = false
 	_sky_hidden = false
+	_launch_beat_index = 0
 	_warning_fx = null
 	_visual.position = Vector3.ZERO
 	animator.play(PyralonRig.SKY_LAUNCH, 0.0)
 	animator.seek(0.0, true)
 	bird.pose.update_bones()
+	bird.play_sfx(&"wing_beat_heavy")
 
 
 func exit() -> void:
@@ -70,9 +73,16 @@ func _step_launch(delta: float, config: PyralonData) -> void:
 	tick_pose(delta)
 	var blast_time := LAUNCH_DURATION * PyralonRig.SKY_LAUNCH_BLAST
 	stay_in_place(delta, bird.pose.displacement().y > 0.14 or _phase_time >= blast_time)
+	if _launch_beat_index == 0 and _phase_time >= 0.65:
+		_launch_beat_index = 1
+		bird.play_sfx(&"wing_beat_heavy")
+	elif _launch_beat_index == 1 and _phase_time >= 1.28:
+		_launch_beat_index = 2
+		bird.play_sfx(&"wing_beat_heavy", 0.5, 1.06)
 	if not _wind_pushed and _phase_time >= blast_time:
 		_wind_pushed = true
 		var floor_pt := bird.field.floor_at(bird.global_position)
+		bird.play_sfx_at(&"wind_push_blast", floor_pt)
 		bird.field.effect(PyralonFireFx.Kind.WIND_PUSH_RING, floor_pt, Vector3.ZERO, Vector2.ONE * config.sky_launch_wind_radius, 0.56)
 		bird.field.push_target_outward(floor_pt, config.sky_launch_wind_radius, config.sky_launch_push_speed)
 		ScreenShake.add_trauma_at(0.28, floor_pt, 6.0, 16.0)
@@ -109,6 +119,7 @@ func _begin_warn(config: PyralonData) -> void:
 	_target_spot = _sample_target_floor()
 	var fx_kind := PyralonFireFx.Kind.CROSSHAIR_WARNING if is_final else PyralonFireFx.Kind.DIVE_WARNING
 	_warning_fx = bird.field.effect(fx_kind, _target_spot, Vector3.ZERO, Vector2.ONE * _current_radius, warn_dur + config.sky_dive_drop_time)
+	bird.play_sfx_at(&"skydive_warn", _target_spot, 0.0, 0.88 if is_final else 1.04, 0.0, false)
 
 
 func _step_warn(delta: float, config: PyralonData) -> void:
@@ -143,6 +154,8 @@ func _begin_drop(config: PyralonData) -> void:
 	animator.play(PyralonRig.SKY_DIVE_LAND, 0.0)
 	animator.seek(0.0, true)
 	bird.pose.update_bones()
+	var is_final := _dive_index >= config.sky_dive_count - 1
+	bird.play_sfx_at(&"skydive_final_meteor" if is_final else &"skydive_impact", _target_spot, 0.0, 1.0, 0.0, false)
 
 
 func _step_drop(_delta: float, config: PyralonData) -> void:
@@ -197,6 +210,7 @@ func _begin_reascent() -> void:
 	_phase = Phase.REASCENT
 	_phase_time = 0.0
 	bird.set_air_pose(true)
+	bird.play_sfx(&"wing_beat_heavy", 0.0, 1.12)
 	animator.play(PyralonRig.SKY_REASCENT, 0.0)
 	animator.seek(0.0, true)
 	bird.pose.update_bones()

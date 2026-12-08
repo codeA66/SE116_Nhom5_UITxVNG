@@ -41,6 +41,9 @@ signal enemy_damage_confirmed(hurtbox: HurtboxComponent, position: Vector3, dire
 ## Hiệu ứng trúng riêng của loại tên này (gốc scene là ArrowImpact); để trống = hiệu ứng tên mặc định của CombatFx
 @export var impact_scene: PackedScene
 
+## Danh sách tĩnh các mũi tên đang bay để Boss/AI đọc trực tiếp không cần quét group mỗi frame.
+static var active_arrows: Array[ArrowProjectile] = []
+
 var _attack: AttackData
 var _damage: int = 0
 var _velocity: Vector3
@@ -48,6 +51,7 @@ var _remaining: float
 var _source: Node3D
 var _previous_position: Vector3
 var _traveled: float = 0.0
+var _dodged_rids: Array[RID] = []
 ## > 0: đã trúng / hết tầm, đang cho vệt tắt dần
 var _fade_left: float = 0.0
 var _fading: bool = false
@@ -57,6 +61,9 @@ var _visual_trail_length: float = 0.0
 var _reported_enemy_damage: bool = false
 var _damage_being_applied: DamageInfo
 var _confirmed_damage: int = 0
+var _deflected: bool = false
+var _deflect_vel: Vector3 = Vector3.ZERO
+var _deflect_left: float = 0.0
 ## Truy vấn quét khối cầu tạo một lần, mỗi frame chỉ đổi vị trí / quãng (không cấp phát trong vòng lặp nóng)
 var _sweep: PhysicsShapeQueryParameters3D
 var _sweep_shape: SphereShape3D
@@ -90,6 +97,9 @@ func launch(attack: AttackData, speed: float, lifetime: float, direction: Vector
 	_previous_position = origin
 	_traveled = 0.0
 	_fading = false
+	_deflected = false
+	_deflect_vel = Vector3.ZERO
+	_deflect_left = 0.0
 	_visual_trail_length = 0.0
 	_reported_enemy_damage = false
 	set_default_visual_enabled(true)
@@ -98,12 +108,27 @@ func launch(attack: AttackData, speed: float, lifetime: float, direction: Vector
 	_set_trail_length(0.0)
 	_sweep_shape.radius = maxf(hit_radius, 0.001)
 	_sweep.collision_mask = target_mask
+	_dodged_rids.clear()
 	_sweep.exclude = [(source as CollisionObject3D).get_rid()] if source is CollisionObject3D else []
 	look_at(global_position + direction, Vector3.UP, true)
 	reset_physics_interpolation()
 	for particles in flight_particles:
 		particles.restart()
+	if not active_arrows.has(self):
+		active_arrows.append(self)
 	set_physics_process(true)
+
+
+func _exit_tree() -> void:
+	active_arrows.erase(self)
+
+
+func is_in_flight() -> bool:
+	return is_physics_processing() and not _fading and not _deflected
+
+
+func get_flight_direction() -> Vector3:
+	return _velocity.normalized() if not _velocity.is_zero_approx() else Vector3.ZERO
 
 
 ## Đòn của lượt bắn hiện tại (người bắn đọc hitstop khi tên gây sát thương thật)
@@ -112,6 +137,16 @@ func get_attack() -> AttackData:
 
 
 func _physics_process(delta: float) -> void:
+	if _deflected:
+		_deflect_left -= delta
+		_deflect_vel.y -= 24.0 * delta
+		global_position += _deflect_vel * delta
+		_model.rotation_degrees += Vector3(680.0, 260.0, 420.0) * delta
+		if _deflect_left <= 0.0:
+			_model.rotation_degrees = Vector3.ZERO
+			_deflected = false
+			_finish()
+		return
 	if _fading:
 		_update_fade(delta)
 		return
@@ -119,8 +154,13 @@ func _physics_process(delta: float) -> void:
 	var query := PhysicsRayQueryParameters3D.create(_previous_position, next, collision_mask)
 	query.collide_with_areas = true
 	query.hit_from_inside = true
+	var exclude_rids: Array[RID] = []
 	if is_instance_valid(_source) and _source is CollisionObject3D:
-		query.exclude = [(_source as CollisionObject3D).get_rid()]
+		exclude_rids.append((_source as CollisionObject3D).get_rid())
+	if not _dodged_rids.is_empty():
+		exclude_rids.append_array(_dodged_rids)
+	query.exclude = exclude_rids
+	_sweep.exclude = exclude_rids
 	var space := get_world_3d().direct_space_state
 	var result := space.intersect_ray(query)
 	# Quái chạm khối cầu trước khi tia mỏng chạm thứ gì (kể cả tường) thì tính trúng quái
@@ -139,9 +179,33 @@ func _physics_process(delta: float) -> void:
 		if hurtbox == null and collider:
 			hurtbox = collider.get_node_or_null(^"HurtboxComponent") as HurtboxComponent
 		if hurtbox:
-			var source: Node = _source if is_instance_valid(_source) else null
 			var flight_direction: Vector3 = _velocity.normalized()
+			var element_id: StringName = get_meta(&"fusion_element_id", &"")
+			if hurtbox.owner != null and hurtbox.owner.has_method(&"try_proactive_arrow_dodge") and bool(hurtbox.owner.call(&"try_proactive_arrow_dodge", self, flight_direction)):
+				# Boss chủ động né tên thành công ngay trước lúc va chạm: cho mũi tên bay vút qua sạch sẽ 0 sát thương.
+				_dodged_rids.append(hurtbox.get_rid())
+				if hurtbox.owner is CollisionObject3D:
+					_dodged_rids.append((hurtbox.owner as CollisionObject3D).get_rid())
+				_traveled += global_position.distance_to(next)
+				global_position = next
+				_previous_position = next
+				_remaining -= delta
+				_set_trail_length(_traveled)
+				if _remaining <= 0.0:
+					_start_fade()
+				return
+			if hurtbox.owner != null and hurtbox.owner.has_method(&"handle_shield_arrow_hit") and bool(hurtbox.owner.call(&"handle_shield_arrow_hit", self, hit_position, flight_direction, element_id)):
+				active_arrows.erase(self)
+				_deflected = true
+				_deflect_left = 0.55
+				_deflect_vel = Vector3(-flight_direction.x * 4.5, 11.5, -flight_direction.z * 4.5)
+				global_position = hit_position - flight_direction * 0.15
+				_trail.visible = false
+				_stop_flight_particles()
+				return
+			var source: Node = _source if is_instance_valid(_source) else null
 			var info: DamageInfo = DamageInfo.new(_damage, _attack.damage_type, flight_direction * _attack.knockback, source)
+			info.set_meta(&"from_arrow", true)
 			info.set_contact(hit_position, flight_direction)
 			info.apply_weapon_damage_bonus(self)
 			_apply_arrow_hit(hurtbox, info)
@@ -220,11 +284,17 @@ func _sweep_targets(space: PhysicsDirectSpaceState3D, motion: Vector3) -> Dictio
 
 ## ObjectPool gọi khi nhả về
 func pool_released() -> void:
+	active_arrows.erase(self)
+	_dodged_rids.clear()
 	set_physics_process(false)
+	_deflected = false
+	_fading = false
+	_model.rotation_degrees = Vector3.ZERO
 	_stop_flight_particles()
 
 
 func _start_fade() -> void:
+	active_arrows.erase(self)
 	_model.visible = false
 	_stop_flight_particles()
 	_fading = true
@@ -269,6 +339,8 @@ func _stop_flight_particles() -> void:
 
 
 func _finish() -> void:
+	active_arrows.erase(self)
+	_dodged_rids.clear()
 	set_physics_process(false)
 	_fading = false
 	_trail.visible = false

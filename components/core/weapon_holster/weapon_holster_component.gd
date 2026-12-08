@@ -61,6 +61,16 @@ func _on_state_changed(_from: StringName, to: StringName) -> void:
 			_sheathe_timer.start(sheathe_delay)
 
 
+## Rút kiếm lên tay trong thời gian ngắn ngoài state Attack (dùng khi Kiếm Lửa phá băng phong ấn).
+func force_draw_temporarily(duration: float = 0.7) -> void:
+	if weapon == null or _hand_parent == null:
+		return
+	_sheathe_timer.stop()
+	_set_drawn(true)
+	if duration > 0.0:
+		_sheathe_timer.start(duration)
+
+
 func _set_drawn(value: bool) -> void:
 	if drawn == value:
 		return

@@ -232,6 +232,16 @@ func _sync_zone_music() -> void:
 	_zone_music.follow_track(track, fade_duration)
 
 
+func acquire_boss_music(owner_id: int, fade_sec: float = 0.6) -> void:
+	if _zone_music != null:
+		_zone_music.acquire_boss_music(owner_id, fade_sec)
+
+
+func release_boss_music(owner_id: int, fade_sec: float = 1.0) -> void:
+	if _zone_music != null:
+		_zone_music.release_boss_music(owner_id, fade_sec)
+
+
 ## Hồi sinh tại checkpoint gần nhất (kể cả khi đang ở khu khác); chưa có checkpoint thì về khu đầu game
 func respawn_at_checkpoint() -> void:
 	if _busy:

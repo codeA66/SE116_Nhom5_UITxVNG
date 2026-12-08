@@ -25,6 +25,8 @@ var _introduced: bool = false
 var _death_emitted: bool = false
 
 @onready var vfx: WindRhinoVfx = $WindRhinoVfx
+@onready var sfx: ActionSfxComponent = get_node_or_null(^"ActionSfxComponent") as ActionSfxComponent
+@onready var boss_music: BossMusicComponent = get_node_or_null(^"BossMusicComponent") as BossMusicComponent
 @onready var introduction: CameraCutscene = $Introduction
 @onready var death_framing: CameraCutscene = $DeathFraming
 
@@ -41,6 +43,7 @@ func _ready() -> void:
 	if death_framing != null and death_framing.data != null:
 		death_base_offset = death_framing.data.shot_offset
 	vfx.setup(_rig, model)
+	call_deferred(&"_sync_initial_music")
 
 
 func intro_pending() -> bool:
@@ -169,12 +172,14 @@ func play_lab_move(move_id: StringName, viewer: Node3D) -> bool:
 		return true
 	if move_id == MOVE_DEATH_PREVIEW:
 		stop_lab_move()
+		stop_boss_music()
 		_preview_active = true
 		_preview_saved_ai_target = target
 		target = viewer
 		set_physics_process(true)
 		state_machine.transition_to(EnemyState.DEAD)
 		return true
+	start_boss_music()
 	return super(move_id, viewer)
 
 
@@ -205,7 +210,40 @@ func finish_death_preview() -> void:
 	complete_skill(null, true, true)
 
 
+func play_sfx(event: StringName, volume_offset_db: float = 0.0) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play(event, volume_offset_db)
+
+
+func stop_sfx(event: StringName) -> void:
+	if sfx != null:
+		sfx.stop(event)
+
+
+func stop_all_sfx() -> void:
+	if sfx != null:
+		sfx.stop_all()
+
+
+func start_boss_music(fade_override: float = -1.0) -> bool:
+	if boss_music == null:
+		return false
+	return boss_music.play_phase(0, fade_override)
+
+
+func stop_boss_music(fade_override: float = -1.0) -> void:
+	if boss_music != null:
+		boss_music.stop_music(fade_override)
+
+
+func stop_lab_move() -> void:
+	stop_all_sfx()
+	super()
+
+
 func reset_combat() -> void:
+	stop_all_sfx()
 	cancel_introduction()
 	if death_framing != null and death_framing.is_processing():
 		death_framing.cancel_playback()
@@ -216,11 +254,24 @@ func reset_combat() -> void:
 
 
 func _on_died() -> void:
+	stop_boss_music()
 	_area_speed_factors.clear()
 	_area_speed_factor = 1.0
 	_death_emitted = false
 	# Ghi đè Enemy._on_died để giữ khung hình zoom animation `Dead` trọn vẹn trước khi Encounter mở cửa & rơi chìa.
 	state_machine.transition_to(EnemyState.DEAD)
+
+
+func _sync_initial_music() -> void:
+	if not is_inside_tree() or process_mode == Node.PROCESS_MODE_DISABLED or is_dead():
+		return
+	start_boss_music()
+
+
+func _on_target_entered(body: Node3D) -> void:
+	super(body)
+	if not is_dead():
+		start_boss_music()
 
 
 func _on_reset_visuals() -> void:

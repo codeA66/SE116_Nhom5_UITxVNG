@@ -255,6 +255,9 @@ func set_stage_preview(s_axe: float, s_body: float, s_head: float, s_wings: floa
 func cancel_preview() -> void:
 	if not _playing:
 		return
+	var boss := get_parent() as Pyralon
+	if boss:
+		boss.stop_sfx(&"p2_ashen_ignite")
 	_staging = false
 	_defer_transform = false
 	set_process(false)
@@ -287,6 +290,9 @@ func _start_sequence() -> void:
 	if animator.has_animation(&"Idle2"):
 		animator.play(&"Idle2", 0.15)
 		animator.speed_scale = 0.65
+	var boss := get_parent() as Pyralon
+	if boss:
+		boss.play_sfx(&"p2_ashen_ignite", 0.0, 1.0, 0.0, false)
 	set_process(true)
 
 

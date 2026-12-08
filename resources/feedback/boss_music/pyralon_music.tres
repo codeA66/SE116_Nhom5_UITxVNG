@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossMusicSet" format=3]
+
+[ext_resource type="Script" path="res://components/feedback/player_juice/boss_music/boss_music_set.gd" id="1_set"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/bosses/zone_2_fire/pyralon_phase1_theme.ogg" id="2_p1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/bosses/zone_2_fire/pyralon_phase2_theme.ogg" id="3_p2"]
+
+[resource]
+script = ExtResource("1_set")
+phases = Array[AudioStream]([ExtResource("2_p1"), ExtResource("3_p2")])
+volume_db = -3.5
+phase_volumes_db = PackedFloat32Array(0, 0.5)
+fade_in_sec = 0.9
+crossfade_sec = 1.2
+fade_out_sec = 2.0

@@ -19,6 +19,7 @@ var _last_window: Vector2
 var _hit_center: Vector3
 var _hit_size: Vector3
 var _sweep_aim: Vector3
+var _windup_sfx_idx: int = -1
 
 
 func enter(_previous: StringName) -> void:
@@ -30,6 +31,7 @@ func enter(_previous: StringName) -> void:
 	_animation.speed_scale = 1.0
 	_complete = false
 	_cast = false
+	_windup_sfx_idx = -1
 	_trail_at = _elephant.global_position
 	_elephant.face_instantly(_elephant.direction_to_target())
 	_sweep_aim = _elephant.global_position + _elephant.get_facing_direction()
@@ -53,12 +55,19 @@ func enter(_previous: StringName) -> void:
 		for window: Vector2 in _skill.windups:
 			before_hit += maxf(0.0, minf(window.y, _skill.active_start) - window.x) * (1.0 / _skill.windup_speed - 1.0)
 		_elephant.lava.warn_stomp(_elephant.global_position, _skill.effect_radius, before_hit)
+		_elephant.play_sfx(&"stomp_charge")
+	elif _skill.kind == ElephantSkill.Kind.RAIN:
+		_elephant.play_sfx(&"trumpet_roar")
+	if _skill.kind in [ElephantSkill.Kind.SWEEP, ElephantSkill.Kind.STOMP, ElephantSkill.Kind.CHARGE]:
+		_elephant.play_sfx(&"molten_coat_ignite")
 	_elephant.skill_started.emit(_skill)
 
 
 func exit() -> void:
 	_animation.callback_mode_process = _animation_mode
 	_elephant.hitbox.cancel()
+	_elephant.stop_sfx(&"stomp_charge")
+	_elephant.stop_sfx(&"trunk_windup")
 	var hit := _elephant.attack_collision
 	hit.position = _hit_center
 	(hit.shape as BoxShape3D).size = _hit_size
@@ -82,9 +91,13 @@ func physics_update(delta: float) -> void:
 	var frame := _animation.current_animation_position
 	if _skill.kind == ElephantSkill.Kind.SWEEP:
 		_track_sweep(frame, delta)
-	for window: Vector2 in _skill.windups:
+	for w_idx: int in _skill.windups.size():
+		var window: Vector2 = _skill.windups[w_idx]
 		if frame >= window.x and frame < window.y:
 			speed = _skill.windup_speed
+			if _skill.kind == ElephantSkill.Kind.SWEEP and _windup_sfx_idx != w_idx:
+				_windup_sfx_idx = w_idx
+				_elephant.play_sfx(&"trunk_windup", 0.0, 0.08 if w_idx > 0 else 0.0)
 			break
 	_animation.advance(delta * speed)
 	if _skill.kind == ElephantSkill.Kind.RAIN:
@@ -113,6 +126,7 @@ func _start_clip(clip: StringName, blend: float = WarElephant.POSE_BLEND, start_
 
 
 func _start_charge_windup(run_phase: float) -> void:
+	_elephant.play_sfx(&"charge_snort")
 	if _animation.has_animation(WarElephant.CHARGE_WINDUP):
 		_start_clip(WarElephant.CHARGE_WINDUP, FIRST_WINDUP_BLEND, run_phase)
 	else:
@@ -132,6 +146,7 @@ func _rain() -> void:
 	if _clip != _skill.followup or _cast or _phase_time < _skill.cast_frame:
 		return
 	_cast = true
+	_elephant.play_sfx(&"rain_launch")
 	_elephant.lava.rain(_elephant.coat)
 
 
@@ -154,10 +169,16 @@ func _strike(frame: float) -> void:
 			var heading := (_sweep_aim - origin).slide(Vector3.UP).normalized()
 			if heading.dot(forward) <= 0.0:
 				heading = forward
+			_elephant.play_sfx_at(&"lava_wave_slash", origin)
+			_elephant.play_sfx_at(&"lava_wave_travel", origin)
 			_elephant.lava.send_wave(origin, heading)
 		ElephantSkill.Kind.STOMP:
+			_elephant.stop_sfx(&"stomp_charge")
+			_elephant.play_sfx_at(&"stomp_impact", _elephant.global_position)
 			_elephant.lava.erupt_all(_elephant.global_position, _skill)
 			ScreenShake.add_trauma(0.18)
+		ElephantSkill.Kind.CHARGE:
+			_elephant.play_sfx(&"charge_gore", 0.0, 0.0, 0.25)
 
 
 func _track_sweep(frame: float, delta: float) -> void:

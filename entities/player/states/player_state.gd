@@ -11,6 +11,8 @@ const DASH := &"Dash"
 const WIND_BLAST := &"WindBlast"
 const BOW_AIM := &"BowAim"
 const HURT := &"Hurt"
+const IMPALED := &"Impaled"
+const FROZEN := &"Frozen"
 const DEAD := &"Dead"
 const RESPAWN := &"Respawn"
 

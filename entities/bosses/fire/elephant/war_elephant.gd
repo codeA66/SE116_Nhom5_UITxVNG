@@ -36,6 +36,8 @@ var keep_test_corpse: bool
 @onready var introduction: CameraCutscene = $Introduction
 @onready var body_collision: CollisionShape3D = $CollisionShape3D
 @onready var attack_collision: CollisionShape3D = $Model/Hitbox/CollisionShape3D
+@onready var sfx: ActionSfxComponent = get_node_or_null(^"ActionSfxComponent") as ActionSfxComponent
+@onready var boss_music: BossMusicComponent = get_node_or_null(^"BossMusicComponent") as BossMusicComponent
 
 
 func _ready() -> void:
@@ -52,6 +54,9 @@ func _ready() -> void:
 	introduction.finished.connect(_finish_introduction)
 	_anim.animation_finished.connect(_on_intro_clip_finished)
 	body_collision.shape = body_collision.shape.duplicate()
+	if hurtbox != null:
+		hurtbox.hurt.connect(_on_hurt_sfx)
+	call_deferred(&"_sync_initial_music")
 
 
 func resists_knockback() -> bool:
@@ -76,7 +81,45 @@ func choose_skill() -> EnemySkillData:
 
 func begin_preview_skill(skill: EnemySkillData) -> void:
 	_preview_skill = true
+	start_boss_music()
 	begin_skill(skill)
+
+
+func play_sfx(event: StringName, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play(event, volume_offset_db, pitch_offset, min_interval)
+
+
+func play_sfx_at(event: StringName, world_pos: Vector3, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play_at(event, world_pos, volume_offset_db, pitch_offset, min_interval)
+
+
+func stop_sfx(event: StringName) -> void:
+	if sfx != null:
+		sfx.stop(event)
+
+
+func stop_all_sfx() -> void:
+	if sfx != null:
+		sfx.stop_all()
+
+
+func is_sfx_playing(event: StringName) -> bool:
+	return sfx != null and sfx.is_playing_event(event)
+
+
+func start_boss_music(fade_override: float = -1.0) -> bool:
+	if boss_music == null:
+		return false
+	return boss_music.play_phase(0, fade_override)
+
+
+func stop_boss_music(fade_override: float = -1.0) -> void:
+	if boss_music != null:
+		boss_music.stop_music(fade_override)
 
 
 func complete_skill(skill: EnemySkillData, completed: bool, cooldown_started: bool = false) -> void:
@@ -91,6 +134,9 @@ func complete_skill(skill: EnemySkillData, completed: bool, cooldown_started: bo
 
 
 func play_anim(clip: StringName) -> void:
+	# Không cho WildChase/WildIdle ghi đè clip `run`/`idle` lên chuỗi mở màn sleep -> wakeup -> fight idle01.
+	if _intro_stage > 0 and clip in [&"Idle", &"Walk", &"Run"]:
+		return
 	if auto_introduction and not _introduced and _intro_stage == 0 and clip in [&"Idle", &"Walk", &"Run"]:
 		super(SLEEP)
 	else:
@@ -98,13 +144,21 @@ func play_anim(clip: StringName) -> void:
 
 
 func move_toward_direction(direction: Vector3, delta: float) -> void:
-	super(Vector3.ZERO if auto_introduction and not _introduced else direction, delta)
+	var blocked := auto_introduction and not _introduced
+	super(Vector3.ZERO if blocked else direction, delta)
+	if not blocked and is_on_floor() and Vector2(velocity.x, velocity.z).length_squared() > 2.25:
+		var is_running := Vector2(velocity.x, velocity.z).length_squared() > 9.0
+		play_sfx(&"heavy_footstep", 0.0 if is_running else -3.0, 0.0, 0.44 if is_running else 0.85)
 
 
 func play_introduction(viewer: Player, manual: bool = false) -> void:
 	if _intro_stage > 0:
 		return
+	start_boss_music()
+	if not is_sfx_playing(&"sleep_breath"):
+		play_sfx(&"sleep_breath")
 	if viewer == null or get_viewport().get_camera_3d() == null:
+		stop_sfx(&"sleep_breath")
 		_introduced = not manual
 		return
 	_preview_intro = manual
@@ -118,6 +172,8 @@ func play_introduction(viewer: Player, manual: bool = false) -> void:
 
 
 func cancel_introduction() -> void:
+	stop_sfx(&"sleep_breath")
+	stop_sfx(&"wakeup_heave")
 	if _intro_stage == 0:
 		return
 	_intro_stage = 0
@@ -126,6 +182,8 @@ func cancel_introduction() -> void:
 
 func _wake() -> void:
 	_intro_stage = 2
+	stop_sfx(&"sleep_breath")
+	play_sfx(&"wakeup_heave")
 	_anim.play(WAKE, POSE_BLEND)
 
 
@@ -206,3 +264,26 @@ func _prepare_charge_windup() -> void:
 		library.add_animation(&"trunk_windup", running)
 		_anim.add_animation_library(CHARGE_WINDUP_LIBRARY, library)
 		break
+
+
+func _sync_initial_music() -> void:
+	if not is_inside_tree() or process_mode == Node.PROCESS_MODE_DISABLED or is_dead():
+		return
+	start_boss_music()
+
+
+func _on_target_entered(body: Node3D) -> void:
+	super(body)
+	if not is_dead():
+		start_boss_music()
+
+
+func _on_hurt_sfx(_info: DamageInfo, damage: int) -> void:
+	if damage > 0 and not is_dead():
+		play_sfx(&"armor_hit", 0.0, 0.0, 0.20)
+
+
+func _on_died() -> void:
+	stop_all_sfx()
+	stop_boss_music()
+	super()

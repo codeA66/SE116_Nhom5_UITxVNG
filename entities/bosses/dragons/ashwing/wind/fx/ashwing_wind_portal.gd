@@ -77,6 +77,8 @@ func open_portal() -> void:
 	_portal_mesh.show()
 	_portal_outer.show()
 	_portal_collar.show()
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"portal_open", _anchor_pos)
 	set_physics_process(true)
 
 
@@ -147,6 +149,8 @@ func _physics_process(delta: float) -> void:
 		if _rain_elapsed >= d.portal_rain_duration:
 			_volley_active = false
 			_portal_open = false
+			if is_instance_valid(_field.boss):
+				_field.boss.play_sfx_at(&"portal_close", _anchor_pos)
 
 	var target_alpha := 1.0 if _portal_open else 0.0
 	_portal_alpha = move_toward(_portal_alpha, target_alpha, delta * 3.8)
@@ -316,6 +320,8 @@ func _detonate_orb(slot: OrbSlot) -> void:
 	slot.burst_core.show()
 
 	_field.damage_sphere(slot.end_pos + Vector3.UP * 0.7, d.portal_orb_blast_radius, d.portal_orb_damage, d.portal_orb_knockback, slot.end_pos)
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"orb_drop_blast", slot.end_pos, 0.0, 0.0, 0.16)
 
 
 func _step_burst(slot: OrbSlot, delta: float) -> void:

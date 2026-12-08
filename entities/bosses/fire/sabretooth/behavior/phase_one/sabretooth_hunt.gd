@@ -10,6 +10,7 @@ var _speed: float
 
 func enter(_previous: StringName) -> void:
 	_actor = enemy as FireSabretooth
+	_actor.start_boss_music(0)
 	_gait = &""
 	_decision = 0.0
 	_direction = Vector3.ZERO
@@ -34,6 +35,8 @@ func physics_update(delta: float) -> void:
 		if _gait != &"Growling":
 			_actor.motion.play(&"Growling", _actor.profile.bridge_duration, true, false)
 			_gait = &"Growling"
+		if _actor.phase_one_stand_left > 0.25:
+			_actor.play_sfx(&"growl_idle", 0.0, 0.0, 4.5)
 		if _actor.phase_one_stand_left <= 0.0:
 			var side_skill := _actor.select_side_skill()
 			if side_skill:
@@ -74,5 +77,8 @@ func physics_update(delta: float) -> void:
 			_gait = clip
 	_direction = _actor.direction_to_target()
 	_actor.walk(_direction if _speed > 0.0 else Vector3.ZERO, _speed, delta)
-	if _speed <= 0.0:
+	if _speed > 0.2:
+		var step_interval := 0.34 if _gait == &"Run" else 0.56
+		_actor.play_sfx(&"footstep_run", 0.0 if _gait == &"Run" else -3.5, 0.0, step_interval)
+	elif _speed <= 0.0:
 		_actor.face_direction(_actor.direction_to_target(), delta)

@@ -132,8 +132,8 @@ extends Resource
 @export_range(2.0, 10.0, 0.2) var wing_wall_blast_radius: float = 5.0
 @export_range(1, 5, 1) var wing_wall_blast_damage: int = 1
 @export_range(0.0, 22.0, 0.5) var wing_wall_blast_knockback: float = 11.0
-## Số lưỡi gió lớn lướt mặt đất dội ngược từ tâm vụ nổ tường cho tới tường đối diện.
-@export_range(0, 7, 1) var wing_rebound_blade_count: int = 3
+## Số lưỡi gió lớn lướt mặt đất dội ngược từ tâm vụ nổ tường (0 = đã tắt).
+@export_range(0, 7, 1) var wing_rebound_blade_count: int = 0
 @export_range(10.0, 60.0, 2.0) var wing_rebound_spread_deg: float = 28.0
 @export_range(6.0, 30.0, 0.5) var wing_rebound_speed: float = 15.5
 @export_range(8.0, 55.0, 0.5) var wing_rebound_range: float = 44.0

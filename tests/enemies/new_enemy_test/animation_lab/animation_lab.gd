@@ -279,6 +279,11 @@ func _replace_enemy(scene: PackedScene) -> void:
 			for move: Dictionary in wind_beast.get_lab_moves():
 				_menu.add_move(move[&"id"], move[&"title"])
 			wind_beast.preview_finished.connect(_on_pyralon_move_finished)
+		elif _controlled.has_method(&"get_lab_moves") and _controlled.has_method(&"play_lab_move"):
+			for move: Dictionary in _controlled.call(&"get_lab_moves"):
+				_menu.add_move(move[&"id"], move[&"title"])
+			if _controlled.has_signal(&"preview_finished"):
+				_controlled.connect(&"preview_finished", _on_pyralon_move_finished)
 		_set_ai(false)
 		if phase:
 			await get_tree().physics_frame
@@ -657,6 +662,13 @@ func _play_move(id: StringName, title: String) -> void:
 			_manual_move = true
 			_menu.set_playing(StringName(title))
 		return
+	if _controlled != null and _controlled.has_method(&"play_lab_move"):
+		_stop_manual_move()
+		_reset_preview(false)
+		if bool(_controlled.call(&"play_lab_move", id, player)):
+			_manual_move = true
+			_menu.set_playing(StringName(title))
+		return
 	var elephant := _controlled as WarElephant
 	if not elephant:
 		return
@@ -708,6 +720,9 @@ func _stop_manual_move() -> void:
 	var wind_beast := _controlled as WindBeastBoss
 	if wind_beast and wind_beast.is_previewing_move():
 		wind_beast.stop_lab_move()
+		_manual_move = false
+	elif _controlled != null and _controlled.has_method(&"stop_lab_move") and _controlled.has_method(&"is_previewing_move") and bool(_controlled.call(&"is_previewing_move")):
+		_controlled.call(&"stop_lab_move")
 		_manual_move = false
 	var elephant := _controlled as WarElephant
 	if not elephant:

@@ -1,0 +1,150 @@
+[gd_resource type="Resource" script_class="ActionSfxSet" format=3 uid="uid://ck5lbbj3pd1gj"]
+
+[ext_resource type="Script" uid="uid://icsv26kxpalm" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+[ext_resource type="AudioStream" uid="uid://4rqjv7fc735h" path="res://assets/audio/sfx/bosses/ashwing/core/dragon_roar.ogg" id="2_roar"]
+[ext_resource type="AudioStream" uid="uid://dvrqcgs314xvl" path="res://assets/audio/sfx/bosses/ashwing/core/cyclone_charge.ogg" id="3_cyc_chg"]
+[ext_resource type="AudioStream" uid="uid://dk2lii5nliweb" path="res://assets/audio/sfx/bosses/ashwing/core/cyclone_burst.ogg" id="4_cyc_bst"]
+[ext_resource type="AudioStream" uid="uid://bg0hiqunmv1o8" path="res://assets/audio/sfx/bosses/ashwing/core/wing_flap.ogg" id="5_flap"]
+[ext_resource type="AudioStream" uid="uid://bdflh25yk53i3" path="res://assets/audio/sfx/bosses/ashwing/core/wing_gust.ogg" id="6_gust"]
+[ext_resource type="AudioStream" uid="uid://drhpw6oua1ov7" path="res://assets/audio/sfx/bosses/ashwing/aerial/portal_open.ogg" id="7_portal"]
+[ext_resource type="AudioStream" uid="uid://crk3ivx3c5thj" path="res://assets/audio/sfx/bosses/ashwing/aerial/orb_drop_blast.ogg" id="8_orb_drop"]
+[ext_resource type="AudioStream" uid="uid://c3w24ub7jy465" path="res://assets/audio/sfx/bosses/ashwing/aerial/tornado_warn.ogg" id="9_tor_warn"]
+[ext_resource type="AudioStream" uid="uid://dwxhkeontlrd6" path="res://assets/audio/sfx/bosses/ashwing/aerial/tornado_erupt.ogg" id="10_tor_erupt"]
+[ext_resource type="AudioStream" uid="uid://buqucu15fmbo" path="res://assets/audio/sfx/bosses/ashwing/aerial/wing_charge.ogg" id="11_wing_chg"]
+[ext_resource type="AudioStream" uid="uid://bpw2lr7tvi4t5" path="res://assets/audio/sfx/bosses/ashwing/aerial/wing_bolt_fire.ogg" id="12_wing_bolt"]
+[ext_resource type="AudioStream" uid="uid://c7b4vfa7qxqer" path="res://assets/audio/sfx/bosses/ashwing/strikes/bite_charge.ogg" id="13_bite_chg"]
+[ext_resource type="AudioStream" uid="uid://cypfglbnh38lk" path="res://assets/audio/sfx/bosses/ashwing/strikes/bite_cone_slam.ogg" id="14_bite_slam"]
+[ext_resource type="AudioStream" uid="uid://son1un50ughy" path="res://assets/audio/sfx/bosses/ashwing/strikes/beam_charge.ogg" id="15_beam_chg"]
+[ext_resource type="AudioStream" uid="uid://cd2l1haeuw8ue" path="res://assets/audio/sfx/bosses/ashwing/strikes/beam_fire.ogg" id="16_beam_fire"]
+[ext_resource type="AudioStream" uid="uid://d10wwvlvucf72" path="res://assets/audio/sfx/bosses/ashwing/strikes/orb_split.ogg" id="17_orb_split"]
+[ext_resource type="AudioStream" uid="uid://bdj47jsmv2r2d" path="res://assets/audio/sfx/bosses/ashwing/strikes/wall_wind_blast.ogg" id="18_wall_blast"]
+[ext_resource type="AudioStream" uid="uid://c6fad573rnsfq" path="res://assets/audio/sfx/bosses/ashwing/core/cyclone_settle.ogg" id="19_cyc_settle"]
+[ext_resource type="AudioStream" uid="uid://cdeqi8frl2flr" path="res://assets/audio/sfx/bosses/ashwing/dissipate/portal_close.ogg" id="20_portal_close"]
+[ext_resource type="AudioStream" uid="uid://dr4ii23s3prgk" path="res://assets/audio/sfx/bosses/ashwing/dissipate/tornado_dissipate.ogg" id="21_tor_diss"]
+[ext_resource type="AudioStream" uid="uid://dj3w51d8e666j" path="res://assets/audio/sfx/bosses/ashwing/dissipate/cone_dissipate.ogg" id="22_cone_diss"]
+[ext_resource type="AudioStream" uid="uid://1vh2jiytdrtk" path="res://assets/audio/sfx/bosses/ashwing/dissipate/orb_vanish.ogg" id="23_orb_vanish"]
+[ext_resource type="AudioStream" uid="uid://dx4tf4t0y25hu" path="res://assets/audio/sfx/bosses/ashwing/dissipate/blade_shatter.ogg" id="24_blade_shatter"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/upgraded/wing_bolt_fire_v2.ogg" id="25_wing_bolt_v2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/upgraded/p2_tornado_merge.ogg" id="26_torn_merge"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/upgraded/p2_tornado_apex.ogg" id="27_torn_apex"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/upgraded/p2_orb_miniblast.ogg" id="28_orb_mini"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/upgraded/p2_laser_ricochet.ogg" id="29_ricochet"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/prison/p2_hex_orbit_lock.ogg" id="30_hex_lock"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/prison/p2_hex_wall_shatter.ogg" id="31_hex_shatter"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/prison/p2_sky_pillar_charge.ogg" id="32_pillar_chg"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/prison/p2_sky_pillar_blast.ogg" id="33_pillar_blast"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/spirit_core/p2_mist_exhale.ogg" id="34_mist"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/spirit_core/p2_weapon_summon.ogg" id="35_summon_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/spirit_core/p2_weapon_summon_v2.ogg" id="36_summon_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/spirit_core/p2_spirit_slash.ogg" id="37_slash_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/spirit_core/p2_spirit_slash_v2.ogg" id="38_slash_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/spirit_core/p2_weapons_dissolve.ogg" id="39_dissolve"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/spirit_strikes/p2_sword_plunge.ogg" id="40_plunge"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/spirit_strikes/p2_spear_dash.ogg" id="41_spear"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/spirit_strikes/p2_bow_draw.ogg" id="42_bow_draw"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/spirit_strikes/p2_bow_release.ogg" id="43_bow_rel"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/tail_death/p2_tail_charge_zap.ogg" id="44_tail_zap"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/tail_death/p2_shuriken_warn.ogg" id="45_shur_warn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/tail_death/p2_shuriken_dome.ogg" id="46_shur_dome"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/tail_death/p2_petrify_statue.ogg" id="47_petrify"]
+
+[resource]
+script = ExtResource("1_set")
+streams = Dictionary[StringName, AudioStream]({
+&"beam_charge": ExtResource("15_beam_chg"),
+&"beam_fire": ExtResource("16_beam_fire"),
+&"bite_charge": ExtResource("13_bite_chg"),
+&"bite_cone_slam": ExtResource("14_bite_slam"),
+&"blade_shatter": ExtResource("24_blade_shatter"),
+&"cone_dissipate": ExtResource("22_cone_diss"),
+&"cyclone_burst": ExtResource("4_cyc_bst"),
+&"cyclone_charge": ExtResource("3_cyc_chg"),
+&"cyclone_settle": ExtResource("19_cyc_settle"),
+&"dragon_roar": ExtResource("2_roar"),
+&"orb_drop_blast": ExtResource("8_orb_drop"),
+&"orb_split": ExtResource("17_orb_split"),
+&"orb_vanish": ExtResource("23_orb_vanish"),
+&"p2_bow_draw": ExtResource("42_bow_draw"),
+&"p2_bow_release": ExtResource("43_bow_rel"),
+&"p2_hex_orbit_lock": ExtResource("30_hex_lock"),
+&"p2_hex_wall_shatter": ExtResource("31_hex_shatter"),
+&"p2_laser_ricochet": ExtResource("29_ricochet"),
+&"p2_mist_exhale": ExtResource("34_mist"),
+&"p2_orb_miniblast": ExtResource("28_orb_mini"),
+&"p2_petrify_statue": ExtResource("47_petrify"),
+&"p2_shuriken_dome": ExtResource("46_shur_dome"),
+&"p2_shuriken_warn": ExtResource("45_shur_warn"),
+&"p2_sky_pillar_blast": ExtResource("33_pillar_blast"),
+&"p2_sky_pillar_charge": ExtResource("32_pillar_chg"),
+&"p2_spear_dash": ExtResource("41_spear"),
+&"p2_spirit_slash": ExtResource("37_slash_1"),
+&"p2_spirit_slash_v2": ExtResource("38_slash_2"),
+&"p2_sword_plunge": ExtResource("40_plunge"),
+&"p2_tail_charge_zap": ExtResource("44_tail_zap"),
+&"p2_tornado_apex": ExtResource("27_torn_apex"),
+&"p2_tornado_merge": ExtResource("26_torn_merge"),
+&"p2_weapon_summon": ExtResource("35_summon_1"),
+&"p2_weapon_summon_v2": ExtResource("36_summon_2"),
+&"p2_weapons_dissolve": ExtResource("39_dissolve"),
+&"portal_close": ExtResource("20_portal_close"),
+&"portal_open": ExtResource("7_portal"),
+&"tornado_dissipate": ExtResource("21_tor_diss"),
+&"tornado_erupt": ExtResource("10_tor_erupt"),
+&"tornado_warn": ExtResource("9_tor_warn"),
+&"wall_wind_blast": ExtResource("18_wall_blast"),
+&"wing_bolt_fire": ExtResource("12_wing_bolt"),
+&"wing_bolt_fire_v2": ExtResource("25_wing_bolt_v2"),
+&"wing_charge": ExtResource("11_wing_chg"),
+&"wing_flap": ExtResource("5_flap"),
+&"wing_gust": ExtResource("6_gust")
+})
+volume_db = 2.0
+event_volumes_db = Dictionary[StringName, float]({
+&"beam_charge": 0.0,
+&"beam_fire": 2.5,
+&"bite_charge": -0.5,
+&"bite_cone_slam": 2.5,
+&"blade_shatter": -1.5,
+&"cone_dissipate": -2.0,
+&"cyclone_burst": 3.0,
+&"cyclone_charge": 0.5,
+&"cyclone_settle": 0.0,
+&"dragon_roar": 2.0,
+&"orb_drop_blast": -2.5,
+&"orb_split": 0.5,
+&"orb_vanish": -3.0,
+&"p2_bow_draw": -1.0,
+&"p2_bow_release": 0.5,
+&"p2_hex_orbit_lock": -1.0,
+&"p2_hex_wall_shatter": 0.5,
+&"p2_laser_ricochet": 1.0,
+&"p2_mist_exhale": -1.5,
+&"p2_orb_miniblast": -2.0,
+&"p2_petrify_statue": 2.0,
+&"p2_shuriken_dome": 1.5,
+&"p2_shuriken_warn": -1.0,
+&"p2_sky_pillar_blast": 3.0,
+&"p2_sky_pillar_charge": 0.0,
+&"p2_spear_dash": 0.5,
+&"p2_spirit_slash": 0.5,
+&"p2_spirit_slash_v2": 0.5,
+&"p2_sword_plunge": 2.0,
+&"p2_tail_charge_zap": -0.5,
+&"p2_tornado_apex": 1.0,
+&"p2_tornado_merge": 0.0,
+&"p2_weapon_summon": -1.5,
+&"p2_weapon_summon_v2": -1.5,
+&"p2_weapons_dissolve": -1.5,
+&"portal_close": -1.5,
+&"portal_open": 0.0,
+&"tornado_dissipate": -1.5,
+&"tornado_erupt": 1.0,
+&"tornado_warn": -1.5,
+&"wall_wind_blast": 2.5,
+&"wing_bolt_fire": 1.5,
+&"wing_bolt_fire_v2": 1.5,
+&"wing_charge": -0.5,
+&"wing_flap": -3.5,
+&"wing_gust": -1.5
+})
+pitch_variation = 0.04

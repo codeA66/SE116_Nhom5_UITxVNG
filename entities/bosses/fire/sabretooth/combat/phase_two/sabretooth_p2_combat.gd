@@ -25,6 +25,7 @@ var _fang_pos: PackedVector3Array = PackedVector3Array()
 var _fang_dir: PackedVector3Array = PackedVector3Array()
 var _fang_wind_vel: PackedVector3Array = PackedVector3Array()
 var _fang_ages: PackedFloat32Array = PackedFloat32Array()
+var _fang_chomp_left: PackedFloat32Array = PackedFloat32Array()
 var _fang_targets: Array[Node3D] = []
 
 var _stain_nodes: Array[MeshInstance3D] = []
@@ -111,6 +112,7 @@ func _ready() -> void:
 		_fang_dir.append(Vector3.FORWARD)
 		_fang_wind_vel.append(Vector3.ZERO)
 		_fang_ages.append(0.0)
+		_fang_chomp_left.append(0.0)
 		_fang_targets.append(null)
 
 	for _i: int in STAIN_SLOTS:
@@ -178,6 +180,7 @@ func launch_fang_snap(origin: Vector3, direction: Vector3, homing_target: Node3D
 	_fang_dir[slot] = dir
 	_fang_wind_vel[slot] = Vector3.ZERO
 	_fang_ages[slot] = 0.0
+	_fang_chomp_left[slot] = 0.25
 	_fang_targets[slot] = homing_target if homing_target else _actor.target
 
 	var sc := maxf(_actor.profile.fang_snap_scale, 0.85)
@@ -206,6 +209,7 @@ func apply_fang_wind(slot: int, impulse: Vector3) -> void:
 	var push_mag := maxf(impulse.length() * 1.35, _actor.profile.fang_snap_wind_push)
 	_fang_wind_vel[slot] = push_dir * push_mag
 	CombatFx.spawn_hit(_fang_pos[slot], push_dir, Color("#9eeeff"), 0.85)
+	_actor.play_sfx_at(&"p2_fang_wind_deflect", _fang_pos[slot], 0.0, 0.0, 0.12)
 
 
 func show_claw_warning(center: Vector3, swipe_dir: Vector3, length: float, width: float, progress: float) -> void:
@@ -368,8 +372,13 @@ func _step_fangs(delta: float) -> bool:
 		_fang_ages[i] += delta
 		if _fang_ages[i] >= life_max:
 			CombatFx.spawn_hit(_fang_pos[i], Vector3.UP, Color("#ff6e1a"), 0.85)
+			_actor.play_sfx_at(&"p2_fang_dissipate", _fang_pos[i], 0.0, 0.0, 0.12)
 			_deactivate_fang(i)
 			continue
+		_fang_chomp_left[i] -= delta
+		if _fang_chomp_left[i] <= 0.0:
+			_fang_chomp_left[i] = 0.92
+			_actor.play_sfx_at(&"p2_fang_chomp", _fang_pos[i], 0.0, 0.0, 0.35)
 
 		var cur := _fang_pos[i]
 		var dir := _fang_dir[i]
@@ -429,6 +438,7 @@ func _step_fangs(delta: float) -> bool:
 				continue
 			CombatFx.spawn_hit(next, move_dir, Color("#ff6e1a"), 1.25)
 			ScreenShake.add_trauma_at(0.36, next, 8.0, 20.0)
+			_actor.play_sfx_at(&"p2_fang_hit_player", next, 0.0, 0.0, 0.10)
 			hit_player = true
 			break
 		if hit_player:
@@ -465,6 +475,7 @@ func _spawn_wall_stain(hit_pos: Vector3, wall_normal: Vector3) -> void:
 	_stain_ages[idx] = 0.0
 	CombatFx.spawn_hit(anchor, wall_normal, Color("#ff761a"), 1.35)
 	ScreenShake.add_trauma_at(0.38, anchor, 9.0, 24.0)
+	_actor.play_sfx_at(&"p2_fang_wall_crash", anchor, 0.0, 0.0, 0.12)
 
 
 func _step_stains(delta: float) -> bool:
@@ -532,6 +543,11 @@ func _step_fissures(delta: float) -> bool:
 			_fissure_erupt_hits[i].clear()
 
 		var cyc := _fissure_cycles[i]
+		var charge_warn_at := maxf(0.0, charge_dur - 1.65)
+		if prev_cycle <= charge_warn_at and cyc > charge_warn_at:
+			_actor.play_sfx_at(&"p2_fissure_charge", _fissure_centers[i], 0.0, 0.0, 0.75)
+		elif prev_cycle < charge_dur and cyc >= charge_dur:
+			_actor.play_sfx_at(&"p2_fissure_erupt", _fissure_centers[i], 0.0, 0.0, 0.35)
 		var fmat := _fissure_nodes[i].material_override as ShaderMaterial
 		var er := _erupt_nodes[i]
 		var emat := er.material_override as ShaderMaterial

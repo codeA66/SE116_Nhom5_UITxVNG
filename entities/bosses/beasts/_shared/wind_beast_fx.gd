@@ -189,9 +189,9 @@ func spawn_crescent_wave(origin: Vector3, dir: Vector3, speed: float, max_dist: 
 	mat.shader = WAVE_SHADER
 	mat.set_shader_parameter(&"color_primary", primary)
 	mat.set_shader_parameter(&"color_core", secondary)
-	mat.set_shader_parameter(&"scroll_speed", 3.8)
+	mat.set_shader_parameter(&"scroll_speed", 5.2)
 	mat.set_shader_parameter(&"fade", 1.0)
-	mat.set_shader_parameter(&"glow_energy", 1.75)
+	mat.set_shader_parameter(&"glow_energy", 2.15)
 
 	var mesh_node := MeshInstance3D.new()
 	mesh_node.mesh = _crescent_mesh
@@ -200,7 +200,7 @@ func spawn_crescent_wave(origin: Vector3, dir: Vector3, speed: float, max_dist: 
 	add_child(mesh_node)
 	mesh_node.global_position = origin
 	mesh_node.rotation = Vector3(0.0, atan2(flat.x, flat.z), tilt_rad)
-	mesh_node.scale = Vector3(width, height, width * 0.56)
+	mesh_node.scale = Vector3(width, height, width * 0.74)
 
 	var w := ActiveWave.new()
 	w.node = mesh_node
@@ -502,11 +502,11 @@ func _build_telegraph_mesh() -> void:
 
 
 func _build_crescent_mesh() -> ArrayMesh:
-	# Lưỡi liềm gió 3D hướng về +Z, bề ngang chuẩn hóa = 1.0 để scale trực tiếp theo skill.wave_width!
+	# Lưỡi liềm gió 3D sắc lẹm hướng về +Z với đuôi dải gió vuốt cong rõ nét, chuẩn hóa ngang = 1.0
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var segs := 16
-	var half_arc := 1.18
+	var segs := 20
+	var half_arc := 1.24
 	for i: int in segs:
 		var u0 := float(i) / float(segs)
 		var u1 := float(i + 1) / float(segs)
@@ -514,15 +514,13 @@ func _build_crescent_mesh() -> ArrayMesh:
 		var a1 := lerpf(-half_arc, half_arc, u1)
 		var t0 := sin(u0 * PI)
 		var t1 := sin(u1 * PI)
-		# Mép trước sắc nhọn vươn về +Z, đuôi gió kéo lùi về -Z và tạo sống nổi 3D ở giữa
-		var front0 := Vector3(sin(a0) * 0.54, 0.08 * t0, cos(a0) * 0.56)
-		var front1 := Vector3(sin(a1) * 0.54, 0.08 * t1, cos(a1) * 0.56)
-		var back0 := Vector3(sin(a0) * 0.44, -0.06 * t0, cos(a0) * 0.56 - (0.36 * t0 + 0.06))
-		var back1 := Vector3(sin(a1) * 0.44, -0.06 * t1, cos(a1) * 0.56 - (0.36 * t1 + 0.06))
-		var top0 := front0.lerp(back0, 0.35) + Vector3(0.0, 0.28 * t0 + 0.03, 0.0)
-		var top1 := front1.lerp(back1, 0.35) + Vector3(0.0, 0.28 * t1 + 0.03, 0.0)
+		var front0 := Vector3(sin(a0) * 0.58, 0.12 * t0, cos(a0) * 0.62)
+		var front1 := Vector3(sin(a1) * 0.58, 0.12 * t1, cos(a1) * 0.62)
+		var back0 := Vector3(sin(a0) * 0.44, -0.05 * t0, cos(a0) * 0.62 - (0.56 * t0 + 0.10))
+		var back1 := Vector3(sin(a1) * 0.44, -0.05 * t1, cos(a1) * 0.62 - (0.56 * t1 + 0.10))
+		var top0 := front0.lerp(back0, 0.28) + Vector3(0.0, 0.36 * t0 + 0.04, 0.0)
+		var top1 := front1.lerp(back1, 0.28) + Vector3(0.0, 0.36 * t1 + 0.04, 0.0)
 
-		# Mặt trên của lưỡi gió
 		_emit_quad(st, back0, back1, top1, top0, Vector2(u0, 0.0), Vector2(u1, 0.0), Vector2(u1, 0.72), Vector2(u0, 0.72))
 		_emit_quad(st, top0, top1, front1, front0, Vector2(u0, 0.72), Vector2(u1, 0.72), Vector2(u1, 1.0), Vector2(u0, 1.0))
 	st.generate_normals()
@@ -530,10 +528,10 @@ func _build_crescent_mesh() -> ArrayMesh:
 
 
 func _build_ring_mesh() -> ArrayMesh:
-	# Vòng sóng bão 3D bán kính chuẩn = 1.0, gồm mặt đứng nghiêng đón gió + đuôi lan sát sàn!
+	# Vòng sóng bão 3D bán kính chuẩn = 1.0, vách đứng cao rõ ràng kết hợp vành gợn sát mặt đất
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var segs := 32
+	var segs := 36
 	for i: int in segs:
 		var u0 := float(i) / float(segs)
 		var u1 := float(i + 1) / float(segs)
@@ -541,14 +539,14 @@ func _build_ring_mesh() -> ArrayMesh:
 		var a1 := u1 * TAU
 		var c0 := cos(a0); var s0 := sin(a0)
 		var c1 := cos(a1); var s1 := sin(a1)
-		var inner0 := Vector3(c0 * 0.74, 0.02, s0 * 0.74)
-		var inner1 := Vector3(c1 * 0.74, 0.02, s1 * 0.74)
-		var crest0 := Vector3(c0 * 0.96, 0.58, s0 * 0.96)
-		var crest1 := Vector3(c1 * 0.96, 0.58, s1 * 0.96)
-		var outer0 := Vector3(c0 * 1.05, 0.05, s0 * 1.05)
-		var outer1 := Vector3(c1 * 1.05, 0.05, s1 * 1.05)
-		_emit_quad(st, inner0, inner1, crest1, crest0, Vector2(u0, 0.0), Vector2(u1, 0.0), Vector2(u1, 0.75), Vector2(u0, 0.75))
-		_emit_quad(st, crest0, crest1, outer1, outer0, Vector2(u0, 0.75), Vector2(u1, 0.75), Vector2(u1, 1.0), Vector2(u0, 1.0))
+		var inner0 := Vector3(c0 * 0.68, 0.02, s0 * 0.68)
+		var inner1 := Vector3(c1 * 0.68, 0.02, s1 * 0.68)
+		var crest0 := Vector3(c0 * 0.96, 0.82, s0 * 0.96)
+		var crest1 := Vector3(c1 * 0.96, 0.82, s1 * 0.96)
+		var outer0 := Vector3(c0 * 1.06, 0.04, s0 * 1.06)
+		var outer1 := Vector3(c1 * 1.06, 0.04, s1 * 1.06)
+		_emit_quad(st, inner0, inner1, crest1, crest0, Vector2(u0, 0.0), Vector2(u1, 0.0), Vector2(u1, 0.78), Vector2(u0, 0.78))
+		_emit_quad(st, crest0, crest1, outer1, outer0, Vector2(u0, 0.78), Vector2(u1, 0.78), Vector2(u1, 1.0), Vector2(u0, 1.0))
 	st.generate_normals()
 	return st.commit()
 

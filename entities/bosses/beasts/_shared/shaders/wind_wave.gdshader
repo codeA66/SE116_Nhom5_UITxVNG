@@ -26,17 +26,18 @@ float noise2(vec2 p) {
 
 void fragment() {
 	// UV.x chạy dọc cánh cung/vòng, UV.y chạy từ mép trước (1.0) về đuôi mờ (0.0)
-	float n1 = noise2(vec2(UV.x * 7.0 + TIME * scroll_speed, UV.y * 3.0 - TIME * scroll_speed * 0.7));
-	float n2 = noise2(vec2(UV.x * 13.0 - TIME * scroll_speed * 1.3, UV.y * 5.0));
-	float streaks = smoothstep(0.24, 0.85, n1 * 0.65 + n2 * 0.35);
+	float n1 = noise2(vec2(UV.x * 8.0 + TIME * scroll_speed, UV.y * 3.6 - TIME * scroll_speed * 0.85));
+	float n2 = noise2(vec2(UV.x * 16.0 - TIME * scroll_speed * 1.4, UV.y * 6.0));
+	float streaks = smoothstep(0.20, 0.82, n1 * 0.62 + n2 * 0.38);
 
-	// Mép trước sắc sáng rực, đuôi phía sau tan mềm theo dải gió
-	float edge_fade_x = smoothstep(0.0, 0.14, UV.x) * smoothstep(1.0, 0.86, UV.x);
-	float lead = smoothstep(0.55, 0.96, UV.y);
-	float tail = smoothstep(0.02, 0.72, UV.y);
-	float mask = edge_fade_x * tail * (0.48 + 0.52 * streaks + 0.45 * lead);
+	// Mép trước sắc trắng sáng rực + vệt sọc gió kéo dài về đuôi mượt mà
+	float edge_fade_x = smoothstep(0.0, 0.12, UV.x) * smoothstep(1.0, 0.88, UV.x);
+	float lead = smoothstep(0.62, 0.97, UV.y);
+	float rim_flash = smoothstep(0.84, 0.98, UV.y);
+	float tail = smoothstep(0.01, 0.66, UV.y);
+	float mask = edge_fade_x * tail * (0.42 + 0.58 * streaks + 0.62 * lead);
 
-	vec3 col = mix(color_primary.rgb, color_core.rgb, clamp(lead * 0.85 + streaks * 0.25, 0.0, 1.0));
-	ALBEDO = col * glow_energy;
-	ALPHA = clamp(mask * fade, 0.0, 0.96);
+	vec3 col = mix(color_primary.rgb, color_core.rgb, clamp(lead * 0.72 + rim_flash * 0.35 + streaks * 0.22, 0.0, 1.0));
+	ALBEDO = col * glow_energy * (1.0 + rim_flash * 0.35);
+	ALPHA = clamp(mask * fade, 0.0, 0.98);
 }

@@ -10,6 +10,8 @@ var _gold_sent: int
 var _aim_point: Vector3
 var _is_p2: bool = false
 var _duration: float = 6.0
+var _wing_beat_timer: float = 0.0
+var _loop_playing: bool = false
 
 
 func enter(previous: StringName) -> void:
@@ -18,13 +20,23 @@ func enter(previous: StringName) -> void:
 	_next_white = 0.0
 	_shots = 0
 	_gold_sent = 0
+	_wing_beat_timer = 0.0
+	_loop_playing = false
 	_is_p2 = bird.is_phase_two()
 	_duration = bird.profile.p2_barrage_duration if _is_p2 else bird.profile.barrage_duration
+	bird.play_sfx(&"wing_beat_heavy")
 	# Giữ nguyên số lông vàng mức Phase 1 (20 lông) cho chiêu mưa lông để không kéo dài thời gian xử lý chiêu hiệu lệnh sau đó.
 	var gold_count := bird.profile.barrage_gold_count
 	var spacing := bird.profile.gold_spacing
 	_landings = bird.field.gold_spots(gold_count, spacing)
 	_aim_point = bird.target.global_position + Vector3.UP * 0.64 if bird.has_target() else bird.global_position + bird.get_facing_direction() * 6.0
+
+
+func exit() -> void:
+	if _loop_playing:
+		bird.stop_sfx(&"feather_throw_loop")
+		_loop_playing = false
+	super()
 
 
 func physics_update(delta: float) -> void:
@@ -39,6 +51,10 @@ func physics_update(delta: float) -> void:
 			if elapsed >= animator.current_animation_length:
 				_play_stage(Stage.FIRE, PyralonRig.BARRAGE)
 		Stage.FIRE:
+			_wing_beat_timer += delta
+			if _wing_beat_timer >= 0.60:
+				_wing_beat_timer -= 0.60
+				bird.play_sfx(&"wing_beat_heavy", -2.5, 1.04, 0.45)
 			_fire_barrage(delta)
 			if elapsed >= _duration:
 				if _is_p2:
@@ -53,6 +69,14 @@ func physics_update(delta: float) -> void:
 func _play_stage(stage: Stage, clip: StringName) -> void:
 	_stage = stage
 	elapsed = 0.0
+	if stage == Stage.FIRE:
+		_wing_beat_timer = 0.0
+		_loop_playing = bird.play_sfx(&"feather_throw_loop", 0.0, 1.0, 0.0, false)
+	elif stage == Stage.LAND:
+		if _loop_playing:
+			bird.stop_sfx(&"feather_throw_loop")
+			_loop_playing = false
+		bird.play_sfx(&"wing_beat_heavy", -2.0, 0.92)
 	bird.play_action(clip, 1.0, 0.08)
 
 

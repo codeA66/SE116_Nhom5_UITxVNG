@@ -8,6 +8,7 @@ var _crimson_wait: float = 0.0
 
 func enter(_previous: StringName) -> void:
 	_bird = enemy as Pyralon
+	_bird.start_boss_music()
 	_rear_wait = _bird.profile.rear_check_pause if _bird.rear_check_pending else 0.0
 	# Khi vừa chạy nhịp chờ không xoay 1s (rear_check_pending) thì chỉ cộng thêm chase_pause (mặc định 0s);
 	# còn sau đòn không kiểm tra sau lưng (Xoay chém / Sky Dive) vẫn giữ 1 nhịp chờ tương đương để không nối chiêu tức thì.

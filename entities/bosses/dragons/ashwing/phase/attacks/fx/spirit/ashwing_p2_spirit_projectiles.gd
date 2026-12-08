@@ -409,6 +409,8 @@ func _on_arrow_deflected(steer: Vector3, arrow: Arrow) -> void:
 	arrow.incline_distance = 4.5
 	arrow.speed *= 1.15
 	impact(arrow.origin, 1.25)
+	if is_instance_valid(_field) and is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"p2_hex_wall_shatter", arrow.origin, -1.5, 0.12)
 
 
 func _deactivate_arrow(a: Arrow, fade_wake: bool = false) -> void:

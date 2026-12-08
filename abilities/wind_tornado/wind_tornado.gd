@@ -176,6 +176,13 @@ func _on_receiver_entered(area: Area3D) -> void:
 		area.call(&"deflect_by_wind", _user)
 		return
 	var receiver := area as WindReceiverComponent
+	if receiver and receiver.owner != null and _alive and receiver.owner.has_method(&"try_absorb_wind_skill") and bool(receiver.owner.call(&"try_absorb_wind_skill", &"wind_tornado", global_position, _direction)):
+		_alive = false
+		_linger_left = minf(_data.linger, 0.25)
+		_receivers.clear()
+		_area.set_deferred(&"monitoring", false)
+		burst.emit(global_position)
+		return
 	if receiver and receiver.owner != _user and not receiver in _receivers:
 		_receivers.append(receiver)
 

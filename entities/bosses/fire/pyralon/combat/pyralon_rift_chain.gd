@@ -94,6 +94,8 @@ func launch(origin: Vector3, direction: Vector3, target: Node3D, speed: float) -
 	_slash_mesh.show()
 	stage = Stage.SLASH
 	set_physics_process(true)
+	if _field.actor != null:
+		_field.actor.play_sfx_at(&"vertical_slash_rift", _slash_pos, 0.0, 1.0, 0.0, false)
 
 
 func cancel() -> void:
@@ -226,6 +228,8 @@ func _begin_chain_fire() -> void:
 	_chain_mat.set_shader_parameter(&"fade_t", 0.0)
 	_update_chain_visual(start, _chain_tip)
 	_chain_mesh.show()
+	if _field.actor != null:
+		_field.actor.play_sfx_at(&"chain_launch_bind", _portal_pos, 0.0, 1.0, 0.0, false)
 
 
 func _step_chain_fire(delta: float) -> void:
@@ -298,12 +302,16 @@ func _step_bound_hold(delta: float) -> void:
 		_release_bound_player()
 		stage = Stage.CHAIN_FADE
 		_age = 0.0
+		if _field.actor != null:
+			_field.actor.play_sfx_at(&"rift_close", _portal_pos, 0.0, 1.0, 0.15, false)
 
 
 func _begin_chain_miss() -> void:
 	stage = Stage.CHAIN_FADE
 	_age = 0.0
 	_trigger_wall_feathers()
+	if _field.actor != null:
+		_field.actor.play_sfx_at(&"rift_close", _portal_pos, 0.0, 1.0, 0.15, false)
 
 
 func _step_chain_fade(_delta: float) -> void:

@@ -1,0 +1,295 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/enemies/new_enemy_test/boss_labs/boss_room_lab.gd" id="script"]
+[ext_resource type="Script" path="res://tests/enemies/new_enemy_test/boss_labs/fire_arena_ambience.gd" id="ambience"]
+[ext_resource type="PackedScene" uid="uid://1mvg8e6p7jin" path="res://assets/models/map_fire/fire_kit/pyralon_arena/pyralon_arena_concept.glb" id="arena_model"]
+[ext_resource type="PackedScene" uid="uid://kdtb4qpniqus" path="res://assets/models/map_fire/fire_kit/pyralon_arena/pyralon_arena_gate.glb" id="gate_model"]
+[ext_resource type="PackedScene" uid="uid://ogqrogwu58gt" path="res://entities/player/player.tscn" id="player"]
+[ext_resource type="Resource" uid="uid://d0jdvk16wwpd3" path="res://resources/combat/weapons/sword.tres" id="sword"]
+[ext_resource type="Resource" path="res://abilities/dash/dash.tres" id="dash"]
+[ext_resource type="Resource" uid="uid://cnkajx20i5gbp" path="res://resources/player/foxy_animation_markers.tres" id="markers"]
+[ext_resource type="Script" uid="uid://cabvd0p6t1m7a" path="res://entities/_base/data/weapon_data.gd" id="weapon_data"]
+[ext_resource type="Resource" uid="uid://bgc2p5bkgqoq7" path="res://resources/combat/weapons/bow.tres" id="bow"]
+[ext_resource type="Script" path="res://tests/enemies/new_enemy_test/animation_lab/animation_lab.gd" id="lab"]
+[ext_resource type="Script" path="res://tests/enemies/new_enemy_test/animation_lab/animation_lab_menu.gd" id="menu"]
+[ext_resource type="Script" path="res://entities/player/camera/camera_view_data.gd" id="view"]
+[ext_resource type="PackedScene" path="res://entities/bosses/fire/pyralon.tscn" id="roster_pyralon"]
+[ext_resource type="PackedScene" path="res://entities/bosses/fire/fire_sabretooth.tscn" id="roster_sabretooth"]
+[ext_resource type="PackedScene" path="res://entities/bosses/fire/war_elephant.tscn" id="roster_elephant"]
+[ext_resource type="PackedScene" path="res://entities/bosses/ice/frostguard_jarl/frostguard_jarl.tscn" id="roster_jarl"]
+[ext_resource type="PackedScene" path="res://entities/bosses/dragons/ashwing_drake.tscn" id="roster_ashwing_drake"]
+[ext_resource type="PackedScene" path="res://entities/bosses/beasts/bear.tscn" id="roster_boss_bear"]
+[ext_resource type="PackedScene" path="res://entities/bosses/beasts/rhino.tscn" id="roster_rhino"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/variants/banana_bomber/banana_bomber.tscn" id="roster_banana"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/armored_polar_bear/armored_polar_bear.tscn" id="roster_bear"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/variants/polar_bear_cub/polar_bear_cub.tscn" id="roster_bear_cub"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/monkey_chieftain/monkey_chieftain.tscn" id="roster_chief"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/monkey_grunt/monkey_grunt.tscn" id="roster_grunt"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/werewolf/werewolf.tscn" id="roster_wolf"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/variants/werewolf_cub/werewolf_cub.tscn" id="roster_wolf_cub"]
+[ext_resource type="PackedScene" path="res://entities/bosses/dragons/dragon_nightmare.tscn" id="roster_dragon_nightmare"]
+[ext_resource type="PackedScene" path="res://entities/bosses/dragons/dragon_soul_eater.tscn" id="roster_dragon_soul_eater"]
+[ext_resource type="PackedScene" path="res://entities/bosses/dragons/dragon_terror_bringer.tscn" id="roster_dragon_terror_bringer"]
+[ext_resource type="PackedScene" path="res://entities/bosses/dragons/dragon_usurper.tscn" id="roster_dragon_usurper"]
+
+[sub_resource type="Resource" id="PyralonCameraView"]
+script = ExtResource("view")
+distance = 36.0
+pitch_degrees = 52.0
+yaw_degrees = 45.0
+fov = 35.0
+
+[sub_resource type="Environment" id="ArenaEnvironment"]
+background_mode = 1
+background_color = Color(0.07, 0.036, 0.055, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.67, 0.64, 1)
+ambient_light_energy = 0.72
+tonemap_mode = 3
+fog_enabled = true
+fog_light_color = Color(0.28, 0.11, 0.11, 1)
+fog_light_energy = 0.55
+fog_density = 0.0025
+fog_height = -4.0
+fog_height_density = 0.05
+adjustment_enabled = true
+adjustment_contrast = 1.07
+adjustment_saturation = 0.96
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_OctagonFloor"]
+points = PackedVector3Array(18.85, 0, 7.808, 18.85, 0, -7.808, 7.808, 0, -18.85, -7.808, 0, -18.85, -18.85, 0, -7.808, -18.85, 0, 7.808, -7.808, 0, 18.85, 7.808, 0, 18.85, 18.85, 0.32, 7.808, 18.85, 0.32, -7.808, 7.808, 0.32, -18.85, -7.808, 0.32, -18.85, -18.85, 0.32, -7.808, -18.85, 0.32, 7.808, -7.808, 0.32, 18.85, 7.808, 0.32, 18.85)
+
+[sub_resource type="BoxShape3D" id="Box_HallFloor"]
+size = Vector3(5.2, 0.32, 8)
+
+[sub_resource type="BoxShape3D" id="Box_WallGrate"]
+size = Vector3(0.8, 3.4, 16)
+
+[sub_resource type="BoxShape3D" id="Box_WallSolid"]
+size = Vector3(0.8, 4.8, 16)
+
+[sub_resource type="BoxShape3D" id="Box_WallSouthSide"]
+size = Vector3(6.2, 4.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="Box_WallSouthLintel"]
+size = Vector3(4.8, 1, 0.8)
+
+[sub_resource type="BoxShape3D" id="Box_HallWall"]
+size = Vector3(0.8, 3.2, 8)
+
+[sub_resource type="BoxShape3D" id="Box_HallEndWall"]
+size = Vector3(6.4, 3.2, 0.8)
+
+[node name="FirePyralonLab" type="Node3D"]
+script = ExtResource("script")
+boss_scene = ExtResource("roster_pyralon")
+
+[node name="FireLighting" type="Node3D" parent="."]
+
+[node name="Air" type="WorldEnvironment" parent="FireLighting"]
+environment = SubResource("ArenaEnvironment")
+
+[node name="Skylight" type="DirectionalLight3D" parent="FireLighting"]
+transform = Transform3D(0.93232733, 0.30032068, -0.20142795, 0, 0.5570225, 0.8304974, 0.36161545, -0.7742954, 0.5193273, 0, 0, 0)
+light_color = Color(0.95, 0.88, 0.85, 1)
+light_energy = 0.78
+shadow_enabled = true
+directional_shadow_max_distance = 72.0
+
+[node name="LavaRim" type="DirectionalLight3D" parent="FireLighting"]
+transform = Transform3D(-0.75075465, 0.23270573, 0.6182358, 0, 0.9358968, -0.35227424, -0.6605812, -0.26447153, -0.7026289, 0, 0, 0)
+light_color = Color(1, 0.36, 0.14, 1)
+light_energy = 0.34
+
+[node name="Architecture" type="Node3D" parent="."]
+
+[node name="ArenaModel" parent="Architecture" instance=ExtResource("arena_model")]
+
+[node name="EntryGateVisual" parent="Architecture" instance=ExtResource("gate_model")]
+transform = Transform3D(-1, 0, -3.2584137e-07, 0, 1, 0, 3.2584137e-07, 0, -1, 0, 0.32, 18)
+
+[node name="FireArenaAmbience" type="Node3D" parent="."]
+script = ExtResource("ambience")
+arena_kind = 2
+
+[node name="Collision" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="OctagonFloor" type="CollisionShape3D" parent="Collision"]
+shape = SubResource("Shape_OctagonFloor")
+
+[node name="HallFloor" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 22.8)
+shape = SubResource("Box_HallFloor")
+
+[node name="WallEastGrate" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.4, 2.02, 0)
+shape = SubResource("Box_WallGrate")
+
+[node name="WallNorthEast" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.7071069, 0, 0.70710665, 0, 1, 0, -0.70710665, 0, 0.7071069, 13.0108, 2.72, -13.0108)
+shape = SubResource("Box_WallSolid")
+
+[node name="WallNorth" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, 0, 2.72, -18.4)
+shape = SubResource("Box_WallSolid")
+
+[node name="WallNorthWest" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-0.7071065, 0, 0.7071071, 0, 1, 0, -0.7071071, 0, -0.7071065, -13.0108, 2.72, -13.0108)
+shape = SubResource("Box_WallSolid")
+
+[node name="WallWest" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.4, 2.72, 0)
+shape = SubResource("Box_WallSolid")
+
+[node name="WallSouthWest" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, -0.70710665, -13.0108, 2.72, 13.0108)
+shape = SubResource("Box_WallSolid")
+
+[node name="WallSouthLeft" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2.72, 18.4)
+shape = SubResource("Box_WallSouthSide")
+
+[node name="WallSouthRight" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2.72, 18.4)
+shape = SubResource("Box_WallSouthSide")
+
+[node name="WallSouthLintel" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.62, 18.4)
+shape = SubResource("Box_WallSouthLintel")
+
+[node name="WallSouthEastGrate" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 13.0108, 2.02, 13.0108)
+shape = SubResource("Box_WallGrate")
+
+[node name="HallWallWest" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 1.92, 22.8)
+shape = SubResource("Box_HallWall")
+
+[node name="HallWallEast" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 1.92, 22.8)
+shape = SubResource("Box_HallWall")
+
+[node name="HallEndWall" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.92, 26.4)
+shape = SubResource("Box_HallEndWall")
+
+[node name="Anchors" type="Node3D" parent="."]
+
+[node name="Entry" type="Marker3D" parent="Anchors"]
+position = Vector3(0, 0.4, 10.5)
+
+[node name="BossSpawn" type="Marker3D" parent="Anchors"]
+position = Vector3(0, 0.35, -6)
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 10.5)
+preview_sword = true
+preview_dash = true
+preview_weapon = ExtResource("sword")
+preview_dash_data = ExtResource("dash")
+skeleton_path = NodePath("Foxy_Rig/Skeleton3D")
+bow_hand_bone = &"hand.L"
+sword_node_name = &"Sword"
+bow_arm_bones = Dictionary[StringName, StringName]({
+&"fore_l": &"forearm.L",
+&"fore_r": &"forearm.R",
+&"hand_l": &"hand.L",
+&"hand_r": &"hand.R",
+&"upper_l": &"upper_arm.L",
+&"upper_r": &"upper_arm.R"
+})
+bow_body_bones = Dictionary[StringName, StringName]({
+&"chest": &"chest",
+&"head": &"head",
+&"neck": &"neck",
+&"spine": &"spine"
+})
+bow_twist_degrees = 0.0
+bow_lean_degrees = 0.0
+bow_head_tilt_degrees = 0.0
+bow_head_turn_degrees = 75.0
+clip_map = Dictionary[StringName, StringName]({
+&"Attack_Backhand": &"Attack_2",
+&"Attack_Finisher": &"Attack_3",
+&"Attack_Horizontal": &"Attack_1",
+&"Rig_Medium_CombatMelee/Melee_1H_Attack_Slice_Horizontal": &"Attack_1",
+&"Rig_Medium_General/Death_A": &"Death",
+&"Rig_Medium_General/Hit_A": &"Hurt",
+&"Rig_Medium_General/PickUp": &"PickUp",
+&"Rig_Medium_MovementAdvanced/Dodge_Forward": &"Dash",
+&"Rig_Medium_MovementBasic/Jump_Idle": &"Fall",
+&"Rig_Medium_MovementBasic/Jump_Start": &"Jump"
+})
+loop_clips = Array[StringName]([&"Idle", &"Idle_Sword", &"Run", &"Run_Sword", &"Fall"])
+animation_markers = ExtResource("markers")
+dash_clip = &"Dash"
+land_clip = &"Land"
+landing_duration = 0.2
+hard_landing_speed = 3.0
+run_reference_speed = 2.4
+min_run_playback = 0.85
+max_run_playback = 1.65
+locomotion_blend = 0.08
+run_playback_response = 12.0
+outline_color = Color(0.17, 0.08, 0.05, 1)
+face_blink_interval = Vector2(2, 4.5)
+face_blink_time = 0.1
+coyote_time = 0.12
+jump_buffer_time = 0.12
+attack_buffer_time = 0.25
+dash_buffer_time = 0.2
+wind_blast_buffer_time = 0.15
+recovery_invincibility = 1.0
+safe_ground_frames = 8
+blink_interval = 0.08
+lethal_flash_color = Color(1, 0.12, 0.1, 0.65)
+lethal_flash_time = 0.4
+soft_lock_range = 4.0
+soft_lock_angle = 60.0
+arrow_pool_size = 4
+combat_weapons = Array[ExtResource("weapon_data")]([ExtResource("bow")])
+bow_stance_degrees = 90.0
+
+[node name="BossLab" type="Node3D" parent="." node_paths=PackedStringArray("player", "spawn_point_override", "arrival_override")]
+script = ExtResource("lab")
+player = NodePath("../Player")
+roster = Array[PackedScene]([ExtResource("roster_pyralon"), ExtResource("roster_sabretooth"), ExtResource("roster_elephant"), ExtResource("roster_jarl"), ExtResource("roster_ashwing_drake"), ExtResource("roster_boss_bear"), ExtResource("roster_rhino"), ExtResource("roster_bear"), ExtResource("roster_bear_cub"), ExtResource("roster_wolf"), ExtResource("roster_wolf_cub"), ExtResource("roster_chief"), ExtResource("roster_grunt"), ExtResource("roster_banana"), ExtResource("roster_dragon_nightmare"), ExtResource("roster_dragon_soul_eater"), ExtResource("roster_dragon_terror_bringer"), ExtResource("roster_dragon_usurper")])
+camera_view = SubResource("PyralonCameraView")
+start_inside = true
+spawn_point_override = NodePath("../Anchors/BossSpawn")
+arrival_override = NodePath("../Anchors/Entry")
+
+[node name="Menu" type="CanvasLayer" parent="BossLab"]
+script = ExtResource("menu")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Training" type="CheckButton" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -155.0
+offset_top = -55.0
+offset_right = -16.0
+offset_bottom = -16.0
+theme_override_colors/font_color = Color(1, 0.92, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0.14, 0.04, 0.02, 0.92)
+theme_override_constants/outline_size = 4
+button_pressed = true
+text = "Bất tử"
+
+[node name="HintLabel" type="Label" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -42.0
+offset_right = 460.0
+offset_bottom = -14.0
+theme_override_colors/font_color = Color(1, 0.92, 0.84, 0.95)
+theme_override_colors/font_outline_color = Color(0.14, 0.04, 0.02, 0.92)
+theme_override_constants/outline_size = 4
+text = "I: Chọn boss  |  O: Animation  |  U: Về sân thử"

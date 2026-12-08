@@ -42,6 +42,8 @@ var _floor_snap: float
 @onready var field: PyralonField = $Field
 @onready var phase: PyralonPhase = $Phase
 @onready var phase_three: PyralonPhaseThree = $PhaseThree
+@onready var sfx: ActionSfxComponent = get_node_or_null(^"ActionSfxComponent") as ActionSfxComponent
+@onready var boss_music: BossMusicComponent = get_node_or_null(^"BossMusicComponent") as BossMusicComponent
 @onready var _body_shape: CollisionShape3D = $CollisionShape3D
 @onready var _hurt_shape: CollisionShape3D = $HurtboxComponent/CollisionShape3D
 @onready var _attack_shape: CollisionShape3D = $Model/Hitbox/CollisionShape3D
@@ -58,6 +60,7 @@ func _ready() -> void:
 	field.setup(self)
 	phase.transform_duration = profile.transform_duration
 	died.connect(_clear_after_death)
+	call_deferred(&"_sync_initial_music")
 
 
 func set_air_pose(active: bool) -> void:
@@ -98,8 +101,10 @@ func play_move(id: StringName, viewer: Node3D) -> void:
 	target = viewer
 	_next_move = SKY_DIVE if id == CYCLE_P2 else SLAM
 	set_physics_process(true)
-	if id in [SKY_DIVE, RESONANCE_SLAM, SLAM_P2, BARRAGE_P2, CYCLE_P2] and phase:
+	var is_p2_move := id in [SKY_DIVE, RESONANCE_SLAM, SLAM_P2, BARRAGE_P2, CYCLE_P2]
+	if is_p2_move and phase:
 		phase.show_phase_two_form(true)
+	start_boss_music(1 if (is_p2_move or is_phase_two()) else 0)
 	if id == COMMAND and field.gold_count() == 0:
 		for landing: Vector3 in field.gold_spots(6):
 			field.drop_gold(global_position + Vector3.UP * 2.3, landing)
@@ -140,6 +145,38 @@ func reset_combat() -> void:
 	for skill: EnemySkillData in wildlife.skills:
 		_cooldowns[skill.skill_id] = 0.0
 	field.clear()
+	if sfx != null:
+		sfx.stop_all()
+	_sync_initial_music()
+
+
+func start_boss_music(phase_index: int = -1, fade_override: float = -1.0) -> bool:
+	if boss_music == null:
+		return false
+	var target_phase := phase_index if phase_index >= 0 else (1 if is_phase_two() else 0)
+	return boss_music.play_phase(target_phase, fade_override)
+
+
+func stop_boss_music(fade_override: float = -1.0) -> void:
+	if boss_music != null:
+		boss_music.stop_music(fade_override)
+
+
+func play_sfx(event_name: StringName, volume_offset_db: float = 0.0, pitch_scale: float = 1.0, min_interval: float = 0.0, randomize_pitch: bool = true) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play(event_name, volume_offset_db, pitch_scale - 1.0, min_interval, randomize_pitch)
+
+
+func play_sfx_at(event_name: StringName, world_pos: Vector3, volume_offset_db: float = 0.0, pitch_scale: float = 1.0, min_interval: float = 0.0, randomize_pitch: bool = true) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play_at(event_name, world_pos, volume_offset_db, pitch_scale - 1.0, min_interval, randomize_pitch)
+
+
+func stop_sfx(event_name: StringName) -> void:
+	if sfx != null:
+		sfx.stop(event_name)
 
 
 func body_set_collision(active: bool) -> void:
@@ -156,6 +193,8 @@ func restore_preview() -> void:
 	var visual := get_node_or_null("Model/Visual") as Node3D
 	if visual:
 		visual.position = Vector3.ZERO
+	if sfx != null:
+		sfx.stop_all()
 	body_set_collision(true)
 	if not encounter_complete:
 		return
@@ -279,3 +318,17 @@ func _on_died() -> void:
 
 func _clear_after_death(_enemy: Enemy) -> void:
 	field.clear()
+	if sfx != null:
+		sfx.stop_all()
+
+
+func _sync_initial_music() -> void:
+	if not is_inside_tree() or process_mode == Node.PROCESS_MODE_DISABLED or is_dead():
+		return
+	start_boss_music()
+
+
+func _on_target_entered(body: Node3D) -> void:
+	super(body)
+	if not is_dead():
+		start_boss_music()

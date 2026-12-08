@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="CharmData" format=3]
+[gd_resource type="Resource" script_class="CharmData" format=3 uid="uid://c0r1uq6oloy3a"]
 
-[ext_resource type="Script" path="res://resources/player/items/_base/charm_data.gd" id="charm"]
-[ext_resource type="Script" path="res://resources/player/items/_base/stat_bonus_effect.gd" id="effect"]
-[ext_resource type="Script" path="res://resources/player/items/_base/charm_effect.gd" id="base"]
-[ext_resource type="Texture2D" path="res://assets/ui/charms/combat/keen_eye_charm.png" id="icon"]
+[ext_resource type="Script" uid="uid://daopkxbwm5bwr" path="res://resources/player/items/_base/charm_effect.gd" id="base"]
+[ext_resource type="Script" uid="uid://b61wl06ayta3m" path="res://resources/player/items/_base/charm_data.gd" id="charm"]
+[ext_resource type="Script" uid="uid://oacer65nb5of" path="res://resources/player/items/_base/stat_bonus_effect.gd" id="effect"]
+[ext_resource type="Texture2D" uid="uid://cra1f7v4u8dkn" path="res://assets/ui/charms/combat/keen_eye_charm.png" id="icon"]
 [ext_resource type="Resource" path="res://resources/player/items/charms/_rarity/keen_eye_special.tres" id="rarity"]
 
 [sub_resource type="Resource" id="ExtraArrow"]
@@ -16,8 +16,8 @@ script = ExtResource("charm")
 id = &"keen_eye_charm"
 display_name = "Bùa Ưng Nhãn"
 icon = ExtResource("icon")
-notch_cost = 1
-description = "Bắn tối đa [buff]2 tên[/buff]. Tốn [buff]1 linh lực mỗi tên[/buff].\nChỉ tên đầu nhận ghép nguyên tố."
+description = "Bắn tối đa [buff]2 tên[/buff]. Tốn [buff]1 linh lực mỗi tên[/buff].
+Chỉ tên đầu nhận ghép nguyên tố."
 lore = "Ánh mắt tĩnh lặng đi trước mũi tên."
 effects = Array[ExtResource("base")]([SubResource("ExtraArrow")])
 rarity = ExtResource("rarity")

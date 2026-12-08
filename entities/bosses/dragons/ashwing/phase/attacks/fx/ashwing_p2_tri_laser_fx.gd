@@ -172,6 +172,9 @@ func fire_bouncing_laser(origin: Vector3, center_dir: Vector3, phase2_data: P2_D
 	_start_laser_segment(slot, safe_origin, dir)
 	_bounce_dirs.append(dir)
 	ScreenShake.add_trauma_at(0.32, safe_origin, 9.0, 26.0)
+	if is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"wing_charge")
+		_field.boss.play_sfx_at(&"wing_bolt_fire_v2", safe_origin)
 	set_physics_process(true)
 
 
@@ -389,6 +392,8 @@ func _launch_bounce_segment(slot: LaserSlot) -> void:
 	_bounce_dirs.append(next_dir)
 	_start_laser_segment(slot, slot.bounce_origin, next_dir)
 	ScreenShake.add_trauma_at(0.24, slot.bounce_origin, 8.0, 24.0)
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"p2_laser_ricochet", slot.bounce_origin, 0.0, float(_bounce_dirs.size() - 1) * 0.06)
 
 
 func _check_laser_player_hit(slot: LaserSlot, seg_a: Vector3, seg_b: Vector3, hit_r: float) -> bool:
@@ -450,6 +455,8 @@ func _detonate_laser_wall(slot: LaserSlot) -> void:
 
 	_field.damage_sphere(blast_pos, _p2.p2_tri_laser_wall_blast_radius, _p2.p2_tri_laser_wall_blast_damage, _field.data.wing_wall_blast_knockback, blast_pos)
 	ScreenShake.add_trauma_at(0.45, blast_pos, 12.0, 30.0)
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"wall_wind_blast", blast_pos)
 
 	if slot.bounces_left > 0:
 		slot.bounces_left -= 1
@@ -468,7 +475,7 @@ func _detonate_laser_wall(slot: LaserSlot) -> void:
 			_launch_bounce_segment(slot)
 	else:
 		slot.active = false
-		_spawn_rebound_blades(blast_pos + slot.wall_normal * 0.85, slot.wall_normal, _p2.p2_tri_laser_final_blade_count)
+		# Đã bỏ 3 vệt gió trượt sàn ở lần chạm tường thứ 3 Phase 2.
 
 
 func _step_wall_blast(bl: WallBlastSlot, delta: float) -> void:

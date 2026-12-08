@@ -1,21 +1,25 @@
-[gd_resource type="Resource" script_class="WindLoadingStyle" format=3]
+[gd_resource type="Resource" script_class="WindLoadingStyle" format=3 uid="uid://crcvnygmr6kaf"]
 
-[ext_resource type="Script" path="res://ui/transition/styles/wind/wind_loading_style.gd" id="1_style"]
-[ext_resource type="Resource" path="res://resources/world/zones/elements/wind.tres" id="2_zone"]
-[ext_resource type="Texture2D" path="res://assets/ui/loading/wind_pass.webp" id="3_art"]
-[ext_resource type="Texture2D" path="res://assets/ui/loading/wind_pass_rider.png" id="4_rider"]
-[ext_resource type="Shader" path="res://ui/transition/styles/wind/wind_art.gdshader" id="5_art_shader"]
-[ext_resource type="Shader" path="res://ui/transition/styles/wind/rider.gdshader" id="6_rider_shader"]
-[ext_resource type="Shader" path="res://ui/transition/styles/wind/mist.gdshader" id="7_mist_shader"]
+[ext_resource type="Script" uid="uid://cxx656n6177cq" path="res://ui/transition/styles/wind/wind_loading_style.gd" id="1_style"]
+[ext_resource type="Resource" uid="uid://b7sixjl1c7a3w" path="res://resources/world/zones/elements/wind.tres" id="2_zone"]
+[ext_resource type="Texture2D" uid="uid://dtakrflaegnl" path="res://assets/ui/loading/wind_pass.webp" id="3_art"]
+[ext_resource type="Texture2D" uid="uid://boqsrl4qge83n" path="res://assets/ui/loading/wind_pass_rider.png" id="4_rider"]
+[ext_resource type="Shader" uid="uid://djy4ddih6axnd" path="res://ui/transition/styles/wind/wind_art.gdshader" id="5_art_shader"]
+[ext_resource type="Shader" uid="uid://dl47bhobbdd14" path="res://ui/transition/styles/wind/rider.gdshader" id="6_rider_shader"]
+[ext_resource type="Shader" uid="uid://cs2vssym46373" path="res://ui/transition/styles/wind/mist.gdshader" id="7_mist_shader"]
 
 [sub_resource type="ShaderMaterial" id="ArtMaterial"]
 shader = ExtResource("5_art_shader")
-
-[sub_resource type="ShaderMaterial" id="RiderMaterial"]
-shader = ExtResource("6_rider_shader")
+shader_parameter/camera_drift = 0.0
 
 [sub_resource type="ShaderMaterial" id="MistMaterial"]
 shader = ExtResource("7_mist_shader")
+shader_parameter/travel_phase = 0.0
+shader_parameter/drift_speed = 0.24
+
+[sub_resource type="ShaderMaterial" id="RiderMaterial"]
+shader = ExtResource("6_rider_shader")
+shader_parameter/frame_origin = 0.0
 
 [resource]
 script = ExtResource("1_style")
