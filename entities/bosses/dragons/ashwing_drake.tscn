@@ -30,6 +30,8 @@
 [ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/phase/attacks/states/special/ashwing_phase2_advance.gd" id="p2_advance"]
 [ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/phase/attacks/states/special/ashwing_phase_transition.gd" id="p2_trans"]
 [ext_resource type="Script" path="res://entities/bosses/dragons/ashwing/phase/attacks/states/special/ashwing_p2_death.gd" id="p2_death"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="sfx_comp"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/dragons/ashwing/ashwing_sfx.tres" id="sfx_set"]
 
 [sub_resource type="CylinderShape3D" id="CompactBase"]
 radius = 0.8
@@ -121,3 +123,14 @@ script = ExtResource("wind_field")
 
 [node name="Phase2Field" type="Node3D" parent="."]
 script = ExtResource("phase2_field")
+
+[node name="ActionSfxComponent" type="Node3D" parent="."]
+position = Vector3(0, 2.4, 0)
+script = ExtResource("sfx_comp")
+sfx = ExtResource("sfx_set")
+voices = 12
+unit_size = 32.0
+max_distance = 95.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0
+panning_strength = 0.65

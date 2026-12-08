@@ -16,7 +16,7 @@ extends Node3D
 @export var hit_event: StringName = &"hit"
 @export var land_event: StringName = &"land"
 ## Số tiếng phát chồng cùng lúc tối đa
-@export_range(1, 8) var voices: int = 4
+@export_range(1, 16) var voices: int = 4
 @export var bus: StringName = &"SFX"
 
 @export_group("3D Audio")
@@ -31,6 +31,7 @@ extends Node3D
 
 var _players: Array[AudioStreamPlayer3D] = []
 var _voice_events: Array[StringName] = []
+var _last_play_msec: Dictionary[StringName, int] = {}
 var _next_voice: int = 0
 
 
@@ -53,21 +54,14 @@ func _ready() -> void:
 		state_machine.state_changed.connect(_on_state_changed)
 
 
-## Phát âm thanh của sự kiện; sự kiện chưa có file thì bỏ qua. Trả về true nếu có phát
-func play(event: StringName, volume_offset_db: float = 0.0) -> bool:
-	if sfx == null or _players.is_empty():
-		return false
-	var stream := sfx.get_stream(event)
-	if stream == null:
-		return false
-	var voice_idx := _pick_voice_index()
-	var player := _players[voice_idx]
-	_voice_events[voice_idx] = event
-	player.stream = stream
-	player.volume_db = sfx.get_volume_db(event) + volume_offset_db
-	player.pitch_scale = 1.0 + randf_range(-sfx.pitch_variation, sfx.pitch_variation)
-	player.play()
-	return true
+## Phát âm thanh của sự kiện tại vị trí chủ thể; hỗ trợ tinh chỉnh âm lượng/cao độ và chống phát quá dày (min_interval).
+func play(event: StringName, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0) -> bool:
+	return _play_internal(event, false, Vector3.ZERO, volume_offset_db, pitch_offset, min_interval)
+
+
+## Phát âm thanh của sự kiện tại một tọa độ 3D cụ thể trên đấu trường (nổ tường, orb rơi, cột gió...).
+func play_at(event: StringName, world_pos: Vector3, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0) -> bool:
+	return _play_internal(event, true, world_pos, volume_offset_db, pitch_offset, min_interval)
 
 
 ## Dừng ngay mọi voice đang phát đúng sự kiện (dùng khi đòn lướt bị ngắt bởi va tường hoặc đổi pha)
@@ -97,6 +91,40 @@ func is_playing_event(event: StringName) -> bool:
 ## Nối thẳng với signal tiếp đất có kèm tốc độ (player: hard_landed)
 func play_land(_impact_speed: float) -> void:
 	play(land_event)
+
+
+func _play_internal(
+	event: StringName,
+	use_world_pos: bool,
+	world_pos: Vector3,
+	volume_offset_db: float,
+	pitch_offset: float,
+	min_interval: float
+) -> bool:
+	if sfx == null or _players.is_empty():
+		return false
+	var stream := sfx.get_stream(event)
+	if stream == null:
+		return false
+	if min_interval > 0.0:
+		var now_ms := Time.get_ticks_msec()
+		var last_ms := int(_last_play_msec.get(event, -1000000))
+		if float(now_ms - last_ms) < min_interval * 1000.0:
+			return false
+		_last_play_msec[event] = now_ms
+	var voice_idx := _pick_voice_index()
+	var player := _players[voice_idx]
+	_voice_events[voice_idx] = event
+	if use_world_pos and is_inside_tree():
+		player.global_position = world_pos
+	else:
+		player.position = Vector3.ZERO
+	player.stream = stream
+	player.volume_db = sfx.get_volume_db(event) + volume_offset_db
+	var jitter := randf_range(-sfx.pitch_variation, sfx.pitch_variation)
+	player.pitch_scale = maxf(0.25, 1.0 + pitch_offset + jitter)
+	player.play()
+	return true
 
 
 func _pick_voice_index() -> int:

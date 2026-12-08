@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ActionSfxSet" format=3]
+
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/core/dragon_roar.ogg" id="2_roar"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/core/cyclone_charge.ogg" id="3_cyc_chg"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/core/cyclone_burst.ogg" id="4_cyc_bst"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/core/wing_flap.ogg" id="5_flap"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/core/wing_gust.ogg" id="6_gust"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/aerial/portal_open.ogg" id="7_portal"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/aerial/orb_drop_blast.ogg" id="8_orb_drop"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/aerial/tornado_warn.ogg" id="9_tor_warn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/aerial/tornado_erupt.ogg" id="10_tor_erupt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/aerial/wing_charge.ogg" id="11_wing_chg"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/aerial/wing_bolt_fire.ogg" id="12_wing_bolt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/strikes/bite_charge.ogg" id="13_bite_chg"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/strikes/bite_cone_slam.ogg" id="14_bite_slam"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/strikes/beam_charge.ogg" id="15_beam_chg"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/strikes/beam_fire.ogg" id="16_beam_fire"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/strikes/orb_split.ogg" id="17_orb_split"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/strikes/wall_wind_blast.ogg" id="18_wall_blast"]
+
+[resource]
+script = ExtResource("1_set")
+streams = Dictionary[StringName, AudioStream]({
+&"dragon_roar": ExtResource("2_roar"),
+&"cyclone_charge": ExtResource("3_cyc_chg"),
+&"cyclone_burst": ExtResource("4_cyc_bst"),
+&"wing_flap": ExtResource("5_flap"),
+&"wing_gust": ExtResource("6_gust"),
+&"portal_open": ExtResource("7_portal"),
+&"orb_drop_blast": ExtResource("8_orb_drop"),
+&"tornado_warn": ExtResource("9_tor_warn"),
+&"tornado_erupt": ExtResource("10_tor_erupt"),
+&"wing_charge": ExtResource("11_wing_chg"),
+&"wing_bolt_fire": ExtResource("12_wing_bolt"),
+&"bite_charge": ExtResource("13_bite_chg"),
+&"bite_cone_slam": ExtResource("14_bite_slam"),
+&"beam_charge": ExtResource("15_beam_chg"),
+&"beam_fire": ExtResource("16_beam_fire"),
+&"orb_split": ExtResource("17_orb_split"),
+&"wall_wind_blast": ExtResource("18_wall_blast")
+})
+volume_db = 2.0
+event_volumes_db = Dictionary[StringName, float]({
+&"dragon_roar": 2.0,
+&"cyclone_charge": 0.0,
+&"cyclone_burst": 2.5,
+&"wing_flap": -3.0,
+&"wing_gust": -1.0,
+&"portal_open": -0.5,
+&"orb_drop_blast": -3.0,
+&"tornado_warn": -2.5,
+&"tornado_erupt": 0.5,
+&"wing_charge": -1.5,
+&"wing_bolt_fire": 1.0,
+&"bite_charge": -1.5,
+&"bite_cone_slam": 2.0,
+&"beam_charge": -1.0,
+&"beam_fire": 2.0,
+&"orb_split": 0.0,
+&"wall_wind_blast": 2.0
+})
+pitch_variation = 0.04

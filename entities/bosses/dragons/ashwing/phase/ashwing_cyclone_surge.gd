@@ -29,6 +29,8 @@ var _phase_two: bool = false
 var _petrified: bool = false
 var _camera_used: bool = false
 var _env_triggered: bool = false
+var _charge_sfx_played: bool = false
+var _burst_sfx_played: bool = false
 var _flight_blend: float = 0.0
 var _last_effect_time: float = 0.0
 var _chest: int = -1
@@ -150,6 +152,11 @@ func cancel_preview() -> void:
 	if not _previewing:
 		return
 	_previewing = false
+	_charge_sfx_played = false
+	_burst_sfx_played = false
+	if is_instance_valid(_actor):
+		_actor.stop_sfx(&"cyclone_charge")
+		_actor.stop_sfx(&"cyclone_burst")
 	_camera.cancel()
 	if not _phase_two:
 		_hide_effect()
@@ -163,8 +170,13 @@ func reset() -> void:
 	var had_env := _env_triggered or _phase_two
 	_phase_two = false
 	_env_triggered = false
+	_charge_sfx_played = false
+	_burst_sfx_played = false
 	_camera_used = false
 	_flight_blend = 0.0
+	if is_instance_valid(_actor):
+		_actor.stop_sfx(&"cyclone_charge")
+		_actor.stop_sfx(&"cyclone_burst")
 	_hide_effect()
 	if had_env:
 		phase_reset.emit()
@@ -243,6 +255,14 @@ func _update_effect(time: float, delta: float, pose_is_final: bool = false) -> v
 	_last_effect_time = time
 	var opening := smoothstep(_data.charge_start, maxf(_data.charge_start + 0.05, _data.burst_time), time)
 	var burst_age := time - _data.burst_time
+	if _previewing and not _phase_two and is_instance_valid(_actor):
+		if not _charge_sfx_played and time >= _data.charge_start and burst_age < 0.0:
+			_charge_sfx_played = true
+			_actor.play_sfx(&"cyclone_charge")
+		if not _burst_sfx_played and burst_age >= 0.0:
+			_burst_sfx_played = true
+			_actor.stop_sfx(&"cyclone_charge")
+			_actor.play_sfx(&"cyclone_burst")
 	if burst_age >= 0.0 and not _env_triggered:
 		_env_triggered = true
 		phase_surge_started.emit()

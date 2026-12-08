@@ -86,6 +86,7 @@ var _loot_drop: LootDropComponent
 @onready var cyclone_surge: AshwingCycloneSurge = $CycloneSurge
 @onready var wind_field: AshwingWindField = $WindField
 @onready var phase2_field: PHASE2_FIELD_SCRIPT = get_node_or_null("Phase2Field") as PHASE2_FIELD_SCRIPT
+@onready var sfx: ActionSfxComponent = get_node_or_null(^"ActionSfxComponent") as ActionSfxComponent
 
 
 func _ready() -> void:
@@ -139,6 +140,28 @@ func cancel_introduction() -> void:
 		intro.cancel_playback()
 
 
+func play_sfx(event: StringName, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play(event, volume_offset_db, pitch_offset, min_interval)
+
+
+func play_sfx_at(event: StringName, world_pos: Vector3, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play_at(event, world_pos, volume_offset_db, pitch_offset, min_interval)
+
+
+func stop_sfx(event: StringName) -> void:
+	if sfx != null:
+		sfx.stop(event)
+
+
+func stop_all_sfx() -> void:
+	if sfx != null:
+		sfx.stop_all()
+
+
 func cancel_phase1_attacks(reset_auto_tail: bool = false) -> void:
 	_preview_move = &""
 	if _anim != null:
@@ -147,9 +170,11 @@ func cancel_phase1_attacks(reset_auto_tail: bool = false) -> void:
 		wind_field.clear_all()
 	if phase2_field != null:
 		phase2_field.clear_all(reset_auto_tail)
+	stop_all_sfx()
 
 
 func reset_combat(reset_phase: bool = true) -> void:
+	stop_all_sfx()
 	cancel_introduction()
 	if wing_gust != null:
 		wing_gust.stop()

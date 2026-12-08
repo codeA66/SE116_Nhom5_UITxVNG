@@ -148,6 +148,9 @@ func fire_wing_bolt(origin: Vector3, dir_xz: Vector3) -> void:
 	_launch_mat.set_shader_parameter(&"alpha_mult", 1.15)
 	_launch_flash_mat.set_shader_parameter(&"alpha_mult", 1.22)
 	ScreenShake.add_trauma_at(0.22, _bolt_pos, 8.0, 24.0)
+	if is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"wing_charge")
+		_field.boss.play_sfx_at(&"wing_bolt_fire", _bolt_origin)
 
 	_sync_bolt_meshes()
 	_bolt_core.show()
@@ -331,6 +334,8 @@ func _detonate_wall_blast(blast_pos: Vector3, rebound_dir: Vector3) -> void:
 
 	_field.damage_sphere(blast_pos, d.wing_wall_blast_radius, d.wing_wall_blast_damage, d.wing_wall_blast_knockback, blast_pos)
 	ScreenShake.add_trauma_at(0.58, blast_pos, 12.0, 32.0)
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"wall_wind_blast", blast_pos)
 	_spawn_rebound_blades(blast_pos + rebound_dir * 0.85, rebound_dir)
 
 

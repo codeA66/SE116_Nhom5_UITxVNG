@@ -235,6 +235,9 @@ func fire_bite_cone(origin: Vector3, forward_dir: Vector3) -> void:
 	_slam_high.scale = Vector3(0.85, 1.0, 0.85)
 	_slam_high.show()
 	_slam_mat.set_shader_parameter(&"alpha_mult", 1.22)
+	if is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"bite_charge")
+		_field.boss.play_sfx_at(&"bite_cone_slam", _cone_origin)
 	set_physics_process(true)
 
 
@@ -345,6 +348,9 @@ func _launch_beam(origin: Vector3, dir_3d: Vector3) -> void:
 	_beam_muzzle_a.reset_physics_interpolation()
 	_beam_muzzle_b.reset_physics_interpolation()
 	_trigger_burst(_beam_origin + _beam_dir * 0.5, 1.4)
+	if is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"beam_charge")
+		_field.boss.play_sfx_at(&"beam_fire", _beam_origin)
 	set_physics_process(true)
 
 
@@ -363,6 +369,10 @@ func update_beam_origin(new_origin: Vector3) -> void:
 
 func clear() -> void:
 	_clear_scar_slow()
+	if is_instance_valid(_field) and is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"bite_charge")
+		_field.boss.stop_sfx(&"beam_charge")
+		_field.boss.stop_sfx(&"beam_fire")
 	_cone_active = false
 	_cone_fade = 0.0
 	_scar_age = -1.0
@@ -439,6 +449,8 @@ func _physics_process(delta: float) -> void:
 			if count > 0:
 				_spawn_orb_wave(_pending_wave_origin, _pending_wave_dir, count, 1)
 				_trigger_burst(_pending_wave_origin, 2.0)
+				if is_instance_valid(_field.boss):
+					_field.boss.play_sfx_at(&"orb_split", _pending_wave_origin, 0.0, 0.08)
 
 	var cam := get_viewport().get_camera_3d()
 	var eye_pos := cam.global_position if cam != null else _field.arena_center + Vector3(0.0, 16.0, 14.0)
@@ -605,6 +617,8 @@ func _step_beam(delta: float) -> void:
 	if _beam_hold_elapsed >= _cur_beam_hold_dur:
 		_beam_active = false
 		_hide_beam_meshes()
+		if is_instance_valid(_field.boss):
+			_field.boss.stop_sfx(&"beam_fire")
 		_trigger_burst(_beam_wall_pos, 2.8)
 		if _cur_spawn_split_orbs:
 			var spawn_pt := _beam_wall_pos + _beam_inward_normal * 0.45
@@ -612,6 +626,8 @@ func _step_beam(delta: float) -> void:
 			var wave1 := total / 2 + (total % 2)
 			var wave2 := total - wave1
 			_spawn_orb_wave(spawn_pt, _beam_inward_normal, wave1, 0)
+			if is_instance_valid(_field.boss):
+				_field.boss.play_sfx_at(&"orb_split", spawn_pt)
 			if wave2 > 0:
 				if _cur_split_wave_delay <= 0.01:
 					_spawn_orb_wave(spawn_pt, _beam_inward_normal, wave2, 1)
