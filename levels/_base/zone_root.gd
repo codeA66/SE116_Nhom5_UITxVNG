@@ -23,6 +23,8 @@ const ARRIVAL_TITLE_SETTLE_FRAMES: int = 6
 @export var prefetch_zones: PackedStringArray = PackedStringArray()  # Không dùng []: bản export release làm mất giá trị đã lưu
 ## Danh sách khu: tra ZoneData của scene này để cấp quà vào khu (ZoneData.arrival_weapons)
 @export var zone_registry: ZoneRegistry = load("res://resources/world/zones/zone_registry.tres")
+## Các tier dùng cùng AudioStream để giữ nguyên vị trí phát khi đổi khu.
+@export var background_music: AudioStream
 @export_group("Arrival reward")
 ## Chữ lớn trên màn nhận thưởng khi được tặng vũ khí lúc vào khu
 @export var arrival_reward_title: String = "Vũ khí mới"
@@ -82,6 +84,10 @@ func _ready() -> void:
 
 func is_combat_ready() -> bool:
 	return _combat_ready
+
+
+func get_background_music() -> AudioStream:
+	return background_music
 
 
 ## Chờ tới khi khu chứa node đã sẵn sàng (combat_ready). Trong lúc chuẩn bị, ZoneRoot tắt xử lý cả khu nên tường /

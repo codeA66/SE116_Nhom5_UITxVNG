@@ -422,7 +422,7 @@ func _noticed_hit(_info: DamageInfo, damage: int) -> void:
 	threat_left = 0.7
 	if damage <= 0 or is_dead():
 		return
-	play_sfx(&"hit_p2" if phase != null and phase.is_in_phase_two else &"hit_p1", 0.0, 0.0, 0.07)
+	play_sfx(&"hit_p2" if phase != null and phase.is_in_phase_two else &"hit_p1", 0.0, 0.0, 0.20)
 	_recent_attack_left = profile.recent_attack_time
 	if is_phase_one() and not manual_skill and not phase_one_turn_pending and not phase_one_reaction_used and state_machine.current_state.name == &"TigerPhaseOneHunt":
 		phase_one_reaction_pending = true

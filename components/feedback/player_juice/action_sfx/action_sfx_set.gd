@@ -5,6 +5,8 @@ extends Resource
 
 ## Tên sự kiện -> âm thanh
 @export var streams: Dictionary[StringName, AudioStream] = {}
+## Tên sự kiện theo thứ tự combo. Khóa rỗng dùng cho kiếm chưa ghép nguyên tố.
+@export var melee_swing_events: Dictionary[StringName, PackedStringArray] = {}
 @export var volume_db: float = 0.0
 ## Tinh chỉnh âm lượng riêng từng sự kiện (dB, cộng thêm vào volume_db chung).
 @export var event_volumes_db: Dictionary[StringName, float] = {}

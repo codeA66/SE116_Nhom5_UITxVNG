@@ -17,6 +17,35 @@ uniform float flow_direction = 0.0;
 uniform float facet_strength = 0.0;
 uniform bool masked = false;
 uniform sampler2D mask_texture : filter_linear;
+// Bọt nổi lúc bình đứng yên; chạy bằng TIME nên script không cần _process.
+uniform int bubble_count = 5;
+uniform float bubble_speed = 0.35;
+uniform float bubble_size = 0.035;
+uniform float bubble_opacity = 0.7;
+
+// x: lõi sáng, y: viền tối của bọt. Viền tối giúp bọt nổi trên mọi màu nguyên tố (lửa cam kem, gió xanh nhạt...).
+vec2 idle_bubbles(vec2 uv, float surface) {
+	vec2 result = vec2(0.0);
+	for (int i = 0; i < 8; i++) {
+		if (i >= bubble_count) {
+			break;
+		}
+		float seed = float(i);
+		float rate = bubble_speed * mix(0.7, 1.3, fract(seed * 0.37 + 0.5));
+		float t = fract(TIME * rate + fract(seed * 0.73));
+		float lane = 0.24 + fract(seed * 0.618 + 0.13) * 0.52;
+		vec2 center = vec2(lane + sin(TIME * 1.7 + seed * 2.9) * 0.018, mix(0.92, surface, t));
+		float radius = bubble_size * mix(0.6, 1.25, fract(seed * 0.51 + 0.2)) * (0.75 + 0.25 * t);
+		// Hiện dần khi rời đáy, tan khi chạm mặt nước
+		float visibility = smoothstep(0.0, 0.15, t) * (1.0 - smoothstep(0.82, 1.0, t));
+		float dist = length(uv - center);
+		float disk = 1.0 - smoothstep(radius * 0.82, radius, dist);
+		float core = 1.0 - smoothstep(radius * 0.25, radius * 0.55, length(uv - center + vec2(radius * 0.3)));
+		result.y = max(result.y, (disk - (1.0 - smoothstep(radius * 0.6, radius * 0.75, dist))) * visibility);
+		result.x = max(result.x, core * disk * visibility);
+	}
+	return result;
+}
 
 float flow_motes(vec2 uv, float surface) {
 	if (flow_progress >= 1.0 || abs(flow_direction) < 0.5) {
@@ -65,6 +94,9 @@ void fragment() {
 	float glint = lip * 0.73 + shoulder * (0.13 + rise_glint * 0.22);
 	color = mix(color, hot.rgb, clamp(glint + flash * 0.12 * liquid, 0.0, 1.0));
 	color = mix(color, hot.rgb, flow_motes(UV, clamp(surface, 0.08, 0.93)) * liquid * 0.83);
+	vec2 bubble = idle_bubbles(UV, clamp(surface, 0.08, 0.93)) * liquid * clamp(bubble_opacity, 0.0, 1.0);
+	color = mix(color, fluid * 0.55, bubble.y);
+	color = mix(color, hot.rgb, bubble.x);
 	float alpha = circle * mix(max(ink.a, 0.96), 1.0, liquid);
 	if (masked) alpha *= texture(mask_texture,UV).a;
 	COLOR = vec4(color,alpha);

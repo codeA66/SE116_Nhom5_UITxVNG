@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/props/lantern_post_3m.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_post"]
+size = Vector3(0.55, 3, 0.55)
+
+[node name="IceLanternPost" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("Shape_post")
+
+[node name="LanternVisual" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
+light_color = Color(0.55, 0.9, 1, 1)
+light_energy = 1.1
+omni_range = 8.5

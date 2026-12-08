@@ -19,6 +19,8 @@ signal targetability_changed(targetable: bool)
 signal wind_blast_cooldown_started(duration: float)
 ## Vừa dùng một kỹ năng chủ động bất kỳ (SkillData), bắt đầu thời gian khoá của nó
 signal skill_cooldown_started(skill_id: StringName, duration: float)
+## Phát khi nhát combo bắt đầu, kể cả khi kiếm chưa ghép nguyên tố.
+signal melee_combo_swing(element_id: StringName, combo_index: int)
 ## Một nhát cận chiến vừa bật khi vũ khí đang ghép nguyên tố element_id (VFX kiếm Lửa / Băng... tự lọc theo id).
 ## Nhát cuối combo: combo_index == combo_size - 1. Chung cho mọi nguyên tố để thêm nguyên tố mới không sửa Player
 signal fusion_melee_swing(element_id: StringName, attack: AttackData, combo_index: int, combo_size: int, direction: Vector3, active_time: float)
@@ -545,6 +547,7 @@ func notify_melee_active(attack: AttackData, combo_index: int, combo_size: int, 
 	var fusion := get_fusion()
 	var element_id: StringName = fusion.element.id if fusion and fusion.element else &""
 	combat_action_committed.emit(element_id, &"")
+	melee_combo_swing.emit(element_id, combo_index)
 	if fusion == null:
 		return
 	for effect in fusion.effects:

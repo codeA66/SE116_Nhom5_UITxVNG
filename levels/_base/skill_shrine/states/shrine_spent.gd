@@ -1,5 +1,6 @@
 extends SkillShrineState
-## Học xong: phòng rút màu và phủ sương (nơi này đã cạn sức mạnh), đèn tắt dần, rồi dịch chuyển sang phòng kế tiếp.
+## Học xong: đèn tắt dần (nơi này đã cạn sức mạnh), rồi dịch chuyển sang phòng kế tiếp.
+## Không rút màu / phủ sương màn hình: lớp phủ đọc screen texture vẽ hỏng trên bản web (màn xanh nhạt che kín, 08/12/2026).
 ## Khoá điều khiển suốt đoạn này (không cho bỏ qua, không cho đi lạc giữa lúc dịch chuyển).
 
 var _run: int = 0
@@ -12,12 +13,9 @@ func enter(_previous: StringName) -> void:
 	if is_instance_valid(player):
 		player.set_controls_enabled(false)
 	shrine.set_presence(0.0, 0.0, 0.0, false, shrine.spent_time)
-	shrine.set_mood(shrine.approach_dim * 0.6, shrine.spent_desaturate, shrine.spent_fog, shrine.spent_time * 0.7)
 	await get_tree().create_timer(shrine.spent_time).timeout
 	if run != _run:
 		return
-	# Màn tối của dịch chuyển che lúc trả không khí về bình thường
-	shrine.set_mood(0.0, 0.0, 0.0, SceneManager.fade_duration * 2.0)
 	await shrine.warp_to_arrival()
 	if is_instance_valid(player):
 		player.set_controls_enabled(true)

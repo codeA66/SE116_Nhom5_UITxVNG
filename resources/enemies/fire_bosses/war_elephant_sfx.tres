@@ -53,7 +53,7 @@ streams = Dictionary[StringName, AudioStream]({
 })
 volume_db = 2.0
 event_volumes_db = Dictionary[StringName, float]({
-&"armor_hit": -1.5,
+&"armor_hit": -5.0,
 &"charge_gore": 0.5,
 &"charge_snort": 0.0,
 &"death_groan": 1.5,

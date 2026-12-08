@@ -1,0 +1,159 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_campfire.glb" id="1_campfire"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_torch_standing.glb" id="2_torch"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/ice_signpost.glb" id="3_sign"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/snow_pine_s.glb" id="4_pine_s"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/mtn_rock_s.glb" id="5_rock_s"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/ice_kit/mtn_rock_m.glb" id="6_rock_m"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/props/snow_mound_s.glb" id="7_mound"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/fortress_kit/props/ice_shard_debris_s.glb" id="8_shard"]
+
+[node name="Tier3Deco" type="Node3D"]
+
+[node name="Hub_Campfire" parent="." instance=ExtResource("1_campfire")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, -6.5, -0.04, 48)
+
+[node name="Hub_Signpost" parent="." instance=ExtResource("3_sign")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 4.8, -0.04, 34.5)
+
+[node name="Hub_Torch_NW" parent="." instance=ExtResource("2_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, -0.04, 33)
+
+[node name="Hub_Torch_NE" parent="." instance=ExtResource("2_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, -0.04, 33)
+
+[node name="Hub_Pine_SW" parent="." instance=ExtResource("4_pine_s")]
+transform = Transform3D(1.05, 0, 0.25, 0, 1.08, 0, -0.25, 0, 1.05, -10.4, -0.04, 49.2)
+
+[node name="Hub_Rock_SW" parent="." instance=ExtResource("5_rock_s")]
+transform = Transform3D(1.1, 0, -0.4, 0, 1.15, 0, 0.4, 0, 1.1, 10, -0.04, 34.5)
+
+[node name="Hub_Pine_SE" parent="." instance=ExtResource("4_pine_s")]
+transform = Transform3D(0.95, 0, -0.35, 0, 1.02, 0, 0.35, 0, 0.95, 10.2, -0.04, 49)
+
+[node name="Hub_Mound_SE" parent="." instance=ExtResource("7_mound")]
+transform = Transform3D(1.4, 0, 0.5, 0, 1.2, 0, -0.5, 0, 1.4, 6.4, -0.04, 50)
+
+[node name="Hub_Rock_NW" parent="." instance=ExtResource("6_rock_m")]
+transform = Transform3D(0.9, 0, 0.3, 0, 0.95, 0, -0.3, 0, 0.9, -10, -0.04, 34.5)
+
+[node name="Hub_Shard_NW" parent="." instance=ExtResource("8_shard")]
+transform = Transform3D(1.3, 0, 0.8, 0, 1.4, 0, -0.8, 0, 1.3, -6.2, -0.04, 34.5)
+
+[node name="West_Pine_SW" parent="." instance=ExtResource("4_pine_s")]
+transform = Transform3D(1.1, 0, 0.2, 0, 1.12, 0, -0.2, 0, 1.1, -44.2, -0.04, 46)
+
+[node name="West_Rock_SW" parent="." instance=ExtResource("5_rock_s")]
+transform = Transform3D(1.1, 0, -0.3, 0, 1.1, 0, 0.3, 0, 1.1, -39.5, -0.04, 49.4)
+
+[node name="West_Mound_SE" parent="." instance=ExtResource("7_mound")]
+transform = Transform3D(1.4, 0, -0.4, 0, 1.2, 0, 0.4, 0, 1.4, -29.8, -0.04, 48.5)
+
+[node name="West_Shard_SE" parent="." instance=ExtResource("8_shard")]
+transform = Transform3D(1.5, 0, 0.6, 0, 1.4, 0, -0.6, 0, 1.5, -33, -0.04, 49.4)
+
+[node name="West_Rock_NW" parent="." instance=ExtResource("6_rock_m")]
+transform = Transform3D(0.95, 0, 0.45, 0, 1, 0, -0.45, 0, 0.95, -44, -0.04, 35)
+
+[node name="Shrine_Torch_N" parent="." instance=ExtResource("2_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.8, -0.04, 7.6)
+
+[node name="Shrine_Torch_S" parent="." instance=ExtResource("2_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.8, -0.04, 14.4)
+
+[node name="Shrine_Mound_NW" parent="." instance=ExtResource("7_mound")]
+transform = Transform3D(1.3, 0, 0.4, 0, 1.15, 0, -0.4, 0, 1.3, -49, -0.04, 7.2)
+
+[node name="Shrine_Shard_SW" parent="." instance=ExtResource("8_shard")]
+transform = Transform3D(1.4, 0, -0.7, 0, 1.5, 0, 0.7, 0, 1.4, -49, -0.04, 14.8)
+
+[node name="Main_Torch_GateW" parent="." instance=ExtResource("2_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, -0.04, -20.4)
+
+[node name="Main_Torch_GateE" parent="." instance=ExtResource("2_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, -0.04, -20.4)
+
+[node name="Main_Rock_SW" parent="." instance=ExtResource("5_rock_s")]
+transform = Transform3D(1.2, 0, 0.3, 0, 1.15, 0, -0.3, 0, 1.2, -11.8, -0.04, 13.8)
+
+[node name="Main_Shard_SW" parent="." instance=ExtResource("8_shard")]
+transform = Transform3D(1.3, 0, -0.5, 0, 1.4, 0, 0.5, 0, 1.3, -9.6, -0.04, 14.2)
+
+[node name="Main_Mound_SE" parent="." instance=ExtResource("7_mound")]
+transform = Transform3D(1.5, 0, 0.2, 0, 1.3, 0, -0.2, 0, 1.5, 11.4, -0.04, 13.8)
+
+[node name="Main_Rock_NW" parent="." instance=ExtResource("6_rock_m")]
+transform = Transform3D(0.85, 0, -0.4, 0, 0.9, 0, 0.4, 0, 0.85, -11.6, -0.04, -19.6)
+
+[node name="Main_Mound_NE" parent="." instance=ExtResource("7_mound")]
+transform = Transform3D(1.4, 0, 0.7, 0, 1.25, 0, -0.7, 0, 1.4, 11.4, -0.04, -19.5)
+
+[node name="Pillars_Rock_SW" parent="." instance=ExtResource("6_rock_m")]
+transform = Transform3D(0.95, 0, 0.3, 0, 0.95, 0, -0.3, 0, 0.95, 30.5, -0.04, 50.6)
+
+[node name="Pillars_Pine_SE" parent="." instance=ExtResource("4_pine_s")]
+transform = Transform3D(1.05, 0, -0.2, 0, 1.1, 0, 0.2, 0, 1.05, 50, -0.04, 50.8)
+
+[node name="Pillars_Shard_SE" parent="." instance=ExtResource("8_shard")]
+transform = Transform3D(1.4, 0, 0.5, 0, 1.5, 0, -0.5, 0, 1.4, 46.8, -0.04, 51)
+
+[node name="Pillars_Mound_NE" parent="." instance=ExtResource("7_mound")]
+transform = Transform3D(1.5, 0, -0.3, 0, 1.2, 0, 0.3, 0, 1.5, 53.5, -0.04, 33.4)
+
+[node name="Icicle_Rock_NW" parent="." instance=ExtResource("5_rock_s")]
+transform = Transform3D(1.15, 0, 0.4, 0, 1.2, 0, -0.4, 0, 1.15, 20.4, 1.96, -2.6)
+
+[node name="Icicle_Shard_NW" parent="." instance=ExtResource("8_shard")]
+transform = Transform3D(1.3, 0, -0.6, 0, 1.4, 0, 0.6, 0, 1.3, 22.8, 1.96, -2.8)
+
+[node name="Icicle_Mound_NE" parent="." instance=ExtResource("7_mound")]
+transform = Transform3D(1.4, 0, 0.4, 0, 1.2, 0, -0.4, 0, 1.4, 47.6, 1.96, -2.6)
+
+[node name="Icicle_Rock_SW" parent="." instance=ExtResource("6_rock_m")]
+transform = Transform3D(0.9, 0, -0.35, 0, 0.95, 0, 0.35, 0, 0.9, 20.5, 1.96, 16.5)
+
+[node name="Overlook_Campfire" parent="." instance=ExtResource("1_campfire")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 76.6, 1.96, 10.6)
+
+[node name="Overlook_Pine" parent="." instance=ExtResource("4_pine_s")]
+transform = Transform3D(1, 0, 0.3, 0, 1.05, 0, -0.3, 0, 1, 68.5, 1.96, 11.8)
+
+[node name="Slip_Mound_NW" parent="." instance=ExtResource("7_mound")]
+transform = Transform3D(1.5, 0, 0.3, 0, 1.25, 0, -0.3, 0, 1.5, 82.4, 1.96, -4.6)
+
+[node name="Slip_Shard_NW" parent="." instance=ExtResource("8_shard")]
+transform = Transform3D(1.4, 0, -0.4, 0, 1.45, 0, 0.4, 0, 1.4, 85.8, 1.96, -5)
+
+[node name="Slip_Rock_SE" parent="." instance=ExtResource("6_rock_m")]
+transform = Transform3D(0.95, 0, 0.5, 0, 1, 0, -0.5, 0, 0.95, 111.5, 1.96, 18.6)
+
+[node name="Wave_Torch_SW" parent="." instance=ExtResource("2_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.5, 3.96, -21.5)
+
+[node name="Wave_Rock_SE" parent="." instance=ExtResource("5_rock_s")]
+transform = Transform3D(1.2, 0, -0.4, 0, 1.2, 0, 0.4, 0, 1.2, 109.5, 3.96, -21.5)
+
+[node name="Wave_Shard_SE" parent="." instance=ExtResource("8_shard")]
+transform = Transform3D(1.35, 0, 0.5, 0, 1.4, 0, -0.5, 0, 1.35, 107.2, 3.96, -21.2)
+
+[node name="Wave_Rock_NW" parent="." instance=ExtResource("6_rock_m")]
+transform = Transform3D(0.9, 0, 0.3, 0, 0.95, 0, -0.3, 0, 0.9, 82.5, 3.96, -44.6)
+
+[node name="Bonus_Torch_W" parent="." instance=ExtResource("2_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.4, 3.96, -83.5)
+
+[node name="Bonus_Torch_E" parent="." instance=ExtResource("2_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.6, 3.96, -83.5)
+
+[node name="Key_Rock_NW" parent="." instance=ExtResource("6_rock_m")]
+transform = Transform3D(0.9, 0, -0.4, 0, 0.95, 0, 0.4, 0, 0.9, 32.4, 3.96, -37.5)
+
+[node name="Key_Mound_NW" parent="." instance=ExtResource("7_mound")]
+transform = Transform3D(1.4, 0, 0.5, 0, 1.2, 0, -0.5, 0, 1.4, 36.8, 3.96, -38)
+
+[node name="Key_Pine_NE" parent="." instance=ExtResource("4_pine_s")]
+transform = Transform3D(1.05, 0, 0.25, 0, 1.08, 0, -0.25, 0, 1.05, 53.5, 3.96, -37.5)
+
+[node name="Key_Torch_SE" parent="." instance=ExtResource("2_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 3.96, -14.5)

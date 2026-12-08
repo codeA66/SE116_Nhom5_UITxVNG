@@ -1,121 +1,169 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/menus/upgrade/upgrade.gd" id="1_menu"]
+[ext_resource type="Script" path="res://ui/menus/inventory/widgets/corner_frame.gd" id="2_frame"]
+[ext_resource type="Script" path="res://ui/menus/main/widgets/ornament_divider.gd" id="3_rule"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/currency/hud/currency_counter.tscn" id="4_currency"]
+[ext_resource type="Resource" path="res://resources/player/currency/soul_jade.tres" id="5_jade"]
 
-[sub_resource type="StyleBoxFlat" id="StonePanel"]
-content_margin_left = 28.0
-content_margin_top = 22.0
-content_margin_right = 28.0
-content_margin_bottom = 20.0
-bg_color = Color(0.092, 0.096, 0.094, 0.995)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_left = 10
-corner_radius_bottom_right = 10
-corner_detail = 1
-shadow_color = Color(0.016, 0.017, 0.016, 0.52)
-shadow_size = 10
+[sub_resource type="Gradient" id="ShadeRamp"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.012, 0.02, 0.027, 0.12, 0.012, 0.02, 0.027, 0.35, 0.012, 0.02, 0.027, 0.82)
 
-[sub_resource type="StyleBoxFlat" id="ButtonNormal"]
+[sub_resource type="GradientTexture2D" id="Shade"]
+gradient = SubResource("ShadeRamp")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="ListCard"]
 content_margin_left = 14.0
+content_margin_top = 16.0
 content_margin_right = 14.0
+content_margin_bottom = 16.0
+bg_color = Color(0.043, 0.063, 0.075, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.63, 0.54, 0.39, 0.62)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.34)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="DetailCard"]
+content_margin_left = 30.0
+content_margin_top = 20.0
+content_margin_right = 30.0
+content_margin_bottom = 18.0
+bg_color = Color(0.043, 0.063, 0.075, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.63, 0.54, 0.39, 0.62)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.34)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="Disc"]
+content_margin_left = 13.0
+content_margin_top = 13.0
+content_margin_right = 13.0
+content_margin_bottom = 13.0
+bg_color = Color(0.65, 0.77, 0.64, 0.06)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.63, 0.54, 0.39, 0.38)
+corner_radius_top_left = 64
+corner_radius_top_right = 64
+corner_radius_bottom_right = 64
+corner_radius_bottom_left = 64
+corner_detail = 16
+
+[sub_resource type="StyleBoxFlat" id="StatBox"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 9.0
+bg_color = Color(0, 0, 0, 0.28)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxEmpty" id="CloseNormal"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="CloseHover"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 0.05)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxEmpty" id="NoFocus"]
+
+[sub_resource type="StyleBoxFlat" id="BrewNormal"]
+content_margin_left = 16.0
 content_margin_top = 3.0
+content_margin_right = 16.0
 content_margin_bottom = 3.0
-bg_color = Color(0.19, 0.20, 0.18, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_left = 6
-corner_radius_bottom_right = 6
+bg_color = Color(0.62, 0.82, 0.7, 0.1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.82, 0.7, 0.7)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="ButtonHover"]
-content_margin_left = 14.0
-content_margin_right = 14.0
+[sub_resource type="StyleBoxFlat" id="BrewHover"]
+content_margin_left = 16.0
 content_margin_top = 3.0
+content_margin_right = 16.0
 content_margin_bottom = 3.0
-bg_color = Color(0.25, 0.28, 0.24, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_left = 6
-corner_radius_bottom_right = 6
+bg_color = Color(0.62, 0.82, 0.7, 0.17)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.74, 0.9, 0.8, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="ButtonPressed"]
-content_margin_left = 14.0
-content_margin_right = 14.0
-content_margin_top = 4.5
-content_margin_bottom = 1.5
-bg_color = Color(0.14, 0.17, 0.14, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_left = 6
-corner_radius_bottom_right = 6
-
-[sub_resource type="StyleBoxFlat" id="ButtonDisabled"]
-content_margin_left = 14.0
-content_margin_right = 14.0
-bg_color = Color(0.154, 0.158, 0.147, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_left = 6
-corner_radius_bottom_right = 6
-
-[sub_resource type="StyleBoxFlat" id="ButtonFocus"]
-draw_center = false
-border_width_left = 2
-border_color = Color(0.69, 0.80, 0.69, 1)
+[sub_resource type="StyleBoxFlat" id="BrewDisabled"]
+content_margin_left = 16.0
+content_margin_top = 3.0
+content_margin_right = 16.0
+content_margin_bottom = 3.0
+bg_color = Color(1, 1, 1, 0.03)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.52, 0.53, 0.5, 0.35)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="Theme" id="UpgradeTheme"]
 resource_local_to_scene = true
 default_font_size = 16
-Button/colors/font_color = Color(0.94, 0.91, 0.84, 1)
-Button/colors/font_disabled_color = Color(0.68, 0.69, 0.65, 1)
-Button/styles/disabled = SubResource("ButtonDisabled")
-Button/styles/focus = SubResource("ButtonFocus")
-Button/styles/hover = SubResource("ButtonHover")
-Button/styles/normal = SubResource("ButtonNormal")
-Button/styles/pressed = SubResource("ButtonPressed")
-Button/styles/hover_pressed = SubResource("ButtonPressed")
-
-[sub_resource type="StyleBoxFlat" id="PrimaryAction"]
-content_margin_left = 16.0
-content_margin_right = 16.0
-content_margin_top = 3.0
-content_margin_bottom = 3.0
-bg_color = Color(0.54, 0.65, 0.53, 1)
-border_width_bottom = 2
-border_color = Color(0.32, 0.42, 0.33, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-corner_detail = 1
-
-[sub_resource type="StyleBoxFlat" id="PrimaryHover"]
-content_margin_left = 16.0
-content_margin_right = 16.0
-content_margin_top = 3.0
-content_margin_bottom = 3.0
-bg_color = Color(0.64, 0.74, 0.62, 1)
-border_width_bottom = 2
-border_color = Color(0.38, 0.50, 0.40, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-corner_detail = 1
-
-[sub_resource type="StyleBoxFlat" id="PrimaryPressed"]
-content_margin_left = 16.0
-content_margin_right = 16.0
-content_margin_top = 4.5
-content_margin_bottom = 1.5
-bg_color = Color(0.45, 0.58, 0.45, 1)
-border_width_top = 2
-border_color = Color(0.31, 0.40, 0.32, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-corner_detail = 1
+Button/colors/font_color = Color(0.94, 0.91, 0.85, 1)
+Button/colors/font_disabled_color = Color(0.55, 0.56, 0.52, 1)
+Button/colors/font_hover_color = Color(0.98, 0.96, 0.9, 1)
+Button/colors/font_hover_pressed_color = Color(0.98, 0.96, 0.9, 1)
+Button/colors/font_pressed_color = Color(0.98, 0.96, 0.9, 1)
+Button/styles/focus = SubResource("NoFocus")
+Label/colors/font_color = Color(0.94, 0.91, 0.85, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.55)
+Label/constants/shadow_offset_x = 0
+Label/constants/shadow_offset_y = 1
 
 [node name="Upgrade" type="CanvasLayer"]
 process_mode = 3
@@ -123,286 +171,338 @@ layer = 65
 visible = false
 script = ExtResource("1_menu")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Frame" type="Control" parent="."]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.016, 0.019, 0.021, 0.60)
-
-[node name="Center" type="CenterContainer" parent="Backdrop"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
 theme = SubResource("UpgradeTheme")
 
-[node name="Catalog" type="PanelContainer" parent="Backdrop/Center"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(964, 0)
-theme_override_styles/panel = SubResource("StonePanel")
-
-[node name="Content" type="VBoxContainer" parent="Backdrop/Center/Catalog"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="Header" type="HBoxContainer" parent="Backdrop/Center/Catalog/Content"]
-layout_mode = 2
-theme_override_constants/separation = 18
-
-[node name="Title" type="Label" parent="Backdrop/Center/Catalog/Content/Header"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.98, 0.92, 0.81, 1)
-theme_override_font_sizes/font_size = 34
-text = "Nâng cấp"
-
-[node name="Balance" type="Label" parent="Backdrop/Center/Catalog/Content/Header"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.66, 0.79, 1)
-theme_override_font_sizes/font_size = 18
-vertical_alignment = 1
-
-[node name="JadeDelta" type="Label" parent="Backdrop/Center/Catalog/Content/Header/Balance"]
-unique_name_in_owner = true
-visible = false
+[node name="Shade" type="TextureRect" parent="Frame"]
 layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -96.0
-offset_right = -14.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.92, 0.70, 0.73, 1)
-theme_override_font_sizes/font_size = 16
-horizontal_alignment = 2
+texture = SubResource("Shade")
+expand_mode = 1
+
+[node name="Corners" type="Control" parent="Frame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_frame")
+color = Color(0.78, 0.7, 0.52, 0.6)
+margin = 22.0
+corner_size = 40.0
+
+[node name="Title" type="Label" parent="Frame"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 22.0
+offset_bottom = 70.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.86, 0.77, 0.55, 1)
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 34
+text = "Lò Luyện"
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Close" type="Button" parent="Backdrop/Center/Catalog/Content/Header"]
+[node name="TitleRule" type="Control" parent="Frame"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -150.0
+offset_top = 76.0
+offset_right = 150.0
+offset_bottom = 96.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("3_rule")
+color = Color(0.72, 0.63, 0.44, 0.85)
+diamond_size = 4.0
+flourish = true
+flourish_size = 7.0
+
+[node name="Close" type="Button" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -170.0
+offset_top = 34.0
+offset_right = -56.0
+offset_bottom = 66.0
+grow_horizontal = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.69, 0.69, 0.64, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("CloseNormal")
+theme_override_styles/hover = SubResource("CloseHover")
+theme_override_styles/pressed = SubResource("CloseHover")
+theme_override_styles/hover_pressed = SubResource("CloseHover")
+text = "Rời đi"
+alignment = 2
+
+[node name="List" type="PanelContainer" parent="Frame"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 56.0
+offset_top = 14.0
+offset_right = 428.0
+offset_bottom = 14.0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("ListCard")
+
+[node name="Rows" type="VBoxContainer" parent="Frame/List"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(86, 40)
-size_flags_vertical = 4
-text = "Đóng"
+theme_override_constants/separation = 6
 
-[node name="Divider" type="ColorRect" parent="Backdrop/Center/Catalog/Content"]
+[node name="Detail" type="PanelContainer" parent="Frame"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -428.0
+offset_top = 108.0
+offset_right = -56.0
+offset_bottom = -80.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("DetailCard")
+
+[node name="Content" type="VBoxContainer" parent="Frame/Detail"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 1)
+theme_override_constants/separation = 8
+
+[node name="Disc" type="PanelContainer" parent="Frame/Detail/Content"]
+layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 2
-color = Color(0.52, 0.54, 0.49, 0.33)
+theme_override_styles/panel = SubResource("Disc")
 
-[node name="Columns" type="HBoxContainer" parent="Backdrop/Center/Catalog/Content"]
-layout_mode = 2
-theme_override_constants/separation = 22
-
-[node name="Scroll" type="ScrollContainer" parent="Backdrop/Center/Catalog/Content/Columns"]
-layout_mode = 2
-custom_minimum_size = Vector2(432, 296)
-follow_focus = true
-horizontal_scroll_mode = 0
-
-[node name="Rows" type="VBoxContainer" parent="Backdrop/Center/Catalog/Content/Columns/Scroll"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 0
-
-[node name="Separator" type="ColorRect" parent="Backdrop/Center/Catalog/Content/Columns"]
-layout_mode = 2
-custom_minimum_size = Vector2(1, 0)
-mouse_filter = 2
-color = Color(0.52, 0.54, 0.49, 0.24)
-
-[node name="Detail" type="VBoxContainer" parent="Backdrop/Center/Catalog/Content/Columns"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 7
-
-[node name="Display" type="HBoxContainer" parent="Backdrop/Center/Catalog/Content/Columns/Detail"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 14
-
-[node name="DetailIcon" type="TextureRect" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display"]
+[node name="DetailIcon" type="TextureRect" parent="Frame/Detail/Content/Disc"]
 unique_name_in_owner = true
 texture_filter = 2
+custom_minimum_size = Vector2(78, 78)
 layout_mode = 2
-custom_minimum_size = Vector2(142, 166)
-size_flags_vertical = 4
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-mouse_filter = 2
 
-[node name="Preview" type="VBoxContainer" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display"]
-layout_mode = 2
-size_flags_horizontal = 3
-alignment = 1
-theme_override_constants/separation = 4
-
-[node name="DetailTitle" type="Label" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display/Preview"]
+[node name="DetailTitle" type="Label" parent="Frame/Detail/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.92, 0.81, 1)
+theme_override_colors/font_color = Color(0.86, 0.77, 0.55, 1)
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Numbers" type="HBoxContainer" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display/Preview"]
+[node name="DetailRule" type="Control" parent="Frame/Detail/Content"]
+custom_minimum_size = Vector2(180, 9)
 layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 17
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("3_rule")
+color = Color(0.63, 0.54, 0.39, 0.75)
+diamond_size = 3.5
 
-[node name="PreviewValue" type="Label" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display/Preview/Numbers"]
+[node name="Effect" type="Label" parent="Frame/Detail/Content"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.69, 0.69, 0.64, 1)
 horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.957, 0.902, 0.804, 1)
-theme_override_font_sizes/font_size = 60
+autowrap_mode = 3
 
-[node name="PreviewArrow" type="Label" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display/Preview/Numbers"]
+[node name="Flavor" type="Label" parent="Frame/Detail/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.77, 0.68, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="Frame/Detail/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Stat" type="PanelContainer" parent="Frame/Detail/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StatBox")
+
+[node name="Lines" type="VBoxContainer" parent="Frame/Detail/Content/Stat"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Numbers" type="HBoxContainer" parent="Frame/Detail/Content/Stat/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="PreviewValue" type="Label" parent="Frame/Detail/Content/Stat/Lines/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.902, 0.804, 1)
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+
+[node name="PreviewArrow" type="Label" parent="Frame/Detail/Content/Stat/Lines/Numbers"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.63, 0.64, 0.59, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 24
 text = "→"
 
-[node name="NextValue" type="Label" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display/Preview/Numbers"]
+[node name="NextValue" type="Label" parent="Frame/Detail/Content/Stat/Lines/Numbers"]
 unique_name_in_owner = true
 self_modulate = Color(0.6745, 0.7843, 0.6824, 1)
 layout_mode = 2
-horizontal_alignment = 1
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 60
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
 
-[node name="PreviewUnit" type="Label" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display/Preview"]
+[node name="PreviewUnit" type="Label" parent="Frame/Detail/Content/Stat/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.78, 0.74, 1)
+theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.98, 0.92, 0.81, 1)
-theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
-[node name="PreviewLevel" type="Label" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Display/Preview"]
+[node name="PreviewLevel" type="Label" parent="Frame/Detail/Content/Stat/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.53, 0.5, 1)
+theme_override_font_sizes/font_size = 13
 horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.74, 0.77, 0.79, 1)
-theme_override_font_sizes/font_size = 16
 
-[node name="PaymentRule" type="ColorRect" parent="Backdrop/Center/Catalog/Content/Columns/Detail"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 1)
-mouse_filter = 2
-color = Color(0.52, 0.54, 0.49, 0.33)
-
-[node name="Payment" type="HBoxContainer" parent="Backdrop/Center/Catalog/Content/Columns/Detail"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Price" type="Label" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Payment"]
+[node name="Price" type="Label" parent="Frame/Detail/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(1, 0.66, 0.79, 1)
+horizontal_alignment = 1
 
-[node name="Buy" type="Button" parent="Backdrop/Center/Catalog/Content/Columns/Detail/Payment"]
+[node name="Buy" type="Button" parent="Frame/Detail/Content"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-custom_minimum_size = Vector2(155, 44)
-theme_override_styles/normal = SubResource("PrimaryAction")
-theme_override_styles/hover = SubResource("PrimaryHover")
-theme_override_styles/pressed = SubResource("PrimaryPressed")
-theme_override_styles/hover_pressed = SubResource("PrimaryPressed")
-theme_override_colors/font_color = Color(0.07, 0.10, 0.073, 1)
-theme_override_colors/font_hover_color = Color(0.07, 0.10, 0.073, 1)
-theme_override_colors/font_focus_color = Color(0.07, 0.10, 0.073, 1)
-theme_override_colors/font_pressed_color = Color(0.07, 0.10, 0.073, 1)
-text = "Nâng cấp"
+focus_mode = 0
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("BrewNormal")
+theme_override_styles/hover = SubResource("BrewHover")
+theme_override_styles/pressed = SubResource("BrewHover")
+theme_override_styles/hover_pressed = SubResource("BrewHover")
+theme_override_styles/disabled = SubResource("BrewDisabled")
+text = "Luyện"
 
-[node name="Status" type="Label" parent="Backdrop/Center/Catalog/Content"]
+[node name="HoldRing" type="Control" parent="Frame/Detail/Content/Buy"]
 unique_name_in_owner = true
-layout_mode = 2
-visible = false
-theme_override_colors/font_color = Color(1, 0.65, 0.52, 1)
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 8.0
+offset_top = -18.0
+offset_right = 44.0
+offset_bottom = 18.0
+grow_vertical = 2
+mouse_filter = 2
 
-[node name="ConfirmationLayer" type="ColorRect" parent="Backdrop"]
+[node name="HoldKey" type="Label" parent="Frame/Detail/Content/Buy/HoldRing"]
 unique_name_in_owner = true
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.014, 0.019, 0.027, 0.20)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Confirmation" type="PanelContainer" parent="Backdrop/ConfirmationLayer"]
+[node name="Status" type="Label" parent="Frame/Detail/Content"]
 unique_name_in_owner = true
-layout_mode = 0
-custom_minimum_size = Vector2(392, 0)
-theme = SubResource("UpgradeTheme")
-theme_override_styles/panel = SubResource("StonePanel")
-
-[node name="Content" type="VBoxContainer" parent="Backdrop/ConfirmationLayer/Confirmation"]
+visible = false
 layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Title" type="Label" parent="Backdrop/ConfirmationLayer/Confirmation/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.92, 0.81, 1)
-theme_override_font_sizes/font_size = 30
-text = "Xác nhận nâng cấp"
-
-[node name="Question" type="Label" parent="Backdrop/ConfirmationLayer/Confirmation/Content"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.92, 0.7, 0.62, 1)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Remaining" type="Label" parent="Backdrop/ConfirmationLayer/Confirmation/Content"]
+[node name="Footer" type="HBoxContainer" parent="Frame"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.66, 0.79, 1)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -58.0
+offset_right = 380.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 28
+alignment = 1
 
-[node name="Buttons" type="HBoxContainer" parent="Backdrop/ConfirmationLayer/Confirmation/Content"]
-layout_mode = 2
-theme_override_constants/separation = 10
+[node name="JadeDelta" type="Label" parent="Frame"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = -92.0
+offset_right = -56.0
+offset_bottom = -62.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.7, 0.62, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Currency" parent="Frame" instance=ExtResource("4_currency")]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = -58.0
+offset_right = -56.0
+offset_bottom = -28.0
+grow_horizontal = 0
+grow_vertical = 0
 alignment = 2
+currency = ExtResource("5_jade")
 
-[node name="Cancel" type="Button" parent="Backdrop/ConfirmationLayer/Confirmation/Content/Buttons"]
+[node name="PurchaseSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(88, 40)
-focus_neighbor_left = NodePath("../Confirm")
-focus_neighbor_top = NodePath("../Confirm")
-focus_neighbor_right = NodePath("../Confirm")
-focus_neighbor_bottom = NodePath("../Confirm")
-focus_next = NodePath("../Confirm")
-focus_previous = NodePath("../Confirm")
-text = "Huỷ"
-
-[node name="Confirm" type="Button" parent="Backdrop/ConfirmationLayer/Confirmation/Content/Buttons"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(112, 40)
-theme_override_styles/normal = SubResource("PrimaryAction")
-theme_override_styles/hover = SubResource("PrimaryHover")
-theme_override_styles/pressed = SubResource("PrimaryPressed")
-theme_override_styles/hover_pressed = SubResource("PrimaryPressed")
-theme_override_colors/font_color = Color(0.07, 0.10, 0.073, 1)
-theme_override_colors/font_hover_color = Color(0.07, 0.10, 0.073, 1)
-theme_override_colors/font_focus_color = Color(0.07, 0.10, 0.073, 1)
-theme_override_colors/font_pressed_color = Color(0.07, 0.10, 0.073, 1)
-focus_neighbor_left = NodePath("../Cancel")
-focus_neighbor_top = NodePath("../Cancel")
-focus_neighbor_right = NodePath("../Cancel")
-focus_neighbor_bottom = NodePath("../Cancel")
-focus_next = NodePath("../Cancel")
-focus_previous = NodePath("../Cancel")
-text = "Xác nhận"
+bus = &"SFX"

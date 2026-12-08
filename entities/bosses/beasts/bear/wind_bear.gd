@@ -272,7 +272,7 @@ func _on_target_entered(body: Node3D) -> void:
 
 func _on_hurt_sfx(_info: DamageInfo, damage: int) -> void:
 	if damage > 0 and not is_dead():
-		play_sfx(&"hit_spirit", 0.0, 0.0, 0.08)
+		play_sfx(&"hit_spirit", 0.0, 0.0, 0.20)
 
 
 func _on_reset_visuals() -> void:

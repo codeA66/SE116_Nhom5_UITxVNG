@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Environment" path="res://levels/zone_3_ice/_shared/ice_environment.tres" id="1_env"]
+
+[node name="IceLighting" type="Node3D"]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1_env")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.34202015, 0.9396926, 0, -0.9396926, 0.34202015, 0, 0, 0)
+light_color = Color(0.88, 0.94, 1, 1)
+light_energy = 0.92
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 140.0
+
+[node name="IceBounceLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.5, 0, -0.8660254, 0.42261827, -0.8728144, 0.24400425, -0.7558978, -0.48799, -0.43642542, 0, 0, 0)
+light_color = Color(0.35, 0.62, 0.85, 1)
+light_energy = 0.45

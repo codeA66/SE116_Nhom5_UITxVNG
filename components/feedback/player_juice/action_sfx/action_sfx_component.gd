@@ -3,8 +3,9 @@ extends Node3D
 ## Phát âm thanh cho hành động của nhân vật theo sự kiện, âm thanh lấy từ ActionSfxSet.
 ## Nguồn sự kiện đều là signal (không kiểm tra mỗi frame):
 ##  - hitbox.activated -> "swing", hitbox.hit_applied -> "hit"
-##  - state_machine.state_changed -> tên sự kiện theo state_events (Dash -> "roll", Hurt -> "hurt"...)
-##  - hệ thống khác (animation call-method, nhặt đồ, tiếp đất...) gọi play(&"footstep") / play_land()
+##  - state_machine.state_changed -> tên sự kiện theo state_events (Dash -> "roll", Dead -> "death"...)
+##  - health.damaged -> "hurt" khi nhân vật mất máu do sát thương
+##  - hệ thống khác gọi play_footstep(), play_land() hoặc play() với tên sự kiện
 ## Dùng vài AudioStreamPlayer3D tạo sẵn, phát xoay vòng, không tạo node mới mỗi lần.
 
 @export var sfx: ActionSfxSet
@@ -54,14 +55,14 @@ func _ready() -> void:
 		state_machine.state_changed.connect(_on_state_changed)
 
 
-## Phát âm thanh của sự kiện tại vị trí chủ thể; hỗ trợ tinh chỉnh âm lượng/cao độ và chống phát quá dày (min_interval).
-func play(event: StringName, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0) -> bool:
-	return _play_internal(event, false, Vector3.ZERO, volume_offset_db, pitch_offset, min_interval)
+## Phát âm thanh của sự kiện tại vị trí chủ thể; hỗ trợ tinh chỉnh âm lượng/cao độ, chống phát quá dày (min_interval) và bật/tắt lệch cao độ ngẫu nhiên.
+func play(event: StringName, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0, randomize_pitch: bool = true) -> bool:
+	return _play_internal(event, false, Vector3.ZERO, volume_offset_db, pitch_offset, min_interval, randomize_pitch)
 
 
 ## Phát âm thanh của sự kiện tại một tọa độ 3D cụ thể trên đấu trường (nổ tường, orb rơi, cột gió...).
-func play_at(event: StringName, world_pos: Vector3, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0) -> bool:
-	return _play_internal(event, true, world_pos, volume_offset_db, pitch_offset, min_interval)
+func play_at(event: StringName, world_pos: Vector3, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0, randomize_pitch: bool = true) -> bool:
+	return _play_internal(event, true, world_pos, volume_offset_db, pitch_offset, min_interval, randomize_pitch)
 
 
 ## Dừng ngay mọi voice đang phát đúng sự kiện (dùng khi đòn lướt bị ngắt bởi va tường hoặc đổi pha)
@@ -88,6 +89,22 @@ func is_playing_event(event: StringName) -> bool:
 	return false
 
 
+func play_melee_combo_swing(element_id: StringName, combo_index: int) -> void:
+	if sfx == null or not sfx.melee_swing_events.has(element_id):
+		return
+	var events: PackedStringArray = sfx.melee_swing_events[element_id]
+	if combo_index >= 0 and combo_index < events.size():
+		play(StringName(events[combo_index]), 0.0, 0.0, 0.0, false)
+
+
+func play_footstep() -> void:
+	play(&"footstep", 0.0, 0.0, 0.0, false)
+
+
+func play_hurt(_damage: int) -> void:
+	play(&"hurt", 0.0, 0.0, 0.0, false)
+
+
 ## Nối thẳng với signal tiếp đất có kèm tốc độ (player: hard_landed)
 func play_land(_impact_speed: float) -> void:
 	play(land_event)
@@ -99,7 +116,8 @@ func _play_internal(
 	world_pos: Vector3,
 	volume_offset_db: float,
 	pitch_offset: float,
-	min_interval: float
+	min_interval: float,
+	randomize_pitch: bool = true
 ) -> bool:
 	if sfx == null or _players.is_empty():
 		return false
@@ -121,7 +139,7 @@ func _play_internal(
 		player.position = Vector3.ZERO
 	player.stream = stream
 	player.volume_db = sfx.get_volume_db(event) + volume_offset_db
-	var jitter := randf_range(-sfx.pitch_variation, sfx.pitch_variation)
+	var jitter := randf_range(-sfx.pitch_variation, sfx.pitch_variation) if randomize_pitch else 0.0
 	player.pitch_scale = maxf(0.25, 1.0 + pitch_offset + jitter)
 	player.play()
 	return true

@@ -1,0 +1,253 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://tests/ice/sandbox/ice_sandbox.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://objects/ice_puzzle/ice_surface/ice_surface.tscn" id="2_ice"]
+[ext_resource type="PackedScene" path="res://objects/ice_puzzle/deep_snow/deep_snow.tscn" id="3_snow"]
+[ext_resource type="PackedScene" path="res://objects/ice_puzzle/ice_pillar/ice_pillar.tscn" id="4_pillar"]
+[ext_resource type="PackedScene" path="res://objects/ice_puzzle/blizzard_zone/blizzard_zone.tscn" id="5_blizzard"]
+[ext_resource type="PackedScene" path="res://objects/ice_puzzle/cracking_ice/cracking_ice.tscn" id="6_crack"]
+[ext_resource type="PackedScene" path="res://entities/enemies/ice/ice_charger/ice_charger.tscn" id="7_charger"]
+[ext_resource type="PackedScene" path="res://entities/enemies/ice/frost_caster/frost_caster.tscn" id="8_caster"]
+[ext_resource type="PackedScene" path="res://entities/enemies/ice/snow_stalker/snow_stalker.tscn" id="9_stalker"]
+[ext_resource type="Script" path="res://tests/ice/sandbox/ice_playground.gd" id="10_helper"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_spawn_pad"]
+albedo_color = Color(0.24, 0.52, 0.36, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_spawn_pad"]
+material = SubResource("Mat_spawn_pad")
+top_radius = 1.6
+bottom_radius = 1.6
+height = 0.04
+
+[sub_resource type="StandardMaterial3D" id="Mat_blizzard_border"]
+albedo_color = Color(0.55, 0.85, 1, 1)
+emission_enabled = true
+emission = Color(0.35, 0.75, 1, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="BoxMesh" id="Mesh_border_x"]
+material = SubResource("Mat_blizzard_border")
+size = Vector3(14, 0.04, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_border_z"]
+material = SubResource("Mat_blizzard_border")
+size = Vector3(0.14, 0.04, 10)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.2, 0.24, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_wall"]
+material = SubResource("Mat_wall")
+size = Vector3(3, 2.2, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_wall"]
+size = Vector3(3, 2.2, 0.8)
+
+[node name="IcePlayground" instance=ExtResource("1_base")]
+
+[node name="Start" parent="." index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14)
+
+[node name="Player" parent="." index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14)
+
+[node name="SpawnPad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 14)
+cast_shadow = 0
+mesh = SubResource("Mesh_spawn_pad")
+
+[node name="Zone1_IceSurface" parent="." instance=ExtResource("2_ice")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 10)
+zone_size = Vector3(10, 2, 8)
+
+[node name="Zone1_DeepSnow" parent="." instance=ExtResource("3_snow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 2)
+zone_size = Vector3(10, 2, 6)
+
+[node name="Zone2_Crack1" parent="." instance=ExtResource("6_crack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 12)
+
+[node name="Zone2_Crack2" parent="." instance=ExtResource("6_crack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 7.6)
+
+[node name="Zone2_Crack3" parent="." instance=ExtResource("6_crack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 3.2)
+
+[node name="Zone3_Blizzard" parent="." instance=ExtResource("5_blizzard")]
+rest_duration = 3.0
+warn_duration = 1.5
+active_duration = 4.0
+zone_size = Vector3(14, 4, 10)
+
+[node name="BorderNorth" type="MeshInstance3D" parent="Zone3_Blizzard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -5)
+cast_shadow = 0
+mesh = SubResource("Mesh_border_x")
+
+[node name="BorderSouth" type="MeshInstance3D" parent="Zone3_Blizzard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 5)
+cast_shadow = 0
+mesh = SubResource("Mesh_border_x")
+
+[node name="BorderWest" type="MeshInstance3D" parent="Zone3_Blizzard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_border_z")
+
+[node name="BorderEast" type="MeshInstance3D" parent="Zone3_Blizzard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_border_z")
+
+[node name="Zone3_Pillar1" parent="." instance=ExtResource("4_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 2.5)
+respawn_delay = 5.0
+
+[node name="Zone3_Pillar2" parent="." instance=ExtResource("4_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -2.5)
+respawn_delay = 5.0
+
+[node name="Zone3_Pillar3" parent="." instance=ExtResource("4_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0)
+respawn_delay = 5.0
+
+[node name="Zone4_ChargerIce" parent="." instance=ExtResource("2_ice")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -15)
+zone_size = Vector3(12, 2, 12)
+
+[node name="Zone4_IceCharger" parent="." instance=ExtResource("7_charger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -18)
+
+[node name="Zone4_ChargerPillarL" parent="." instance=ExtResource("4_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -13)
+respawn_delay = 4.0
+
+[node name="Zone4_ChargerPillarR" parent="." instance=ExtResource("4_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -13)
+respawn_delay = 4.0
+
+[node name="Zone4_FrostCaster" parent="." instance=ExtResource("8_caster")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18)
+
+[node name="Zone4_CasterCover" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -13)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Zone4_CasterCover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("Mesh_wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone4_CasterCover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Zone4_StalkerSnow" parent="." instance=ExtResource("3_snow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -15)
+zone_size = Vector3(12, 2, 10)
+
+[node name="Zone4_SnowStalker" parent="." instance=ExtResource("9_stalker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -17)
+
+[node name="Label_Spawn" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 14)
+pixel_size = 0.01
+billboard = 1
+no_depth_test = true
+modulate = Color(0.65, 1, 0.78, 1)
+text = "SPAWN
+(Kiếm + Cung)"
+font_size = 96
+outline_size = 24
+
+[node name="Label_IceSurface" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2.6, 10)
+pixel_size = 0.01
+billboard = 1
+no_depth_test = true
+modulate = Color(0.65, 0.9, 1, 1)
+text = "BĂNG TRƠN
+(IceSurface - Trượt quán tính)"
+font_size = 96
+outline_size = 24
+
+[node name="Label_DeepSnow" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2.6, 2)
+pixel_size = 0.01
+billboard = 1
+no_depth_test = true
+modulate = Color(0.88, 0.94, 1, 1)
+text = "TUYẾT SÂU
+(DeepSnow - Chậm + Giảm Roll)"
+font_size = 96
+outline_size = 24
+
+[node name="Label_Cracking" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2.6, 7.6)
+pixel_size = 0.01
+billboard = 1
+no_depth_test = true
+modulate = Color(0.75, 0.9, 1, 1)
+text = "SÀN BĂNG NỨT (CrackingIce)
+[NGUYÊN]"
+font_size = 96
+outline_size = 24
+
+[node name="Label_Blizzard" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -3.5)
+pixel_size = 0.01
+billboard = 1
+no_depth_test = true
+modulate = Color(0.75, 0.9, 1, 1)
+text = "BÃO TUYẾT (BlizzardZone)
+[NGHỈ]"
+font_size = 96
+outline_size = 24
+
+[node name="Label_Pillar" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3.0, 2.5)
+pixel_size = 0.01
+billboard = 1
+no_depth_test = true
+modulate = Color(0.6, 0.95, 1, 1)
+text = "CỘT BĂNG GIÒN (IcePillar)
+Nấp gió / Chém vỡ"
+font_size = 84
+outline_size = 22
+
+[node name="Label_IceCharger" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 2.8, -18)
+pixel_size = 0.01
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.8, 0.65, 1)
+text = "ICE CHARGER
+(Lao húc vỡ cột -> Choáng)"
+font_size = 96
+outline_size = 24
+
+[node name="Label_FrostCaster" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -18)
+pixel_size = 0.01
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.8, 0.65, 1)
+text = "FROST CASTER
+(Bắn đạn -> Băng tạm)"
+font_size = 96
+outline_size = 24
+
+[node name="Label_SnowStalker" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2.8, -17)
+pixel_size = 0.01
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.8, 0.65, 1)
+text = "SNOW STALKER
+(Nhanh trong tuyết)"
+font_size = 96
+outline_size = 24
+
+[node name="PlaygroundHelper" type="Node" parent="."]
+script = ExtResource("10_helper")

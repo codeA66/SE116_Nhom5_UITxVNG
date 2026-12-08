@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://levels/_base/skill_shrine/skill_shrine.gd" id="1_shrine"]
 [ext_resource type="PackedScene" path="res://objects/core/pickups/ability/ability_pickup.tscn" id="2_book"]
 [ext_resource type="Script" path="res://levels/_base/skill_shrine/shrine_aura.gd" id="3_aura"]
-[ext_resource type="Shader" path="res://levels/_base/skill_shrine/shrine_mood.gdshader" id="4_mood"]
 [ext_resource type="Script" path="res://components/core/state_machine/state_machine.gd" id="5_fsm"]
 [ext_resource type="Script" path="res://levels/_base/skill_shrine/states/shrine_idle.gd" id="6_idle"]
 [ext_resource type="Script" path="res://levels/_base/skill_shrine/states/shrine_approach.gd" id="7_approach"]
@@ -91,9 +90,6 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9, 1, 1, 1, 0.9, 1, 1, 1, 0)
 height = 4.0
 radius = 5.0
 
-[sub_resource type="ShaderMaterial" id="MoodMat"]
-shader = ExtResource("4_mood")
-
 [node name="SkillShrine" type="Node3D"]
 script = ExtResource("1_shrine")
 
@@ -171,19 +167,6 @@ monitorable = false
 [node name="Shape" type="CollisionShape3D" parent="ApproachArea"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 shape = SubResource("ApproachShape")
-
-[node name="Mood" type="CanvasLayer" parent="."]
-layer = 10
-
-[node name="Screen" type="ColorRect" parent="Mood"]
-visible = false
-material = SubResource("MoodMat")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("5_fsm")

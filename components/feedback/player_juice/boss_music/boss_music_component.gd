@@ -13,6 +13,7 @@ var _tweens: Array[Tween] = [null, null]
 var _active_slot: int = -1
 var _current_phase: int = -1
 var _fading_out: bool = false
+var _zone_music_held: bool = false
 
 
 func _ready() -> void:
@@ -35,15 +36,16 @@ func play_phase(phase_index: int, fade_override: float = -1.0) -> bool:
 	var stream := music_set.get_phase_stream(phase_index)
 	if stream == null:
 		return false
+	var was_playing := _active_slot >= 0 and _players[_active_slot].playing and not _fading_out
+	var fade_sec := fade_override if fade_override >= 0.0 else (music_set.crossfade_sec if was_playing else music_set.fade_in_sec)
+	_acquire_zone_music(fade_sec)
 	if _current_phase == phase_index and _active_slot >= 0 and _players[_active_slot].playing and not _fading_out:
 		return true
 
 	var target_db := music_set.get_phase_volume_db(phase_index)
-	var was_playing := _active_slot >= 0 and _players[_active_slot].playing and not _fading_out
 	var prev_slot := _active_slot
 	var next_slot := 0 if _active_slot != 0 else 1
 
-	var fade_sec := fade_override if fade_override >= 0.0 else (music_set.crossfade_sec if was_playing else music_set.fade_in_sec)
 	_current_phase = phase_index
 	_active_slot = next_slot
 	_fading_out = false
@@ -73,6 +75,7 @@ func stop_music(fade_override: float = -1.0) -> void:
 	_current_phase = -1
 	_active_slot = -1
 	var fade_sec := fade_override if fade_override >= 0.0 else (music_set.fade_out_sec if music_set != null else 1.5)
+	_release_zone_music(fade_sec)
 	if fade_sec <= 0.02 or not is_inside_tree():
 		_fading_out = false
 		for i: int in _players.size():
@@ -116,3 +119,19 @@ func _kill_slot_tween(slot: int) -> void:
 	if slot >= 0 and slot < _tweens.size() and _tweens[slot] != null:
 		_tweens[slot].kill()
 		_tweens[slot] = null
+
+
+func _acquire_zone_music(fade_sec: float) -> void:
+	if _zone_music_held:
+		return
+	_zone_music_held = true
+	if SceneManager != null and SceneManager.has_method(&"acquire_boss_music"):
+		SceneManager.acquire_boss_music(get_instance_id(), fade_sec)
+
+
+func _release_zone_music(fade_sec: float) -> void:
+	if not _zone_music_held:
+		return
+	_zone_music_held = false
+	if SceneManager != null and SceneManager.has_method(&"release_boss_music"):
+		SceneManager.release_boss_music(get_instance_id(), fade_sec)

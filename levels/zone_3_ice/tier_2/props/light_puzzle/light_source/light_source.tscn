@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_3_ice/tier_2/props/light_puzzle/light_source/light_source.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/cave_kit/light_source_pedestal.glb" id="2_model"]
+[ext_resource type="Script" path="res://components/core/interaction/interactable_component.gd" id="3_interact"]
+
+[sub_resource type="CylinderShape3D" id="PedestalShape"]
+height = 1.6
+radius = 0.7
+
+[sub_resource type="SphereShape3D" id="RangeShape"]
+radius = 2.0
+
+[node name="LightSource" type="Node3D"]
+editor_description = "Bệ nguồn sáng: tia bắn theo +Z cục bộ ở độ cao 1,2 m. Thân chặn người chơi (world), không có light_beam."
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("PedestalShape")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+light_color = Color(1, 0.25, 0.15, 1)
+light_energy = 1.5
+omni_range = 5.0
+
+[node name="InteractableComponent" type="Area3D" parent="."]
+editor_description = "Nút bật nguồn: chỉ bấm được khi có required_flag mà chưa đặt."
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("3_interact")
+prompt_text = "BẬT"
+prompt_offset = Vector3(0, 2.4, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractableComponent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("RangeShape")

@@ -130,7 +130,7 @@ func _get_ferry() -> SkyFerry:
 func _format(text: String) -> String:
 	return tr(text).format({
 		"price": price,
-		"currency": currency.display_name,
+		"currency": tr(currency.display_name),
 		"missing": maxi(price - GameState.get_currency(currency.id), 0),
 	})
 

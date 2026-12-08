@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/ice_puzzle/deep_snow/deep_snow.gd" id="1_snow"]
+[ext_resource type="Shader" path="res://assets/shaders/ice/deep_snow_blend.gdshader" id="2_shader"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_snow"]
+size = Vector3(6, 2, 6)
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_snow"]
+render_priority = 0
+shader = ExtResource("2_shader")
+shader_parameter/core_color = Color(0.86, 0.92, 0.97, 1)
+shader_parameter/edge_color = Color(0.62, 0.72, 0.82, 1)
+shader_parameter/drift_shadow = Color(0.46, 0.56, 0.68, 1)
+shader_parameter/max_alpha = 0.88
+shader_parameter/edge_softness = 0.28
+shader_parameter/noise_scale = 4.2
+shader_parameter/noise_strength = 0.18
+shader_parameter/roughness_value = 0.92
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_snow"]
+material = SubResource("ShaderMat_snow")
+size = Vector2(6, 6)
+
+[node name="DeepSnow" type="Area3D"]
+collision_layer = 1024
+collision_mask = 2
+monitorable = true
+script = ExtResource("1_snow")
+max_speed_scale = 1.0
+accel_scale = 0.8
+decel_scale = 1.2
+turn_accel_scale = 0.85
+roll_speed_scale = 0.65
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape_snow")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_snow")

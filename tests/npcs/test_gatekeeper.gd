@@ -41,6 +41,9 @@ func _ready() -> void:
 
 func _run() -> void:
 	var saved := GameState.progress
+	# Test so khớp chữ tiếng Việt, còn game mặc định tiếng Anh: ghim locale để kết quả không phụ thuộc cấu hình máy.
+	var saved_locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("vi")
 	GameState.replace_progress(PlayerProgress.new())
 	_build_world()
 	# Chờ cáo đáp đất: chỉ state trên mặt đất mới nhận nút tương tác
@@ -55,6 +58,7 @@ func _run() -> void:
 	await _uc8_reload()
 	await _uc9_extreme_prices()
 	GameState.replace_progress(saved)
+	TranslationServer.set_locale(saved_locale)
 	print("RESULT fails=%d" % _fails)
 	get_tree().quit()
 

@@ -13,7 +13,7 @@
 [ext_resource type="Resource" path="res://resources/player/items/charms/combat/wrath_charm.tres" id="wrath"]
 
 [ext_resource type="PackedScene" path="res://assets/models/map_fire/fire_kit/elephant_arena.glb" id="art"]
-[ext_resource type="Shader" path="res://levels/zone_2_fire/tier_1/tiger_arena/presentation/tiger_arena_heat.gdshader" id="flame"]
+[ext_resource type="Shader" path="res://assets/shaders/fire/flame/flame_cards.gdshader" id="flame"]
 
 
 [sub_resource type="Shader" id="MagmaShader"]
@@ -224,7 +224,7 @@ func _set_exit_open(animated: bool) -> void:
 
 [sub_resource type="Resource" id="ArenaView"]
 script = ExtResource("view_data")
-distance = 32.0
+distance = 38.0
 yaw_degrees = 45.0
 
 [sub_resource type="Environment" id="ArenaEnvironment"]

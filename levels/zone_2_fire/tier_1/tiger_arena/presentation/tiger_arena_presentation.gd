@@ -1,7 +1,7 @@
 extends Node3D
 ## Dàn cảnh cho Hổ Lửa cùng các tín hiệu của trận để nhịp mở màn không tách khỏi luồng chơi.
 
-const HEAT_SHADER: Shader = preload("res://levels/zone_2_fire/tier_1/tiger_arena/presentation/tiger_arena_heat.gdshader")
+const HEAT_SHADER: Shader = preload("res://assets/shaders/fire/flame/flame_cards.gdshader")
 const MAGMA_SHADER: Shader = preload("res://levels/zone_2_fire/tier_1/tiger_arena/presentation/tiger_arena_magma.gdshader")
 const DUST_TEXTURE: Texture2D = preload("res://assets/vfx/shared/charms/charm_ultimate/shot/residue/skystrike_dust.png")
 const BRAZIER_POINTS: Array[Vector3] = [
@@ -84,6 +84,7 @@ var _heated: float = 0.0
 @onready var _skylight: DirectionalLight3D = $"../FireLighting/Skylight"
 @onready var _lava_rim: DirectionalLight3D = $"../FireLighting/LavaRim"
 @onready var _exit_light: OmniLight3D = $ExitBeacon
+@onready var _exit_reveal: FlagReveal = $"../ExitReveal"
 
 
 func _ready() -> void:
@@ -97,7 +98,6 @@ func _ready() -> void:
 	_set_doors_closed(first_visit)
 	_build_vfx()
 	_fight.started.connect(_on_fight_started)
-	_fight.defeated.connect(_on_defeated)
 	_intro.started.connect(_on_intro_started)
 	_intro.shot_reached.connect(_on_shot_reached)
 	_intro.finished.connect(_on_intro_finished)
@@ -111,7 +111,11 @@ func _ready() -> void:
 			_set_brazier(idle_flame_power, index)
 	if _fight.is_defeated:
 		_set_cool_room()
+	# Đèn cổng ra sáng theo cổng (nhặt sách thưởng mới mở), không theo lúc hổ chết
+	if _exit_reveal.is_revealed():
 		_exit_light.light_energy = 2.8
+	else:
+		_exit_reveal.revealed.connect(_light_exit, CONNECT_ONE_SHOT)
 	if _arena_audio != null:
 		_arena_audio.bind_gate($"../EntryGate")
 		if _fight.is_defeated:
@@ -207,13 +211,6 @@ func _on_boss_state_changed(_from: StringName, next: StringName) -> void:
 		_set_heat(idle_flame_power * 0.55, 0.32)
 	elif next == &"TigerTrueDeath":
 		_draw_heat_to_tiger()
-
-
-func _on_defeated() -> void:
-	if is_instance_valid(_tiger) and _tiger.death_framing.is_processing():
-		_tiger.death_framing.finished.connect(_light_exit, CONNECT_ONE_SHOT)
-	else:
-		_light_exit()
 
 
 func _draw_heat_to_tiger() -> void:
