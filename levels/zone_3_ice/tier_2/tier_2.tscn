@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/rooms/main/room_08_campfire.tscn" id="11_room_08_campfire"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/rooms/main/room_09_boss.tscn" id="12_room_09_boss"]
 [ext_resource type="PackedScene" path="res://assets/vfx/ambient/ice_dust.tscn" id="13_ice_dust"]
+[ext_resource type="AudioStream" uid="uid://e3owmg7cxe3q" path="res://assets/audio/ambience/ice/ice_wind_loop.wav" id="14_wind_loop"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -76,6 +77,8 @@ position = Vector3(0, 0, -144)
 
 [node name="CaveDripAmbience" type="AudioStreamPlayer" parent="."]
 editor_description = "Chỗ cắm âm thanh nền hang (nước nhỏ giọt, gió hang): gán stream + autoplay khi có file."
+stream = ExtResource("14_wind_loop")
+autoplay = true
 bus = &"SFX"
 
 [connection signal="player_spawned" from="." to="IceDust" method="set_follow_target"]
