@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="DifficultyData" format=3]
+
+[ext_resource type="Script" path="res://entities/player/data/difficulty/difficulty_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"easy"
+display_name = "Dễ"
+description = "Chỉ lưu khi chạm checkpoint. Chết thì mất những gì làm được từ checkpoint gần nhất."

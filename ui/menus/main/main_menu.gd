@@ -1,7 +1,7 @@
 class_name MainMenu
 extends Node
 ## Menu chính: nền là khu trung tâm (camera bay chậm), giao diện chia màn, chuyển màn bằng FSM node
-## (StateMachine/Title, Home, Profiles, ConfirmDelete, Settings). Thêm màn mới = thêm MenuScreen + MenuState,
+## (StateMachine/Title, Home, Profiles, ConfirmDelete, Settings, Difficulty). Thêm màn mới = thêm MenuScreen + MenuState,
 ## không sửa các màn cũ. Script này chỉ giữ tham chiếu dùng chung, âm thanh và việc vào game.
 
 enum Sfx { MOVE, CONFIRM, BACK, DELETE }
@@ -11,6 +11,8 @@ enum Sfx { MOVE, CONFIRM, BACK, DELETE }
 
 ## Ô đang chờ xác nhận xóa (state hồ sơ đặt, state xác nhận đọc)
 var pending_delete_slot: int = 1
+## Ô trống đang chờ chọn độ khó (state hồ sơ đặt, state độ khó đọc)
+var pending_new_slot: int = 1
 
 var _launching: bool = false
 var _sfx: Dictionary[Sfx, AudioStreamPlayer] = {}
@@ -21,6 +23,7 @@ var _sfx: Dictionary[Sfx, AudioStreamPlayer] = {}
 @onready var profiles_screen: ProfilesScreen = $UI/Root/ProfilesScreen
 @onready var settings_screen: SettingsScreen = $UI/Root/SettingsScreen
 @onready var confirm_screen: ConfirmScreen = $UI/Root/ConfirmScreen
+@onready var difficulty_screen: DifficultyScreen = $UI/Root/DifficultyScreen
 @onready var _state_machine: StateMachine = $StateMachine
 @onready var _fade: ColorRect = $UI/Root/Fade
 @onready var _music: AudioStreamPlayer = $Audio/Music
@@ -58,9 +61,10 @@ func play_sfx(kind: Sfx) -> void:
 		player.play()
 
 
-## Vào game với ô hồ sơ đã chọn: có dữ liệu thì chơi tiếp ở checkpoint, trống thì bắt đầu hành trình mới
-## (khu trung tâm). Khóa menu ngay để bấm liên tục không gọi chuyển cảnh hai lần.
-func start_profile(slot: int) -> void:
+## Vào game với ô hồ sơ đã chọn: có dữ liệu thì chơi tiếp ở checkpoint (giữ độ khó của hồ sơ), trống thì bắt đầu
+## hành trình mới (khu trung tâm) với difficulty_id (rỗng = mặc định). Khóa menu ngay để bấm liên tục không gọi
+## chuyển cảnh hai lần.
+func start_profile(slot: int, difficulty_id: StringName = &"") -> void:
 	if _launching:
 		return
 	_launching = true
@@ -68,7 +72,9 @@ func start_profile(slot: int) -> void:
 	get_viewport().gui_release_focus()
 	SaveManager.select_slot(slot)
 	if not SaveManager.load_game():
-		GameState.replace_progress(PlayerProgress.new())
+		var fresh := PlayerProgress.new()
+		fresh.difficulty_id = difficulty_id
+		GameState.replace_progress(fresh)
 	if _music.playing:
 		create_tween().tween_property(_music, ^"volume_db", -40.0, data.screen_fade_time * 2.0)
 	SceneManager.go_to_last_checkpoint()

@@ -9,7 +9,11 @@ extends Node
 ## UC4  Xóa: hộp xác nhận chọn sẵn "Không" -> Enter không xóa; chọn "Xóa" -> file mất, ô thành trống; ô khác không đổi.
 ## UC5  Esc lùi từng màn: hồ sơ -> menu -> tiêu đề.
 ## UC6  Save cũ (1 file) tự chuyển sang ô 1; ô 1 đã có thì không ghi đè.
-## UC7  Chọn ô trống -> hành trình mới: tiến trình trống, ô đang dùng = ô đó, bắt đầu chuyển cảnh; bấm tiếp không gọi lần 2.
+## UC7  Chọn ô trống -> màn chọn độ khó trước; chọn xong -> hành trình mới: tiến trình trống đúng độ khó, ô đang dùng = ô đó,
+##      bắt đầu chuyển cảnh; bấm tiếp không gọi lần 2.
+## UC8  Màn chọn độ khó: chỉ Siêu dễ, Dễ (Khó khoá nên ẩn), chọn sẵn Dễ, mô tả đổi theo lựa chọn, mũi tên không lạc ra ngoài;
+##      Esc -> về hồ sơ, con trỏ ở ô vừa chọn, chưa vào game.
+## UC9  Ô hồ sơ ghi độ khó của hồ sơ; save cũ không có độ khó ghi Dễ.
 
 const MENU := "res://ui/menus/main/main_menu.tscn"
 const TEST_DIR := "user://test_main_menu_saves/"
@@ -35,8 +39,8 @@ func _run() -> void:
 	_uc6_migrate()
 	_clear_dir()
 	SaveManager.use_storage_dir(TEST_DIR)
-	_write_fixture(2)
-	_write_fixture(4)
+	_write_fixture(2, &"super_easy")
+	_write_fixture(4, &"")
 	_menu = (load(MENU) as PackedScene).instantiate() as MainMenu
 	get_tree().root.add_child(_menu)
 	await _wait(0.6)
@@ -144,6 +148,8 @@ func _uc3_profiles() -> void:
 	_check(_label(slots[0], "Main/Row/Info/Name") == "Hành trình mới", "UC3: ô 1 trống ghi 'Hành trình mới'")
 	_check(_label(slots[1], "Main/Row/Info/Name") == "Khu Gió", "UC3: ô 2 ghi nơi đang đứng ('%s')" % _label(slots[1], "Main/Row/Info/Name"))
 	_check(_label(slots[1], "Main/Row/Info/Detail").contains("120"), "UC3: ô 2 ghi số tiền ('%s')" % _label(slots[1], "Main/Row/Info/Detail"))
+	_check(_label(slots[1], "Main/Row/Info/Detail").begins_with("Siêu dễ"), "UC9: ô 2 ghi độ khó Siêu dễ ('%s')" % _label(slots[1], "Main/Row/Info/Detail"))
+	_check(_label(slots[3], "Main/Row/Info/Detail").begins_with("Dễ"), "UC9: ô 4 save cũ ghi Dễ ('%s')" % _label(slots[3], "Main/Row/Info/Detail"))
 	_check(not slots[0].get_delete_button().focus_mode == Control.FOCUS_ALL and slots[1].get_delete_button().focus_mode == Control.FOCUS_ALL, "UC3: ô trống không có nút Xóa, ô có dữ liệu có")
 	_check(_focused() == slots[0].get_main_button(), "UC3: chọn sẵn ô 1")
 
@@ -205,17 +211,48 @@ func _uc7_new_game() -> void:
 	key.pressed = true
 	Input.parse_input_event(key)
 	await _wait(0.5)
+	# Ô 4 còn dữ liệu nên menu chọn sẵn "Tiếp tục" (như UC1): xuống một nút tới "Bắt đầu" rồi mới chọn
+	await _action(&"ui_down")
+	_check(_focused() == _menu.get_node("UI/Root/HomeScreen/Items/Start"), "UC7: chọn 'Bắt đầu' (%s)" % _focused())
 	await _action(&"ui_accept")
 	await _action(&"ui_down")
 	await _action(&"ui_down")
 	_check(_focused() == _slots()[2].get_main_button(), "UC7: mũi tên xuống 2 lần -> ô 3")
+	await _action(&"ui_accept")
+	await _uc8_difficulty()
+	await _action(&"ui_accept")
+	_check(_state() == &"Difficulty", "UC7: chọn lại ô 3 -> màn chọn độ khó")
+	await _action(&"ui_up")
+	_check(_focused() == _menu.difficulty_screen.get_option_button(&"super_easy"), "UC7: mũi tên lên -> Siêu dễ")
 	# Chỉ chờ 1 frame: SceneManager mờ màn 0.25 s rồi thay scene (test bị thay theo), phải kiểm tra trước đó
 	await _action_quick(&"ui_accept")
 	_check(SaveManager.current_slot == 3 and GameState.progress.flags.is_empty(), "UC7: ô 3 trống -> hành trình mới, tiến trình trống")
+	_check(GameState.get_difficulty().id == &"super_easy", "UC7: hành trình mới đúng độ khó đã chọn (%s)" % GameState.get_difficulty().id)
 	_check(_menu.is_launching() and SceneManager.is_busy(), "UC7: bắt đầu chuyển cảnh")
 	# Gọi lại ngay (như bấm liên tục): không được đổi ô / gọi chuyển cảnh lần 2
 	_menu.start_profile(1)
 	_check(SaveManager.current_slot == 3, "UC7: bấm thêm không gọi chuyển cảnh lần 2")
+
+
+func _uc8_difficulty() -> void:
+	_check(_state() == &"Difficulty", "UC8: ô trống -> màn chọn độ khó, chưa vào game (%s)" % _state())
+	_check(not _menu.is_launching(), "UC8: chưa bắt đầu chuyển cảnh")
+	var screen: DifficultyScreen = _menu.difficulty_screen
+	_check(screen.get_option_ids() == ([&"super_easy", &"easy"] as Array[StringName]), "UC8: chỉ có Siêu dễ, Dễ (%s)" % [screen.get_option_ids()])
+	var easy := screen.get_option_button(&"easy")
+	var super_easy := screen.get_option_button(&"super_easy")
+	_check(_focused() == easy, "UC8: chọn sẵn Dễ (%s)" % _focused())
+	_check(easy != null and easy.text == "Dễ" and super_easy != null and super_easy.text == "Siêu dễ", "UC8: tên nút đúng")
+	var description: Label = screen.get_node("Box/Description") as Label
+	var easy_text := description.text
+	await _action(&"ui_up")
+	_check(_focused() == super_easy and description.text != easy_text and not description.text.is_empty(), "UC8: mô tả đổi theo lựa chọn")
+	await _action(&"ui_up")
+	_check(_focused() == super_easy, "UC8: mũi tên lên ở nút đầu không lạc ra ngoài")
+	await _action(&"ui_cancel")
+	_check(_state() == &"Profiles" and not _menu.is_launching(), "UC8: Esc -> về hồ sơ, chưa vào game")
+	await get_tree().process_frame
+	_check(_focused() == _slots()[2].get_main_button(), "UC8: con trỏ về ô 3 (%s)" % _focused())
 
 
 func _slots() -> Array[ProfileSlot]:
@@ -239,9 +276,15 @@ func _fixture() -> PlayerProgress:
 	return progress
 
 
-func _write_fixture(slot: int) -> void:
+## difficulty_id rỗng = save cũ chưa có độ khó (bỏ khoá khỏi file)
+func _write_fixture(slot: int, difficulty_id: StringName) -> void:
+	var progress := _fixture()
+	progress.difficulty_id = difficulty_id
+	var data := SaveManager.to_dict(progress)
+	if difficulty_id.is_empty():
+		data.erase("difficulty")
 	var file := FileAccess.open(SaveManager.get_slot_path(slot), FileAccess.WRITE)
-	file.store_string(JSON.stringify(SaveManager.to_dict(_fixture())))
+	file.store_string(JSON.stringify(data))
 	file.close()
 
 

@@ -20,7 +20,7 @@ const LEGACY_PATH := "user://savegame.json"
 const PHYSICS_DRAIN := preload("res://ui/transition/scene_physics_drain.gd")
 const ZONE_REGISTRY_PATH := "res://resources/world/zones/zone_registry.tres"
 ## Tăng khi đổi định dạng file, kèm xử lý chuyển đổi trong from_dict
-const SAVE_VERSION := 7
+const SAVE_VERSION := 8
 ## Chạy scene trong thư mục này (test, sandbox) thì tự dùng TEST_STORAGE_DIR, không bao giờ đụng save thật
 const TEST_SCENE_PREFIX := "res://tests/"
 const TEST_STORAGE_DIR := "user://test_runs/"
@@ -208,6 +208,8 @@ func to_dict(progress: PlayerProgress) -> Dictionary:
 		"upgrade_levels": _serialize_counts(progress.upgrade_levels),
 		# Hướng dẫn đã mở khóa
 		"tutorials": _serialize_ids(progress.unlocked_tutorials),
+		# Từ version 8: độ khó của hồ sơ (thiếu khoá = save cũ, chơi độ khó mặc định)
+		"difficulty": String(progress.difficulty_id),
 	}
 
 
@@ -283,6 +285,10 @@ func from_dict(data: Dictionary) -> PlayerProgress:
 	# Bản thử trước khi có từ điển tiền lưu riêng khoá "soul_jade"
 	if data.has("soul_jade") and not progress.currencies.has(&"soul_jade"):
 		_read_currency(progress, &"soul_jade", data["soul_jade"])
+	# Id lạ giữ nguyên: GameState.find_difficulty tự về độ khó mặc định
+	var difficulty: Variant = data.get("difficulty", "")
+	if difficulty is String:
+		progress.difficulty_id = StringName(difficulty)
 	return progress
 
 
