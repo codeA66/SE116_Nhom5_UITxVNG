@@ -1,13 +1,18 @@
 extends MenuState
-## Chọn hồ sơ: chọn ô -> vào game (ô trống = hành trình mới); Xóa -> hộp xác nhận; Esc -> menu chính.
+## Chọn hồ sơ: ô có dữ liệu -> vào game; ô trống -> chọn độ khó rồi mới vào; Xóa -> hộp xác nhận; Esc -> menu chính.
+
+## Hộp phủ lên màn hồ sơ: đóng hộp thì màn hồ sơ vẫn đang hiện, chỉ trả focus về ô vừa thao tác
+const OVERLAYS: Array[StringName] = [CONFIRM_DELETE, DIFFICULTY]
+
+## Ô vừa bấm (chọn / xóa), để đóng hộp phủ thì con trỏ về đúng ô đó
+var _focus_slot: int = 1
 
 
 func enter(previous: StringName) -> void:
 	menu.profiles_screen.refresh(menu.data, menu.registry)
 	menu.profiles_screen.set_interactive(true)
-	if previous == CONFIRM_DELETE:
-		# Hộp xác nhận chỉ phủ lên trên: màn hồ sơ vẫn đang hiện, chỉ trả focus về ô vừa thao tác
-		menu.profiles_screen.get_slot_button(menu.pending_delete_slot).grab_focus.call_deferred()
+	if previous in OVERLAYS:
+		menu.profiles_screen.get_slot_button(_focus_slot).grab_focus.call_deferred()
 	else:
 		menu.logo.set_layout(MenuLogo.Layout.HIDDEN, menu.data.logo_move_time)
 		menu.profiles_screen.show_screen(menu.data)
@@ -30,11 +35,19 @@ func _link(on: bool) -> void:
 
 
 func _on_slot_chosen(slot: int) -> void:
-	_link(false)
-	menu.start_profile(slot)
+	_focus_slot = slot
+	# Độ khó gắn với hồ sơ: ô đã có dữ liệu vào thẳng, chỉ hồ sơ mới mới được chọn
+	if SaveManager.slot_has_save(slot):
+		_link(false)
+		menu.start_profile(slot)
+		return
+	menu.pending_new_slot = slot
+	menu.play_sfx(MainMenu.Sfx.CONFIRM)
+	state_machine.transition_to(DIFFICULTY)
 
 
 func _on_delete_requested(slot: int) -> void:
+	_focus_slot = slot
 	menu.pending_delete_slot = slot
 	menu.play_sfx(MainMenu.Sfx.CONFIRM)
 	state_machine.transition_to(CONFIRM_DELETE)

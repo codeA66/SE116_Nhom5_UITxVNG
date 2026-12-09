@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DifficultyData" format=3]
+
+[ext_resource type="Script" path="res://entities/player/data/difficulty/difficulty_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://entities/player/data/difficulty/rules/auto_commit_rule.gd" id="2_auto"]
+[ext_resource type="Script" path="res://entities/player/data/difficulty/rules/difficulty_rule.gd" id="3_rule"]
+
+[sub_resource type="Resource" id="Resource_auto_commit"]
+script = ExtResource("2_auto")
+min_save_interval = 1.0
+
+[resource]
+script = ExtResource("1_data")
+id = &"super_easy"
+display_name = "Siêu dễ"
+description = "Tự lưu mọi tiến triển: trận đã thắng, đồ đã nhặt, cổng đã mở. Chết thì về checkpoint gần nhất, không mất gì."
+rules = Array[ExtResource("3_rule")]([SubResource("Resource_auto_commit")])
