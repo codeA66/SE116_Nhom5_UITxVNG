@@ -251,7 +251,38 @@ func get_fusion_pool(effect: FusionEffect, scene: PackedScene, count: int, confi
 	pool.configure_instance = _configure_fusion_instance.bind(configure, pool)
 	pools[scene] = pool
 	add_child(pool)
+	_require_element_for_warmup(effect, pool)
 	return pool
+
+
+## Mọi fusion đều tạo pool lúc nạp khu, nhưng chỉ cần dịch shader của nguyên tố người chơi dùng được
+## (web dịch mỗi shader vài giây). Nhận nguyên tố giữa chừng thì ShaderWarmup tự dịch bổ sung.
+func _require_element_for_warmup(effect: FusionEffect, pool: Node) -> void:
+	var element_id := _element_of_effect(effect)
+	if element_id.is_empty():
+		return
+	var condition := ElementWarmupCondition.new()
+	condition.element_id = element_id
+	var requirement := ShaderWarmupRequirement.new()
+	requirement.name = &"ElementWarmup"
+	requirement.targets = [pool]
+	requirement.conditions = [condition]
+	add_child(requirement)
+
+
+## Nguyên tố của hiệu ứng: tra bảng ghép và chiêu ghép có sẵn của vũ khí. Không tìm thấy = rỗng (luôn dịch sẵn)
+func _element_of_effect(effect: FusionEffect) -> StringName:
+	var fusions: Array[FusionData] = []
+	if _fusion_table:
+		fusions.append_array(_fusion_table.fusions)
+	for list: Array[WeaponData] in [combat_weapons, GameState.progress.weapons, GameState.progress.weapon_collection]:
+		for weapon in list:
+			if weapon and weapon.built_in_fusion:
+				fusions.append(weapon.built_in_fusion)
+	for fusion in fusions:
+		if fusion and fusion.element and fusion.effects.has(effect):
+			return fusion.element.id
+	return &""
 
 
 func _configure_fusion_instance(node: Node, configure: Callable, pool: ObjectPool) -> void:
