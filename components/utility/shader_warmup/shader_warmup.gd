@@ -9,6 +9,9 @@ extends Node
 ## Bản sao được vẽ theo lô chứ không dồn một lúc: trên web mỗi frame dài vài chục giây sẽ làm trình duyệt báo trang
 ## bị treo, chia lô thì frame nào cũng ngắn và thanh tiến trình chạy được. Cỡ lô tự co giãn theo thời gian vẽ thật
 ## (data.frame_budget_ms): web dịch shader chậm thì lô nhỏ, desktop nhanh thì lô lớn dần tới data.batch_size.
+## ShaderWarmupRequirement có điều kiện sai (kỹ năng chưa nhặt, khu không có quái...) thì bỏ qua cả cây con: web dịch
+## mỗi shader vài giây nên chỉ dịch thứ người chơi có thể thấy. Điều kiện thành đúng giữa chừng thì node này (còn sống
+## khi has_deferred()) dịch bổ sung bằng bản sao thu nhỏ, không che màn.
 
 signal finished
 ## Sau mỗi lô vẽ xong (done = số bản sao đã vẽ). Bắn một lần với done = 0 trước lô đầu
@@ -20,6 +23,8 @@ const SOURCE_GROUP := &"shader_warmup_source"
 const OVERLAY_LAYER := 128
 ## Kích thước ô vẽ material 2D (px)
 const CANVAS_PROBE_SIZE := Vector2(16, 16)
+## Thuộc tính bool / int của vật liệu không đổi mã shader (không tính khi so hai vật liệu có cùng shader không)
+const NON_SHADER_PROPERTIES: Array[String] = ["render_priority", "resource_local_to_scene"]
 
 @export var data: ShaderWarmupData
 
@@ -36,6 +41,33 @@ var _material_quad: QuadMesh
 ## Camera bị giới hạn cull_mask trong lúc warmup (data.hide_scene) và mask gốc để trả lại
 var _camera: Camera3D
 var _saved_cull_mask: int = 0
+## Đèn có hướng được thêm probe layer trong lúc warmup: instance id -> layers gốc để trả lại. Godot bỏ hẳn đèn có hướng
+## có layers không nằm trong cull_mask của camera; không thêm thì bản sao dịch biến thể "không có mặt trời" (vô dụng)
+## còn biến thể thật (có bóng mặt trời) bị dịch lúc đang chơi
+var _lifted_lights: Dictionary[int, int] = {}
+## Đèn omni / spot đang bật trong khu; chỉ có trong lúc run() gom bản sao
+var _positional_lights: Array[Light3D] = []
+## Gốc khu đang warmup: chỉ vật trong khu mới xét đèn điểm (hiệu ứng trong pool chưa đứng ở chỗ thật)
+var _zone_root: Node
+## Bit layer đèn tạm của bản sao chờ vẽ (không có = không đèn điểm nào chiếu tới vật gốc)
+var _light_bits: Dictionary[Node, int] = {}
+## Đã cảnh báo layer đèn tạm trùng probe_layer (chỉ báo một lần, hàm kiểm tra chạy cho từng vật)
+var _warned_layer_clash: bool = false
+## Instance id của node bị bỏ qua (cả cây con) vì ShaderWarmupRequirement chưa đúng
+var _blocked: Dictionary[int, bool] = {}
+## Requirement trong cây chưa đúng lúc nạp khu: theo dõi tiến trình để dịch bổ sung khi thành đúng
+var _deferred: Array[ShaderWarmupRequirement] = []
+var _late_running: bool = false
+## Tiến trình đổi trong lúc đang dịch bổ sung: xét lại sau khi xong lô hiện tại
+var _late_recheck: bool = false
+## Mã shader mà mỗi bản sao chờ vẽ dùng (để chia lô theo số shader mới)
+var _shader_keys: Dictionary[Node, PackedStringArray] = {}
+## Mã shader đã được đưa vào lô (coi như đã dịch)
+var _compiled_shaders: Dictionary[String, bool] = {}
+## Cache mã shader theo instance id vật liệu: đọc danh sách thuộc tính chỉ một lần mỗi vật liệu
+var _material_keys: Dictionary[int, String] = {}
+## Số shader mới của lô vừa chia (0 = lô chỉ có shader đã dịch)
+var _last_batch_fresh: int = 0
 
 
 ## Bị gỡ giữa chừng (đổi khu khi chưa vẽ xong): bản sao chưa tới lượt nằm ngoài cây nên phải tự giải phóng
@@ -45,6 +77,14 @@ func _exit_tree() -> void:
 		if is_instance_valid(copy) and not copy.is_inside_tree():
 			copy.free()
 	_pending.clear()
+	_light_bits.clear()
+	_shader_keys.clear()
+	_material_keys.clear()
+	# Bản tạm của scene (chưa vào cây) không tự được giải phóng theo node này
+	for instance in _temp_instances:
+		if is_instance_valid(instance) and not instance.is_inside_tree():
+			instance.free()
+	_temp_instances.clear()
 
 
 ## Vẽ bản sao theo lô, mỗi lô data.frames frame, rồi dọn sạch. Gọi sau khi camera đã về đúng chỗ
@@ -53,6 +93,12 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 		finished.emit()
 		return
 	_build_layers(camera)
+	if data.hide_scene:
+		_zone_root = scene_root
+		_positional_lights = _find_positional_lights(scene_root)
+	# Xét điều kiện trước khi quét: node đích có thể nằm trước requirement của nó trong cây
+	for requirement: Node in get_tree().get_nodes_in_group(ShaderWarmupRequirement.GROUP):
+		_apply_requirement(requirement as ShaderWarmupRequirement, true)
 	_collect(scene_root)
 	for node in get_tree().root.get_children():
 		if node != scene_root:
@@ -63,30 +109,39 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 				_collect_item(item)
 	for scene in data.extra_scenes:
 		_collect_item(scene)
+	_positional_lights.clear()
+	_zone_root = null
 	var total: int = _pending.size()
 	var max_batch: int = maxi(data.get_max_batch_size(), 1)
 	var min_batch: int = clampi(data.min_batch_size, 1, max_batch)
 	var batch_size: int = min_batch if data.frame_budget_ms > 0.0 else max_batch
 	var frames: int = maxi(data.frames, 1)
+	var max_new: int = data.get_max_new_shaders()
 	if data.hide_scene:
 		_hide_scene(camera)
+		_add_light_probes()
 	_report(0, total)
 	var done: int = 0
 	while done < total:
-		var batch: Array[Node] = _pending.slice(done, mini(done + batch_size, total))
+		var batch: Array[Node] = _pending.slice(done, _batch_end(done, mini(done + batch_size, total), max_new))
 		var started_usec: int = Time.get_ticks_usec()
 		for copy in batch:
 			_show(copy)
 		for i in frames:
 			await RenderingServer.frame_post_draw
 		var elapsed_ms: float = (Time.get_ticks_usec() - started_usec) / 1000.0
-		batch_size = next_batch_size(batch.size(), elapsed_ms, data.frame_budget_ms, min_batch, max_batch)
+		# Lô có shader mới thì thời gian chủ yếu là dịch shader, đã bị giới hạn bằng max_new: không thu nhỏ số bản sao
+		# theo lô đó, kẻo các lô sau (shader đã dịch, vẽ nhanh) phải bò lên lại từ lô nhỏ
+		if max_new <= 0 or _last_batch_fresh == 0:
+			batch_size = next_batch_size(batch.size(), elapsed_ms, data.frame_budget_ms, min_batch, max_batch)
 		# Shader đã biên dịch khi lô được vẽ: bỏ lô ngay để số node trong cảnh không tăng dần theo từng lô
 		for copy in batch:
 			copy.queue_free()
 		done += batch.size()
 		_report(done, total)
 	_pending.clear()
+	_light_bits.clear()
+	_shader_keys.clear()
 	for instance in _temp_instances:
 		instance.free()
 	_temp_instances.clear()
@@ -94,7 +149,17 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 	_rig.queue_free()
 	_canvas.queue_free()
 	_overlay.queue_free()
+	_rig = null
+	_canvas = null
+	if not _deferred.is_empty():
+		GameState.progress_changed.connect(_on_progress_changed)
+		GameState.progress_replaced.connect(_on_progress_changed)
 	finished.emit()
+
+
+## Còn nhóm chờ điều kiện: người gọi giữ node này sống tới khi rời khu thay vì giải phóng ngay
+func has_deferred() -> bool:
+	return not _deferred.is_empty()
 
 
 ## Cỡ lô kế tiếp: lô vừa vẽ quá budget thì thu nhỏ theo tỉ lệ, nhanh hơn nửa budget thì gấp đôi (không nhảy thẳng
@@ -110,22 +175,205 @@ static func next_batch_size(current: int, elapsed_ms: float, budget_ms: float, m
 	return clampi(size, min_size, max_size)
 
 
-## Camera chỉ thấy layer của bản sao: cả khu không bị vẽ dồn vào lô đầu. Đèn giữ light_cull_mask mặc định
-## nên vẫn chiếu lên bản sao, biến thể shader có ánh sáng vẫn được biên dịch
+## Cuối lô bắt đầu từ start: tối đa tới limit, dừng trước bản sao làm số shader mới vượt max_new (0 = không giới hạn).
+## Lô luôn có ít nhất một bản sao. Bản sao dùng shader đã dịch không tốn gì nên được gom tiếp tới limit
+func _batch_end(start: int, limit: int, max_new: int) -> int:
+	var end: int = start
+	var fresh_total: int = 0
+	while end < limit:
+		var fresh := PackedStringArray()
+		var keys: PackedStringArray = _shader_keys.get(_pending[end], PackedStringArray())
+		for key in keys:
+			if not _compiled_shaders.has(key) and not fresh.has(key):
+				fresh.append(key)
+		if max_new > 0 and end > start and fresh_total + fresh.size() > max_new:
+			break
+		for key in fresh:
+			_compiled_shaders[key] = true
+		fresh_total += fresh.size()
+		end += 1
+	_last_batch_fresh = fresh_total
+	return end
+
+
+## Mã shader mọi vật liệu của vật (cả process material của hạt)
+func _shader_keys_3d(node: GeometryInstance3D) -> PackedStringArray:
+	var keys := PackedStringArray()
+	_append_shader_keys(keys, node.material_override)
+	_append_shader_keys(keys, node.material_overlay)
+	var meshes: Array[Mesh] = []
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		for i in mesh_instance.mesh.get_surface_count():
+			_append_shader_keys(keys, mesh_instance.get_active_material(i))
+	elif node is MultiMeshInstance3D:
+		meshes.append((node as MultiMeshInstance3D).multimesh.mesh)
+	elif node is GPUParticles3D:
+		var gpu := node as GPUParticles3D
+		_append_shader_keys(keys, gpu.process_material)
+		for i in gpu.draw_passes:
+			meshes.append(gpu.get_draw_pass_mesh(i))
+	elif node is CPUParticles3D:
+		meshes.append((node as CPUParticles3D).mesh)
+	for mesh in meshes:
+		if mesh:
+			for i in mesh.get_surface_count():
+				_append_shader_keys(keys, mesh.surface_get_material(i))
+	return keys
+
+
+## Thêm mã shader của vật liệu và chuỗi next_pass. null = vật liệu mặc định của Godot
+func _append_shader_keys(keys: PackedStringArray, material: Material) -> void:
+	if material == null:
+		keys.append("default")
+		return
+	var current := material
+	while current:
+		keys.append(_shader_key(current))
+		current = current.next_pass
+
+
+## Cùng mã = cùng shader, chỉ tốn dịch ở lần vẽ đầu. ShaderMaterial theo file shader; vật liệu tự sinh shader
+## (StandardMaterial3D, ParticleProcessMaterial...) theo thuộc tính bool / int (cờ, enum), giống cách Godot chọn shader
+func _shader_key(material: Material) -> String:
+	var id: int = material.get_instance_id()
+	if _material_keys.has(id):
+		return _material_keys[id]
+	var key: String
+	if material is ShaderMaterial:
+		key = "Shader|%s" % _id((material as ShaderMaterial).shader)
+	else:
+		var parts := PackedStringArray([material.get_class()])
+		for property: Dictionary in material.get_property_list():
+			var type: int = property["type"]
+			var property_name: String = property["name"]
+			if property["usage"] & PROPERTY_USAGE_STORAGE and (type == TYPE_BOOL or type == TYPE_INT) 					and not NON_SHADER_PROPERTIES.has(property_name):
+				parts.append("%s=%s" % [property_name, material.get(property_name)])
+		key = ";".join(parts)
+	_material_keys[id] = key
+	return key
+
+
+## Camera chỉ thấy layer của bản sao: cả khu không bị vẽ dồn vào lô đầu. Đèn có hướng được thêm probe layer để vẫn
+## được camera tính (kèm bóng), bản sao dịch đúng biến thể sẽ dùng lúc chơi. Đèn omni / spot của khu không thêm: bản
+## sao nào cần biến thể đèn điểm đã có đèn tạm riêng (_add_light_probes)
 func _hide_scene(camera: Camera3D) -> void:
 	_camera = camera
 	_saved_cull_mask = camera.cull_mask
-	camera.cull_mask = _probe_layer_bit()
+	var probe_bit: int = _probe_layer_bit()
+	camera.cull_mask = probe_bit
+	# Quét một lần lúc vào khu; đèn có hướng có thể nằm ngoài cây khu (autoload)
+	for node: Node in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
+		var light := node as DirectionalLight3D
+		if light.is_visible_in_tree() and light.layers & probe_bit == 0:
+			_lifted_lights[light.get_instance_id()] = light.layers
+			light.layers |= probe_bit
 
 
 func _restore_camera() -> void:
 	if _camera != null and is_instance_valid(_camera):
 		_camera.cull_mask = _saved_cull_mask
 	_camera = null
+	# Lưu theo instance id: đèn bị giải phóng giữa chừng (đổi khu) thì bỏ qua, không đụng object đã xoá
+	for id: int in _lifted_lights:
+		var light := instance_from_id(id) as DirectionalLight3D
+		if light != null:
+			light.layers = _lifted_lights[id]
+	_lifted_lights.clear()
+
+
+## Đèn tạm ở chỗ vẽ bản sao, mỗi loại (omni / spot, có / không bóng) chỉ chiếu đúng layer của loại đó.
+## Chỉ tạo loại có bản sao cần: đèn có bóng làm mỗi frame warmup vẽ thêm pass bóng
+func _add_light_probes() -> void:
+	var used: int = 0
+	for bits: int in _light_bits.values():
+		used |= bits
+	for is_spot: bool in [false, true]:
+		for has_shadow: bool in [false, true]:
+			var bit: int = _light_kind_bit(is_spot, has_shadow)
+			if used & bit == 0:
+				continue
+			var light: Light3D
+			if is_spot:
+				var spot := SpotLight3D.new()
+				spot.spot_range = data.light_probe_range
+				spot.spot_angle = data.spot_probe_angle
+				# Lùi về phía camera: AABB của nón kết thúc ở đỉnh nón, bản sao phẳng nằm đúng gốc rig sẽ không chạm
+				spot.position = Vector3(0.0, 0.0, minf(1.0, data.distance_from_camera * 0.5))
+				light = spot
+			else:
+				var omni := OmniLight3D.new()
+				omni.omni_range = data.light_probe_range
+				light = omni
+			light.shadow_enabled = has_shadow
+			light.layers = _probe_layer_bit()
+			light.light_cull_mask = bit
+			_rig.add_child(light)
 
 
 func _probe_layer_bit() -> int:
-	return 1 << (clampi(data.probe_layer, 1, 20) - 1)
+	return _layer_bit(data.probe_layer)
+
+
+## Trùng probe_layer thì đèn tạm sẽ chiếu mọi bản sao (dịch thừa biến thể): bỏ loại đó, trả 0
+func _light_kind_bit(is_spot: bool, has_shadow: bool) -> int:
+	var layer: int
+	if is_spot:
+		layer = data.spot_shadow_probe_layer if has_shadow else data.spot_probe_layer
+	else:
+		layer = data.omni_shadow_probe_layer if has_shadow else data.omni_probe_layer
+	if clampi(layer, 1, 20) == clampi(data.probe_layer, 1, 20):
+		if not _warned_layer_clash:
+			_warned_layer_clash = true
+			push_warning("ShaderWarmup: layer đèn tạm %d trùng probe_layer, bỏ biến thể loại đèn này" % layer)
+		return 0
+	return _layer_bit(layer)
+
+
+static func _layer_bit(layer: int) -> int:
+	return 1 << (clampi(layer, 1, 20) - 1)
+
+
+## Đèn omni / spot đang bật trong khu. Đèn đang tắt (hiệu ứng, đèn cầm tay) không tính: chưa biết sẽ chiếu vật nào
+static func _find_positional_lights(root: Node) -> Array[Light3D]:
+	var lights: Array[Light3D] = []
+	for node: Node in root.find_children("*", "Light3D", true, false):
+		if (node is OmniLight3D or node is SpotLight3D) and (node as Light3D).is_visible_in_tree():
+			lights.append(node as Light3D)
+	return lights
+
+
+## Loại đèn điểm chiếu tới vật (bit layer gộp). Ghép giống engine: AABB của đèn giao AABB của vật và
+## light_cull_mask khớp layers. Vật ngoài khu (pool hiệu ứng, scene tạm) chưa có chỗ đứng thật nên trả 0
+func _light_bits_for(node: GeometryInstance3D) -> int:
+	if _positional_lights.is_empty() or _zone_root == null or not _zone_root.is_ancestor_of(node):
+		return 0
+	var box: AABB = node.global_transform * node.get_aabb()
+	var bits: int = 0
+	for light in _positional_lights:
+		if light.light_cull_mask & node.layers == 0:
+			continue
+		if _light_aabb(light).intersects(box):
+			bits |= _light_kind_bit(light is SpotLight3D, light.shadow_enabled)
+	return bits
+
+
+## Cùng công thức LightStorage::light_get_aabb (drivers/gles3, Godot 4.7.2) để kết quả ghép đèn khớp engine
+static func _light_aabb(light: Light3D) -> AABB:
+	var local: AABB
+	if light is SpotLight3D:
+		var spot := light as SpotLight3D
+		var length: float = spot.spot_range
+		var angle: float = deg_to_rad(spot.spot_angle)
+		if angle > PI * 0.5:
+			local = AABB(-Vector3.ONE * length, Vector3.ONE * length * 2.0)
+		else:
+			var size: float = sin(angle) * length
+			local = AABB(Vector3(-size, -size, -length), Vector3(size * 2.0, size * 2.0, length))
+	else:
+		var radius: float = (light as OmniLight3D).omni_range
+		local = AABB(-Vector3.ONE * radius, Vector3.ONE * radius * 2.0)
+	return light.global_transform * local
 
 
 func _build_layers(camera: Camera3D) -> void:
@@ -166,11 +414,22 @@ func _collect_item(item: Variant) -> void:
 		# Không đưa vào cây: script của scene không chạy _ready nên không có tác dụng phụ
 		var instance := (item as PackedScene).instantiate()
 		_temp_instances.append(instance)
+		_apply_detached_requirements(instance)
 		_collect(instance)
 	elif item is Material:
 		_add_material(item as Material)
 	elif item is Node:
+		if not (item as Node).is_inside_tree():
+			_apply_detached_requirements(item as Node)
 		_collect(item as Node)
+
+
+## Requirement trong node chưa vào cây (bản tạm, quái chờ trận) không có trong group nên phải tìm trong cây con.
+## Không hoãn: node đó có thể bị giải phóng hoặc vào cây sau, lần nạp khu sau sẽ xét lại
+func _apply_detached_requirements(root: Node) -> void:
+	for node: Node in root.find_children("*", "", true, false):
+		if node is ShaderWarmupRequirement:
+			_apply_requirement(node as ShaderWarmupRequirement, false)
 
 
 func _collect(root: Node) -> void:
@@ -182,20 +441,152 @@ func _collect(root: Node) -> void:
 		if node == self or is_ancestor_of(node):
 			continue
 		if node is GeometryInstance3D:
-			_add_3d(node as GeometryInstance3D)
+			if not _is_blocked(node):
+				_add_3d(node as GeometryInstance3D)
 		elif node is CanvasItem:
-			_add_2d(node as CanvasItem)
+			if not _is_blocked(node):
+				_add_2d(node as CanvasItem)
+
+
+## Điều kiện đúng: thêm scene của requirement. Sai: chặn cây con của targets, hoãn lại nếu requirement còn sống trong cây
+func _apply_requirement(requirement: ShaderWarmupRequirement, can_defer: bool) -> void:
+	if requirement == null or _deferred.has(requirement):
+		return
+	if requirement.is_met(data):
+		for scene in requirement.scenes:
+			if scene:
+				_collect_item(scene)
+		return
+	for target in requirement.get_targets():
+		_blocked[target.get_instance_id()] = true
+	if can_defer and requirement.is_inside_tree():
+		_deferred.append(requirement)
+
+
+## Chỉ gọi với node hình ảnh (số ít so với cả cây). Leo lên cha tới gốc: cây khu sâu khoảng chục tầng
+func _is_blocked(node: Node) -> bool:
+	if _blocked.is_empty():
+		return false
+	var current: Node = node
+	while current:
+		if _blocked.has(current.get_instance_id()):
+			return true
+		current = current.get_parent()
+	return false
+
+
+func _on_progress_changed() -> void:
+	if _late_running:
+		_late_recheck = true
+		return
+	var ready_now: Array[ShaderWarmupRequirement] = []
+	var still_waiting: Array[ShaderWarmupRequirement] = []
+	for requirement in _deferred:
+		if not is_instance_valid(requirement):
+			continue
+		if requirement.is_met(data):
+			ready_now.append(requirement)
+		else:
+			still_waiting.append(requirement)
+	_deferred = still_waiting
+	if _deferred.is_empty() and GameState.progress_changed.is_connected(_on_progress_changed):
+		GameState.progress_changed.disconnect(_on_progress_changed)
+		GameState.progress_replaced.disconnect(_on_progress_changed)
+	if ready_now.is_empty():
+		return
+	for requirement in ready_now:
+		for target in requirement.get_targets():
+			_blocked.erase(target.get_instance_id())
+	for requirement in ready_now:
+		for target in requirement.get_targets():
+			_collect(target)
+		for scene in requirement.scenes:
+			if scene:
+				_collect_item(scene)
+	_run_late()
+
+
+## Dịch bổ sung giữa lúc chơi: bản sao thu nhỏ ngay trước camera, không lớp phủ đen, không giấu khu
+func _run_late() -> void:
+	var camera := get_viewport().get_camera_3d()
+	if _pending.is_empty() or camera == null:
+		_clear_late()
+		return
+	_late_running = true
+	_rig = Node3D.new()
+	add_child(_rig)
+	_canvas = CanvasLayer.new()
+	_canvas.layer = OVERLAY_LAYER - 1
+	add_child(_canvas)
+	var total: int = _pending.size()
+	var batch_size: int = maxi(data.late_batch_size, 1)
+	var done: int = 0
+	while done < total:
+		if not is_instance_valid(camera) or not camera.is_inside_tree():
+			camera = get_viewport().get_camera_3d()
+		if camera:
+			_rig.global_transform = camera.global_transform.translated_local(Vector3(0.0, 0.0, -data.distance_from_camera))
+			_rig.scale = Vector3.ONE * data.late_copy_scale
+		var batch: Array[Node] = _pending.slice(done, mini(done + batch_size, total))
+		for copy in batch:
+			_prepare_late_copy(copy)
+			_show(copy)
+		for i in maxi(data.frames, 1):
+			await RenderingServer.frame_post_draw
+		for copy in batch:
+			copy.queue_free()
+		done += batch.size()
+	_clear_late()
+	_late_running = false
+	if _late_recheck:
+		_late_recheck = false
+		_on_progress_changed()
+
+
+## Bản 3D nhỏ theo rig (hạt phát theo transform có scale của emitter). Giữ nguyên local_coords để không đổi biến thể
+## shader. Ô 2D gần như trong suốt và chỉ 1 px nên người chơi không thấy
+func _prepare_late_copy(copy: Node) -> void:
+	if copy is Control:
+		(copy as Control).size = Vector2.ONE
+	if copy is Node2D:
+		(copy as Node2D).scale = Vector2.ONE * data.late_copy_scale
+	if copy is CanvasItem:
+		(copy as CanvasItem).modulate.a = 0.01
+
+
+func _clear_late() -> void:
+	_pending.clear()
+	_light_bits.clear()
+	_shader_keys.clear()
+	for instance in _temp_instances:
+		if is_instance_valid(instance):
+			instance.free()
+	_temp_instances.clear()
+	if _rig:
+		_rig.queue_free()
+		_rig = null
+	if _canvas:
+		_canvas.queue_free()
+		_canvas = null
 
 
 func _add_3d(node: GeometryInstance3D) -> void:
 	var key := _key_3d(node)
-	if key.is_empty() or _seen.has(key):
+	if key.is_empty():
+		return
+	# Cùng vật liệu nhưng khác loại đèn điểm chiếu tới là biến thể shader khác: mỗi loại một bản sao
+	var light_bits: int = _light_bits_for(node)
+	key += "|L%d" % light_bits
+	if _seen.has(key):
 		return
 	_seen[key] = true
 	var copy := _copy_3d(node)
+	_shader_keys[copy] = _shader_keys_3d(node)
 	copy.visible = true
 	copy.cast_shadow = node.cast_shadow
 	copy.transparency = node.transparency
+	if light_bits != 0:
+		_light_bits[copy] = light_bits
 	_pending.append(copy)
 
 
@@ -210,6 +601,9 @@ func _add_material(material: Material) -> void:
 	var quad := MeshInstance3D.new()
 	quad.mesh = _material_quad
 	quad.material_override = material
+	var keys := PackedStringArray()
+	_append_shader_keys(keys, material)
+	_shader_keys[quad] = keys
 	_pending.append(quad)
 
 
@@ -236,6 +630,11 @@ func _add_2d(node: CanvasItem) -> void:
 		rect.material = node.material
 		copy = rect
 	copy.visible = true
+	var keys := PackedStringArray()
+	_append_shader_keys(keys, node.material)
+	if node is GPUParticles2D:
+		_append_shader_keys(keys, (node as GPUParticles2D).process_material)
+	_shader_keys[copy] = keys
 	if copy is GPUParticles2D:
 		(copy as GPUParticles2D).one_shot = false
 	elif copy is CPUParticles2D:
@@ -249,7 +648,8 @@ func _show(copy: Node) -> void:
 		_canvas.add_child(copy)
 	else:
 		if _camera != null and copy is VisualInstance3D:
-			(copy as VisualInstance3D).layers = _probe_layer_bit()
+			(copy as VisualInstance3D).layers = _probe_layer_bit() | int(_light_bits.get(copy, 0))
+		_light_bits.erase(copy)
 		_rig.add_child(copy)
 	if copy is GPUParticles3D:
 		(copy as GPUParticles3D).restart()

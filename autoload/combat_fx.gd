@@ -52,6 +52,15 @@ func _ready() -> void:
 	_stains.name = &"BloodStains"
 	_stains.max_stains = max_blood_stains
 	add_child(_stains)
+	# Tia trúng, nổ chết, máu chỉ xuất hiện khi có quái để đánh: khu không có quái (Hub) bỏ qua khi warmup.
+	# Hiệu ứng tên cắm tường thì giữ vì bắn vào tường ở đâu cũng có
+	var requirement := ShaderWarmupRequirement.new()
+	requirement.name = &"EnemyCombatWarmup"
+	requirement.targets = [_hit_pool, _death_pool, _blood_pool, _stains]
+	var condition := ZoneTagWarmupCondition.new()
+	condition.tag = ZoneTagWarmupCondition.ENEMY_COMBAT
+	requirement.conditions = [condition]
+	add_child(requirement)
 
 
 ## position: điểm trúng; direction: hướng tia bay; color: màu tia lửa; power > 1: đòn mạnh / kết liễu.

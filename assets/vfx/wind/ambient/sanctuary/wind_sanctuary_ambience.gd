@@ -51,6 +51,7 @@ var _gust_phase: float = 0.0:
 
 @onready var _motion: AnimationPlayer = $Motion
 @onready var _crosswind: AmbientWind = get_node_or_null("Crosswind") as AmbientWind
+@onready var _audio: WindSanctuaryAudio = get_node_or_null("SanctuaryAudio") as WindSanctuaryAudio
 
 
 func _ready() -> void:
@@ -78,6 +79,8 @@ func _ready() -> void:
 	add_child(_storm_fx)
 	_storm_fx.call(&"setup", self, _storm)
 	_storm_fx.call(&"set_lightning_intervals", lightning_interval_min, lightning_interval_max)
+	if _audio != null and _storm_fx.has_signal(&"lightning_flashed"):
+		_storm_fx.connect(&"lightning_flashed", _audio.notify_lightning_flash)
 
 	# Clip dài một đơn vị để chỉnh chu kỳ mà không phải dời keyframe.
 	_motion.speed_scale = 1.0 / maxf(cycle_seconds, 2.0)
@@ -158,6 +161,8 @@ func _apply_storm_blend(b: float) -> void:
 		_crosswind.leaf_tumble_speed = lerpf(_base_leaf_tumble, 9.0, b)
 	if _storm_fx != null:
 		_storm_fx.apply_tier_blend(b)
+	if _audio != null:
+		_audio.apply_storm_blend(b)
 
 
 func _apply_gust(phase: float) -> void:

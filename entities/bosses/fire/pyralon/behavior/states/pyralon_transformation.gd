@@ -21,6 +21,7 @@ var _timer: float = 0.0
 var _real_wait: float = 0.0
 var _wind_pushed: bool = false
 var _sky_hidden: bool = false
+var _launch_beat_index: int = 0
 var _done: bool = false
 var _target_spot: Vector3 = Vector3.ZERO
 var _warning_fx: PyralonFireFx
@@ -44,6 +45,7 @@ func enter(_previous: StringName) -> void:
 	_real_wait = 0.0
 	_wind_pushed = false
 	_sky_hidden = false
+	_launch_beat_index = 0
 	_done = false
 	_warning_fx = null
 	_bird.hitbox.cancel()
@@ -56,6 +58,7 @@ func enter(_previous: StringName) -> void:
 	_visual.position = Vector3.ZERO
 	if _bird.phase:
 		_bird.phase.show_phase_two_form(false)
+	_bird.stop_boss_music(1.8)
 	# Trở về dáng đứng mặc định 1 nhịp mượt để tránh giựt hình khi vừa bị đánh hết máu, đồng thời phát phản lực đẩy player ra!
 	# Chạy AnimationPlayer ở mode IDLE trong lúc chuẩn bị & cất cánh để xương cập nhật mượt ở mọi tần số quét (60/120/144Hz),
 	# đồng thời hủy SquashStretch từ đòn kết liễu (gọi trễ vì HitFeedback chạy ngay sau tín hiệu died).
@@ -130,6 +133,7 @@ func _begin_launch() -> void:
 	_stage = Stage.LAUNCH
 	_timer = 0.0
 	_wind_pushed = false
+	_launch_beat_index = 0
 	_bird.velocity = Vector3.ZERO
 	# Giữ nguyên mode IDLE đang chạy mượt (không reset interpolation lần 2, không đổi callback_mode giữa chừng gây khựng khung).
 	var anim := _bird.animation_player()
@@ -137,11 +141,18 @@ func _begin_launch() -> void:
 	anim.speed_scale = 1.0
 	anim.play(PyralonRig.SKY_LAUNCH, 0.14)
 	_bird.pose.update_bones()
+	_bird.play_sfx(&"wing_beat_heavy")
 
 
 func _step_launch(delta: float, config: PyralonData) -> void:
 	_bird.pose.update_bones()
 	var blast_time := LAUNCH_DURATION * PyralonRig.SKY_LAUNCH_BLAST
+	if _launch_beat_index == 0 and _timer >= 0.65:
+		_launch_beat_index = 1
+		_bird.play_sfx(&"wing_beat_heavy")
+	elif _launch_beat_index == 1 and _timer >= 1.28:
+		_launch_beat_index = 2
+		_bird.play_sfx(&"wing_beat_heavy", 0.5, 1.06)
 	var airborne := _bird.pose.displacement().y > 0.14 or _timer >= blast_time
 	_bird.velocity.x = 0.0
 	_bird.velocity.z = 0.0
@@ -167,6 +178,7 @@ func _step_launch(delta: float, config: PyralonData) -> void:
 
 func _trigger_wind_push(config: PyralonData) -> void:
 	var floor_pt := _bird.field.floor_at(_bird.global_position)
+	_bird.play_sfx_at(&"wind_push_blast", floor_pt)
 	_bird.field.effect(PyralonFireFx.Kind.WIND_PUSH_RING, floor_pt, Vector3.ZERO, Vector2.ONE * config.sky_launch_wind_radius, 0.56)
 	_bird.field.push_target_outward(floor_pt, config.sky_launch_wind_radius, config.sky_launch_push_speed)
 	ScreenShake.add_trauma_at(0.28, floor_pt, 6.0, 16.0)
@@ -184,6 +196,7 @@ func _begin_warn(config: PyralonData) -> void:
 		Vector2.ONE * config.sky_dive_final_radius,
 		warn_dur + config.sky_dive_drop_time
 	)
+	_bird.play_sfx_at(&"skydive_warn", _target_spot, 0.0, 0.88, 0.0, false)
 
 
 func _step_warn(delta: float, config: PyralonData) -> void:
@@ -218,6 +231,7 @@ func _begin_drop(config: PyralonData) -> void:
 	anim.seek(0.0, true)
 	anim.pause()
 	_bird.pose.update_bones()
+	_bird.play_sfx_at(&"skydive_final_meteor", _target_spot, 0.0, 1.0, 0.0, false)
 
 
 func _step_drop(config: PyralonData) -> void:
@@ -293,6 +307,7 @@ func _step_slowmo_zoom_land(delta: float, config: PyralonData) -> void:
 		_timer = 0.0
 		_bird.animation_player().speed_scale = 1.0
 		HitStop.end_cinematic(self)
+		_bird.start_boss_music(1, 0.40)
 		if _bird.phase:
 			_bird.phase.start_transform_while_zoomed()
 		else:

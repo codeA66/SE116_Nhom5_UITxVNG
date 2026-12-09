@@ -27,13 +27,16 @@ func enter(_previous: StringName) -> void:
 	_clip_len = _anim.get_animation(CLIP).length if _anim.has_animation(CLIP) else 1.20
 	_drake.play_action(CLIP, 1.0, 0.08)
 	_anim.speed_scale = d.bite_anticipation_speed
+	_drake.play_sfx(&"bite_charge")
 
 
 func exit() -> void:
 	if _anim != null:
 		_anim.speed_scale = 1.0
-	if is_instance_valid(_drake) and _drake.wind_field != null:
-		_drake.wind_field.beam.hide_bite_charge()
+	if is_instance_valid(_drake):
+		_drake.stop_sfx(&"bite_charge")
+		if _drake.wind_field != null:
+			_drake.wind_field.beam.hide_bite_charge()
 
 
 func physics_update(delta: float) -> void:

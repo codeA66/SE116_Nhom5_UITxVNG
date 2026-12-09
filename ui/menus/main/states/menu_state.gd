@@ -1,13 +1,14 @@
 class_name MenuState
 extends State
 ## Một màn của menu chính trong FSM. MainMenu chuyển input chưa được nút nào nhận (Esc, phím bất kỳ...) vào state
-## đang chạy. Tên node state: Title / Home / Profiles / ConfirmDelete / Settings.
+## đang chạy. Tên node state: Title / Home / Profiles / ConfirmDelete / Settings / Difficulty.
 
 const TITLE := &"Title"
 const HOME := &"Home"
 const PROFILES := &"Profiles"
 const CONFIRM_DELETE := &"ConfirmDelete"
 const SETTINGS := &"Settings"
+const DIFFICULTY := &"Difficulty"
 
 var menu: MainMenu
 

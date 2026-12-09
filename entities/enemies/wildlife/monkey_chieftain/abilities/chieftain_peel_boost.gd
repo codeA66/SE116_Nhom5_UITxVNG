@@ -16,6 +16,8 @@ func step_on_peel() -> bool:
 	_remaining = maxf(settings.boost_duration,0.0)
 	_trail.emitting = _remaining > 0.0
 	set_physics_process(_remaining > 0.0)
+	if _remaining > 0.0 and _actor is MonkeyChieftain:
+		(_actor as MonkeyChieftain).play_sfx(&"peel_boost", 0.0, 1.0, 0.25)
 	return true
 func speed_multiplier() -> float:
 	return maxf(settings.boost_multiplier,1.0) if _remaining > 0.0 else 1.0

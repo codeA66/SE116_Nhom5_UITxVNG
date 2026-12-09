@@ -145,10 +145,14 @@ func spawn_merging_wave(phase2_data: P2_DATA = null) -> void:
 	_stage = Stage.WARNING
 	_stage_age = 0.0
 	_spawned_blade_count = 0
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx(&"tornado_warn")
 	set_physics_process(true)
 
 
 func clear() -> void:
+	if is_instance_valid(_field) and is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"p2_tornado_apex")
 	_stage = Stage.IDLE
 	_stage_age = 0.0
 	_diss_age = -1.0
@@ -261,6 +265,8 @@ func _step_warning(delta: float) -> void:
 	if _stage_age >= _p2.p2_tornado_warning_time:
 		_stage = Stage.STAGE_FOUR
 		_stage_age = 0.0
+		if is_instance_valid(_field.boss):
+			_field.boss.play_sfx(&"tornado_erupt")
 		for slot: TornadoSlot in _slots:
 			if not slot.active:
 				continue
@@ -287,6 +293,8 @@ func _step_stage_four(delta: float) -> void:
 func _begin_merge_pairs() -> void:
 	_stage = Stage.MERGE_PAIRS
 	_stage_age = 0.0
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx(&"p2_tornado_merge")
 	var active_ids := _active_slot_indices()
 	if active_ids.size() <= 2:
 		_begin_stage_two(active_ids)
@@ -390,6 +398,8 @@ func _step_stage_two(delta: float) -> void:
 func _begin_merge_final() -> void:
 	_stage = Stage.MERGE_FINAL
 	_stage_age = 0.0
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx(&"p2_tornado_merge", 0.5, 0.08)
 	var active_ids := _active_slot_indices()
 	if active_ids.size() <= 1:
 		_begin_stage_apex(active_ids[0] if not active_ids.is_empty() else 0)
@@ -441,6 +451,8 @@ func _begin_stage_apex(keeper_idx: int) -> void:
 	var keeper := _slots[keeper_idx]
 	keeper.cur_scale = _active_scale_mult
 	_show_slot_body(keeper, 1.18, true)
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"p2_tornado_apex", keeper.pos)
 
 
 func _step_stage_apex(delta: float) -> void:
@@ -471,6 +483,9 @@ func _step_stage_apex(delta: float) -> void:
 
 func _erupt_8_wind_blades(origin: Vector3, final_scale: float) -> void:
 	_diss_origin = origin
+	if is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"p2_tornado_apex")
+		_field.boss.play_sfx_at(&"tornado_dissipate", origin)
 	_diss_radius = _field.data.tornado_radius * final_scale
 	_diss_age = 0.0
 	var rot_0 := _rng.randf_range(0.0, TAU)
@@ -488,34 +503,8 @@ func _erupt_8_wind_blades(origin: Vector3, final_scale: float) -> void:
 	_diss_high.show()
 	_diss_mat.set_shader_parameter(&"alpha_mult", 1.25)
 
-	var count := mini(maxi(_p2.p2_tornado_blade_count, 4), MAX_BLADES)
-	_spawned_blade_count = count
-	var b_scale := _p2.p2_tornado_blade_scale
-	for i: int in count:
-		var ang := (float(i) / float(count)) * TAU
-		var dir := Vector3(cos(ang), 0.0, sin(ang)).normalized()
-		var wall := _field.probe_forward_wall(origin, dir, 48.0, 1.0)
-		var b := _blades[i]
-		b.active = true
-		b.shattering = false
-		b.pos = Vector3(origin.x, _field.arena_center.y + 0.06, origin.z)
-		b.dir = dir
-		b.speed = _p2.p2_tornado_blade_speed
-		b.max_dist = maxf(float(wall.dist), 2.5)
-		b.traveled = 0.0
-		b.shatter_age = 0.0
-		b.hit_ids.clear()
-		var yaw := atan2(dir.x, dir.z)
-		b.mesh.global_position = b.pos
-		b.mesh.rotation.y = yaw
-		b.mesh.scale = Vector3(b_scale, 1.0, b_scale)
-		b.mesh.show()
-		b.wake.global_position = b.pos
-		b.wake.rotation.y = yaw
-		b.wake.scale = Vector3(b_scale, 1.0, b_scale)
-		b.wake.show()
-		b.blade_mat.set_shader_parameter(&"alpha_mult", 1.28)
-		b.wake_mat.set_shader_parameter(&"alpha_mult", 1.05)
+	# Đã bỏ 8 vệt gió trượt sàn khi lốc xoáy lớn form cuối tan biến.
+	_spawned_blade_count = 0
 
 
 func _step_dissipation(delta: float) -> void:

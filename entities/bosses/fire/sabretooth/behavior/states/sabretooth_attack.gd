@@ -19,6 +19,7 @@ var _flight_started: bool
 var _flight_speed: float
 var _flight_remaining: float
 var _animation_rate: float
+var _pounce_landed: bool
 
 
 func enter(_previous: StringName) -> void:
@@ -34,6 +35,7 @@ func enter(_previous: StringName) -> void:
 		_second_bones.append(_skeleton.find_bone(bone))
 	_flight = _skill.flight_window.y > _skill.flight_window.x
 	_flight_started = false
+	_pounce_landed = false
 	_flight_speed = 0.0
 	_flight_remaining = 0.0
 	_animation_rate = _actor.profile.pounce_animation_rate if _flight else 1.0
@@ -97,6 +99,9 @@ func physics_update(delta: float) -> void:
 		var step := minf(_flight_remaining, _flight_speed * delta)
 		_flight_remaining -= step
 		speed = step / delta
+		if _flight_started and not _pounce_landed and _flight_remaining <= 0.05:
+			_pounce_landed = true
+			_actor.play_sfx(&"intro_land")
 	elif time >= _skill.retime(_skill.lunge_window.x) and time < _skill.retime(_skill.lunge_window.y):
 		speed = _skill.lunge_speed
 	var forward := Vector3(sin(_locked_yaw), 0.0, cos(_locked_yaw))
@@ -114,10 +119,14 @@ func _start_swing() -> void:
 	_started = true
 	_locked_yaw = _actor.model.rotation.y
 	_actor.motion.play_skill(_skill, _actor.profile.ready_bridge if _actor.is_phase_one() else _actor.profile.bridge_duration)
+	if _skill.skill_id in [&"bite", &"snap"]:
+		_actor.play_sfx(&"p1_bite_windup")
 
 
 func _start_flight() -> void:
 	_flight_started = true
+	_pounce_landed = false
+	_actor.play_sfx(&"p1_pounce_leap")
 	var direction := _actor.direction_to_target()
 	_locked_yaw = atan2(direction.x, direction.z)
 	var distance := clampf(_actor.distance_to_target() - _actor.profile.pounce_landing_gap, 0.0, _actor.profile.pounce_travel)
@@ -145,6 +154,14 @@ func _update_hitbox(time: float) -> void:
 	_collision.position = _actor.hitbox.to_local(center / count) if count > 0 else _skill.hitbox_center
 	(_collision.shape as BoxShape3D).size = _skill.hitbox_size
 	if bounds != _window:
+		var was_second := _window != Vector2.ZERO
 		_actor.hitbox.deactivate()
 		_actor.hitbox.activate(_skill, (bounds.y - time) / _animation_rate)
 		_window = bounds
+		match _skill.skill_id:
+			&"bite", &"snap":
+				_actor.play_sfx(&"p1_bite_clamp", 0.0, 0.08 if _skill.skill_id == &"snap" else 0.0)
+			&"paw_sweep", &"left_swat", &"right_swat":
+				_actor.play_sfx(&"p1_claw_swipe", 0.0, 0.08 if was_second else 0.0)
+			&"raged":
+				_actor.play_sfx(&"p1_raged_slam", 0.0, 0.07 if was_second else 0.0)

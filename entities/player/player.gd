@@ -159,6 +159,11 @@ var _base_max_health: int = 0
 var _fusion_table: FusionTable
 var _fusion_warmup_sources: Array[Node] = []
 var _fusion_warmup_prepared: bool = false
+var _impale_payload: Dictionary = {}
+var _frozen_prison: Node
+var _frozen_anchor: Vector3 = Vector3.ZERO
+var _animation_frozen: bool = false
+var _saved_anim_speed_scale: float = 1.0
 
 @onready var energy: EnergyComponent = $EnergyComponent
 ## Hệ số chỉ số từ bùa / buff (tốc độ chém...); nơi dùng tự đọc lúc cần
@@ -251,7 +256,38 @@ func get_fusion_pool(effect: FusionEffect, scene: PackedScene, count: int, confi
 	pool.configure_instance = _configure_fusion_instance.bind(configure, pool)
 	pools[scene] = pool
 	add_child(pool)
+	_require_element_for_warmup(effect, pool)
 	return pool
+
+
+## Mọi fusion đều tạo pool lúc nạp khu, nhưng chỉ cần dịch shader của nguyên tố người chơi dùng được
+## (web dịch mỗi shader vài giây). Nhận nguyên tố giữa chừng thì ShaderWarmup tự dịch bổ sung.
+func _require_element_for_warmup(effect: FusionEffect, pool: Node) -> void:
+	var element_id := _element_of_effect(effect)
+	if element_id.is_empty():
+		return
+	var condition := ElementWarmupCondition.new()
+	condition.element_id = element_id
+	var requirement := ShaderWarmupRequirement.new()
+	requirement.name = &"ElementWarmup"
+	requirement.targets = [pool]
+	requirement.conditions = [condition]
+	add_child(requirement)
+
+
+## Nguyên tố của hiệu ứng: tra bảng ghép và chiêu ghép có sẵn của vũ khí. Không tìm thấy = rỗng (luôn dịch sẵn)
+func _element_of_effect(effect: FusionEffect) -> StringName:
+	var fusions: Array[FusionData] = []
+	if _fusion_table:
+		fusions.append_array(_fusion_table.fusions)
+	for list: Array[WeaponData] in [combat_weapons, GameState.progress.weapons, GameState.progress.weapon_collection]:
+		for weapon in list:
+			if weapon and weapon.built_in_fusion:
+				fusions.append(weapon.built_in_fusion)
+	for fusion in fusions:
+		if fusion and fusion.element and fusion.effects.has(effect):
+			return fusion.element.id
+	return &""
 
 
 func _configure_fusion_instance(node: Node, configure: Callable, pool: ObjectPool) -> void:
@@ -419,6 +455,122 @@ func can_attack() -> bool:
 ## Buff ghép của vũ khí đang cầm; null nếu chưa ghép
 func get_fusion() -> FusionData:
 	return GameState.get_active_fusion()
+
+
+## Nguyên tố đang bọc trên kiếm khi Player đang cầm kiếm (vd &"fire", &"wind"), hoặc &"" nếu không có.
+func get_active_melee_element_id() -> StringName:
+	var fusion := get_fusion()
+	if fusion == null or fusion.weapon_slot != WeaponData.Slot.SWORD or fusion.element == null:
+		return &""
+	return fusion.element.id
+
+
+func begin_impale(anchor_pos: Vector3, lift_height: float, lift_time: float, tip_world: Vector3 = Vector3.INF) -> void:
+	if health != null and health.is_dead():
+		return
+	_impale_payload = {
+		"anchor": anchor_pos,
+		"height": lift_height,
+		"lift_time": lift_time,
+		"tip_world": tip_world,
+	}
+	state_machine.transition_to(PlayerState.IMPALED)
+
+
+func release_impale() -> void:
+	if not is_impaled():
+		return
+	velocity = Vector3(0.0, -2.0, 0.0)
+	if health != null and health.is_dead():
+		state_machine.transition_to(PlayerState.DEAD)
+	elif is_on_floor():
+		state_machine.transition_to(PlayerState.IDLE if get_move_direction().is_zero_approx() else PlayerState.RUN)
+	else:
+		state_machine.transition_to(PlayerState.FALL)
+
+
+func is_impaled() -> bool:
+	return state_machine != null and state_machine.current_state != null and state_machine.current_state.name == PlayerState.IMPALED
+
+
+func get_impale_payload() -> Dictionary:
+	return _impale_payload
+
+
+## Đóng băng Player vào khối băng phong ấn: giữ nguyên đúng frame animation hiện tại cho tới khi phá băng hoặc bị Đại Kiếm đánh trúng.
+func begin_glacial_freeze(prison_node: Node, anchor_pos: Vector3) -> void:
+	if health != null and health.is_dead():
+		return
+	_frozen_prison = prison_node
+	_frozen_anchor = anchor_pos
+	if state_machine != null and state_machine.has_node(NodePath(String(PlayerState.FROZEN))):
+		state_machine.transition_to(PlayerState.FROZEN)
+
+
+func release_glacial_freeze(transition_to_state: StringName = &"") -> void:
+	_frozen_prison = null
+	if not is_glacial_frozen():
+		set_animation_frozen(false)
+		return
+	if health != null and health.is_dead():
+		state_machine.transition_to(PlayerState.DEAD)
+	elif not transition_to_state.is_empty() and state_machine.has_node(NodePath(String(transition_to_state))):
+		state_machine.transition_to(transition_to_state)
+	elif is_on_floor():
+		state_machine.transition_to(PlayerState.IDLE if get_move_direction().is_zero_approx() else PlayerState.RUN)
+	else:
+		state_machine.transition_to(PlayerState.FALL)
+
+
+func is_glacial_frozen() -> bool:
+	return state_machine != null and state_machine.current_state != null and state_machine.current_state.name == PlayerState.FROZEN
+
+
+func get_frozen_prison() -> Node:
+	return _frozen_prison if is_instance_valid(_frozen_prison) else null
+
+
+func get_frozen_anchor() -> Vector3:
+	return _frozen_anchor
+
+
+func set_animation_frozen(frozen: bool) -> void:
+	if _anim == null:
+		_animation_frozen = frozen
+		return
+	if frozen:
+		if not _animation_frozen:
+			_saved_anim_speed_scale = _anim.speed_scale
+			_animation_frozen = true
+		_anim.pause()
+	elif _animation_frozen:
+		_animation_frozen = false
+		_anim.speed_scale = _saved_anim_speed_scale
+		if not _anim.is_playing() and not _anim.current_animation.is_empty():
+			_anim.play()
+
+
+func is_animation_frozen() -> bool:
+	return _animation_frozen
+
+
+func is_attack_blocked_by_ui() -> bool:
+	return _attack_blocked_by_ui
+
+
+## Dạng kỹ năng Lửa (FlameBreath cấp 1 hoặc FireRain cấp 2) đang khả dụng (đã mở khóa, không đang ghép vũ khí, hết hồi chiêu).
+func get_available_fire_skill_form() -> SkillData:
+	var base := get_ability(FlameBreathData.ID) as SkillData
+	if base == null or not is_skill_available(base.id):
+		return null
+	if _skill_cooldowns.get(base.id, 0.0) > 0.0:
+		return null
+	return get_skill_form(base)
+
+
+## Lớp con (FoxyPlayer) ghi đè để rút kiếm hiện rõ trên tay khi phá băng bằng Kiếm Lửa.
+func force_draw_sword_briefly(_duration: float = 0.7) -> void:
+	pass
 
 
 ## State Attack báo hitbox cận chiến vừa bật: chạy các buff nguyên tố của vũ khí (nhát cuối phóng gió, phản đạn...)
@@ -1133,6 +1285,7 @@ func _launch_projectile(weapon: WeaponData, attack: AttackData, direction: Vecto
 		_projectile_fusions[arrow] = fusion
 	else:
 		_projectile_fusions.erase(arrow)
+	arrow.set_meta(&"fusion_element_id", element.id if fusion and element else &"")
 	arrow.global_position = spawn
 	# Chỉ tên gốc do vũ khí cung bắn mới được nhận bonus; đạn phụ fusion dùng pool riêng.
 	if weapon.slot == WeaponData.Slot.BOW:

@@ -32,13 +32,16 @@ func enter(_previous: StringName) -> void:
 	_locked_aim_pos = _drake.target.global_position if is_instance_valid(_drake.target) else _drake.global_position + _drake.get_facing_direction() * 8.0
 	_drake.play_action(CLIP, 1.0, 0.10)
 	_anim.speed_scale = d.beam_anticipation_speed
+	_drake.play_sfx(&"beam_charge")
 
 
 func exit() -> void:
 	if _anim != null:
 		_anim.speed_scale = 1.0
-	if is_instance_valid(_drake) and _drake.wind_field != null:
-		_drake.wind_field.beam.hide_beam_charge()
+	if is_instance_valid(_drake):
+		_drake.stop_sfx(&"beam_charge")
+		if _drake.wind_field != null:
+			_drake.wind_field.beam.hide_beam_charge()
 
 
 func physics_update(delta: float) -> void:

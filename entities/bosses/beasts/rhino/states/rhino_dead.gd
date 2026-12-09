@@ -27,6 +27,7 @@ func enter(_previous: StringName) -> void:
 	_saved_hurt_layer = _rhino.hurtbox.collision_layer
 
 	_rhino.cancel_introduction()
+	_rhino.stop_all_sfx()
 	_rhino.fx.clear_all()
 	_rhino.vfx.set_charge_vfx_active(false)
 	_rhino.vfx.set_charge_intensity(0.0)
@@ -44,6 +45,7 @@ func enter(_previous: StringName) -> void:
 	_dead_duration = anim.get_animation(DEAD_ANIM).length if anim.has_animation(DEAD_ANIM) else 1.4
 	_dead_duration = maxf(_dead_duration, 0.45)
 	_rhino.play_action(DEAD_ANIM, 1.0, 0.08)
+	_rhino.play_sfx(&"death")
 	# Chạy chậm 0.5x trong lúc zoom cận cảnh và diễn animation Dead để tăng sức nặng pha hạ boss.
 	HitStop.begin_cinematic(self, clampf(_rhino.true_death_time_scale, 0.15, 1.0))
 
@@ -62,6 +64,8 @@ func exit() -> void:
 	HitStop.end_cinematic(self)
 	if _rhino == null:
 		return
+	_rhino.stop_sfx(&"death")
+	_rhino.stop_sfx(&"dissolve")
 	if _rhino.death_framing != null and _rhino.death_framing.is_processing():
 		_rhino.death_framing.cancel_playback()
 	# Phục hồi collision/hurtbox khi kết thúc chế độ preview trong AnimationLab (Menu O)
@@ -112,3 +116,4 @@ func _begin_dissolve() -> void:
 	# Hết 3 giây giữ xác: gỡ collision để người chơi đi qua được, đồng thời cho xác tan thành tia sáng xanh-trắng bay lên trời.
 	_rhino.set_deferred(&"collision_layer", 0)
 	_rhino.vfx.begin_corpse_dissolve(_rhino.get_corpse_dissolve_duration())
+	_rhino.play_sfx(&"dissolve")

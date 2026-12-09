@@ -46,6 +46,8 @@ var _player: Player
 var _controls_were_enabled: bool = false
 var _controls_locked: bool = false
 var _pull: Tween
+## Player vừa đổi khu hỏng, còn đứng trong cổng: bỏ qua tới khi bước ra, không thì cổng mở lại là bắt ngay, tải hỏng lặp mãi
+var _blocked_body: Node3D
 
 @onready var _trigger: Area3D = $Trigger
 @onready var _arrival: SpawnPoint = $Arrival
@@ -58,6 +60,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	_trigger.body_entered.connect(_on_body_entered)
+	_trigger.body_exited.connect(_on_body_exited)
 	_drop_unused_visuals()
 	if _visual == null:
 		# Cổng dàn cảnh riêng vẫn dùng script này với hình và trạng thái ban đầu của scene đó.
@@ -74,6 +77,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if not Engine.is_editor_hint():
 		_cancel_travel()
+		_blocked_body = null
 
 
 ## Bật / tắt cổng (cổng khóa ở khu trung tâm). Tắt monitoring thay vì ngắt signal: bật lại không cần nối lại
@@ -81,6 +85,8 @@ func set_active(active: bool) -> void:
 	if _enabled == active:
 		return
 	_enabled = active
+	if not active:
+		_blocked_body = null
 	if not is_node_ready():
 		return
 	if _visual == null:
@@ -122,7 +128,7 @@ func _get_configuration_warnings() -> PackedStringArray:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if not _open or not body is Player or SceneManager.is_busy() or is_instance_valid(_transfer_owner):
+	if not _open or not body is Player or body == _blocked_body or SceneManager.is_busy() or is_instance_valid(_transfer_owner):
 		return
 	if not ResourceLoader.exists(target_zone):
 		return
@@ -134,6 +140,11 @@ func _on_body_entered(body: Node3D) -> void:
 	_open = false
 	_trigger.set_deferred(&"monitoring", false)
 	_begin_travel.call_deferred()
+
+
+func _on_body_exited(body: Node3D) -> void:
+	if body == _blocked_body:
+		_blocked_body = null
 
 
 func _on_reentered() -> void:
@@ -244,10 +255,26 @@ func _finish_travel() -> void:
 			_on_opened()
 		return
 	# Giữ khoá điều khiển suốt lúc màn tối / màn chờ: trả sớm thì player giữ phím đi xuyên cổng rơi xuống hố.
-	# Khu mới tạo player mới nên không cần trả. Không await change_zone: khu cũ (gồm cổng này) bị giải phóng giữa chừng.
-	_controls_locked = false
-	_cancel_travel()
+	# Đổi khu được thì khu mới tạo player mới, cổng này bị giải phóng cùng khu cũ nên kết nối tự mất; hỏng thì
+	# _on_travel_failed trả lại. Không await change_zone: khu cũ (gồm cổng này) bị giải phóng giữa chừng.
+	if _pull:
+		_pull.kill()
+		_pull = null
+	if not SceneManager.zone_change_failed.is_connected(_on_travel_failed):
+		SceneManager.zone_change_failed.connect(_on_travel_failed, CONNECT_ONE_SHOT)
 	SceneManager.change_zone(target_zone, target_portal_id)
+
+
+## Đổi khu hỏng (bản export thiếu file...): khu này vẫn còn, trả điều khiển và mở lại cổng để thử lại
+func _on_travel_failed(_zone_path: String) -> void:
+	var stuck_player: Player = _player
+	_cancel_travel()
+	if not _enabled:
+		return
+	if is_instance_valid(stuck_player):
+		_blocked_body = stuck_player
+	_visual.set_available(true)
+	_on_opened()
 
 
 func _cancel_travel() -> void:

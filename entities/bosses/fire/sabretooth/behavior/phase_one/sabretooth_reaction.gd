@@ -17,6 +17,7 @@ func enter(_previous: StringName) -> void:
 	_backing = false
 	var clips := _actor.profile.reaction_clips
 	_actor.motion.play(clips[randi_range(0, clips.size() - 1)], _actor.profile.bridge_duration)
+	_actor.play_sfx(&"reaction_snarl")
 
 
 func physics_update(delta: float) -> void:

@@ -39,6 +39,8 @@ var _field: AshwingWindField
 var _rng := RandomNumberGenerator.new()
 var _slots: Array[TornadoSlot] = []
 var _cast_age: float = -1.0
+var _erupt_sfx_played: bool = false
+var _dissipate_sfx_played: bool = false
 var _cast_origin: Vector3 = Vector3.ZERO
 var _cast_low: MeshInstance3D
 var _cast_high: MeshInstance3D
@@ -98,10 +100,20 @@ func spawn_wave() -> void:
 		slot.diss_mid.hide()
 		slot.diss_high.hide()
 	set_physics_process(true)
+	_erupt_sfx_played = false
+	_dissipate_sfx_played = false
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx(&"tornado_warn")
 
 
 func clear() -> void:
 	_cast_age = -1.0
+	_erupt_sfx_played = false
+	_dissipate_sfx_played = false
+	if is_instance_valid(_field) and is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"tornado_warn")
+		_field.boss.stop_sfx(&"tornado_erupt")
+		_field.boss.stop_sfx(&"tornado_dissipate")
 	if _cast_low != null:
 		_cast_low.hide()
 		_cast_high.hide()
@@ -169,6 +181,10 @@ func _physics_process(delta: float) -> void:
 				slot.base_swirl.global_position = slot.pos + Vector3.UP * 0.08
 				slot.base_swirl.scale = Vector3(d.tornado_radius * 1.35, d.tornado_radius * 1.35, 1.0)
 				slot.base_swirl.show()
+				if not _erupt_sfx_played and is_instance_valid(_field.boss):
+					_erupt_sfx_played = true
+					_field.boss.stop_sfx(&"tornado_warn")
+					_field.boss.play_sfx(&"tornado_erupt")
 				_field.damage_sphere(slot.pos + Vector3.UP * 0.9, d.tornado_radius, d.tornado_damage, 9.5, slot.pos, slot.tick_timers)
 				for key: int in slot.tick_timers:
 					slot.tick_timers[key] = d.tornado_contact_tick
@@ -244,6 +260,10 @@ func _begin_dissipation(slot: TornadoSlot) -> void:
 	slot.diss_high.rotation.y = rot_0 + 2.15
 	slot.diss_high.scale = Vector3(base_r * 1.18, 1.0, base_r * 1.18)
 	slot.diss_high.show()
+	# Phát 1 lần cho cả đợt 15 lốc tan 3 tầng để tránh chồng 15 lớp tiếng giống nhau.
+	if not _dissipate_sfx_played and is_instance_valid(_field.boss):
+		_dissipate_sfx_played = true
+		_field.boss.play_sfx(&"tornado_dissipate")
 
 
 func _step_dissipation(slot: TornadoSlot, delta: float) -> void:

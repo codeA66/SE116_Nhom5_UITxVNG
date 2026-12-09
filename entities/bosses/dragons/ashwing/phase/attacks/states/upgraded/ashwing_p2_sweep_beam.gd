@@ -36,8 +36,10 @@ func enter(_previous: StringName) -> void:
 func exit() -> void:
 	if _anim != null:
 		_anim.speed_scale = 1.0
-	if is_instance_valid(_drake) and _drake.wind_field != null:
-		_drake.wind_field.beam.hide_beam_charge()
+	if is_instance_valid(_drake):
+		_drake.stop_sfx(&"beam_charge")
+		if _drake.wind_field != null:
+			_drake.wind_field.beam.hide_beam_charge()
 
 
 func get_shots_fired_count() -> int:
@@ -59,6 +61,7 @@ func _begin_shot(shot_idx: int) -> void:
 	_drake.play_action(CLIP, 1.0, 0.10)
 	_anim.seek(0.0, true)
 	_anim.speed_scale = _windup_speed(d, p2)
+	_drake.play_sfx(&"beam_charge", 0.0, float(shot_idx) * 0.06)
 
 
 func _windup_speed(d: AshwingPhase1Data, p2: P2_DATA) -> float:

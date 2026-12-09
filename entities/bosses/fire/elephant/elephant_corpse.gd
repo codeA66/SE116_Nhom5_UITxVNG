@@ -8,6 +8,7 @@ var _death_framing: CameraCutscene
 var _death_shot_offset: Vector3 = Vector3(5.2, 3.6, 6.2)
 var _settled: bool
 var _waiting_settle: bool = false
+var _slam_played: bool = false
 var _settle_timer: float = 0.0
 var _body_transform: Transform3D
 var _body_size: Vector3
@@ -26,6 +27,7 @@ func enter(_previous: StringName) -> void:
 	_elephant = enemy as WarElephant
 	_settled = false
 	_waiting_settle = false
+	_slam_played = false
 	_settle_timer = 0.0
 	_body_transform = _elephant.body_collision.transform
 	_body_size = (_elephant.body_collision.shape as BoxShape3D).size
@@ -46,6 +48,9 @@ func enter(_previous: StringName) -> void:
 	var animator := _elephant.animation_player()
 	animator.animation_finished.connect(_land, CONNECT_ONE_SHOT)
 	animator.play(_elephant.wildlife.death_animation, WarElephant.POSE_BLEND)
+	_elephant.stop_all_sfx()
+	_elephant.stop_boss_music()
+	_elephant.play_sfx(&"death_groan")
 	HitStop.begin_cinematic(self, clampf(_elephant.true_death_time_scale, 0.15, 1.0))
 	_start_death_zoom()
 
@@ -66,6 +71,9 @@ func exit() -> void:
 
 func physics_update(delta: float) -> void:
 	enemy.apply_gravity(delta)
+	if not _slam_played and _elephant.animation_player().current_animation_position >= 2.75:
+		_slam_played = true
+		_elephant.play_sfx(&"death_slam")
 	if _waiting_settle:
 		_settle_timer += delta
 		if _settle_timer >= SETTLE_PAUSE:
@@ -94,6 +102,9 @@ func _start_death_zoom() -> void:
 
 
 func _land(_clip: StringName) -> void:
+	if not _slam_played:
+		_slam_played = true
+		_elephant.play_sfx(&"death_slam")
 	var shape := _elephant.body_collision
 	var yaw := _elephant.model.rotation.y
 	(shape.shape as BoxShape3D).size = _elephant.corpse_size

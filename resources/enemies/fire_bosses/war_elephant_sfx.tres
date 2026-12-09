@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="ActionSfxSet" format=3]
+
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/core/sleep_breath.ogg" id="2_sleep"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/core/wakeup_heave.ogg" id="3_wake"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/core/heavy_footstep.ogg" id="4_step"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/core/armor_hit.ogg" id="5_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/core/death_groan.ogg" id="6_dgroan"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/core/death_slam.ogg" id="7_dslam"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/lava/trumpet_roar.ogg" id="8_roar"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/lava/rain_launch.ogg" id="9_rain"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/lava/lava_drop_fall.ogg" id="10_fall"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/lava/lava_drop_impact.ogg" id="11_imp"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/lava/pool_erupt.ogg" id="12_erupt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/skills/molten_coat_ignite.ogg" id="13_coat"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/skills/trunk_windup.ogg" id="14_twind"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/skills/lava_wave_slash.ogg" id="15_wslash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/skills/lava_wave_travel.ogg" id="16_wtrav"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/skills/stomp_charge.ogg" id="17_schg"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/skills/stomp_impact.ogg" id="18_simp"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/hazard/charge_snort.ogg" id="19_snort"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/hazard/charge_gore.ogg" id="20_gore"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/hazard/lava_pool_ambience.ogg" id="21_pool"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/hazard/lava_burn_warn.ogg" id="22_bwarn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/war_elephant/hazard/lava_burn_tick.ogg" id="23_btick"]
+
+[resource]
+script = ExtResource("1_set")
+streams = Dictionary[StringName, AudioStream]({
+&"armor_hit": ExtResource("5_hit"),
+&"charge_gore": ExtResource("20_gore"),
+&"charge_snort": ExtResource("19_snort"),
+&"death_groan": ExtResource("6_dgroan"),
+&"death_slam": ExtResource("7_dslam"),
+&"heavy_footstep": ExtResource("4_step"),
+&"lava_burn_tick": ExtResource("23_btick"),
+&"lava_burn_warn": ExtResource("22_bwarn"),
+&"lava_drop_fall": ExtResource("10_fall"),
+&"lava_drop_impact": ExtResource("11_imp"),
+&"lava_pool_ambience": ExtResource("21_pool"),
+&"lava_trail_sizzle": ExtResource("23_btick"),
+&"lava_wave_slash": ExtResource("15_wslash"),
+&"lava_wave_travel": ExtResource("16_wtrav"),
+&"molten_coat_ignite": ExtResource("13_coat"),
+&"pool_erupt": ExtResource("12_erupt"),
+&"rain_launch": ExtResource("9_rain"),
+&"sleep_breath": ExtResource("2_sleep"),
+&"stomp_charge": ExtResource("17_schg"),
+&"stomp_impact": ExtResource("18_simp"),
+&"trumpet_roar": ExtResource("8_roar"),
+&"trunk_windup": ExtResource("14_twind"),
+&"wakeup_heave": ExtResource("3_wake")
+})
+volume_db = 2.0
+event_volumes_db = Dictionary[StringName, float]({
+&"armor_hit": -5.0,
+&"charge_gore": 0.5,
+&"charge_snort": 0.0,
+&"death_groan": 1.5,
+&"death_slam": 3.0,
+&"heavy_footstep": -3.5,
+&"lava_burn_tick": 0.5,
+&"lava_burn_warn": -3.5,
+&"lava_drop_fall": -4.0,
+&"lava_drop_impact": -1.5,
+&"lava_pool_ambience": -8.5,
+&"lava_trail_sizzle": -7.0,
+&"lava_wave_slash": 1.5,
+&"lava_wave_travel": -2.5,
+&"molten_coat_ignite": -1.0,
+&"pool_erupt": -1.0,
+&"rain_launch": 1.5,
+&"sleep_breath": -6.5,
+&"stomp_charge": -0.5,
+&"stomp_impact": 3.0,
+&"trumpet_roar": 2.0,
+&"trunk_windup": -1.5,
+&"wakeup_heave": 1.0
+})
+pitch_variation = 0.04

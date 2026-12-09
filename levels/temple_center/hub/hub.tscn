@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://objects/hub/zone_gate/password/password_unlock.gd" id="27_password"]
 [ext_resource type="PackedScene" path="res://objects/hub/zone_gate/password/password_gate.tscn" id="28_password_gate"]
 [ext_resource type="PackedScene" path="res://entities/npcs/jade_rabbit/jade_rabbit.tscn" id="29_jade_rabbit"]
+[ext_resource type="Resource" path="res://resources/vfx/shader_warmup_hub.tres" id="30_warmup"]
 
 [sub_resource type="Resource" id="AfterWind"]
 script = ExtResource("12_cleared")
@@ -60,6 +61,7 @@ fov = 40.0
 
 [node name="Hub" type="Node3D" unique_id=417877023]
 script = ExtResource("1_root")
+shader_warmup = ExtResource("30_warmup")
 
 [node name="HubScenery" parent="." unique_id=900698995 instance=ExtResource("19_scenery")]
 

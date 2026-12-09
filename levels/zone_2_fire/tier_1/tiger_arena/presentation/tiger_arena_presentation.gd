@@ -5,8 +5,8 @@ const HEAT_SHADER: Shader = preload("res://assets/shaders/fire/flame/flame_cards
 const MAGMA_SHADER: Shader = preload("res://levels/zone_2_fire/tier_1/tiger_arena/presentation/tiger_arena_magma.gdshader")
 const DUST_TEXTURE: Texture2D = preload("res://assets/vfx/shared/charms/charm_ultimate/shot/residue/skystrike_dust.png")
 const BRAZIER_POINTS: Array[Vector3] = [
-	Vector3(-11.8, 2.36, 11.9), Vector3(11.8, 2.36, 11.9),
-	Vector3(-11.8, 2.36, -11.9), Vector3(11.8, 2.36, -11.9),
+	Vector3(-17.4, 2.36, 17.5), Vector3(17.4, 2.36, 17.5),
+	Vector3(-17.4, 2.36, -17.5), Vector3(17.4, 2.36, -17.5),
 ]
 const BASIN_FLOW := Vector2(0.012, 0.0028)
 const CASCADE_FLOW := Vector2(0.0, -0.066)
@@ -15,8 +15,8 @@ const BURST_FLASH_TIME := 0.40
 
 
 @export_group("Intro")
-@export var cage_wait_position: Vector3 = Vector3(0.0, 0.32, -16.3)
-@export var cage_mouth_position: Vector3 = Vector3(0.0, 2.6, -13.2)
+@export var cage_wait_position: Vector3 = Vector3(0.0, 0.32, -21.9)
+@export var cage_mouth_position: Vector3 = Vector3(0.0, 2.6, -18.8)
 @export_range(0.2, 2.0, 0.01) var jump_duration: float = 0.77
 @export_range(0.0, 4.0, 0.05) var jump_height: float = 1.16
 @export_range(0.05, 1.0, 0.01) var flame_spacing: float = 0.28
@@ -28,8 +28,10 @@ const BURST_FLASH_TIME := 0.40
 @export_range(0.0, 4.0, 0.05) var fight_flame_power: float = 2.1
 @export_range(0.0, 4.0, 0.05) var phase_two_flame_power: float = 3.0
 @export_range(0.0, 1.0, 0.05) var cage_trauma: float = 0.45
-@export var cage_hit_sound: AudioStream
-@export var landing_sound: AudioStream
+@export var cage_rattle_sound: AudioStream = preload("res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/core/cage_rattle.ogg")
+@export var cage_hit_sound: AudioStream = preload("res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/core/cage_smash.ogg")
+@export var landing_sound: AudioStream = preload("res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/core/intro_land.ogg")
+@export var intro_roar_sound: AudioStream = preload("res://assets/audio/sfx/bosses/fire_sabretooth/phase_1/core/roar_intro.ogg")
 @export_group("Đổi pha và kết liễu")
 @export var ash_wave_shader: Shader
 @export_range(0.1, 4.0, 0.05) var heat_wave_duration: float = 1.65
@@ -56,6 +58,7 @@ var _landing_dust: CPUParticles3D
 var _flash: OmniLight3D
 var _cage_lamp: OmniLight3D
 var _audio: AudioStreamPlayer3D
+var _arena_audio: FireArenaAudio
 var _intro_tween: Tween
 var _lighting_tween: Tween
 var _jump_started: bool = false
@@ -113,13 +116,21 @@ func _ready() -> void:
 		_exit_light.light_energy = 2.8
 	else:
 		_exit_reveal.revealed.connect(_light_exit, CONNECT_ONE_SHOT)
+	if _arena_audio != null:
+		_arena_audio.bind_gate($"../EntryGate")
+		if _fight.is_defeated:
+			_arena_audio.set_heat_level(-0.7, 0.0)
 
 
 func _on_intro_started() -> void:
+	if is_instance_valid(_tiger):
+		_tiger.start_boss_music(0)
 	_lighting_tween = create_tween().set_parallel(true)
 	for index: int in _flames.size():
 		var delay: float = index * flame_spacing
 		_lighting_tween.tween_method(_swell_flame.bind(index), 0.0, 1.0, 0.64).set_delay(delay)
+		if _arena_audio != null:
+			_lighting_tween.tween_callback(_arena_audio.play_brazier_ignite.bind(BRAZIER_POINTS[index], 0.05)).set_delay(delay)
 	_lighting_tween.tween_method(_set_led, 0.13, 1.1, 1.05)
 	_lighting_tween.tween_property(_cage_lamp, ^"light_energy", 2.6, 0.94).set_delay(0.35)
 
@@ -132,6 +143,9 @@ func _on_shot_reached() -> void:
 	# Cho rig chạy riêng để hitbox và các state săn vẫn ngủ trước khi trả điều khiển.
 	_animator.process_mode = Node.PROCESS_MODE_ALWAYS
 	_tiger.motion.play(intro_roar_clip, 0.11)
+	_play_sound(cage_rattle_sound, cage_mouth_position, -0.5)
+	if _arena_audio != null:
+		_arena_audio.play_one_shot_at(intro_roar_sound, _tiger.global_position, 1.0)
 	_intro_tween = create_tween()
 	_intro_tween.tween_method(_rattle, 0.0, 1.0, warning_time)
 	_intro_tween.tween_callback(_begin_jump)
@@ -157,6 +171,7 @@ func _on_intro_finished() -> void:
 func _on_fight_started(boss: Node3D) -> void:
 	var tiger: FireSabretooth = boss as FireSabretooth
 	if tiger != null:
+		tiger.start_boss_music()
 		tiger.phase.framing.shot_reached.connect(_start_phase_surge, CONNECT_ONE_SHOT)
 		tiger.phase.finished.connect(_on_phase_changed.bind(tiger), CONNECT_ONE_SHOT)
 		tiger.death_impact.connect(_on_death_impact, CONNECT_ONE_SHOT)
@@ -181,6 +196,8 @@ func _start_phase_surge() -> void:
 	rise.tween_method(_set_lava_heat, _heated, 1.0, heat_wave_duration * 0.70).set_delay(0.25)
 	rise.tween_property(_skylight, ^"light_energy", 0.33, heat_wave_duration * 0.76)
 	rise.tween_property(_lava_rim, ^"light_energy", 0.62, heat_wave_duration * 0.76)
+	if _arena_audio != null:
+		_arena_audio.set_heat_level(1.0, heat_wave_duration)
 	# Hai góc gần chuồng sáng trước để luồng nhiệt chạy cùng hướng hổ nhìn.
 	for step: int in BRAZIER_POINTS.size():
 		var index: int = (step + 2) % BRAZIER_POINTS.size()
@@ -197,6 +214,8 @@ func _on_boss_state_changed(_from: StringName, next: StringName) -> void:
 
 
 func _draw_heat_to_tiger() -> void:
+	if _arena_audio != null:
+		_arena_audio.set_heat_level(-0.7, 0.85)
 	var gather: Tween = _begin_lighting_cue()
 	var point: Vector3 = _on_floor(_tiger.global_position)
 	_heat_draw.global_position = point + Vector3.UP * 0.58
@@ -367,10 +386,10 @@ func _build_vfx() -> void:
 		for mark: float in [1.96, 3.80]:
 			var slit: MeshInstance3D = MeshInstance3D.new()
 			slit.mesh = led_mesh
-			slit.position = Vector3(side * 5.53, mark, -12.65)
+			slit.position = Vector3(side * 5.53, mark, -18.25)
 			slit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(slit)
-	_cage_lamp = _make_light(Vector3(-2.9, 5.1, -11.65), Color(1.0, 0.57, 0.33), 10.0)
+	_cage_lamp = _make_light(Vector3(-2.9, 5.1, -17.25), Color(1.0, 0.57, 0.33), 10.0)
 	_flash = _make_light(cage_mouth_position + Vector3(0, 0.38, 1.45), Color(1.0, 0.32, 0.075), 8.8)
 
 	var smoke: StandardMaterial3D = StandardMaterial3D.new()
@@ -389,7 +408,17 @@ func _build_vfx() -> void:
 	_landing_dust = _make_particles(dust_mesh, Vector3.ZERO, 22, 1.08, Vector3.UP, 86.0, Vector2(1.72, 4.6), Vector3(0.92, 0.16, 1.3))
 	_landing_dust.color_ramp = _dust_gradient(Color(0.37, 0.29, 0.29, 0.51))
 	_audio = AudioStreamPlayer3D.new()
+	_audio.bus = &"SFX"
+	_audio.unit_size = 28.0
+	_audio.max_distance = 85.0
+	_audio.attenuation_filter_cutoff_hz = 20500.0
+	_audio.attenuation_filter_db = 0.0
 	add_child(_audio)
+	_arena_audio = FireArenaAudio.new()
+	_arena_audio.name = &"FireArenaAudio"
+	_arena_audio.include_lava_cascade = true
+	_arena_audio.initial_heat = 0.25
+	add_child(_arena_audio)
 	_build_collapse_vfx(spark_mesh, dust_mesh)
 	_build_lava_materials()
 
@@ -608,7 +637,9 @@ func _break_cage() -> void:
 func _land() -> void:
 	_landing_dust.global_position = _tiger.global_position + Vector3.UP * 0.33
 	_landing_dust.restart()
-	_play_sound(landing_sound, _tiger.global_position)
+	_play_sound(landing_sound, _tiger.global_position, 1.0)
+	if _arena_audio != null:
+		_arena_audio.play_one_shot_at(intro_roar_sound, _tiger.global_position, 1.5)
 	_animator.speed_scale = 1.0
 	_tiger.motion.play(intro_roar_clip, 0.13)
 	create_tween().tween_method(_shake_shot, 0.64, 0.0, 0.31)
@@ -625,9 +656,10 @@ func _shake_camera(weight: float, camera: Camera3D, trauma: float) -> void:
 	camera.v_offset = cos(phase * 1.44) * gain * 0.23
 
 
-func _play_sound(stream: AudioStream, point: Vector3) -> void:
+func _play_sound(stream: AudioStream, point: Vector3, volume_db: float = 0.0) -> void:
 	if stream != null:
 		_audio.global_position = point
 		_audio.stream = stream
+		_audio.volume_db = volume_db
 		_audio.play()
 

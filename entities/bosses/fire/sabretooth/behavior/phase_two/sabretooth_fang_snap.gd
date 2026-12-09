@@ -52,6 +52,7 @@ func physics_update(delta: float) -> void:
 			var jaw_pos := _skeleton.to_global(_skeleton.get_bone_global_pose(_jaw).origin) + dir * 0.75
 			mouth = Vector3(jaw_pos.x, clampf(jaw_pos.y, _actor.global_position.y + 0.92, _actor.global_position.y + 1.28), jaw_pos.z)
 		_actor.p2_combat.launch_fang_snap(mouth, dir, _actor.target)
+		_actor.play_sfx_at(&"p2_fang_cast", mouth)
 		ScreenShake.add_trauma_at(0.30, mouth, 8.0, 20.0)
 	if _actor.motion.finished():
 		_finish()

@@ -14,6 +14,8 @@ var _area: Area3D
 var _vfx: AshwingWingGustVfx
 var _receivers: Array[WindReceiverComponent] = []
 var _visual_intensity: float = 0.0
+var _gust_sfx_played: bool = false
+var _last_fly_pos: float = -1.0
 
 
 func setup(owner_boss: Enemy, gust_data: AshwingWingGustData) -> void:
@@ -56,6 +58,12 @@ func stop() -> void:
 		_area.monitoring = false
 	_receivers.clear()
 	_visual_intensity = 0.0
+	_gust_sfx_played = false
+	_last_fly_pos = -1.0
+	var drake := _boss as AshwingDrake
+	if is_instance_valid(drake):
+		drake.stop_sfx(&"wing_gust")
+		drake.stop_sfx(&"wing_flap")
 	if _vfx != null:
 		_vfx.set_intensity(0.0, 0.0)
 	set_physics_process(false)
@@ -72,6 +80,12 @@ func _physics_process(delta: float) -> void:
 		_receivers.clear()
 		if _animator.speed_scale <= 0.001:
 			return
+		var fly_pos := _animator.current_animation_position
+		if _last_fly_pos < 0.0 or fly_pos < _last_fly_pos:
+			var drake := _boss as AshwingDrake
+			if drake != null:
+				drake.play_sfx(&"wing_flap", 0.0, 0.0, 0.35)
+		_last_fly_pos = fly_pos
 		var clip_len := maxf(_animator.get_animation(FLY_CLIP).length, 0.2)
 		var flap := 0.5 + 0.5 * sin((_animator.current_animation_position / clip_len) * TAU - 0.6)
 		var height_atten := clampf(1.0 - maxf(_boss.model.position.y - 2.0, 0.0) / 10.0, 0.28, 1.0)
@@ -100,6 +114,11 @@ func _physics_process(delta: float) -> void:
 
 	if not _area.monitoring:
 		_area.monitoring = true
+	if not _gust_sfx_played:
+		_gust_sfx_played = true
+		var drake := _boss as AshwingDrake
+		if drake != null:
+			drake.play_sfx(&"wing_gust")
 	var u: float = clampf((pos_t - window.x) / maxf(window.y - window.x, 0.001), 0.0, 1.0)
 	var envelope: float = sin(u * PI)
 	_visual_intensity = move_toward(_visual_intensity, clampf(envelope * 1.15, 0.25, 1.1), 5.0 * delta)
@@ -143,10 +162,14 @@ func _push_receivers(peak_speed: float, delta: float) -> void:
 
 func _on_animation_started(anim_name: StringName) -> void:
 	if anim_name == LANDING_CLIP or anim_name == TAKEOFF_CLIP:
+		_gust_sfx_played = false
+		_last_fly_pos = -1.0
 		if _area != null:
 			_area.monitoring = true
 		set_physics_process(true)
 	elif anim_name == FLY_CLIP:
+		_gust_sfx_played = false
+		_last_fly_pos = -1.0
 		if _area != null:
 			_area.monitoring = false
 		_receivers.clear()

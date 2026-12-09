@@ -369,10 +369,10 @@ func _tc4_p2_tri_wing_laser_3_simultaneous_wall_blast() -> void:
 	var def_p2: Resource = Phase2DataScript.new()
 	var defaults_ok := (
 		int(def_p2.get(&"p2_tri_laser_wall_hits")) == 3
-		and int(def_p2.get(&"p2_tri_laser_final_blade_count")) == 3
+		and int(def_p2.get(&"p2_tri_laser_final_blade_count")) == 0
 		and is_equal_approx(float(def_p2.get(&"p2_tri_laser_bounce_pause")), 0.12)
 	)
-	_check(defaults_ok, "TC4 Thong so mac dinh P2-4 dung spec (1 tia, 3 lan cham tuong, 3 vet gio cuoi, pause 0.12s)")
+	_check(defaults_ok, "TC4 Thong so mac dinh P2-4 dung spec (1 tia, 3 lan cham tuong, 0 vet gio cuoi, pause 0.12s)")
 
 	_lab_root.call("_set_training", false)
 	_player.health.heal_full()
@@ -423,8 +423,8 @@ func _tc4_p2_tri_wing_laser_3_simultaneous_wall_blast() -> void:
 	_check(max_active_seen == 1 and hit1 and hit2 and hit3 and blast_pts.size() == 3 and min_wall_r >= wall_r - 1.3 and int(dmg_cnt["count"]) >= 1,
 		"TC4 Ban 1 tia (%d), 3 vu no o tuong (%d, min_r=%.2f / wall=%.2f), xuyen Player (%d dmg)" % [
 			max_active_seen, blast_pts.size(), min_wall_r, wall_r, int(dmg_cnt["count"])])
-	_check(dir1_ok and dir2_ok and blades_after_1 == 0 and blades_after_2 == 0 and blades_after_3 == 3,
-		"TC4 Nay theo vi tri Player (%s,%s); chi lan 3 moi tach 3 vet gio (%d,%d,%d)" % [
+	_check(dir1_ok and dir2_ok and blades_after_1 == 0 and blades_after_2 == 0 and blades_after_3 == 0,
+		"TC4 Nay theo vi tri Player (%s,%s); ca 3 lan cham tuong khong tao vet truot san (%d,%d,%d)" % [
 			str(dir1_ok), str(dir2_ok), blades_after_1, blades_after_2, blades_after_3])
 
 
@@ -452,8 +452,8 @@ func _tc5_p2_tri_wing_1s_hold_and_8_joint_orbs() -> void:
 		return _drake.state_machine.current_state != null and _drake.state_machine.current_state.name == &"Idle"
 	)
 	var orbs_count := beam.active_homing_count() + beam.pending_homing_count()
-	_check(finished_3_hits and state_done and orbs_count == 0 and int(tri.call(&"spawned_rebound_count")) == 3,
-		"TC5 Ket thuc sach sau 3 lan nay (done=%s, state=%s), 0 wing orbs (%d) & 3 vet gio cuoi (%d)" % [
+	_check(finished_3_hits and state_done and orbs_count == 0 and int(tri.call(&"spawned_rebound_count")) == 0,
+		"TC5 Ket thuc sach sau 3 lan nay (done=%s, state=%s), 0 wing orbs (%d) & 0 vet gio cuoi (%d)" % [
 			str(finished_3_hits), str(state_done), orbs_count, int(tri.call(&"spawned_rebound_count"))])
 	_drake.set(&"phase2_data", p2)
 

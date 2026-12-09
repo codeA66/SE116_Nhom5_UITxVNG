@@ -25,10 +25,13 @@ func enter(_previous: StringName) -> void:
 	var anim := _rhino.animation_player()
 	_hit_duration = anim.get_animation(GET_HIT_ANIM).length if anim.has_animation(GET_HIT_ANIM) else 0.70
 	_rhino.play_action(GET_HIT_ANIM, 1.0, 0.06)
+	# Phát tiếng đập tường ngay khi vào RhinoStunned (khớp cả đánh thật lẫn preview Menu O).
+	_rhino.play_sfx(&"wall_impact")
 
 
 func exit() -> void:
 	if _rhino != null:
+		_rhino.stop_sfx(&"wall_impact")
 		_rhino.vfx.set_stunned_visual(false)
 
 

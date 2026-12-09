@@ -58,6 +58,7 @@ var _bolt_wall_dist: float = 16.0
 var _bolt_wall_pos: Vector3 = Vector3.ZERO
 var _bolt_wall_normal: Vector3 = Vector3.FORWARD
 var _bolt_hit_done: bool = false
+var _bolt_sfx_alt: bool = false
 var _bolt_core: MeshInstance3D
 var _bolt_fins: MeshInstance3D
 var _bolt_rings: Array[MeshInstance3D] = []
@@ -148,6 +149,10 @@ func fire_wing_bolt(origin: Vector3, dir_xz: Vector3) -> void:
 	_launch_mat.set_shader_parameter(&"alpha_mult", 1.15)
 	_launch_flash_mat.set_shader_parameter(&"alpha_mult", 1.22)
 	ScreenShake.add_trauma_at(0.22, _bolt_pos, 8.0, 24.0)
+	if is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"wing_charge")
+		_bolt_sfx_alt = not _bolt_sfx_alt
+		_field.boss.play_sfx_at(&"wing_bolt_fire_v2" if _bolt_sfx_alt else &"wing_bolt_fire", _bolt_origin)
 
 	_sync_bolt_meshes()
 	_bolt_core.show()
@@ -331,7 +336,9 @@ func _detonate_wall_blast(blast_pos: Vector3, rebound_dir: Vector3) -> void:
 
 	_field.damage_sphere(blast_pos, d.wing_wall_blast_radius, d.wing_wall_blast_damage, d.wing_wall_blast_knockback, blast_pos)
 	ScreenShake.add_trauma_at(0.58, blast_pos, 12.0, 32.0)
-	_spawn_rebound_blades(blast_pos + rebound_dir * 0.85, rebound_dir)
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"wall_wind_blast", blast_pos)
+	# Đã bỏ 3 vệt gió trượt sàn khi tia laser gió Phase 1 trúng tường.
 
 
 func _spawn_rebound_blades(origin: Vector3, center_dir: Vector3) -> void:
@@ -424,6 +431,8 @@ func _step_rebound_blade(blade: ReboundBlade, delta: float) -> void:
 		blade.shatter_mid.show()
 		blade.shatter_high.show()
 		blade.shatter_ribbon_mat.set_shader_parameter(&"alpha_mult", 1.24)
+		if is_instance_valid(_field.boss):
+			_field.boss.play_sfx_at(&"blade_shatter", blade.shatter_pos, 0.0, 0.0, 0.12)
 		return
 
 	blade.pos = next_pos

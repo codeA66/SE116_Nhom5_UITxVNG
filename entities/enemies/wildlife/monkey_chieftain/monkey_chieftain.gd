@@ -12,10 +12,53 @@ var _display_elapsed: float = 0.0
 var _buff_applied: bool = false
 @onready var peel_boost: ChieftainPeelBoost = $PeelResponse
 @onready var pathfinder: ChieftainPathfinder = $Pathfinder
+@onready var sfx: ActionSfxComponent = get_node_or_null(^"ActionSfxComponent") as ActionSfxComponent
+@onready var boss_music: BossMusicComponent = get_node_or_null(^"BossMusicComponent") as BossMusicComponent
+@onready var _boulder_emitter: ChieftainBoulderEmitter = get_node_or_null(^"BoulderEmitter") as ChieftainBoulderEmitter
 
 func _ready() -> void:
 	super()
 	state_machine.state_changed.connect(_clear_push_on_attack)
+	skill_started.connect(_on_skill_started)
+	health.damaged.connect(_on_chieftain_damaged)
+	died.connect(_on_chieftain_died)
+	if _boulder_emitter != null:
+		_boulder_emitter.boulder_released.connect(_on_boulder_released)
+
+
+func play_sfx(event_name: StringName, volume_offset_db: float = 0.0, pitch_scale: float = 1.0, min_interval: float = 0.0, randomize_pitch: bool = true) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play(event_name, volume_offset_db, pitch_scale - 1.0, min_interval, randomize_pitch)
+
+
+func play_sfx_at(event_name: StringName, world_pos: Vector3, volume_offset_db: float = 0.0, pitch_scale: float = 1.0, min_interval: float = 0.0, randomize_pitch: bool = true) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play_at(event_name, world_pos, volume_offset_db, pitch_scale - 1.0, min_interval, randomize_pitch)
+
+
+func start_boss_music(fade_override: float = -1.0) -> bool:
+	if boss_music == null or is_dead() or process_mode == Node.PROCESS_MODE_DISABLED:
+		return false
+	return boss_music.play_phase(0, fade_override)
+
+
+func stop_boss_music(fade_override: float = -1.0) -> void:
+	if boss_music != null:
+		boss_music.stop_music(fade_override)
+
+
+func receive_rally(player: Node3D) -> void:
+	super(player)
+	if not is_dead():
+		start_boss_music()
+
+
+func _on_target_entered(body: Node3D) -> void:
+	super(body)
+	if not is_dead():
+		start_boss_music()
 
 func _clear_push_on_attack(_previous: StringName, _current: StringName) -> void:
 	if wind_receiver and _is_committed_to_attack():
@@ -66,6 +109,7 @@ func begin_alert() -> float:
 		battle_aura = MonkeyBattleAura.new()
 		add_child(battle_aura)
 	battle_aura.set_chant(true)
+	play_sfx(&"chest_beat_roar", 0.0, 1.0, 0.4)
 	return super()
 
 func _pre_state_update(delta: float) -> void:
@@ -80,7 +124,41 @@ func _pre_state_update(delta: float) -> void:
 	if not _buff_applied and _display_elapsed >= 0.85:
 		_buff_applied = true
 		apply_battle_buff(battlecry_duration)
+		play_sfx(&"battlecry_buff")
 		for node: Node in get_tree().get_nodes_in_group(&"enemies"):
 			var monkey: MonkeyGrunt = node as MonkeyGrunt
 			if monkey != null and global_position.distance_to(monkey.global_position) <= battlecry_radius:
 				monkey.apply_battle_buff(battlecry_duration)
+
+
+func _on_skill_started(skill: EnemySkillData) -> void:
+	if skill != null and skill.skill_id == &"leap_claw":
+		play_sfx(&"leap_charge_jump")
+
+
+func _on_boulder_released(volley: BoulderVolley) -> void:
+	play_sfx(&"boulder_throw")
+	if volley == null:
+		return
+	if not volley.main_impacted.is_connected(_on_boulder_main_impacted):
+		volley.main_impacted.connect(_on_boulder_main_impacted)
+	if not volley.shard_impacted.is_connected(_on_boulder_shard_impacted):
+		volley.shard_impacted.connect(_on_boulder_shard_impacted)
+
+
+func _on_boulder_main_impacted(at: Vector3) -> void:
+	play_sfx_at(&"boulder_impact", at)
+
+
+func _on_boulder_shard_impacted(_index: int, at: Vector3) -> void:
+	play_sfx_at(&"shard_impact", at, 0.0, 1.0, 0.08)
+
+
+func _on_chieftain_damaged(_amount: int) -> void:
+	if not is_dead():
+		play_sfx(&"hurt_grunt", 0.0, 1.0, 0.22)
+
+
+func _on_chieftain_died(_enemy: Enemy) -> void:
+	stop_boss_music()
+	play_sfx(&"death_collapse", 0.0, 1.0, 0.0, false)

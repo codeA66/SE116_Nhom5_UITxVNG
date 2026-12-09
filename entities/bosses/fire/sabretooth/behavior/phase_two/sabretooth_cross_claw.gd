@@ -46,6 +46,7 @@ func _start_repeat() -> void:
 	_actor.animation_player().pause()
 	_seek_raged(0.0)
 	_lock_swipe_zone(true)
+	_actor.play_sfx_at(&"p2_crossclaw_warn", _spot)
 
 
 func exit() -> void:
@@ -71,6 +72,7 @@ func physics_update(delta: float) -> void:
 				_stage = Stage.SWIPE1_STRIKE
 				_time = 0.0
 				_actor.p2_combat.trigger_claw_swipe(_spot, _dir, config.cross_claw_length, config.cross_claw_width)
+				_actor.play_sfx_at(&"p2_crossclaw_slash_1", _spot)
 		Stage.SWIPE1_STRIKE:
 			var p := clampf(_time / 0.26, 0.0, 1.0)
 			_seek_raged(lerpf(RAGED_HIT1_START, RAGED_HIT1_END, p))
@@ -87,6 +89,7 @@ func physics_update(delta: float) -> void:
 				_stage = Stage.SWIPE2_WARN
 				_time = 0.0
 				_lock_swipe_zone(false)
+				_actor.play_sfx_at(&"p2_crossclaw_warn", _spot)
 		Stage.SWIPE2_WARN:
 			var p := clampf(_time / warn_dur, 0.0, 1.0)
 			_seek_raged(lerpf(RAGED_PAUSE_END, RAGED_HIT2_START, p))
@@ -95,6 +98,7 @@ func physics_update(delta: float) -> void:
 				_stage = Stage.SWIPE2_STRIKE
 				_time = 0.0
 				_actor.p2_combat.trigger_claw_swipe(_spot, _dir, config.cross_claw_length, config.cross_claw_width)
+				_actor.play_sfx_at(&"p2_crossclaw_slash_2", _spot)
 		Stage.SWIPE2_STRIKE:
 			var p := clampf(_time / 0.72, 0.0, 1.0)
 			_seek_raged(lerpf(RAGED_HIT2_START, _anim_len, p))

@@ -4,6 +4,8 @@ extends AudioStreamPlayer
 
 var _target_track: AudioStream
 var _volume_tween: Tween
+var _boss_locks: Array[int] = []
+var _suspended_for_loading: bool = false
 
 
 func _ready() -> void:
@@ -15,6 +17,7 @@ func _ready() -> void:
 
 
 func suspend_for_loading() -> void:
+	_suspended_for_loading = true
 	_cancel_fade()
 	if _target_track == null:
 		_clear_track()
@@ -23,6 +26,16 @@ func suspend_for_loading() -> void:
 
 
 func follow_track(track: AudioStream, duration: float) -> void:
+	_suspended_for_loading = false
+	if not _boss_locks.is_empty():
+		_target_track = track
+		_cancel_fade()
+		if track == null:
+			_clear_track()
+		elif has_stream_playback():
+			stream_paused = true
+			volume_linear = 0.0
+		return
 	if track == _target_track and not stream_paused:
 		return
 	_target_track = track
@@ -44,6 +57,34 @@ func follow_track(track: AudioStream, duration: float) -> void:
 	_fade_to(1.0, duration)
 
 
+func acquire_boss_music(owner_id: int, fade_sec: float = 0.6) -> void:
+	if not _boss_locks.has(owner_id):
+		_boss_locks.append(owner_id)
+	_cancel_fade()
+	if has_stream_playback() and not stream_paused:
+		_fade_to(0.0, maxf(fade_sec, 0.0))
+
+
+func release_boss_music(owner_id: int, fade_sec: float = 1.0) -> void:
+	_boss_locks.erase(owner_id)
+	if not _boss_locks.is_empty() or _suspended_for_loading or _target_track == null:
+		return
+	_cancel_fade()
+	if stream != _target_track or not has_stream_playback():
+		stream = _target_track
+		stream_paused = false
+		volume_linear = 0.0
+		play()
+	elif stream_paused:
+		volume_linear = 0.0
+		stream_paused = false
+	_fade_to(1.0, maxf(fade_sec, 0.0))
+
+
+func is_overridden_by_boss() -> bool:
+	return not _boss_locks.is_empty()
+
+
 func _fade_to(gain: float, duration: float) -> void:
 	if duration <= 0.0:
 		volume_linear = gain
@@ -58,6 +99,8 @@ func _on_fade_finished() -> void:
 	_volume_tween = null
 	if _target_track == null:
 		_clear_track()
+	elif not _boss_locks.is_empty() and has_stream_playback():
+		stream_paused = true
 
 
 func _cancel_fade() -> void:

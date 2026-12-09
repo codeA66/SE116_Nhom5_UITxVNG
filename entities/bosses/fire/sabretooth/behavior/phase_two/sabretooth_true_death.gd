@@ -47,6 +47,9 @@ func enter(_previous: StringName) -> void:
 	_actor.phase.dissolve_finale(0.0)
 	_actor.phase.set_reform_progress(1.0)
 	_actor.model.show()
+	_actor.stop_all_sfx()
+	_actor.stop_boss_music(2.0)
+	_actor.play_sfx(&"true_death_drain")
 	_actor.animation_player().speed_scale = 1.0
 	_actor.motion.play(&"Collapse", 0.14)
 	_reverting = _actor.phase.is_in_phase_two
@@ -91,6 +94,8 @@ func physics_update(delta: float) -> void:
 			_reverting = false
 			_actor.phase.show_phase_one_form()
 			_actor.animation_player().pause()
+			_actor.stop_sfx(&"true_death_drain")
+			_actor.play_sfx_at(&"true_death_ash_blast", _actor.global_position)
 			if not _actor.manual_skill:
 				_actor.notify_death_impact()
 	elif _stage == Stage.SETTLE_HOLD:

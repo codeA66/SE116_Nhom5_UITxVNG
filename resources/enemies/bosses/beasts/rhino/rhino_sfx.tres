@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionSfxSet" format=3]
+
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_rhino/roar.ogg" id="2_roar"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_rhino/charge_windup.ogg" id="3_windup"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_rhino/charge_rush.ogg" id="4_rush"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_rhino/wall_impact.ogg" id="5_impact"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_rhino/death.ogg" id="6_death"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_rhino/dissolve.ogg" id="7_dissolve"]
+
+[resource]
+script = ExtResource("1_set")
+streams = Dictionary[StringName, AudioStream]({
+&"roar": ExtResource("2_roar"),
+&"charge_windup": ExtResource("3_windup"),
+&"charge_rush": ExtResource("4_rush"),
+&"wall_impact": ExtResource("5_impact"),
+&"death": ExtResource("6_death"),
+&"dissolve": ExtResource("7_dissolve")
+})
+volume_db = 2.0
+event_volumes_db = Dictionary[StringName, float]({
+&"roar": 1.5,
+&"charge_windup": -2.5,
+&"charge_rush": 1.0,
+&"wall_impact": 2.5,
+&"death": 2.0,
+&"dissolve": -2.0
+})
+pitch_variation = 0.04

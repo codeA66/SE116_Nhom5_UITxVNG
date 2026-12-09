@@ -32,6 +32,10 @@
 [ext_resource type="Script" path="res://components/combat/damage_area/explosion_component.gd" id="explosion"]
 [ext_resource type="Script" path="res://entities/_base/data/attack_data.gd" id="blast_data"]
 [ext_resource type="Script" path="res://entities/bosses/fire/sabretooth/combat/phase_two/sabretooth_death_effect.gd" id="tiger_death_fx"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="sfx_comp"]
+[ext_resource type="Resource" path="res://resources/enemies/fire_bosses/fire_sabretooth_sfx.tres" id="sfx_set"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/boss_music/boss_music_component.gd" id="music_comp"]
+[ext_resource type="Resource" path="res://resources/feedback/boss_music/fire_sabretooth_music.tres" id="music_set"]
 
 [sub_resource type="Resource" id="FinaleAttack"]
 resource_local_to_scene = true
@@ -220,3 +224,18 @@ initial_velocity_max = 2.9
 scale_amount_min = 0.24
 scale_amount_max = 0.93
 color_ramp = SubResource("EmberColors")
+
+[node name="ActionSfxComponent" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+script = ExtResource("sfx_comp")
+sfx = ExtResource("sfx_set")
+voices = 16
+unit_size = 32.0
+max_distance = 95.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0
+panning_strength = 0.65
+
+[node name="BossMusicComponent" type="Node" parent="."]
+script = ExtResource("music_comp")
+music_set = ExtResource("music_set")

@@ -3,12 +3,16 @@ extends PyralonAttackState
 var _ring: Array[PyralonFeather] = []
 var _released: bool
 var _crimson_ring: bool = false
+var _takeoff_sfx_played: bool = false
+var _swing_sfx_played: bool = false
 
 
 func enter(previous: StringName) -> void:
 	super(previous)
 	_released = false
 	_crimson_ring = bird.is_phase_two()
+	_takeoff_sfx_played = false
+	_swing_sfx_played = false
 
 
 func exit() -> void:
@@ -25,6 +29,9 @@ func physics_update(delta: float) -> void:
 	stay_in_place(delta, flying)
 	bird.update_axe_hit(skill, elapsed)
 	if elapsed >= config.slam_takeoff and not _released:
+		if not _takeoff_sfx_played:
+			_takeoff_sfx_played = true
+			bird.play_sfx(&"wing_beat_heavy")
 		if _ring.is_empty():
 			var count := config.p2_radial_count if _crimson_ring else config.radial_count
 			for _index: int in count:
@@ -33,6 +40,9 @@ func physics_update(delta: float) -> void:
 				else:
 					_ring.append(bird.field.new_white(bird.global_position))
 		_spin_ring()
+		if not _swing_sfx_played and elapsed >= maxf(config.slam_takeoff, config.slam_impact - 0.18):
+			_swing_sfx_played = true
+			bird.play_sfx(&"axe_swing_heavy")
 		if elapsed >= config.slam_impact:
 			_impact()
 	if elapsed >= maxf(skill.duration, config.slam_impact + config.rear_lock_time):
@@ -50,6 +60,8 @@ func _spin_ring() -> void:
 
 func _impact() -> void:
 	var at := bird.field.floor_at(bird.pose.axe_edge())
+	bird.play_sfx_at(&"axe_slam_impact", at)
+	bird.play_sfx_at(&"feather_throw", at, -1.5, 1.0, 0.05)
 	bird.field.effect(PyralonFireFx.Kind.SLAM_BURST, at, Vector3.ZERO, Vector2.ONE * 1.95, 0.56)
 	var base_speed := bird.player_speed() * bird.profile.radial_speed_ratio
 	if _crimson_ring:

@@ -71,6 +71,9 @@ var _upgrade_purchase_in_progress: bool = false
 var _rewards: Array[RewardData] = []
 ## Tra phần thưởng theo cờ khi set_flag (không quét cả danh mục mỗi lần bật cờ)
 var _rewards_by_flag: Dictionary[StringName, RewardData] = {}
+var _difficulties: DifficultyRegistry = load("res://resources/settings/difficulty/difficulty_registry.tres")
+## Gắn luật của độ khó hồ sơ đang chơi (tự lưu của Siêu dễ...)
+var _difficulty_runner: DifficultyRunner
 
 
 func _ready() -> void:
@@ -78,6 +81,10 @@ func _ready() -> void:
 	_load_rewards()
 	_grant_starting_abilities()
 	_committed = progress.snapshot()
+	_difficulty_runner = DifficultyRunner.new()
+	_difficulty_runner.name = "DifficultyRunner"
+	add_child(_difficulty_runner)
+	_difficulty_runner.apply(get_difficulty())
 
 
 func get_weapon() -> WeaponData:
@@ -232,6 +239,19 @@ func get_owned_elements() -> Array[ElementData]:
 		if element.ability and has_ability(element.ability.id):
 			owned.append(element)
 	return owned
+
+
+## Dùng được nguyên tố: đã có kỹ năng gốc, hoặc có vũ khí mang sẵn nguyên tố đó (built_in_fusion)
+func has_element_access(element_id: StringName) -> bool:
+	var element := _fusions.get_element(element_id)
+	if element and element.ability and has_ability(element.ability.id):
+		return true
+	for list: Array[WeaponData] in [progress.weapons, progress.weapon_collection]:
+		for weapon in list:
+			if weapon and weapon.built_in_fusion and weapon.built_in_fusion.element \
+					and weapon.built_in_fusion.element.id == element_id:
+				return true
+	return false
 
 
 ## Nguyên tố của ô vũ khí slot: nguyên tố có sẵn của vũ khí đang trang bị, không có thì nguyên tố đang ghép; null nếu không có
@@ -603,6 +623,9 @@ func replace_progress(new_progress: PlayerProgress) -> void:
 	_grant_starting_abilities()
 	# Vừa đọc save / bắt đầu mới: đây là mốc để chết thì quay về
 	_committed = progress.snapshot()
+	# Hồ sơ khác có thể khác độ khó: gắn lại luật trước khi báo, để thay đổi đầu tiên đã theo luật mới
+	if _difficulty_runner:
+		_difficulty_runner.apply(get_difficulty())
 	reset_player_health()
 	progress_replaced.emit()
 	tutorials_changed.emit()
@@ -617,11 +640,38 @@ func set_checkpoint(zone_path: String, spawn_id: StringName) -> void:
 	var moved := progress.checkpoint_zone != zone_path or progress.checkpoint_spawn_id != spawn_id
 	progress.checkpoint_zone = zone_path
 	progress.checkpoint_spawn_id = spawn_id
-	_committed = progress.snapshot()
+	snapshot_progress()
 	if moved:
 		checkpoint_changed.emit(zone_path, spawn_id)
 		progress_changed.emit()
 	progress_committed.emit()
+
+
+## Chốt tiến trình hiện tại làm mốc hồi sinh (chết thì quay về đây), không ghi file, không đổi checkpoint.
+## Luật độ khó gọi mỗi frame có thay đổi; ghi file đi riêng qua commit_progress
+func snapshot_progress() -> void:
+	_committed = progress.snapshot()
+
+
+## Chốt tiến trình và ghi file như chạm checkpoint nhưng giữ nguyên vị trí checkpoint (tự lưu của độ khó)
+func commit_progress() -> void:
+	snapshot_progress()
+	progress_committed.emit()
+
+
+## Độ khó của hồ sơ đang chơi
+func get_difficulty() -> DifficultyData:
+	return find_difficulty(progress.difficulty_id)
+
+
+## Id không có (save cũ, sửa tay) thì trả độ khó mặc định
+func find_difficulty(difficulty_id: StringName) -> DifficultyData:
+	return _difficulties.find(difficulty_id)
+
+
+## Menu chọn độ khó dựng nút từ danh sách này
+func get_difficulty_registry() -> DifficultyRegistry:
+	return _difficulties
 
 
 func get_checkpoint_zone() -> String:

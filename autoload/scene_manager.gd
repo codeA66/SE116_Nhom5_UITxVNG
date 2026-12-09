@@ -5,6 +5,10 @@ extends Node
 signal zone_changed(zone_path: String)
 ## ZoneRoot của khu mới đã đặt player xong, có thể sáng màn hình
 signal zone_ready
+## Đổi khu hỏng (không thấy khu, gói / scene tải lỗi: bản export thiếu file...), khu cũ vẫn còn và đã sáng lại.
+## Nơi gọi change_zone mà khoá điều khiển thì nghe tín hiệu này để trả lại, không thì player đứng im mãi.
+## Không phát khi yêu cầu bị bỏ vì đang đổi khu khác (nơi gọi kiểm is_busy() trước)
+signal zone_change_failed(zone_path: String)
 
 const FADE_LAYER_SCENE := preload("res://ui/transition/fade_layer.tscn")
 const LOADING_SCREEN_SCENE: PackedScene = preload("res://ui/transition/loading_screen.tscn")
@@ -94,6 +98,7 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 	var pack_pending: bool = WebPackLoader.is_pending(zone_path)
 	if not pack_pending and not ResourceLoader.exists(zone_path):
 		push_error("SceneManager: không tìm thấy khu '%s'" % zone_path)
+		zone_change_failed.emit(zone_path)
 		return
 	_busy = true
 	_request_player_scene()
@@ -119,6 +124,7 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 			push_error("SceneManager: không tải được gói dữ liệu của khu '%s'" % zone_path)
 			await _reveal_zone(illustrated)
 			_busy = false
+			zone_change_failed.emit(zone_path)
 			return
 		if illustrated:
 			request_error = ResourceLoader.load_threaded_request(zone_path, "PackedScene")
@@ -141,6 +147,7 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 			push_error("SceneManager: không tải được '%s'" % zone_path)
 			await _reveal_zone(illustrated)
 			_busy = false
+			zone_change_failed.emit(zone_path)
 			return
 	var physics_drain := PHYSICS_DRAIN.new()
 	await physics_drain.prepare(get_tree().current_scene)
@@ -165,6 +172,7 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 		_pending_spawn_id = &""
 		await _reveal_zone(illustrated)
 		_busy = false
+		zone_change_failed.emit(zone_path)
 		return
 	physics_drain.clear()
 	await get_tree().scene_changed
@@ -230,6 +238,16 @@ func _sync_zone_music() -> void:
 	if scene != null and scene.has_method(&"get_background_music"):
 		track = scene.call(&"get_background_music") as AudioStream
 	_zone_music.follow_track(track, fade_duration)
+
+
+func acquire_boss_music(owner_id: int, fade_sec: float = 0.6) -> void:
+	if _zone_music != null:
+		_zone_music.acquire_boss_music(owner_id, fade_sec)
+
+
+func release_boss_music(owner_id: int, fade_sec: float = 1.0) -> void:
+	if _zone_music != null:
+		_zone_music.release_boss_music(owner_id, fade_sec)
 
 
 ## Hồi sinh tại checkpoint gần nhất (kể cả khi đang ở khu khác); chưa có checkpoint thì về khu đầu game

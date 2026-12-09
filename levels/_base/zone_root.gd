@@ -66,6 +66,9 @@ func _ready() -> void:
 	# Báo sẵn sàng sau khi biên dịch xong: SceneManager giữ màn tối tới lúc đó. Bỏ bước này thì lần đầu chém,
 	# thổi gió, quái chết, hố hút... đều đứng hình 0.2-0.5 s vì shader mới được biên dịch giữa lúc chơi
 	_filter_small_shadows()
+	# Cấp quà vào khu trước warmup (chưa báo): vũ khí mang nguyên tố mở khoá hiệu ứng của nguyên tố đó, cấp sau
+	# khi màn sáng thì các shader này bị dịch giữa lúc chơi (web: khựng vài giây). Banner vẫn hiện sau khi màn sáng
+	var arrival_weapons: Array[WeaponData] = _grant_arrival_weapons()
 	await _warm_up_shaders()
 	SceneManager.notify_zone_ready()
 	# Khi chuyển khu, chờ màn đen rút hết; F6 thì mở combat ngay sau warmup.
@@ -75,8 +78,8 @@ func _ready() -> void:
 	player.set_controls_enabled(controls_were_enabled)
 	_combat_ready = true
 	combat_ready.emit()
-	# Cấp sau khi màn sáng để người chơi thấy banner "Nhận được"
-	_grant_arrival_weapons()
+	# Báo sau khi màn sáng để người chơi thấy banner "Nhận được"
+	_announce_arrival_weapons(arrival_weapons)
 	# Sau khi màn sáng mới tải ngầm: không tranh luồng tải với chính khu này
 	for path: String in prefetch_zones:
 		SceneManager.prefetch_zone(path)
@@ -101,14 +104,19 @@ static func wait_combat_ready(node: Node) -> void:
 		await node.get_tree().physics_frame
 
 
-func _grant_arrival_weapons() -> void:
+## Cấp vũ khí tặng khi vào khu (cầm luôn), chưa báo. Trả về vũ khí mới nhận (đã có từ trước thì không tính)
+func _grant_arrival_weapons() -> Array[WeaponData]:
+	var granted: Array[WeaponData] = []
 	var zone: ZoneData = zone_registry.find_zone(scene_file_path) if zone_registry else null
 	if zone == null:
-		return
-	var granted: Array[WeaponData] = []
+		return granted
 	for weapon: WeaponData in zone.arrival_weapons:
 		if GameState.grant_weapon_permanent(weapon, true):
 			granted.append(weapon)
+	return granted
+
+
+func _announce_arrival_weapons(granted: Array[WeaponData]) -> void:
 	if granted.is_empty():
 		return
 	# Cầm ngay, nhưng banner chờ chữ tên khu diễn xong để không đè lên nhau. Chữ bật khi vùng AreaTitleTrigger
@@ -174,7 +182,9 @@ func _warm_up_shaders() -> void:
 	warmup.progress.connect(_on_warmup_progress)
 	add_child(warmup)
 	await warmup.run(self, get_viewport().get_camera_3d())
-	warmup.queue_free()
+	# Còn nhóm chờ điều kiện (kỹ năng chưa nhặt...) thì giữ lại để dịch bổ sung khi nhặt; rời khu thì đi cùng khu
+	if not warmup.has_deferred():
+		warmup.queue_free()
 
 
 func _on_warmup_progress(done: int, total: int) -> void:

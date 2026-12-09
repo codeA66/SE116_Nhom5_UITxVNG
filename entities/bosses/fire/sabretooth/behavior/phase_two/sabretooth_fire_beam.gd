@@ -9,6 +9,7 @@ var _skeleton: Skeleton3D
 var _jaw: int
 var _time: float
 var _firing: bool
+var _lock_played: bool
 var _ejecting_player: bool
 var _turn_dir: float
 var _reverse_pause_left: float
@@ -24,6 +25,7 @@ func _ready() -> void:
 func enter(_previous: StringName) -> void:
 	_time = 0.0
 	_firing = false
+	_lock_played = false
 	_ejecting_player = false
 	_turn_dir = 0.0
 	_reverse_pause_left = 0.0
@@ -35,9 +37,17 @@ func enter(_previous: StringName) -> void:
 	# đồng thời bật hitbox barrier full ngay lập tức (khi player đã ở ngoài hoặc ngay khoảnh khắc vừa trượt ra khỏi mép vòng).
 	_push_nearby_target_outward()
 	_actor.fire_vfx.update_beam_barrier(_actor.global_position, 0.0, _ejecting_player)
+	_actor.play_sfx(&"p2_beam_pushback")
+	_actor.play_sfx(&"p2_barrier_draw_rise")
+	_actor.play_sfx(&"p2_beam_charge")
 
 
 func exit() -> void:
+	_actor.stop_sfx(&"p2_beam_charge")
+	_actor.stop_sfx(&"p2_beam_lock")
+	_actor.stop_sfx(&"p2_beam_sustain_loop")
+	_actor.stop_sfx(&"p2_beam_wall_scorch")
+	_actor.play_sfx(&"p2_beam_dissipate")
 	_actor.fire_vfx.stop_beam()
 	_actor.model.rotation.x = 0.0
 	_actor.velocity.x = 0.0
@@ -78,11 +88,20 @@ func physics_update(delta: float) -> void:
 	_step_player_ejection(delta, data)
 	_actor.fire_vfx.update_beam_barrier(_actor.global_position, _time, _ejecting_player)
 	if _time < firing_at:
+		if not _lock_played and _time >= data.beam_charge_time:
+			_lock_played = true
+			_actor.stop_sfx(&"p2_beam_charge")
+			_actor.play_sfx(&"p2_beam_lock")
 		_actor.fire_vfx.charge(orb, minf(1.0, _time / maxf(data.beam_charge_time, 0.01)))
 		return
 	var elapsed := _time - firing_at
 	if not _firing:
 		_firing = true
+		_actor.stop_sfx(&"p2_beam_charge")
+		_actor.stop_sfx(&"p2_beam_lock")
+		_actor.play_sfx(&"p2_beam_fire_burst")
+		_actor.play_sfx(&"p2_beam_sustain_loop")
+		_actor.play_sfx(&"p2_beam_wall_scorch")
 		_actor.fire_vfx.charge(orb, 1.0)
 		ScreenShake.add_trauma_at(0.35, _actor.global_position, 10.0, 28.0)
 	var recoil := maxf(0.0, 1.0 - elapsed / 0.3)

@@ -10,9 +10,42 @@
 [ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_cloud_slam.gd" id="st_slam"]
 [ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_stunned.gd" id="st_stunned"]
 [ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_wake_intro.gd" id="st_wake"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_dead.gd" id="st_dead"]
+[ext_resource type="PackedScene" path="res://objects/world/camera_cutscene/camera_cutscene.tscn" id="cutscene"]
+[ext_resource type="Script" path="res://objects/world/camera_cutscene/camera_cutscene_data.gd" id="cutscene_data"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="sfx_comp"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/bear/bear_sfx.tres" id="sfx_set"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/boss_music/boss_music_component.gd" id="music_comp"]
+[ext_resource type="Resource" path="res://resources/feedback/boss_music/wind_bear_music.tres" id="music_set"]
 
 [sub_resource type="BoxShape3D" id="Body"]
 size = Vector3(2.8, 3.2, 5.0)
+
+[sub_resource type="Resource" id="IntroductionView"]
+resource_local_to_scene = true
+script = ExtResource("cutscene_data")
+travel_time = 0.55
+hold_time = 1.4
+return_time = 0.55
+shot_offset = Vector3(3.8, 3.2, 7.6)
+look_height = 1.85
+shot_fov = 38.0
+push_in_fov = 34.0
+hold_orbit_degrees = 8.0
+letterbox_ratio = 0.075
+
+[sub_resource type="Resource" id="DeathView"]
+resource_local_to_scene = true
+script = ExtResource("cutscene_data")
+travel_time = 0.45
+hold_time = 1.2
+return_time = 0.65
+shot_offset = Vector3(4.4, 3.4, 7.4)
+look_height = 1.45
+shot_fov = 36.0
+push_in_fov = 32.0
+hold_orbit_degrees = -10.0
+letterbox_ratio = 0.08
 
 [node name="Bear" instance=ExtResource("base")]
 script = ExtResource("bear_script")
@@ -28,6 +61,15 @@ shape = SubResource("Body")
 [node name="CollisionShape3D" parent="HurtboxComponent" index="0"]
 position = Vector3(0, 1.6, 0)
 shape = SubResource("Body")
+
+[node name="Dead" parent="StateMachine"]
+script = ExtResource("st_dead")
+
+[node name="Display" type="Node" parent="StateMachine"]
+script = ExtResource("st_wake")
+
+[node name="DeathEffectComponent" parent="."]
+script = null
 
 [node name="WindBearVfx" type="Node3D" parent="."]
 script = ExtResource("bear_vfx")
@@ -46,3 +88,28 @@ script = ExtResource("st_stunned")
 
 [node name="BearWakeIntro" type="Node" parent="StateMachine"]
 script = ExtResource("st_wake")
+
+[node name="Introduction" parent="." node_paths=PackedStringArray("focus_target") instance=ExtResource("cutscene")]
+data = SubResource("IntroductionView")
+focus_target = NodePath("..")
+manual_only = true
+
+[node name="DeathFraming" parent="." node_paths=PackedStringArray("focus_target") instance=ExtResource("cutscene")]
+data = SubResource("DeathView")
+focus_target = NodePath("..")
+manual_only = true
+
+[node name="ActionSfxComponent" type="Node3D" parent="."]
+position = Vector3(0, 1.6, 0)
+script = ExtResource("sfx_comp")
+sfx = ExtResource("sfx_set")
+voices = 8
+unit_size = 28.0
+max_distance = 75.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0
+panning_strength = 0.65
+
+[node name="BossMusicComponent" type="Node" parent="."]
+script = ExtResource("music_comp")
+music_set = ExtResource("music_set")

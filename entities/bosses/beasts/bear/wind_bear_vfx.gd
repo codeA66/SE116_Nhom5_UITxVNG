@@ -6,7 +6,10 @@ extends Node3D
 const FUR_SHADER: Shader = preload("res://entities/bosses/beasts/bear/shaders/wind_bear_fur.gdshader")
 const RIBBON_SHADER: Shader = preload("res://entities/bosses/beasts/_shared/shaders/wind_ribbon_flutter.gdshader")
 const WAVE_SHADER: Shader = preload("res://entities/bosses/beasts/_shared/shaders/wind_wave.gdshader")
+const DISSOLVE_SHADER: Shader = preload("res://entities/bosses/beasts/_shared/shaders/wind_dissolve.gdshader")
 
+var _rig_meshes: Array[MeshInstance3D] = []
+var _orig_materials: Dictionary[int, Material] = {}
 var _fur_mat: ShaderMaterial
 var _jade_mat: StandardMaterial3D
 var _gold_mat: StandardMaterial3D
@@ -18,6 +21,13 @@ var _claw_vortex_mat: ShaderMaterial
 
 var _roar_vortex: MeshInstance3D
 var _roar_vortex_mat: ShaderMaterial
+var _dissolve_root: Node3D
+var _dissolve_streaks: CPUParticles3D
+var _dissolve_motes: CPUParticles3D
+var _dissolve_mats: Array[ShaderMaterial] = []
+var _dissolve_active: bool = false
+var _dissolve_elapsed: float = 0.0
+var _dissolve_duration: float = 1.4
 var _roar_active: bool = false
 var _fujin_level: float = 0.0
 var _claw_level: float = 0.0
@@ -27,6 +37,7 @@ var _stunned: bool = false
 func setup(rig_root: Node3D, model_root: Node3D) -> void:
 	_prepare_rig_materials(rig_root)
 	_build_roar_vortex(model_root)
+	_build_dissolve_fx(model_root)
 	reset_visuals()
 	set_process(false)
 
@@ -69,7 +80,7 @@ func set_roar_vortex_active(active: bool) -> void:
 	_roar_active = active
 	if _roar_vortex != null:
 		_roar_vortex.visible = active
-	set_process(_roar_active)
+	_sync_process()
 
 
 func set_stunned_visual(active: bool) -> void:
@@ -92,27 +103,95 @@ func set_stunned_visual(active: bool) -> void:
 		set_claw_charge(_claw_level)
 
 
+func begin_corpse_dissolve(duration: float) -> void:
+	_dissolve_active = true
+	_dissolve_elapsed = 0.0
+	_dissolve_duration = maxf(duration, 0.25)
+	_dissolve_mats.clear()
+	set_roar_vortex_active(false)
+
+	for mi: MeshInstance3D in _rig_meshes:
+		if not is_instance_valid(mi):
+			continue
+		var dmat := ShaderMaterial.new()
+		dmat.shader = DISSOLVE_SHADER
+		dmat.set_shader_parameter(&"dissolve_progress", 0.0)
+		dmat.set_shader_parameter(&"edge_color", Color(0.24, 0.94, 0.86, 1.0))
+		dmat.set_shader_parameter(&"core_color", Color(0.95, 1.0, 0.98, 1.0))
+		dmat.set_shader_parameter(&"edge_width", 0.16)
+		dmat.set_shader_parameter(&"edge_emission", 3.4)
+		dmat.set_shader_parameter(&"use_vertex_color", false)
+		dmat.set_shader_parameter(&"base_albedo", Color(0.76, 0.92, 0.92, 1.0))
+		mi.material_override = dmat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_dissolve_mats.append(dmat)
+
+	if _dissolve_streaks != null:
+		_dissolve_streaks.restart()
+		_dissolve_streaks.emitting = true
+	if _dissolve_motes != null:
+		_dissolve_motes.restart()
+		_dissolve_motes.emitting = true
+	_sync_process()
+
+
 func reset_visuals() -> void:
 	_fujin_level = 0.0
 	_claw_level = 0.0
 	_stunned = false
+	_dissolve_active = false
+	_dissolve_elapsed = 0.0
+	_dissolve_mats.clear()
+	for mi: MeshInstance3D in _rig_meshes:
+		if not is_instance_valid(mi):
+			continue
+		var id := mi.get_instance_id()
+		if _orig_materials.has(id):
+			mi.material_override = _orig_materials[id]
+		if mi.name == &"Body" or mi.name == &"Mesh" or mi.name == &"Bear_ShrineGold" or mi.name == &"Bear_JadeOrbs":
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	if _dissolve_streaks != null:
+		_dissolve_streaks.emitting = false
+	if _dissolve_motes != null:
+		_dissolve_motes.emitting = false
 	set_roar_vortex_active(false)
 	set_fujin_charge(0.0)
 	set_claw_charge(0.0)
+	_sync_process()
 
 
 func _process(delta: float) -> void:
 	if _roar_active and _roar_vortex != null:
 		_roar_vortex.rotation.y += delta * 5.2
+	if _dissolve_active:
+		_dissolve_elapsed += delta
+		var t := clampf(_dissolve_elapsed / _dissolve_duration, 0.0, 1.0)
+		var smooth_t := smoothstep(0.0, 1.0, t)
+		for dmat: ShaderMaterial in _dissolve_mats:
+			dmat.set_shader_parameter(&"dissolve_progress", smooth_t)
+		if t >= 1.0:
+			_dissolve_active = false
+			if _dissolve_streaks != null:
+				_dissolve_streaks.emitting = false
+			if _dissolve_motes != null:
+				_dissolve_motes.emitting = false
+			_sync_process()
+
+
+func _sync_process() -> void:
+	set_process(_roar_active or _dissolve_active)
 
 
 func _prepare_rig_materials(rig_root: Node3D) -> void:
 	if rig_root == null:
 		return
+	_rig_meshes.clear()
+	_orig_materials.clear()
 	for node: Node in rig_root.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		if mi == null:
 			continue
+		_rig_meshes.append(mi)
 		var n := mi.name
 		if n == &"Body" or n == &"Mesh":
 			_fur_mat = ShaderMaterial.new()
@@ -183,6 +262,7 @@ func _prepare_rig_materials(rig_root: Node3D) -> void:
 			_claw_vortex_mat.set_shader_parameter(&"wave_origin_uv", 0.0)
 			mi.material_override = _claw_vortex_mat
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_orig_materials[mi.get_instance_id()] = mi.material_override
 
 
 func _build_roar_vortex(model_root: Node3D) -> void:
@@ -209,3 +289,69 @@ func _build_roar_vortex(model_root: Node3D) -> void:
 	_roar_vortex.position = Vector3(0.0, 2.2, 0.0)
 	_roar_vortex.hide()
 	model_root.add_child(_roar_vortex)
+
+
+func _build_dissolve_fx(model_root: Node3D) -> void:
+	_dissolve_root = Node3D.new()
+	_dissolve_root.name = &"BearCorpseDissolveFx"
+	model_root.add_child(_dissolve_root)
+
+	_dissolve_streaks = CPUParticles3D.new()
+	_dissolve_streaks.name = &"SkyLightStreaks"
+	_dissolve_streaks.position = Vector3(0.0, 1.0, 0.0)
+	_dissolve_streaks.local_coords = false
+	_dissolve_streaks.emitting = false
+	_dissolve_streaks.amount = 38
+	_dissolve_streaks.lifetime = 1.25
+	_dissolve_streaks.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_dissolve_streaks.emission_box_extents = Vector3(1.6, 0.65, 2.2)
+	_dissolve_streaks.direction = Vector3.UP
+	_dissolve_streaks.spread = 6.0
+	_dissolve_streaks.gravity = Vector3(0.0, 3.2, 0.0)
+	_dissolve_streaks.initial_velocity_min = 5.2
+	_dissolve_streaks.initial_velocity_max = 10.5
+	var beam_mesh := BoxMesh.new()
+	beam_mesh.size = Vector3(0.08, 1.65, 0.08)
+	var beam_mat := StandardMaterial3D.new()
+	beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	beam_mat.vertex_color_use_as_albedo = true
+	beam_mat.albedo_color = Color(0.88, 1.0, 0.98, 1.0)
+	beam_mesh.material = beam_mat
+	_dissolve_streaks.mesh = beam_mesh
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.16, 0.62, 1.0])
+	grad.colors = PackedColorArray([
+		Color(0.24, 0.94, 0.86, 0.0),
+		Color(0.95, 1.0, 0.98, 0.98),
+		Color(0.20, 0.92, 0.84, 0.80),
+		Color(0.85, 1.0, 0.98, 0.0),
+	])
+	_dissolve_streaks.color_ramp = grad
+	_dissolve_streaks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_dissolve_root.add_child(_dissolve_streaks)
+
+	_dissolve_motes = CPUParticles3D.new()
+	_dissolve_motes.name = &"SkyLightMotes"
+	_dissolve_motes.position = Vector3(0.0, 0.9, 0.0)
+	_dissolve_motes.local_coords = false
+	_dissolve_motes.emitting = false
+	_dissolve_motes.amount = 28
+	_dissolve_motes.lifetime = 1.4
+	_dissolve_motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_dissolve_motes.emission_box_extents = Vector3(1.7, 0.7, 2.3)
+	_dissolve_motes.direction = Vector3.UP
+	_dissolve_motes.spread = 15.0
+	_dissolve_motes.gravity = Vector3(0.0, 2.2, 0.0)
+	_dissolve_motes.initial_velocity_min = 3.0
+	_dissolve_motes.initial_velocity_max = 6.8
+	var mote_mesh := SphereMesh.new()
+	mote_mesh.radius = 0.11
+	mote_mesh.height = 0.22
+	mote_mesh.radial_segments = 6
+	mote_mesh.rings = 3
+	mote_mesh.material = beam_mat
+	_dissolve_motes.mesh = mote_mesh
+	_dissolve_motes.color_ramp = grad
+	_dissolve_motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_dissolve_root.add_child(_dissolve_motes)

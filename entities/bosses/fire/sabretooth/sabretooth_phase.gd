@@ -36,6 +36,7 @@ var _preview_library := AnimationLibrary.new()
 @onready var _embers: CPUParticles3D = $Embers
 @onready var _motion: SabretoothMotion = $"../Motion"
 @onready var _fire_vfx: SabretoothFireVfx = $"../FireVfx"
+@onready var _actor: FireSabretooth = get_parent() as FireSabretooth
 
 
 func _ready() -> void:
@@ -179,6 +180,7 @@ func set_ambient_active(active: bool) -> void:
 	_light.visible = active and is_in_phase_two
 	_embers.emitting = active and is_in_phase_two
 	_fire_vfx.set_tail_growth(1.0 if active and is_in_phase_two else 0.0)
+	_sync_flame_body_audio(active and is_in_phase_two)
 
 
 func cancel_preview() -> void:
@@ -209,6 +211,9 @@ func _start_roar() -> void:
 	_embers.emitting = true
 	_set_flame_front(0.0)
 	animator.play(SabretoothMotion.CINEMATIC_ROAR, 0.0, roar_speed)
+	if _actor != null:
+		_actor.play_sfx(&"p2_transform_roar")
+		_actor.start_boss_music(1, 0.35)
 	set_process(true)
 
 
@@ -239,6 +244,17 @@ func _set_form(flame: bool) -> void:
 	_light.visible = flame
 	_light.light_energy = 0.68
 	_embers.emitting = flame
+	_sync_flame_body_audio(flame)
+
+
+func _sync_flame_body_audio(active: bool) -> void:
+	if _actor == null or not is_inside_tree() or _actor.process_mode == Node.PROCESS_MODE_DISABLED:
+		return
+	if active and not _actor.is_dead() and _actor.encounter_complete == false:
+		if not _actor.is_sfx_playing(&"p2_flame_body_loop"):
+			_actor.play_sfx(&"p2_flame_body_loop")
+	else:
+		_actor.stop_sfx(&"p2_flame_body_loop")
 
 
 func _on_animation_finished(clip: StringName) -> void:

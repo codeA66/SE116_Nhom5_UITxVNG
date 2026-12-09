@@ -152,6 +152,7 @@ func cancel_playback() -> void:
 		_animator.speed_scale = 1.0
 		_animator.callback_mode_process = _saved_anim_callback_mode
 	if is_instance_valid(_boss):
+		_boss.stop_sfx(&"dragon_roar")
 		_boss.model.position.y = 0.0
 		_boss.model.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
 		_boss.model.reset_physics_interpolation()
@@ -262,6 +263,7 @@ func _process_pre_roar_pause() -> void:
 		_shake_fired_count = 0
 		if _animator.has_animation(&"roar"):
 			_animator.play(&"roar", 0.12)
+		_boss.play_sfx(&"dragon_roar")
 
 
 func _process_roar() -> void:
@@ -323,6 +325,7 @@ func _finish_intro() -> void:
 		_animator.speed_scale = 1.0
 		_animator.callback_mode_process = _saved_anim_callback_mode
 	if is_instance_valid(_boss):
+		_boss.stop_sfx(&"dragon_roar")
 		_boss.model.position.y = 0.0
 		_boss.model.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
 		_boss.model.reset_physics_interpolation()

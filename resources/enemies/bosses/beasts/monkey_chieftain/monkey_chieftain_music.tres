@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BossMusicSet" format=3]
+
+[ext_resource type="Script" path="res://components/feedback/player_juice/boss_music/boss_music_set.gd" id="1_set"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/bosses/monkey_chieftain_theme.ogg" id="2_theme"]
+
+[resource]
+script = ExtResource("1_set")
+phases = Array[AudioStream]([ExtResource("2_theme")])
+volume_db = -6.0
+fade_in_sec = 0.8
+crossfade_sec = 0.8
+fade_out_sec = 1.2

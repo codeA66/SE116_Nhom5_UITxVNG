@@ -182,7 +182,7 @@ func _tc4_p2_merging_tornadoes_and_8_blades() -> void:
 		and is_equal_approx(float(default_p2.get(&"p2_tornado_stage1_duration")), 4.0)
 		and is_equal_approx(float(default_p2.get(&"p2_tornado_stage2_duration")), 2.0)
 		and is_equal_approx(float(default_p2.get(&"p2_tornado_stage3_duration")), 2.0)
-		and int(default_p2.get(&"p2_tornado_blade_count")) == 8
+		and int(default_p2.get(&"p2_tornado_blade_count")) == 0
 		and float(default_p2.get(&"p2_tornado_blade_speed")) > _player.movement.max_speed
 		and float(default_p2.get(&"p2_tornado_stage2_pull_speed")) > float(default_p2.get(&"p2_tornado_stage1_pull_speed"))
 		and float(default_p2.get(&"p2_tornado_stage3_pull_speed")) > float(default_p2.get(&"p2_tornado_stage2_pull_speed"))
@@ -191,7 +191,7 @@ func _tc4_p2_merging_tornadoes_and_8_blades() -> void:
 		and float(p2.get(&"p2_tornado_stage2_pull_speed")) > float(p2.get(&"p2_tornado_stage1_pull_speed"))
 		and float(p2.get(&"p2_tornado_stage3_pull_speed")) > float(p2.get(&"p2_tornado_stage2_pull_speed"))
 	)
-	_check(defaults_ok, "TC4 Thong so mac dinh Tornado Phase 2 dung spec (4 loc, 4s->2s->2s, 1.2x, 8 blades > player speed)")
+	_check(defaults_ok, "TC4 Thong so mac dinh Tornado Phase 2 dung spec (4 loc, 4s->2s->2s, 1.2x, 0 blades)")
 
 	# Rut ngan timer tren ban duplicate de kiem thu toan bo chu ky song nhanh gon.
 	var custom_p2: Resource = p2.duplicate(true)
@@ -262,12 +262,12 @@ func _tc4_p2_merging_tornadoes_and_8_blades() -> void:
 	_check(st3 and st3_r > st2_r * 1.15 and st3_pull > st2_pull and not apex_moved,
 		"TC4 Stage3: 1 loc dinh dung yen (moved=%s, ratio=%.2f, pull=%.2f)" % [str(apex_moved), st3_r / p1_r, st3_pull])
 
-	# Giai doan 4: Tan va ban 8 wind blades ra 8 huong.
+	# Giai doan 4: Tan bien khong ban vet truot san (0 blades).
 	var st4 := await _wait_until(2.5, func() -> bool:
-		return int(torn_fx.call(&"get_spawned_blade_count")) == 8
+		return int(torn_fx.call(&"get_stage")) == 7 or int(torn_fx.call(&"get_stage")) == 0
 	)
-	_check(st4 and int(torn_fx.call(&"get_spawned_blade_count")) == 8,
-		"TC4 Stage4: Ban dung 8 wind blades ra 8 huong (spawned=%d)" % int(torn_fx.call(&"get_spawned_blade_count")))
+	_check(st4 and int(torn_fx.call(&"get_spawned_blade_count")) == 0 and int(torn_fx.call(&"active_blade_count")) == 0,
+		"TC4 Stage4: Loc dinh tan bien voi 0 wind blades tren san (spawned=%d)" % int(torn_fx.call(&"get_spawned_blade_count")))
 
 	_drake.set(&"phase2_data", p2)
 	p2_field.set(&"data", p2)

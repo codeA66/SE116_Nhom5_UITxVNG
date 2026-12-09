@@ -1,17 +1,18 @@
-[gd_resource type="Resource" script_class="FireLoadingStyle" format=3]
+[gd_resource type="Resource" script_class="FireLoadingStyle" format=3 uid="uid://dwx80uvg2ueho"]
 
-[ext_resource type="Script" path="res://ui/transition/styles/fire/fire_loading_style.gd" id="1_style"]
-[ext_resource type="Resource" path="res://resources/world/zones/elements/fire.tres" id="2_zone"]
-[ext_resource type="Texture2D" path="res://assets/ui/loading/fire_route.webp" id="3_art"]
-[ext_resource type="Texture2D" path="res://assets/ui/loading/fire_cart.png" id="4_cart"]
-[ext_resource type="Shader" path="res://ui/transition/styles/fire/fire_art.gdshader" id="5_art_shader"]
-[ext_resource type="Shader" path="res://ui/transition/styles/fire/wheels.gdshader" id="6_wheel_shader"]
+[ext_resource type="Script" uid="uid://bie58l64oyqx1" path="res://ui/transition/styles/fire/fire_loading_style.gd" id="1_style"]
+[ext_resource type="Resource" uid="uid://83m2lnxfkljl" path="res://resources/world/zones/elements/fire.tres" id="2_zone"]
+[ext_resource type="Texture2D" uid="uid://c6dy0nhqhgixs" path="res://assets/ui/loading/fire_route.webp" id="3_art"]
+[ext_resource type="Texture2D" uid="uid://cca5uhkc7uwdt" path="res://assets/ui/loading/fire_cart.png" id="4_cart"]
+[ext_resource type="Shader" uid="uid://clmyjue42kuck" path="res://ui/transition/styles/fire/fire_art.gdshader" id="5_art_shader"]
+[ext_resource type="Shader" uid="uid://jgwoocvgbx7b" path="res://ui/transition/styles/fire/wheels.gdshader" id="6_wheel_shader"]
 
 [sub_resource type="ShaderMaterial" id="ArtMaterial"]
 shader = ExtResource("5_art_shader")
 
 [sub_resource type="ShaderMaterial" id="WheelMaterial"]
 shader = ExtResource("6_wheel_shader")
+shader_parameter/angle = 0.0
 
 [resource]
 script = ExtResource("1_style")
@@ -25,6 +26,5 @@ particle_color = Color(1, 0.69803923, 0.39215687, 1)
 particle_speed = Vector2(35, 105)
 particle_origin = Vector2(0.73, 0.61)
 particle_extents = Vector2(0.13, 0.1)
-particle_direction = Vector2(0, -1)
 particle_gravity = Vector2(13, -8)
 particle_spread = 42.0

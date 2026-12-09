@@ -49,6 +49,7 @@ func enter(_previous: StringName) -> void:
 
 
 func exit() -> void:
+	_actor.stop_sfx(&"p2_blitz_tunnel_warn")
 	_actor.fire_vfx.hide_blitz_lane()
 	_actor.phase.set_portal_clip(false)
 	_visual.position.y = 0.0
@@ -113,12 +114,15 @@ func _begin_lane() -> void:
 	_lane_start = center_pt - _lane_dir * back_reach
 	_lane_end = center_pt + _lane_dir * fwd_reach
 	_actor.fire_vfx.show_blitz_lane(_lane_start, _lane_end, data.blitz_lane_radius, 0.0)
+	_actor.play_sfx_at(&"p2_blitz_tunnel_warn", (_lane_start + _lane_end) * 0.5)
 
 
 func _start_dash() -> void:
 	_step = Step.DASH
 	_time = 0.0
 	var data := _actor.profile
+	_actor.stop_sfx(&"p2_blitz_tunnel_warn")
+	_actor.play_sfx_at(&"p2_blitz_slash_dash", (_lane_start + _lane_end) * 0.5, 0.0, float(_lanes_done) * 0.03)
 	_actor.fire_vfx.hide_blitz_lane()
 	_actor.fire_vfx.spawn_blitz_trail(_lane_start, _lane_end, data.blitz_lane_radius)
 	_actor.face_instantly(_lane_dir)

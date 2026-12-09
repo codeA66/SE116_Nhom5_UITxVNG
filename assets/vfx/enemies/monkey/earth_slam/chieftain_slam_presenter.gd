@@ -51,6 +51,8 @@ func _spawn_impact() -> void:
 	var floor_hit: Dictionary=_actor.get_world_3d().direct_space_state.intersect_ray(query)
 	if not floor_hit.is_empty():at.y=(floor_hit["position"] as Vector3).y
 	var effect: EarthSlam=pool.acquire() as EarthSlam;effect.play(at,_radius)
+	if _actor is MonkeyChieftain:
+		(_actor as MonkeyChieftain).play_sfx_at(&"earth_slam", at)
 	ScreenShake.add_trauma(.14)
 
 func _process(delta: float) -> void:

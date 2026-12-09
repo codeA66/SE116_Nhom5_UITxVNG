@@ -135,6 +135,10 @@ func end_sequence_and_return(hold_sec: float = -1.0) -> void:
 
 
 func clear() -> void:
+	if is_instance_valid(_field) and is_instance_valid(_field.boss):
+		_field.boss.stop_sfx(&"p2_tail_charge_zap")
+		_field.boss.stop_sfx(&"p2_shuriken_warn")
+		_field.boss.stop_sfx(&"p2_shuriken_dome")
 	_tip_orb.hide()
 	_tip_ring.hide()
 	for node_mi: MeshInstance3D in _charge_nodes:
@@ -243,6 +247,8 @@ func _physics_process(delta: float) -> void:
 				if aligned:
 					sp.stage = SpotStage.CHARGE
 					sp.age = 0.0
+					if is_instance_valid(_field.boss):
+						_field.boss.play_sfx_at(&"p2_tail_charge_zap", tip_pos)
 			SpotStage.CHARGE:
 				var cu := clampf(sp.age / maxf(sp.charge_dur, 0.05), 0.0, 1.0)
 				active_charge_u = maxf(active_charge_u, cu)
@@ -313,6 +319,8 @@ func _fire_micro_laser(sp: ShurikenSpot, origin: Vector3, target_ground: Vector3
 	if _tail_rig != null:
 		_tail_rig.trigger_fire_recoil()
 	ScreenShake.add_trauma_at(0.22, origin, 8.0, 22.0)
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"p2_shuriken_warn", sp.ground_pos)
 
 
 func _step_micro_laser(sp: ShurikenSpot, delta: float) -> void:
@@ -358,6 +366,8 @@ func _erupt_rasenshuriken(sp: ShurikenSpot) -> void:
 	sp.dome_blades.show()
 
 	ScreenShake.add_trauma_at(0.42, sp.ground_pos, 10.0, 28.0)
+	if is_instance_valid(_field.boss):
+		_field.boss.play_sfx_at(&"p2_shuriken_dome", sp.ground_pos)
 	if _apply_dome_hit(sp):
 		sp.hit_cooldown = sp.hit_tick
 
