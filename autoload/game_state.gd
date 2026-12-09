@@ -234,6 +234,19 @@ func get_owned_elements() -> Array[ElementData]:
 	return owned
 
 
+## Dùng được nguyên tố: đã có kỹ năng gốc, hoặc có vũ khí mang sẵn nguyên tố đó (built_in_fusion)
+func has_element_access(element_id: StringName) -> bool:
+	var element := _fusions.get_element(element_id)
+	if element and element.ability and has_ability(element.ability.id):
+		return true
+	for list: Array[WeaponData] in [progress.weapons, progress.weapon_collection]:
+		for weapon in list:
+			if weapon and weapon.built_in_fusion and weapon.built_in_fusion.element \
+					and weapon.built_in_fusion.element.id == element_id:
+				return true
+	return false
+
+
 ## Nguyên tố của ô vũ khí slot: nguyên tố có sẵn của vũ khí đang trang bị, không có thì nguyên tố đang ghép; null nếu không có
 func get_fused_element(slot: WeaponData.Slot) -> ElementData:
 	var weapon := get_weapon_in_slot(slot)

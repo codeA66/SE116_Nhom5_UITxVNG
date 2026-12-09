@@ -79,6 +79,12 @@
 [ext_resource type="Script" path="res://components/feedback/player_juice/hit_flash/hit_flash_component.gd" id="hit_flash"]
 [ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="action_sfx"]
 [ext_resource type="Resource" path="res://resources/feedback/action_sfx/player_action_sfx.tres" id="action_sfx_set"]
+[ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/shader_warmup_requirement.gd" id="swr_req"]
+[ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/conditions/shader_warmup_condition.gd" id="swr_cond"]
+[ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/conditions/ability_warmup_condition.gd" id="swr_ability"]
+[ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/conditions/element_warmup_condition.gd" id="swr_element"]
+[ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/conditions/charm_warmup_condition.gd" id="swr_charm"]
+[ext_resource type="PackedScene" path="res://assets/vfx/shared/charms/charm_ultimate/skystrike_vfx.tscn" id="swr_skystrike"]
 [sub_resource type="BoxShape3D" id="BoxShape3D_hitbox"]
 size = Vector3(1.5, 1.4, 1.5)
 
@@ -88,6 +94,34 @@ size = Vector3(2.4, 1.8, 4.5)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_interact"]
 radius = 1.2
+
+[sub_resource type="Resource" id="swr_c_wind_blast"]
+script = ExtResource("swr_ability")
+ability_id = &"wind_blast"
+
+[sub_resource type="Resource" id="swr_c_flame_breath"]
+script = ExtResource("swr_ability")
+ability_id = &"flame_breath"
+
+[sub_resource type="Resource" id="swr_c_wind_tornado"]
+script = ExtResource("swr_ability")
+ability_id = &"wind_tornado"
+
+[sub_resource type="Resource" id="swr_c_ice_age"]
+script = ExtResource("swr_ability")
+ability_id = &"ice_age"
+
+[sub_resource type="Resource" id="swr_c_fire"]
+script = ExtResource("swr_element")
+element_id = &"fire"
+
+[sub_resource type="Resource" id="swr_c_wind"]
+script = ExtResource("swr_element")
+element_id = &"wind"
+
+[sub_resource type="Resource" id="swr_c_skystrike"]
+script = ExtResource("swr_charm")
+charm_id = &"skystrike_charm"
 
 [node name="Player" instance=ExtResource("1_base")]
 editor_description = ""
@@ -414,6 +448,43 @@ state_events = Dictionary[StringName, StringName]({
 &"Dash": &"roll",
 &"Dead": &"death"
 })
+
+[node name="ShaderWarmupRequirements" type="Node" parent="."]
+
+[node name="WindBlast" type="Node" parent="ShaderWarmupRequirements" node_paths=PackedStringArray("targets")]
+script = ExtResource("swr_req")
+targets = [NodePath("../../WindBlastCone"), NodePath("../../Model/WindBlastArea"), NodePath("../../Model/FireWind")]
+conditions = Array[ExtResource("swr_cond")]([SubResource("swr_c_wind_blast")])
+
+[node name="FlameBreath" type="Node" parent="ShaderWarmupRequirements" node_paths=PackedStringArray("targets")]
+script = ExtResource("swr_req")
+targets = [NodePath("../../FlameBreathVfx"), NodePath("../../StateMachine/FireRain")]
+conditions = Array[ExtResource("swr_cond")]([SubResource("swr_c_flame_breath")])
+
+[node name="WindTornado" type="Node" parent="ShaderWarmupRequirements" node_paths=PackedStringArray("targets")]
+script = ExtResource("swr_req")
+targets = [NodePath("../../StateMachine/WindTornado")]
+conditions = Array[ExtResource("swr_cond")]([SubResource("swr_c_wind_tornado")])
+
+[node name="IceAge" type="Node" parent="ShaderWarmupRequirements" node_paths=PackedStringArray("targets")]
+script = ExtResource("swr_req")
+targets = [NodePath("../../StateMachine/IceAge")]
+conditions = Array[ExtResource("swr_cond")]([SubResource("swr_c_ice_age")])
+
+[node name="FireElement" type="Node" parent="ShaderWarmupRequirements" node_paths=PackedStringArray("targets")]
+script = ExtResource("swr_req")
+targets = [NodePath("../../FireSwordVfx"), NodePath("../../FireBowVfx")]
+conditions = Array[ExtResource("swr_cond")]([SubResource("swr_c_fire")])
+
+[node name="WindElement" type="Node" parent="ShaderWarmupRequirements" node_paths=PackedStringArray("targets")]
+script = ExtResource("swr_req")
+targets = [NodePath("../../WindSwordSlashVfx"), NodePath("../../WindBowChargeVfx")]
+conditions = Array[ExtResource("swr_cond")]([SubResource("swr_c_wind")])
+
+[node name="Skystrike" type="Node" parent="ShaderWarmupRequirements"]
+script = ExtResource("swr_req")
+scenes = Array[PackedScene]([ExtResource("swr_skystrike")])
+conditions = Array[ExtResource("swr_cond")]([SubResource("swr_c_skystrike")])
 
 [connection signal="hard_landed" from="." to="MovementDust" method="play_landing"]
 [connection signal="hard_landed" from="." to="ActionSfx" method="play_land"]

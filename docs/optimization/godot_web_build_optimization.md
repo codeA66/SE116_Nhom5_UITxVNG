@@ -19,6 +19,7 @@ Ràng buộc: **không được làm giảm độ đẹp của đồ hoạ / hi�
 | Tia laser trên web | phần lớn tia biến mất | hiện đủ, hình giữ nguyên |
 | Đạn linh hồn Ashwing trên web | cùng lỗi với laser | đã sửa cùng cách (chưa chạy thử trên web) |
 | Lệnh `print` dò lỗi còn sót | in hàng chục dòng mỗi lần vào game | bỏ |
+| Thời gian vào Hub / Gió trên web lần đầu (09/12, mục 6) | Hub 148 s; sau khi sửa warmup 119 s / 138 s | **30 s / 50 s** (thêm template web vá engine) |
 
 Test CI (`dev/ci/ci_suite.txt`) chạy lại sau khi xoá file: 19/19 đạt.
 
@@ -219,6 +220,7 @@ của Windows — một lần bị tiến trình khác dọn mất bản sao lư
 
 ### Việc còn mở
 - Đo trên Chrome thật (GPU thật) của người chơi để biết bản web chậm ở đâu (web còn chậm thêm vì WebAssembly một luồng).
+  → Đã đo phần tải / dịch shader (mục 6). Phần khung hình lúc chơi (bóng, LOD, độ phân giải) chưa đo A/B trên web.
 
 ---
 
@@ -239,3 +241,101 @@ của Windows — một lần bị tiến trình khác dọn mất bản sao lư
 9. [ ] Đo hiệu năng: tách thời gian script và thời gian khung, lặp ≥ 5 lần xen kẽ, không đo FPS trong trình duyệt vẽ bằng CPU.
 10. [ ] Chạy thử bản web thật với server tạm **không** gửi `Content-Encoding` (giống itch), một lần có gửi, và một lần thiếu
     `.gz` để thử đường dự phòng. Xem tab mạng: mỗi gói chỉ được tải đúng một lần.
+
+---
+
+## 6. Dịch shader trên bản web (đo 09/12/2026)
+
+### Vì sao bản web tải lâu, giật lúc tải và giật lúc mới vào map
+- Bản web (Compatibility, WebGL2, một luồng) **dịch shader đồng bộ**: Godot gọi link rồi hỏi ngay `LINK_STATUS`, luồng chính
+  đứng chờ Chrome dịch (ANGLE → D3D11, mỗi chương trình 50–2000 ms trên Intel UHD). Godot 4.7.2 GLES3 không dùng
+  `KHR_parallel_shader_compile`, nên mọi thứ vẽ bằng Godot (cả màn hình tải) đứng hình theo.
+- Đo thật: tải scene chỉ mất 1–5 s, **~95% thời gian tải là dịch shader**. Màn hình tải đứng hình 83–95% thời gian;
+  khung đứng lâu nhất 9–25 s (một khung phải dịch 16–84 chương trình).
+- **Biến thể mặc định vô dụng** (đọc mã Godot 4.7.2: `ShaderGLES3::_version_bind_shader` → `_initialize_version`): lần đầu
+  dùng một shader, Godot dịch sẵn 4 mode (color, color_instancing, depth, depth_instancing) với bộ cờ mặc định. Cảnh thật
+  luôn vẽ bằng bộ cờ khác (có `DISABLE_LIGHTMAP`...), nên các chương trình này **không bao giờ được vẽ** (đếm lệnh vẽ = 0).
+  Particle còn dịch thêm một bản 2D vô dụng. Đo được: Hub 184 chương trình / 80 s trên tổng 119 s, Gió 200 / 81 s trên 138 s,
+  particle 2D 7–10 s mỗi khu.
+- Chrome có cache chương trình đã dịch: shader trùng mã với lần trước chỉ mất ~50–80 ms thay vì 700–900 ms. Người chơi lần
+  đầu chịu nặng nhất.
+
+### Lỗi warmup đã sửa (shader_warmup.gd, shader_warmup_data.gd)
+- Warmup giới hạn `cull_mask` của camera vào layer bản sao, mà Godot **bỏ hẳn đèn có hướng có `layers` nằm ngoài
+  `cull_mask` của camera** (`renderer_scene_cull.cpp`). Bản sao vì vậy được vẽ không có mặt trời: dịch nhầm biến thể
+  "không mặt trời". Biến thể thật (mặt trời + bóng PSSM4 + PCF, pass bóng của vật liệu mặc định) bị dịch ở khung đầu tiên sau
+  khi tắt màn hình tải, nên thanh tải đầy rồi game vẫn đứng tiếp mười mấy giây.
+- Sửa: trong lúc warmup, thêm probe layer cho đèn có hướng rồi trả lại sau. Vật được đèn omni / spot của khu chiếu tới (ghép
+  giống engine: AABB của đèn giao AABB của vật, `light_cull_mask` khớp) thì bản sao được thêm layer riêng theo loại đèn
+  (omni / spot, có / không bóng). Đèn tạm tương ứng chỉ chiếu layer đó, nên chỉ dịch biến thể đèn điểm cho vật thật sự cần.
+  Layer đèn tạm trùng `probe_layer` thì bỏ loại đèn đó và cảnh báo một lần.
+
+| Chrome headless, GPU Intel UHD thật, cache trống | Tới lúc chơi được | Shader dịch sau khi thanh tải đầy |
+|---|---|---|
+| Hub bản cũ (2 lần) | 148 s / 155 s | 30 chương trình, 15.6 s / 24.4 s |
+| Hub bản sửa | 119 s | 6 chương trình, 0.7 s |
+| Gió tier 1 bản sửa | 138 s | 5 chương trình, 0.9 s |
+| Lửa tier 1 bản sửa | 53 s | 8 chương trình, 0.8 s (thêm 5 chương trình lúc đang chơi, xem dưới) |
+
+Ảnh chụp Hub bản cũ và bản sửa so từng điểm ảnh: khác 0.066% điểm ảnh, đều ở nhân vật / NPC đang động (khác thời điểm chụp).
+
+### Cách đo (áp dụng lại được)
+- Chrome headless qua DevTools Protocol, hồ sơ tạm mới mỗi lượt (cache trống), cờ `--headless=new --enable-gpu
+  --use-angle=d3d11`. Kiểm GPU thật bằng `WEBGL_debug_renderer_info` (Godot luôn in "WebKit WebGL" vì Chrome che tên).
+- Script đầu trang bọc `linkProgram` / `getProgramParameter`: ghi thời gian từng lần link, bộ `#define`, khối uniform vật liệu,
+  đếm lệnh vẽ theo chương trình, và các khoảng trống giữa hai `requestAnimationFrame` (= đứng hình).
+- Autoload đo tạm chèn vào `core.pck` bản thử (không thuộc project): in mốc warmup / khu sẵn sàng, số tam giác / lệnh vẽ
+  (`get_render_info`, GLES3 chỉ đếm tam giác của pass bóng), và `window.foxyGo(path)` để đổi khu từ trình duyệt.
+- **Bẫy:** tab hoặc cửa sổ bị che thì Chrome hạ `requestAnimationFrame` còn 1 Hz hoặc dừng hẳn → số thời gian sai. Bấm menu
+  tự động có lúc không ăn phím → vào khu bằng lệnh. Chạy lần lượt, không song song (tranh GPU).
+
+### Số tam giác (LOD)
+- Hub 286k tam giác; nền mây `temple_backdrop` 112k, là **một mesh dài 470 m**. Godot chọn mức LOD theo khoảng cách tới điểm
+  gần nhất của AABB, nên mesh khổng lồ hầu như luôn ở mức 0 dù đã có 6 mức LOD. Mesh này cũng nằm trong cả 4 tầng bóng:
+  pass bóng vẽ 570–750k tam giác mỗi khung, so với 190–270k tam giác hiển thị.
+- Gió tier 1: 404k trên 603k tam giác thuộc mesh gộp do builder phòng tạo ra, **không có LOD**.
+- Lửa tier 1 chỉ ~50k tam giác mà FPS ngang Hub → tam giác chưa chắc là nút thắt. Chưa đo A/B.
+
+### Đã làm thêm (09/12/2026, chưa đo lại trên web)
+- **Quà vào khu cấp trước warmup** (`zone_root.gd`): Lửa tặng Kiếm Lửa *sau* khi màn sáng, lúc đó người chơi mới có
+  nguyên tố lửa nên toàn bộ hiệu ứng lửa (kiếm, cung, vệt tên, trúng đòn, cháy xém: 12 chương trình) bị dịch bổ sung ngay
+  đầu màn. Giờ cấp (cầm luôn) trước warmup, banner "Vũ khí mới" vẫn hiện sau khi màn sáng.
+- **Chia lô theo số shader mới** (`shader_warmup.gd`, `web_max_new_shaders = 1`, desktop không giới hạn): mỗi bản sao ghi mã
+  shader nó dùng (ShaderMaterial theo file shader; StandardMaterial3D / ParticleProcessMaterial theo thuộc tính bool / int).
+  Một lô chỉ chứa tối đa 1 shader chưa dịch, bản sao dùng shader đã dịch thì gom tiếp. Lô có shader mới không làm thu nhỏ
+  cỡ lô sau. Kỳ vọng: khung đứng lâu nhất còn một shader (ước tính 4–8 s thay vì 9–25 s); tổng thời gian dịch không đổi.
+
+### Template web vá engine (09/12/2026, đã đo trên web)
+- **Bản vá** (`drivers/gles3/shader_gles3.cpp`, hàm `_initialize_version`): bọc 3 dòng dịch biến thể mặc định trong
+  `#ifndef WEB_ENABLED`. Chỉ bản web đổi; desktop giữ nguyên. Biến thể nào được vẽ thật thì `_version_bind_shader` dịch ở
+  lần dùng đầu (đường dịch khi cần có sẵn trong engine). Cache shader của Godot vốn tắt trên web, nên không bị ảnh hưởng.
+- **Nơi để:** `D:\GodotData\web_template_foxy\` gồm `web_nothreads_release.zip` (template), `skip_default_variants.patch`
+  (bản vá), `build_web.sh` (lệnh build). Preset **Web** và **Web Extra Pack** trỏ `custom_template/release` vào file zip
+  này. Máy khác muốn xuất bản web phải chép thư mục này về đúng đường dẫn, hoặc xoá dòng `custom_template/release` để dùng
+  template chính thức.
+- **Build lại** (mỗi lần nâng Godot): mã nguồn đúng tag (`git clone --depth 1 --branch <bản>-stable`), Emscripten
+  (`emsdk install <bản>`), `pip install scons`, áp bản vá, chạy
+  `scons platform=web target=template_release threads=no production=yes`. Bản 09/12 build bằng Emscripten 4.0.20 và chạy
+  tốt. CI của Godot 4.7.2 ghi `EM_VERSION: 4.0.11` (`.github/workflows/web_builds.yml`); bản Emscripten dùng cho template
+  chính thức thì chưa kiểm tra. Máy nhóm trưởng mất 42 phút, cần ~3 GB
+  trống tạm thời (mã nguồn 0.4 GB, emsdk ~2 GB, file trung gian 0.5 GB). Build xong chỉ giữ file zip.
+
+| Chrome headless, Intel UHD, cache trống | Tới lúc chơi được | Dịch biến thể mặc định | Khung đứng lâu nhất lúc tải |
+|---|---|---|---|
+| Hub, template chính thức | 119 s | 184 chương trình / 80 s | 18.5 s |
+| Hub, template vá | **30 s** | 0 | 3.8 s |
+| Gió tier 1, template chính thức | 138 s | 200 chương trình / 81 s | 12.7 s |
+| Gió tier 1, template vá | **50 s** | 0 | 3.9 s |
+
+- Bản vá kèm luôn C và F ở mục trên (số đo template chính thức là lượt trước khi làm C, F). Số giây dịch biến thể thật gần
+  như không đổi (Hub 9.6 s → 10.4 s, Gió 19.2 s → 22.9 s), nên phần giảm thời gian tải là do bỏ biến thể mặc định. Khung đứng
+  lâu nhất giảm là nhờ cả hai (F chia lô theo shader mới).
+- Không có lỗi hay cảnh báo nào trong console (cả "shader failed to compile"). Ảnh chụp sau khi chơi thử: vật liệu, đèn,
+  bóng, nước, vệt gió hiện đúng. Không so được từng điểm ảnh vì bản vá ít đứng hình hơn nên con cáo đi xa hơn với cùng
+  thao tác. Về lý thuyết hình giống hệt: mọi lệnh vẽ vẫn dùng đúng chương trình như trước (đã đo: biến thể bỏ đi có 0 lệnh vẽ).
+
+### Việc có thể làm tiếp (chưa làm, chờ chọn)
+1. ~~Template web vá engine~~: đã làm, xem mục trên.
+2. **Gộp shader StandardMaterial3D:** mỗi bộ tính năng khác nhau là một shader riêng (Hub 16 bộ, Gió 11). Nhiều bộ chỉ có
+   1–2 vật dùng. Gộp bằng cách bật tính năng trung tính (ví dụ emission màu đen), so ảnh từng điểm ảnh trước và sau.
+3. **Nền mây Hub:** cắt thành nhiều mảnh để LOD, culling và tầng bóng có tác dụng. Builder phòng Gió: sinh LOD cho mesh gộp.
