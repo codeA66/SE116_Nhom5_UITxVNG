@@ -24,6 +24,9 @@
 [ext_resource type="Script" path="res://objects/core/pickups/currency/drop/loot_drop_component.gd" id="jade_drop"]
 [ext_resource type="Resource" path="res://resources/enemies/loot/drop_normal.tres" id="jade_loot"]
 [ext_resource type="Script" path="res://components/ai/offscreen_sleep/offscreen_sleep.gd" id="offscreen_sleep"]
+[ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/shader_warmup_requirement.gd" id="swr_req"]
+[ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/conditions/shader_warmup_condition.gd" id="swr_cond"]
+[ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/conditions/ability_warmup_condition.gd" id="swr_ability"]
 
 [sub_resource type="SphereShape3D" id="SpacingShape"]
 resource_local_to_scene = true
@@ -67,6 +70,10 @@ albedo_color = Color(0.95, 0.85, 0.5, 1)
 [sub_resource type="BoxMesh" id="BoxMesh_eye"]
 material = SubResource("StandardMaterial3D_eye")
 size = Vector3(0.5, 0.12, 0.12)
+
+[sub_resource type="Resource" id="swr_c_ice_age"]
+script = ExtResource("swr_ability")
+ability_id = &"ice_age"
 
 [node name="Enemy" instance=ExtResource("1_base")]
 editor_description = "Scene gốc cho mọi quái. Quái mới: New Inherited Scene từ scene này, gán EnemyData, thêm model vào Model/Visual."
@@ -177,3 +184,8 @@ drop_table = ExtResource("jade_loot")
 
 [node name="OffscreenSleep" type="VisibleOnScreenNotifier3D" parent="."]
 script = ExtResource("offscreen_sleep")
+
+[node name="FrozenShellWarmup" type="Node" parent="." node_paths=PackedStringArray("targets")]
+script = ExtResource("swr_req")
+targets = [NodePath("../FrozenShell")]
+conditions = Array[ExtResource("swr_cond")]([SubResource("swr_c_ice_age")])

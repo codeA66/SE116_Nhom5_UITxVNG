@@ -19,6 +19,8 @@
 [ext_resource type="Script" path="res://ui/menus/main/states/profiles_state.gd" id="18_s_profiles"]
 [ext_resource type="Script" path="res://ui/menus/main/states/confirm_delete_state.gd" id="19_s_confirm"]
 [ext_resource type="Script" path="res://ui/menus/main/states/settings_state.gd" id="20_s_settings"]
+[ext_resource type="Script" path="res://ui/menus/difficulty/difficulty_screen.gd" id="21_difficulty"]
+[ext_resource type="Script" path="res://ui/menus/difficulty/difficulty_state.gd" id="22_s_difficulty"]
 
 [ext_resource type="PackedScene" path="res://ui/menus/settings/settings_panel.tscn" id="settings_panel"]
 [ext_resource type="PackedScene" path="res://ui/menus/main/backdrop/dock/dock_backdrop.tscn" id="dock_backdrop"]
@@ -408,6 +410,72 @@ theme_override_font_sizes/font_size = 26
 text = "Xóa"
 script = ExtResource("9_item")
 
+[node name="DifficultyScreen" type="Control" parent="UI/Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("21_difficulty")
+
+[node name="Dim" type="ColorRect" parent="UI/Root/DifficultyScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.025, 0.035, 0.9)
+
+[node name="Box" type="VBoxContainer" parent="UI/Root/DifficultyScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -200.0
+offset_right = 320.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="UI/Root/DifficultyScreen/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "Chọn độ khó"
+horizontal_alignment = 1
+
+[node name="Divider" type="Control" parent="UI/Root/DifficultyScreen/Box"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("8_divider")
+
+[node name="Options" type="VBoxContainer" parent="UI/Root/DifficultyScreen/Box"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Description" type="Label" parent="UI/Root/DifficultyScreen/Box"]
+modulate = Color(0.75, 0.77, 0.8, 1)
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Back" type="Button" parent="UI/Root/DifficultyScreen/Box"]
+custom_minimum_size = Vector2(180, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 24
+text = "Quay lại"
+script = ExtResource("9_item")
+
 [node name="Fade" type="ColorRect" parent="UI/Root"]
 layout_mode = 1
 anchors_preset = 15
@@ -436,6 +504,9 @@ script = ExtResource("19_s_confirm")
 
 [node name="Settings" type="Node" parent="StateMachine"]
 script = ExtResource("20_s_settings")
+
+[node name="Difficulty" type="Node" parent="StateMachine"]
+script = ExtResource("22_s_difficulty")
 
 [node name="Audio" type="Node" parent="."]
 

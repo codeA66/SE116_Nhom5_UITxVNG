@@ -66,6 +66,9 @@ func _refresh_text() -> void:
 		return
 	_name.text = _registry.get_location_name(_progress.checkpoint_zone)
 	var parts: PackedStringArray = []
+	var difficulty: DifficultyData = GameState.find_difficulty(_progress.difficulty_id)
+	if difficulty:
+		parts.append(tr(difficulty.display_name))
 	if _data.shown_currency:
 		parts.append("%d %s" % [_progress.currencies.get(_data.shown_currency.id, 0), tr(_data.shown_currency.display_name)])
 	var count: int = _progress.abilities.size()
