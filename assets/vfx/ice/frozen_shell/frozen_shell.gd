@@ -19,6 +19,7 @@ var _box_scale := Vector3.ONE
 
 @onready var _block: MeshInstance3D = $Block
 @onready var _shards: GPUParticles3D = $Shards
+@onready var _shatter_sfx: AudioStreamPlayer3D = $ShatterSfx
 
 
 func _ready() -> void:
@@ -64,6 +65,7 @@ func _shatter() -> void:
 	if mat:
 		mat.emission_box_extents = _box_scale * 0.5
 	_shards.restart()
+	_shatter_sfx.play()
 	if _tween:
 		_tween.kill()
 	_tween = create_tween()
