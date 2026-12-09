@@ -130,7 +130,7 @@ func _get_configuration_warnings() -> PackedStringArray:
 func _on_body_entered(body: Node3D) -> void:
 	if not _open or not body is Player or body == _blocked_body or SceneManager.is_busy() or is_instance_valid(_transfer_owner):
 		return
-	if not ResourceLoader.exists(target_zone):
+	if not SceneManager.zone_exists(target_zone):
 		return
 	if _visual == null:
 		SceneManager.change_zone(target_zone, target_portal_id)
