@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/bosses/fire/fire_boss.tscn" id="base"]
+[ext_resource type="Script" path="res://entities/bosses/ice/ice_usurper/ice_usurper.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/models/bosses/ice/ice_usurper.glb" id="rig"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/ice/ice_usurper_data.tres" id="config"]
+[ext_resource type="Script" path="res://entities/bosses/ice/ice_usurper/ice_usurper_vfx.gd" id="vfx"]
+
+[sub_resource type="BoxShape3D" id="Body"]
+size = Vector3(4.2, 3.8, 7.2)
+
+[node name="IceUsurper" instance=ExtResource("base")]
+script = ExtResource("script")
+data = ExtResource("config")
+ground_motion_bone = &"Root"
+
+[node name="CollisionShape3D" parent="." index="0"]
+position = Vector3(0, 1.9, 0)
+shape = SubResource("Body")
+
+[node name="Rig" parent="Model/Visual" instance=ExtResource("rig")]
+
+[node name="IceUsurper_Armor_P2" parent="Model/Visual/Rig/Armature/Skeleton3D" index="1"]
+visible = false
+
+[node name="IceUsurper_CoreFissures_P2" parent="Model/Visual/Rig/Armature/Skeleton3D" index="3"]
+visible = false
+
+[node name="IceUsurper_Crystals_P2" parent="Model/Visual/Rig/Armature/Skeleton3D" index="5"]
+visible = false
+
+[node name="IceUsurper_Halo_P2" parent="Model/Visual/Rig/Armature/Skeleton3D" index="6"]
+visible = false
+
+[node name="CollisionShape3D" parent="HurtboxComponent" index="0"]
+position = Vector3(0, 1.9, 0)
+shape = SubResource("Body")
+
+[node name="IceUsurperVfx" type="Node3D" parent="."]
+script = ExtResource("vfx")

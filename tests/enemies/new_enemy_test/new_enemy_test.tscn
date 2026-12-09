@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://entities/bosses/dragons/dragon_usurper.tscn" id="lab_dragon_usurper"]
 [ext_resource type="PackedScene" path="res://entities/bosses/fire/war_elephant.tscn" id="lab_elephant"]
 [ext_resource type="PackedScene" path="res://entities/bosses/ice/frostguard_jarl/frostguard_jarl.tscn" id="lab_frostguard_jarl"]
+[ext_resource type="PackedScene" path="res://entities/bosses/ice/ice_usurper/ice_usurper.tscn" id="lab_ice_usurper"]
 [ext_resource type="Script" uid="uid://bfsxpea20gw4" path="res://components/core/interaction/interactable_component.gd" id="lab_interaction"]
 [ext_resource type="PackedScene" path="res://entities/bosses/fire/pyralon.tscn" id="lab_pyralon"]
 [ext_resource type="PackedScene" path="res://entities/bosses/beasts/rhino.tscn" id="lab_rhino"]
@@ -227,6 +228,18 @@ prompt_offset = Vector3(0, 1.9, 0)
 [node name="Reach" type="CollisionShape3D" parent="IceBossPillar/InteractableComponent" unique_id=719205439]
 shape = SubResource("IceBossPillarReach")
 
+[node name="IceUsurperPillar" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, 19.5)
+collision_mask = 0
+script = ExtResource("boss_portal_pillar")
+target_scene = "res://tests/enemies/new_enemy_test/boss_labs/ice/ice_usurper_lab.tscn"
+label_text = "Rồng Băng
+(Map Băng)"
+prompt_text = "Vào Đấu Trường Rồng Băng"
+pillar_color = Color(0.16, 0.52, 0.84, 1)
+emission_color = Color(0.2, 0.78, 1, 1)
+label_color = Color(0.76, 0.96, 1, 1)
+
 [node name="LabReturn" type="Marker3D" parent="." unique_id=944999979]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.04, 17)
 
@@ -235,7 +248,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0, 0)
 player = NodePath("../Player")
 entrance = NodePath("../LabPillar/InteractableComponent")
 outside_arrival = NodePath("../LabReturn")
-roster = Array[PackedScene]([ExtResource("bear"), ExtResource("bear_cub"), ExtResource("wolf"), ExtResource("wolf_cub"), ExtResource("chief"), ExtResource("grunt"), ExtResource("15_5qixk"), ExtResource("lab_elephant"), ExtResource("lab_pyralon"), ExtResource("lab_sabretooth"), ExtResource("lab_dragon_nightmare"), ExtResource("lab_dragon_soul_eater"), ExtResource("lab_dragon_terror_bringer"), ExtResource("lab_dragon_usurper"), ExtResource("lab_ashwing_drake"), ExtResource("lab_bear"), ExtResource("lab_rhino"), ExtResource("lab_frostguard_jarl")])
+roster = Array[PackedScene]([ExtResource("bear"), ExtResource("bear_cub"), ExtResource("wolf"), ExtResource("wolf_cub"), ExtResource("chief"), ExtResource("grunt"), ExtResource("15_5qixk"), ExtResource("lab_elephant"), ExtResource("lab_pyralon"), ExtResource("lab_sabretooth"), ExtResource("lab_dragon_nightmare"), ExtResource("lab_dragon_soul_eater"), ExtResource("lab_dragon_terror_bringer"), ExtResource("lab_dragon_usurper"), ExtResource("lab_ashwing_drake"), ExtResource("lab_bear"), ExtResource("lab_rhino"), ExtResource("lab_frostguard_jarl"), ExtResource("lab_ice_usurper")])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1767321464]
 environment = SubResource("Environment")
