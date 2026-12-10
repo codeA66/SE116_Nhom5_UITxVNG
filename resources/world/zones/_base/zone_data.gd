@@ -22,8 +22,9 @@ extends AreaData
 @export var arrival_weapons: Array[WeaponData] = []
 
 
+## Gói web của khu còn đang tải cũng tính là có: cổng mở sẵn, bước vào thì chờ tải
 func has_scene() -> bool:
-	return not scene_path.is_empty() and ResourceLoader.exists(scene_path)
+	return SceneManager.zone_exists(scene_path)
 
 
 ## Scene này thuộc khu (scene chính hoặc một scene phụ)

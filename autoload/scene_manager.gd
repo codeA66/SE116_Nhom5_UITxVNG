@@ -68,6 +68,12 @@ func is_busy() -> bool:
 	return _busy
 
 
+## Có khu này để vào: scene đã có, hoặc gói web của khu còn đang tải (change_zone tự chờ và hiện tiến độ).
+## Cổng / vùng chuyển khu dùng hàm này thay vì ResourceLoader.exists, kẻo bản web đóng cổng khi gói chưa tải xong
+func zone_exists(zone_path: String) -> bool:
+	return not zone_path.is_empty() and (WebPackLoader.is_pending(zone_path) or ResourceLoader.exists(zone_path))
+
+
 ## Tải ngầm một khu sắp tới (tier kế của map) trong lúc đang chơi, để lúc sang chỉ còn dựng scene. ZoneRoot gọi theo
 ## prefetch_zones sau khi khu sẵn sàng. Gọi lại / khu không tồn tại / gói web chưa tải thì bỏ qua
 func prefetch_zone(zone_path: String) -> void:

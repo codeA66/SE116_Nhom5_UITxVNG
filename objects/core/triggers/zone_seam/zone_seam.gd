@@ -21,7 +21,7 @@ func _on_body_entered(body: Node3D) -> void:
 	var player := body as Player
 	if player == null or SceneManager.is_busy():
 		return
-	if not ResourceLoader.exists(target_zone) and not WebPackLoader.is_pending(target_zone):
+	if not SceneManager.zone_exists(target_zone):
 		push_error("%s: không có scene đích '%s'" % [get_path(), target_zone])
 		return
 	# Khoá điều khiển suốt lúc màn tối: còn giữ phím thì player đi tiếp trong lúc chờ. Đổi khu được thì khu mới tạo
