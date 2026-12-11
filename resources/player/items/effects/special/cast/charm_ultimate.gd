@@ -14,6 +14,8 @@ var _equipped: bool = false
 var _charge: int = 0
 var _pending: bool = false
 var _cursor: Vector2 = Vector2.ZERO
+## Độ cao chân lúc bắt đầu chiêu: điểm ngắm cảm ứng tính trên mặt đất này, không theo cáo đang bay lên
+var _cast_height: float = 0.0
 var _visual: SkystrikeVfx
 
 @onready var _pool: ObjectPool = $VfxPool
@@ -39,7 +41,8 @@ func _input(event: InputEvent) -> void:
 		elif event.is_action_pressed(CONFIRM):
 			if event is InputEventMouseButton:
 				_cursor = (event as InputEventMouseButton).position
-			_state.call(&"request_fire")
+			# Cảm ứng: thả tay lúc cáo còn đang bay lên thì giữ lệnh, tới lúc ngắm mới đáp
+			_state.call(&"request_fire", TouchControls.is_touch_mode())
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel"):
 			_state.call(&"request_cancel")
@@ -62,6 +65,7 @@ func _physics_process(_delta: float) -> void:
 	if _player.test_move(_player.global_transform, Vector3.UP * data.lift_height):
 		return
 	_cursor = get_viewport().get_mouse_position()
+	_cast_height = _player.global_position.y
 	_player.state_machine.transition_to(STATE_NAME)
 
 
@@ -106,6 +110,9 @@ func is_casting() -> bool:
 
 
 func get_cursor() -> Vector2:
+	# Chạm sinh chuột giả theo ngón tay (có khi là ngón trên cần điều khiển): lấy điểm kéo của nút ngắm
+	if TouchControls.is_touch_mode():
+		return _player.get_aim_cursor(_cast_height)
 	return _cursor
 
 

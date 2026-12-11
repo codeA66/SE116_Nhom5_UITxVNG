@@ -185,8 +185,20 @@ var _saved_anim_speed_scale: float = 1.0
 @onready var _bow_volley_timer: Timer = $BowVolleyTimer
 
 
+func _enter_tree() -> void:
+	# Vào lại cây (đã _ready trước đó): báo lại cho lớp cảm ứng. Lần đầu thì đợi _ready vì node con chưa gắn
+	if is_node_ready():
+		TouchControls.set_player(self)
+
+
+func _exit_tree() -> void:
+	TouchControls.set_player(null)
+
+
 func _ready() -> void:
 	super()
+	# Lớp cảm ứng cần biết player để hiện nút theo kỹ năng đã có và vẽ chỉ báo ngắm dưới chân
+	TouchControls.set_player(self)
 	_bow_volley_timer.timeout.connect(_on_bow_volley_timeout)
 	add_to_group(ShaderWarmup.SOURCE_GROUP)
 	# Chỉ đòn được nhận thật mới dừng hình; chém trúng mục tiêu bất tử không khựng
@@ -369,6 +381,9 @@ func play_slip_animation() -> void:
 ## Hướng ngang từ player tới điểm con trỏ chuột chỉ trên mặt phẳng ngang ở độ cao chân player.
 ## Trả về Vector3.ZERO nếu không xác định được (chuột ngoài cửa sổ, tia song song mặt phẳng, chuột trùng chân player)
 func get_mouse_aim_direction() -> Vector3:
+	# Chơi cảm ứng: hướng kéo nút ngắm; chạm nhanh / không ngắm thì ZERO để state tự chọn hướng trước mặt / quái gần
+	if TouchControls.is_touch_mode():
+		return TouchControls.get_aim_direction()
 	# Chạy headless (test tự động) không có chuột thật: vị trí chuột vô nghĩa, để state dùng hướng phím
 	if DisplayServer.get_name() == "headless":
 		return Vector3.ZERO
@@ -380,7 +395,32 @@ func get_mouse_aim_direction() -> Vector3:
 	return offset.normalized() if offset.length() > 0.05 else Vector3.ZERO
 
 
+## Điểm ngắm trên mặt phẳng ngang ở độ cao height: chuột, hoặc điểm kéo của nút ngắm cảm ứng. INF nếu không có
+func get_aim_point(height: float) -> Vector3:
+	if TouchControls.is_touch_mode():
+		var origin := Vector3(global_position.x, height, global_position.z)
+		return TouchControls.get_aim_ground_point(origin, get_facing_direction())
+	if DisplayServer.get_name() == "headless":
+		return Vector3.INF
+	return project_cursor_to_height(get_viewport().get_mouse_position(), height)
+
+
+## Vị trí trên màn hình của điểm ngắm (cho code cũ làm việc theo con trỏ). INF nếu chơi cảm ứng mà không ngắm
+func get_aim_cursor(height: float) -> Vector2:
+	if not TouchControls.is_touch_mode():
+		return get_viewport().get_mouse_position()
+	var point := get_aim_point(height)
+	return _camera.unproject_position(point) if point.is_finite() else Vector2.INF
+
+
+## Vừa kéo nút ngắm vào ô Huỷ (cảm ứng): cung thả dây mà không bắn
+func is_aim_cancelled(action: StringName) -> bool:
+	return TouchControls.is_cancelled(action)
+
+
 func project_cursor_to_height(cursor: Vector2, height: float) -> Vector3:
+	if not cursor.is_finite():
+		return Vector3.INF
 	var origin: Vector3 = _camera.project_ray_origin(cursor)
 	var direction: Vector3 = _camera.project_ray_normal(cursor)
 	var point: Variant = Plane(Vector3.UP, height).intersects_ray(origin, direction)

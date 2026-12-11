@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="TouchLayoutData" format=3]
+
+[ext_resource type="Script" path="res://ui/hud/layout/touch_controls/data/touch_layout_data.gd" id="layout"]
+[ext_resource type="Script" path="res://ui/hud/layout/touch_controls/data/touch_button_data.gd" id="button"]
+[ext_resource type="Texture2D" path="res://ui/hud/icons/bow.svg" id="icon_bow"]
+[ext_resource type="Texture2D" path="res://ui/hud/icons/fire.svg" id="icon_fire"]
+[ext_resource type="Texture2D" path="res://ui/hud/icons/ice.svg" id="icon_ice"]
+[ext_resource type="Texture2D" path="res://ui/hud/icons/sword.svg" id="icon_sword"]
+[ext_resource type="Texture2D" path="res://ui/hud/icons/wind.svg" id="icon_wind"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("button")
+action = &"attack"
+icon = ExtResource("icon_sword")
+anchor = Vector2(1, 1)
+offset = Vector2(-130, -105)
+radius = 62.0
+aim_range = 6.0
+
+[sub_resource type="Resource" id="dash"]
+script = ExtResource("button")
+action = &"dash"
+glyph = 1
+anchor = Vector2(1, 1)
+offset = Vector2(-279, -92)
+radius = 40.0
+aim_range = 8.0
+
+[sub_resource type="Resource" id="aim"]
+script = ExtResource("button")
+action = &"aim"
+kind = 2
+show_when = 2
+icon = ExtResource("icon_bow")
+anchor = Vector2(1, 1)
+offset = Vector2(-260, -180)
+radius = 40.0
+aim_range = 14.0
+min_hold_time = 0.25
+
+[sub_resource type="Resource" id="skill"]
+script = ExtResource("button")
+action = &"skill"
+kind = 1
+show_when = 3
+icon = ExtResource("icon_wind")
+anchor = Vector2(1, 1)
+offset = Vector2(-198, -239)
+radius = 42.0
+aim_range = 7.0
+
+[sub_resource type="Resource" id="skill_fire"]
+script = ExtResource("button")
+action = &"skill_fire"
+kind = 1
+show_when = 3
+icon = ExtResource("icon_fire")
+anchor = Vector2(1, 1)
+offset = Vector2(-120, -255)
+radius = 42.0
+aim_range = 9.0
+
+[sub_resource type="Resource" id="skill_ice"]
+script = ExtResource("button")
+action = &"skill_ice"
+kind = 1
+show_when = 3
+icon = ExtResource("icon_ice")
+anchor = Vector2(1, 1)
+offset = Vector2(-46, -229)
+radius = 38.0
+aim_range = 6.0
+
+[sub_resource type="Resource" id="ultimate"]
+script = ExtResource("button")
+action = &"charm_ultimate"
+kind = 3
+confirm_action = &"charm_ultimate_confirm"
+show_when = 4
+glyph = 5
+anchor = Vector2(1, 1)
+offset = Vector2(-307, -282)
+radius = 38.0
+aim_range = 10.0
+latch_time = 1.2
+
+[sub_resource type="Resource" id="interact"]
+script = ExtResource("button")
+action = &"interact"
+show_when = 1
+glyph = 2
+anchor = Vector2(1, 1)
+offset = Vector2(-390, -120)
+radius = 44.0
+aim_range = 4.0
+
+[sub_resource type="Resource" id="inventory"]
+script = ExtResource("button")
+action = &"inventory"
+show_in_menu = true
+glyph = 4
+anchor = Vector2(1, 0)
+offset = Vector2(-115, 50)
+radius = 28.0
+aim_range = 4.0
+
+[sub_resource type="Resource" id="pause"]
+script = ExtResource("button")
+action = &"pause"
+glyph = 3
+anchor = Vector2(1, 0)
+offset = Vector2(-50, 50)
+radius = 28.0
+aim_range = 4.0
+
+[resource]
+script = ExtResource("layout")
+buttons = Array[ExtResource("button")]([SubResource("attack"), SubResource("dash"), SubResource("aim"), SubResource("skill"), SubResource("skill_fire"), SubResource("skill_ice"), SubResource("ultimate"), SubResource("interact"), SubResource("inventory"), SubResource("pause")])
+cancel_offset = Vector2(-260, 130)
