@@ -59,7 +59,8 @@ func physics_update(delta: float) -> void:
 	player.set_bow_draw(_draw)
 	if not player.is_holding_aim():
 		# So với một sai số nhỏ: kéo đầy bị kẹp đúng 1.0 nhưng phép chia thời gian có thể lệch vài ulp
-		if _draw >= _bow.min_draw_to_shoot - 0.0001:
+		# Thả vào ô Huỷ (cảm ứng) thì không bắn dù đã kéo đủ dây
+		if _draw >= _bow.min_draw_to_shoot - 0.0001 and not player.is_aim_cancelled(&"aim"):
 			_shoot()
 		else:
 			# Thả sớm: hủy, không bắn, không tính hồi; báo để VFX hiện khói hủy

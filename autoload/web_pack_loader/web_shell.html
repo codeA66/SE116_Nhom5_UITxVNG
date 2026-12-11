@@ -103,6 +103,26 @@ body {
 	text-align: center;
 	z-index: 1;
 }
+
+/* Điện thoại cầm dọc: game chỉ chơi màn ngang, che bằng lời nhắc (chỉ CSS, game không tốn gì) */
+#rotate-hint {
+	display: none;
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	align-items: center;
+	justify-content: center;
+	padding: 2rem;
+	text-align: center;
+	font: 600 1.25rem/1.5 sans-serif;
+	background-color: #0b0d10;
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+	#rotate-hint {
+		display: flex;
+	}
+}
 		</style>
 		$GODOT_HEAD_INCLUDE
 	</head>
@@ -122,6 +142,24 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
+		<div id="rotate-hint">Xoay ngang điện thoại để chơi<br>Rotate your phone to landscape</div>
+
+		<script>
+// Chạm lần đầu: xin toàn màn hình rồi khoá màn ngang. Trình duyệt chỉ cho làm trong cú chạm của người chơi.
+// Safari trên iPhone không hỗ trợ khoá xoay / toàn màn hình cho trang: lỗi thì bỏ qua, đã có lời nhắc xoay máy.
+window.addEventListener('touchend', function () {
+	const root = document.documentElement;
+	if (document.fullscreenElement || !root.requestFullscreen) {
+		return;
+	}
+	root.requestFullscreen({ navigationUI: 'hide' }).then(function () {
+		if (screen.orientation && screen.orientation.lock) {
+			return screen.orientation.lock('landscape');
+		}
+		return null;
+	}).catch(function () {});
+}, { once: true, passive: true });
+		</script>
 		<script src="$GODOT_URL"></script>
 		<script>
 const GODOT_CONFIG = $GODOT_CONFIG;

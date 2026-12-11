@@ -66,7 +66,8 @@ func set_active(value: bool) -> void:
 func _physics_process(delta: float) -> void:
 	_shot_left = maxf(_shot_left-delta,0.0)
 	var direction: Vector3 = _player.get_mouse_aim_direction()
-	if _camera_active:
+	# Cảm ứng: chuột giả nằm dưới ngón tay (có khi ở cần điều khiển), không dùng làm điểm ngắm
+	if _camera_active and not TouchControls.is_touch_mode():
 		var mouse: Vector2=_player.get_viewport().get_mouse_position(); var at: Variant=Plane(Vector3.UP,_player.global_position.y).intersects_ray(_camera.project_ray_origin(mouse),_camera.project_ray_normal(mouse))
 		if at!=null: direction=((at as Vector3)-_player.global_position).normalized()
 	if not direction.is_zero_approx():
@@ -92,7 +93,7 @@ func _input(event: InputEvent) -> void:
 	var carry: CarryComponent = _player.get_node_or_null("CarryComponent") as CarryComponent
 	if carry != null and carry.held_item != null: return
 	var toward: Vector3 = _player.get_mouse_aim_direction()
-	if _camera_active:
+	if _camera_active and not TouchControls.is_touch_mode():
 		var point: Variant=Plane(Vector3.UP,_player.global_position.y).intersects_ray(_camera.project_ray_origin(_player.get_viewport().get_mouse_position()),_camera.project_ray_normal(_player.get_viewport().get_mouse_position()))
 		if point!=null: toward=((point as Vector3)-_player.global_position).normalized()
 	if toward.is_zero_approx(): toward = _player.get_facing_direction()

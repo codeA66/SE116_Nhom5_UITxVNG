@@ -165,10 +165,8 @@ func _fallback_direction() -> Vector3:
 func _cursor_point() -> Vector3:
 	if cursor_source.is_valid():
 		return cursor_source.call()
-	# Chạy headless (test tự động) không có chuột thật
-	if DisplayServer.get_name() == "headless":
-		return Vector3.INF
-	return player.project_cursor_to_height(get_viewport().get_mouse_position(), player.global_position.y)
+	# Chuột, hoặc điểm kéo của nút ngắm cảm ứng; headless không có chuột thì INF
+	return player.get_aim_point(player.global_position.y)
 
 
 ## Dạng Mưa Hỏa Tiễn của kỹ năng đang mở (kỹ năng gốc là Phun lửa đã nâng cấp)
