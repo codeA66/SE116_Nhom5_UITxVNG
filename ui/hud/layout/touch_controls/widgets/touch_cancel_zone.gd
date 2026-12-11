@@ -8,6 +8,7 @@ var _hot: bool = false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	set_process(false)
 	visible = false
 
@@ -54,6 +55,13 @@ func close() -> void:
 func _draw() -> void:
 	var center := size * 0.5
 	var radius := _layout.cancel_radius
+	if _layout.cancel_frame:
+		# Ngón đang ở trên ô thì ô phóng to và sáng lên, báo thả tay là huỷ
+		var grow := 1.0 / _layout.held_scale if _hot else 1.0
+		var frame_size := Vector2.ONE * radius * 2.0 * _layout.frame_scale * grow
+		draw_texture_rect(_layout.cancel_frame, Rect2(center - frame_size * 0.5, frame_size), false,
+				_layout.held_tint if _hot else Color.WHITE)
+		return
 	var color := _layout.cancel_color
 	var fill := _layout.fill_color
 	if _hot:

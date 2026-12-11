@@ -33,6 +33,8 @@ enum ShowWhen {
 ## Biểu tượng; trống thì vẽ glyph
 @export var icon: Texture2D
 @export var glyph: Glyph = Glyph.NONE
+## Khung riêng (nút chính); trống thì dùng button_frame của bố cục
+@export var frame: Texture2D
 ## Chữ ngắn dưới nút khi không có biểu tượng (dịch qua tr)
 @export var caption: String = ""
 

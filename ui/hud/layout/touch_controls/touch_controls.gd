@@ -18,6 +18,8 @@ const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_for
 @export var layout: TouchLayoutData = DEFAULT_LAYOUT
 
 var _touch_mode: bool = false
+## Dev ép chế độ cảm ứng (chuột giả làm chạm): chuột thật không đưa về chế độ máy tính
+var _forced: bool = false
 var _player: Node3D
 var _last_touch_ms: int = -1000000
 
@@ -80,7 +82,8 @@ func _input(event: InputEvent) -> void:
 		_route_touch(event)
 		return
 	# Chuột giả do chạm tạo ra mang device EMULATION; chuột thật ngay sau cú chạm có thể là trình duyệt tự phát
-	if _touch_mode and event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION \
+	if _touch_mode and not _forced and event is InputEventMouseMotion \
+			and event.device != InputEvent.DEVICE_ID_EMULATION \
 			and Time.get_ticks_msec() - _last_touch_ms > int(layout.mouse_return_delay * 1000.0):
 		_set_touch_mode(false)
 
@@ -101,6 +104,13 @@ func _physics_process(delta: float) -> void:
 
 func is_touch_mode() -> bool:
 	return _touch_mode
+
+
+## Dev (bảng F1): ép giữ chế độ cảm ứng để xem / thử UI trên máy tính; tắt thì về chế độ chuột
+func force_touch_mode(on: bool) -> void:
+	_forced = on
+	if _touch_mode != on:
+		_set_touch_mode(on)
 
 
 ## Player gọi lúc vào / rời cây. null = không có player (menu chính): ẩn nút

@@ -19,6 +19,8 @@ var _cooldown_total: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Dự án mặc định lọc nearest; khung/biểu tượng bị co nhiều cỡ nên cần lọc mượt có mipmap
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	set_process(false)
 
 
@@ -79,17 +81,22 @@ func is_cooling_down() -> bool:
 func _draw() -> void:
 	var center := size * 0.5
 	var radius := data.radius
-	var fill := _layout.fill_color
-	if _held:
-		fill = fill.lightened(0.25)
-	draw_circle(center, radius, fill)
-	draw_arc(center, radius - 1.5, 0.0, TAU, 48, _layout.accent_color if _held else _layout.ring_color, 3.0, true)
+	var press := _layout.held_scale if _held else 1.0
+	var frame := data.frame if data.frame else _layout.button_frame
+	if frame:
+		var frame_size := Vector2.ONE * radius * 2.0 * _layout.frame_scale * press
+		draw_texture_rect(frame, Rect2(center - frame_size * 0.5, frame_size), false,
+				_layout.held_tint if _held else Color.WHITE)
+	else:
+		var fill := _layout.fill_color.lightened(0.25) if _held else _layout.fill_color
+		draw_circle(center, radius, fill)
+		draw_arc(center, radius - 1.5, 0.0, TAU, 48, _layout.accent_color if _held else _layout.ring_color, 3.0, true)
 	var tint := Color(1, 1, 1, 0.45) if is_cooling_down() else Color.WHITE
 	if data.icon:
-		var icon_size := Vector2.ONE * radius * 2.0 * ICON_RATIO
+		var icon_size := Vector2.ONE * radius * 2.0 * ICON_RATIO * press
 		draw_texture_rect(data.icon, Rect2(center - icon_size * 0.5, icon_size), false, tint)
 	else:
-		_draw_glyph(center, radius * ICON_RATIO, tint)
+		_draw_glyph(center, radius * ICON_RATIO * press, tint)
 	if is_cooling_down():
 		var ratio := _cooldown_left / maxf(_cooldown_total, 0.0001)
 		draw_arc(center, radius * 0.5, -PI * 0.5, -PI * 0.5 + TAU * ratio, 40, Color(0, 0, 0, 0.55), radius, false)
