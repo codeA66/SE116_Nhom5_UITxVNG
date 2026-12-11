@@ -30,6 +30,8 @@ var current: SettingsData
 var _path: String = DEFAULT_PATH
 ## Phím gốc của mỗi action đổi được, chụp từ Input Map lúc khởi động (cho "Khôi phục mặc định")
 var _default_events: Dictionary[StringName, Array] = {}
+## Phím chuột tạm gỡ khỏi Input Map lúc chơi cảm ứng (action -> các event đã gỡ). Vẫn ghi vào file cài đặt
+var _suspended_mouse: Dictionary[StringName, Array] = {}
 
 
 func _ready() -> void:
@@ -79,6 +81,12 @@ func load_settings() -> void:
 				_apply_saved_events(action, config.get_value(CONTROLS_SECTION, action))
 	for key: StringName in SECTIONS:
 		_apply(key)
+	# Đọc lại file thì phím chuột quay về Input Map: đang chơi cảm ứng thì gỡ lại
+	if not _suspended_mouse.is_empty():
+		var actions: Array[StringName] = []
+		actions.assign(_suspended_mouse.keys())
+		_suspended_mouse.clear()
+		suspend_mouse_buttons(actions)
 	bindings_changed.emit()
 
 
@@ -88,7 +96,7 @@ func save_settings() -> void:
 		config.set_value(SECTIONS[key], key, current.get(key))
 	for action: StringName in _default_events:
 		var saved: Array = []
-		for event: InputEvent in InputMap.action_get_events(action):
+		for event: InputEvent in InputMap.action_get_events(action) + _suspended_mouse.get(action, []):
 			var data := _event_to_dict(event)
 			if not data.is_empty():
 				saved.append(data)
@@ -96,6 +104,31 @@ func save_settings() -> void:
 	var error := config.save(_path)
 	if error != OK:
 		push_error("Settings: không ghi được %s (lỗi %d)" % [_path, error])
+
+
+## Chơi cảm ứng: Godot đổi mỗi lần chạm thành chuột trái giả (để menu bấm được), nên action gắn chuột trái sẽ tự bấm
+## theo mọi cú chạm. Gỡ tạm phím chuột của các action này; file cài đặt vẫn giữ nguyên
+func suspend_mouse_buttons(actions: Array[StringName]) -> void:
+	for action in actions:
+		if _suspended_mouse.has(action) or not InputMap.has_action(action):
+			continue
+		var removed: Array = []
+		for event: InputEvent in InputMap.action_get_events(action):
+			if event is InputEventMouseButton:
+				removed.append(event)
+				InputMap.action_erase_event(action, event)
+		_suspended_mouse[action] = removed
+
+
+## Trở lại chuột thật: trả phím chuột đã gỡ
+func resume_mouse_buttons() -> void:
+	for action: StringName in _suspended_mouse:
+		if not InputMap.has_action(action):
+			continue
+		for event: InputEvent in _suspended_mouse[action]:
+			if not InputMap.action_has_event(action, event):
+				InputMap.action_add_event(action, event)
+	_suspended_mouse.clear()
 
 
 ## Phím chính của action (phím hiện trên màn Cài đặt); null nếu action không có phím

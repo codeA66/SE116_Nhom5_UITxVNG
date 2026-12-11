@@ -21,6 +21,8 @@ var _aim_projection: Vector3 = Vector3.INF
 var _aim_display_left: float = 0.0
 var _aim_valid: bool = false
 var _fire_requested: bool = false
+## Lệnh đáp đến lúc còn đang bay lên (cảm ứng: thả tay sớm); chuyển thành _fire_requested khi bắt đầu ngắm
+var _fire_queued: bool = false
 var _cancel_requested: bool = false
 var _did_land: bool = false
 var _forces_before: bool = true
@@ -55,6 +57,7 @@ func enter(_previous: StringName) -> void:
 	_origin = _player.global_position
 	_did_land = false
 	_fire_requested = false
+	_fire_queued = false
 	_cancel_requested = false
 	_aim_valid = false
 	_aim_projection = Vector3.INF
@@ -100,8 +103,10 @@ func physics_update(delta: float) -> void:
 			_descend(delta)
 
 
-func request_fire() -> void:
+## queue_if_early: lệnh đến lúc còn bay lên thì giữ lại tới lúc ngắm (chuột giữ cách cũ: bấm sớm bị bỏ)
+func request_fire(queue_if_early: bool = false) -> void:
 	_fire_requested = _phase == Phase.AIM
+	_fire_queued = queue_if_early and _phase == Phase.RISE
 
 
 func request_cancel(force: bool = false) -> void:
@@ -119,6 +124,8 @@ func _rise(delta: float) -> void:
 	if lift >= 1.0:
 		_phase = Phase.AIM
 		_age = 0.0
+		_fire_requested = _fire_queued
+		_fire_queued = false
 		_player.play_anim(Player.ANIM_FALL)
 
 

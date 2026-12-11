@@ -27,6 +27,8 @@ var _sfx: Dictionary[Sfx, AudioStreamPlayer] = {}
 @onready var _state_machine: StateMachine = $StateMachine
 @onready var _fade: ColorRect = $UI/Root/Fade
 @onready var _music: AudioStreamPlayer = $Audio/Music
+## Nền menu; nền nào có play_launch() thì được diễn hiệu ứng trước khi vào hành trình mới
+@onready var _backdrop: Node = $Background/MenuBackground
 
 
 func _ready() -> void:
@@ -71,12 +73,16 @@ func start_profile(slot: int, difficulty_id: StringName = &"") -> void:
 	play_sfx(Sfx.CONFIRM)
 	get_viewport().gui_release_focus()
 	SaveManager.select_slot(slot)
-	if not SaveManager.load_game():
+	var is_new := not SaveManager.load_game()
+	if is_new:
 		var fresh := PlayerProgress.new()
 		fresh.difficulty_id = difficulty_id
 		GameState.replace_progress(fresh)
 	if _music.playing:
 		create_tween().tween_property(_music, ^"volume_db", -40.0, data.screen_fade_time * 2.0)
+	# Hành trình mới: chiếc đèn bùng sáng rồi tối dần, nối vào intro chiếc đèn. Chơi tiếp thì vào ngay
+	if is_new and _backdrop and _backdrop.has_method(&"play_launch"):
+		await _backdrop.call(&"play_launch")
 	SceneManager.go_to_last_checkpoint()
 
 
