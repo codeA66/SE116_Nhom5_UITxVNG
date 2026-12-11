@@ -32,7 +32,8 @@ func _draw() -> void:
 		return
 	var font := get_theme_font(&"font")
 	var font_size := get_theme_font_size(&"font_size")
-	var text_width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	# Đo chữ đang hiện (đã dịch), không đo chữ gốc: tiếng Anh dài hơn thì hạt trang trí đè lên chữ
+	var text_width := font.get_string_size(tr(text), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var center := size * 0.5
 	var color := accent_color
 	color.a *= _glow
