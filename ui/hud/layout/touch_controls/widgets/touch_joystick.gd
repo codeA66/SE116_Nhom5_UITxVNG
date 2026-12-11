@@ -12,6 +12,7 @@ var _active: bool = false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	set_process(false)
 
 
@@ -66,11 +67,26 @@ func end() -> void:
 
 
 func _draw() -> void:
-	var base := _layout.fill_color
-	var ring := _layout.ring_color
-	if not _active:
-		base.a *= 0.6
-		ring.a *= 0.6
-	draw_circle(_center, _layout.joystick_radius, base)
-	draw_arc(_center, _layout.joystick_radius, 0.0, TAU, 56, ring, 2.5, true)
-	draw_circle(_knob, _layout.knob_radius, _layout.accent_color if _active else ring)
+	var idle := Color(1, 1, 1, _layout.joystick_idle_alpha)
+	var base_frame := _layout.joystick_base_frame
+	if base_frame:
+		var base_size := Vector2.ONE * _layout.joystick_radius * 2.0 * _layout.frame_scale
+		draw_texture_rect(base_frame, Rect2(_center - base_size * 0.5, base_size), false,
+				Color.WHITE if _active else idle)
+	else:
+		var base := _layout.fill_color
+		var ring := _layout.ring_color
+		if not _active:
+			base.a *= _layout.joystick_idle_alpha
+			ring.a *= _layout.joystick_idle_alpha
+		draw_circle(_center, _layout.joystick_radius, base)
+		draw_arc(_center, _layout.joystick_radius, 0.0, TAU, 56, ring, 2.5, true)
+	var knob_frame := _layout.joystick_knob_frame
+	if knob_frame:
+		var knob_size := Vector2.ONE * _layout.knob_radius * 2.0 * _layout.frame_scale
+		draw_texture_rect(knob_frame, Rect2(_knob - knob_size * 0.5, knob_size), false,
+				_layout.held_tint if _active else idle)
+	else:
+		var ring_idle := _layout.ring_color
+		ring_idle.a *= _layout.joystick_idle_alpha
+		draw_circle(_knob, _layout.knob_radius, _layout.accent_color if _active else ring_idle)

@@ -43,6 +43,23 @@ extends Resource
 @export var accent_color: Color = Color(0.94, 0.6, 0.25, 1.0)
 @export var cancel_color: Color = Color(0.86, 0.38, 0.34, 1.0)
 
+@export_subgroup("Khung ảnh")
+## Khung chung của nút; trống thì vẽ hình tròn bằng màu ở trên. Nút có frame riêng (TouchButtonData.frame) thì dùng
+## khung riêng
+@export var button_frame: Texture2D
+@export var joystick_base_frame: Texture2D
+@export var joystick_knob_frame: Texture2D
+## Ô Huỷ (ảnh đã có dấu X)
+@export var cancel_frame: Texture2D
+## Khung ảnh vẽ to hơn vòng bấm bấy nhiêu lần: ô vẽ chừa lề cho họa tiết tràn ra ngoài (tai, đuôi, cánh). Vùng bấm
+## không đổi
+@export_range(1.0, 2.0, 0.01) var frame_scale: float = 1.25
+## Lúc giữ nút: khung và biểu tượng thu nhỏ còn bấy nhiêu và sáng lên theo màu này (giá trị > 1 là sáng hơn)
+@export_range(0.5, 1.0, 0.01) var held_scale: float = 0.93
+@export var held_tint: Color = Color(1.25, 1.2, 1.1, 1.0)
+## Độ trong của cần điều khiển lúc không chạm
+@export_range(0.0, 1.0, 0.01) var joystick_idle_alpha: float = 0.6
+
 @export_group("Chạm giả thành chuột")
 ## Godot đổi chạm thành chuột trái giả để menu bấm được; các action này bị gỡ phím chuột lúc chơi cảm ứng,
 ## kẻo chạm cần điều khiển cũng thành đánh
