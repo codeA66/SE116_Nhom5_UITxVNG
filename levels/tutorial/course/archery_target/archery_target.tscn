@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/tutorial/course/archery_target/archery_target.gd" id="1_target"]
+[ext_resource type="Script" path="res://components/combat/health/health_component.gd" id="2_health"]
+[ext_resource type="Script" path="res://components/combat/hurtbox/hurtbox_component.gd" id="3_hurtbox"]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.42, 0.3, 0.19, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Ivory"]
+albedo_color = Color(0.93, 0.87, 0.74, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Red"]
+albedo_color = Color(0.72, 0.2, 0.16, 1)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="Post"]
+material = SubResource("Wood")
+top_radius = 0.07
+bottom_radius = 0.09
+height = 1.6
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="Disc"]
+material = SubResource("Ivory")
+top_radius = 0.6
+bottom_radius = 0.6
+height = 0.1
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="Ring"]
+material = SubResource("Red")
+top_radius = 0.4
+bottom_radius = 0.4
+height = 0.12
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="Bull"]
+material = SubResource("Red")
+top_radius = 0.14
+bottom_radius = 0.14
+height = 0.14
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Gap"]
+material = SubResource("Ivory")
+top_radius = 0.27
+bottom_radius = 0.27
+height = 0.13
+radial_segments = 20
+
+[sub_resource type="BoxShape3D" id="Body"]
+size = Vector3(1.2, 2.2, 0.3)
+
+[node name="ArcheryTarget" type="StaticBody3D"]
+script = ExtResource("1_target")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("Body")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("Post")
+
+[node name="Face" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1.6, 0.1)
+mesh = SubResource("Disc")
+
+[node name="Ring" type="MeshInstance3D" parent="Face"]
+mesh = SubResource("Ring")
+
+[node name="Gap" type="MeshInstance3D" parent="Face"]
+mesh = SubResource("Gap")
+
+[node name="Bull" type="MeshInstance3D" parent="Face"]
+mesh = SubResource("Bull")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_health")
+max_health = 999
+
+[node name="HurtboxComponent" type="Area3D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("3_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtboxComponent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.1)
+shape = SubResource("Body")
