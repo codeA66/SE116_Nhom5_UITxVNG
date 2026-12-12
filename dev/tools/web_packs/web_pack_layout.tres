@@ -9,9 +9,10 @@ zone_folders = Dictionary[StringName, PackedStringArray]({
 &"hub": PackedStringArray("res://levels/temple_center/"),
 &"ice": PackedStringArray("res://levels/zone_3_ice/"),
 &"thunder": PackedStringArray("res://levels/zone_4_thunder/"),
+&"tutorial": PackedStringArray("res://levels/tutorial/", "res://assets/models/tutorial/"),
 &"wind": PackedStringArray("res://levels/zone_1_wind/")
 })
-prefetch_order = Array[StringName]([&"hub", &"wind", &"fire", &"ice", &"thunder"])
+prefetch_order = Array[StringName]([&"hub", &"tutorial", &"wind", &"fire", &"ice", &"thunder"])
 core_roots = PackedStringArray("res://entities/player/player.tscn")
 skip_folders = PackedStringArray("res://tests/", "res://.godot/", "res://output/")
 source_packs = PackedStringArray("index.pck", "extra.pck")

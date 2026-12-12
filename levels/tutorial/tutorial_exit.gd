@@ -1,0 +1,24 @@
+class_name TutorialExit
+extends RefCounted
+## Rời khu tutorial (học xong hoặc bỏ qua): tặng kiếm + cung, đặt cờ, checkpoint về Hub, ghi file rồi sang Hub.
+## Ghi file ngay để chết ở Hub / map Gió hay mở lại game không bao giờ đưa người chơi về khu tutorial.
+
+const SWORD: WeaponData = preload("res://resources/combat/weapons/sword.tres")
+const BOW: WeaponData = preload("res://resources/combat/weapons/bow.tres")
+const DONE_FLAG: StringName = &"tutorial.done"
+const SKIPPED_FLAG: StringName = &"tutorial.skipped"
+## Trùng persistent_id chỗ nhặt kiếm (phòng 1) và cung (phòng 10) map Gió: có cờ thì chỗ nhặt tự biến mất
+const WIND_PICKUP_FLAGS: Array[StringName] = [&"level_1.sword", &"level_1.bow"]
+
+
+static func finish(skipped: bool) -> void:
+	GameState.grant_weapon_permanent(SWORD, GameState.get_weapon() == null)
+	GameState.grant_weapon_permanent(BOW, false)
+	var flags: Array[StringName] = [DONE_FLAG]
+	flags.append_array(WIND_PICKUP_FLAGS)
+	if skipped:
+		flags.append(SKIPPED_FLAG)
+	for flag: StringName in flags:
+		GameState.set_flag_permanent(flag)
+	GameState.set_checkpoint(SceneManager.START_ZONE, &"start")
+	SceneManager.change_zone(SceneManager.START_ZONE, &"start")

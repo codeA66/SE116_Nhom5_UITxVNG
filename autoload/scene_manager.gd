@@ -19,6 +19,11 @@ const ZONE_READY_TIMEOUT_FRAMES := 30
 ## Khu đầu tiên của game: mở game lần đầu, hoặc chết khi chưa chạm checkpoint nào.
 ## Khai báo duy nhất ở đây; đổi khu đầu game chỉ sửa dòng này
 const START_ZONE := "res://levels/temple_center/hub/hub.tscn"
+## Khu tutorial (Bãi Tập): hồ sơ mới qua đây trước khi tới START_ZONE
+const TUTORIAL_ZONE := "res://levels/tutorial/tutorial.tscn"
+## Các khu hồ sơ mới phải đi qua theo thứ tự trước START_ZONE; xong khu nào thì đặt cờ done_flag của khu đó.
+## Thêm đoạn mở đầu (intro) sau này: chèn vào đầu mảng
+const NEW_PROFILE_ROUTE: Array[Dictionary] = [{"zone": TUTORIAL_ZONE, "done_flag": &"tutorial.done"}]
 ## Prefab player dùng chung mọi khu. ZoneRoot lấy qua get_player_scene()
 const PLAYER_SCENE_PATH := "res://entities/player/player.tscn"
 
@@ -294,12 +299,20 @@ func consume_respawn() -> bool:
 	return respawning
 
 
-## Vào checkpoint đã lưu; chưa có thì vào điểm start của khu đầu game. Dùng khi mở game và khi hồi sinh
+## Vào checkpoint đã lưu; chưa có thì vào khu của hồ sơ mới (get_new_profile_zone). Dùng khi mở game và khi hồi sinh
 func go_to_last_checkpoint() -> void:
 	if GameState.has_checkpoint():
 		change_zone(GameState.get_checkpoint_zone(), GameState.get_checkpoint_spawn_id())
 	else:
-		change_zone(START_ZONE)
+		change_zone(get_new_profile_zone())
+
+
+## Khu hồ sơ chưa có checkpoint sẽ vào: khu đầu tiên trong NEW_PROFILE_ROUTE chưa xong, hết thì START_ZONE
+func get_new_profile_zone() -> String:
+	for step: Dictionary in NEW_PROFILE_ROUTE:
+		if not GameState.has_flag(step["done_flag"]):
+			return step["zone"]
+	return START_ZONE
 
 
 ## ZoneRoot báo tiến độ chuẩn bị khu sau khi scene đã tải (biên dịch shader...), 0 → 1. Màn loading minh hoạ
