@@ -16,6 +16,7 @@ visible = false
 [node name="Frame" parent="Visual" instance=ExtResource("2_frame")]
 
 [node name="RuneGlow" parent="Visual" instance=ExtResource("3_rune")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.08, 0, 0, 0)
 
 [node name="stone_gate_t1_rune" parent="Visual/RuneGlow" index="0"]
 material_override = ExtResource("4_glow")

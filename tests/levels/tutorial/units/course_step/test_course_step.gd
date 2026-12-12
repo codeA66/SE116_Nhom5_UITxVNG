@@ -5,6 +5,8 @@ extends Node
 ## TC01 CourseStep required = 3: 2 lần chưa xong, lần 3 xong, activated phát đúng 1 lần.
 ## TC02 StoneGate thật có sources = [step]: complete() -> cổng mở.
 ## TC03 ArcheryTarget trúng đòn -> phát hit, thành nguồn đang bật, máu vẫn đầy.
+## TC05 Signal nguồn không tham số (player_entered, cleared) cũng cộng tiến độ.
+## TC04 progress_sources + progress_signal: tín hiệu có tham số của node nguồn cộng tiến độ.
 
 const GATE: PackedScene = preload("res://objects/gates/stone_gate/stone_gate.tscn")
 const TARGET: PackedScene = preload("res://levels/tutorial/course/archery_target/archery_target.tscn")
@@ -54,6 +56,27 @@ func _run() -> void:
 	var health := target.get_node(^"HealthComponent") as HealthComponent
 	_check(hits[0] == 1 and target.is_active(), "TC03 trúng thì phát hit và bật")
 	_check(health.current_health == health.max_health, "TC03 máu bia vẫn đầy")
+
+	var counted := CourseStep.new()
+	counted.required = 2
+	var source_box := HurtboxComponent.new()
+	add_child(source_box)
+	counted.progress_sources = [source_box]
+	counted.progress_signal = &"hurt"
+	add_child(counted)
+	source_box.hurt.emit(DamageInfo.new(), 1)
+	_check(counted.count == 1, "TC04 tín hiệu nguồn cộng 1 (thấy %d)" % counted.count)
+	source_box.hurt.emit(DamageInfo.new(), 1)
+	_check(counted.is_active(), "TC04 đủ 2 lần thì xong")
+
+	var area_step := CourseStep.new()
+	var area := CourseTriggerArea.new()
+	add_child(area)
+	area_step.progress_sources = [area]
+	area_step.progress_signal = &"player_entered"
+	add_child(area_step)
+	area.player_entered.emit()
+	_check(area_step.is_active(), "TC05 nguồn có signal không tham số cũng cộng tiến độ")
 
 	print("COURSE_STEP RESULT fails=%d" % _fails)
 	get_tree().quit(0 if _fails == 0 else 1)

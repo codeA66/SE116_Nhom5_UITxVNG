@@ -13,6 +13,8 @@ signal dodged(count: int)
 @export var step: CourseStep
 ## Hành lang tập: chỉ nuốt đòn tia khi người chơi ở trong
 @export var zone_area: Area3D
+## Bật: tượng không vỡ được (vỡ thì không còn tia để tập, chặng kẹt)
+@export var invulnerable_statue: bool = true
 @export_group("Chữ nổi")
 @export var dodge_text: String = "Né được!"
 @export var hit_text: String = "Lướt để né!"
@@ -46,6 +48,7 @@ func _ready() -> void:
 		zone_area.body_entered.connect(_on_body_entered)
 		zone_area.body_exited.connect(_on_body_exited)
 	if statue:
+		statue.hurtbox.invulnerable = invulnerable_statue
 		statue.locked.connect(_on_locked)
 		statue.fired.connect(_on_fired)
 	if step:

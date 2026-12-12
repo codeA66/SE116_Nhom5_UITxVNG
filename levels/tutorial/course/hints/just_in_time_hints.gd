@@ -10,6 +10,8 @@ const TUT_ENERGY: TutorialData = preload("res://resources/tutorials/data/tut_ene
 
 ## Đứng yên quá chừng này giây khi bài đang chờ thao tác thì nhắc lại
 @export var idle_nudge_time: float = 5.0
+## Bài mở khi người chơi chọn "Học cách chơi" (nối IntroChoice.chose_learn -> show_intro)
+@export var intro_tutorial: TutorialData
 
 var _player: Player
 var _popup: TutorialPopup
@@ -24,6 +26,11 @@ func _ready() -> void:
 	var zone := get_parent().get_parent() as ZoneRoot
 	if zone:
 		zone.player_spawned.connect(_on_player_spawned)
+
+
+func show_intro() -> void:
+	if intro_tutorial:
+		GameState.unlock_tutorial(intro_tutorial)
 
 
 func show_dodge_hint() -> void:
