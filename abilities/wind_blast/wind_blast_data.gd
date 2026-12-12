@@ -34,3 +34,12 @@ const ID := &"wind_blast"
 
 func get_lockout() -> float:
 	return duration + cooldown
+
+
+## Vùng thổi là hộp reach x width ngay trước mặt
+func get_aim_shape() -> AimShape:
+	var band := AimShapeBand.new()
+	band.length = reach
+	band.width_start = width
+	band.width_end = width
+	return _tinted(band, reach)

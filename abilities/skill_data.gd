@@ -15,3 +15,16 @@ extends AbilityData
 ## Thời gian khoá kỹ năng tính từ lúc bấm (ra đòn + hồi chiêu). Lớp con ghi đè theo thông số riêng
 func get_lockout() -> float:
 	return 0.0
+
+
+## Hình chỉ báo ngắm cảm ứng (kiểu Liên Quân) đúng vùng trúng của kỹ năng. null = không vẽ chỉ báo.
+## Lớp con ghi đè, dựng hình từ chính thông số của nó để chỉ báo luôn khớp hitbox
+func get_aim_shape() -> AimShape:
+	return null
+
+
+## Gắn màu kỹ năng và tầm cho hình chỉ báo
+func _tinted(shape: AimShape, aim_range: float) -> AimShape:
+	shape.tint = accent_color
+	shape.aim_range = aim_range
+	return shape

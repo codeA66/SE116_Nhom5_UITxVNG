@@ -32,3 +32,13 @@ const ID := &"flame_breath"
 
 func get_lockout() -> float:
 	return duration + cooldown
+
+
+## Hitbox lửa là hộp reach x width trước mặt (HitboxComponent), nên chỉ báo vẽ đúng hình chữ nhật đó
+func get_aim_shape() -> AimShape:
+	var band := AimShapeBand.new()
+	band.length = reach
+	band.width_start = width
+	band.width_end = width
+	band.arrow = false
+	return _tinted(band, reach)
