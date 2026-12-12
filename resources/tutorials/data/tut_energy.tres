@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TutorialData" format=3]
+
+[ext_resource type="Script" uid="uid://j74iydu2a0vu" path="res://resources/tutorials/tutorial_data.gd" id="1_tut"]
+
+[resource]
+script = ExtResource("1_tut")
+id = &"energy"
+title = "Năng Lượng"
+category = "Cơ bản"
+prompt_template = "Hết năng lượng"
+summary = "Bắn cung tốn năng lượng. Chém trúng địch để nạp lại."
+order = 5
+hud_focus = &"energy"

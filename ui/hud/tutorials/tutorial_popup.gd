@@ -4,6 +4,8 @@ extends CanvasLayer
 
 signal popup_opened(tutorial: TutorialData)
 signal popup_closed(tutorial: TutorialData)
+## Phát khi nhắc lại bài đang chờ thao tác (người chơi đứng yên quá lâu)
+signal nudged
 
 const INK: Color = Color("#262c31")
 const IVORY: Color = Color("#f7e9cd")
@@ -35,6 +37,10 @@ class MouseGlyph extends Control:
 @export_range(0.0, 1.0) var focus_opacity: float = 0.24
 @export var focus_preview_time: float = 2.8
 @export var focus_spend_time: float = 0.95
+## Phần HUD được làm nổi theo TutorialData.hud_focus. Thêm phần mới: thêm khoá ở đây, không sửa code
+@export var focus_targets: Dictionary[StringName, NodePath] = {&"health": ^"../GameHud/HealthPanel", &"energy": ^"../EnergyBar"}
+## Độ nảy khi nhắc lại bài đang chờ thao tác
+@export var nudge_scale: float = 1.12
 
 var _queue: Array[TutorialData] = []
 var _current: TutorialData
@@ -44,6 +50,7 @@ var _first_key_glyph: Control
 var _energy_bar: EnergyBar
 var _focus_tween: Tween
 var _spend_shown: bool = false
+var _focus_target: Control
 
 @onready var _root: Control = $Root
 @onready var _prompt: HBoxContainer = %Prompt
@@ -74,12 +81,34 @@ func show_tutorial(tutorial: TutorialData) -> void:
 		_show_next()
 
 
+## Bài đang hiện (null khi không có)
+func get_current() -> TutorialData:
+	return _current
+
+
+## Tâm vùng đang làm nổi, toạ độ canvas (để test kiểm vùng làm nổi nằm đúng phần HUD)
+func get_focus_center() -> Vector2:
+	var center: Vector2 = (_focus_material.get_shader_parameter(&"focus_center") as Vector2) * _focus.size
+	return _focus.get_global_transform_with_canvas() * center
+
+
+## Nhắc lại bài đang chờ thao tác: nảy nhẹ khung gợi ý
+func nudge() -> void:
+	if _current == null or _closing:
+		return
+	_root.pivot_offset = _root.size * 0.5
+	var tween: Tween = create_tween()
+	tween.tween_property(_root, "scale", Vector2.ONE * nudge_scale, fade_duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_root, "scale", Vector2.ONE, fade_duration * 1.5)
+	nudged.emit()
+
+
 func dismiss() -> void:
 	if _current == null or _closing:
 		return
 	_closing = true
 	_timeout.stop()
-	_hide_energy_focus()
+	_hide_focus()
 	_tween.kill()
 	_tween = create_tween()
 	_tween.tween_property(_root, "modulate:a", 0.0, fade_duration)
@@ -140,7 +169,9 @@ func _show_next() -> void:
 	if not _current.wait_for_action:
 		_timeout.start(display_duration)
 	if _current.completion_skill == &"wind_blast":
-		_show_energy_focus(focus_preview_time, _hide_energy_focus)
+		_show_focus(_energy_bar, focus_preview_time, _hide_focus)
+	elif not _current.hud_focus.is_empty() and focus_targets.has(_current.hud_focus):
+		_show_focus(get_node_or_null(focus_targets[_current.hud_focus]) as Control, display_duration, _hide_focus)
 	popup_opened.emit(_current)
 
 
@@ -160,34 +191,40 @@ func _show_energy_spend() -> void:
 	if not is_instance_valid(_energy_bar):
 		dismiss()
 		return
-	_show_energy_focus(focus_spend_time, dismiss)
+	_show_focus(_energy_bar, focus_spend_time, dismiss)
 
 
-func _show_energy_focus(hold_time: float, on_finished: Callable) -> void:
-	if not is_instance_valid(_energy_bar) or _focus.size.x <= 0.0 or _focus.size.y <= 0.0:
+## Làm tối màn hình, chừa vùng quanh target; giữ hold_time rồi gọi on_finished
+func _show_focus(target: Control, hold_time: float, on_finished: Callable) -> void:
+	if not is_instance_valid(target) or _focus.size.x <= 0.0 or _focus.size.y <= 0.0:
 		return
 	if _focus_tween != null:
 		_focus_tween.kill()
-	var bar_to_focus: Transform2D = _focus.get_global_transform_with_canvas().affine_inverse() * _energy_bar.get_global_transform_with_canvas()
-	var rect: Rect2 = bar_to_focus * Rect2(Vector2.ZERO, _energy_bar.size)
+	if is_instance_valid(_focus_target) and _focus_target != target and _focus_target.has_method(&"set_tutorial_attention"):
+		_focus_target.call(&"set_tutorial_attention", false)
+	_focus_target = target
+	var target_to_focus: Transform2D = _focus.get_global_transform_with_canvas().affine_inverse() * target.get_global_transform_with_canvas()
+	var rect: Rect2 = target_to_focus * Rect2(Vector2.ZERO, target.size)
 	var radius: Vector2 = rect.size * 0.82
 	_focus_material.set_shader_parameter(&"focus_center", rect.get_center() / _focus.size)
 	_focus_material.set_shader_parameter(&"focus_radius", radius / _focus.size)
 	_focus.show()
-	_energy_bar.set_tutorial_attention(true)
+	if target.has_method(&"set_tutorial_attention"):
+		target.call(&"set_tutorial_attention", true)
 	_focus_tween = create_tween()
 	_focus_tween.tween_property(_focus, ^"color:a", focus_opacity, fade_duration)
 	_focus_tween.tween_interval(hold_time)
 	_focus_tween.tween_callback(on_finished)
 
 
-func _hide_energy_focus() -> void:
+func _hide_focus() -> void:
 	if not _focus.visible:
 		return
 	if _focus_tween != null:
 		_focus_tween.kill()
-	if is_instance_valid(_energy_bar):
-		_energy_bar.set_tutorial_attention(false)
+	if is_instance_valid(_focus_target) and _focus_target.has_method(&"set_tutorial_attention"):
+		_focus_target.call(&"set_tutorial_attention", false)
+	_focus_target = null
 	_focus_tween = create_tween()
 	_focus_tween.tween_property(_focus, ^"color:a", 0.0, fade_duration)
 	_focus_tween.tween_callback(_focus.hide)

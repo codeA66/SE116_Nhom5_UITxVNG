@@ -38,6 +38,9 @@ extends Resource
 @export_group("Màn hướng dẫn")
 ## Bật: hiện ở giữa màn hình, dừng game tới khi người chơi bấm OK (TutorialModal) thay vì gợi ý nhỏ ở góc
 @export var pause_game: bool = false
+## Khác rỗng: lúc hiện bài thì làm tối màn hình, chỉ chừa phần HUD này (khoá trong TutorialPopup.focus_targets,
+## vd. &"health", &"energy")
+@export var hud_focus: StringName = &""
 
 
 ## Tạo DetailEntry để đổ sang DetailPanel của màn Tab
