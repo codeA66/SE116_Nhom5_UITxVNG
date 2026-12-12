@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://levels/_base/zone_root.gd" id="1_root"]
 [ext_resource type="Script" path="res://objects/core/spawn_point/spawn_point.gd" id="2_spawn"]
+[ext_resource type="PackedScene" path="res://levels/tutorial/intro_choice/intro_choice.tscn" id="3_choice"]
 
 [sub_resource type="BoxShape3D" id="FloorShape"]
 size = Vector3(40, 1, 40)
@@ -19,3 +20,5 @@ shape = SubResource("FloorShape")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 script = ExtResource("2_spawn")
 spawn_id = &"start"
+
+[node name="IntroChoice" parent="." instance=ExtResource("3_choice")]
