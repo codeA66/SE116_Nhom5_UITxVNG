@@ -1312,11 +1312,15 @@ transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 0.2, 0, 
 [node name="B3" parent="Visual/Pen" instance=ExtResource("28_r")]
 transform = Transform3D(2.44929e-17, 0, 1, 0, 1, 0, -0.4, 0, 6.12323e-17, 0.2, 0, -64)
 
-[node name="PenA" type="CollisionShape3D" parent="Collision"]
+[node name="PenBlocker" type="StaticBody3D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="PenA" type="CollisionShape3D" parent="PenBlocker"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0.56, -59)
 shape = SubResource("s50")
 
-[node name="PenB" type="CollisionShape3D" parent="Collision"]
+[node name="PenB" type="CollisionShape3D" parent="PenBlocker"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.2, 0.56, -62.6)
 shape = SubResource("s51")
 
