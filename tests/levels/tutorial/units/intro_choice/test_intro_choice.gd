@@ -5,6 +5,7 @@ extends Node
 ## TC01 Vào khu lần đầu: màn chọn hiện, game dừng, nút "Học cách chơi" đang được chọn.
 ## TC02 Bấm "Học cách chơi": màn ẩn, hết dừng, có cờ tutorial.started.
 ## TC03 Hồ sơ mới khác, bấm "Bỏ qua": sang Hub, có kiếm + cung + tutorial.done.
+## TC05 Bấm nhanh "Bỏ qua" (thả trước thời gian giữ): không bỏ qua, màn vẫn mở, vẫn ở khu tutorial.
 ## TC04 Đã có cờ tutorial.started (vào lại khu): màn chọn không hiện, game không dừng.
 
 const DEADLINE_MS: int = 90_000
@@ -48,7 +49,15 @@ func _run() -> void:
 	SceneManager.change_zone(SceneManager.TUTORIAL_ZONE)
 	choice = await _wait_choice()
 	if choice:
-		choice.get_skip_button().pressed.emit()
+		var skip := choice.get_skip_button()
+		skip.button_down.emit()
+		await get_tree().create_timer(0.15, true, false, true).timeout
+		skip.button_up.emit()
+		skip.pressed.emit()
+		await get_tree().create_timer(choice.skip_hold_time + 0.3, true, false, true).timeout
+		_check(choice.visible and not GameState.has_flag(&"tutorial.done"), "TC05 bấm nhanh Bỏ qua thì chưa bỏ qua")
+		skip.button_down.emit()
+		await get_tree().create_timer(choice.skip_hold_time + 0.3, true, false, true).timeout
 	_check(await _wait_zone(SceneManager.START_ZONE), "TC03 bỏ qua thì sang Hub")
 	_check(GameState.get_weapon_in_slot(WeaponData.Slot.SWORD) != null and GameState.get_weapon_in_slot(WeaponData.Slot.BOW) != null,
 		"TC03 có kiếm + cung")
