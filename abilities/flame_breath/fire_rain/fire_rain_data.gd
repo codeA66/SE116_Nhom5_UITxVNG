@@ -70,3 +70,12 @@ func get_impact_time(index: int) -> float:
 	if impact_count <= 1:
 		return first_impact_delay
 	return first_impact_delay + impact_spread_time * float(index) / float(impact_count - 1)
+
+
+## Điểm đầu đường lửa (trong max_cast_range) + đường lửa chạy tiếp ra xa cáo
+func get_aim_shape() -> AimShape:
+	var point := AimShapePoint.new()
+	point.target_radius = line_width * 0.5
+	point.trail_length = line_length
+	point.trail_width = line_width
+	return _tinted(point, max_cast_range)
