@@ -10,11 +10,11 @@
 [ext_resource type="Script" path="res://levels/temple_center/hub/armillary_spin.gd" id="8_spin"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyPaint"]
-sky_top_color = Color(0.11, 0.15, 0.27, 1)
-sky_horizon_color = Color(0.42, 0.48, 0.58, 1)
+sky_top_color = Color(0.33, 0.52, 0.76, 1)
+sky_horizon_color = Color(0.64, 0.75, 0.86, 1)
 sky_curve = 0.12
-ground_bottom_color = Color(0.09, 0.11, 0.16, 1)
-ground_horizon_color = Color(0.36, 0.42, 0.52, 1)
+ground_bottom_color = Color(0.56, 0.6, 0.63, 1)
+ground_horizon_color = Color(0.64, 0.75, 0.86, 1)
 sun_angle_max = 18.0
 
 [sub_resource type="Sky" id="Sky"]
@@ -23,20 +23,23 @@ sky_material = SubResource("SkyPaint")
 [sub_resource type="Environment" id="Env"]
 background_mode = 2
 sky = SubResource("Sky")
-ambient_light_source = 3
-ambient_light_color = Color(0.55, 0.62, 0.75, 1)
-ambient_light_sky_contribution = 0.6
-ambient_light_energy = 0.55
-tonemap_mode = 2
-tonemap_white = 6.0
+ambient_light_source = 2
+ambient_light_color = Color(0.5412, 0.5255, 0.4392, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 3
+tonemap_exposure = 0.8
 glow_enabled = true
 glow_intensity = 0.5
-glow_bloom = 0.04
-glow_hdr_threshold = 1.5
+glow_bloom = 0.02
+glow_hdr_threshold = 1.1
 fog_enabled = true
-fog_light_color = Color(0.24, 0.29, 0.39, 1)
-fog_density = 0.0075
-fog_sky_affect = 0.35
+fog_light_color = Color(0.6588, 0.6902, 0.6588, 1)
+fog_density = 0.006
+fog_sky_affect = 0.2
+adjustment_enabled = true
+adjustment_brightness = 1.0
+adjustment_contrast = 1.12
+adjustment_saturation = 1.0
 
 [node name="HubScenery" type="Node3D"]
 
@@ -46,9 +49,12 @@ environment = SubResource("Env")
 [node name="Sun" type="DirectionalLight3D" parent="."]
 position = Vector3(0, 40, 0)
 rotation = Vector3(-0.75, 0.52, 0)
-light_color = Color(1, 0.9, 0.78, 1)
-light_energy = 1.25
+editor_description = "Ánh sáng Hub theo tông khu Bãi Tập / map Gió (mức C): nắng ấm, bóng nhạt 0.6, ambient vàng ấm, trời xanh sáng. Giữ hướng nắng cũ."
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 1.5
 shadow_enabled = true
+shadow_opacity = 0.6
+shadow_blur = 2.5
 directional_shadow_max_distance = 140.0
 
 [node name="Platform" parent="." instance=ExtResource("1_platform")]
