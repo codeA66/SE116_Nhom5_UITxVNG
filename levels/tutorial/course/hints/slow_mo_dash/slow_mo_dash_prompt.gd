@@ -19,7 +19,7 @@ signal closed
 @export var time_scale: float = 0.05
 @export var action: StringName = &"dash"
 @export var prompt_text: String = "Lướt né!"
-## Chữ thay cho phím khi chơi cảm ứng
+## Chữ thay cho phím khi chơi cảm ứng mà bố cục cảm ứng không có nút của action (bình thường vẽ biểu tượng nút)
 @export var touch_key_text: String = "Nút Lướt"
 ## Bài ghi vào sổ hướng dẫn khi cảnh chậm mở (không bật popup nhỏ vì chữ giữa màn đã đủ)
 @export var tutorial: TutorialData
@@ -31,6 +31,14 @@ signal closed
 @export_flags_3d_physics var wall_mask: int = 1
 @export_group("Hiện")
 @export var fade_time: float = 0.12
+@export_group("Cảm ứng")
+## Cạnh biểu tượng nút (px); ô tròn bao quanh lớn hơn theo lề
+@export var touch_icon_size: float = 64.0
+@export var touch_icon_padding: float = 14.0
+## Nền tối như nút trên màn để biểu tượng sáng màu nổi lên (ô phím bàn phím màu ngà sẽ làm chìm biểu tượng)
+@export var touch_fill_color: Color = Color(0.13, 0.12, 0.11, 0.95)
+@export var touch_ring_color: Color = Color(0.86, 0.74, 0.48, 1.0)
+@export var touch_ring_width: int = 3
 
 var _player: Player
 var _shown: int = 0
@@ -38,10 +46,14 @@ var _open: bool = false
 var _player_inside: bool = false
 ## Đã thấy phím lướt được thả kể từ lúc mở: đang giữ sẵn từ trước thì phải thả rồi bấm lại
 var _armed: bool = false
+var _key_style: StyleBox
+var _touch_style: StyleBoxFlat
+var _touch_icon: TextureRect
 
 @onready var _root: Control = $Root
 @onready var _key: Label = %Key
 @onready var _text: Label = %Text
+@onready var _key_box: PanelContainer = _key.get_parent() as PanelContainer
 
 
 func _ready() -> void:
@@ -49,6 +61,7 @@ func _ready() -> void:
 	hide()
 	set_process(false)
 	_text.text = prompt_text
+	_setup_touch_key()
 	var zone := _find_zone()
 	if zone:
 		zone.player_spawned.connect(func(player: Player) -> void: _player = player)
@@ -91,8 +104,7 @@ func _trigger(threat: Node3D) -> void:
 	if turn_sideways and is_instance_valid(threat):
 		_face_sideways(threat.global_position)
 	HitStop.begin_cinematic(self, time_scale)
-	var touch := TouchControls.is_touch_mode()
-	_key.text = touch_key_text if touch else TutorialData.get_action_key_name(action)
+	_apply_key_mode()
 	_root.modulate.a = 0.0
 	show()
 	create_tween().set_ignore_time_scale().tween_property(_root, ^"modulate:a", 1.0, fade_time)
@@ -110,6 +122,41 @@ func _close() -> void:
 	HitStop.end_cinematic(self)
 	hide()
 	closed.emit()
+
+
+func _setup_touch_key() -> void:
+	_key_style = _key_box.get_theme_stylebox(&"panel")
+	_touch_style = StyleBoxFlat.new()
+	_touch_style.bg_color = touch_fill_color
+	_touch_style.border_color = touch_ring_color
+	_touch_style.set_border_width_all(maxi(touch_ring_width, 0))
+	_touch_style.set_corner_radius_all(512)
+	_touch_style.set_content_margin_all(maxf(touch_icon_padding, 0.0))
+	_touch_style.anti_aliasing = true
+	_touch_icon = TextureRect.new()
+	_touch_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_touch_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_touch_icon.custom_minimum_size = Vector2.ONE * maxf(touch_icon_size, 1.0)
+	_touch_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_touch_icon.hide()
+	_key_box.add_child(_touch_icon)
+
+
+## Cảm ứng: ô tròn có biểu tượng nút; bố cục thiếu nút thì chữ touch_key_text; bàn phím: tên phím
+func _apply_key_mode() -> void:
+	var touch := TouchControls.is_touch_mode()
+	var icon: Texture2D = _touch_button_icon() if touch else null
+	_touch_icon.texture = icon
+	_touch_icon.visible = icon != null
+	_key.visible = icon == null
+	_key.text = touch_key_text if touch else TutorialData.get_action_key_name(action)
+	_key_box.add_theme_stylebox_override(&"panel", _touch_style if icon != null else _key_style)
+
+
+func _touch_button_icon() -> Texture2D:
+	var layout: TouchLayoutData = TouchControls.get_layout()
+	var button: TouchButtonData = layout.find_button(action) if layout != null else null
+	return button.icon if button != null else null
 
 
 func _face_sideways(threat_position: Vector3) -> void:
