@@ -8,26 +8,43 @@ var _arrows: Array[Node3D] = []
 var _clock: float = 0.0
 var _player: Node3D
 
+static var _shared_gold: StandardMaterial3D
+static var _shared_black: StandardMaterial3D
+static var _shared_halo: StandardMaterial3D
+static var _shared_inside: ArrayMesh
+static var _shared_outline: ArrayMesh
+static var _shared_glow: ArrayMesh
+
 func _ready() -> void:
 	_player = get_parent() as Node3D
 	top_level = true
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	var gold: StandardMaterial3D = _material(Color("ffe92a"))
-	var black: StandardMaterial3D = _material(Color("14140e"))
-	var halo: StandardMaterial3D = _material(Color(1,0.86,0.05,0.14)); halo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var inside: ArrayMesh = _chevrons(0.024)
-	var outline: ArrayMesh = _chevrons(0.038)
-	var glow: ArrayMesh = _chevrons(0.067)
 	for index: int in targets.size():
-		var arrow: Node3D = Node3D.new(); arrow.name = "To_"+targets[index].name; add_child(arrow)
-		for layer: int in 3:
-			var visual: MeshInstance3D = MeshInstance3D.new(); visual.mesh = [glow,outline,inside][layer]
-			visual.material_override = [halo,black,gold][layer]
-			visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			visual.position.y = 0.034+index*0.004+layer*0.001
-			arrow.add_child(visual)
+		var arrow: Node3D = create_chevron_arrow("To_"+targets[index].name, 0.034 + index * 0.004)
+		add_child(arrow)
 		_arrows.append(arrow); targets[index].navigation_changed.connect(_refresh)
 	_refresh()
+
+
+static func create_chevron_arrow(node_name: String, y_offset: float = 0.034) -> Node3D:
+	if _shared_gold == null:
+		_shared_gold = _material(Color("ffe92a"))
+		_shared_black = _material(Color("14140e"))
+		_shared_halo = _material(Color(1,0.86,0.05,0.14)); _shared_halo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_shared_inside = _chevrons(0.024)
+		_shared_outline = _chevrons(0.038)
+		_shared_glow = _chevrons(0.067)
+	var arrow: Node3D = Node3D.new(); arrow.name = node_name
+	var meshes: Array[ArrayMesh] = [_shared_glow, _shared_outline, _shared_inside]
+	var materials: Array[StandardMaterial3D] = [_shared_halo, _shared_black, _shared_gold]
+	for layer: int in 3:
+		var visual: MeshInstance3D = MeshInstance3D.new()
+		visual.mesh = meshes[layer]
+		visual.material_override = materials[layer]
+		visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		visual.position.y = y_offset + layer * 0.001
+		arrow.add_child(visual)
+	return arrow
 
 func _refresh() -> void:
 	var any: bool = false
