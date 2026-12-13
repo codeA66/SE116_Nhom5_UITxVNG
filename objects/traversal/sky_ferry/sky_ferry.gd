@@ -1,7 +1,7 @@
 class_name SkyFerry
 extends AnimatableBody3D
 ## Thuyền bay chở khách: ẩn ngoài trời cho tới khi cơ quan gọi (call_source) bật, bay theo approach_route tới bến,
-## đậu chờ; người chơi đứng trên boong đủ lâu thì tự cất cánh, chở theo travel_route tới bến mới và đậu lại.
+## đậu chờ tương tác lên thuyền rồi chở khách theo travel_route tới bến mới và đậu lại.
 ## Điểm cuối approach_route trùng điểm đầu travel_route (cùng hướng) để không xoay giật khi cất cánh.
 ## Mỗi thuyền chỉ nghe đúng cơ quan được gán: map có nhiều cặp trụ - thuyền không lẫn nhau.
 ## Hành vi theo FSM dạng node (objects/traversal/sky_ferry/states/).
@@ -33,11 +33,10 @@ var offset: float = 0.0
 var _bob_time: float = 0.0
 ## Hướng mũi hiện tại (mặt phẳng ngang), xoay dần về hướng đường bay
 var _heading: Vector3 = Vector3.FORWARD
-var _passengers: Array[Player] = []
 
 @onready var state_machine: StateMachine = $StateMachine
 @onready var _hull: CollisionShape3D = $Hull
-@onready var _deck: Area3D = $Deck
+@onready var _boarding_interaction: InteractableComponent = $BoardingInteraction
 @onready var _model: Node3D = $Model
 @onready var _passenger_hold: FerryPassenger = $FerryPassenger
 @onready var _animator: AnimationPlayer = _model.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -45,6 +44,7 @@ var _passengers: Array[Player] = []
 
 func _ready() -> void:
 	sync_to_physics = true
+	set_boarding_open(false)
 	if data == null or approach_route == null or travel_route == null:
 		push_error("%s thiếu SkyFerryData hoặc đường bay, thuyền bị tắt" % get_path())
 		set_physics_process(false)
@@ -56,8 +56,8 @@ func _ready() -> void:
 			state_machine.initial_state = first
 		else:
 			push_error("%s: không có state '%s'" % [get_path(), start_state])
-	_deck.body_entered.connect(_on_deck_entered)
-	_deck.body_exited.connect(_on_deck_exited)
+	_boarding_interaction.availability_check = _can_board
+	_boarding_interaction.interacted.connect(_on_boarding_interacted)
 	if call_source and call_source.has_signal(&"activated"):
 		call_source.connect(&"activated", _on_called)
 	else:
@@ -119,7 +119,6 @@ func hover(delta: float) -> void:
 func set_present(present: bool) -> void:
 	visible = present
 	_hull.set_deferred(&"disabled", not present)
-	_deck.set_deferred(&"monitoring", present)
 	if _animator and _animator.has_animation(&"FlyLoop"):
 		if present:
 			_animator.play(&"FlyLoop")
@@ -135,17 +134,13 @@ func set_berth_open(open: bool) -> void:
 	berth_blocker.visible = not open
 
 
-## Có người chơi đứng vững trên boong và sẵn sàng đi thuyền.
-func has_grounded_passenger() -> bool:
-	return _get_boarding_passenger() != null
+func set_boarding_open(open: bool) -> void:
+	_boarding_interaction.enabled = open
+	_boarding_interaction.set_deferred(&"monitorable", open)
 
 
-func try_board_passenger() -> bool:
-	var passenger := _get_boarding_passenger()
-	if passenger == null:
-		return false
-	_passenger_hold.board(passenger)
-	return true
+func has_passenger() -> bool:
+	return _passenger_hold.has_passenger()
 
 
 func release_passenger() -> void:
@@ -169,23 +164,21 @@ func notify_arrived() -> void:
 	arrived.emit()
 
 
-func _get_boarding_passenger() -> Player:
-	for passenger: Player in _passengers:
-		if is_instance_valid(passenger) and passenger.controls_enabled and passenger.is_physics_processing() \
-				and passenger.is_on_floor() and passenger.state_machine.current_state is PlayerGroundState:
-			return passenger
-	return null
+func _can_board(interactor: Node3D) -> bool:
+	var player := interactor as Player
+	return is_instance_valid(player) and player.controls_enabled and player.is_physics_processing() \
+		and not has_passenger()
 
 
 func _on_called() -> void:
 	(state_machine.current_state as SkyFerryState).on_called()
 
 
-func _on_deck_entered(body: Node3D) -> void:
-	if body is Player and not _passengers.has(body):
-		_passengers.append(body as Player)
+func _on_boarding_interacted(interactor: Node3D) -> void:
+	# Chờ player chạy xong tick vật lý đã nhận phím F trước khi đổi vị trí.
+	_board_passenger.call_deferred(interactor)
 
 
-func _on_deck_exited(body: Node3D) -> void:
-	if body is Player:
-		_passengers.erase(body as Player)
+func _board_passenger(interactor: Node3D) -> void:
+	if _boarding_interaction.can_interact(interactor):
+		_passenger_hold.board(interactor as Player)

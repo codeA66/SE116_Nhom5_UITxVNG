@@ -21,7 +21,7 @@ enum FareResult { PAID, INSUFFICIENT, ALREADY_CALLED, INVALID }
 @export var decline_option: String = "Thôi"
 @export var insufficient_line: String = "Cáo còn thiếu {missing} {currency}."
 @export var approaching_line: String = "Thuyền đang tới. Chờ ở mép bến nhé."
-@export var docked_line: String = "Thuyền đã cập bến. Lên boong là đi được."
+@export var docked_line: String = "Thuyền đã cập bến. Ra mép bến rồi chọn Vào thuyền."
 @export var departed_line: String = "Thuyền đã rời bến rồi."
 @export var unavailable_line: String = "Bến tạm ngừng nhận khách."
 ## Kể ngay sau khi gọi thuyền nếu người chơi chưa nghe đoạn này.

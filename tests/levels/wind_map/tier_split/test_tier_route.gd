@@ -15,6 +15,10 @@ const DASH: AbilityData = preload("res://abilities/dash/dash.tres")
 const FERRY_LANDING := &"zone_1_wind.t2.ferry_landing"
 const FERRY_INPUT_FRAMES: int = 18
 const FERRY_MAX_DRIFT: float = 0.03
+const FERRY_MIN_TURN_DEGREES: float = 15.0
+const FERRY_MAX_FACING_ERROR_DEGREES: float = 1.0
+const FERRY_PIER_OFFSET := Vector3(0.0, 0.6, 3.0)
+const FERRY_DECK_TEST_OFFSET := Vector3(0.55, 0.6, 0.45)
 const COURT_ARRIVAL := &"zone_1_wind.t3.court_arrival"
 const COURT_RETURN := &"zone_1_wind.t2.court_return"
 const BOSS_FLAGS: Array[StringName] = [&"level_1.secret_wolf_defeated", &"level_1.enc_bear_miniboss", &"level_1.monkey_king_defeated"]
@@ -124,6 +128,8 @@ func _ride_ferry() -> int:
 	if ferry == null:
 		_expect(false, "R3 có thuyền ở tier 1")
 		return -1
+	var boarding := ferry.get_node_or_null(^"BoardingInteraction") as InteractableComponent
+	_expect(boarding != null and not boarding.enabled, "R3 thuyền chưa tới thì chưa thể bấm Vào thuyền")
 	# Gọi thuyền = trả phí cho người lái đò (FerryFareService): đưa đủ tiền rồi trả như lúc chọn "Trả" trong hội thoại
 	var post: Node = ferry.get(&"call_source")
 	_expect(post != null and post.has_method(&"try_pay_fare"), "R3 có người lái đò nhận phí gọi thuyền")
@@ -135,15 +141,14 @@ func _ride_ferry() -> int:
 	if not await _until(func() -> bool: return machine.current_state.name == &"Waiting", 20000):
 		_expect(false, "R3 thuyền tới bến đón")
 		return -1
-	# Đứng lệch tâm để kiểm cả vị trí tương đối khi thuyền đổi hướng.
-	GameState.unlock_ability(DASH)
-	_teleport(ferry.to_global(Vector3(0.55, 0.6, 0.45)))
-	if not await _until(func() -> bool: return machine.current_state.name == &"Travelling", 12000):
-		_expect(false, "R3 thuyền cất cánh khi Foxy đứng trên boong")
+	if not await _board_ferry_from_pier(ferry, boarding):
 		return -1
-	await _check_ferry_passenger_lock(ferry)
-	var started := -1
+	if not await _until(func() -> bool: return machine.current_state.name == &"Travelling", 12000):
+		_expect(false, "R3 thuyền cất cánh sau khi Foxy bấm F")
+		return -1
 	var scene := _scene()
+	await _check_ferry_passenger_lock(ferry)
+	var started := Time.get_ticks_msec() if SceneManager.is_busy() else -1
 	var deadline := Time.get_ticks_msec() + 60000
 	while Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
@@ -154,26 +159,71 @@ func _ride_ferry() -> int:
 	return -1
 
 
+func _board_ferry_from_pier(ferry: SkyFerry, boarding: InteractableComponent) -> bool:
+	var player := _player()
+	# Đứng trên boong lâu hơn thời gian chờ để bắt lại lỗi tự khởi hành.
+	_teleport(ferry.to_global(FERRY_DECK_TEST_OFFSET))
+	await _frames(ceili(ferry.data.board_delay * Engine.physics_ticks_per_second) + FERRY_INPUT_FRAMES)
+	var still_docked := ferry.state_machine.current_state.name == &"Waiting" and not player.root_locked()
+	_expect(still_docked, "R3 thuyền vẫn chờ dù Foxy đã đứng trên boong")
+	if not still_docked or boarding == null:
+		return false
+	_teleport(ferry.global_position + FERRY_PIER_OFFSET)
+	var available := await _until(func() -> bool:
+		return player.interactor.current == boarding and player.state_machine.current_state is PlayerGroundState, 3000)
+	_expect(available and boarding.prompt_text == "Vào thuyền", "R3 hiện Vào thuyền khi Foxy đứng ở cầu bến")
+	if not available:
+		return false
+	GameState.unlock_ability(DASH)
+	var press := InputEventKey.new()
+	press.physical_keycode = KEY_F
+	press.pressed = true
+	Input.parse_input_event(press)
+	await _frames(4)
+	var release := InputEventKey.new()
+	release.physical_keycode = KEY_F
+	Input.parse_input_event(release)
+	var anchor := ferry.get_node(^"FerryPassenger") as Node3D
+	var docked_and_locked := ferry.state_machine.current_state.name == &"Waiting" and player.root_locked()
+	var drift := player.global_position.distance_to(anchor.global_position)
+	_expect(docked_and_locked and drift <= FERRY_MAX_DRIFT,
+		"R3 bấm F đưa Foxy vào giữa boong trước khi cất cánh (lệch %.3f m)" % drift)
+	return docked_and_locked
+
+
 func _check_ferry_passenger_lock(ferry: SkyFerry) -> void:
 	var player := _player()
-	var boarded_at := ferry.to_local(player.global_position)
+	var anchor := ferry.get_node(^"FerryPassenger") as Node3D
+	var initial_heading := ferry.global_basis.z
 	var max_drift: float = 0.0
+	var max_turn: float = 0.0
+	var max_facing_error: float = 0.0
 	var dashed: bool = false
 	var frames_checked: int = 0
 	Input.action_press(&"move_right")
 	Input.action_press(&"dash")
-	for _frame: int in range(FERRY_INPUT_FRAMES):
+	var deadline := Time.get_ticks_msec() + 20000
+	while Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
 		Input.action_release(&"dash")
-		if not is_instance_valid(player) or not is_instance_valid(ferry):
+		if not is_instance_valid(player) or not is_instance_valid(ferry) or SceneManager.is_busy() \
+				or ferry.state_machine.current_state.name != &"Travelling":
 			break
 		frames_checked += 1
-		max_drift = maxf(max_drift, ferry.to_local(player.global_position).distance_to(boarded_at))
+		if frames_checked == FERRY_INPUT_FRAMES:
+			Input.action_release(&"move_right")
+		var heading := ferry.global_basis.z
+		max_drift = maxf(max_drift, anchor.global_position.distance_to(player.global_position))
+		max_turn = maxf(max_turn, rad_to_deg(initial_heading.angle_to(heading)))
+		max_facing_error = maxf(max_facing_error, rad_to_deg(player.get_facing_direction().angle_to(heading)))
 		dashed = dashed or player.state_machine.current_state.name == PlayerState.DASH
 	Input.action_release(&"move_right")
-	_expect(frames_checked == FERRY_INPUT_FRAMES and not dashed and max_drift <= FERRY_MAX_DRIFT,
+	_expect(frames_checked >= FERRY_INPUT_FRAMES and not dashed and max_drift <= FERRY_MAX_DRIFT,
 		"R3 giữ vị trí trên boong khi bấm chạy và dash (%d frame, lệch %.3f m, dash=%s)"
 		% [frames_checked, max_drift, dashed])
+	_expect(max_turn >= FERRY_MIN_TURN_DEGREES and max_facing_error <= FERRY_MAX_FACING_ERROR_DEGREES,
+		"R3 Foxy nhìn về mũi thuyền qua khúc cua (thuyền xoay %.1f°, lệch hướng %.2f°)"
+		% [max_turn, max_facing_error])
 
 
 func _check_ferry_landing_controls() -> void:

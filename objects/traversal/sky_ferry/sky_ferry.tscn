@@ -10,12 +10,13 @@
 [ext_resource type="Script" path="res://objects/traversal/sky_ferry/states/arrived.gd" id="8_arrived"]
 [ext_resource type="Resource" path="res://resources/world/transport/sky_ferry/sky_ferry_default.tres" id="9_data"]
 [ext_resource type="Script" path="res://objects/traversal/sky_ferry/ferry_passenger.gd" id="10_passenger"]
+[ext_resource type="Script" path="res://components/core/interaction/interactable_component.gd" id="11_interact"]
 
 [sub_resource type="BoxShape3D" id="HullShape"]
 size = Vector3(2.3, 0.45, 4.6)
 
-[sub_resource type="BoxShape3D" id="DeckShape"]
-size = Vector3(2.1, 1.6, 4.3)
+[sub_resource type="BoxShape3D" id="BoardingShape"]
+size = Vector3(3.2, 1.6, 4.6)
 
 [node name="SkyFerry" type="AnimatableBody3D"]
 collision_mask = 0
@@ -28,19 +29,26 @@ shape = SubResource("HullShape")
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
 
-[node name="Deck" type="Area3D" parent="."]
-collision_layer = 0
-collision_mask = 2
-monitorable = false
+[node name="BoardingInteraction" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("11_interact")
+prompt_text = "Vào thuyền"
+prompt_offset = Vector3(0, 1.2, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Deck"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BoardingInteraction"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
-shape = SubResource("DeckShape")
+shape = SubResource("BoardingShape")
 
 [node name="FerryPassenger" type="RemoteTransform3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 update_rotation = false
 update_scale = false
 script = ExtResource("10_passenger")
+
+[node name="Facing" type="RemoteTransform3D" parent="FerryPassenger"]
+update_position = false
+update_scale = false
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("3_fsm")
