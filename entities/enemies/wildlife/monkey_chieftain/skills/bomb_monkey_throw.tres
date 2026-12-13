@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BombMonkeyThrowSkillData" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/skills/bomb_monkey_throw_skill_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+skill_id = &"bomb_monkey_throw"
+state = &"BombMonkeyThrow"
+cooldown = 5.0
+minimum_range = 2.5
+maximum_range = 26.0
+windup_end = 0.95
+track_during_windup = true
+melee_enabled = false
+use_attack_cooldown = true
+cooldown_affected_by_buff = true
+animation = &"Extra/Monkey_Chieftain_Bomb_Throw_1H"
+anim_speed = 1.0
+damage = 2
+damage_type = 1
+knockback = 14.0
+hitstop = 0.05
+duration = 1.85
+summon_time = 0.10
+indicator_lead_time = 0.85
+release_time = 1.22
+explosion_radius = 3.2
+arc_height = 6.2
+flight_time = 0.95
+aim_lead_time = 0.22
+windup_track_speed = 5.5
+knockback_impulse = 14.0
