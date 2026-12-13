@@ -12,6 +12,9 @@ extends Node
 ## TC06 Nhặt cung, bắn khi hết năng lượng -> có bài energy; chém bù nhìn -> năng lượng tăng; bắn trúng bia -> cổng 5 mở.
 ## TC07 Chạm miếu -> máu đầy, có bài checkpoint, chưa có checkpoint lưu.
 ## TC08 Chết ở chặng 6 -> hồi sinh ở miếu, không tải lại khu, cổng 1-5 vẫn mở.
+## TC10 Dòng mục tiêu: đầu khu là "Đi tới cổng đá", trước khi nhặt kiếm có mũi tên trên kiếm, nhặt xong sang chém bù nhìn.
+## TC11 Tia khoá lần đầu: thời gian chậm, hiện "Lướt né!"; bấm lướt thì thời gian chạy lại. Lần 2 không chậm.
+## TC12 Lính canh vung đòn lần đầu: chậm + hiện chữ, bấm lướt thì chạy lại.
 ## TC09 Hạ 2 lính -> cổng cuối mở -> đi vào lối ra -> sang Hub với kiếm + cung, có tutorial.done.
 
 const DEADLINE_MS: int = 300_000
@@ -48,6 +51,8 @@ func _run() -> void:
 	choice.get_learn_button().pressed.emit()
 	await _frames(5)
 	_check(GameState.has_tutorial(&"movement"), "TC01 chọn Học thì mở bài movement")
+	var track := _zone.get_node(^"ObjectiveTrack") as ObjectiveTrack
+	_check(track.get_current() != null and track.get_current().name == &"WalkToGate", "TC10 mục tiêu đầu là đi tới cổng")
 
 	# TC02
 	await _walk_to(Vector3(0, 0, -3.6))
@@ -56,9 +61,11 @@ func _run() -> void:
 	# TC03
 	await _walk_to(Vector3(0, 0, -7.5))
 	await _walk_to(Vector3(-2.5, 0, -9.0))
+	_check(track.get_current().name == &"TakeSword" and track.get_marker().visible, "TC10 mục tiêu nhặt kiếm có mũi tên")
 	await _press(&"interact")
 	await _wait(2.5)
 	_check(GameState.get_weapon_in_slot(WeaponData.Slot.SWORD) != null, "TC03 nhặt được kiếm")
+	_check(track.get_current().name == &"HitDummy", "TC10 nhặt xong thì sang chém bù nhìn")
 	var dummy := _zone.get_node(^"Stage2/Dummy") as Node3D
 	await _walk_to(dummy.global_position + Vector3(0, 0, 1.4))
 	var step2 := _zone.get_node(^"Stage2/Step") as CourseStep
@@ -77,6 +84,9 @@ func _run() -> void:
 	var hp := _player.health.current_health
 	var statue := _zone.get_node(^"Stage3/Statue") as LaserStatue
 	var step3 := _zone.get_node(^"Stage3/Step") as CourseStep
+	var slow_beam := _zone.get_node(^"SlowMoBeam") as SlowMoDashPrompt
+	var slow_count: Array[int] = [0]
+	slow_beam.opened.connect(func() -> void: slow_count[0] += 1)
 	var drill_deadline := Time.get_ticks_msec() + 45_000
 	while not step3.is_active() and Time.get_ticks_msec() < drill_deadline:
 		var locked: Array[bool] = [false]
@@ -92,9 +102,18 @@ func _run() -> void:
 		# Lướt về phía giữa hành lang để không đâm tường
 		if side.dot(Vector3(0, 0, -26.0) - _player.global_position) < 0.0:
 			side = -side
-		_player.face_instantly(side)
+		await get_tree().process_frame
+		if slow_beam.is_open():
+			_check(Engine.time_scale < 0.2, "TC11 tia khoá lần đầu thì thời gian chậm")
+			await _wait(0.6)
+			_check(slow_beam.is_open(), "TC11 chưa bấm thì vẫn chờ")
+		else:
+			_player.face_instantly(side)
 		await _press(&"dash")
+		await get_tree().process_frame
+		_check(not slow_beam.is_open() and Engine.time_scale == 1.0, "TC11 bấm lướt thì thời gian chạy lại")
 		await _wait(statue.data.sweep_time + 0.4)
+	_check(slow_count[0] == 1, "TC11 chỉ chậm lần đầu (%d lần)" % slow_count[0])
 	_check(step3.is_active(), "TC04 lướt né đủ 2 lần (đếm %d)" % step3.count)
 	_check(_player.health.current_health == hp, "TC04 máu không đổi (%d -> %d)" % [hp, _player.health.current_health])
 	_check(await _gate_opens("Stage3"), "TC04 cổng 3 mở")
@@ -102,6 +121,14 @@ func _run() -> void:
 	# TC05
 	await _walk_to(Vector3(0, 0, -32.5))
 	await _walk_to(Vector3(0, 0, -37.0))
+	var slow_guard := _zone.get_node(^"SlowMoGuard") as SlowMoDashPrompt
+	await _until(func() -> bool: return slow_guard.is_open(), 900)
+	_check(slow_guard.is_open() and Engine.time_scale < 0.2, "TC12 lính vung đòn lần đầu thì thời gian chậm")
+	await _wait(0.5)
+	await _press(&"dash")
+	await get_tree().process_frame
+	_check(not slow_guard.is_open() and Engine.time_scale == 1.0, "TC12 bấm lướt thì thời gian chạy lại")
+	await _wait(1.0)
 	var hit: Array[bool] = [false]
 	_player.health.damaged.connect(func(_a: int) -> void: hit[0] = true, CONNECT_ONE_SHOT)
 	await _until(func() -> bool: return hit[0], 900)
@@ -285,7 +312,7 @@ func _frames(count: int) -> void:
 
 
 func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
+	await get_tree().create_timer(seconds, true, false, true).timeout
 
 
 func _wait_zone(expected: String) -> bool:
