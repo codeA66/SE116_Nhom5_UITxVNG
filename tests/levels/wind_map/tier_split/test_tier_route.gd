@@ -11,7 +11,10 @@ const TIER_1 := "res://levels/zone_1_wind/level_1/tiers/tier_1.tscn"
 const TIER_2 := "res://levels/zone_1_wind/level_1/tiers/tier_2.tscn"
 const TIER_3 := "res://levels/zone_1_wind/level_1/tiers/tier_3.tscn"
 const LEGACY := "res://levels/zone_1_wind/level_1/level_1.tscn"
+const DASH: AbilityData = preload("res://abilities/dash/dash.tres")
 const FERRY_LANDING := &"zone_1_wind.t2.ferry_landing"
+const FERRY_INPUT_FRAMES: int = 18
+const FERRY_MAX_DRIFT: float = 0.03
 const COURT_ARRIVAL := &"zone_1_wind.t3.court_arrival"
 const COURT_RETURN := &"zone_1_wind.t2.court_return"
 const BOSS_FLAGS: Array[StringName] = [&"level_1.secret_wolf_defeated", &"level_1.enc_bear_miniboss", &"level_1.monkey_king_defeated"]
@@ -71,6 +74,8 @@ func _run() -> void:
 	var ferry := _scene().get_node_or_null(^"Rooms/Tier1/Room10Tier2Gate/SkyFerry") as Node3D
 	_expect(ferry != null and ferry.visible and (ferry.get(&"state_machine") as StateMachine).current_state.name == &"Arrived",
 		"R3 thuyền đậu sẵn ở bến đáp")
+	if _zone_path() == TIER_2:
+		await _check_ferry_landing_controls()
 	var tier2_zone := _scene().get_node_or_null(^"Tier2Zone") as TierZone
 	if tier2_zone and tier2_zone.sun:
 		_expect(is_equal_approx(tier2_zone.sun.light_energy, tier2_zone.inside_sun_energy), "R3 ánh sáng tier 2 đúng ngay khi màn sáng")
@@ -115,7 +120,7 @@ func _run() -> void:
 # ---------- Các bước ----------
 
 func _ride_ferry() -> int:
-	var ferry := _scene().find_child("SkyFerry", true, false) as Node3D
+	var ferry := _scene().find_child("SkyFerry", true, false) as SkyFerry
 	if ferry == null:
 		_expect(false, "R3 có thuyền ở tier 1")
 		return -1
@@ -126,12 +131,17 @@ func _ride_ferry() -> int:
 		var currency := post.get(&"currency") as CurrencyData
 		GameState.add_currency(currency.id, int(post.get(&"price")))
 		_expect(post.call(&"try_pay_fare") == FerryFareService.FareResult.PAID, "R3 trả phí gọi thuyền")
-	var machine := ferry.get(&"state_machine") as StateMachine
+	var machine := ferry.state_machine
 	if not await _until(func() -> bool: return machine.current_state.name == &"Waiting", 20000):
 		_expect(false, "R3 thuyền tới bến đón")
 		return -1
-	# Đứng giữa boong
-	_teleport(ferry.global_position + Vector3(0, 0.6, 0))
+	# Đứng lệch tâm để kiểm cả vị trí tương đối khi thuyền đổi hướng.
+	GameState.unlock_ability(DASH)
+	_teleport(ferry.to_global(Vector3(0.55, 0.6, 0.45)))
+	if not await _until(func() -> bool: return machine.current_state.name == &"Travelling", 12000):
+		_expect(false, "R3 thuyền cất cánh khi Foxy đứng trên boong")
+		return -1
+	await _check_ferry_passenger_lock(ferry)
 	var started := -1
 	var scene := _scene()
 	var deadline := Time.get_ticks_msec() + 60000
@@ -142,6 +152,38 @@ func _ride_ferry() -> int:
 		if _scene() != scene and not SceneManager.is_busy() and _zone_ready():
 			return Time.get_ticks_msec() - started
 	return -1
+
+
+func _check_ferry_passenger_lock(ferry: SkyFerry) -> void:
+	var player := _player()
+	var boarded_at := ferry.to_local(player.global_position)
+	var max_drift: float = 0.0
+	var dashed: bool = false
+	var frames_checked: int = 0
+	Input.action_press(&"move_right")
+	Input.action_press(&"dash")
+	for _frame: int in range(FERRY_INPUT_FRAMES):
+		await get_tree().physics_frame
+		Input.action_release(&"dash")
+		if not is_instance_valid(player) or not is_instance_valid(ferry):
+			break
+		frames_checked += 1
+		max_drift = maxf(max_drift, ferry.to_local(player.global_position).distance_to(boarded_at))
+		dashed = dashed or player.state_machine.current_state.name == PlayerState.DASH
+	Input.action_release(&"move_right")
+	_expect(frames_checked == FERRY_INPUT_FRAMES and not dashed and max_drift <= FERRY_MAX_DRIFT,
+		"R3 giữ vị trí trên boong khi bấm chạy và dash (%d frame, lệch %.3f m, dash=%s)"
+		% [frames_checked, max_drift, dashed])
+
+
+func _check_ferry_landing_controls() -> void:
+	var player := _player()
+	var before := player.global_position
+	Input.action_press(&"move_forward")
+	await _frames(FERRY_INPUT_FRAMES)
+	Input.action_release(&"move_forward")
+	var walked: float = Vector2(player.global_position.x - before.x, player.global_position.z - before.z).length()
+	_expect(player.controls_enabled and walked > FERRY_MAX_DRIFT, "R3 Foxy đi bộ được sau khi cập bến (%.3f m)" % walked)
 
 
 func _walk_until_zone(action: StringName, target: String) -> int:

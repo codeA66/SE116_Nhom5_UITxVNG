@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://objects/traversal/sky_ferry/states/travelling.gd" id="7_travel"]
 [ext_resource type="Script" path="res://objects/traversal/sky_ferry/states/arrived.gd" id="8_arrived"]
 [ext_resource type="Resource" path="res://resources/world/transport/sky_ferry/sky_ferry_default.tres" id="9_data"]
+[ext_resource type="Script" path="res://objects/traversal/sky_ferry/ferry_passenger.gd" id="10_passenger"]
 
 [sub_resource type="BoxShape3D" id="HullShape"]
 size = Vector3(2.3, 0.45, 4.6)
@@ -35,6 +36,11 @@ monitorable = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Deck"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 shape = SubResource("DeckShape")
+
+[node name="FerryPassenger" type="RemoteTransform3D" parent="."]
+update_rotation = false
+update_scale = false
+script = ExtResource("10_passenger")
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("3_fsm")

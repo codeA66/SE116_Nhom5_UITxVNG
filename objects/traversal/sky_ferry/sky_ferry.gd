@@ -39,6 +39,7 @@ var _passengers: Array[Player] = []
 @onready var _hull: CollisionShape3D = $Hull
 @onready var _deck: Area3D = $Deck
 @onready var _model: Node3D = $Model
+@onready var _passenger_hold: FerryPassenger = $FerryPassenger
 @onready var _animator: AnimationPlayer = _model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 
 
@@ -134,12 +135,21 @@ func set_berth_open(open: bool) -> void:
 	berth_blocker.visible = not open
 
 
-## Có người chơi đứng vững trên boong
+## Có người chơi đứng vững trên boong và sẵn sàng đi thuyền.
 func has_grounded_passenger() -> bool:
-	for p in _passengers:
-		if is_instance_valid(p) and p.is_on_floor():
-			return true
-	return false
+	return _get_boarding_passenger() != null
+
+
+func try_board_passenger() -> bool:
+	var passenger := _get_boarding_passenger()
+	if passenger == null:
+		return false
+	_passenger_hold.board(passenger)
+	return true
+
+
+func release_passenger() -> void:
+	_passenger_hold.release()
 
 
 ## State gọi khi chuyển trạng thái: signal phát từ chính class khai báo nó
@@ -157,6 +167,14 @@ func notify_departed() -> void:
 
 func notify_arrived() -> void:
 	arrived.emit()
+
+
+func _get_boarding_passenger() -> Player:
+	for passenger: Player in _passengers:
+		if is_instance_valid(passenger) and passenger.controls_enabled and passenger.is_physics_processing() \
+				and passenger.is_on_floor() and passenger.state_machine.current_state is PlayerGroundState:
+			return passenger
+	return null
 
 
 func _on_called() -> void:

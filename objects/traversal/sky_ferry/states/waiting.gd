@@ -20,7 +20,7 @@ func physics_update(delta: float) -> void:
 	ferry.hover(delta)
 	if ferry.has_grounded_passenger():
 		_board_time += delta
-		if _board_time >= ferry.data.board_delay:
+		if _board_time >= ferry.data.board_delay and ferry.try_board_passenger():
 			state_machine.transition_to(TRAVELLING)
 	else:
 		_board_time = 0.0
