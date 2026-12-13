@@ -26,7 +26,7 @@ func _ready() -> void:
 	_setup.call_deferred()
 
 func _setup() -> void:
-	reward.set_available(false); display.text = "VƯỜN KÝ ỨC\nF · Đọc cột hướng dẫn"
+	reward.set_available(false); display.text = tr("VƯỜN KÝ ỨC\nF · Đọc cột hướng dẫn")
 
 func is_cleared() -> bool:
 	return completed
@@ -47,28 +47,28 @@ func _next_round() -> void:
 func replay() -> void:
 	if not started or completed: return
 	_generation += 1; var token: int = _generation; accepting = false; progress = 0
-	display.text = "VÒNG %d / %d\nQuan sát nhịp sáng"%[round_index,rounds]
+	display.text = tr("VÒNG %d / %d\nQuan sát nhịp sáng") % [round_index, rounds]
 	await get_tree().create_timer(0.8,false).timeout
 	for index: int in sequence:
 		if token!=_generation or completed: return
 		pads[index].pulse()
 		await get_tree().create_timer(maxf(flash_interval,0.1),false).timeout
 	if token!=_generation or completed: return
-	accepting = true; display.text = "Lặp lại nhịp sáng\n0 / %d"%sequence.size()
+	accepting = true; display.text = tr("Lặp lại nhịp sáng\n%d / %d") % [0, sequence.size()]
 
 func _step(index: int) -> void:
 	if not accepting or completed: return
 	pads[index].pulse()
 	if index!=sequence[progress]:
-		accepting = false; display.text = "Sai nhịp — xem lại!"
+		accepting = false; display.text = tr("Sai nhịp — xem lại!")
 		await get_tree().create_timer(0.8,false).timeout; replay(); return
-	progress += 1; display.text = "Lặp lại nhịp sáng\n%d / %d"%[progress,sequence.size()]
+	progress += 1; display.text = tr("Lặp lại nhịp sáng\n%d / %d") % [progress, sequence.size()]
 	if progress < sequence.size(): return
 	accepting = false
 	if round_index < rounds:
-		display.text = "Đúng rồi!"; await get_tree().create_timer(0.8,false).timeout; _next_round()
+		display.text = tr("Đúng rồi!"); await get_tree().create_timer(0.8,false).timeout; _next_round()
 	else:
-		completed = true; display.text = "KÝ ỨC ĐÃ THỨC TỈNH"
+		completed = true; display.text = tr("KÝ ỨC ĐÃ THỨC TỈNH")
 		if is_instance_valid(_saved_camera) and _camera.is_current(): _saved_camera.make_current()
 		GardenCombatEffects.confetti(get_parent(),global_position+Vector3.UP)
 		GardenRewards.offering(reward)

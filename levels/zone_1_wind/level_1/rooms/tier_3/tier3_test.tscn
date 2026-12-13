@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://djvbb7mb4v7go" path="res://levels/zone_1_wind/level_1/rooms/tier_3/test_runtime/tier3_test.gd" id="1_26uee"]
 [ext_resource type="Material" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_vertex_color.tres" id="2_28l43"]
+[ext_resource type="ArrayMesh" path="res://assets/models/map_wind/tier_3_monkey_garden/ground/dirt_bed_mesh.tres" id="dirt_bed_mesh"]
+[ext_resource type="PackedScene" path="res://objects/world/monkey_garden/expansion/ui/banana_reflect_guide_view.tscn" id="banana_reflect_guide"]
 [ext_resource type="Script" uid="uid://dry06msc4wxhy" path="res://components/feedback/editable_floor/garden_geometry_batch.gd" id="2_xlbps"]
 [ext_resource type="Script" uid="uid://wwqtknl1ru1l" path="res://components/feedback/editable_floor/editable_floor.gd" id="3_3r4vj"]
 [ext_resource type="Script" uid="uid://bvquibhk8pav8" path="res://components/feedback/room_cutaway/room_cutaway.gd" id="3_4n1nt"]
@@ -29,6 +31,7 @@
 [ext_resource type="Script" uid="uid://kxfld7qttmo4" path="res://entities/enemies/wildlife/_shared/wild_enemy_data.gd" id="13_d634k"]
 [ext_resource type="Script" uid="uid://spirok3yst3w" path="res://entities/enemies/wildlife/_shared/skills/enemy_skill_data.gd" id="14_wv64g"]
 [ext_resource type="Resource" uid="uid://cj61nrmytg1l6" path="res://entities/enemies/wildlife/monkey_chieftain/skills/boulder_throw.tres" id="15_4kcwx"]
+[ext_resource type="Resource" path="res://entities/enemies/wildlife/monkey_chieftain/skills/bomb_monkey_throw.tres" id="bomb_throw_res"]
 [ext_resource type="Script" uid="uid://bdnbtc3phl0b" path="res://objects/world/monkey_garden/expansion/rooms/trap_garden/trap_garden_challenge.gd" id="15_7i1ge"]
 [ext_resource type="Script" uid="uid://dyg4y85fdu61s" path="res://objects/world/monkey_garden/expansion/items/banana_item_pickup.gd" id="16_m38c1"]
 [ext_resource type="Script" uid="uid://c5y4xguaasowf" path="res://objects/world/monkey_garden/expansion/rooms/common/garden_switch.gd" id="17_q1nrv"]
@@ -128,7 +131,7 @@ shader_parameter/stone = true
 shader_parameter/range_only = false
 shader_parameter/earth_color = Color(0.22, 0.17, 0.12, 1)
 shader_parameter/stone_color = Color(0.31, 0.3, 0.23, 1)
-shader_parameter/dirt_layout = 0
+shader_parameter/dirt_layout = 1
 shader_parameter/room_origin = Vector2(0, -32)
 shader_parameter/map_offset = Vector2(0, 0)
 shader_parameter/room_half_size = Vector2(48, 24)
@@ -397,7 +400,7 @@ walk_animation = &"Gorilla_Locomotion"
 run_animation = &"Gorilla_Quadrupedal_Run_Fast"
 alert_animation = &"Gorilla_ChestBeat_Roar"
 model_scale = 0.504
-skills = Array[ExtResource("14_wv64g")]([ExtResource("11_c71ql"), ExtResource("15_4kcwx")])
+skills = Array[ExtResource("14_wv64g")]([ExtResource("11_c71ql"), ExtResource("15_4kcwx"), ExtResource("bomb_throw_res")])
 advance_on_cooldown = true
 approach_stop_distance = 1.4
 display_name = "Monkey Chieftain"
@@ -2147,7 +2150,7 @@ shader_parameter/stone = true
 shader_parameter/range_only = false
 shader_parameter/earth_color = Color(0.22, 0.17, 0.12, 1)
 shader_parameter/stone_color = Color(0.31, 0.3, 0.23, 1)
-shader_parameter/dirt_layout = 5
+shader_parameter/dirt_layout = 1
 shader_parameter/room_origin = Vector2(64, -8)
 shader_parameter/map_offset = Vector2(0, 0)
 shader_parameter/room_half_size = Vector2(16, 16)
@@ -6865,6 +6868,228 @@ shape = SubResource("BoxShape3D_ok87b")
 
 [node name="Decoration" type="Node3D" parent="Rooms/BossRoom" unique_id=1782478946]
 
+[node name="DirtBed_Throne" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000001]
+transform = Transform3D(4.4, 0, 0, 0, 1, 0, 0, 0, 3.1, 0, 0, -15.6)
+cast_shadow = 0
+mesh = ExtResource("dirt_bed_mesh")
+[node name="Totem_ThroneL" parent="Rooms/BossRoom/Decoration" unique_id=2100000002 instance=ExtResource("26_ge0sf")]
+transform = Transform3D(1.07661, 0, -0.308714, 0, 1.12, 0, 0.308714, 0, 1.07661, -4.8, 0, -13.2)
+[node name="Totem_ThroneR" parent="Rooms/BossRoom/Decoration" unique_id=2100000003 instance=ExtResource("26_ge0sf")]
+transform = Transform3D(1.07661, 0, 0.308714, 0, 1.12, 0, -0.308714, 0, 1.07661, 4.8, 0, -13.2)
+[node name="Drum_ThroneL" parent="Rooms/BossRoom/Decoration" unique_id=2100000004 instance=ExtResource("26_j81bt")]
+transform = Transform3D(0.973543, 0, -0.393337, 0, 1.05, 0, 0.393337, 0, 0.973543, -7.8, 0, -14.2)
+[node name="Drum_ThroneR" parent="Rooms/BossRoom/Decoration" unique_id=2100000005 instance=ExtResource("26_j81bt")]
+transform = Transform3D(0.973543, 0, 0.393337, 0, 1.05, 0, -0.393337, 0, 0.973543, 7.8, 0, -14.2)
+[node name="SpearRack_NorthL" parent="Rooms/BossRoom/Decoration" unique_id=2100000006 instance=ExtResource("27_f6yuf")]
+transform = Transform3D(1.03405, 0, -0.182331, 0, 1.05, 0, 0.182331, 0, 1.03405, -14.2, 0, -17.2)
+[node name="SpearRack_NorthR" parent="Rooms/BossRoom/Decoration" unique_id=2100000007 instance=ExtResource("27_f6yuf")]
+transform = Transform3D(1.03405, 0, 0.182331, 0, 1.05, 0, -0.182331, 0, 1.03405, 14.2, 0, -17.2)
+[node name="Roots_ThroneL" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000008]
+transform = Transform3D(1.08757, 0, -0.507142, 0, 1.1, 0, 0.507142, 0, 1.08757, -4.2, 0.055, -16.5)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/Roots_ThroneL" unique_id=2100000009]
+[node name="Body_Roots_ThroneL" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/Roots_ThroneL/Model" unique_id=2100000010]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_7i7yf")
+[node name="Roots_ThroneR" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000011]
+transform = Transform3D(0.982982, 0, 0.688292, 0, 1.1, 0, -0.688292, 0, 0.982982, 4.2, 0.055, -16.5)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/Roots_ThroneR" unique_id=2100000012]
+[node name="Body_Roots_ThroneR" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/Roots_ThroneR/Model" unique_id=2100000013]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_7i7yf")
+[node name="Moss_ThroneL" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000014]
+transform = Transform3D(1.27159, 0, -0.270285, 0, 1, 0, 0.270285, 0, 1.27159, -6, 0.055, -15.8)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/Moss_ThroneL" unique_id=2100000015]
+[node name="Body_Moss_ThroneL" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/Moss_ThroneL/Model" unique_id=2100000016]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_crxkm")
+[node name="Moss_ThroneR" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000017]
+transform = Transform3D(1.23637, 0, 0.401722, 0, 1, 0, -0.401722, 0, 1.23637, 6, 0.055, -15.8)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/Moss_ThroneR" unique_id=2100000018]
+[node name="Body_Moss_ThroneR" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/Moss_ThroneR/Model" unique_id=2100000019]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_crxkm")
+[node name="Banner_ThroneL" parent="Rooms/BossRoom/Decoration" unique_id=2100000020 instance=ExtResource("19_2piki")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -16, 0, -16.2)
+[node name="Banner_ThroneR" parent="Rooms/BossRoom/Decoration" unique_id=2100000021 instance=ExtResource("19_2piki")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 16, 0, -16.2)
+[node name="Banner_HighL" parent="Rooms/BossRoom/Decoration" unique_id=2100000022 instance=ExtResource("19_2piki")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -26, 0, -16.2)
+[node name="Banner_HighR" parent="Rooms/BossRoom/Decoration" unique_id=2100000023 instance=ExtResource("19_2piki")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 26, 0, -16.2)
+[node name="Pillar_WingL" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000024]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -30, 0, -19.5)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/Pillar_WingL" unique_id=2100000025]
+[node name="Body_Pillar_WingL" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/Pillar_WingL/Model" unique_id=2100000026]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_h7wtj")
+[node name="Collision" type="CollisionShape3D" parent="Rooms/BossRoom/Decoration/Pillar_WingL" unique_id=2100000027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("CylinderShape3D_lb7qh")
+[node name="Pillar_WingR" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000028]
+transform = Transform3D(-1.1, 0, 0, 0, 1.1, 0, 0, 0, -1.1, 30, 0, -19.5)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/Pillar_WingR" unique_id=2100000029]
+[node name="Body_Pillar_WingR" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/Pillar_WingR/Model" unique_id=2100000030]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_h7wtj")
+[node name="Collision" type="CollisionShape3D" parent="Rooms/BossRoom/Decoration/Pillar_WingR" unique_id=2100000031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("CylinderShape3D_lb7qh")
+[node name="SupplyCart_WingL" parent="Rooms/BossRoom/Decoration" unique_id=2100000032 instance=ExtResource("25_77n63")]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, -38.8, 0, -15.2)
+[node name="SupplyCart_WingR" parent="Rooms/BossRoom/Decoration" unique_id=2100000033 instance=ExtResource("25_77n63")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 38.8, 0, -15.2)
+[node name="DirtBed_NW" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000034]
+transform = Transform3D(4.36633, 0, -0.870919, 0, 1, 0, 1.08865, 0, 3.49306, -42.2, 0, -19.2)
+cast_shadow = 0
+mesh = ExtResource("dirt_bed_mesh")
+[node name="GoldenCrown_NW" parent="Rooms/BossRoom/Decoration" unique_id=2100000035 instance=ExtResource("22_5aeon")]
+transform = Transform3D(0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, 0.819152, -43.2, 0.04, -19.2)
+[node name="BananaFruiting_NW" parent="Rooms/BossRoom/Decoration" unique_id=2100000036 instance=ExtResource("23_bpeuh")]
+transform = Transform3D(0.422618, 0, -0.906308, 0, 1, 0, 0.906308, 0, 0.422618, -39.2, 0.04, -20.5)
+[node name="Bush_NW" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000037]
+transform = Transform3D(0.842649, 0, -0.707066, 0, 1, 0, 0.707066, 0, 0.842649, -44.2, 0.03, -15.2)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/Bush_NW" unique_id=2100000038]
+[node name="Body_Bush_NW" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/Bush_NW/Model" unique_id=2100000039]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_m3637")
+[node name="Roots_NW" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000040]
+transform = Transform3D(1.03366, 0, 0.376222, 0, 1, 0, -0.376222, 0, 1.03366, -40.8, 0.055, -17.5)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/Roots_NW" unique_id=2100000041]
+[node name="Body_Roots_NW" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/Roots_NW/Model" unique_id=2100000042]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_7i7yf")
+[node name="DirtBed_NE" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000043]
+transform = Transform3D(4.36633, 0, 0.870919, 0, 1, 0, -1.08865, 0, 3.49306, 42.2, 0, -19.2)
+cast_shadow = 0
+mesh = ExtResource("dirt_bed_mesh")
+[node name="GoldenCrown_NE" parent="Rooms/BossRoom/Decoration" unique_id=2100000044 instance=ExtResource("22_5aeon")]
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, 43.2, 0.04, -19.2)
+[node name="BananaFruiting_NE" parent="Rooms/BossRoom/Decoration" unique_id=2100000045 instance=ExtResource("23_bpeuh")]
+transform = Transform3D(0.422618, 0, 0.906308, 0, 1, 0, -0.906308, 0, 0.422618, 39.2, 0.04, -20.5)
+[node name="Bush_NE" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000046]
+transform = Transform3D(0.842649, 0, 0.707066, 0, 1, 0, -0.707066, 0, 0.842649, 44.2, 0.03, -15.2)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/Bush_NE" unique_id=2100000047]
+[node name="Body_Bush_NE" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/Bush_NE/Model" unique_id=2100000048]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_m3637")
+[node name="Roots_NE" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000049]
+transform = Transform3D(1.03366, 0, -0.376222, 0, 1, 0, 0.376222, 0, 1.03366, 40.8, 0.055, -17.5)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/Roots_NE" unique_id=2100000050]
+[node name="Body_Roots_NE" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/Roots_NE/Model" unique_id=2100000051]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_7i7yf")
+[node name="DirtBed_SW" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000052]
+transform = Transform3D(3.94671, 0, 1.16287, 0, 1, 0, -1.43648, 0, 3.19495, -42.5, 0, 19.2)
+cast_shadow = 0
+mesh = ExtResource("dirt_bed_mesh")
+[node name="BananaFruiting_SW" parent="Rooms/BossRoom/Decoration" unique_id=2100000053 instance=ExtResource("23_bpeuh")]
+transform = Transform3D(-0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, -0.5, -43.4, 0.04, 19)
+[node name="BananaYoung_SW" parent="Rooms/BossRoom/Decoration" unique_id=2100000054 instance=ExtResource("24_bpeuh")]
+transform = Transform3D(-0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, -0.819152, -39.4, 0.04, 20.4)
+[node name="Moss_SW" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000055]
+transform = Transform3D(1.14127, 0, -0.37082, 0, 1, 0, 0.37082, 0, 1.14127, -41, 0.055, 18)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/Moss_SW" unique_id=2100000056]
+[node name="Body_Moss_SW" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/Moss_SW/Model" unique_id=2100000057]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_crxkm")
+[node name="Drum_SW" parent="Rooms/BossRoom/Decoration" unique_id=2100000058 instance=ExtResource("26_j81bt")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -37.2, 0, 21)
+[node name="SpearRack_SW" parent="Rooms/BossRoom/Decoration" unique_id=2100000059 instance=ExtResource("27_f6yuf")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44.8, 0, 11.8)
+[node name="DirtBed_SE" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000060]
+transform = Transform3D(3.94671, 0, -1.16287, 0, 1, 0, 1.43648, 0, 3.19495, 42.5, 0, 19.2)
+cast_shadow = 0
+mesh = ExtResource("dirt_bed_mesh")
+[node name="BananaFruiting_SE" parent="Rooms/BossRoom/Decoration" unique_id=2100000061 instance=ExtResource("23_bpeuh")]
+transform = Transform3D(-0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, -0.5, 43.4, 0.04, 19)
+[node name="BananaYoung_SE" parent="Rooms/BossRoom/Decoration" unique_id=2100000062 instance=ExtResource("24_bpeuh")]
+transform = Transform3D(-0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, -0.819152, 39.4, 0.04, 20.4)
+[node name="Moss_SE" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000063]
+transform = Transform3D(1.14127, 0, 0.37082, 0, 1, 0, -0.37082, 0, 1.14127, 41, 0.055, 18)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/Moss_SE" unique_id=2100000064]
+[node name="Body_Moss_SE" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/Moss_SE/Model" unique_id=2100000065]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_crxkm")
+[node name="Drum_SE" parent="Rooms/BossRoom/Decoration" unique_id=2100000066 instance=ExtResource("26_j81bt")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 37.2, 0, 21)
+[node name="SpearRack_SE" parent="Rooms/BossRoom/Decoration" unique_id=2100000067 instance=ExtResource("27_f6yuf")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44.8, 0, 11.8)
+[node name="VineWall_N1" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000068]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -20, 3.8, -23.54)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/VineWall_N1" unique_id=2100000069]
+[node name="Body_VineWall_N1" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/VineWall_N1/Model" unique_id=2100000070]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
+[node name="VineWall_N2" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000071]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -6, 4.2, -23.54)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/VineWall_N2" unique_id=2100000072]
+[node name="Body_VineWall_N2" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/VineWall_N2/Model" unique_id=2100000073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
+[node name="VineWall_N3" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000074]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 6, 4.2, -23.54)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/VineWall_N3" unique_id=2100000075]
+[node name="Body_VineWall_N3" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/VineWall_N3/Model" unique_id=2100000076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
+[node name="VineWall_N4" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000077]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 20, 3.8, -23.54)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/VineWall_N4" unique_id=2100000078]
+[node name="Body_VineWall_N4" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/VineWall_N4/Model" unique_id=2100000079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
+[node name="VineWall_W1" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000080]
+transform = Transform3D(0, 0, -1.15, 0, 1.15, 0, 1.15, 0, 0, -47.54, 3.4, -8)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/VineWall_W1" unique_id=2100000081]
+[node name="Body_VineWall_W1" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/VineWall_W1/Model" unique_id=2100000082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
+[node name="VineWall_W2" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000083]
+transform = Transform3D(0, 0, -1.15, 0, 1.15, 0, 1.15, 0, 0, -47.54, 3.4, 8)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/VineWall_W2" unique_id=2100000084]
+[node name="Body_VineWall_W2" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/VineWall_W2/Model" unique_id=2100000085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
+[node name="VineWall_E1" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000086]
+transform = Transform3D(0, 0, 1.15, 0, 1.15, 0, -1.15, 0, 0, 47.54, 3.4, -8)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/VineWall_E1" unique_id=2100000087]
+[node name="Body_VineWall_E1" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/VineWall_E1/Model" unique_id=2100000088]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
+[node name="VineWall_E2" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=2100000089]
+transform = Transform3D(0, 0, 1.15, 0, 1.15, 0, -1.15, 0, 0, 47.54, 3.4, 8)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/VineWall_E2" unique_id=2100000090]
+[node name="Body_VineWall_E2" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/VineWall_E2/Model" unique_id=2100000091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
 [node name="TreeAncient" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=1853210059]
 editor_description = "Cây cổ thụ, ba cành đứng được | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_ancient.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15)
@@ -6885,29 +7110,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0016, 0)
 shape = SubResource("CylinderShape3D_b0g0w")
 
 [node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/BossRoom/Decoration/TreeAncient" unique_id=1802846636]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.033239365, 7.855, -1.5467489)
-shape = SubResource("SphereShape3D_8e3b6")
-
-[node name="TreeAncient2" type="StaticBody3D" parent="Rooms/BossRoom/Decoration" unique_id=541161690]
-editor_description = "Cây cổ thụ, ba cành đứng được | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_ancient.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.079445, 0, 23.887491)
-collision_mask = 0
-metadata/garden_asset = "tree_ancient"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/BossRoom/Decoration/TreeAncient2" unique_id=1387956165]
-
-[node name="Body_tree_ancient_001" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/TreeAncient2/Model" unique_id=1237622383]
-mesh = SubResource("ArrayMesh_302ru")
-
-[node name="Canopy_Ancient" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/TreeAncient2/Model" unique_id=65017497]
-mesh = SubResource("ArrayMesh_upv3r")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/BossRoom/Decoration/TreeAncient2" unique_id=869123846]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0016, 0)
-shape = SubResource("CylinderShape3D_b0g0w")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/BossRoom/Decoration/TreeAncient2" unique_id=953523197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.033239365, 7.855, -1.5467489)
 shape = SubResource("SphereShape3D_8e3b6")
 
@@ -8582,36 +8784,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 [node name="CanopyCollision" parent="Rooms/EntryGarden/Decoration/banana_fruiting6" index="2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
 
-[node name="banana_fruiting7" parent="Rooms/EntryGarden/Decoration" unique_id=601450081 instance=ExtResource("23_bpeuh")]
-transform = Transform3D(-0.051410627, 0, -1.4991187, 0, 1.5, 0, 1.4991187, 0, -0.051410627, -51.051033, 0, -42.231216)
-
-[node name="TrunkCollision" parent="Rooms/EntryGarden/Decoration/banana_fruiting7" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
-
-[node name="CanopyCollision" parent="Rooms/EntryGarden/Decoration/banana_fruiting7" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
-
-[node name="banana_fruiting8" parent="Rooms/EntryGarden/Decoration" unique_id=667656942 instance=ExtResource("23_bpeuh")]
-transform = Transform3D(-0.051410627, 0, -1.4991187, 0, 1.5, 0, 1.4991187, 0, -0.051410627, -76.8213, 0, -21.372791)
-
-[node name="TrunkCollision" parent="Rooms/EntryGarden/Decoration/banana_fruiting8" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
-
-[node name="CanopyCollision" parent="Rooms/EntryGarden/Decoration/banana_fruiting8" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
-
-[node name="banana_fruiting9" parent="Rooms/EntryGarden/Decoration" unique_id=1792448424 instance=ExtResource("23_bpeuh")]
-transform = Transform3D(-0.051410627, 0, -1.4991187, 0, 1.5, 0, 1.4991187, 0, -0.051410627, -76.8213, 0, -43.026527)
-
-[node name="WoodlandMesh" parent="Rooms/EntryGarden/Decoration/banana_fruiting9/Model" index="0" unique_id=1568018675]
-transform = Transform3D(1, 0, 0, 0, 1.0000002, 0, 0, 0, 1, 0.63335896, 0, -0.68782806)
-
-[node name="TrunkCollision" parent="Rooms/EntryGarden/Decoration/banana_fruiting9" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
-
-[node name="CanopyCollision" parent="Rooms/EntryGarden/Decoration/banana_fruiting9" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
-
 [node name="golden_crown2" parent="Rooms/EntryGarden/Decoration" unique_id=703314988 instance=ExtResource("22_5aeon")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.741059, 0, -10.736183)
 
@@ -8621,137 +8793,29 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 [node name="CanopyCollision" parent="Rooms/EntryGarden/Decoration/golden_crown2" index="2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, 0)
 
-[node name="banana_young" parent="Rooms/EntryGarden/Decoration" unique_id=1640285433 instance=ExtResource("24_bpeuh")]
-transform = Transform3D(-0.023991626, 0, -0.6995887, 0, 0.7, 0, 0.6995887, 0, -0.023991626, -73.2521, 0, -19.040628)
-
-[node name="TrunkCollision" parent="Rooms/EntryGarden/Decoration/banana_young" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.325, 0)
-
-[node name="CanopyCollision" parent="Rooms/EntryGarden/Decoration/banana_young" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 0)
-
-[node name="banana_young2" parent="Rooms/EntryGarden/Decoration" unique_id=1822855971 instance=ExtResource("24_bpeuh")]
-transform = Transform3D(-0.023991626, 0, -0.6995887, 0, 0.7, 0, 0.6995887, 0, -0.023991626, -73.2521, 0, -44.23435)
-
-[node name="TrunkCollision" parent="Rooms/EntryGarden/Decoration/banana_young2" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.325, 0)
-
-[node name="CanopyCollision" parent="Rooms/EntryGarden/Decoration/banana_young2" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 0)
-
-[node name="banana_young3" parent="Rooms/EntryGarden/Decoration" unique_id=2009139049 instance=ExtResource("24_bpeuh")]
-transform = Transform3D(-0.023991626, 0, -0.6995887, 0, 0.7, 0, 0.6995887, 0, -0.023991626, -50.943333, 0, -18.728691)
-
-[node name="TrunkCollision" parent="Rooms/EntryGarden/Decoration/banana_young3" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.325, 0)
-
-[node name="CanopyCollision" parent="Rooms/EntryGarden/Decoration/banana_young3" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 0)
-
-[node name="supply_cart" parent="Rooms/EntryGarden/Decoration" unique_id=1510214220 instance=ExtResource("25_77n63")]
-transform = Transform3D(0.23705411, 0, -0.6586391, 0, 0.70000005, 0, 0.6586391, 0, 0.23705411, -53.094395, 0, -44.15025)
-
-[node name="Collision0" parent="Rooms/EntryGarden/Decoration/supply_cart" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-
-[node name="Collision1" parent="Rooms/EntryGarden/Decoration/supply_cart" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 1.32)
-
-[node name="supply_cart8" parent="Rooms/EntryGarden/Decoration" unique_id=1292574561 instance=ExtResource("25_77n63")]
-transform = Transform3D(0.23705411, 0, -0.6586391, 0, 0.70000005, 0, 0.6586391, 0, 0.23705411, -53.094395, 0, -44.15025)
-
-[node name="Collision0" parent="Rooms/EntryGarden/Decoration/supply_cart8" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-
-[node name="Collision1" parent="Rooms/EntryGarden/Decoration/supply_cart8" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 1.32)
-
-[node name="supply_cart9" parent="Rooms/EntryGarden/Decoration" unique_id=156713330 instance=ExtResource("25_77n63")]
-transform = Transform3D(0.08497611, 0, 0.6948231, 0, 0.7000001, 0, -0.6948231, 0, 0.08497611, -76.95145, 0, -40.404995)
-
-[node name="Collision0" parent="Rooms/EntryGarden/Decoration/supply_cart9" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-
-[node name="Collision1" parent="Rooms/EntryGarden/Decoration/supply_cart9" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 1.32)
-
-[node name="supply_cart2" parent="Rooms/EntryGarden/Decoration" unique_id=1262113318 instance=ExtResource("25_77n63")]
-transform = Transform3D(0.6789374, 0, 0.17042355, 0, 0.7000001, 0, -0.17042355, 0, 0.6789374, -78.38168, 0, -40.64668)
-
-[node name="Collision0" parent="Rooms/EntryGarden/Decoration/supply_cart2" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-
-[node name="Collision1" parent="Rooms/EntryGarden/Decoration/supply_cart2" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 1.32)
-
 [node name="supply_cart3" parent="Rooms/EntryGarden/Decoration" unique_id=2133507566 instance=ExtResource("25_77n63")]
 transform = Transform3D(0.6789374, 0, 0.17042355, 0, 0.7000001, 0, -0.17042355, 0, 0.6789374, 13.202036, 0, 10.763065)
-
-[node name="Collision0" parent="Rooms/EntryGarden/Decoration/supply_cart3" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-
-[node name="Collision1" parent="Rooms/EntryGarden/Decoration/supply_cart3" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 1.32)
 
 [node name="supply_cart6" parent="Rooms/EntryGarden/Decoration" unique_id=816387641 instance=ExtResource("25_77n63")]
 transform = Transform3D(-0.87412137, 0, -0.48570746, 0, 1, 0, 0.48570746, 0, -0.87412137, 43.167557, 0, -1.3433208)
 
-[node name="Collision0" parent="Rooms/EntryGarden/Decoration/supply_cart6" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-
-[node name="Collision1" parent="Rooms/EntryGarden/Decoration/supply_cart6" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 1.32)
-
 [node name="supply_cart7" parent="Rooms/EntryGarden/Decoration" unique_id=1502510434 instance=ExtResource("25_77n63")]
 transform = Transform3D(0.38704807, 0, -0.9220595, 0, 1, 0, 0.9220595, 0, 0.38704807, 40.509563, 0, -28.649467)
-
-[node name="Collision0" parent="Rooms/EntryGarden/Decoration/supply_cart7" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-
-[node name="Collision1" parent="Rooms/EntryGarden/Decoration/supply_cart7" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 1.32)
 
 [node name="supply_cart10" parent="Rooms/EntryGarden/Decoration" unique_id=1069452822 instance=ExtResource("25_77n63")]
 transform = Transform3D(0.8584827, 0, 0.51284236, 0, 1, 0, -0.51284236, 0, 0.8584827, 29.497662, 0, -26.152477)
 
-[node name="Collision0" parent="Rooms/EntryGarden/Decoration/supply_cart10" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-
-[node name="Collision1" parent="Rooms/EntryGarden/Decoration/supply_cart10" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 1.32)
-
 [node name="supply_cart4" parent="Rooms/EntryGarden/Decoration" unique_id=556947685 instance=ExtResource("25_77n63")]
 transform = Transform3D(-0.46730042, 0, -0.5211818, 0, 0.70000005, 0, 0.5211818, 0, -0.46730042, 9.477589, 0, 13.241074)
 
-[node name="Collision0" parent="Rooms/EntryGarden/Decoration/supply_cart4" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-
-[node name="Collision1" parent="Rooms/EntryGarden/Decoration/supply_cart4" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 1.32)
-
 [node name="supply_cart5" parent="Rooms/EntryGarden/Decoration" unique_id=2129274950 instance=ExtResource("25_77n63")]
 transform = Transform3D(0.4564719, 0, -0.53069144, 0, 0.7, 0, 0.53069144, 0, 0.4564719, -11.350225, 0, 13.241074)
-
-[node name="Collision0" parent="Rooms/EntryGarden/Decoration/supply_cart5" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-
-[node name="Collision1" parent="Rooms/EntryGarden/Decoration/supply_cart5" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 1.32)
 
 [node name="jungle_drum" parent="Rooms/EntryGarden/Decoration" unique_id=1080981343 instance=ExtResource("26_j81bt")]
 transform = Transform3D(0.65210265, 0, -0.75813067, 0, 1, 0, 0.75813067, 0, 0.65210265, -13.51989, 0, 10.044754)
 
 [node name="Collision0" parent="Rooms/EntryGarden/Decoration/jungle_drum" index="1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
-
-[node name="banana_young4" parent="Rooms/EntryGarden/Decoration" unique_id=212093916 instance=ExtResource("24_bpeuh")]
-transform = Transform3D(-0.023991626, 0, -0.6995887, 0, 0.7, 0, 0.6995887, 0, -0.023991626, -55.266544, 0, -18.375965)
-
-[node name="TrunkCollision" parent="Rooms/EntryGarden/Decoration/banana_young4" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.325, 0)
-
-[node name="CanopyCollision" parent="Rooms/EntryGarden/Decoration/banana_young4" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 0)
 
 [node name="spear_rack" parent="Rooms/EntryGarden/Decoration" unique_id=668493954 instance=ExtResource("27_f6yuf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0709248, 0, -31.298185)
@@ -14405,120 +14469,189 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("BoxShape3D_dflqy")
 
 [node name="Decoration" type="Node3D" parent="Rooms/CarvedSanctuary" unique_id=1628823851]
-
-[node name="TreeYoung" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=482019175]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 13.473168)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/TreeYoung" unique_id=332502282]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/TreeYoung/Model" unique_id=1937865777]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/TreeYoung/Model" unique_id=1452462974]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/Decoration/TreeYoung" unique_id=943203221]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/Decoration/TreeYoung" unique_id=1041533934]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="BushBroadM" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=191900890]
-editor_description = "Bụi lá rộng vừa | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/accents/bush_broad_m.glb | Trang trí: collider tắt sẵn; bật Disabled=false nếu muốn chặn. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.929962, 0, 11.952459)
-collision_mask = 0
-metadata/garden_asset = "bush_broad_m"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/BushBroadM" unique_id=1631729524]
-
-[node name="Body_bush_broad_m_001" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/BushBroadM/Model" unique_id=115041371]
+[node name="DirtBed_NW" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000092]
+transform = Transform3D(3.43058, 0, -1.31112, 0, 1, 0, 1.38604, 0, 3.24514, -12.4, 0, -12.4)
 cast_shadow = 0
-mesh = SubResource("ArrayMesh_m3637")
-
-[node name="Collision_Optional" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/Decoration/BushBroadM" unique_id=1025594677]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05659628, 0.51648, 0.062966526)
-shape = SubResource("BoxShape3D_05h5o")
-disabled = true
-
-[node name="RootsThroughFloor" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=1206581355]
-editor_description = "Rễ cây nổi phá nền | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/accents/roots_through_floor.glb | Trang trí: collider tắt sẵn; bật Disabled=false nếu muốn chặn. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.288376, 0.015, -13.909264)
+mesh = ExtResource("dirt_bed_mesh")
+[node name="BananaFruiting_NW" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000093 instance=ExtResource("23_bpeuh")]
+transform = Transform3D(0.848705, 0, -0.49, 0, 0.98, 0, 0.49, 0, 0.848705, -12.8, 0.04, -12.2)
+[node name="BananaYoung_NW" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000094 instance=ExtResource("24_bpeuh")]
+transform = Transform3D(0.903504, 0, 0.293566, 0, 0.95, 0, -0.293566, 0, 0.903504, -9.6, 0.04, -13.2)
+[node name="SupplyCart_NW" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000095 instance=ExtResource("25_77n63")]
+transform = Transform3D(0.197516, 0, -0.92924, 0, 0.95, 0, 0.92924, 0, 0.197516, -13.5, 0, -8.5)
+[node name="Roots_NW" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000096]
+transform = Transform3D(0.780302, 0, -0.702587, 0, 1, 0, 0.702587, 0, 0.780302, -11.3, 0.055, -11.2)
 collision_mask = 0
-metadata/garden_asset = "roots_through_floor"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/RootsThroughFloor" unique_id=987338481]
-
-[node name="Body_roots_through_floor_001" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/RootsThroughFloor/Model" unique_id=1448849029]
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/Roots_NW" unique_id=2100000097]
+[node name="Body_Roots_NW" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/Roots_NW/Model" unique_id=2100000098]
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_7i7yf")
-
-[node name="Collision_Optional" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/Decoration/RootsThroughFloor" unique_id=584178480]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00048303604, 0.14652215, -0.14912248)
-shape = SubResource("BoxShape3D_po1lw")
-disabled = true
-
-[node name="VineWallCover4m" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=1427922585]
-editor_description = "Dây leo áp tường | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/walls/vine_wall_cover_4m.glb | Trang trí: collider tắt sẵn; bật Disabled=false nếu muốn chặn. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -15.65, 0, -6)
+[node name="Moss_NW" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000099]
+transform = Transform3D(1.13253, 0, -0.199695, 0, 1, 0, 0.199695, 0, 1.13253, -10.2, 0.055, -10.4)
 collision_mask = 0
-metadata/garden_asset = "vine_wall_cover_4m"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/VineWallCover4m" unique_id=1274414975]
-
-[node name="Body_vine_wall_cover_4m_001" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/VineWallCover4m/Model" unique_id=1502537899]
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/Moss_NW" unique_id=2100000100]
+[node name="Body_Moss_NW" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/Moss_NW/Model" unique_id=2100000101]
 cast_shadow = 0
-mesh = SubResource("ArrayMesh_gbd3c")
-
-[node name="Collision_Optional" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/Decoration/VineWallCover4m" unique_id=795244978]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.015000105, 1.4991739, 0.007209301)
-shape = SubResource("BoxShape3D_rx8d4")
-disabled = true
-
-[node name="VineWallCover4m2" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=320185615]
-editor_description = "Dây leo áp tường | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/walls/vine_wall_cover_4m.glb | Trang trí: collider tắt sẵn; bật Disabled=false nếu muốn chặn. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3, -15.65)
-collision_mask = 0
-metadata/garden_asset = "vine_wall_cover_4m"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/VineWallCover4m2" unique_id=849748343]
-
-[node name="Body_vine_wall_cover_4m_001" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/VineWallCover4m2/Model" unique_id=87297495]
+mesh = SubResource("ArrayMesh_crxkm")
+[node name="DirtBed_NE" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000102]
+transform = Transform3D(3.57393, 0, 0.905867, 0, 1, 0, -0.95763, 0, 3.38074, 12.4, 0, -12.4)
 cast_shadow = 0
-mesh = SubResource("ArrayMesh_gbd3c")
-
-[node name="Collision_Optional" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/Decoration/VineWallCover4m2" unique_id=1802376069]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.015000105, 1.4991739, 0.007209301)
-shape = SubResource("BoxShape3D_rx8d4")
-disabled = true
-
-[node name="NestBranch" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=1174435307]
-editor_description = "Ổ khỉ trên cành | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/monkey_props/lair/nest_branch.glb | Trang trí: collider tắt sẵn; bật Disabled=false nếu muốn chặn. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6011505, 0.1, -11.549297)
+mesh = ExtResource("dirt_bed_mesh")
+[node name="GoldenCrown_NE" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000103 instance=ExtResource("22_5aeon")]
+transform = Transform3D(0.796743, 0, 0.46, 0, 0.92, 0, -0.46, 0, 0.796743, 12.8, 0.04, -12.5)
+[node name="BananaFruiting_NE" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000104 instance=ExtResource("23_bpeuh")]
+transform = Transform3D(-0.290717, 0, 0.798739, 0, 0.85, 0, -0.798739, 0, -0.290717, 12.9, 0.04, -10.2)
+[node name="BananaYoung_NE" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000105 instance=ExtResource("24_bpeuh")]
+transform = Transform3D(0.867868, 0, -0.3864, 0, 0.95, 0, 0.3864, 0, 0.867868, 9.6, 0.04, -13.2)
+[node name="SupplyCart_NE" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000106 instance=ExtResource("25_77n63")]
+transform = Transform3D(-0.778194, 0, 0.544898, 0, 0.95, 0, -0.544898, 0, -0.778194, 10.9, 0, -11.8)
+[node name="Bush_NE" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000107]
+transform = Transform3D(0.573576, 0, 0.819152, 0, 1, 0, -0.819152, 0, 0.573576, 13.7, 0.03, -8.2)
 collision_mask = 0
-metadata/garden_asset = "nest_branch"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/NestBranch" unique_id=216525840]
-
-[node name="Body_nest_branch_001" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/NestBranch/Model" unique_id=1548954063]
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/Bush_NE" unique_id=2100000108]
+[node name="Body_Bush_NE" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/Bush_NE/Model" unique_id=2100000109]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_m3637")
+[node name="DirtBed_SE" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000110]
+transform = Transform3D(3.47733, 0, -0.879985, 0, 1, 0, 0.931749, 0, 3.28415, 12.4, 0, 12.4)
+cast_shadow = 0
+mesh = ExtResource("dirt_bed_mesh")
+[node name="BananaFruiting_SE" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000111 instance=ExtResource("23_bpeuh")]
+transform = Transform3D(-0.786386, 0, 0.550633, 0, 0.96, 0, -0.550633, 0, -0.786386, 12.8, 0.04, 12.4)
+[node name="BananaYoung_SE" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000112 instance=ExtResource("24_bpeuh")]
+transform = Transform3D(-0.91763, 0, -0.245878, 0, 0.95, 0, 0.245878, 0, -0.91763, 9.5, 0.04, 13.3)
+[node name="NestBranch_SE" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000113]
+transform = Transform3D(0.986677, 0, 0.359121, 0, 1, 0, -0.359121, 0, 0.986677, 11.2, 0.055, 11.4)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/NestBranch_SE" unique_id=2100000114]
+[node name="Body_NestBranch_SE" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/NestBranch_SE/Model" unique_id=2100000115]
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_mc1gy")
-
-[node name="Collision_Optional" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/Decoration/NestBranch" unique_id=1848108709]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0001283288, 0.12047746, 0.00020498037)
-shape = SubResource("BoxShape3D_qydfn")
-disabled = true
-
+[node name="LootPile_SE" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000116]
+transform = Transform3D(0.164966, 0, 0.935567, 0, 0.95, 0, -0.935567, 0, 0.164966, 13.5, 0, 8.8)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/LootPile_SE" unique_id=2100000117]
+[node name="Body_LootPile_SE" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/LootPile_SE/Model" unique_id=2100000118]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_li684")
+[node name="Collision" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/Decoration/LootPile_SE" unique_id=2100000119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.088793695, 0.4983931, 0.1478461)
+shape = SubResource("BoxShape3D_bg8jy")
+[node name="Drum_SE" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000120 instance=ExtResource("26_j81bt")]
+transform = Transform3D(-0.95, 0, 0, 0, 0.95, 0, 0, 0, -0.95, 7.1, 0, 14.3)
+[node name="DirtBed_SW" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000121]
+transform = Transform3D(3.11769, 0, 1.7, 0, 1, 0, -1.8, 0, 2.94449, -12.4, 0, 12.4)
+cast_shadow = 0
+mesh = ExtResource("dirt_bed_mesh")
+[node name="BananaFruiting_SW" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000122 instance=ExtResource("23_bpeuh")]
+transform = Transform3D(-0.692965, 0, -0.692965, 0, 0.98, 0, 0.692965, 0, -0.692965, -12.6, 0.04, 12.4)
+[node name="BananaYoung_SW" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000123 instance=ExtResource("24_bpeuh")]
+transform = Transform3D(-0.860992, 0, 0.401487, 0, 0.95, 0, -0.401487, 0, -0.860992, -9.4, 0.04, 13.3)
+[node name="Bush_SW" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000124]
+transform = Transform3D(0.422618, 0, -0.906308, 0, 1, 0, 0.906308, 0, 0.422618, -13.6, 0.03, 9.4)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/Bush_SW" unique_id=2100000125]
+[node name="Body_Bush_SW" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/Bush_SW/Model" unique_id=2100000126]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_m3637")
+[node name="Roots_SW" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000127]
+transform = Transform3D(0.86011, 0, 0.602255, 0, 1, 0, -0.602255, 0, 0.86011, -11.1, 0.055, 11.3)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/Roots_SW" unique_id=2100000128]
+[node name="Body_Roots_SW" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/Roots_SW/Model" unique_id=2100000129]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_7i7yf")
+[node name="Moss_SW" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000130]
+transform = Transform3D(1.06626, 0, -0.430798, 0, 1, 0, 0.430798, 0, 1.06626, -10.2, 0.055, 10.2)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/Moss_SW" unique_id=2100000131]
+[node name="Body_Moss_SW" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/Moss_SW/Model" unique_id=2100000132]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_crxkm")
+[node name="Pillar_NW" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000133]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0, -14.7)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/Pillar_NW" unique_id=2100000134]
+[node name="Body_Pillar_NW" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/Pillar_NW/Model" unique_id=2100000135]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_h7wtj")
+[node name="Collision" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/Decoration/Pillar_NW" unique_id=2100000136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("CylinderShape3D_lb7qh")
+[node name="Pillar_NE" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000137]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.8, 0, -14.7)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/Pillar_NE" unique_id=2100000138]
+[node name="Body_Pillar_NE" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/Pillar_NE/Model" unique_id=2100000139]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_h7wtj")
+[node name="Collision" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/Decoration/Pillar_NE" unique_id=2100000140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("CylinderShape3D_lb7qh")
+[node name="Pillar_WN" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000141]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14.7, 0, -5.4)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/Pillar_WN" unique_id=2100000142]
+[node name="Body_Pillar_WN" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/Pillar_WN/Model" unique_id=2100000143]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_h7wtj")
+[node name="Collision" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/Decoration/Pillar_WN" unique_id=2100000144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("CylinderShape3D_lb7qh")
+[node name="Pillar_WS" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000145]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14.7, 0, 5.4)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/Pillar_WS" unique_id=2100000146]
+[node name="Body_Pillar_WS" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/Pillar_WS/Model" unique_id=2100000147]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_h7wtj")
+[node name="Collision" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/Decoration/Pillar_WS" unique_id=2100000148]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("CylinderShape3D_lb7qh")
+[node name="SpearRack_N" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000149 instance=ExtResource("27_f6yuf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14.6)
+[node name="Totem_N1" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000150 instance=ExtResource("26_ge0sf")]
+transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, -3.2, 0, -14.7)
+[node name="Totem_N2" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000151 instance=ExtResource("26_ge0sf")]
+transform = Transform3D(0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, 0.990268, 3.2, 0, -14.7)
+[node name="Drum_W" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000152 instance=ExtResource("26_j81bt")]
+transform = Transform3D(0, 0, -0.95, 0, 0.95, 0, 0.95, 0, 0, -14.3, 0, 0)
+[node name="Banner_N" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000153 instance=ExtResource("19_2piki")]
+transform = Transform3D(0.92924, 0, -0.197516, 0, 0.95, 0, 0.197516, 0, 0.92924, -7.8, 0, -14.3)
+[node name="Banner_W" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000154 instance=ExtResource("19_2piki")]
+transform = Transform3D(0, 0, -0.95, 0, 0.95, 0, 0.95, 0, 0, -14.3, 0, 3)
+[node name="VineWall_N1" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2.6, -15.56)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/VineWall_N1" unique_id=2100000156]
+[node name="Body_VineWall_N1" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/VineWall_N1/Model" unique_id=2100000157]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
+[node name="VineWall_N2" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.6, -15.56)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/VineWall_N2" unique_id=2100000159]
+[node name="Body_VineWall_N2" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/VineWall_N2/Model" unique_id=2100000160]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
+[node name="VineWall_W1" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000161]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.56, 1.8, -6)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/VineWall_W1" unique_id=2100000162]
+[node name="Body_VineWall_W1" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/VineWall_W1/Model" unique_id=2100000163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
+[node name="VineWall_W2" type="StaticBody3D" parent="Rooms/CarvedSanctuary/Decoration" unique_id=2100000164]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.56, 1.8, 6.2)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/CarvedSanctuary/Decoration/VineWall_W2" unique_id=2100000165]
+[node name="Body_VineWall_W2" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/Decoration/VineWall_W2/Model" unique_id=2100000166]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
 [node name="FutureGameplayAnchors" type="Node3D" parent="Rooms/CarvedSanctuary" unique_id=1666760993]
 
 [node name="EnemySpawn" type="Marker3D" parent="Rooms/CarvedSanctuary/FutureGameplayAnchors" unique_id=268164200]
@@ -15629,788 +15762,160 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("BoxShape3D_6lraq")
 
 [node name="Decoration" type="Node3D" parent="Rooms/RootGarden" unique_id=55256873]
-
-[node name="TreeGarden" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1260036922]
-editor_description = "Cây vườn vừa, tán tách riêng | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_garden.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -10)
+[node name="DirtBed_NW" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000167]
+transform = Transform3D(3.4238, 0, -1.01976, 0, 1, 0, 1.11246, 0, 3.13849, -12.3, 0, -12.3)
+cast_shadow = 0
+mesh = ExtResource("dirt_bed_mesh")
+[node name="BananaFruiting_NW" parent="Rooms/RootGarden/Decoration" unique_id=2100000168 instance=ExtResource("23_bpeuh")]
+transform = Transform3D(0.84763, 0, -0.450693, 0, 0.96, 0, 0.450693, 0, 0.84763, -12.8, 0.04, -12.2)
+[node name="GoldenCrown_NW" parent="Rooms/RootGarden/Decoration" unique_id=2100000169 instance=ExtResource("22_5aeon")]
+transform = Transform3D(0.815922, 0, 0.329654, 0, 0.88, 0, -0.329654, 0, 0.815922, -9.6, 0.04, -13.3)
+[node name="Roots_NW" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000170]
+transform = Transform3D(0.86011, 0, -0.602255, 0, 1, 0, 0.602255, 0, 0.86011, -11.1, 0.055, -11.1)
 collision_mask = 0
-metadata/garden_asset = "tree_garden"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeGarden" unique_id=889923399]
-
-[node name="Body_tree_garden_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeGarden/Model" unique_id=1589547080]
-mesh = SubResource("ArrayMesh_iurfs")
-
-[node name="Canopy_Garden" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeGarden/Model" unique_id=1342219458]
-mesh = SubResource("ArrayMesh_my8oy")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeGarden" unique_id=1900722358]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.67433, 0)
-shape = SubResource("CylinderShape3D_78lga")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeGarden" unique_id=1993961036]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04483068, 4.099, -0.341285)
-shape = SubResource("SphereShape3D_h78qk")
-
-[node name="TreeGarden2" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1024272194]
-editor_description = "Cây vườn vừa, tán tách riêng | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_garden.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7509422, 0, -0.25232315)
+[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/Roots_NW" unique_id=2100000171]
+[node name="Body_Roots_NW" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/Roots_NW/Model" unique_id=2100000172]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_7i7yf")
+[node name="Bush_NW" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000173]
+transform = Transform3D(0.780302, 0, -0.702587, 0, 1, 0, 0.702587, 0, 0.780302, -13.8, 0.03, -9.8)
 collision_mask = 0
-metadata/garden_asset = "tree_garden"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeGarden2" unique_id=271085212]
-
-[node name="Body_tree_garden_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeGarden2/Model" unique_id=1830643646]
-mesh = SubResource("ArrayMesh_iurfs")
-
-[node name="Canopy_Garden" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeGarden2/Model" unique_id=317216826]
-mesh = SubResource("ArrayMesh_my8oy")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeGarden2" unique_id=1073921450]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.67433, 0)
-shape = SubResource("CylinderShape3D_78lga")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeGarden2" unique_id=528352112]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04483068, 4.099, -0.341285)
-shape = SubResource("SphereShape3D_h78qk")
-
-[node name="TreeGarden4" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=711719222]
-editor_description = "Cây vườn vừa, tán tách riêng | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_garden.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44228363, 0, 1.5480719)
-collision_mask = 0
-metadata/garden_asset = "tree_garden"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeGarden4" unique_id=1427581409]
-
-[node name="Body_tree_garden_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeGarden4/Model" unique_id=613763652]
-mesh = SubResource("ArrayMesh_iurfs")
-
-[node name="Canopy_Garden" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeGarden4/Model" unique_id=1255414016]
-mesh = SubResource("ArrayMesh_my8oy")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeGarden4" unique_id=64119473]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.67433, 0)
-shape = SubResource("CylinderShape3D_78lga")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeGarden4" unique_id=996892682]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04483068, 4.099, -0.341285)
-shape = SubResource("SphereShape3D_h78qk")
-
-[node name="TreeGarden5" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1276255467]
-editor_description = "Cây vườn vừa, tán tách riêng | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_garden.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9749985, 0, 0.13475132)
-collision_mask = 0
-metadata/garden_asset = "tree_garden"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeGarden5" unique_id=1172914922]
-
-[node name="Body_tree_garden_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeGarden5/Model" unique_id=1193045089]
-mesh = SubResource("ArrayMesh_iurfs")
-
-[node name="Canopy_Garden" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeGarden5/Model" unique_id=1240480705]
-mesh = SubResource("ArrayMesh_my8oy")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeGarden5" unique_id=1571765907]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.67433, 0)
-shape = SubResource("CylinderShape3D_78lga")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeGarden5" unique_id=1031490365]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04483068, 4.099, -0.341285)
-shape = SubResource("SphereShape3D_h78qk")
-
-[node name="TreeGarden9" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=301725267]
-editor_description = "Cây vườn vừa, tán tách riêng | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_garden.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09172058, 0, -2.694232)
-collision_mask = 0
-metadata/garden_asset = "tree_garden"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeGarden9" unique_id=948059081]
-
-[node name="Body_tree_garden_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeGarden9/Model" unique_id=2089371920]
-mesh = SubResource("ArrayMesh_iurfs")
-
-[node name="Canopy_Garden" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeGarden9/Model" unique_id=1590017786]
-mesh = SubResource("ArrayMesh_my8oy")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeGarden9" unique_id=230237780]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.67433, 0)
-shape = SubResource("CylinderShape3D_78lga")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeGarden9" unique_id=1334661358]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04483068, 4.099, -0.341285)
-shape = SubResource("SphereShape3D_h78qk")
-
-[node name="TreeGarden12" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1379191820]
-editor_description = "Cây vườn vừa, tán tách riêng | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_garden.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3787003, 0, -0.011997223)
-collision_mask = 0
-metadata/garden_asset = "tree_garden"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeGarden12" unique_id=2134774974]
-
-[node name="Body_tree_garden_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeGarden12/Model" unique_id=1036107585]
-mesh = SubResource("ArrayMesh_iurfs")
-
-[node name="Canopy_Garden" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeGarden12/Model" unique_id=2068297182]
-mesh = SubResource("ArrayMesh_my8oy")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeGarden12" unique_id=1330813226]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.67433, 0)
-shape = SubResource("CylinderShape3D_78lga")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeGarden12" unique_id=1859858391]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04483068, 4.099, -0.341285)
-shape = SubResource("SphereShape3D_h78qk")
-
-[node name="TreeYoung" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=359993351]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9827347, 0, 3.4785876)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung" unique_id=689362223]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung/Model" unique_id=727052887]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung/Model" unique_id=353034420]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung" unique_id=806939097]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung" unique_id=1035869787]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung6" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=356419486]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(0.9269805, 0, -0.37510946, 0, 1, 0, 0.37510946, 0, 0.9269805, -2.5634842, 0, 2.205144)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung6" unique_id=1506101750]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung6/Model" unique_id=1352225848]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung6/Model" unique_id=1952912888]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung6" unique_id=1359064598]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung6" unique_id=1325132793]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung8" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1593664757]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(0.3723782, 0, -0.92808104, 0, 1, 0, 0.92808104, 0, 0.3723782, -3.9244308, 0, 2.847621)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung8" unique_id=559903684]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung8/Model" unique_id=642795630]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung8/Model" unique_id=1268831986]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung8" unique_id=290265845]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung8" unique_id=1500665286]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung9" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=400058128]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(-0.07800397, 0, -0.996953, 0, 1, 0, 0.996953, 0, -0.07800397, -3.4291725, 0, 1.1049256)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung9" unique_id=899479983]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung9/Model" unique_id=1507622592]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung9/Model" unique_id=1734552967]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung9" unique_id=599079551]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung9" unique_id=2104921348]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung10" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1842380579]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(-0.07800397, 0, -0.996953, 0, 1, 0, 0.996953, 0, -0.07800397, -4.7275085, 0, -0.27823734)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung10" unique_id=496152720]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung10/Model" unique_id=1951270422]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung10/Model" unique_id=729203526]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung10" unique_id=1846596385]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung10" unique_id=646961423]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung11" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1253764828]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(-0.07800397, 0, -0.996953, 0, 1, 0, 0.996953, 0, -0.07800397, -3.6901627, 0, -1.820055)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung11" unique_id=628781960]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung11/Model" unique_id=77080337]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung11/Model" unique_id=2093314657]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung11" unique_id=758408951]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung11" unique_id=265828066]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung13" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1126774902]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(-0.07800397, 0, -0.996953, 0, 1, 0, 0.996953, 0, -0.07800397, -2.4134674, 0, -2.1968155)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung13" unique_id=588828572]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung13/Model" unique_id=1667592655]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung13/Model" unique_id=2143124388]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung13" unique_id=272640657]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung13" unique_id=1399997427]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung14" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1685086004]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(-0.9968256, 0, 0.07961583, 0, 1, 0, -0.07961583, 0, -0.9968256, -1.5700989, 0, -4.815152)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung14" unique_id=639269837]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung14/Model" unique_id=1563720367]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung14/Model" unique_id=497446567]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung14" unique_id=43979085]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung14" unique_id=2023334328]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung15" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1798984832]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(-0.9968256, 0, 0.07961583, 0, 1, 0, -0.07961583, 0, -0.9968256, 0.4596405, 0, -3.9086084)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung15" unique_id=2011828261]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung15/Model" unique_id=1430515821]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung15/Model" unique_id=239292398]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung15" unique_id=498349772]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung15" unique_id=702871569]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung16" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1089334082]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(-0.75789297, 0, 0.6523788, 0, 1, 0, -0.6523788, 0, -0.75789297, 0.4596405, 0, -5.843606)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung16" unique_id=2084864440]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung16/Model" unique_id=1200631333]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung16/Model" unique_id=845773535]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung16" unique_id=1004286170]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung16" unique_id=1391982280]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung17" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=99187276]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(-0.75789297, 0, 0.6523788, 0, 1, 0, -0.6523788, 0, -0.75789297, 1.7671967, 0, -4.146948)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung17" unique_id=45161955]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung17/Model" unique_id=90821697]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung17/Model" unique_id=652827761]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung17" unique_id=389385863]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung17" unique_id=330301918]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung18" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1173514955]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(-0.75789297, 0, 0.6523788, 0, 1, 0, -0.6523788, 0, -0.75789297, 3.0780945, 0, -2.2520237)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung18" unique_id=1112743185]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung18/Model" unique_id=783386250]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung18/Model" unique_id=953337775]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung18" unique_id=1639227416]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung18" unique_id=202043553]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung19" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1703517431]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(0.050637953, 0, 0.99871695, 0, 1, 0, -0.99871695, 0, 0.050637953, 4.5915375, 0, -0.51846313)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung19" unique_id=1265279740]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung19/Model" unique_id=969961813]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung19/Model" unique_id=864335830]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung19" unique_id=199634141]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung19" unique_id=1769715551]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung20" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1609483594]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(0.050637953, 0, 0.99871695, 0, 1, 0, -0.99871695, 0, 0.050637953, 2.903534, 0, 1.4456873)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung20" unique_id=1077367495]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung20/Model" unique_id=608731290]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung20/Model" unique_id=1200997499]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung20" unique_id=1517610262]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung20" unique_id=1735357424]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung21" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=210985519]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(0.050637953, 0, 0.99871695, 0, 1, 0, -0.99871695, 0, 0.050637953, 4.14769, 0, 1.6691103)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung21" unique_id=101783542]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung21/Model" unique_id=89254670]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung21/Model" unique_id=1939099836]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung21" unique_id=942749508]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung21" unique_id=1286118809]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung22" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2012731036]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(0.050637953, 0, 0.99871695, 0, 1, 0, -0.99871695, 0, 0.050637953, 5.1232147, 0, 0.5523982)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung22" unique_id=141226692]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung22/Model" unique_id=1173878452]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung22/Model" unique_id=458472692]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung22" unique_id=944701341]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung22" unique_id=554377278]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung23" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1941892242]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(0.6145685, 0, 0.7888634, 0, 1, 0, -0.7888634, 0, 0.6145685, 2.6455612, 0, 3.185616)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung23" unique_id=558057352]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung23/Model" unique_id=315445806]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung23/Model" unique_id=1435463201]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung23" unique_id=637957582]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung23" unique_id=1576149903]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung12" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=252381462]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(-0.07800397, 0, -0.996953, 0, 1, 0, 0.996953, 0, -0.07800397, -5.210018, 0, 0.7392893)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung12" unique_id=1449897866]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung12/Model" unique_id=823990466]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung12/Model" unique_id=25894518]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung12" unique_id=193160622]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung12" unique_id=1399072341]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung7" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1671000502]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(0.9269805, 0, -0.37510946, 0, 1, 0, 0.37510946, 0, 0.9269805, -2.0402756, 0, 4.5851674)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung7" unique_id=1066056645]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung7/Model" unique_id=1636662623]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung7/Model" unique_id=2092612621]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung7" unique_id=1128000014]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung7" unique_id=1633894602]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung2" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=242923735]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0940094, 0, 2.8720894)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung2" unique_id=613686541]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung2/Model" unique_id=666551497]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung2/Model" unique_id=160527031]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung2" unique_id=190538337]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung2" unique_id=789332686]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung3" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1131572118]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87381744, 0, 4.2434597)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung3" unique_id=1820783622]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung3/Model" unique_id=1389188733]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung3/Model" unique_id=1523217020]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung3" unique_id=498998756]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung3" unique_id=1895670093]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung4" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1311112759]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9524994, 0, 4.2434597)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung4" unique_id=1062749400]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung4/Model" unique_id=1368504295]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung4/Model" unique_id=984208805]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung4" unique_id=408221688]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung4" unique_id=1177479004]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="TreeYoung5" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1249011864]
-editor_description = "Cây non | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/trees/tree_young.glb | Tán lá không có collider; thân/cành giữ va chạm. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17773438, 0, 5.654075)
-collision_mask = 0
-metadata/garden_asset = "tree_young"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/TreeYoung5" unique_id=1400563750]
-
-[node name="Body_tree_young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung5/Model" unique_id=1292869132]
-mesh = SubResource("ArrayMesh_3mslt")
-
-[node name="Canopy_Young_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/TreeYoung5/Model" unique_id=163866455]
-mesh = SubResource("ArrayMesh_u011e")
-
-[node name="Collision_Trunk" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung5" unique_id=1290327265]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83482003, 0)
-shape = SubResource("CylinderShape3D_kp0ot")
-
-[node name="Collision_Canopy" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/TreeYoung5" unique_id=1552706329]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039999425, 2.0335002, -0.10074419)
-shape = SubResource("SphereShape3D_snpik")
-
-[node name="BushBroadM" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1286380411]
-editor_description = "Bụi lá rộng vừa | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/accents/bush_broad_m.glb | Trang trí: collider tắt sẵn; bật Disabled=false nếu muốn chặn. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 10)
-collision_mask = 0
-metadata/garden_asset = "bush_broad_m"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/BushBroadM" unique_id=1126877629]
-
-[node name="Body_bush_broad_m_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/BushBroadM/Model" unique_id=2105203552]
+[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/Bush_NW" unique_id=2100000174]
+[node name="Body_Bush_NW" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/Bush_NW/Model" unique_id=2100000175]
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_m3637")
-
-[node name="Collision_Optional" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/BushBroadM" unique_id=1649991908]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05659628, 0.51648, 0.062966526)
-shape = SubResource("BoxShape3D_05h5o")
-disabled = true
-
-[node name="RootsThroughFloor" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=692466489]
-editor_description = "Rễ cây nổi phá nền | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/plants/accents/roots_through_floor.glb | Trang trí: collider tắt sẵn; bật Disabled=false nếu muốn chặn. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.015, -11)
+[node name="Moss_NW" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000176]
+transform = Transform3D(1.11081, 0, -0.297642, 0, 1, 0, 0.297642, 0, 1.11081, -10.2, 0.055, -10.3)
 collision_mask = 0
-metadata/garden_asset = "roots_through_floor"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/RootsThroughFloor" unique_id=211319532]
-
-[node name="Collision_Optional" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/RootsThroughFloor" unique_id=1605661130]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00048303604, 0.14652215, -0.14912248)
-shape = SubResource("BoxShape3D_po1lw")
-disabled = true
-
-[node name="VineWallCover4m" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1584372554]
-editor_description = "Dây leo áp tường | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/walls/vine_wall_cover_4m.glb | Trang trí: collider tắt sẵn; bật Disabled=false nếu muốn chặn. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -15.65, 0, -6)
-collision_mask = 0
-metadata/garden_asset = "vine_wall_cover_4m"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/VineWallCover4m" unique_id=1153496944]
-
-[node name="Body_vine_wall_cover_4m_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/VineWallCover4m/Model" unique_id=1970790438]
+[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/Moss_NW" unique_id=2100000177]
+[node name="Body_Moss_NW" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/Moss_NW/Model" unique_id=2100000178]
 cast_shadow = 0
-mesh = SubResource("ArrayMesh_gbd3c")
-
-[node name="Collision_Optional" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/VineWallCover4m" unique_id=1052791668]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.015000105, 1.4991739, 0.007209301)
-shape = SubResource("BoxShape3D_rx8d4")
-disabled = true
-
-[node name="VineWallCover4m2" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2067592166]
-editor_description = "Dây leo áp tường | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/walls/vine_wall_cover_4m.glb | Trang trí: collider tắt sẵn; bật Disabled=false nếu muốn chặn. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3, -15.65)
-collision_mask = 0
-metadata/garden_asset = "vine_wall_cover_4m"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/VineWallCover4m2" unique_id=165161702]
-
-[node name="Body_vine_wall_cover_4m_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/VineWallCover4m2/Model" unique_id=2032317717]
+mesh = SubResource("ArrayMesh_crxkm")
+[node name="Drum_NW" parent="Rooms/RootGarden/Decoration" unique_id=2100000179 instance=ExtResource("26_j81bt")]
+transform = Transform3D(0.860992, 0, -0.401487, 0, 0.95, 0, 0.401487, 0, 0.860992, -7.4, 0, -14.3)
+[node name="DirtBed_NE" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000180]
+transform = Transform3D(3.28876, 0, 1.3829, 0, 1, 0, -1.46425, 0, 3.10605, 12.3, 0, -12.3)
 cast_shadow = 0
-mesh = SubResource("ArrayMesh_gbd3c")
-
-[node name="Collision_Optional" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/VineWallCover4m2" unique_id=1711628669]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.015000105, 1.4991739, 0.007209301)
-shape = SubResource("BoxShape3D_rx8d4")
-disabled = true
-
-[node name="MossPatchM" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=1542694121]
-editor_description = "Mảng rêu vừa | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/ground/accents/moss_patch_m.glb | Trang trí: collider tắt sẵn; bật Disabled=false nếu muốn chặn. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.015, -6)
+mesh = ExtResource("dirt_bed_mesh")
+[node name="BananaFruiting_NE" parent="Rooms/RootGarden/Decoration" unique_id=2100000181 instance=ExtResource("23_bpeuh")]
+transform = Transform3D(0.802769, 0, 0.562105, 0, 0.98, 0, -0.562105, 0, 0.802769, 12.6, 0.04, -12.4)
+[node name="BananaYoung_NE" parent="Rooms/RootGarden/Decoration" unique_id=2100000182 instance=ExtResource("24_bpeuh")]
+transform = Transform3D(0.544898, 0, -0.778194, 0, 0.95, 0, 0.778194, 0, 0.544898, 9.7, 0.04, -13.1)
+[node name="Roots_NE" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000183]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 11.2, 0.055, -11.3)
 collision_mask = 0
-metadata/garden_asset = "moss_patch_m"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/MossPatchM" unique_id=63039641]
-
-[node name="Collision_Optional" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/MossPatchM" unique_id=411239722]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022456765, 0.0035, 4.6551228e-05)
-shape = SubResource("BoxShape3D_2ge2e")
-disabled = true
-
-[node name="MossPatchS" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=176847377]
-editor_description = "Mảng rêu nhỏ | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/ground/accents/moss_patch_s.glb | Trang trí: collider tắt sẵn; bật Disabled=false nếu muốn chặn. | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.015, 8)
+[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/Roots_NE" unique_id=2100000184]
+[node name="Body_Roots_NE" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/Roots_NE/Model" unique_id=2100000185]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_7i7yf")
+[node name="Moss_NE" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000186]
+transform = Transform3D(1.03366, 0, 0.376222, 0, 1, 0, -0.376222, 0, 1.03366, 10.5, 0.055, -9.9)
 collision_mask = 0
-metadata/garden_asset = "moss_patch_s"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/MossPatchS" unique_id=663237690]
-
-[node name="Collision_Optional" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/MossPatchS" unique_id=23156152]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.008982688, 0.0035, 1.861155e-05)
-shape = SubResource("BoxShape3D_ngwe7")
-disabled = true
-
-[node name="LootPile" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=580147388]
-editor_description = "Đống đồ cướp: chum, thùng, vải, trái cây | Model + collider đi cùng root. Kéo/copy cả node này. Nguồn: res://assets/models/map_wind/tier_3_monkey_garden/monkey_props/loot/loot_pile.glb | Collider tối giản: khối nguyên thủy, không dùng trimesh."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.331863, 0, 11.026306)
+[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/Moss_NE" unique_id=2100000187]
+[node name="Body_Moss_NE" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/Moss_NE/Model" unique_id=2100000188]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_crxkm")
+[node name="SpearRack_NE" parent="Rooms/RootGarden/Decoration" unique_id=2100000189 instance=ExtResource("27_f6yuf")]
+transform = Transform3D(0, 0, 0.95, 0, 0.95, 0, -0.95, 0, 0, 14.3, 0, -8.2)
+[node name="SupplyCart_NE" parent="Rooms/RootGarden/Decoration" unique_id=2100000190 instance=ExtResource("25_77n63")]
+transform = Transform3D(-0.91763, 0, 0.245878, 0, 0.95, 0, -0.245878, 0, -0.91763, 7.1, 0, -14.2)
+[node name="DirtBed_SE" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000191]
+transform = Transform3D(2.68116, 0, -2.1212, 0, 1, 0, 2.24976, 0, 2.52795, 12.3, 0, 12.3)
+cast_shadow = 0
+mesh = ExtResource("dirt_bed_mesh")
+[node name="GoldenCrown_SE" parent="Rooms/RootGarden/Decoration" unique_id=2100000192 instance=ExtResource("22_5aeon")]
+transform = Transform3D(-0.578509, 0, -0.68944, 0, 0.9, 0, 0.68944, 0, -0.578509, 12.6, 0.04, 12.5)
+[node name="BananaFruiting_SE" parent="Rooms/RootGarden/Decoration" unique_id=2100000193 instance=ExtResource("23_bpeuh")]
+transform = Transform3D(-0.720082, 0, 0.60422, 0, 0.94, 0, -0.60422, 0, -0.720082, 9.5, 0.04, 13)
+[node name="Bush_SE" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000194]
+transform = Transform3D(0.422618, 0, 0.906308, 0, 1, 0, -0.906308, 0, 0.422618, 13.5, 0.03, 9.6)
 collision_mask = 0
-metadata/garden_asset = "loot_pile"
-metadata/simple_collision = true
-
-[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/LootPile" unique_id=2086345931]
-
-[node name="Body_loot_pile_001" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/LootPile/Model" unique_id=1241568032]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5246735, 0, 2.6581302)
+[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/Bush_SE" unique_id=2100000195]
+[node name="Body_Bush_SE" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/Bush_SE/Model" unique_id=2100000196]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_m3637")
+[node name="LootPile_SE" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000197]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 10.8, 0.04, 10.8)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/LootPile_SE" unique_id=2100000198]
+[node name="Body_LootPile_SE" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/LootPile_SE/Model" unique_id=2100000199]
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_li684")
-
-[node name="Collision" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/LootPile" unique_id=1824909660]
+[node name="Collision" type="CollisionShape3D" parent="Rooms/RootGarden/Decoration/LootPile_SE" unique_id=2100000200]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.088793695, 0.4983931, 0.1478461)
 shape = SubResource("BoxShape3D_bg8jy")
-
+[node name="Drum_SE" parent="Rooms/RootGarden/Decoration" unique_id=2100000201 instance=ExtResource("26_j81bt")]
+transform = Transform3D(0.544898, 0, 0.778194, 0, 0.95, 0, -0.778194, 0, 0.544898, 14.2, 0, 7.6)
+[node name="DirtBed_SW" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000202]
+transform = Transform3D(2.73881, 0, 0.415823, 0, 1, 0, -0.582153, 0, 1.9563, -12.6, 0, 13.8)
+cast_shadow = 0
+mesh = ExtResource("dirt_bed_mesh")
+[node name="Bush_SW" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000203]
+transform = Transform3D(0.860992, 0, -0.401487, 0, 0.95, 0, 0.401487, 0, 0.860992, -14.1, 0.03, 14.3)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/Bush_SW" unique_id=2100000204]
+[node name="Body_Bush_SW" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/Bush_SW/Model" unique_id=2100000205]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_m3637")
+[node name="Moss_SW" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000206]
+transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, -11.4, 0.045, 14.2)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/Moss_SW" unique_id=2100000207]
+[node name="Body_Moss_SW" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/Moss_SW/Model" unique_id=2100000208]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_crxkm")
+[node name="BananaYoung_SW" parent="Rooms/RootGarden/Decoration" unique_id=2100000209 instance=ExtResource("24_bpeuh")]
+transform = Transform3D(-0.916499, 0, -0.0801833, 0, 0.92, 0, 0.0801833, 0, -0.916499, -6.4, 0, 14.3)
+[node name="SupplyCart_S" parent="Rooms/RootGarden/Decoration" unique_id=2100000210 instance=ExtResource("25_77n63")]
+transform = Transform3D(0.92924, 0, -0.197516, 0, 0.95, 0, 0.197516, 0, 0.92924, 6.4, 0, 14.2)
+[node name="Totem_NorthW" parent="Rooms/RootGarden/Decoration" unique_id=2100000211 instance=ExtResource("26_ge0sf")]
+transform = Transform3D(0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, 0.984808, -4.4, 0, -14.7)
+[node name="Totem_NorthE" parent="Rooms/RootGarden/Decoration" unique_id=2100000212 instance=ExtResource("26_ge0sf")]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 4.4, 0, -14.7)
+[node name="Banner_NW" parent="Rooms/RootGarden/Decoration" unique_id=2100000213 instance=ExtResource("19_2piki")]
+transform = Transform3D(0.940755, 0, -0.132214, 0, 0.95, 0, 0.132214, 0, 0.940755, -5.8, 0, -14.2)
+[node name="Banner_NE" parent="Rooms/RootGarden/Decoration" unique_id=2100000214 instance=ExtResource("19_2piki")]
+transform = Transform3D(0.940755, 0, 0.132214, 0, 0.95, 0, -0.132214, 0, 0.940755, 5.8, 0, -14.2)
+[node name="VineWall_W" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000215]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.56, 0.4, -7.2)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/VineWall_W" unique_id=2100000216]
+[node name="Body_VineWall_W" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/VineWall_W/Model" unique_id=2100000217]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
+[node name="VineWall_N1" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 2.8, -15.56)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/VineWall_N1" unique_id=2100000219]
+[node name="Body_VineWall_N1" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/VineWall_N1/Model" unique_id=2100000220]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
+[node name="VineWall_N2" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000221]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 2.8, -15.56)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/VineWall_N2" unique_id=2100000222]
+[node name="Body_VineWall_N2" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/VineWall_N2/Model" unique_id=2100000223]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
+[node name="VineWall_E1" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000224]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.56, 2.6, -7.2)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/VineWall_E1" unique_id=2100000225]
+[node name="Body_VineWall_E1" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/VineWall_E1/Model" unique_id=2100000226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
+[node name="VineWall_E2" type="StaticBody3D" parent="Rooms/RootGarden/Decoration" unique_id=2100000227]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.56, 2.2, 7.2)
+collision_mask = 0
+[node name="Model" type="Node3D" parent="Rooms/RootGarden/Decoration/VineWall_E2" unique_id=2100000228]
+[node name="Body_VineWall_E2" type="MeshInstance3D" parent="Rooms/RootGarden/Decoration/VineWall_E2/Model" unique_id=2100000229]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02754, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_gbd3c")
 [node name="FutureGameplayAnchors" type="Node3D" parent="Rooms/RootGarden" unique_id=1283780163]
 
 [node name="EnemySpawn" type="Marker3D" parent="Rooms/RootGarden/FutureGameplayAnchors" unique_id=1472419726]
@@ -16534,7 +16039,8 @@ transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -11, 0, 9)
 
 [node name="TotemGuide" type="Node3D" parent="Rooms/RootGarden/BananaBootsTrial/BootsGuideTotem" unique_id=338613072]
 script = ExtResource("7_j4dkc")
-instructions = "Khỉ trên cao có thể canh thời điểm chuối chúng ném gần rớt xuống mặt đất rồi dùng skill lốc gió để phản lại tiêu diệt chúng, tiêu diệt hết khỉ để hoàn thành"
+instructions = "Đánh thùng để hồi năng lượng. Hãy tiêu diệt hết chúng!!"
+custom_guide_scene = ExtResource("banana_reflect_guide")
 title = "TIÊU DIỆT HẾT CHÚNG!"
 arrow_height = 3.2
 
@@ -17837,44 +17343,10 @@ shape = SubResource("OfferingHudBoundsShape")
 [editable path="Rooms/EntryGarden/Decoration/banana_fruiting5/Model"]
 [editable path="Rooms/EntryGarden/Decoration/banana_fruiting6"]
 [editable path="Rooms/EntryGarden/Decoration/banana_fruiting6/Model"]
-[editable path="Rooms/EntryGarden/Decoration/banana_fruiting7"]
-[editable path="Rooms/EntryGarden/Decoration/banana_fruiting7/Model"]
-[editable path="Rooms/EntryGarden/Decoration/banana_fruiting8"]
-[editable path="Rooms/EntryGarden/Decoration/banana_fruiting8/Model"]
-[editable path="Rooms/EntryGarden/Decoration/banana_fruiting9"]
-[editable path="Rooms/EntryGarden/Decoration/banana_fruiting9/Model"]
 [editable path="Rooms/EntryGarden/Decoration/golden_crown2"]
 [editable path="Rooms/EntryGarden/Decoration/golden_crown2/Model"]
-[editable path="Rooms/EntryGarden/Decoration/banana_young"]
-[editable path="Rooms/EntryGarden/Decoration/banana_young/Model"]
-[editable path="Rooms/EntryGarden/Decoration/banana_young2"]
-[editable path="Rooms/EntryGarden/Decoration/banana_young2/Model"]
-[editable path="Rooms/EntryGarden/Decoration/banana_young3"]
-[editable path="Rooms/EntryGarden/Decoration/banana_young3/Model"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart/Model"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart8"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart8/Model"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart9"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart9/Model"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart2"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart2/Model"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart3"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart3/Model"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart6"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart6/Model"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart7"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart7/Model"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart10"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart10/Model"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart4"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart4/Model"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart5"]
-[editable path="Rooms/EntryGarden/Decoration/supply_cart5/Model"]
 [editable path="Rooms/EntryGarden/Decoration/jungle_drum"]
 [editable path="Rooms/EntryGarden/Decoration/jungle_drum/Model"]
-[editable path="Rooms/EntryGarden/Decoration/banana_young4"]
-[editable path="Rooms/EntryGarden/Decoration/banana_young4/Model"]
 [editable path="Rooms/EntryGarden/Decoration/spear_rack"]
 [editable path="Rooms/EntryGarden/Decoration/spear_rack/Model"]
 [editable path="Rooms/EntryGarden/Decoration/spear_rack2"]
