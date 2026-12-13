@@ -24,6 +24,8 @@
 
 [ext_resource type="PackedScene" path="res://ui/menus/settings/settings_panel.tscn" id="settings_panel"]
 [ext_resource type="PackedScene" path="res://ui/menus/main/backdrop/dock/dock_backdrop.tscn" id="dock_backdrop"]
+[ext_resource type="PackedScene" path="res://ui/transition/story_intro/story_intro.tscn" id="story_intro"]
+[ext_resource type="Resource" path="res://resources/ui/intro/opening.tres" id="opening_story"]
 
 [sub_resource type="ShaderMaterial" id="Vignette"]
 shader = ExtResource("6_vignette")
@@ -475,6 +477,9 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 24
 text = "Quay lại"
 script = ExtResource("9_item")
+
+[node name="StoryIntro" parent="UI/Root" instance=ExtResource("story_intro")]
+data = ExtResource("opening_story")
 
 [node name="Fade" type="ColorRect" parent="UI/Root"]
 layout_mode = 1
