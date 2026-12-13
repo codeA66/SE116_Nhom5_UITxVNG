@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="StoryIntroData" format=3]
+
+[ext_resource type="Script" path="res://ui/transition/story_intro/data/story_intro_data.gd" id="1_intro"]
+[ext_resource type="Script" path="res://ui/transition/story_intro/data/story_page_data.gd" id="2_page"]
+
+[sub_resource type="Resource" id="Page_island"]
+script = ExtResource("2_page")
+artwork = "res://assets/ui/intro/ink/pages/tam_dao.webp"
+caption = "Ngày xưa, đảo Foxy sáng nhờ bốn ngọn đèn nguyên tố."
+start_zoom = 1.13
+zoom = 1.0
+start_anchor = Vector2(0.71, 0.35)
+light_position = Vector2(0.695, 0.107)
+light_color = Color(1, 0.81, 0.5, 0.17)
+light_diameter = 0.24
+
+[sub_resource type="Resource" id="Page_jade"]
+script = ExtResource("2_page")
+artwork = "res://assets/ui/intro/ink/pages/ngoc_hon.webp"
+caption = "Rồi ánh sáng yếu dần. Người ta sợ mất nó, nên khoá cả linh hồn mình vào ngọc."
+start_zoom = 1.025
+zoom = 1.24
+end_anchor = Vector2(0.49, 0.38)
+light_position = Vector2(0.49, 0.38)
+light_color = Color(1, 0.21, 0.14, 0.21)
+light_diameter = 0.48
+
+[sub_resource type="Resource" id="Page_bearer"]
+script = ExtResource("2_page")
+artwork = "res://assets/ui/intro/ink/pages/nguoi_mang_den.webp"
+caption = "Thầy tôi, Người Mang Đèn, ra đi mang ngọn lửa cuối cùng. Thầy không trở về."
+start_zoom = 1.045
+zoom = 1.13
+start_anchor = Vector2(0.86, 0.46)
+end_anchor = Vector2(0.33, 0.54)
+light_position = Vector2(0.308, 0.57)
+light_color = Color(1, 0.52, 0.13, 0.41)
+light_diameter = 0.21
+
+[sub_resource type="Resource" id="Page_dock"]
+script = ExtResource("2_page")
+artwork = "res://assets/ui/intro/ink/dock/sea.webp"
+caption = "Chỉ chiếc đèn của thầy trở về, trên một con thuyền không người. Đèn đã tắt. Quai vẫn còn ấm."
+start_zoom = 1.04
+zoom = 1.22
+start_anchor = Vector2(0.78, 0.55)
+end_anchor = Vector2(0.48, 0.64)
+light_position = Vector2(0.22, 0.42)
+light_color = Color(1, 0.83, 0.61, 0.065)
+light_diameter = 0.95
+boat = "res://assets/ui/intro/ink/dock/boat.webp"
+boat_bob = 3.0
+
+[resource]
+script = ExtResource("1_intro")
+pages = Array[ExtResource("2_page")]([SubResource("Page_island"), SubResource("Page_jade"), SubResource("Page_bearer"), SubResource("Page_dock")])

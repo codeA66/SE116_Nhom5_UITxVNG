@@ -36,6 +36,12 @@ func _run() -> void:
 	TranslationServer.set_locale("vi")
 	_grant_fire_password()
 	GameState.replace_progress(PlayerProgress.new())
+	if "--wind-route" in OS.get_cmdline_user_args():
+		await _walk_wind_route()
+		TranslationServer.set_locale(saved_locale)
+		print("RESULT fails=%d" % _fails)
+		get_tree().quit(0 if _fails == 0 else 1)
+		return
 	# Bỏ đoạn camera giới thiệu (khóa điều khiển ~8 s); đoạn này kiểm tra riêng bằng ảnh chụp
 	GameState.set_flag(&"hub.intro_seen")
 	# Bỏ lễ thức khu (camera cắt cảnh khóa điều khiển); lễ thức kiểm tra riêng trong test_sector_awaken
@@ -55,6 +61,84 @@ func _run() -> void:
 	TranslationServer.set_locale(saved_locale)
 	print("RESULT fails=%d" % _fails)
 	get_tree().quit(0 if _fails == 0 else 1)
+
+
+## Chạy riêng để việc nạp Tier 1 không thay đổi tiến trình các ca cổng Lửa.
+func _walk_wind_route() -> void:
+	await _load_hub()
+	var guide: Node3D = _hub.get_node("WindGuide") as Node3D
+	var rabbit: Npc = _hub.get_node("JadeRabbit") as Npc
+	_check(rabbit.pick_dialogue(Npc.CONTEXT_GREETING).resource_path.ends_with("wind_hint.tres"), "Lời dẫn Gió trước khi gặp Thỏ Ngọc")
+	var seen: bool = false
+	for frame: int in 720:
+		await get_tree().physics_frame
+		if guide.is_processing() and not _p.controls_enabled:
+			seen = true
+		if GameState.has_flag(&"hub.intro_seen"):
+			break
+	_check(seen and _p.controls_enabled and guide.is_processing(), "Gió trong cảnh mở đầu và khi trả điều khiển")
+	if "--rabbit" in OS.get_cmdline_user_args():
+		await _meet_rabbit(rabbit, guide)
+	var points: PackedVector3Array = PackedVector3Array([
+		Vector3(0, 0, 20), Vector3(-10, 0, 8), Vector3(-11, 0, -7),
+		Vector3(-16, 0, -16), _gate("WindGate").global_position,
+	])
+	for point: Vector3 in points:
+		for frame: int in 420:
+			var dir: Vector3 = point - _p.global_position
+			dir.y = 0.0
+			if dir.length() < 0.55 or SceneManager.is_busy():
+				break
+			_hold_move(dir.normalized())
+			await get_tree().physics_frame
+		_release_move()
+		print("Foxy ", _p.global_position)
+		if SceneManager.is_busy():
+			break
+	# Chờ hiệu ứng hút Foxy vào cổng hoàn tất trước khi SceneManager chuyển khu.
+	for frame: int in 120:
+		if SceneManager.is_busy():
+			break
+		await get_tree().physics_frame
+	_check(SceneManager.is_busy(), "Đi từ chân cầu thang đến Cổng Gió bằng input")
+	_portal_deadline_ms = Time.get_ticks_msec() + PORTAL_BUDGET_MS
+	if not SceneManager.is_busy() or not await _wait_for_zone(WIND, "Tuyến Gió"):
+		return
+	SceneManager.change_zone(HUB)
+	if await _wait_for_zone(HUB, "Về đền"):
+		_use_hub(get_tree().current_scene as ZoneRoot)
+		_check(GameState.has_flag(&"hub.intro_seen") and _hub.get_node("WindGuide").is_processing(), "Về đền còn gió, bỏ qua phim")
+
+
+func _meet_rabbit(rabbit: Npc, guide: Node3D) -> void:
+	_p.teleport(rabbit.global_position + Vector3.BACK, Vector3.FORWARD)
+	await _wait(0.5)
+	rabbit.talk_requested.emit(_p)
+	await _wait(1.5)
+	await _advance_lines(rabbit)
+	var menu: UpgradeMenu = rabbit.get_node("UpgradeService").get_child(0) as UpgradeMenu
+	_check(GameState.has_flag(&"hub.story.jade_rabbit_met") and menu != null and menu.visible, "Đọc hết thoại mở nâng cấp")
+	if menu:
+		menu.close()
+	await _wait(0.3)
+	await _advance_lines(rabbit)
+	await _wait(0.3)
+	_check(not rabbit.is_busy() and guide.is_processing(), "Gió trở lại sau lời tạm biệt")
+
+
+func _advance_lines(rabbit: Npc) -> void:
+	for step: int in 8:
+		if get_tree().paused or not rabbit.is_busy():
+			break
+		var event: InputEventAction = InputEventAction.new()
+		event.action = &"interact"
+		event.pressed = true
+		Input.parse_input_event(event)
+		await get_tree().process_frame
+		event = InputEventAction.new()
+		event.action = &"interact"
+		Input.parse_input_event(event)
+		await _wait(0.15)
 
 
 func _load_hub() -> void:
@@ -147,6 +231,8 @@ func _uc4_wind_cleared() -> void:
 	fire.opened.connect(func() -> void: opened[0] += 1)
 	GameState.set_flag(&"zone.wind.cleared")
 	await get_tree().process_frame
+	var rabbit: Npc = _hub.get_node("JadeRabbit") as Npc
+	_check(not _hub.get_node("WindGuide").is_processing() and rabbit.pick_dialogue(Npc.CONTEXT_GREETING).resource_path.ends_with("first.tres"), "Xong Gió thì ngừng dẫn đường và dùng lời chào cũ")
 	var portal := fire.get_node("Portal") as Portal
 	_check(fire.is_open() and opened[0] == 1 and portal.target_zone == FIRE and portal.target_portal_id == &"start", "UC4: thắng boss Gió -> cổng Lửa mở (opened %d lần), dẫn tới map lửa / start" % opened[0])
 	_check(not _gate("IceGate").is_open(), "UC4: cổng Băng còn khóa")

@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://entities/npcs/jade_rabbit/jade_rabbit.tscn" id="29_jade_rabbit"]
 [ext_resource type="Resource" path="res://resources/vfx/shader_warmup_hub.tres" id="30_warmup"]
 
+[ext_resource type="PackedScene" path="res://objects/hub/wind_guide/wind_guide.tscn" id="31_guide"]
 [sub_resource type="Resource" id="AfterWind"]
 script = ExtResource("12_cleared")
 zones = Array[ExtResource("14_zdata")]([ExtResource("7_wind")])
@@ -188,6 +189,10 @@ tutorial = ExtResource("24_tut_movement")
 tutorials = Array[ExtResource("25_jxn7q")]([ExtResource("24_tut_movement"), ExtResource("25_tut_dash")])
 wait_for_cutscene = NodePath("../IntroCutscene")
 delay_after_cutscene = 0.0
+
+[node name="WindGuide" parent="." node_paths=PackedStringArray("intro", "rabbit") instance=ExtResource("31_guide")]
+intro = NodePath("../IntroCutscene")
+rabbit = NodePath("../JadeRabbit")
 
 [connection signal="combat_ready" from="." to="AreaTitleTrigger" method="announce"]
 

@@ -10,7 +10,7 @@ extends Node
 ## UC5  Esc lùi từng màn: hồ sơ -> menu -> tiêu đề.
 ## UC6  Save cũ (1 file) tự chuyển sang ô 1; ô 1 đã có thì không ghi đè.
 ## UC7  Chọn ô trống -> màn chọn độ khó trước; chọn xong -> hành trình mới: tiến trình trống đúng độ khó, ô đang dùng = ô đó,
-##      bắt đầu chuyển cảnh; bấm tiếp không gọi lần 2.
+##      mở intro, xem hoặc bỏ qua rồi mới tải Hub; bấm tiếp không gọi lần 2.
 ## UC8  Màn chọn độ khó: chỉ Siêu dễ, Dễ (Khó khoá nên ẩn), chọn sẵn Dễ, mô tả đổi theo lựa chọn, mũi tên không lạc ra ngoài;
 ##      Esc -> về hồ sơ, con trỏ ở ô vừa chọn, chưa vào game.
 ## UC9  Ô hồ sơ ghi độ khó của hồ sơ; save cũ không có độ khó ghi Dễ.
@@ -41,11 +41,17 @@ func _run() -> void:
 	SaveManager.use_storage_dir(TEST_DIR)
 	_write_fixture(2, &"super_easy")
 	_write_fixture(4, &"")
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if "--resume-story" in args:
+		var pending := PlayerProgress.new()
+		pending.flags[MainMenu.STORY_INTRO_REQUIRED_FLAG] = true
+		SaveManager.select_slot(3)
+		GameState.replace_progress(pending)
 	_menu = (load(MENU) as PackedScene).instantiate() as MainMenu
 	get_tree().root.add_child(_menu)
 	await _wait(0.6)
 	await _check_locale_switch()
-	if "--locale-only" in OS.get_cmdline_user_args():
+	if "--locale-only" in args:
 		await _uc1_title()
 		await _capture_menu_locale("home")
 		await _action(&"ui_down")
@@ -55,18 +61,34 @@ func _run() -> void:
 		print("LOCALE_RESULT fails=%d" % _fails)
 		get_tree().quit(1 if _fails > 0 else 0)
 		return
-	await _uc1_title()
-	await _uc2_settings()
-	await _uc3_profiles()
-	await _uc4_delete()
-	await _uc5_back()
-	await _uc7_new_game()
+	if "--skip-story-last" in args:
+		# Ca dùng con trỏ chạy có cửa sổ, vào qua điểm gọi của màn chọn độ khó.
+		_menu.start_profile(3, &"super_easy")
+		await _check_story_intro()
+	else:
+		await _run_menu_cases(args)
 	_clear_dir()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_DIR))
 	SaveManager.storage_dir = _real_dir
 	SaveManager.current_slot = _real_slot
 	print("RESULT fails=%d" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)
+
+
+func _run_menu_cases(args: PackedStringArray) -> void:
+	await _uc1_title()
+	if "--continue-story" in args:
+		await _continue_without_story()
+	elif "--resume-story" in args:
+		await _action_quick(&"ui_up")
+		await _action_quick(&"ui_accept")
+		await _check_story_intro()
+	else:
+		await _uc2_settings()
+		await _uc3_profiles()
+		await _uc4_delete()
+		await _uc5_back()
+		await _uc7_new_game()
 
 
 func _check_locale_switch() -> void:
@@ -224,14 +246,73 @@ func _uc7_new_game() -> void:
 	_check(_state() == &"Difficulty", "UC7: chọn lại ô 3 -> màn chọn độ khó")
 	await _action(&"ui_up")
 	_check(_focused() == _menu.difficulty_screen.get_option_button(&"super_easy"), "UC7: mũi tên lên -> Siêu dễ")
-	# Chỉ chờ 1 frame: SceneManager mờ màn 0.25 s rồi thay scene (test bị thay theo), phải kiểm tra trước đó
 	await _action_quick(&"ui_accept")
-	_check(SaveManager.current_slot == 3 and GameState.progress.flags.is_empty(), "UC7: ô 3 trống -> hành trình mới, tiến trình trống")
+	_check(SaveManager.current_slot == 3 and GameState.progress.flags.size() == 1
+		and GameState.has_flag(MainMenu.STORY_INTRO_REQUIRED_FLAG), "UC7: hồ sơ mới có mốc chờ intro")
 	_check(GameState.get_difficulty().id == &"super_easy", "UC7: hành trình mới đúng độ khó đã chọn (%s)" % GameState.get_difficulty().id)
-	_check(_menu.is_launching() and SceneManager.is_busy(), "UC7: bắt đầu chuyển cảnh")
-	# Gọi lại ngay (như bấm liên tục): không được đổi ô / gọi chuyển cảnh lần 2
+	_check(_menu.is_launching() and not SceneManager.is_busy(), "UC7: giữ luồng khởi chạy trong lúc chiếu intro")
 	_menu.start_profile(1)
 	_check(SaveManager.current_slot == 3, "UC7: bấm thêm không gọi chuyển cảnh lần 2")
+	await _check_story_intro()
+
+
+func _check_story_intro() -> void:
+	var intro: StoryIntro = _menu.get_node("UI/Root/StoryIntro")
+	var backdrop: DockBackdrop = _menu.get_node("Background/MenuBackground")
+	await _wait(backdrop.flare_time + backdrop.darken_time + intro.data.fade_duration + 0.15)
+	var caption: Label = intro.get_node("Footer/Content/Caption")
+	_check(OS.has_feature("web") or SceneManager.is_zone_prefetched(SceneManager.START_ZONE), "UC7: đã yêu cầu tải Hub trong lúc đọc")
+	var skip: Button = intro.get_node("Skip")
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var use_pointer: bool = "--skip-story-last" in args
+	_check(intro.visible and not SceneManager.is_busy(), "UC7: intro mở lên trước Hub")
+	if not use_pointer:
+		_check(_focused() == intro, "UC7: trang truyện nhận focus")
+	_check(caption.text == intro.data.pages[0].caption, "UC7: thao tác chọn độ khó không lướt qua trang đầu")
+
+	var skip_first: bool = "--skip-story-first" in args or "--resume-story" in args
+	if not skip_first:
+		for index: int in range(1, intro.data.pages.size()):
+			await _story_press_page(intro, use_pointer)
+			if index == 1:
+				await _story_press_page(intro, use_pointer)
+			await _wait(intro.data.fade_duration + 0.08)
+			_check(caption.text == intro.data.pages[index].caption, "UC7: hiện đúng trang %d" % (index + 1))
+		await _capture_locale("story_page_4")
+	var pending: PlayerProgress = SaveManager.peek_slot(3)
+	_check(pending != null and pending.flags.has(MainMenu.STORY_INTRO_REQUIRED_FLAG)
+		and not pending.flags.has(MainMenu.STORY_INTRO_FLAG), "UC7: hồ sơ tự lưu vẫn chờ intro khi chưa xem xong")
+
+	if skip_first or use_pointer:
+		if not use_pointer:
+			await _action(&"ui_left")
+			_check(_focused() == skip, "UC7: phím trái đưa focus đến Bỏ qua")
+		var previous_caption: String = caption.text
+		_send_story_input(skip, true, use_pointer)
+		await _wait(intro.data.skip_hold_duration * 0.45)
+		await _capture_locale("story_skip_progress")
+		_send_story_input(skip, false, use_pointer)
+		await _wait(intro.data.skip_hold_duration)
+		_check(not SceneManager.is_busy() and caption.text == previous_caption,
+			"UC7: nhả sớm thì ở nguyên trang")
+		_send_story_input(skip, true, use_pointer)
+		await _wait(intro.data.skip_hold_duration + intro.data.fade_duration + 0.06)
+		_send_story_input(skip, false, use_pointer)
+	else:
+		await _action_quick(&"ui_accept")
+		await _wait(intro.data.fade_duration + 0.06)
+
+	_check(SceneManager.is_busy(), "UC7: kết thúc intro bắt đầu vào Hub")
+	var saved: PlayerProgress = SaveManager.peek_slot(3)
+	_check(saved != null and saved.flags.has(MainMenu.STORY_INTRO_FLAG) and saved.checkpoint_zone.is_empty(),
+		"UC7: lưu mốc intro đúng hồ sơ ngay cả khi chưa có checkpoint")
+
+
+func _continue_without_story() -> void:
+	var intro: StoryIntro = _menu.get_node("UI/Root/StoryIntro")
+	await _action_quick(&"ui_up")
+	await _action_quick(&"ui_accept")
+	_check(not intro.visible and SceneManager.is_busy(), "Chơi tiếp: tải thẳng checkpoint của hồ sơ cũ")
 
 
 func _uc8_difficulty() -> void:
@@ -322,8 +403,30 @@ func _check(ok: bool, label: String) -> void:
 func _action_quick(action: StringName) -> void:
 	# Nút nhận ui_accept lúc NHẢ phím: phải gửi cả nhấn và nhả
 	for pressed in [true, false]:
-		var event := InputEventAction.new()
-		event.action = action
-		event.pressed = pressed
-		Input.parse_input_event(event)
+		_send_action(action, pressed)
 		await get_tree().process_frame
+
+
+func _send_action(action: StringName, pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _story_press_page(button: Control, use_pointer: bool) -> void:
+	for pressed in [true, false]:
+		_send_story_input(button, pressed, use_pointer)
+		await get_tree().process_frame
+
+
+func _send_story_input(button: Control, pressed: bool, use_pointer: bool) -> void:
+	if not use_pointer:
+		_send_action(&"ui_accept", pressed)
+		return
+	var pointer := InputEventMouseButton.new()
+	pointer.position = button.get_global_rect().get_center()
+	pointer.button_index = MOUSE_BUTTON_LEFT
+	pointer.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	pointer.pressed = pressed
+	get_viewport().push_input(pointer, true)
