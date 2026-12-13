@@ -47,10 +47,8 @@ func is_phase_two() -> bool:
 	return actor != null and actor.is_phase_two()
 
 
-func scaled_gold_count(base_count: int) -> int:
-	if is_phase_two():
-		return maxi(1, roundi(float(base_count) * profile.p2_gold_count_mult))
-	return base_count
+func select_gold_count(p1_count: int, p2_count: int) -> int:
+	return maxi(0, p2_count if is_phase_two() else p1_count)
 
 
 func new_white(at: Vector3) -> PyralonFeather:
@@ -313,6 +311,8 @@ func sky_crater(at: Vector3, radius: float, damage: int, heavy: bool) -> void:
 
 
 func scatter_gold_ring(center: Vector3, count: int) -> void:
+	if count <= 0:
+		return
 	# Khi rải mật độ lớn (28 lông đợt 5), giảm nhẹ khoảng cách tối thiểu để trải đều phủ khắp toàn bộ phòng đấu.
 	var spacing := minf(profile.gold_spacing, 1.85) if count >= 22 else profile.gold_spacing
 	var spots := gold_spots(count, spacing)
@@ -366,6 +366,8 @@ func wall_between(from: Vector3, to: Vector3) -> Dictionary:
 
 
 func gold_spots(count: int, spacing_override: float = -1.0) -> PackedVector3Array:
+	if count <= 0:
+		return PackedVector3Array()
 	var spacing := spacing_override if spacing_override > 0.0 else profile.gold_spacing
 	var spots := PackedVector3Array()
 	for quadrant: int in 4:

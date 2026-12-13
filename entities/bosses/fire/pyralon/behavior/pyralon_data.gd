@@ -34,7 +34,6 @@ extends WildEnemyData
 @export var sky_dive_damage: int = 2
 @export var sky_dive_final_radius: float = 5.2
 @export var sky_dive_final_damage: int = 3
-@export_range(4, 48, 1) var sky_dive_final_gold_count: int = 28
 @export var sky_dive_impact_frame_duration: float = 0.36
 @export var sky_dive_impact_hitstop: float = 0.13
 @export var sky_launch_wind_radius: float = 5.0
@@ -62,7 +61,6 @@ extends WildEnemyData
 @export var p2_barrage_relaunch_interval: float = 0.065
 @export var p2_barrage_lift_height: float = 1.55
 @export var p2_barrage_lift_time: float = 0.34
-@export var p2_gold_count_mult: float = 1.3
 @export var p2_gold_chase_mult: float = 1.3
 @export var vertical_slash_range: float = 68.0
 @export var vertical_slash_height: float = 4.6
@@ -88,7 +86,6 @@ extends WildEnemyData
 @export var arc_speed_ratio: float = 0.90
 @export var arc_width: float = 15.2
 @export var arc_range: float = 25.5
-@export_range(1, 16, 1) var arc_gold_count: int = 8
 
 @export_group("Barrage")
 @export var barrage_duration: float = 6.0
@@ -97,9 +94,19 @@ extends WildEnemyData
 @export var barrage_lead_time: float = 0.0
 @export var barrage_cluster_radius: float = 0.75
 @export var barrage_track_speed: float = 7.5
-@export_range(1, 24, 1) var barrage_gold_count: int = 20
 @export var spread_radius: float = 15.0
 @export var gold_spacing: float = 2.3
+
+@export_group("Gold Feather Counts")
+@export_range(0, 60, 1) var slam_gold_count: int = 0
+@export_range(0, 60, 1) var p2_slam_gold_count: int = 0
+@export_range(0, 60, 1) var arc_gold_count: int = 8
+@export_range(0, 60, 1) var p2_arc_gold_count: int = 10
+@export_range(0, 60, 1) var barrage_gold_count: int = 20
+@export_range(0, 60, 1) var p2_barrage_gold_count: int = 20
+@export_range(0, 60, 1) var sky_dive_gold_count: int = 0
+@export_range(0, 80, 1) var sky_dive_final_gold_count: int = 28
+@export_range(0, 48, 1) var command_preview_gold_count: int = 6
 
 @export_group("Feathers")
 @export var gold_hover_height: float = 0.80

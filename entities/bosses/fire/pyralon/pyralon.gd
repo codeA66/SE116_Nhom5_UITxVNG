@@ -106,10 +106,14 @@ func play_move(id: StringName, viewer: Node3D) -> void:
 		phase.show_phase_two_form(true)
 	start_boss_music(1 if (is_p2_move or is_phase_two()) else 0)
 	if id == COMMAND and field.gold_count() == 0:
-		for landing: Vector3 in field.gold_spots(6):
-			field.drop_gold(global_position + Vector3.UP * 2.3, landing)
+		var preview_gold := maxi(0, profile.command_preview_gold_count)
+		if preview_gold > 0:
+			for landing: Vector3 in field.gold_spots(preview_gold):
+				field.drop_gold(global_position + Vector3.UP * 2.3, landing)
 	elif id == RESONANCE_SLAM and field.gold_count() == 0:
-		field.scatter_gold_ring(global_position, profile.sky_dive_final_gold_count)
+		var resonance_gold := maxi(0, profile.sky_dive_final_gold_count)
+		if resonance_gold > 0:
+			field.scatter_gold_ring(global_position, resonance_gold)
 	if id != REAR:
 		face_instantly((viewer.global_position - global_position).slide(Vector3.UP).normalized())
 	var first_id := id

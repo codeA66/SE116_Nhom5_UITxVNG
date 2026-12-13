@@ -25,8 +25,7 @@ func enter(previous: StringName) -> void:
 	_is_p2 = bird.is_phase_two()
 	_duration = bird.profile.p2_barrage_duration if _is_p2 else bird.profile.barrage_duration
 	bird.play_sfx(&"wing_beat_heavy")
-	# Giữ nguyên số lông vàng mức Phase 1 (20 lông) cho chiêu mưa lông để không kéo dài thời gian xử lý chiêu hiệu lệnh sau đó.
-	var gold_count := bird.profile.barrage_gold_count
+	var gold_count := bird.field.select_gold_count(bird.profile.barrage_gold_count, bird.profile.p2_barrage_gold_count)
 	var spacing := bird.profile.gold_spacing
 	_landings = bird.field.gold_spots(gold_count, spacing)
 	_aim_point = bird.target.global_position + Vector3.UP * 0.64 if bird.has_target() else bird.global_position + bird.get_facing_direction() * 6.0

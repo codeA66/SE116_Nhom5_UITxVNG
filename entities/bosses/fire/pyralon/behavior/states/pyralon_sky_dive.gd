@@ -189,7 +189,10 @@ func _begin_land_hold(config: PyralonData) -> void:
 				config.sky_dive_impact_frame_duration,
 				config.sky_dive_impact_hitstop
 			)
-		bird.field.scatter_gold_ring(floor_pt, config.sky_dive_final_gold_count)
+		if config.sky_dive_final_gold_count > 0:
+			bird.field.scatter_gold_ring(floor_pt, config.sky_dive_final_gold_count)
+	elif config.sky_dive_gold_count > 0:
+		bird.field.scatter_gold_ring(floor_pt, config.sky_dive_gold_count)
 
 
 func _step_land_hold(delta: float, config: PyralonData) -> void:

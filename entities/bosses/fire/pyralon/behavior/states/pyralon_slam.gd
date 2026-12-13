@@ -79,6 +79,9 @@ func _impact() -> void:
 		bird.field.ground.fissure(at, bird.target)
 		for index: int in _ring.size():
 			_ring[index].fire(_heading(index), base_speed)
+	var slam_gold := bird.field.select_gold_count(bird.profile.slam_gold_count, bird.profile.p2_slam_gold_count)
+	if slam_gold > 0:
+		bird.field.scatter_gold_ring(at, slam_gold)
 	_ring.clear()
 	_released = true
 
