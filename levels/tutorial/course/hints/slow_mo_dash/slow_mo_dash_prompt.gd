@@ -21,6 +21,8 @@ signal closed
 @export var prompt_text: String = "Lướt né!"
 ## Chữ thay cho phím khi chơi cảm ứng
 @export var touch_key_text: String = "Nút Lướt"
+## Bài ghi vào sổ hướng dẫn khi cảnh chậm mở (không bật popup nhỏ vì chữ giữa màn đã đủ)
+@export var tutorial: TutorialData
 @export_group("Xoay ngang")
 ## Bật: xoay Foxy ngang với hướng đòn tới, để chỉ cần bấm lướt là né được
 @export var turn_sideways: bool = true
@@ -95,6 +97,8 @@ func _trigger(threat: Node3D) -> void:
 	show()
 	create_tween().set_ignore_time_scale().tween_property(_root, ^"modulate:a", 1.0, fade_time)
 	set_process(true)
+	if tutorial:
+		GameState.unlock_tutorial(tutorial, false)
 	opened.emit()
 
 

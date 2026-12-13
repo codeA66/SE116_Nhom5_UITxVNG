@@ -14,7 +14,8 @@ extends Node
 ## TC08 Chết ở chặng 6 -> hồi sinh ở miếu, không tải lại khu, cổng 1-5 vẫn mở.
 ## TC10 Dòng mục tiêu: đầu khu là "Đi tới cổng đá", trước khi nhặt kiếm có mũi tên trên kiếm, nhặt xong sang chém bù nhìn.
 ## TC11 Tia khoá lần đầu: thời gian chậm, hiện "Lướt né!"; bấm lướt thì thời gian chạy lại. Lần 2 không chậm.
-## TC12 Lính canh vung đòn lần đầu: chậm + hiện chữ, bấm lướt thì chạy lại.
+## TC12 Người chơi đang chạy qua lại lúc tượng ngắm: tia khoá đúng chỗ người chơi đứng (lệch < 0.5 m); bài
+##      "dodge" vào sổ khi cảnh chậm mở. Trận lính canh không còn cảnh chậm.
 ## TC13 Chọn Học: giải thích thanh máu rồi năng lượng (game dừng), bấm Đã hiểu 2 lần thì chơi tiếp, rồi mới bài movement.
 ## TC14 Nhặt cung rồi bắn: hiện năng lượng tụt; chém bù nhìn: hiện năng lượng hồi.
 ## TC09 Hạ 2 lính -> cổng cuối mở -> đi vào lối ra -> sang Hub với kiếm + cung, có tutorial.done.
@@ -101,7 +102,25 @@ func _run() -> void:
 	var drill_deadline := Time.get_ticks_msec() + 45_000
 	while not step3.is_active() and Time.get_ticks_msec() < drill_deadline:
 		var locked: Array[bool] = [false]
-		statue.locked.connect(func(_c: Vector3) -> void: locked[0] = true, CONNECT_ONE_SHOT)
+		var lock_gap: Array[float] = [INF]
+		statue.locked.connect(func(c: Vector3) -> void:
+			locked[0] = true
+			lock_gap[0] = Vector2(c.x - _player.global_position.x, c.z - _player.global_position.z).length(), CONNECT_ONE_SHOT)
+		if slow_count[0] == 0:
+			# Lần đầu: chạy qua lại dọc hành lang trong lúc tượng ngắm, để kiểm tia khoá đúng chỗ đang đứng
+			var forward := true
+			for i in 600:
+				if locked[0] or step3.is_active():
+					break
+				if _player.global_position.z > -22.5:
+					forward = true
+				elif _player.global_position.z < -29.5:
+					forward = false
+				_set_action(&"move_forward", forward)
+				_set_action(&"move_back", not forward)
+				await get_tree().physics_frame
+			Input.action_release(&"move_forward")
+			Input.action_release(&"move_back")
 		await _until(func() -> bool: return locked[0] or step3.is_active(), 600)
 		if step3.is_active():
 			break
@@ -116,6 +135,8 @@ func _run() -> void:
 		await get_tree().process_frame
 		if slow_beam.is_open():
 			_check(Engine.time_scale < 0.2, "TC11 tia khoá lần đầu thì thời gian chậm")
+			_check(lock_gap[0] < 0.5, "TC12 đang chạy mà tia vẫn khoá đúng chỗ người chơi (lệch %.2f m)" % lock_gap[0])
+			_check(GameState.has_tutorial(&"dodge"), "TC12 bài dodge vào sổ khi cảnh chậm mở")
 			await _wait(0.6)
 			_check(slow_beam.is_open(), "TC11 chưa bấm thì vẫn chờ")
 		else:
@@ -132,14 +153,7 @@ func _run() -> void:
 	# TC05
 	await _walk_to(Vector3(0, 0, -32.5))
 	await _walk_to(Vector3(0, 0, -37.0))
-	var slow_guard := _zone.get_node(^"SlowMoGuard") as SlowMoDashPrompt
-	await _until(func() -> bool: return slow_guard.is_open(), 900)
-	_check(slow_guard.is_open() and Engine.time_scale < 0.2, "TC12 lính vung đòn lần đầu thì thời gian chậm")
-	await _wait(0.5)
-	await _press(&"dash")
-	await get_tree().process_frame
-	_check(not slow_guard.is_open() and Engine.time_scale == 1.0, "TC12 bấm lướt thì thời gian chạy lại")
-	await _wait(1.0)
+	_check(_zone.get_node_or_null(^"SlowMoGuard") == null, "TC12 trận lính canh không còn cảnh chậm")
 	var hit: Array[bool] = [false]
 	_player.health.damaged.connect(func(_a: int) -> void: hit[0] = true, CONNECT_ONE_SHOT)
 	await _until(func() -> bool: return hit[0], 900)
