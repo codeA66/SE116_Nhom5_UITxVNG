@@ -1,6 +1,7 @@
 class_name TutorialExit
 extends RefCounted
 ## Rời khu tutorial (học xong hoặc bỏ qua): tặng kiếm + cung, đặt cờ, checkpoint về Hub, ghi file rồi sang Hub.
+## Khu tập không để lại gì khác: vào Hub đầy máu, đầy năng lượng, không mang tiền nhặt trong khu.
 ## Ghi file ngay để chết ở Hub / map Gió hay mở lại game không bao giờ đưa người chơi về khu tutorial.
 
 const SWORD: WeaponData = preload("res://resources/combat/weapons/sword.tres")
@@ -31,5 +32,14 @@ static func finish(skipped: bool) -> void:
 			GameState.unlock_tutorial(tut, false)
 	for flag: StringName in flags:
 		GameState.set_flag_permanent(flag)
+	GameState.reset_player_health()
+	_drop_course_currency()
 	GameState.set_checkpoint(SceneManager.START_ZONE, &"start")
 	SceneManager.change_zone(SceneManager.START_ZONE, &"start")
+
+
+## Chỉ hồ sơ mới mới vào khu tutorial (SceneManager.get_new_profile_zone) nên lúc vào chưa có tiền:
+## trừ hết là đúng bằng lúc vào. Trừ qua spend_currency để HUD nhận currency_changed.
+static func _drop_course_currency() -> void:
+	for id: StringName in GameState.progress.currencies.keys():
+		GameState.spend_currency(id, GameState.get_currency(id))

@@ -9,6 +9,7 @@ extends Node
 ## UC4  Bỏ qua: như học xong, thêm cờ tutorial.skipped, các bài khu dạy được mở im lặng vào Sổ.
 ## UC5  Đã xong tutorial nhưng chưa có checkpoint -> vào Hub.
 ## UC6  Mở lại game (đọc file lưu) sau khi bỏ qua -> vào Hub, còn kiếm + cung.
+## UC7  Rời khu (học xong hay bỏ qua) không mang gì của khu tập: vào Hub đầy máu, đầy năng lượng, không còn tiền nhặt trong khu.
 
 const DEADLINE_MS: int = 120_000
 const SWORD: WeaponData = preload("res://resources/combat/weapons/sword.tres")
@@ -33,10 +34,12 @@ func _run() -> void:
 	SceneManager.go_to_last_checkpoint()
 	_check(await _wait_zone(SceneManager.TUTORIAL_ZONE), "TC01 hồ sơ mới vào khu tutorial")
 
+	_spend_in_course()
 	TutorialExit.finish(false)
 	_check(await _wait_zone(SceneManager.START_ZONE), "TC02 học xong thì sang Hub")
 	_check_rewards("TC02")
 	_check(not GameState.has_flag(&"tutorial.skipped"), "TC02 học xong không có cờ bỏ qua")
+	await _check_fresh_in_hub("TC02")
 
 	SceneManager.respawn_at_checkpoint()
 	_check(await _wait_zone(SceneManager.START_ZONE), "TC03 chết sau khi rời khu: hồi sinh ở Hub")
@@ -44,10 +47,12 @@ func _run() -> void:
 		"TC03 hồi sinh vẫn còn kiếm + cung")
 
 	_new_profile()
+	_spend_in_course()
 	TutorialExit.finish(true)
 	_check(await _wait_zone(SceneManager.START_ZONE), "TC04 bỏ qua thì sang Hub")
 	_check_rewards("TC04")
 	_check(GameState.has_flag(&"tutorial.skipped"), "TC04 có cờ tutorial.skipped")
+	await _check_fresh_in_hub("TC04")
 	for id: StringName in [&"movement", &"health", &"energy", &"dodge", &"checkpoint"]:
 		_check(GameState.has_tutorial(id), "TC04 bỏ qua vẫn có bài %s trong Sổ" % id)
 
@@ -58,6 +63,7 @@ func _run() -> void:
 		"TC06 file lưu sau khi bỏ qua còn cờ xong + cung")
 	_check(GameState.has_tutorial(&"movement") and GameState.has_tutorial(&"checkpoint"),
 		"TC06 file lưu sau khi bỏ qua còn bài trong Sổ")
+	_check(GameState.get_currency(GameState.UPGRADE_CURRENCY) == 0, "TC06 file lưu sau khi bỏ qua không còn ngọc nhặt trong khu")
 	SceneManager.go_to_last_checkpoint()
 	_check(await _wait_zone(SceneManager.START_ZONE), "TC06 mở lại game sau khi bỏ qua vào Hub")
 
@@ -72,6 +78,24 @@ func _run() -> void:
 func _new_profile() -> void:
 	SaveManager.delete_slot(SaveManager.current_slot)
 	GameState.replace_progress(PlayerProgress.new())
+
+
+## Giả lập trong khu: bị đánh mất máu, dùng hết năng lượng, nhặt ngọc
+func _spend_in_course() -> void:
+	GameState.set_player_health(1)
+	GameState.set_player_energy(0)
+	GameState.add_currency(GameState.UPGRADE_CURRENCY, 25)
+
+
+func _check_fresh_in_hub(tc: String) -> void:
+	await get_tree().process_frame
+	var player := get_tree().current_scene.find_child("Player", true, false) as Player
+	_check(player != null, "%s Hub có player" % tc)
+	if player == null:
+		return
+	_check(player.health.current_health == player.health.max_health, "%s vào Hub đầy máu (%d/%d)" % [tc, player.health.current_health, player.health.max_health])
+	_check(player.energy.current == player.energy.get_max(), "%s vào Hub đầy năng lượng (%d/%d)" % [tc, player.energy.current, player.energy.get_max()])
+	_check(GameState.get_currency(GameState.UPGRADE_CURRENCY) == 0, "%s không mang ngọc nhặt trong khu sang Hub" % tc)
 
 
 func _check_rewards(tc: String) -> void:
