@@ -6,6 +6,8 @@ extends Node
 ## TC02 Tượng khoá mục tiêu rồi lướt ngang: tính 1 lần né, máu không đổi.
 ## TC03 Né hai lượt: chặng xong, cổng đá mở, tượng thôi bắn.
 ## TC04 Lướt quá sớm (trước khi tượng khoá): không tính né.
+## TC05 Đang lướt sẵn đúng lúc tượng khoá (chưa bấm lướt sau khi khoá): không tính né. Chỉ lần lướt bấm sau khi
+##      khoá mới được tính, để lần né nào cũng đi qua cảnh chậm dạy bấm lướt.
 
 const STATUE: PackedScene = preload("res://objects/combat/hazards/laser_statue/laser_statue.tscn")
 const GATE: PackedScene = preload("res://objects/gates/stone_gate/stone_gate.tscn")
@@ -49,6 +51,18 @@ func _run() -> void:
 	_dash_sideways()
 	await _wait_shot_end()
 	_check(_step.count == 0, "TC04 lướt quá sớm không tính (count %d)" % _step.count)
+	_back_to_line()
+
+	# TC05: bấm lướt ngay trước khi khoá, lúc khoá vẫn đang lướt
+	await _statue.aim_started
+	var state_at_lock: Array[StringName] = [&""]
+	_statue.locked.connect(func(_c: Vector3) -> void:
+		state_at_lock[0] = _player.state_machine.current_state.name, CONNECT_ONE_SHOT)
+	await get_tree().create_timer(DATA.aim_time - 0.06, true, true).timeout
+	_dash_sideways()
+	await _wait_shot_end()
+	_check(state_at_lock[0] == PlayerState.DASH, "TC05 đúng lúc khoá đang lướt (state %s)" % state_at_lock[0])
+	_check(_step.count == 0, "TC05 đang lướt sẵn lúc khoá không tính né (count %d)" % _step.count)
 	_back_to_line()
 
 	# TC02: lướt ngang ngay khi tượng khoá

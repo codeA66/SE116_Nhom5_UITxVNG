@@ -1,7 +1,7 @@
 class_name DodgeDrill
 extends Node3D
 ## Chặng tập lướt né: tượng bắn tia thật, nhưng trong hành lang tập tia không trừ máu.
-## Một lượt né = từ lúc tượng khoá mục tiêu tới hết lượt quét, người chơi có lướt và không bị tia trúng.
+## Một lượt né = từ lúc tượng khoá mục tiêu tới hết lượt quét, người chơi bắt đầu lướt (sau lúc khoá) và không bị tia trúng.
 ## Đủ step.required lượt thì chặng xong, tượng thôi bắn.
 
 ## Tia trúng người chơi (đã bị nuốt, không trừ máu)
@@ -98,9 +98,7 @@ func _on_locked(_center: Vector3) -> void:
 	_in_shot = true
 	_dashed = false
 	_hit = false
-	# Đang lướt đúng lúc khoá cũng tính
-	if is_instance_valid(_player) and _player.state_machine.current_state.name == PlayerState.DASH:
-		_dashed = true
+	# Đang lướt sẵn lúc khoá không tính: chỉ lần bấm lướt sau khi khoá (đi qua cảnh chậm dạy bấm lướt) mới là né
 
 
 func _on_player_state_changed(_from: StringName, to: StringName) -> void:
