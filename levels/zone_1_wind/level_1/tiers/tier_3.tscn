@@ -15,38 +15,21 @@
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/tiers/wind_environment.tscn" id="wind_environment"]
 [ext_resource type="PackedScene" path="res://objects/core/triggers/zone_seam/zone_seam.tscn" id="zone_seam"]
 [ext_resource type="Script" path="res://objects/world/camera_cutscene/remote_room_view/remote_room_view.gd" id="remote_room_view"]
-[ext_resource type="PackedScene" path="res://objects/world/water/water.tscn" id="water"]
-[ext_resource type="Script" path="res://objects/world/water/water_data.gd" id="water_data"]
+[ext_resource type="Material" path="res://assets/materials/map_wind/cloud_ruin_silhouette.tres" id="crb_1_j3p30"]
+[ext_resource type="Material" path="res://assets/materials/map_wind/cloud_ruin_banner.tres" id="crb_6_bmat3"]
+[ext_resource type="Material" path="res://assets/materials/map_wind/cloud_veil.tres" id="crb_7_veil3"]
+[ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_3/spires.res" id="crb_2_infmm"]
+[ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_3/aqueducts.res" id="crb_3_4dqnu"]
+[ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_3/cliffs.res" id="crb_4_vsn04"]
+[ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_3/arches.res" id="crb_5_4l8dl"]
+[ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_3/banners.res" id="crb_8_bnmm3"]
+
+[sub_resource type="PlaneMesh" id="Tier3CloudVeilMesh"]
+material = ExtResource("crb_7_veil3")
+size = Vector2(520, 340)
 
 [sub_resource type="BoxShape3D" id="Tier3ZoneShape"]
 size = Vector3(200, 50, 132)
-
-[sub_resource type="Resource" id="DockSeaData"]
-script = ExtResource("water_data")
-shallow_color = Color(0.3, 0.88, 0.85, 1)
-deep_color = Color(0.06, 0.38, 0.72, 1)
-crest_color = Color(0.55, 0.92, 0.95, 1)
-foam_color = Color(0.97, 1, 1, 1)
-shallow_opacity = 0.55
-deep_opacity = 0.97
-depth_fade_distance = 2.5
-foam_width = 0.45
-foam_line_distance = 0.9
-foam_line_width = 0.12
-foam_noise_scale = 0.35
-foam_speed = 0.4
-edge_foam_width = 0.3
-patch_scale = 5.0
-patch_opacity = 0.12
-sparkle_density = 0.015
-wave_1 = Vector4(1, 0.3, 6, 0.08)
-wave_1_speed = 1.2
-wave_2 = Vector4(-0.4, 1, 3.5, 0.05)
-wave_2_speed = 0.9
-wave_3 = Vector4(0.7, -0.7, 1.8, 0.02)
-wave_3_speed = 0.7
-grid_spacing = 0.5
-kill_depth_offset = 1.6
 
 [sub_resource type="BoxShape3D" id="ToTier2Shape"]
 size = Vector3(16, 9, 4)
@@ -72,7 +55,7 @@ wolf_origin = NodePath("ShotMarks/WolfSoul")
 bear_origin = NodePath("ShotMarks/BearSoul")
 wolf_room = NodePath("WolfRoomView")
 bear_room = NodePath("BearRoomView")
-wolf_backdrop = [NodePath("WolfNeighborView"), NodePath("../Sea")]
+wolf_backdrop = [NodePath("WolfNeighborView")]
 
 [node name="ShotMarks" type="Node3D" parent="WindSoulSequence" unique_id=1166779097]
 
@@ -104,9 +87,8 @@ room_path = "res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_26_treasure.s
 [node name="Tier3Bridge" parent="." unique_id=1995548834 instance=ExtResource("tier3_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -375.645)
 
-[node name="Tier3Zone" parent="." unique_id=1038946771 node_paths=PackedStringArray("hide_when_inside") instance=ExtResource("26_t5yoq")]
+[node name="Tier3Zone" parent="." unique_id=1038946771 instance=ExtResource("26_t5yoq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 26, -468)
-hide_when_inside = [NodePath("../Sea")]
 
 [node name="Shape" parent="Tier3Zone" index="0"]
 shape = SubResource("Tier3ZoneShape")
@@ -142,11 +124,48 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -368)
 script = ExtResource("trial_legacy_spawn")
 spawn_id = &"zone_1_wind.t3.court_arrival"
 
-[node name="Sea" parent="." instance=ExtResource("water")]
-editor_description = "Cùng biển với Room01Dock (tier 1): map cũ là một scene nên biển này phủ cả tier 2, 3 (thấy ở đoạn nối, chết khi rơi). Ẩn trong Tier2Zone / Tier3Zone như cũ."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.9, -20)
-data = SubResource("DockSeaData")
-size = Vector3(900, 4, 900)
+[node name="CloudRuinsBackdrop" type="Node3D" unique_id=1295829425 parent="."]
+
+[node name="TierCloudVeil" type="MeshInstance3D" parent="CloudRuinsBackdrop" unique_id=1921401103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18, -470)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("Tier3CloudVeilMesh")
+
+[node name="Spires" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=1313109945]
+material_override = ExtResource("crb_1_j3p30")
+cast_shadow = 0
+custom_aabb = AABB(-120.4619, -0.63, -540.7687, 230.0863, 72.588, 181.6484)
+gi_mode = 0
+multimesh = ExtResource("crb_2_infmm")
+
+[node name="Aqueducts" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=1479745528]
+material_override = ExtResource("crb_1_j3p30")
+cast_shadow = 0
+custom_aabb = AABB(-62.0, -0.6, -529.4593, 165.0, 43.465, 186.5964)
+gi_mode = 0
+multimesh = ExtResource("crb_3_4dqnu")
+
+[node name="FloatingCliffs" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=274456628]
+material_override = ExtResource("crb_1_j3p30")
+cast_shadow = 0
+custom_aabb = AABB(-123.5251, -7.548, -513.2343, 240.0675, 35.115, 186.9191)
+gi_mode = 0
+multimesh = ExtResource("crb_4_vsn04")
+
+[node name="BrokenArches" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=65547834]
+material_override = ExtResource("crb_1_j3p30")
+cast_shadow = 0
+custom_aabb = AABB(-113.4103, 5.15, -503.6162, 215.4249, 37.011, 168.7529)
+gi_mode = 0
+multimesh = ExtResource("crb_5_4l8dl")
+
+[node name="BridgeBanners" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=1882419203]
+material_override = ExtResource("crb_6_bmat3")
+cast_shadow = 0
+custom_aabb = AABB(-109.0102, 12.18, -526.7439, 204.1345, 27.532, 188.4763)
+gi_mode = 0
+multimesh = ExtResource("crb_8_bnmm3")
 
 [connection signal="combat_ready" from="." to="AreaTitles/Zone" method="announce"]
 [connection signal="player_spawned" from="." to="AmbientWind" method="set_follow_target"]

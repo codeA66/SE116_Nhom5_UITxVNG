@@ -40,6 +40,18 @@
 [ext_resource type="Resource" path="res://resources/tutorials/data/tut_checkpoint.tres" id="tut_checkpoint"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/tiers/wind_environment.tscn" id="wind_environment"]
 [ext_resource type="PackedScene" path="res://objects/core/triggers/zone_seam/zone_seam.tscn" id="zone_seam"]
+[ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/backdrop/ruin_spire_cluster.glb" id="crb_1_uw0s6"]
+[ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/backdrop/ruin_aqueduct_arch.glb" id="crb_2_nhbt7"]
+[ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/backdrop/ruin_floating_cliff.glb" id="crb_3_o4c8q"]
+[ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/backdrop/ruin_broken_arch.glb" id="crb_4_5m31b"]
+[ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/backdrop/ruin_bridge_banner.glb" id="crb_10_bnr01"]
+[ext_resource type="Material" path="res://assets/materials/map_wind/cloud_ruin_silhouette.tres" id="crb_5_8daar"]
+[ext_resource type="Material" path="res://assets/materials/map_wind/cloud_ruin_banner.tres" id="crb_11_bmat1"]
+[ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_1/spires.res" id="crb_6_4gy84"]
+[ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_1/aqueducts.res" id="crb_7_khpmr"]
+[ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_1/cliffs.res" id="crb_8_l7tat"]
+[ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_1/arches.res" id="crb_9_h5lwp"]
+[ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_1/banners.res" id="crb_12_bnmm1"]
 
 [sub_resource type="BoxShape3D" id="OldStairRailShape"]
 size = Vector3(4, 1.12, 0.4)
@@ -238,6 +250,44 @@ target_spawn_id = &"zone_1_wind.t2.ferry_landing"
 
 [node name="Shape" parent="SpawnSeams/ToTier2" index="0"]
 shape = SubResource("ToTier2Shape")
+
+[node name="CloudRuinsBackdrop" type="Node3D" unique_id=841795913 parent="."]
+metadata/source_glbs = Array[PackedScene]([ExtResource("crb_1_uw0s6"), ExtResource("crb_2_nhbt7"), ExtResource("crb_3_o4c8q"), ExtResource("crb_4_5m31b"), ExtResource("crb_10_bnr01")])
+
+[node name="Spires" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=1000991604]
+material_override = ExtResource("crb_5_8daar")
+cast_shadow = 0
+custom_aabb = AABB(-89.5141, -19.725, -143.4366, 177.3558, 68.148, 170.1698)
+gi_mode = 0
+multimesh = ExtResource("crb_6_4gy84")
+
+[node name="Aqueducts" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=2109017497]
+material_override = ExtResource("crb_5_8daar")
+cast_shadow = 0
+custom_aabb = AABB(-63.8998, -19.775, -125.7736, 126.1209, 41.625, 156.9724)
+gi_mode = 0
+multimesh = ExtResource("crb_7_khpmr")
+
+[node name="FloatingCliffs" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=1500545063]
+material_override = ExtResource("crb_5_8daar")
+cast_shadow = 0
+custom_aabb = AABB(-93.4621, -21.99, -149.3573, 186.0465, 31.356, 192.2966)
+gi_mode = 0
+multimesh = ExtResource("crb_8_l7tat")
+
+[node name="BrokenArches" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=1272078199]
+material_override = ExtResource("crb_5_8daar")
+cast_shadow = 0
+custom_aabb = AABB(-62.9966, -15.4, -148.7107, 140.8491, 40.4125, 188.9137)
+gi_mode = 0
+multimesh = ExtResource("crb_9_h5lwp")
+
+[node name="BridgeBanners" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=1882419201]
+material_override = ExtResource("crb_11_bmat1")
+cast_shadow = 0
+custom_aabb = AABB(-61.0343, -7.634, -145.0301, 131.5208, 29.878, 174.9907)
+gi_mode = 0
+multimesh = ExtResource("crb_12_bnmm1")
 
 [connection signal="combat_ready" from="." to="AreaTitles/Zone" method="announce"]
 [connection signal="player_spawned" from="." to="AmbientWind" method="set_follow_target"]
