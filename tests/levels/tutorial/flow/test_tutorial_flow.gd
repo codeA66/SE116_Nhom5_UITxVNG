@@ -15,6 +15,8 @@ extends Node
 ## TC10 Dòng mục tiêu: đầu khu là "Đi tới cổng đá", trước khi nhặt kiếm có mũi tên trên kiếm, nhặt xong sang chém bù nhìn.
 ## TC11 Tia khoá lần đầu: thời gian chậm, hiện "Lướt né!"; bấm lướt thì thời gian chạy lại. Lần 2 không chậm.
 ## TC12 Lính canh vung đòn lần đầu: chậm + hiện chữ, bấm lướt thì chạy lại.
+## TC13 Chọn Học: giải thích thanh máu rồi năng lượng (game dừng), bấm Đã hiểu 2 lần thì chơi tiếp, rồi mới bài movement.
+## TC14 Nhặt cung rồi bắn: hiện năng lượng tụt; chém bù nhìn: hiện năng lượng hồi.
 ## TC09 Hạ 2 lính -> cổng cuối mở -> đi vào lối ra -> sang Hub với kiếm + cung, có tutorial.done.
 
 const DEADLINE_MS: int = 300_000
@@ -50,6 +52,15 @@ func _run() -> void:
 	_check(choice.visible and get_tree().paused, "TC01 màn chọn hiện, game dừng")
 	choice.get_learn_button().pressed.emit()
 	await _frames(5)
+	var explainer := _zone.get_node(^"HudExplainer") as HudExplainer
+	_check(explainer.is_open() and get_tree().paused and explainer.get_current().id == &"health", "TC13 chọn Học thì giải thích thanh máu, game dừng")
+	_check(not GameState.has_tutorial(&"movement"), "TC13 chưa hiện bài movement khi đang giải thích")
+	explainer.get_ok_button().pressed.emit()
+	await get_tree().process_frame
+	_check(explainer.get_current() != null and explainer.get_current().id == &"energy", "TC13 Đã hiểu thì sang thanh năng lượng")
+	explainer.get_ok_button().pressed.emit()
+	await _frames(5)
+	_check(not explainer.is_open() and not get_tree().paused, "TC13 Đã hiểu lần 2 thì chơi tiếp")
 	_check(GameState.has_tutorial(&"movement"), "TC01 chọn Học thì mở bài movement")
 	var track := _zone.get_node(^"ObjectiveTrack") as ObjectiveTrack
 	_check(track.get_current() != null and track.get_current().name == &"WalkToGate", "TC10 mục tiêu đầu là đi tới cổng")
@@ -149,6 +160,8 @@ func _run() -> void:
 	await _press(&"interact")
 	await _wait(2.5)
 	_check(GameState.get_weapon_in_slot(WeaponData.Slot.BOW) != null, "TC06 nhặt được cung")
+	var energy_shown: Array[StringName] = []
+	(_zone.get_node(^"EnergyFeedback") as EnergyFeedback).shown.connect(func(kind: StringName, _a: int) -> void: energy_shown.append(kind))
 	var target := _zone.get_node(^"Stage5/Target") as ArcheryTarget
 	_player.energy.set_current(0)
 	await _shoot(target)
@@ -158,6 +171,7 @@ func _run() -> void:
 	for i in 3:
 		await _strike(dummy5)
 	_check(_player.energy.current > 0, "TC06 chém bù nhìn nạp năng lượng (%d)" % _player.energy.current)
+	_check(energy_shown.has(&"gain"), "TC14 chém trúng thì hiện năng lượng hồi (%s)" % [energy_shown])
 	await _walk_to(Vector3(2.5, 0, -57.0))
 	_player.energy.set_current(_player.energy.get_max())
 	for i in 3:
@@ -165,6 +179,7 @@ func _run() -> void:
 			break
 		await _shoot(target)
 	_check(target.is_active(), "TC06 bắn trúng bia")
+	_check(energy_shown.has(&"drain"), "TC14 bắn thì hiện năng lượng tụt (%s)" % [energy_shown])
 	_check(await _gate_opens("Stage5"), "TC06 cổng 5 mở")
 
 	# TC07

@@ -3,7 +3,8 @@ extends Node
 ##
 ## ===== TEST CASE =====
 ## TC01 Vào khu lần đầu: màn chọn hiện, game dừng, nút "Học cách chơi" đang được chọn.
-## TC02 Bấm "Học cách chơi": màn ẩn, hết dừng, có cờ tutorial.started.
+## TC02 Bấm "Học cách chơi": màn ẩn, có cờ tutorial.started; màn giải thích HUD mở (dừng game), bấm Đã hiểu hết thì
+##      hết dừng (màn chọn không giữ trạng thái dừng).
 ## TC03 Hồ sơ mới khác, bấm "Bỏ qua": sang Hub, có kiếm + cung + tutorial.done.
 ## TC05 Bấm nhanh "Bỏ qua" (thả trước thời gian giữ): không bỏ qua, màn vẫn mở, vẫn ở khu tutorial.
 ## TC04 Đã có cờ tutorial.started (vào lại khu): màn chọn không hiện, game không dừng.
@@ -36,6 +37,11 @@ func _run() -> void:
 		choice.get_learn_button().pressed.emit()
 		await get_tree().process_frame
 		_check(not choice.visible, "TC02 màn chọn ẩn")
+		var explainer := get_tree().current_scene.get_node_or_null(^"HudExplainer") as HudExplainer
+		_check(explainer != null and explainer.is_open(), "TC02 màn giải thích HUD mở")
+		while explainer != null and explainer.is_open():
+			explainer.confirm()
+			await get_tree().process_frame
 		_check(not get_tree().paused, "TC02 hết dừng")
 		_check(GameState.has_flag(&"tutorial.started"), "TC02 có cờ tutorial.started")
 

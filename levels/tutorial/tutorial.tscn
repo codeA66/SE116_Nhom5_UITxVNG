@@ -12,29 +12,33 @@
 [ext_resource type="PackedScene" path="res://assets/models/tutorial/edge_dress.glb" id="10_r"]
 [ext_resource type="Script" path="res://objects/core/spawn_point/spawn_point.gd" id="11_r"]
 [ext_resource type="Script" path="res://levels/tutorial/course/core/tutorial_course.gd" id="12_r"]
-[ext_resource type="Script" path="res://levels/tutorial/course/hints/just_in_time_hints.gd" id="13_r"]
+[ext_resource type="Script" path="res://levels/tutorial/course/hints/popups/just_in_time_hints.gd" id="13_r"]
 [ext_resource type="Resource" path="res://resources/tutorials/data/tut_movement.tres" id="14_r"]
 [ext_resource type="PackedScene" path="res://levels/tutorial/intro_choice/intro_choice.tscn" id="15_r"]
-[ext_resource type="Script" path="res://levels/tutorial/course/core/course_step.gd" id="16_r"]
-[ext_resource type="Script" path="res://levels/tutorial/course/triggers/course_trigger_area.gd" id="17_r"]
-[ext_resource type="PackedScene" path="res://objects/core/pickups/weapon/weapon_pickup.tscn" id="18_r"]
-[ext_resource type="Resource" path="res://resources/combat/weapons/sword.tres" id="19_r"]
-[ext_resource type="PackedScene" path="res://objects/combat/training_dummy/wooden_training_dummy.tscn" id="20_r"]
-[ext_resource type="PackedScene" path="res://objects/combat/hazards/laser_statue/laser_statue.tscn" id="21_r"]
-[ext_resource type="Resource" path="res://levels/tutorial/course/dodge_drill/tutorial_laser_statue.tres" id="22_r"]
-[ext_resource type="Script" path="res://levels/tutorial/course/dodge_drill/dodge_drill.gd" id="23_r"]
-[ext_resource type="PackedScene" path="res://objects/core/encounter/encounter.tscn" id="24_r"]
-[ext_resource type="PackedScene" path="res://entities/enemies/palace/enemy_1/enemy_1.tscn" id="25_r"]
-[ext_resource type="Resource" path="res://resources/combat/weapons/bow.tres" id="26_r"]
-[ext_resource type="PackedScene" path="res://levels/tutorial/course/archery_target/archery_target.tscn" id="27_r"]
-[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/balustrade_4m.glb" id="28_r"]
-[ext_resource type="Script" path="res://levels/tutorial/course/shrine/course_shrine.gd" id="29_r"]
-[ext_resource type="PackedScene" path="res://objects/core/checkpoint/wind_shrine_visual.tscn" id="30_r"]
-[ext_resource type="Script" path="res://levels/tutorial/course/triggers/tutorial_exit_area.gd" id="31_r"]
-[ext_resource type="Script" path="res://levels/tutorial/course/hints/attack_dodge_hint.gd" id="32_r"]
-[ext_resource type="Script" path="res://levels/tutorial/course/hints/objectives/course_objective.gd" id="33_r"]
-[ext_resource type="PackedScene" path="res://levels/tutorial/course/hints/objectives/objective_track.tscn" id="34_r"]
-[ext_resource type="PackedScene" path="res://levels/tutorial/course/hints/slow_mo_dash/slow_mo_dash_prompt.tscn" id="35_r"]
+[ext_resource type="PackedScene" path="res://levels/tutorial/course/hints/hud_explainer/hud_explainer.tscn" id="16_r"]
+[ext_resource type="Resource" path="res://resources/tutorials/data/tut_health.tres" id="17_r"]
+[ext_resource type="Resource" path="res://resources/tutorials/data/tut_energy.tres" id="18_r"]
+[ext_resource type="Script" path="res://levels/tutorial/course/core/course_step.gd" id="19_r"]
+[ext_resource type="Script" path="res://levels/tutorial/course/triggers/course_trigger_area.gd" id="20_r"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/weapon/weapon_pickup.tscn" id="21_r"]
+[ext_resource type="Resource" path="res://resources/combat/weapons/sword.tres" id="22_r"]
+[ext_resource type="PackedScene" path="res://objects/combat/training_dummy/wooden_training_dummy.tscn" id="23_r"]
+[ext_resource type="PackedScene" path="res://objects/combat/hazards/laser_statue/laser_statue.tscn" id="24_r"]
+[ext_resource type="Resource" path="res://levels/tutorial/course/dodge_drill/tutorial_laser_statue.tres" id="25_r"]
+[ext_resource type="Script" path="res://levels/tutorial/course/dodge_drill/dodge_drill.gd" id="26_r"]
+[ext_resource type="PackedScene" path="res://objects/core/encounter/encounter.tscn" id="27_r"]
+[ext_resource type="PackedScene" path="res://entities/enemies/palace/enemy_1/enemy_1.tscn" id="28_r"]
+[ext_resource type="Resource" path="res://resources/combat/weapons/bow.tres" id="29_r"]
+[ext_resource type="PackedScene" path="res://levels/tutorial/course/archery_target/archery_target.tscn" id="30_r"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/balustrade_4m.glb" id="31_r"]
+[ext_resource type="Script" path="res://levels/tutorial/course/shrine/course_shrine.gd" id="32_r"]
+[ext_resource type="PackedScene" path="res://objects/core/checkpoint/wind_shrine_visual.tscn" id="33_r"]
+[ext_resource type="Script" path="res://levels/tutorial/course/triggers/tutorial_exit_area.gd" id="34_r"]
+[ext_resource type="Script" path="res://levels/tutorial/course/hints/popups/attack_dodge_hint.gd" id="35_r"]
+[ext_resource type="Script" path="res://levels/tutorial/course/hints/objectives/course_objective.gd" id="36_r"]
+[ext_resource type="PackedScene" path="res://levels/tutorial/course/hints/objectives/objective_track.tscn" id="37_r"]
+[ext_resource type="PackedScene" path="res://levels/tutorial/course/hints/slow_mo_dash/slow_mo_dash_prompt.tscn" id="38_r"]
+[ext_resource type="PackedScene" path="res://levels/tutorial/course/hints/hud_explainer/energy_feedback.tscn" id="39_r"]
 
 [sub_resource type="StandardMaterial3D" id="s1"]
 albedo_color = Color(0.2, 0.25, 0.17, 1)
@@ -1191,20 +1195,23 @@ intro_tutorial = ExtResource("14_r")
 
 [node name="IntroChoice" parent="." instance=ExtResource("15_r")]
 
+[node name="HudExplainer" parent="." instance=ExtResource("16_r")]
+steps = Array[Resource]([ExtResource("17_r"), ExtResource("18_r")])
+
 [node name="Stage1" type="Node3D" parent="."]
 
 [node name="Reach" type="Area3D" parent="Stage1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -3.8)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("17_r")
+script = ExtResource("20_r")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stage1/Reach"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.5, 0)
 shape = SubResource("s48")
 
 [node name="Step" type="Node" parent="Stage1" node_paths=PackedStringArray("progress_sources")]
-script = ExtResource("16_r")
+script = ExtResource("19_r")
 required = 1
 progress_sources = [NodePath("../Reach")]
 progress_signal = &"player_entered"
@@ -1215,19 +1222,19 @@ sources = [NodePath("../Step")]
 
 [node name="Stage2" type="Node3D" parent="."]
 
-[node name="SwordPickup" parent="Stage2" instance=ExtResource("18_r")]
+[node name="SwordPickup" parent="Stage2" instance=ExtResource("21_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -9.5)
-weapon = ExtResource("19_r")
+weapon = ExtResource("22_r")
 persistent_id = &"level_1.sword"
 
 [node name="InteractableComponent" parent="Stage2/SwordPickup"]
 prompt_text = "Nhặt kiếm"
 
-[node name="Dummy" parent="Stage2" instance=ExtResource("20_r")]
+[node name="Dummy" parent="Stage2" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -13.5)
 
 [node name="Step" type="Node" parent="Stage2" node_paths=PackedStringArray("progress_sources")]
-script = ExtResource("16_r")
+script = ExtResource("19_r")
 required = 3
 progress_sources = [NodePath("../Dummy/HurtboxComponent")]
 progress_signal = &"hurt"
@@ -1238,16 +1245,16 @@ sources = [NodePath("../Step")]
 
 [node name="Stage3" type="Node3D" parent="."]
 
-[node name="Statue" parent="Stage3" node_paths=PackedStringArray("room_zone") instance=ExtResource("21_r")]
+[node name="Statue" parent="Stage3" node_paths=PackedStringArray("room_zone") instance=ExtResource("24_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 3, 0, -27)
-data = ExtResource("22_r")
+data = ExtResource("25_r")
 room_zone = NodePath("../Corridor")
 
 [node name="Corridor" type="Area3D" parent="Stage3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -26)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("17_r")
+script = ExtResource("20_r")
 one_shot = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stage3/Corridor"]
@@ -1255,11 +1262,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.5, 0)
 shape = SubResource("s49")
 
 [node name="Step" type="Node" parent="Stage3"]
-script = ExtResource("16_r")
+script = ExtResource("19_r")
 required = 2
 
 [node name="DodgeDrill" type="Node3D" parent="Stage3" node_paths=PackedStringArray("statue", "step", "zone_area")]
-script = ExtResource("23_r")
+script = ExtResource("26_r")
 statue = NodePath("../Statue")
 step = NodePath("../Step")
 zone_area = NodePath("../Corridor")
@@ -1270,15 +1277,15 @@ sources = [NodePath("../Step")]
 
 [node name="Stage4" type="Node3D" parent="."]
 
-[node name="Encounter" parent="Stage4" instance=ExtResource("24_r")]
+[node name="Encounter" parent="Stage4" instance=ExtResource("27_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -42)
 trigger_size = Vector3(15, 4, 15)
 
-[node name="Guard" parent="Stage4/Encounter/Enemies" instance=ExtResource("25_r")]
+[node name="Guard" parent="Stage4/Encounter/Enemies" instance=ExtResource("28_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 0, -3)
 
 [node name="Step" type="Node" parent="Stage4" node_paths=PackedStringArray("progress_sources")]
-script = ExtResource("16_r")
+script = ExtResource("19_r")
 required = 1
 progress_sources = [NodePath("../Encounter")]
 progress_signal = &"cleared"
@@ -1289,18 +1296,18 @@ sources = [NodePath("../Step")]
 
 [node name="Stage5" type="Node3D" parent="."]
 
-[node name="BowPickup" parent="Stage5" instance=ExtResource("18_r")]
+[node name="BowPickup" parent="Stage5" instance=ExtResource("21_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -53.5)
-weapon = ExtResource("26_r")
+weapon = ExtResource("29_r")
 persistent_id = &"level_1.bow"
 
 [node name="InteractableComponent" parent="Stage5/BowPickup"]
 prompt_text = "Nhặt cung"
 
-[node name="Target" parent="Stage5" instance=ExtResource("27_r")]
+[node name="Target" parent="Stage5" instance=ExtResource("30_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -63)
 
-[node name="Dummy" parent="Stage5" instance=ExtResource("20_r")]
+[node name="Dummy" parent="Stage5" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.5, 0, -57.5)
 
 [node name="Gate" parent="Stage5" node_paths=PackedStringArray("sources") instance=ExtResource("1_r")]
@@ -1309,16 +1316,16 @@ sources = [NodePath("../Target")]
 
 [node name="Pen" type="Node3D" parent="Visual"]
 
-[node name="B0" parent="Visual/Pen" instance=ExtResource("28_r")]
+[node name="B0" parent="Visual/Pen" instance=ExtResource("31_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 0, -59)
 
-[node name="B1" parent="Visual/Pen" instance=ExtResource("28_r")]
+[node name="B1" parent="Visual/Pen" instance=ExtResource("31_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0, -59)
 
-[node name="B2" parent="Visual/Pen" instance=ExtResource("28_r")]
+[node name="B2" parent="Visual/Pen" instance=ExtResource("31_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 0.2, 0, -61.2)
 
-[node name="B3" parent="Visual/Pen" instance=ExtResource("28_r")]
+[node name="B3" parent="Visual/Pen" instance=ExtResource("31_r")]
 transform = Transform3D(2.44929e-17, 0, 1, 0, 1, 0, -0.4, 0, 6.12323e-17, 0.2, 0, -64)
 
 [node name="PenBlocker" type="StaticBody3D" parent="."]
@@ -1335,7 +1342,7 @@ shape = SubResource("s51")
 
 [node name="Stage6" type="Node3D" parent="."]
 
-[node name="ShrineVisual" parent="Stage6" instance=ExtResource("30_r")]
+[node name="ShrineVisual" parent="Stage6" instance=ExtResource("33_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.5, 0, -69.5)
 
 [node name="ShrineBase" type="CollisionShape3D" parent="Collision"]
@@ -1349,7 +1356,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.5, 0, -70)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 0, -69)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("29_r")
+script = ExtResource("32_r")
 course = NodePath("../../TutorialCourse")
 respawn_point = NodePath("../Respawn")
 visual = NodePath("../ShrineVisual")
@@ -1358,18 +1365,18 @@ visual = NodePath("../ShrineVisual")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.5, 0)
 shape = SubResource("s53")
 
-[node name="Encounter" parent="Stage6" instance=ExtResource("24_r")]
+[node name="Encounter" parent="Stage6" instance=ExtResource("27_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -76.5)
 trigger_size = Vector3(15, 4, 10)
 
-[node name="GuardA" parent="Stage6/Encounter/Enemies" instance=ExtResource("25_r")]
+[node name="GuardA" parent="Stage6/Encounter/Enemies" instance=ExtResource("28_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -2.5, 0, -2.5)
 
-[node name="GuardB" parent="Stage6/Encounter/Enemies" instance=ExtResource("25_r")]
+[node name="GuardB" parent="Stage6/Encounter/Enemies" instance=ExtResource("28_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 3, 0, -1.5)
 
 [node name="Step" type="Node" parent="Stage6" node_paths=PackedStringArray("progress_sources")]
-script = ExtResource("16_r")
+script = ExtResource("19_r")
 required = 1
 progress_sources = [NodePath("../Encounter")]
 progress_signal = &"cleared"
@@ -1382,21 +1389,21 @@ sources = [NodePath("../Step")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -87)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("31_r")
+script = ExtResource("34_r")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="./ExitArea"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.5, 0)
 shape = SubResource("s54")
 
 [node name="AttackDodgeHint" type="Node" parent="." node_paths=PackedStringArray("enemies", "hints")]
-script = ExtResource("32_r")
+script = ExtResource("35_r")
 enemies = [NodePath("../Stage4/Encounter/Enemies/Guard")]
 hints = NodePath("../TutorialCourse/JustInTimeHints")
 
-[node name="ObjectiveTrack" parent="." instance=ExtResource("34_r")]
+[node name="ObjectiveTrack" parent="." instance=ExtResource("37_r")]
 
 [node name="WalkToGate" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
-script = ExtResource("33_r")
+script = ExtResource("36_r")
 text = "Đi tới cổng đá"
 marker_height = 1.2
 done_source = NodePath("../../Stage1/Step")
@@ -1404,7 +1411,7 @@ done_signal = &"activated"
 marker_target = NodePath("../../Stage1/Reach")
 
 [node name="TakeSword" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
-script = ExtResource("33_r")
+script = ExtResource("36_r")
 text = "Nhặt thanh kiếm"
 marker_height = 1.6
 done_source = NodePath("../../Stage2/SwordPickup")
@@ -1412,7 +1419,7 @@ done_signal = &"tree_exited"
 marker_target = NodePath("../../Stage2/SwordPickup")
 
 [node name="HitDummy" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "progress_step", "marker_target")]
-script = ExtResource("33_r")
+script = ExtResource("36_r")
 text = "Chém bù nhìn ({count}/{required})"
 marker_height = 2.6
 done_source = NodePath("../../Stage2/Step")
@@ -1421,7 +1428,7 @@ progress_step = NodePath("../../Stage2/Step")
 marker_target = NodePath("../../Stage2/Dummy")
 
 [node name="DodgeBeam" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "progress_step")]
-script = ExtResource("33_r")
+script = ExtResource("36_r")
 text = "Lướt né tia sáng ({count}/{required})"
 marker_height = 1.8
 done_source = NodePath("../../Stage3/Step")
@@ -1429,14 +1436,14 @@ done_signal = &"activated"
 progress_step = NodePath("../../Stage3/Step")
 
 [node name="BeatGuard" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source")]
-script = ExtResource("33_r")
+script = ExtResource("36_r")
 text = "Hạ lính canh"
 marker_height = 1.8
 done_source = NodePath("../../Stage4/Step")
 done_signal = &"activated"
 
 [node name="TakeBow" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
-script = ExtResource("33_r")
+script = ExtResource("36_r")
 text = "Nhặt cây cung"
 marker_height = 1.6
 done_source = NodePath("../../Stage5/BowPickup")
@@ -1444,7 +1451,7 @@ done_signal = &"tree_exited"
 marker_target = NodePath("../../Stage5/BowPickup")
 
 [node name="ShootTarget" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
-script = ExtResource("33_r")
+script = ExtResource("36_r")
 text = "Bắn trúng bia"
 marker_height = 2.8
 done_source = NodePath("../../Stage5/Target")
@@ -1452,7 +1459,7 @@ done_signal = &"activated"
 marker_target = NodePath("../../Stage5/Target")
 
 [node name="TouchShrine" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
-script = ExtResource("33_r")
+script = ExtResource("36_r")
 text = "Chạm vào miếu"
 marker_height = 3.4
 done_source = NodePath("../../Stage6/Shrine")
@@ -1460,26 +1467,31 @@ done_signal = &"player_entered"
 marker_target = NodePath("../../Stage6/ShrineVisual")
 
 [node name="BeatGuards" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source")]
-script = ExtResource("33_r")
+script = ExtResource("36_r")
 text = "Hạ 2 lính canh"
 marker_height = 1.8
 done_source = NodePath("../../Stage6/Step")
 done_signal = &"activated"
 
 [node name="Leave" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("marker_target")]
-script = ExtResource("33_r")
+script = ExtResource("36_r")
 text = "Đi ra lối cuối"
 marker_height = 1.6
 marker_target = NodePath("../../ExitArea")
 
-[node name="SlowMoBeam" parent="." node_paths=PackedStringArray("trigger_source", "zone_area") instance=ExtResource("35_r")]
+[node name="SlowMoBeam" parent="." node_paths=PackedStringArray("trigger_source", "zone_area") instance=ExtResource("38_r")]
 trigger_source = NodePath("../Stage3/Statue")
 trigger_signal = &"locked"
 zone_area = NodePath("../Stage3/Corridor")
 
-[node name="SlowMoGuard" parent="." node_paths=PackedStringArray("enemies") instance=ExtResource("35_r")]
+[node name="SlowMoGuard" parent="." node_paths=PackedStringArray("enemies") instance=ExtResource("38_r")]
 enemies = [NodePath("../Stage4/Encounter/Enemies/Guard")]
 
-[connection signal="chose_learn" from="IntroChoice" to="TutorialCourse/JustInTimeHints" method="show_intro"]
+[node name="EnergyFeedback" parent="." node_paths=PackedStringArray("arm_source") instance=ExtResource("39_r")]
+arm_source = NodePath("../Stage5/BowPickup")
+arm_signal = &"tree_exited"
+
+[connection signal="chose_learn" from="IntroChoice" to="HudExplainer" method="start"]
+[connection signal="finished" from="HudExplainer" to="TutorialCourse/JustInTimeHints" method="show_intro"]
 [connection signal="activated" from="Stage2/Step" to="TutorialCourse" method="save_quietly"]
 [connection signal="activated" from="Stage5/Target" to="TutorialCourse" method="save_quietly"]

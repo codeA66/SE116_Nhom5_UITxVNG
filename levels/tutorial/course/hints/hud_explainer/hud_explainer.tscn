@@ -1,0 +1,144 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/tutorial/course/hints/hud_explainer/hud_explainer.gd" id="1_explainer"]
+[ext_resource type="Theme" path="res://ui/theme/menu_theme.tres" id="2_theme"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
+draw_center = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.84, 0.3, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_box"]
+content_margin_left = 26.0
+content_margin_top = 18.0
+content_margin_right = 26.0
+content_margin_bottom = 18.0
+bg_color = Color(0.1, 0.08, 0.06, 0.94)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.84, 0.3, 0.9)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ok"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.85, 0.66, 0.22, 1)
+border_width_bottom = 4
+border_color = Color(0.5, 0.35, 0.1, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ok_hover"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.98, 0.8, 0.35, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(1, 0.95, 0.8, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="HudExplainer" type="CanvasLayer"]
+layer = 18
+script = ExtResource("1_explainer")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="DimTop" type="ColorRect" parent="Root"]
+layout_mode = 0
+color = Color(0, 0, 0, 0.66)
+
+[node name="DimBottom" type="ColorRect" parent="Root"]
+layout_mode = 0
+color = Color(0, 0, 0, 0.66)
+
+[node name="DimLeft" type="ColorRect" parent="Root"]
+layout_mode = 0
+color = Color(0, 0, 0, 0.66)
+
+[node name="DimRight" type="ColorRect" parent="Root"]
+layout_mode = 0
+color = Color(0, 0, 0, 0.66)
+
+[node name="Frame" type="Panel" parent="Root"]
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_frame")
+
+[node name="Arrow" type="Label" parent="Root"]
+layout_mode = 0
+theme_override_colors/font_color = Color(1, 0.84, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.12, 0.03, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 44
+text = "◀"
+
+[node name="Box" type="PanelContainer" parent="Root"]
+layout_mode = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_box")
+
+[node name="VBox" type="VBoxContainer" parent="Root/Box"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Root/Box/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_font_sizes/font_size = 32
+text = "Máu"
+
+[node name="Body" type="Label" parent="Root/Box/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.93, 0.86, 1)
+theme_override_font_sizes/font_size = 24
+text = "..."
+autowrap_mode = 3
+
+[node name="OkButton" type="Button" parent="Root/Box/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 56)
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_colors/font_color = Color(0.18, 0.1, 0.03, 1)
+theme_override_colors/font_focus_color = Color(0.18, 0.1, 0.03, 1)
+theme_override_colors/font_hover_color = Color(0.18, 0.1, 0.03, 1)
+theme_override_colors/font_pressed_color = Color(0.18, 0.1, 0.03, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_ok")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ok_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ok")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ok_hover")
+text = "Đã hiểu"

@@ -2,9 +2,9 @@ extends Node
 ## Test gợi ý đúng lúc trong khu tutorial (JustInTimeHints) và làm nổi thanh máu / năng lượng (TutorialPopup).
 ##
 ## ===== TEST CASE =====
-## TC01 Bị đánh lần đầu -> mở bài "health"; bị đánh lần hai không mở popup lần nữa.
-## TC02 Hết năng lượng mà vẫn bắn -> mở bài "energy".
-## TC03 Bài "health" hiện thì vùng làm nổi hiện, tâm nằm trong HealthPanel.
+## TC01 Bị đánh không bật popup "health" nữa (máu đã giải thích ở đầu khu bằng HudExplainer).
+## TC02 Hết năng lượng mà vẫn bắn -> popup hiện bài "energy", kể cả khi bài đã có trong sổ.
+## TC03 Bài "energy" hiện thì vùng làm nổi hiện, tâm nằm trong EnergyBar.
 ## TC04 show_dodge_hint(): mở bài "dodge"; gọi lại khi đã mở thì popup hiện lại bài đó.
 ## TC05 Popup chờ thao tác mà player đứng yên quá idle_nudge_time -> popup nhắc lại (nudged).
 
@@ -35,25 +35,19 @@ func _run() -> void:
 
 	player.health.take_damage(1)
 	await _frames(3)
-	_check(GameState.has_tutorial(&"health"), "TC01 bị đánh lần đầu mở bài health")
-	_check(opened.count(&"health") == 1, "TC01 popup health hiện 1 lần")
+	_check(not opened.has(&"health"), "TC01 bị đánh không bật popup health")
 
+	GameState.unlock_tutorial(&"energy", false)
+	player.energy.set_current(0)
+	player.energy.spend(1)
+	await _wait_current(popup, &"energy")
+	_check(opened.count(&"energy") == 1, "TC02 hết năng lượng thì popup hiện bài energy (đã có trong sổ)")
 	var focus := popup.get_node(^"EnergyFocus") as ColorRect
-	var panel := player.get_node(^"HUD/GameHud/HealthPanel") as Control
+	var bar := player.get_node(^"HUD/EnergyBar") as Control
 	await get_tree().create_timer(0.4).timeout
 	_check(focus.visible and focus.color.a > 0.05, "TC03 vùng làm nổi đang hiện")
 	var center := popup.get_focus_center()
-	_check(panel.get_global_rect().has_point(center), "TC03 tâm làm nổi %s nằm trong HealthPanel %s" % [center, panel.get_global_rect()])
-
-	await get_tree().create_timer(1.2).timeout
-	player.health.take_damage(1)
-	await _frames(3)
-	_check(opened.count(&"health") == 1, "TC01 bị đánh lần hai không mở lại (thấy %d)" % opened.count(&"health"))
-
-	player.energy.set_current(0)
-	player.energy.spend(1)
-	await _frames(3)
-	_check(GameState.has_tutorial(&"energy"), "TC02 hết năng lượng mở bài energy")
+	_check(bar.get_global_rect().has_point(center), "TC03 tâm làm nổi %s nằm trong EnergyBar %s" % [center, bar.get_global_rect()])
 
 	popup.dismiss()
 	await get_tree().create_timer(0.6).timeout

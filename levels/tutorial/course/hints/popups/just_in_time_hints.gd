@@ -1,11 +1,10 @@
 class_name JustInTimeHints
 extends Node
-## Gợi ý đúng lúc trong khu tutorial: giải thích máu khi bị đánh lần đầu, năng lượng khi bắn mà hết năng lượng,
-## nhắc lướt né khi quái sắp đánh. Đứng yên lâu lúc đang có bài chờ thao tác thì nhắc lại bài đó.
+## Gợi ý đúng lúc trong khu tutorial: bắn mà hết năng lượng thì nhắc lại bài năng lượng (máu và năng lượng đã
+## được HudExplainer giải thích ở đầu khu), nhắc lướt né khi quái sắp đánh. Đứng yên lâu lúc đang có bài chờ thao tác thì nhắc lại bài đó.
 ## Đặt làm con của TutorialCourse (cha là ZoneRoot).
 
 const TUT_DODGE: TutorialData = preload("res://resources/tutorials/data/tut_dodge.tres")
-const TUT_HEALTH: TutorialData = preload("res://resources/tutorials/data/tut_health.tres")
 const TUT_ENERGY: TutorialData = preload("res://resources/tutorials/data/tut_energy.tres")
 
 ## Đứng yên quá chừng này giây khi bài đang chờ thao tác thì nhắc lại
@@ -41,19 +40,16 @@ func show_dodge_hint() -> void:
 func _on_player_spawned(player: Player) -> void:
 	_player = player
 	_popup = player.get_node_or_null(^"HUD/TutorialPopup") as TutorialPopup
-	player.health.damaged.connect(_on_damaged)
 	player.energy.insufficient.connect(_on_energy_insufficient)
 	player.state_machine.state_changed.connect(_on_state_changed)
 	if _popup:
 		_popup.popup_opened.connect(func(_t: TutorialData) -> void: _restart_idle())
 
 
-func _on_damaged(_amount: int) -> void:
-	GameState.unlock_tutorial(TUT_HEALTH)
-
-
 func _on_energy_insufficient(_cost: int) -> void:
-	GameState.unlock_tutorial(TUT_ENERGY)
+	# Đã giải thích ở đầu khu nên bài thường đã có trong sổ: hiện lại popup để nhắc cách nạp
+	if not GameState.unlock_tutorial(TUT_ENERGY) and _popup:
+		_popup.show_tutorial(TUT_ENERGY)
 
 
 func _on_state_changed(_from: StringName, _to: StringName) -> void:
