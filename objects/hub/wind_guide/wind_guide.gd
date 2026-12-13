@@ -101,7 +101,8 @@ func _build_pool() -> void:
 	material.emission_energy_multiplier = 2.1
 	for i: int in leaf_count + streak_count:
 		var particle: MeshInstance3D = MeshInstance3D.new()
-		particle.mesh = streak if i < streak_count else leaf
+		# Hai nhánh khác kiểu (SphereMesh, ImmediateMesh): ép về Mesh để toán tử ba ngôi hợp kiểu
+		particle.mesh = (streak as Mesh) if i < streak_count else (leaf as Mesh)
 		particle.material_override = material
 		particle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		particle.hide()
