@@ -20,8 +20,14 @@ const WIND_ENV_SCENE := "res://levels/zone_1_wind/level_1/tiers/wind_environment
 const WIND_ENV_RES := "res://levels/zone_1_wind/level_1/tiers/wind_palace_environment.tres"
 const WIND_LIGHT_SCENE := "res://levels/zone_1_wind/level_1/tiers/wind_palace_lighting.tscn"
 const CLOUD_SEA_SHADER := "res://assets/shaders/environment/sky/cloud_sea.gdshader"
-const CLOUD_VEIL_SHADER := "res://assets/shaders/environment/sky/cloud_veil.gdshader"
-const CLOUD_VEIL_MAT := "res://assets/materials/map_wind/cloud_veil.tres"
+const CLOUD_WORLEY_TEX := "res://assets/materials/map_wind/cloud_sea/wind_cloud_worley.png"
+const CLOUD_PUFF_SHADER := "res://assets/shaders/environment/sky/cloud_puff_3d.gdshader"
+const CLOUD_PUFF_MAT := "res://assets/materials/map_wind/cloud_sea/cloud_puff_3d.tres"
+const CLOUD_PUFF_DIR := "res://assets/models/shared/generated/wind_ruins/clouds/"
+const CLOUD_PUFF_GLBS: Array[String] = [
+	"cloud_puff_bank.glb",
+	"cloud_puff_wisp.glb",
+]
 const RUIN_SHADER := "res://assets/shaders/environment/sky/cloud_ruin_silhouette.gdshader"
 const RUIN_MAT := "res://assets/materials/map_wind/cloud_ruin_silhouette.tres"
 const BANNER_SHADER := "res://assets/shaders/environment/sky/cloud_ruin_banner.gdshader"
@@ -37,7 +43,9 @@ const BACKDROP_GLBS: Array[String] = [
 const WATER_SCRIPT := "res://objects/world/water/water.gd"
 const WEB_LAYOUT := "res://dev/tools/web_packs/web_pack_layout.tres"
 const MAX_GLB_TRIS := 450
-const MAX_TOTAL_GLB_BYTES := 150 * 1024
+const MAX_PUFF_GLB_TRIS := 260
+const MAX_WORLEY_BYTES := 80 * 1024
+const MAX_TOTAL_GLB_BYTES := 170 * 1024
 const MAX_TIER_TRIS := 16000
 const MIN_SPAWN_CLEARANCE_XZ := 10.0
 const MIN_UNDULATION_SPAN_Y := 10.0
@@ -135,14 +143,21 @@ func _tc2_cloud_sea_and_no_old_islands() -> void:
 			_expect(not code.contains("blend_mix") and not code.contains("instance uniform"),
 				"TC2 cloud_sea.gdshader opaque và không có instance uniform")
 			_expect(code.contains("parallax_depth"), "TC2 cloud_sea.gdshader có parallax_depth cho 2 tầng chiều sâu")
+			var tex := mat.get_shader_parameter(&"cloud_noise_tex") as Texture2D
+			_expect(tex != null and tex.resource_path == CLOUD_WORLEY_TEX,
+				"TC2 CloudSea dùng texture Worley cumulus (%s)" % (tex.resource_path if tex else "null"))
 			var deep_col: Color = mat.get_shader_parameter(&"color_deep")
 			var sun_col: Color = mat.get_shader_parameter(&"color_sun")
 			_expect(deep_col.get_luminance() >= 0.42 and sun_col.get_luminance() >= 0.90,
 				"TC2 bảng màu biển mây sáng trong (deep_lum=%.2f, sun_lum=%.2f)" % [deep_col.get_luminance(), sun_col.get_luminance()])
-	var veil := env_node.get_node_or_null(^"CloudVeil") as MeshInstance3D
-	_expect(veil != null and veil.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "TC2 có lớp CloudVeil bán trong suốt tắt shadow")
-	if veil:
-		_expect(veil.position.y > -3.5 and veil.position.y < -0.5, "TC2 CloudVeil nằm giữa CloudSea và sàn chơi (Y=%.2f)" % veil.position.y)
+	var worley_abs := ProjectSettings.globalize_path(CLOUD_WORLEY_TEX)
+	if FileAccess.file_exists(worley_abs):
+		var wfa := FileAccess.open(worley_abs, FileAccess.READ)
+		var wlen := wfa.get_length()
+		wfa.close()
+		_expect(wlen > 0 and wlen <= MAX_WORLEY_BYTES, "TC2 wind_cloud_worley.png dung lượng %.1f KB (<= %.0f KB)" % [wlen / 1024.0, MAX_WORLEY_BYTES / 1024.0])
+	var veil := env_node.get_node_or_null(^"CloudVeil")
+	_expect(veil == null, "TC2 đã gỡ bỏ lớp màng trắng CloudVeil")
 	env_node.free()
 
 
@@ -204,8 +219,35 @@ func _tc4_backdrop_glbs() -> void:
 		_expect(tris > 0 and tris <= MAX_GLB_TRIS, "TC4 %s có %d tris (<= %d)" % [file, tris, MAX_GLB_TRIS])
 		_expect(forbidden == 0, "TC4 %s không nhúng đèn/camera/collider (%d)" % [file, forbidden])
 		root.free()
+	for file: String in CLOUD_PUFF_GLBS:
+		var ppath := CLOUD_PUFF_DIR + file
+		_expect(ResourceLoader.exists(ppath), "TC4 tồn tại %s" % file)
+		if not ResourceLoader.exists(ppath):
+			continue
+		var pabs := ProjectSettings.globalize_path(ppath)
+		if FileAccess.file_exists(pabs):
+			var pfa := FileAccess.open(pabs, FileAccess.READ)
+			total_bytes += pfa.get_length()
+			pfa.close()
+		var ppacked := load(ppath) as PackedScene
+		_expect(ppacked != null, "TC4 nạp được %s" % file)
+		if ppacked == null:
+			continue
+		var proot := ppacked.instantiate()
+		var ptris := 0
+		for mi: Node in proot.find_children("*", "MeshInstance3D", true, false):
+			ptris += _mesh_triangles((mi as MeshInstance3D).mesh)
+		if proot is MeshInstance3D:
+			ptris += _mesh_triangles((proot as MeshInstance3D).mesh)
+		var pforbid := 0
+		for child: Node in proot.find_children("*", "", true, false):
+			if child is Light3D or child is Camera3D or child is CollisionObject3D or child is CollisionShape3D:
+				pforbid += 1
+		_expect(ptris > 0 and ptris <= MAX_PUFF_GLB_TRIS, "TC4 %s có %d tris (<= %d)" % [file, ptris, MAX_PUFF_GLB_TRIS])
+		_expect(pforbid == 0, "TC4 %s không nhúng đèn/camera/collider (%d)" % [file, pforbid])
+		proot.free()
 	_expect(total_bytes > 0 and total_bytes <= MAX_TOTAL_GLB_BYTES,
-		"TC4 tổng dung lượng 4 .glb = %.1f KB (<= %.0f KB)" % [total_bytes / 1024.0, MAX_TOTAL_GLB_BYTES / 1024.0])
+		"TC4 tổng dung lượng kit thành cổ + cụm mây .glb = %.1f KB (<= %.0f KB)" % [total_bytes / 1024.0, MAX_TOTAL_GLB_BYTES / 1024.0])
 
 
 func _tc5_per_tier_multimesh() -> void:
@@ -227,13 +269,10 @@ func _tc5_per_tier_multimesh() -> void:
 				scripted_nodes += 1
 		if backdrop.get_script() != null:
 			scripted_nodes += 1
-		_expect(mmi_list.size() >= 5, "TC5 %s có >= 5 MultiMeshInstance3D (gồm BridgeBanners, được %d)" % [tag, mmi_list.size()])
+		_expect(mmi_list.size() >= 7, "TC5 %s có >= 7 MultiMeshInstance3D (gồm BridgeBanners, CloudBanks, CloudWisps, được %d)" % [tag, mmi_list.size()])
 		_expect(bad_nodes == 0, "TC5 %s CloudRuinsBackdrop có 0 collider (được %d)" % [tag, bad_nodes])
 		_expect(scripted_nodes == 0, "TC5 %s CloudRuinsBackdrop có 0 script _process (được %d)" % [tag, scripted_nodes])
-		if tag != "tier_1.tscn":
-			var tveil := backdrop.get_node_or_null(^"TierCloudVeil") as MeshInstance3D
-			_expect(tveil != null and tveil.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
-				"TC5 %s có TierCloudVeil nâng tầng mây theo cao độ tier" % tag)
+		_expect(backdrop.get_node_or_null(^"TierCloudVeil") == null, "TC5 %s đã bỏ TierCloudVeil phẳng, thay bằng CloudBanks/CloudWisps 3D" % tag)
 		var total_tris := 0
 		var ruin_min_y := INF
 		var ruin_max_y := -INF
@@ -245,7 +284,7 @@ func _tc5_per_tier_multimesh() -> void:
 			_expect(mmi.gi_mode == GeometryInstance3D.GI_MODE_DISABLED, "TC5 %s/%s tắt gi_mode" % [tag, mmi.name])
 			if mm and mm.mesh:
 				total_tris += _mesh_triangles(mm.mesh) * mm.instance_count
-			if mm and mmi.name != &"BridgeBanners":
+			if mm and not (mmi.name in [&"BridgeBanners", &"CloudBanks", &"CloudWisps"]):
 				var buf := mm.buffer
 				var stride := buf.size() / maxi(mm.instance_count, 1)
 				for i: int in mm.instance_count:
@@ -263,16 +302,20 @@ func _tc6_shared_opaque_shader() -> void:
 	_expect(ResourceLoader.exists(RUIN_MAT), "TC6 tồn tại material %s" % RUIN_MAT.get_file())
 	_expect(ResourceLoader.exists(BANNER_SHADER), "TC6 tồn tại shader %s" % BANNER_SHADER.get_file())
 	_expect(ResourceLoader.exists(BANNER_MAT), "TC6 tồn tại material %s" % BANNER_MAT.get_file())
-	_expect(ResourceLoader.exists(CLOUD_VEIL_SHADER) and ResourceLoader.exists(CLOUD_VEIL_MAT), "TC6 tồn tại cloud_veil shader & material")
+	_expect(ResourceLoader.exists(CLOUD_PUFF_SHADER) and ResourceLoader.exists(CLOUD_PUFF_MAT), "TC6 tồn tại cloud_puff_3d shader & material")
 	var shared_mat := load(RUIN_MAT) as ShaderMaterial if ResourceLoader.exists(RUIN_MAT) else null
 	var banner_mat := load(BANNER_MAT) as ShaderMaterial if ResourceLoader.exists(BANNER_MAT) else null
+	var puff_mat := load(CLOUD_PUFF_MAT) as ShaderMaterial if ResourceLoader.exists(CLOUD_PUFF_MAT) else null
 	var ruin_shader := load(RUIN_SHADER) as Shader if ResourceLoader.exists(RUIN_SHADER) else null
 	var banner_shader := load(BANNER_SHADER) as Shader if ResourceLoader.exists(BANNER_SHADER) else null
+	var puff_shader := load(CLOUD_PUFF_SHADER) as Shader if ResourceLoader.exists(CLOUD_PUFF_SHADER) else null
 	_expect(shared_mat != null and ruin_shader != null and shared_mat.shader == ruin_shader,
 		"TC6 cloud_ruin_silhouette.tres gắn đúng shader")
 	_expect(banner_mat != null and banner_shader != null and banner_mat.shader == banner_shader,
 		"TC6 cloud_ruin_banner.tres gắn đúng shader")
-	for pair: Array in [[ruin_shader, "ruin"], [banner_shader, "banner"]]:
+	_expect(puff_mat != null and puff_shader != null and puff_mat.shader == puff_shader,
+		"TC6 cloud_puff_3d.tres gắn đúng shader")
+	for pair: Array in [[ruin_shader, "ruin"], [banner_shader, "banner"], [puff_shader, "cloud_puff"]]:
 		var sh: Shader = pair[0]
 		var label: String = pair[1]
 		if sh:
@@ -288,7 +331,7 @@ func _tc6_shared_opaque_shader() -> void:
 		for node: Node in backdrop.find_children("*", "MultiMeshInstance3D", true, false):
 			var mmi := node as MultiMeshInstance3D
 			var used_mat := mmi.material_override if mmi.material_override else (mmi.multimesh.mesh.surface_get_material(0) if mmi.multimesh and mmi.multimesh.mesh and mmi.multimesh.mesh.get_surface_count() > 0 else null)
-			var expected_mat := banner_mat if mmi.name == &"BridgeBanners" else shared_mat
+			var expected_mat := puff_mat if (mmi.name in [&"CloudBanks", &"CloudWisps"]) else (banner_mat if mmi.name == &"BridgeBanners" else shared_mat)
 			_expect(used_mat == expected_mat, "TC6 %s/%s dùng đúng shared material" % [path.get_file(), mmi.name])
 
 
@@ -315,9 +358,11 @@ func _tc8_web_pack_isolation() -> void:
 		return
 	var splitter := WebPackSplitter.new(layout)
 	var labels := splitter.label_files()
-	var targets: Array[String] = [RUIN_SHADER, RUIN_MAT, BANNER_SHADER, BANNER_MAT, CLOUD_VEIL_SHADER, CLOUD_VEIL_MAT]
+	var targets: Array[String] = [RUIN_SHADER, RUIN_MAT, BANNER_SHADER, BANNER_MAT, CLOUD_PUFF_SHADER, CLOUD_PUFF_MAT, CLOUD_WORLEY_TEX]
 	for file: String in BACKDROP_GLBS:
 		targets.append(BACKDROP_DIR + file)
+	for file: String in CLOUD_PUFF_GLBS:
+		targets.append(CLOUD_PUFF_DIR + file)
 	for path: String in targets:
 		_expect(labels.get(path, &"") == &"wind" and not splitter.core_files.has(path),
 			"TC8 %s nằm trong gói wind (đang: '%s')" % [path.get_file(), labels.get(path, &"core/missing")])

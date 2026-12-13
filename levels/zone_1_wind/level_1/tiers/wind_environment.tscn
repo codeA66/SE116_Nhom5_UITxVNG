@@ -2,37 +2,37 @@
 
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/tiers/wind_palace_lighting.tscn" id="2_ycmv8"]
 [ext_resource type="Shader" uid="uid://ofbqgo7ee0pc" path="res://assets/shaders/environment/sky/cloud_sea.gdshader" id="3_xudqy"]
-[ext_resource type="Material" path="res://assets/materials/map_wind/cloud_veil.tres" id="4_veil"]
+[ext_resource type="Texture2D" path="res://assets/materials/map_wind/cloud_sea/wind_cloud_worley.png" id="4_worley"]
 [ext_resource type="PackedScene" path="res://objects/core/kill_zone/kill_zone.tscn" id="6_272vo"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_11p2m"]
 render_priority = -1
 shader = ExtResource("3_xudqy")
-shader_parameter/color_deep = Color(0.42, 0.62, 0.74, 1)
-shader_parameter/color_mid = Color(0.6, 0.77, 0.85, 1)
-shader_parameter/color_top = Color(0.84, 0.91, 0.92, 1)
-shader_parameter/color_sun = Color(0.97, 0.97, 0.92, 1)
+shader_parameter/cloud_noise_tex = ExtResource("4_worley")
+shader_parameter/color_deep = Color(0.32, 0.54, 0.69, 1)
+shader_parameter/color_mid = Color(0.52, 0.72, 0.82, 1)
+shader_parameter/color_top = Color(0.81, 0.89, 0.91, 1)
+shader_parameter/color_sun = Color(0.97, 0.96, 0.91, 1)
+shader_parameter/color_horizon = Color(0.72, 0.87, 0.9, 1)
+shader_parameter/horizon_fade_start = 240.0
+shader_parameter/horizon_fade_end = 620.0
 shader_parameter/wind_direction = Vector2(0.55, -1)
 shader_parameter/sun_direction_xz = Vector2(0.55, 0.72)
 shader_parameter/drift_speed = 1.35
-shader_parameter/cloud_scale = 14.0
-shader_parameter/parallax_depth = 8.5
+shader_parameter/cloud_scale = 34.0
+shader_parameter/parallax_depth = 9.0
 shader_parameter/mid_threshold = 0.3
 shader_parameter/top_threshold = 0.44
-shader_parameter/sun_threshold = 0.66
-shader_parameter/edge_softness = 0.135
-shader_parameter/stretch = 1.28
+shader_parameter/sun_threshold = 0.64
+shader_parameter/edge_softness = 0.09
+shader_parameter/stretch = 1.18
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_pta3x"]
 material = SubResource("ShaderMaterial_11p2m")
 size = Vector2(1800, 1800)
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_veil"]
-material = ExtResource("4_veil")
-size = Vector2(1800, 1800)
-
 [node name="WindEnvironment" type="Node3D"]
-editor_description = "Phần nền chung của mọi tier map Gió: ánh sáng, biển mây nhiều tầng + dải sương mây CloudVeil, lưới an toàn. Toạ độ thế giới giữ như level_1 cũ."
+editor_description = "Phần nền chung của mọi tier map Gió: ánh sáng, biển mây Worley cumulus nổi khối 3D, lưới an toàn. Toạ độ thế giới giữ như level_1 cũ."
 
 [node name="Lighting" parent="." unique_id=1496860166 instance=ExtResource("2_ycmv8")]
 
@@ -40,11 +40,6 @@ editor_description = "Phần nền chung của mọi tier map Gió: ánh sáng, 
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, -260)
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_pta3x")
-
-[node name="CloudVeil" type="MeshInstance3D" parent="." unique_id=1892341771]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, -260)
-cast_shadow = 0
-mesh = SubResource("PlaneMesh_veil")
 
 [node name="SafetyNet" parent="." unique_id=904097796 instance=ExtResource("6_272vo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14, -198)

@@ -33,16 +33,14 @@
 [ext_resource type="Script" path="res://components/feedback/player_juice/wind_palace_audio/wind_palace_audio.gd" id="wind_palace_audio"]
 [ext_resource type="Material" path="res://assets/materials/map_wind/cloud_ruin_silhouette.tres" id="crb_1_sstbt"]
 [ext_resource type="Material" path="res://assets/materials/map_wind/cloud_ruin_banner.tres" id="crb_6_bmat2"]
-[ext_resource type="Material" path="res://assets/materials/map_wind/cloud_veil.tres" id="crb_7_veil2"]
+[ext_resource type="Material" path="res://assets/materials/map_wind/cloud_sea/cloud_puff_3d.tres" id="crb_15_cpmat2"]
 [ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_2/spires.res" id="crb_2_jcide"]
 [ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_2/aqueducts.res" id="crb_3_nklgh"]
 [ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_2/cliffs.res" id="crb_4_g3u6h"]
 [ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_2/arches.res" id="crb_5_7mahp"]
 [ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_2/banners.res" id="crb_8_bnmm2"]
-
-[sub_resource type="PlaneMesh" id="Tier2CloudVeilMesh"]
-material = ExtResource("crb_7_veil2")
-size = Vector2(520, 320)
+[ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/clouds/meshes/tiers/tier_2/banks.res" id="crb_16_cpbm2"]
+[ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/clouds/meshes/tiers/tier_2/wisps.res" id="crb_17_cpwm2"]
 
 [sub_resource type="BoxShape3D" id="BearAmbienceZoneShape"]
 size = Vector3(28, 12, 26)
@@ -326,11 +324,19 @@ spawn_id = &"zone_1_wind.t2.court_return"
 
 [node name="CloudRuinsBackdrop" type="Node3D" unique_id=1313282080 parent="."]
 
-[node name="TierCloudVeil" type="MeshInstance3D" parent="CloudRuinsBackdrop" unique_id=1921401102]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.2, -280)
+[node name="CloudBanks" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=1892402001]
+material_override = ExtResource("crb_15_cpmat2")
 cast_shadow = 0
+custom_aabb = AABB(-94.4551, 6.2558, -332.4004, 182.8478, 16.9242, 225.1726)
 gi_mode = 0
-mesh = SubResource("Tier2CloudVeilMesh")
+multimesh = ExtResource("crb_16_cpbm2")
+
+[node name="CloudWisps" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=1892402002]
+material_override = ExtResource("crb_15_cpmat2")
+cast_shadow = 0
+custom_aabb = AABB(-82.6174, -5.4456, -342.6013, 161.5309, 27.3256, 246.8592)
+gi_mode = 0
+multimesh = ExtResource("crb_17_cpwm2")
 
 [node name="Spires" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=609005052]
 material_override = ExtResource("crb_1_sstbt")

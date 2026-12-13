@@ -45,13 +45,18 @@
 [ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/backdrop/ruin_floating_cliff.glb" id="crb_3_o4c8q"]
 [ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/backdrop/ruin_broken_arch.glb" id="crb_4_5m31b"]
 [ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/backdrop/ruin_bridge_banner.glb" id="crb_10_bnr01"]
+[ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/clouds/cloud_puff_bank.glb" id="crb_13_cpb01"]
+[ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/clouds/cloud_puff_wisp.glb" id="crb_14_cpw01"]
 [ext_resource type="Material" path="res://assets/materials/map_wind/cloud_ruin_silhouette.tres" id="crb_5_8daar"]
 [ext_resource type="Material" path="res://assets/materials/map_wind/cloud_ruin_banner.tres" id="crb_11_bmat1"]
+[ext_resource type="Material" path="res://assets/materials/map_wind/cloud_sea/cloud_puff_3d.tres" id="crb_15_cpmat1"]
 [ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_1/spires.res" id="crb_6_4gy84"]
 [ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_1/aqueducts.res" id="crb_7_khpmr"]
 [ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_1/cliffs.res" id="crb_8_l7tat"]
 [ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_1/arches.res" id="crb_9_h5lwp"]
 [ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_1/banners.res" id="crb_12_bnmm1"]
+[ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/clouds/meshes/tiers/tier_1/banks.res" id="crb_16_cpbm1"]
+[ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/clouds/meshes/tiers/tier_1/wisps.res" id="crb_17_cpwm1"]
 
 [sub_resource type="BoxShape3D" id="OldStairRailShape"]
 size = Vector3(4, 1.12, 0.4)
@@ -252,7 +257,21 @@ target_spawn_id = &"zone_1_wind.t2.ferry_landing"
 shape = SubResource("ToTier2Shape")
 
 [node name="CloudRuinsBackdrop" type="Node3D" unique_id=841795913 parent="."]
-metadata/source_glbs = Array[PackedScene]([ExtResource("crb_1_uw0s6"), ExtResource("crb_2_nhbt7"), ExtResource("crb_3_o4c8q"), ExtResource("crb_4_5m31b"), ExtResource("crb_10_bnr01")])
+metadata/source_glbs = Array[PackedScene]([ExtResource("crb_1_uw0s6"), ExtResource("crb_2_nhbt7"), ExtResource("crb_3_o4c8q"), ExtResource("crb_4_5m31b"), ExtResource("crb_10_bnr01"), ExtResource("crb_13_cpb01"), ExtResource("crb_14_cpw01")])
+
+[node name="CloudBanks" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=1892401001]
+material_override = ExtResource("crb_15_cpmat1")
+cast_shadow = 0
+custom_aabb = AABB(-78.7299, -7.4866, -136.6105, 148.0177, 15.5616, 165.6818)
+gi_mode = 0
+multimesh = ExtResource("crb_16_cpbm1")
+
+[node name="CloudWisps" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=1892401002]
+material_override = ExtResource("crb_15_cpmat1")
+cast_shadow = 0
+custom_aabb = AABB(-61.8207, -5.6938, -111.2083, 137.2159, 13.3738, 149.8628)
+gi_mode = 0
+multimesh = ExtResource("crb_17_cpwm1")
 
 [node name="Spires" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=1000991604]
 material_override = ExtResource("crb_5_8daar")
