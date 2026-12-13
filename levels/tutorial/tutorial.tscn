@@ -34,11 +34,12 @@
 [ext_resource type="Script" path="res://levels/tutorial/course/shrine/course_shrine.gd" id="32_r"]
 [ext_resource type="PackedScene" path="res://objects/core/checkpoint/wind_shrine_visual.tscn" id="33_r"]
 [ext_resource type="Script" path="res://levels/tutorial/course/triggers/tutorial_exit_area.gd" id="34_r"]
-[ext_resource type="Script" path="res://levels/tutorial/course/hints/objectives/course_objective.gd" id="35_r"]
-[ext_resource type="PackedScene" path="res://levels/tutorial/course/hints/objectives/objective_track.tscn" id="36_r"]
-[ext_resource type="PackedScene" path="res://levels/tutorial/course/hints/slow_mo_dash/slow_mo_dash_prompt.tscn" id="37_r"]
-[ext_resource type="Resource" path="res://resources/tutorials/data/tut_dodge.tres" id="38_r"]
-[ext_resource type="PackedScene" path="res://levels/tutorial/course/hints/hud_explainer/energy_feedback.tscn" id="39_r"]
+[ext_resource type="PackedScene" path="res://objects/core/portal/rift_visual/rift_visual.tscn" id="35_r"]
+[ext_resource type="Script" path="res://levels/tutorial/course/hints/objectives/course_objective.gd" id="36_r"]
+[ext_resource type="PackedScene" path="res://levels/tutorial/course/hints/objectives/objective_track.tscn" id="37_r"]
+[ext_resource type="PackedScene" path="res://levels/tutorial/course/hints/slow_mo_dash/slow_mo_dash_prompt.tscn" id="38_r"]
+[ext_resource type="Resource" path="res://resources/tutorials/data/tut_dodge.tres" id="39_r"]
+[ext_resource type="PackedScene" path="res://levels/tutorial/course/hints/hud_explainer/energy_feedback.tscn" id="40_r"]
 
 [sub_resource type="StandardMaterial3D" id="s1"]
 albedo_color = Color(0.2, 0.25, 0.17, 1)
@@ -202,7 +203,7 @@ size = Vector3(1.6, 1.2, 1.6)
 size = Vector3(5, 3, 4)
 
 [sub_resource type="BoxShape3D" id="s54"]
-size = Vector3(7.6, 3, 3)
+size = Vector3(2.4, 3, 1.2)
 
 [node name="Tutorial" type="Node3D"]
 script = ExtResource("2_r")
@@ -1385,20 +1386,24 @@ progress_signal = &"cleared"
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -82)
 sources = [NodePath("../Step")]
 
-[node name="ExitArea" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -87)
+[node name="ExitRift" parent="." instance=ExtResource("35_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -88.8)
+
+[node name="ExitArea" type="Area3D" parent="." node_paths=PackedStringArray("visual")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -88.5)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("34_r")
+visual = NodePath("../ExitRift")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="./ExitArea"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.5, 0)
 shape = SubResource("s54")
 
-[node name="ObjectiveTrack" parent="." instance=ExtResource("36_r")]
+[node name="ObjectiveTrack" parent="." instance=ExtResource("37_r")]
 
 [node name="WalkToGate" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
-script = ExtResource("35_r")
+script = ExtResource("36_r")
 text = "Đi tới cổng đá"
 marker_height = 1.2
 done_source = NodePath("../../Stage1/Step")
@@ -1406,7 +1411,7 @@ done_signal = &"activated"
 marker_target = NodePath("../../Stage1/Reach")
 
 [node name="TakeSword" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
-script = ExtResource("35_r")
+script = ExtResource("36_r")
 text = "Nhặt thanh kiếm"
 marker_height = 1.6
 done_source = NodePath("../../Stage2/SwordPickup")
@@ -1414,7 +1419,7 @@ done_signal = &"tree_exited"
 marker_target = NodePath("../../Stage2/SwordPickup")
 
 [node name="HitDummy" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "progress_step", "marker_target")]
-script = ExtResource("35_r")
+script = ExtResource("36_r")
 text = "Chém bù nhìn ({count}/{required})"
 marker_height = 2.6
 done_source = NodePath("../../Stage2/Step")
@@ -1423,7 +1428,7 @@ progress_step = NodePath("../../Stage2/Step")
 marker_target = NodePath("../../Stage2/Dummy")
 
 [node name="DodgeBeam" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "progress_step")]
-script = ExtResource("35_r")
+script = ExtResource("36_r")
 text = "Lướt né tia sáng ({count}/{required})"
 marker_height = 1.8
 done_source = NodePath("../../Stage3/Step")
@@ -1431,14 +1436,14 @@ done_signal = &"activated"
 progress_step = NodePath("../../Stage3/Step")
 
 [node name="BeatGuard" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source")]
-script = ExtResource("35_r")
+script = ExtResource("36_r")
 text = "Hạ lính canh"
 marker_height = 1.8
 done_source = NodePath("../../Stage4/Step")
 done_signal = &"activated"
 
 [node name="TakeBow" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
-script = ExtResource("35_r")
+script = ExtResource("36_r")
 text = "Nhặt cây cung"
 marker_height = 1.6
 done_source = NodePath("../../Stage5/BowPickup")
@@ -1446,7 +1451,7 @@ done_signal = &"tree_exited"
 marker_target = NodePath("../../Stage5/BowPickup")
 
 [node name="ShootTarget" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
-script = ExtResource("35_r")
+script = ExtResource("36_r")
 text = "Bắn trúng bia"
 marker_height = 2.8
 done_source = NodePath("../../Stage5/Target")
@@ -1454,7 +1459,7 @@ done_signal = &"activated"
 marker_target = NodePath("../../Stage5/Target")
 
 [node name="TouchShrine" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
-script = ExtResource("35_r")
+script = ExtResource("36_r")
 text = "Chạm vào miếu"
 marker_height = 3.4
 done_source = NodePath("../../Stage6/Shrine")
@@ -1462,25 +1467,26 @@ done_signal = &"player_entered"
 marker_target = NodePath("../../Stage6/ShrineVisual")
 
 [node name="BeatGuards" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source")]
-script = ExtResource("35_r")
+script = ExtResource("36_r")
 text = "Hạ 2 lính canh"
 marker_height = 1.8
 done_source = NodePath("../../Stage6/Step")
 done_signal = &"activated"
 
 [node name="Leave" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("marker_target")]
-script = ExtResource("35_r")
-text = "Đi ra lối cuối"
-marker_height = 1.6
-marker_target = NodePath("../../ExitArea")
+script = ExtResource("36_r")
+text = "Đi vào cổng để tới Đền Trung Tâm"
+marker_height = 3.4
+marker_target = NodePath("../../ExitRift")
 
-[node name="SlowMoBeam" parent="." node_paths=PackedStringArray("trigger_source", "zone_area") instance=ExtResource("37_r")]
+[node name="SlowMoBeam" parent="." node_paths=PackedStringArray("trigger_source", "zone_area") instance=ExtResource("38_r")]
 trigger_source = NodePath("../Stage3/Statue")
 trigger_signal = &"locked"
+times = 2
 zone_area = NodePath("../Stage3/Corridor")
-tutorial = ExtResource("38_r")
+tutorial = ExtResource("39_r")
 
-[node name="EnergyFeedback" parent="." node_paths=PackedStringArray("arm_source") instance=ExtResource("39_r")]
+[node name="EnergyFeedback" parent="." node_paths=PackedStringArray("arm_source") instance=ExtResource("40_r")]
 arm_source = NodePath("../Stage5/BowPickup")
 arm_signal = &"tree_exited"
 

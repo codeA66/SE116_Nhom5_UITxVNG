@@ -13,12 +13,12 @@ extends Node
 ## TC07 Chạm miếu -> máu đầy, có bài checkpoint, chưa có checkpoint lưu.
 ## TC08 Chết ở chặng 6 -> hồi sinh ở miếu, không tải lại khu, cổng 1-5 vẫn mở.
 ## TC10 Dòng mục tiêu: đầu khu là "Đi tới cổng đá", trước khi nhặt kiếm có mũi tên trên kiếm, nhặt xong sang chém bù nhìn.
-## TC11 Tia khoá lần đầu: thời gian chậm, hiện "Lướt né!"; bấm lướt thì thời gian chạy lại. Lần 2 không chậm.
+## TC11 Tia khoá lần 1 và lần 2: thời gian chậm, hiện "Lướt né!"; bấm lướt thì thời gian chạy lại. Đúng 2 lần.
 ## TC12 Người chơi đang chạy qua lại lúc tượng ngắm: tia khoá đúng chỗ người chơi đứng (lệch < 0.5 m); bài
 ##      "dodge" vào sổ khi cảnh chậm mở. Trận lính canh không còn cảnh chậm.
 ## TC13 Chọn Học: giải thích thanh máu rồi năng lượng (game dừng), bấm Đã hiểu 2 lần thì chơi tiếp, rồi mới bài movement.
 ## TC14 Nhặt cung rồi bắn: hiện năng lượng tụt; chém bù nhìn: hiện năng lượng hồi.
-## TC09 Hạ 2 lính -> cổng cuối mở -> đi vào lối ra -> sang Hub với kiếm + cung, có tutorial.done.
+## TC09 Hạ 2 lính -> cổng cuối mở -> đi vào cổng vết nứt -> sang Hub với kiếm + cung, có tutorial.done.
 
 const DEADLINE_MS: int = 300_000
 
@@ -145,7 +145,7 @@ func _run() -> void:
 		await get_tree().process_frame
 		_check(not slow_beam.is_open() and Engine.time_scale == 1.0, "TC11 bấm lướt thì thời gian chạy lại")
 		await _wait(statue.data.sweep_time + 0.4)
-	_check(slow_count[0] == 1, "TC11 chỉ chậm lần đầu (%d lần)" % slow_count[0])
+	_check(slow_count[0] == 2, "TC11 chậm cả lần 1 và lần 2 (%d lần)" % slow_count[0])
 	_check(step3.is_active(), "TC04 lướt né đủ 2 lần (đếm %d)" % step3.count)
 	_check(_player.health.current_health == hp, "TC04 máu không đổi (%d -> %d)" % [hp, _player.health.current_health])
 	_check(await _gate_opens("Stage3"), "TC04 cổng 3 mở")
@@ -236,7 +236,8 @@ func _run() -> void:
 	_check(await _gate_opens("Stage6"), "TC09 hạ 2 lính thì cổng cuối mở")
 	await _walk_to(Vector3(0, 0, -80.5))
 	await _walk_to(Vector3(0, 0, -84.0))
-	await _walk_to(Vector3(0, 0, -87.0))
+	_check((_zone.get_node(^"ExitRift") as Node3D).visible, "TC09 cổng vết nứt cuối khu đang hiện")
+	await _walk_to(Vector3(0, 0, -88.5))
 	_check(await _wait_zone(SceneManager.START_ZONE), "TC09 đi vào lối ra thì sang Hub")
 	_check(GameState.get_weapon_in_slot(WeaponData.Slot.SWORD) != null and GameState.get_weapon_in_slot(WeaponData.Slot.BOW) != null, "TC09 vào Hub với kiếm + cung")
 	_check(GameState.has_flag(&"tutorial.done"), "TC09 có cờ tutorial.done")
@@ -256,6 +257,9 @@ func _finish() -> void:
 func _walk_to(point: Vector3, tolerance: float = 0.5, max_seconds: float = 10.0, must_arrive: bool = true) -> void:
 	var end := Time.get_ticks_msec() + int(max_seconds * 1000.0)
 	while Time.get_ticks_msec() < end:
+		# Vào cổng là đổi khu: player cũ bị giải phóng giữa đường
+		if not is_instance_valid(_player):
+			break
 		var d := point - _player.global_position
 		d.y = 0.0
 		if d.length() < tolerance:
@@ -272,6 +276,8 @@ func _walk_to(point: Vector3, tolerance: float = 0.5, max_seconds: float = 10.0,
 	await get_tree().process_frame
 	if not get_tree().paused:
 		await _frames(6)
+	if not is_instance_valid(_player):
+		return
 	var left := (point - _player.global_position) * Vector3(1, 0, 1)
 	if must_arrive and left.length() >= tolerance * 2.0:
 		_check(false, "đi tới %s bị kẹt ở %s" % [point, _player.global_position])
