@@ -82,7 +82,8 @@ func _on_energy_changed(current: int, _max_value: int) -> void:
 
 func _show(kind: StringName, amount: int) -> void:
 	var text := drain_text if kind == DRAIN else gain_text
-	_label.text = text.format({"amount": amount})
+	# Dịch câu gốc trước rồi mới điền số (msgid giữ nguyên {amount})
+	_label.text = tr(text).format({"amount": amount})
 	_label.modulate = drain_color if kind == DRAIN else gain_color
 	_label.reset_size()
 	var start := Vector2.ZERO

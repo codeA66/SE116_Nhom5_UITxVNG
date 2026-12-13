@@ -55,6 +55,12 @@ func _ready() -> void:
 	_advance.call_deferred()
 
 
+func _notification(what: int) -> void:
+	# Đổi ngôn ngữ giữa chừng (menu tạm dừng): chữ mục tiêu ghép số nên phải dựng lại
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and get_current() != null:
+		_label.text = get_current().get_display_text()
+
+
 func get_current() -> CourseObjective:
 	return _objectives[_index] if _index >= 0 and _index < _objectives.size() else null
 

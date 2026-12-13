@@ -39,10 +39,11 @@ func is_done() -> bool:
 	return step != null and step.is_active()
 
 
+## Câu đã dịch theo ngôn ngữ hiện tại; dịch câu gốc trước rồi mới điền số (msgid giữ nguyên {count} / {required})
 func get_display_text() -> String:
 	if progress_step == null:
-		return text
-	return text.format({"count": progress_step.count, "required": progress_step.required})
+		return tr(text)
+	return tr(text).format({"count": progress_step.count, "required": progress_step.required})
 
 
 func get_marker_position() -> Vector3:
