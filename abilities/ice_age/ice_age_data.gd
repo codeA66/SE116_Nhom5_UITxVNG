@@ -42,3 +42,11 @@ func get_lockout() -> float:
 ## Mốc băng lan thật sự: không trễ hơn lúc hết chiêu
 func get_cast_time() -> float:
 	return minf(active_start, duration)
+
+
+## Băng lan thành vòng quanh người, không chọn hướng
+func get_aim_shape() -> AimShape:
+	var area := AimShapeSelf.new()
+	area.radius = radius
+	area.show_range = false
+	return _tinted(area, radius)

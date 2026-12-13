@@ -48,6 +48,9 @@ enum ShowWhen {
 @export_group("Ngắm")
 ## Tầm tối đa (m) khi kéo hết cỡ: vòng tầm dưới đất có bán kính này
 @export_range(0.5, 40.0, 0.1) var aim_range: float = 8.0
+## Hình chỉ báo dưới chân khi nút không gắn kỹ năng (chiêu cuối charm). Nút kỹ năng lấy hình từ SkillData.
+## Trống và không có kỹ năng = không vẽ chỉ báo (đánh thường, lướt, cung)
+@export var aim_shape: AimShape
 ## AIM_HOLD: thả tay sớm hơn bấy nhiêu giây thì vẫn giữ action tới đủ thời gian (cung chạm nhanh vẫn bắn)
 @export_range(0.0, 2.0, 0.01) var min_hold_time: float = 0.0
 ## Giữ điểm ngắm bao lâu sau khi thả; âm = dùng aim_latch_time của bố cục. Chiêu cuối cần lâu hơn (cáo còn đang bay lên)

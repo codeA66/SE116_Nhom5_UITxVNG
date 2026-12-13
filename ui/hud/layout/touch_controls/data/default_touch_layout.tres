@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://bw8dyn5qd815v" path="res://assets/ui/icons/hud_skill_atlas.svg" id="hud_atlas"]
 [ext_resource type="Texture2D" uid="uid://b42uraa6emrn" path="res://assets/ui/icons/touch/touch_icon_atlas.svg" id="touch_icons"]
 [ext_resource type="Texture2D" uid="uid://dn6qitafa8vc1" path="res://assets/ui/icons/touch/touch_skin_atlas.svg" id="touch_skin"]
+[ext_resource type="Script" path="res://entities/player/aim/shapes/aim_shape_point.gd" id="aim_point"]
 
 [sub_resource type="AtlasTexture" id="icon_sword"]
 atlas = ExtResource("hud_atlas")
@@ -65,6 +66,9 @@ region = Rect2(720, 0, 240, 240)
 [sub_resource type="AtlasTexture" id="frame_cancel"]
 atlas = ExtResource("touch_skin")
 region = Rect2(960, 0, 240, 240)
+
+[sub_resource type="Resource" id="ultimate_aim"]
+script = ExtResource("aim_point")
 
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("button")
@@ -143,6 +147,7 @@ anchor = Vector2(1, 1)
 offset = Vector2(-307, -282)
 radius = 38.0
 aim_range = 10.0
+aim_shape = SubResource("ultimate_aim")
 latch_time = 1.2
 
 [sub_resource type="Resource" id="interact"]

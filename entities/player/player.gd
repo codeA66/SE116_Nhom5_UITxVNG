@@ -77,6 +77,11 @@ const ANIM_DEATH := &"Rig_Medium_General/Death_A"
 @export var soft_lock_range: float = 4.0
 ## Góc lệch tối đa (độ) giữa hướng input và mục tiêu để được soft-lock
 @export var soft_lock_angle: float = 60.0
+## Chơi cảm ứng (kiểu Liên Quân): chạm đánh / chạm nhanh nút chiêu là tự quay về quái gần nhất trong tầm này,
+## vì ngón cái khó chỉnh hướng chính xác như chuột
+@export var touch_lock_range: float = 6.0
+## Góc tìm khi chơi cảm ứng; 180 = cả vòng, quái sau lưng cũng được
+@export_range(0.0, 180.0, 1.0) var touch_lock_angle: float = 180.0
 ## Mức dự trữ tối thiểu; pool được làm nóng thêm theo số phát và thời gian tên tồn tại.
 @export var arrow_pool_size: int = 4
 ## Chuẩn bị cả vũ khí chưa nhặt, không cấp vũ khí cho tiến trình.
@@ -1232,11 +1237,15 @@ func return_to_safe_ground(stunned: bool = false) -> void:
 
 
 ## Hướng ra đòn: ưu tiên mục tiêu gần nhất nằm trong tầm và lệch không quá soft_lock_angle so với preferred
+## (chơi cảm ứng dùng touch_lock_range / touch_lock_angle)
 func find_attack_direction(preferred: Vector3) -> Vector3:
 	var best_direction := preferred
 	var best_distance := INF
 	var weapon := get_weapon()
-	var lock_range := weapon.attack_range if weapon and weapon.is_ranged() else soft_lock_range
+	var touch: bool = TouchControls.is_touch_mode()
+	var lock_range: float = weapon.attack_range if weapon and weapon.is_ranged() \
+			else (touch_lock_range if touch else soft_lock_range)
+	var lock_angle: float = touch_lock_angle if touch else soft_lock_angle
 	for node in get_tree().get_nodes_in_group(HurtboxComponent.GROUP):
 		var hurtbox := node as HurtboxComponent
 		# Chỉ nhắm vào phe mà hitbox của mình đánh được
@@ -1248,7 +1257,8 @@ func find_attack_direction(preferred: Vector3) -> Vector3:
 		if distance > lock_range or distance < 0.01:
 			continue
 		var direction := offset / distance
-		if rad_to_deg(preferred.angle_to(direction)) > soft_lock_angle:
+		# Góc 180 = cả vòng: bỏ hẳn phép so góc, vì quái đúng sau lưng có thể ra 180.00001 độ do làm tròn
+		if lock_angle < 180.0 and rad_to_deg(preferred.angle_to(direction)) > lock_angle:
 			continue
 		if distance < best_distance:
 			best_distance = distance

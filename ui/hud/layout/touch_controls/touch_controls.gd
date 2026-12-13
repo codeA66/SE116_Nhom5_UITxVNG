@@ -36,6 +36,8 @@ var _aim_button: TouchButton
 var _aim_origin: Vector2 = Vector2.ZERO
 var _aim_offset: Vector2 = Vector2.ZERO
 var _aim_range: float = 0.0
+## Hình chỉ báo của lần ngắm này (null = không vẽ)
+var _aim_shape: AimShape
 var _aim_latch_left: float = 0.0
 var _cancel_action: StringName = &""
 var _cancel_left: float = 0.0
@@ -381,7 +383,9 @@ func _begin_aim(button: TouchButton, point: Vector2) -> void:
 	_aim_button = button
 	_aim_origin = point
 	_aim_offset = Vector2.ZERO
-	_aim_range = button.data.aim_range
+	# Lấy hình một lần lúc bắt đầu ngắm (không cấp phát mỗi frame); tầm của chiêu thắng tầm đặt trên nút
+	_aim_shape = _resolve_aim_shape(button.data)
+	_aim_range = _aim_shape.aim_range if _aim_shape and _aim_shape.aim_range > 0.0 else button.data.aim_range
 	_aim_latch_left = 0.0
 	_cancel_zone.open()
 	aim_started.emit(button.data.action)
@@ -391,6 +395,7 @@ func _begin_aim(button: TouchButton, point: Vector2) -> void:
 func _end_aim(cancelled: bool, notify: bool = true) -> void:
 	var data := _aim_button.data
 	_aim_button = null
+	_aim_shape = null
 	_cancel_zone.close()
 	if is_instance_valid(_indicator):
 		_indicator.hide_aim()
@@ -406,15 +411,34 @@ func _end_aim(cancelled: bool, notify: bool = true) -> void:
 
 
 func _update_indicator() -> void:
-	if not is_instance_valid(_player) or not _player.is_inside_tree():
+	if _aim_shape == null or not is_instance_valid(_player) or not _player.is_inside_tree():
 		return
 	if not is_instance_valid(_indicator):
 		_indicator = AimIndicator.new()
 		_player.add_child(_indicator)
 	var origin := _player.global_position
-	var point := get_aim_ground_point(origin, _facing())
-	if point.is_finite():
-		_indicator.show_aim(origin, point, _aim_range, _cancel_zone.is_hot())
+	var facing := _facing()
+	var point := Vector3.INF
+	if _aim_shape.uses_point():
+		point = get_aim_ground_point(origin, facing)
+		if not point.is_finite():
+			return
+	# Chạm nhanh / kéo trong vùng chết: chiêu ra theo hướng đang nhìn (state tự nhắm quái gần), vẽ theo hướng đó
+	var direction := get_aim_direction()
+	if direction.is_zero_approx():
+		direction = facing
+	_indicator.show_aim(_aim_shape, origin, point, direction, _aim_range, _cancel_zone.is_hot())
+
+
+## Hình chỉ báo: dạng đang dùng của kỹ năng gắn với nút (theo cấp nâng), không có thì hình đặt sẵn trên nút
+func _resolve_aim_shape(data: TouchButtonData) -> AimShape:
+	var player := _player as Player
+	var skill := _find_skill_for(data.action) if player else null
+	if skill:
+		var shape := player.get_skill_form(skill).get_aim_shape()
+		if shape:
+			return shape
+	return data.aim_shape
 
 
 func _facing() -> Vector3:
