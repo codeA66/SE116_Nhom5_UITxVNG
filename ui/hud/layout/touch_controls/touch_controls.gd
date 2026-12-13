@@ -180,6 +180,11 @@ func pop_menu(source: Node) -> void:
 	_refresh_buttons()
 
 
+## Bố cục nút đang dùng (gợi ý hướng dẫn đọc biểu tượng nút từ đây)
+func get_layout() -> TouchLayoutData:
+	return layout
+
+
 func get_joystick() -> TouchJoystick:
 	return _joystick
 

@@ -15,7 +15,7 @@ func setup(data: TutorialData) -> void:
 
 
 func get_detail() -> DetailEntry:
-	return tutorial.create_detail_entry() if tutorial else null
+	return tutorial.create_detail_entry(TouchControls.is_touch_mode()) if tutorial else null
 
 
 func _draw_content(rect: Rect2) -> void:
