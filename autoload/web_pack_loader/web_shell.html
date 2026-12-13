@@ -457,7 +457,9 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 					}
 				}
 			}
-			const response = await fetch(url);
+			// Tên gói không đổi giữa các bản; gắn mã phiên bản và bỏ bộ đệm HTTP, nếu không trình duyệt (điện thoại) trả gói của
+			// bản cũ rồi trang cất nhầm gói cũ đó dưới mã phiên bản mới. Khoá trong Cache Storage vẫn là url gốc (bộ đệm đã theo phiên bản)
+			const response = await fetch(FOXY_PACKS_VERSION ? url + '?v=' + FOXY_PACKS_VERSION : url, { cache: 'no-cache' });
 			if (response.status === 404) {
 				throw new SkipUrl('HTTP 404 ' + url);
 			}
