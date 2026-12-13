@@ -95,7 +95,8 @@ func prefetch_opening() -> void:
 	if _busy or GameState.has_checkpoint() or (OS.has_feature("web") and not prefetch_on_web):
 		return
 	_request_player_scene()
-	prefetch_zone(START_ZONE)
+	# Hồ sơ mới có thể vào khu tutorial trước Hub: tải trước đúng khu sẽ vào sau intro
+	prefetch_zone(get_new_profile_zone())
 
 
 func is_zone_prefetched(zone_path: String) -> bool:
