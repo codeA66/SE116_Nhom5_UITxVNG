@@ -32,6 +32,8 @@ const ASYNC_SUPPORTED_SETTING := "rendering/gl_compatibility/foxy_async_shader_c
 const ASYNC_ACTIVE_SETTING := "rendering/gl_compatibility/foxy_async_shader_compile"
 ## Như trên cho shader xử lý hạt (ParticleProcessMaterial / shader particles), bật theo data.async_particles
 const ASYNC_PARTICLE_SETTING := "rendering/gl_compatibility/foxy_async_particle_compile"
+## Ô vẽ của camera phụ lúc dịch bổ sung: chỉ cần có pixel để GPU dịch shader, nhỏ để vẽ thêm gần như không tốn
+const LATE_VIEW_SIZE := Vector2i(64, 64)
 
 @export var data: ShaderWarmupData
 
@@ -77,6 +79,11 @@ var _material_keys: Dictionary[int, String] = {}
 var _last_batch_fresh: int = 0
 ## Đang bật dịch song song (phải tắt lại kể cả khi bị gỡ giữa chừng)
 var _async_on: bool = false
+## Camera phụ ngoài màn hình vẽ bản sao lúc dịch bổ sung, và camera chơi đang bị bỏ probe layer (mask gốc để trả lại)
+var _late_view: SubViewport
+var _late_camera: Camera3D
+var _late_main_camera: Camera3D
+var _late_saved_mask: int = 0
 ## Mã shader xử lý hạt (process material của GPUParticles3D)
 var _particle_keys: Dictionary[String, bool] = {}
 ## Dịch song song shader vật liệu nhưng shader hạt vẫn dịch kiểu cũ: giới hạn shader mới mỗi lô chỉ tính shader hạt
@@ -87,6 +94,7 @@ var _limit_particles_only: bool = false
 func _exit_tree() -> void:
 	_set_async_compile(false)
 	_restore_camera()
+	_restore_late_main_camera()
 	for copy in _pending:
 		if is_instance_valid(copy) and not copy.is_inside_tree():
 			copy.free()
@@ -557,6 +565,8 @@ func _run_late() -> void:
 	_canvas = CanvasLayer.new()
 	_canvas.layer = OVERLAY_LAYER - 1
 	add_child(_canvas)
+	_begin_late_view()
+	var probe_bit: int = _probe_layer_bit()
 	var total: int = _pending.size()
 	var batch_size: int = maxi(data.late_batch_size, 1)
 	var done: int = 0
@@ -566,9 +576,13 @@ func _run_late() -> void:
 		if camera:
 			_rig.global_transform = camera.global_transform.translated_local(Vector3(0.0, 0.0, -data.distance_from_camera))
 			_rig.scale = Vector3.ONE * data.late_copy_scale
+			_sync_late_view(camera)
 		var batch: Array[Node] = _pending.slice(done, mini(done + batch_size, total))
 		for copy in batch:
 			_prepare_late_copy(copy)
+			# Bản sao 3D chỉ nằm ở probe layer: camera chơi bỏ layer này, chỉ camera phụ ngoài màn hình vẽ
+			if copy is VisualInstance3D:
+				(copy as VisualInstance3D).layers = probe_bit | int(_light_bits.get(copy, 0))
 			_show(copy)
 		for i in maxi(data.frames, 1):
 			await RenderingServer.frame_post_draw
@@ -607,6 +621,53 @@ func _clear_late() -> void:
 	if _canvas:
 		_canvas.queue_free()
 		_canvas = null
+	_end_late_view()
+
+
+## Hạt dùng toạ độ thế giới không thu nhỏ theo rig, frame đầu sau restart() vẽ to cỡ thật trước camera (đo 13/12/2026:
+## nhặt Thổi Gió chớp quả cầu lửa giữa màn 3 lần). Nên bản sao trễ được vẽ bằng camera phụ trong SubViewport nhỏ dùng
+## chung World3D (cùng đèn, môi trường nên cùng biến thể shader), còn camera chơi tạm bỏ probe layer
+func _begin_late_view() -> void:
+	_late_view = SubViewport.new()
+	_late_view.size = LATE_VIEW_SIZE
+	_late_view.world_3d = get_viewport().find_world_3d()
+	_late_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_late_camera = Camera3D.new()
+	_late_view.add_child(_late_camera)
+	add_child(_late_view)
+	_late_camera.current = true
+
+
+## Camera phụ trùng camera chơi (thấy cả khu + probe layer: đèn có hướng chỉ được tính khi layer của nó nằm trong
+## cull_mask); camera chơi bỏ probe layer. Camera chơi có thể đổi giữa chừng (cắt cảnh) nên trả mask cho camera cũ
+func _sync_late_view(camera: Camera3D) -> void:
+	var probe_bit: int = _probe_layer_bit()
+	if camera != _late_main_camera:
+		_restore_late_main_camera()
+		_late_main_camera = camera
+		_late_saved_mask = camera.cull_mask
+		camera.cull_mask &= ~probe_bit
+	_late_camera.global_transform = camera.global_transform
+	_late_camera.projection = camera.projection
+	_late_camera.fov = camera.fov
+	_late_camera.size = camera.size
+	_late_camera.near = camera.near
+	_late_camera.far = camera.far
+	_late_camera.cull_mask = _late_saved_mask | probe_bit
+
+
+func _restore_late_main_camera() -> void:
+	if _late_main_camera != null and is_instance_valid(_late_main_camera):
+		_late_main_camera.cull_mask = _late_saved_mask
+	_late_main_camera = null
+
+
+func _end_late_view() -> void:
+	_restore_late_main_camera()
+	if _late_view:
+		_late_view.queue_free()
+		_late_view = null
+		_late_camera = null
 
 
 func _add_3d(node: GeometryInstance3D) -> void:
