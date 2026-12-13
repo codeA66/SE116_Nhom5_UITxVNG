@@ -1247,7 +1247,7 @@ sources = [NodePath("../Step")]
 [node name="Stage3" type="Node3D" parent="."]
 
 [node name="Statue" parent="Stage3" node_paths=PackedStringArray("room_zone") instance=ExtResource("24_r")]
-transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 3, 0, -27)
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 3, 0, -27)
 data = ExtResource("25_r")
 room_zone = NodePath("../Corridor")
 

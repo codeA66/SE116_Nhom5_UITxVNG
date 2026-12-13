@@ -6,6 +6,7 @@ extends Node
 ## TC02 Tượng khoá mục tiêu rồi lướt ngang: tính 1 lần né, máu không đổi.
 ## TC03 Né hai lượt: chặng xong, cổng đá mở, tượng thôi bắn.
 ## TC04 Lướt quá sớm (trước khi tượng khoá): không tính né.
+## TC03 (thêm) Xong chặng: vệt tia trên sàn mờ hết rồi tượng mới thôi xử lý (không để vệt sáng nằm lại).
 ## TC05 Đang lướt sẵn đúng lúc tượng khoá (chưa bấm lướt sau khi khoá): không tính né. Chỉ lần lướt bấm sau khi
 ##      khoá mới được tính, để lần né nào cũng đi qua cảnh chậm dạy bấm lướt.
 
@@ -78,6 +79,9 @@ func _run() -> void:
 	_dash_sideways()
 	await _wait_shot_end()
 	_check(_step.is_active(), "TC03 hai lần né thì chặng xong")
+	await get_tree().create_timer(DATA.trail_fade_time + 0.4).timeout
+	_check(not (_statue.get_node(^"Trail") as Node3D).visible, "TC03 xong chặng thì vệt tia trên sàn đã tắt")
+	_check(_statue.process_mode == Node.PROCESS_MODE_DISABLED, "TC03 xong chặng thì tượng thôi xử lý")
 	await get_tree().create_timer(0.3).timeout
 	_check(gate.is_open, "TC03 cổng mở")
 	var fired: Array[int] = [0]

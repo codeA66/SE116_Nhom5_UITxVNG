@@ -129,7 +129,12 @@ func _on_step_done() -> void:
 	statue.disable_damage()
 	statue.hide_warning()
 	statue.set_beam(LaserStatue.BeamMode.OFF)
-	statue.process_mode = Node.PROCESS_MODE_DISABLED
+	# Tween mờ vệt cháy chạy trên chính tượng: tắt xử lý ngay thì tween đứng hình, vệt sáng nằm lại mãi.
+	# Cho vệt mờ hết rồi mới tắt (lúc này tượng đang nghỉ cooldown, không ngắm lại kịp)
+	statue.fade_trail()
+	await get_tree().create_timer(statue.data.trail_fade_time + 0.05, false).timeout
+	if is_instance_valid(statue):
+		statue.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 func _float_text(text: String, color: Color) -> void:
