@@ -6,6 +6,7 @@ extends Node
 
 const HUB_SCENE: String = "res://tests/enemies/new_enemy_test/new_enemy_test.tscn"
 const MENU_THEME := preload("res://ui/theme/menu_theme.tres")
+const FREE_CHARM_STATION := preload("res://tests/enemies/new_enemy_test/animation_lab/free_charm_station.gd")
 const CATALOG_PATHS: PackedStringArray = [
 	"res://entities/bosses/beasts/rhino.tscn",
 	"res://entities/bosses/beasts/bear.tscn",
@@ -27,6 +28,7 @@ var _warping: bool = false
 var _hud: CanvasLayer
 var _hud_label: Label
 var _menu: EnemyLabMenu
+var _charm_station: Node
 var _paused_for_catalog: bool = false
 var _roster_cache: Array[PackedScene] = []
 var _spawn_slot: Node3D
@@ -34,6 +36,8 @@ var _controlled: Enemy
 var _animator: AnimationPlayer
 var _ai_enabled: bool = true
 var _paused_preview: bool = false
+var _training_mode: bool = false
+var _bound_training_player: Player
 
 
 static func launch(tree: SceneTree, preset: RealBossPreset, full_kit: bool) -> RealPlaySession:
@@ -51,6 +55,17 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
 	set_physics_process(false)
+	_charm_station = FREE_CHARM_STATION.new()
+	_charm_station.name = &"FreeCharmStation"
+	add_child(_charm_station)
+	if not get_tree().scene_changed.is_connected(_on_tree_scene_changed):
+		get_tree().scene_changed.connect(_on_tree_scene_changed)
+
+
+func _exit_tree() -> void:
+	_unbind_training_player()
+	if get_tree() != null and get_tree().scene_changed.is_connected(_on_tree_scene_changed):
+		get_tree().scene_changed.disconnect(_on_tree_scene_changed)
 
 
 func start_session(preset: RealBossPreset, full_kit: bool) -> void:
@@ -61,6 +76,8 @@ func start_session(preset: RealBossPreset, full_kit: bool) -> void:
 	_returning = false
 	_controlled = null
 	_animator = null
+	_training_mode = false
+	_unbind_training_player()
 	_teardown_lab_menu()
 
 	# Khóa ghi save suốt phiên test level chính để bảo vệ tiến trình thật của người chơi.
@@ -74,8 +91,7 @@ func start_session(preset: RealBossPreset, full_kit: bool) -> void:
 	Engine.time_scale = 1.0
 
 	_apply_loadout(preset, full_kit)
-	_ensure_hud()
-	_update_hud_text("Đang tải: %s..." % preset.title)
+	# Không dựng thanh RealPlayHUD hướng dẫn phím U / I / O để giữ màn hình sạch khi quay video.
 
 	if not SceneManager.zone_changed.is_connected(_on_zone_changed):
 		SceneManager.zone_changed.connect(_on_zone_changed, CONNECT_ONE_SHOT)
@@ -103,6 +119,7 @@ func return_to_hub() -> void:
 	if _returning or SceneManager.is_busy():
 		return
 	_returning = true
+	_unbind_training_player()
 	_close_catalog()
 	_teardown_lab_menu()
 	if get_tree().paused:
@@ -127,6 +144,24 @@ func _on_returned_to_hub(_zone_path: String) -> void:
 		_hud.queue_free()
 		_hud = null
 	queue_free()
+
+
+func _on_tree_scene_changed() -> void:
+	if _returning:
+		return
+	var current := get_tree().current_scene
+	if current != null and current.scene_file_path.begins_with("res://ui/menus/"):
+		# Rời phiên Chơi thật về Menu chính: khôi phục tiến trình và nhả quyền đổi bùa tự do ngay.
+		_returning = true
+		_close_catalog()
+		_teardown_lab_menu()
+		if _has_snapshot:
+			GameState.replace_progress(SaveManager.from_dict(_saved_progress))
+			_has_snapshot = false
+		if is_instance_valid(_hud):
+			_hud.queue_free()
+			_hud = null
+		queue_free()
 
 
 func _on_zone_changed(_zone_path: String) -> void:
@@ -154,9 +189,7 @@ func _on_zone_changed(_zone_path: String) -> void:
 
 	if player != null and player.health != null:
 		player.health.heal_full()
-
-	var mode_tag := "Đủ đồ" if _full_kit else "Đúng tiến độ"
-	_update_hud_text("CHƠI THẬT · %s (%s)   |   [U] Về phòng test   ·   [I] Chọn quái   ·   [O] Animation" % [_preset.title, mode_tag])
+		_bind_training_player(player)
 
 
 func is_warping() -> bool:
@@ -341,6 +374,8 @@ func _ensure_lab_menu() -> void:
 	_menu.move_selected.connect(_on_move_selected)
 	_menu.preview_pause_requested.connect(_on_preview_pause_requested)
 	_menu.ai_changed.connect(_on_ai_changed)
+	_menu.training_toggled.connect(_on_training_toggled)
+	_menu.set_training_mode(_training_mode)
 	_menu.dismissed.connect(_close_catalog)
 
 
@@ -513,3 +548,36 @@ func _on_ai_changed(enabled: bool) -> void:
 		if not enabled and _controlled.state_machine.has_state(&"Idle"):
 			_controlled.state_machine.transition_to(&"Idle")
 	_menu.set_ai(enabled)
+
+
+func _on_training_toggled(enabled: bool) -> void:
+	_training_mode = enabled
+	if is_instance_valid(_menu):
+		_menu.set_training_mode(enabled)
+	var player := _find_player()
+	if player != null:
+		_bind_training_player(player)
+		if enabled and player.health != null:
+			player.health.heal_full()
+
+
+func _bind_training_player(player: Player) -> void:
+	if _bound_training_player == player:
+		return
+	_unbind_training_player()
+	_bound_training_player = player
+	if is_instance_valid(_bound_training_player) and _bound_training_player.health != null:
+		if not _bound_training_player.health.damaged.is_connected(_on_training_player_damaged):
+			_bound_training_player.health.damaged.connect(_on_training_player_damaged)
+
+
+func _unbind_training_player() -> void:
+	if is_instance_valid(_bound_training_player) and _bound_training_player.health != null:
+		if _bound_training_player.health.damaged.is_connected(_on_training_player_damaged):
+			_bound_training_player.health.damaged.disconnect(_on_training_player_damaged)
+	_bound_training_player = null
+
+
+func _on_training_player_damaged(_amount: int) -> void:
+	if _training_mode and is_instance_valid(_bound_training_player) and _bound_training_player.health != null:
+		_bound_training_player.health.heal_full()
