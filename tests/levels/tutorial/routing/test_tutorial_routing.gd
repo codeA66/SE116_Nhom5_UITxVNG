@@ -6,7 +6,7 @@ extends Node
 ## UC1  Hồ sơ mới (chưa checkpoint, chưa xong tutorial) -> vào khu tutorial, không vào thẳng Hub.
 ## UC2  Học xong: tặng kiếm + cung, đặt cờ xong / chỗ nhặt map Gió, checkpoint về Hub, ghi file, sang Hub.
 ## UC3  Chết sau khi rời khu -> hồi sinh ở Hub, không về khu tutorial, vẫn còn vũ khí.
-## UC4  Bỏ qua: như học xong, thêm cờ tutorial.skipped.
+## UC4  Bỏ qua: như học xong, thêm cờ tutorial.skipped, các bài khu dạy được mở im lặng vào Sổ.
 ## UC5  Đã xong tutorial nhưng chưa có checkpoint -> vào Hub.
 ## UC6  Mở lại game (đọc file lưu) sau khi bỏ qua -> vào Hub, còn kiếm + cung.
 
@@ -48,12 +48,16 @@ func _run() -> void:
 	_check(await _wait_zone(SceneManager.START_ZONE), "TC04 bỏ qua thì sang Hub")
 	_check_rewards("TC04")
 	_check(GameState.has_flag(&"tutorial.skipped"), "TC04 có cờ tutorial.skipped")
+	for id: StringName in [&"movement", &"health", &"energy", &"dodge", &"checkpoint"]:
+		_check(GameState.has_tutorial(id), "TC04 bỏ qua vẫn có bài %s trong Sổ" % id)
 
 	# UC6: đọc lại đúng file vừa ghi (như mở lại game)
 	var saved: PlayerProgress = SaveManager.from_dict(SaveManager.call(&"_read_dict", SaveManager.get_slot_path(SaveManager.current_slot)))
 	GameState.replace_progress(saved)
 	_check(GameState.has_flag(&"tutorial.done") and GameState.get_weapon_in_slot(WeaponData.Slot.BOW) == BOW,
 		"TC06 file lưu sau khi bỏ qua còn cờ xong + cung")
+	_check(GameState.has_tutorial(&"movement") and GameState.has_tutorial(&"checkpoint"),
+		"TC06 file lưu sau khi bỏ qua còn bài trong Sổ")
 	SceneManager.go_to_last_checkpoint()
 	_check(await _wait_zone(SceneManager.START_ZONE), "TC06 mở lại game sau khi bỏ qua vào Hub")
 

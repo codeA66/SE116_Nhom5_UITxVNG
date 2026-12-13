@@ -9,6 +9,15 @@ const DONE_FLAG: StringName = &"tutorial.done"
 const SKIPPED_FLAG: StringName = &"tutorial.skipped"
 ## Trùng persistent_id chỗ nhặt kiếm (phòng 1) và cung (phòng 10) map Gió: có cờ thì chỗ nhặt tự biến mất
 const WIND_PICKUP_FLAGS: Array[StringName] = [&"level_1.sword", &"level_1.bow"]
+## Bài khu tutorial dạy. Bỏ qua thì mở im lặng vào Sổ Hướng Dẫn (không popup), để Hub không phải nhắc lại
+## và người bỏ qua vẫn tra được cách chơi. Thêm bài mới cho khu tutorial thì thêm vào đây.
+const COURSE_TUTORIALS: Array[TutorialData] = [
+	preload("res://resources/tutorials/data/tut_movement.tres"),
+	preload("res://resources/tutorials/data/tut_health.tres"),
+	preload("res://resources/tutorials/data/tut_energy.tres"),
+	preload("res://resources/tutorials/data/tut_dodge.tres"),
+	preload("res://resources/tutorials/data/tut_checkpoint.tres"),
+]
 
 
 static func finish(skipped: bool) -> void:
@@ -18,6 +27,8 @@ static func finish(skipped: bool) -> void:
 	flags.append_array(WIND_PICKUP_FLAGS)
 	if skipped:
 		flags.append(SKIPPED_FLAG)
+		for tut: TutorialData in COURSE_TUTORIALS:
+			GameState.unlock_tutorial(tut, false)
 	for flag: StringName in flags:
 		GameState.set_flag_permanent(flag)
 	GameState.set_checkpoint(SceneManager.START_ZONE, &"start")
