@@ -104,6 +104,8 @@ func _ready() -> void:
 	GameState.upgrade_changed.connect(_on_upgrade_changed)
 	GameState.progress_replaced.connect(_refresh)
 	Settings.bindings_changed.connect(_refresh_hints)
+	# Chạm màn / dùng lại bàn phím lúc đang mở: đổi gợi ý phím sang gợi ý chạm và ngược lại
+	TouchControls.mode_changed.connect(_refresh_hints.unbind(1))
 	set_process_input(false)
 	# Chỉ chạy _process khi vòng ngọc đang đầy hoặc đang rút về
 	set_process(false)
@@ -347,19 +349,38 @@ func _refresh() -> void:
 
 func _refresh_hints() -> void:
 	var hold_key: String = _key_label(hold_action)
-	_hold_key.text = hold_key
-	var entries: Array[PackedStringArray] = [
+	var touch: bool = TouchControls.is_touch_mode()
+	# Cảm ứng: chính nút Luyện là chỗ giữ, chữ phím trong nút thành thừa
+	_hold_key.text = "" if touch else hold_key
+	var entries: Array[PackedStringArray] = _touch_hints() if touch else _key_hints(hold_key)
+	while _footer_keys.size() < entries.size():
+		_add_footer_entry()
+	for i: int in _footer_keys.size():
+		# Gợi ý chạm ít mục hơn gợi ý phím: ẩn mục dư
+		_footer_keys[i].get_parent().visible = i < entries.size()
+		if i >= entries.size():
+			continue
+		_footer_prefixes[i].text = entries[i][0]
+		_footer_prefixes[i].visible = not entries[i][0].is_empty()
+		_footer_keys[i].text = entries[i][1]
+		_footer_keys[i].visible = not entries[i][1].is_empty()
+		_footer_labels[i].text = entries[i][2]
+
+
+func _key_hints(hold_key: String) -> Array[PackedStringArray]:
+	return [
 		PackedStringArray(["", "%s / %s" % [_key_label(&"move_forward"), _key_label(&"move_back")], tr("Chọn")]),
 		PackedStringArray([tr("Giữ"), hold_key, tr("Luyện")]),
 		PackedStringArray(["", _key_label(&"ui_cancel"), tr("Rời đi")]),
 	]
-	while _footer_keys.size() < entries.size():
-		_add_footer_entry()
-	for i: int in entries.size():
-		_footer_prefixes[i].text = entries[i][0]
-		_footer_prefixes[i].visible = not entries[i][0].is_empty()
-		_footer_keys[i].text = entries[i][1]
-		_footer_labels[i].text = entries[i][2]
+
+
+## Gợi ý chạm: [chữ trước, ô phím (trống = ẩn), chữ sau]. Không cần gợi ý rời đi: nút "Rời đi" đã hiện sẵn ở góc
+func _touch_hints() -> Array[PackedStringArray]:
+	return [
+		PackedStringArray(["", "", tr("Chạm món: Chọn")]),
+		PackedStringArray(["", "", tr("Giữ nút Luyện: Luyện")]),
+	]
 
 
 func _add_footer_entry() -> void:
