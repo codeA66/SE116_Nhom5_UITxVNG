@@ -59,6 +59,8 @@ var _clip_preview_timer: float = 0.0
 var _clip_preview_hold: float = 0.0
 var _clip_preview_id: StringName = &""
 
+@onready var _damage_cracks: BossDamageCracksComponent = get_parent().get_node_or_null(^"BossDamageCracks") as BossDamageCracksComponent
+
 
 func _ready() -> void:
 	_skeleton = base_rig.find_child("Skeleton3D", true, false) as Skeleton3D
@@ -110,6 +112,8 @@ func set_phase_three_form(active: bool, ignited: bool = true) -> void:
 		_light.visible = ignited
 		_light.light_energy = 1.45 if ignited else 0.75
 		_aura_embers.emitting = ignited
+		if is_node_ready() and _damage_cracks != null:
+			_damage_cracks.set_phase_index(2 if ignited else 1)
 	else:
 		if _p3_body:
 			_p3_body.hide()
@@ -118,6 +122,8 @@ func set_phase_three_form(active: bool, ignited: bool = true) -> void:
 			phase_two.set_gear_hidden(false)
 		_light.hide()
 		_aura_embers.emitting = false
+		if is_node_ready() and _damage_cracks != null:
+			_damage_cracks.set_phase_index(1 if (phase_two != null and phase_two.is_in_phase_two) else 0)
 
 
 func preview_transform(viewer: Player) -> void:
@@ -260,6 +266,8 @@ func _on_shot_reached() -> void:
 
 func _begin_stand_up() -> void:
 	_stage = Stage.STAND_UP
+	if _damage_cracks != null:
+		_damage_cracks.set_suppressed(true)
 	_stage_time = 0.0
 	if animator:
 		animator.speed_scale = PyralonPhaseThreeRig.STAND_UP_LEN / maxf(stand_up_time, 0.25)

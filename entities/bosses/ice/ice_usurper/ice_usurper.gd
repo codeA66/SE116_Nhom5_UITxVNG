@@ -17,6 +17,7 @@ var _phase_two_active: bool = false
 var _preview_skill_active: bool = false
 
 @onready var vfx: IceUsurperVfx = $IceUsurperVfx
+@onready var damage_cracks: BossDamageCracksComponent = get_node_or_null(^"BossDamageCracks") as BossDamageCracksComponent
 
 
 func _ready() -> void:
@@ -25,6 +26,7 @@ func _ready() -> void:
 		vfx.setup(_rig)
 	if health != null and not health.damaged.is_connected(_on_usurper_damaged):
 		health.damaged.connect(_on_usurper_damaged)
+	call_deferred(&"_sync_damage_cracks_range", _phase_two_active)
 	if not skill_finished.is_connected(_on_usurper_skill_finished):
 		skill_finished.connect(_on_usurper_skill_finished)
 	if animation_player() != null and not animation_player().animation_finished.is_connected(_on_clip_finished):
@@ -44,7 +46,19 @@ func set_phase_two(enabled: bool, sync_arena: bool = true) -> void:
 		vfx.set_phase_two(enabled)
 	if sync_arena:
 		_sync_arena_ambience(enabled)
+	_sync_damage_cracks_range(enabled)
 	phase_changed.emit(enabled)
+
+
+func _sync_damage_cracks_range(phase_two: bool) -> void:
+	if damage_cracks == null or health == null:
+		return
+	var ratio: float = clampf(phase2_hp_ratio, 0.05, 0.95)
+	var threshold: int = maxi(1, int(ceil(float(health.max_health) * ratio)))
+	if phase_two:
+		damage_cracks.set_phase_range(1, maxi(1, health.current_health), 0)
+	else:
+		damage_cracks.set_phase_range(0, maxi(health.max_health, threshold + 1), threshold)
 
 
 static func apply_preview_materials(visual_root: Node3D) -> void:

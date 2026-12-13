@@ -32,7 +32,10 @@ var _transformed: bool = false
 var _stage_time: float = 0.0
 var _trumpet_played: bool = false
 var _eruption_burst_done: bool = false
+var _last_crack_phase: int = -1
 var _skeleton: Skeleton3D
+
+@onready var _damage_cracks: BossDamageCracksComponent = get_parent().get_node_or_null(^"BossDamageCracks") as BossDamageCracksComponent
 var _spine2_idx: int = -1
 var _spine2_rest_inv: Transform3D = Transform3D.IDENTITY
 var _base_meshes: Array[MeshInstance3D] = []
@@ -210,6 +213,8 @@ func _start_sequence() -> void:
 	if _staging:
 		return
 	_staging = true
+	if _damage_cracks != null:
+		_damage_cracks.set_suppressed(true)
 	_stage_time = 0.0
 	_trumpet_played = false
 	_eruption_burst_done = false
@@ -293,6 +298,13 @@ func _set_form(phase_two: bool) -> void:
 	_light.visible = phase_two
 	_light.light_energy = 1.25
 	_caldera_embers.emitting = phase_two
+	if is_node_ready() and _damage_cracks != null:
+		var crack_phase: int = 1 if phase_two else 0
+		if _last_crack_phase != crack_phase:
+			_last_crack_phase = crack_phase
+			_damage_cracks.set_phase_index(crack_phase)
+		else:
+			_damage_cracks.set_suppressed(false)
 
 
 func _return_from_shot() -> void:
