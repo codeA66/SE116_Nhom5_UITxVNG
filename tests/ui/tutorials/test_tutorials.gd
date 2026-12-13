@@ -125,7 +125,8 @@ func _test_hub_and_trigger() -> void:
 	var trigger: TutorialTrigger = hub.get_node_or_null(^"IntroTutorialTrigger") as TutorialTrigger
 	_assert(trigger != null, "Tìm thấy IntroTutorialTrigger trong Hub")
 	_assert(trigger.tutorial != null and trigger.tutorial.id == &"movement", "Trigger gán đúng tutorial movement")
-	_assert(trigger.tutorials.size() == 2, "Trigger chứa chuỗi 2 tutorial (movement & dash)")
+	# Bài lướt đã dạy ở khu Bãi Tập (chặng tia laze): Hub chỉ còn nhắc di chuyển
+	_assert(trigger.tutorials.size() == 1 and not trigger.tutorials.has(TUTORIAL_DASH), "Trigger chỉ còn tutorial movement, không còn bài lướt (Shift)")
 	_assert(is_zero_approx(trigger.delay_after_cutscene), "Hiện gợi ý ngay sau cutscene")
 	_assert(trigger.wait_for_cutscene != null, "Trigger liên kết đúng với IntroCutscene")
 	hub.queue_free()

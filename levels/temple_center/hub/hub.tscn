@@ -22,7 +22,6 @@
 [ext_resource type="PackedScene" path="res://objects/core/triggers/tutorial_trigger/tutorial_trigger.tscn" id="23_tut_trigger"]
 [ext_resource type="Resource" uid="uid://djc1eu6arm3uk" path="res://resources/tutorials/data/tut_movement.tres" id="24_tut_movement"]
 [ext_resource type="Script" uid="uid://j74iydu2a0vu" path="res://resources/tutorials/tutorial_data.gd" id="25_jxn7q"]
-[ext_resource type="Resource" uid="uid://1qcwmfithx5u" path="res://resources/tutorials/data/tut_dash.tres" id="25_tut_dash"]
 [ext_resource type="Script" path="res://objects/hub/zone_gate/password/password_unlock.gd" id="27_password"]
 [ext_resource type="PackedScene" path="res://objects/hub/zone_gate/password/password_gate.tscn" id="28_password_gate"]
 [ext_resource type="PackedScene" path="res://entities/npcs/jade_rabbit/jade_rabbit.tscn" id="29_jade_rabbit"]
@@ -186,7 +185,7 @@ wait_for_cutscene = NodePath("../IntroCutscene")
 
 [node name="IntroTutorialTrigger" parent="." unique_id=836143957 node_paths=PackedStringArray("wait_for_cutscene") instance=ExtResource("23_tut_trigger")]
 tutorial = ExtResource("24_tut_movement")
-tutorials = Array[ExtResource("25_jxn7q")]([ExtResource("24_tut_movement"), ExtResource("25_tut_dash")])
+tutorials = Array[ExtResource("25_jxn7q")]([ExtResource("24_tut_movement")])
 wait_for_cutscene = NodePath("../IntroCutscene")
 delay_after_cutscene = 0.0
 
