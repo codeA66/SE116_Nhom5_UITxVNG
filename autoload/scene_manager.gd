@@ -85,14 +85,6 @@ func prefetch_zone(zone_path: String) -> void:
 		_prefetching[zone_path] = true
 
 
-## Chỉ chuẩn bị tài nguyên đầu hành trình. Việc dựng cảnh vẫn chờ người chơi đọc xong.
-func prefetch_opening() -> void:
-	if _busy or GameState.has_checkpoint() or (OS.has_feature("web") and not prefetch_on_web):
-		return
-	_request_player_scene()
-	prefetch_zone(START_ZONE)
-
-
 func is_zone_prefetched(zone_path: String) -> bool:
 	return _prefetching.has(zone_path)
 
@@ -105,7 +97,7 @@ func clear_prefetched() -> void:
 
 
 ## Chuyển khu tới SpawnPoint (rỗng = mặc định). zone_respawn tải lại khu để hồi sinh và giữ tiến trình trong phiên.
-func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bool = false, story: Control = null) -> void:
+func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bool = false) -> void:
 	if _busy:
 		return
 	# Bản web: gói của khu có thể chưa tải xong nên scene chưa tồn tại; kiểm tra lại sau khi chờ gói
@@ -119,12 +111,8 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 	var prefetched: bool = _prefetching.has(zone_path)
 	_prefetching.erase(zone_path)
 	var prefetch_done: bool = prefetched and ResourceLoader.load_threaded_get_status(zone_path) == ResourceLoader.THREAD_LOAD_LOADED
-	# Hub có thể tải xong trước Foxy. Khi đó vẫn cần màn tải để chờ nhân vật.
-	var wait_for_player: bool = zone_path == START_ZONE and prefetched and _player_scene_requested
-	if wait_for_player:
-		prefetch_done = prefetch_done and ResourceLoader.load_threaded_get_status(PLAYER_SCENE_PATH) == ResourceLoader.THREAD_LOAD_LOADED
-	# Giữ tranh cả lúc dựng Hub và warmup shader, kể cả khi đọc file đã xong.
-	var illustrated: bool = (story != null or not prefetch_done) and _loading_screen.supports_zone(zone_path)
+	# Đã tải ngầm xong (sang tier kế) thì chỉ mờ màn ngắn; chưa có mới hiện màn tải có hình và thanh tiến trình
+	var illustrated: bool = not prefetch_done and _loading_screen.supports_zone(zone_path)
 	var threaded: bool = illustrated or prefetched
 	var packed: PackedScene
 	var request_error: Error = OK if prefetched else ERR_UNAVAILABLE
@@ -133,7 +121,7 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 		request_error = ResourceLoader.load_threaded_request(zone_path, "PackedScene")
 	if illustrated:
 		_zone_music.suspend_for_loading()
-		await _loading_screen.present(zone_path, fade_duration, story, prefetch_done)
+		await _loading_screen.present(zone_path, fade_duration)
 	else:
 		await _fade.fade_out(fade_duration)
 	if pack_pending:
@@ -157,9 +145,6 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 				status = ResourceLoader.load_threaded_get_status(zone_path, progress)
 			# Lỗi cũng phải lấy ra, không thì ResourceLoader giữ yêu cầu mãi
 			packed = ResourceLoader.load_threaded_get(zone_path) as PackedScene
-			if packed and wait_for_player:
-				while ResourceLoader.load_threaded_get_status(PLAYER_SCENE_PATH) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-					await get_tree().process_frame
 			if illustrated and packed:
 				_loading_screen.set_load_progress(1.0)
 				_loading_screen.begin_build()
@@ -310,11 +295,11 @@ func consume_respawn() -> bool:
 
 
 ## Vào checkpoint đã lưu; chưa có thì vào điểm start của khu đầu game. Dùng khi mở game và khi hồi sinh
-func go_to_last_checkpoint(story: Control = null) -> void:
+func go_to_last_checkpoint() -> void:
 	if GameState.has_checkpoint():
 		change_zone(GameState.get_checkpoint_zone(), GameState.get_checkpoint_spawn_id())
 	else:
-		change_zone(START_ZONE, &"", false, story)
+		change_zone(START_ZONE)
 
 
 ## ZoneRoot báo tiến độ chuẩn bị khu sau khi scene đã tải (biên dịch shader...), 0 → 1. Màn loading minh hoạ

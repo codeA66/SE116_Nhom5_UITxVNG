@@ -13,8 +13,6 @@ enum Stage { READ, BUILD, PREPARE }
 @export_group("Tiến độ")
 @export var progress_response: float = 5.0
 @export var marker_pulse_speed: float = 3.5
-## Khi đã đọc xong tài nguyên, chỉ hiện thanh nếu dựng đền còn mất thời gian.
-@export_range(0.0, 3.0, 0.05) var story_progress_delay: float = 0.6
 ## Phần thanh cho từng bước (đọc file, dựng khu, warmup shader) trên PC, tự chuẩn hoá về tổng 1.
 ## Đo 07/12/2026 (MX230, có shader cache): Gió 3,1 / 0,7 / 7,9 s, Lửa 1,6 / 1,1 / 1,7 s, Hub 3,6 / 0,2 / 1,3 s
 @export var desktop_stage_weights: Vector3 = Vector3(0.35, 0.10, 0.55)
@@ -36,7 +34,6 @@ var _since_report: float = 0.0
 ## Phần thanh của từng bước, đã chuẩn hoá theo nền tảng lúc _ready
 var _weights: PackedFloat32Array = []
 var _shown_percent: int = -1
-var _story: Control
 
 ## Style gọi tới các node này để điều khiển nhân vật / lớp sương
 @onready var traveler: Sprite2D = $Root/Traveler
@@ -48,8 +45,6 @@ var _story: Control
 @onready var _marker: ColorRect = $Root/Progress/Marker
 @onready var _percent: Label = $Root/Percent
 @onready var _music: AudioStreamPlayer = $Music
-@onready var _story_host: Control = $Root/Story
-@onready var _dim: ColorRect = $Root/Story/Dim
 
 
 func _ready() -> void:
@@ -62,10 +57,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_elapsed += delta
 	_since_report += delta
-	if _story == null:
-		_update_traveler()
-	elif not _progress.visible and _elapsed >= story_progress_delay and _target_progress < 1.0:
-		_progress.show()
+	_update_traveler()
 	_target_progress = maxf(_target_progress, _stage_target())
 	_progress.value = move_toward(_progress.value, _target_progress, progress_response * delta)
 	_update_marker()
@@ -75,7 +67,7 @@ func supports_zone(path: String) -> bool:
 	return _find_style(path) != null
 
 
-func present(path: String, duration: float, story: Control = null, already_loaded: bool = false) -> void:
+func present(path: String, duration: float) -> void:
 	_style = _find_style(path)
 	_elapsed = 0.0
 	_target_progress = 0.0
@@ -85,25 +77,6 @@ func present(path: String, duration: float, story: Control = null, already_loade
 	_progress.value = 0.0
 	_progress.modulate = _style.progress_color
 	_percent.modulate = _style.progress_color
-	_story = story
-	if _story != null:
-		# Chuyển cả cây tranh sang CanvasLayer tồn tại xuyên scene, không sao chép texture.
-		_story.reparent(_story_host, false)
-		_story_host.move_child(_story, 0)
-		_story_host.show()
-		_art.hide()
-		_particles.hide()
-		traveler.hide()
-		mist.hide()
-		_percent.hide()
-		_progress.visible = not already_loaded
-		_update_marker()
-		_root.modulate.a = 1.0
-		_dim.modulate.a = 0.0
-		show()
-		set_process(true)
-		await create_tween().tween_property(_dim, ^"modulate:a", 1.0, duration).finished
-		return
 	_art.texture = _style.art
 	_art.material = _style.art_material
 	_style.begin(self)
@@ -128,14 +101,6 @@ func dismiss(duration: float) -> void:
 	_particles.emitting = false
 	set_process(false)
 	hide()
-	if _story != null:
-		_story.queue_free()
-		_story = null
-		_story_host.hide()
-		_art.show()
-		_particles.show()
-		_percent.show()
-		_progress.show()
 
 
 ## Bước đọc file ở luồng nền, 0 → 1

@@ -89,22 +89,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Story" type="Control" parent="Root"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 0
-
-[node name="Dim" type="ColorRect" parent="Root/Story"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(0, 0, 0, 0.24)
-
 [node name="Progress" type="ProgressBar" parent="Root"]
 layout_mode = 1
 anchor_left = 0.25
