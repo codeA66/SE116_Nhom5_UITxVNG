@@ -1,0 +1,234 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/transition/story_intro/story_intro.gd" id="1_intro"]
+
+[ext_resource type="Script" path="res://ui/menus/main/widgets/menu_item.gd" id="2_menu"]
+
+[sub_resource type="Gradient" id="LightGradient"]
+offsets = PackedFloat32Array(0, 0.32, 0.7, 1)
+colors = PackedColorArray(1,1,1,1, 1,1,1,0.48, 1,1,1,0.09, 1,1,1,0)
+
+[sub_resource type="GradientTexture2D" id="Light"]
+gradient = SubResource("LightGradient")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="CanvasItemMaterial" id="LightBlend"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="FooterGradient"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.08, 0.055, 0.04, 0, 0.08, 0.055, 0.04, 0.78, 0.055, 0.038, 0.025, 0.97)
+
+[sub_resource type="GradientTexture2D" id="FooterShade"]
+gradient = SubResource("FooterGradient")
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="SkipBand"]
+bg_color = Color(0.035, 0.046, 0.062, 0.68)
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.86, 0.76, 0.56, 0.48)
+content_margin_left = 38.0
+content_margin_right = 12.0
+
+[node name="StoryIntro" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 2
+focus_neighbor_top = NodePath("Skip")
+focus_neighbor_left = NodePath("Skip")
+focus_neighbor_right = NodePath("Skip")
+focus_neighbor_bottom = NodePath("Skip")
+script = ExtResource("1_intro")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.025, 0.033, 0.046, 1)
+
+[node name="ArtFit" type="AspectRatioContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+ratio = 1.7777778
+
+[node name="Art" type="Control" parent="ArtFit"]
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Front" type="Control" parent="ArtFit/Art"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Artwork" type="TextureRect" parent="ArtFit/Art/Front"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Boat" type="TextureRect" parent="ArtFit/Art/Front"]
+layout_mode = 1
+anchor_left = 0.255492
+anchor_top = 0.52111
+anchor_right = 0.661395
+anchor_bottom = 0.77492
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Glow" type="TextureRect" parent="ArtFit/Art/Front"]
+material = SubResource("LightBlend")
+layout_mode = 0
+mouse_filter = 2
+texture = SubResource("Light")
+expand_mode = 1
+
+[node name="Back" type="Control" parent="ArtFit/Art"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Artwork" type="TextureRect" parent="ArtFit/Art/Back"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Boat" type="TextureRect" parent="ArtFit/Art/Back"]
+layout_mode = 1
+anchor_left = 0.255492
+anchor_top = 0.52111
+anchor_right = 0.661395
+anchor_bottom = 0.77492
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Glow" type="TextureRect" parent="ArtFit/Art/Back"]
+material = SubResource("LightBlend")
+layout_mode = 0
+mouse_filter = 2
+texture = SubResource("Light")
+expand_mode = 1
+
+[node name="Shade" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -210.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("FooterShade")
+expand_mode = 1
+
+[node name="Footer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/margin_left = 70
+theme_override_constants/margin_right = 70
+theme_override_constants/margin_bottom = 30
+
+[node name="Content" type="VBoxContainer" parent="Footer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Caption" type="Label" parent="Footer/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.89, 1)
+theme_override_font_sizes/font_size = 28
+mouse_filter = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Pages" type="Control" parent="Footer/Content"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Skip" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -184.0
+offset_top = 26.0
+offset_right = -28.0
+offset_bottom = 78.0
+grow_horizontal = 0
+focus_neighbor_left = NodePath("..")
+focus_neighbor_top = NodePath("..")
+focus_neighbor_right = NodePath("..")
+focus_neighbor_bottom = NodePath("..")
+theme_override_colors/font_color = Color(0.94, 0.91, 0.83, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("SkipBand")
+theme_override_styles/hover = SubResource("SkipBand")
+theme_override_styles/pressed = SubResource("SkipBand")
+theme_override_styles/hover_pressed = SubResource("SkipBand")
+text = "Bỏ qua"
+script = ExtResource("2_menu")
+span_full_width = true
+
+[node name="Ring" type="Control" parent="Skip"]
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 16.0
+offset_top = -12.0
+offset_right = 40.0
+offset_bottom = 12.0
+mouse_filter = 2
+
+[node name="Fade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

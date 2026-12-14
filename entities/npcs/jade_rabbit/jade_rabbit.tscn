@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://resources/world/npcs/jade_rabbit/farewell.tres" id="7_farewell"]
 [ext_resource type="Script" path="res://components/feedback/conversation/conversation_cinematic.gd" id="8_cinema"]
 
+[ext_resource type="Resource" path="res://resources/world/npcs/jade_rabbit/wind_hint.tres" id="9_hint"]
 [sub_resource type="CapsuleShape3D" id="Body"]
 radius = 0.6
 height = 2.4
@@ -18,7 +19,7 @@ radius = 2.0
 
 [node name="JadeRabbit" node_paths=PackedStringArray("animation_player") instance=ExtResource("1_npc")]
 display_name = "Thỏ Ngọc"
-dialogues = Array[ExtResource("4_dialogue")]([ExtResource("5_first"), ExtResource("6_repeat"), ExtResource("7_farewell")])
+dialogues = Array[ExtResource("4_dialogue")]([ExtResource("9_hint"), ExtResource("5_first"), ExtResource("6_repeat"), ExtResource("7_farewell")])
 look_at_player = false
 turn_speed = 0.0
 animation_player = NodePath("Visual/Model/AnimationPlayer")

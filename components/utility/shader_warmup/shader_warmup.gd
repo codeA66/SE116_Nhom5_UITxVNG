@@ -25,6 +25,15 @@ const OVERLAY_LAYER := 128
 const CANVAS_PROBE_SIZE := Vector2(16, 16)
 ## Thuộc tính bool / int của vật liệu không đổi mã shader (không tính khi so hai vật liệu có cùng shader không)
 const NON_SHADER_PROPERTIES: Array[String] = ["render_priority", "resource_local_to_scene"]
+## Template web vá engine (D:/GodotData/web_template_foxy) tự đặt cờ này khi trình duyệt có KHR_parallel_shader_compile
+const ASYNC_SUPPORTED_SETTING := "rendering/gl_compatibility/foxy_async_shader_compile_supported"
+## Bật thì engine chỉ ra lệnh dịch shader vật liệu 3D rồi bỏ qua lệnh vẽ, trình duyệt dịch song song. Chỉ bật trong lúc
+## màn còn phủ đen: tắt rồi thì shader nào chưa xong được chờ dịch nốt lúc vẽ, không bao giờ có vật hiện trễ lúc đang chơi
+const ASYNC_ACTIVE_SETTING := "rendering/gl_compatibility/foxy_async_shader_compile"
+## Như trên cho shader xử lý hạt (ParticleProcessMaterial / shader particles), bật theo data.async_particles
+const ASYNC_PARTICLE_SETTING := "rendering/gl_compatibility/foxy_async_particle_compile"
+## Ô vẽ của camera phụ lúc dịch bổ sung: chỉ cần có pixel để GPU dịch shader, nhỏ để vẽ thêm gần như không tốn
+const LATE_VIEW_SIZE := Vector2i(64, 64)
 
 @export var data: ShaderWarmupData
 
@@ -68,11 +77,24 @@ var _compiled_shaders: Dictionary[String, bool] = {}
 var _material_keys: Dictionary[int, String] = {}
 ## Số shader mới của lô vừa chia (0 = lô chỉ có shader đã dịch)
 var _last_batch_fresh: int = 0
+## Đang bật dịch song song (phải tắt lại kể cả khi bị gỡ giữa chừng)
+var _async_on: bool = false
+## Camera phụ ngoài màn hình vẽ bản sao lúc dịch bổ sung, và camera chơi đang bị bỏ probe layer (mask gốc để trả lại)
+var _late_view: SubViewport
+var _late_camera: Camera3D
+var _late_main_camera: Camera3D
+var _late_saved_mask: int = 0
+## Mã shader xử lý hạt (process material của GPUParticles3D)
+var _particle_keys: Dictionary[String, bool] = {}
+## Dịch song song shader vật liệu nhưng shader hạt vẫn dịch kiểu cũ: giới hạn shader mới mỗi lô chỉ tính shader hạt
+var _limit_particles_only: bool = false
 
 
 ## Bị gỡ giữa chừng (đổi khu khi chưa vẽ xong): bản sao chưa tới lượt nằm ngoài cây nên phải tự giải phóng
 func _exit_tree() -> void:
+	_set_async_compile(false)
 	_restore_camera()
+	_restore_late_main_camera()
 	for copy in _pending:
 		if is_instance_valid(copy) and not copy.is_inside_tree():
 			copy.free()
@@ -117,10 +139,21 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 	var batch_size: int = min_batch if data.frame_budget_ms > 0.0 else max_batch
 	var frames: int = maxi(data.frames, 1)
 	var max_new: int = data.get_max_new_shaders()
+	# Dịch song song: ra lệnh dịch không làm đứng trang nên không cần giới hạn shader mới mỗi lô. Thanh tiến trình chia
+	# đôi: nửa đầu ra lệnh dịch (vẽ bản sao), nửa sau chờ trình duyệt dịch xong
+	var async_compile: bool = data.async_compile and ProjectSettings.get_setting(ASYNC_SUPPORTED_SETTING, false)
+	var progress_total: int = total * 2 if async_compile else total
+	if async_compile:
+		_set_async_compile(true)
+		# Shader nào dịch song song thì không làm đứng trang nên không cần giới hạn. Shader hạt dịch kiểu cũ (data.
+		# async_particles tắt) thì mỗi lô vẫn chỉ một shader hạt mới, để mỗi lần đứng chỉ còn một shader
+		_limit_particles_only = not data.async_particles
+		if not _limit_particles_only:
+			max_new = 0
 	if data.hide_scene:
 		_hide_scene(camera)
 		_add_light_probes()
-	_report(0, total)
+	_report(0, progress_total)
 	var done: int = 0
 	while done < total:
 		var batch: Array[Node] = _pending.slice(done, _batch_end(done, mini(done + batch_size, total), max_new))
@@ -138,7 +171,10 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 		for copy in batch:
 			copy.queue_free()
 		done += batch.size()
-		_report(done, total)
+		_report(done, progress_total)
+	_limit_particles_only = false
+	if async_compile:
+		await _wait_async_compiles(total)
 	_pending.clear()
 	_light_bits.clear()
 	_shader_keys.clear()
@@ -186,11 +222,17 @@ func _batch_end(start: int, limit: int, max_new: int) -> int:
 		for key in keys:
 			if not _compiled_shaders.has(key) and not fresh.has(key):
 				fresh.append(key)
-		if max_new > 0 and end > start and fresh_total + fresh.size() > max_new:
+		var counted: int = fresh.size()
+		if _limit_particles_only:
+			counted = 0
+			for key in fresh:
+				if _particle_keys.has(key):
+					counted += 1
+		if max_new > 0 and end > start and fresh_total + counted > max_new:
 			break
 		for key in fresh:
 			_compiled_shaders[key] = true
-		fresh_total += fresh.size()
+		fresh_total += counted
 		end += 1
 	_last_batch_fresh = fresh_total
 	return end
@@ -241,7 +283,10 @@ func _shader_key(material: Material) -> String:
 		return _material_keys[id]
 	var key: String
 	if material is ShaderMaterial:
-		key = "Shader|%s" % _id((material as ShaderMaterial).shader)
+		var shader: Shader = (material as ShaderMaterial).shader
+		key = "Shader|%s" % _id(shader)
+		if shader != null and shader.get_mode() == Shader.MODE_PARTICLES:
+			_particle_keys[key] = true
 	else:
 		var parts := PackedStringArray([material.get_class()])
 		for property: Dictionary in material.get_property_list():
@@ -250,6 +295,8 @@ func _shader_key(material: Material) -> String:
 			if property["usage"] & PROPERTY_USAGE_STORAGE and (type == TYPE_BOOL or type == TYPE_INT) 					and not NON_SHADER_PROPERTIES.has(property_name):
 				parts.append("%s=%s" % [property_name, material.get(property_name)])
 		key = ";".join(parts)
+		if material is ParticleProcessMaterial:
+			_particle_keys[key] = true
 	_material_keys[id] = key
 	return key
 
@@ -518,6 +565,8 @@ func _run_late() -> void:
 	_canvas = CanvasLayer.new()
 	_canvas.layer = OVERLAY_LAYER - 1
 	add_child(_canvas)
+	_begin_late_view()
+	var probe_bit: int = _probe_layer_bit()
 	var total: int = _pending.size()
 	var batch_size: int = maxi(data.late_batch_size, 1)
 	var done: int = 0
@@ -527,9 +576,13 @@ func _run_late() -> void:
 		if camera:
 			_rig.global_transform = camera.global_transform.translated_local(Vector3(0.0, 0.0, -data.distance_from_camera))
 			_rig.scale = Vector3.ONE * data.late_copy_scale
+			_sync_late_view(camera)
 		var batch: Array[Node] = _pending.slice(done, mini(done + batch_size, total))
 		for copy in batch:
 			_prepare_late_copy(copy)
+			# Bản sao 3D chỉ nằm ở probe layer: camera chơi bỏ layer này, chỉ camera phụ ngoài màn hình vẽ
+			if copy is VisualInstance3D:
+				(copy as VisualInstance3D).layers = probe_bit | int(_light_bits.get(copy, 0))
 			_show(copy)
 		for i in maxi(data.frames, 1):
 			await RenderingServer.frame_post_draw
@@ -568,6 +621,53 @@ func _clear_late() -> void:
 	if _canvas:
 		_canvas.queue_free()
 		_canvas = null
+	_end_late_view()
+
+
+## Hạt dùng toạ độ thế giới không thu nhỏ theo rig, frame đầu sau restart() vẽ to cỡ thật trước camera (đo 13/12/2026:
+## nhặt Thổi Gió chớp quả cầu lửa giữa màn 3 lần). Nên bản sao trễ được vẽ bằng camera phụ trong SubViewport nhỏ dùng
+## chung World3D (cùng đèn, môi trường nên cùng biến thể shader), còn camera chơi tạm bỏ probe layer
+func _begin_late_view() -> void:
+	_late_view = SubViewport.new()
+	_late_view.size = LATE_VIEW_SIZE
+	_late_view.world_3d = get_viewport().find_world_3d()
+	_late_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_late_camera = Camera3D.new()
+	_late_view.add_child(_late_camera)
+	add_child(_late_view)
+	_late_camera.current = true
+
+
+## Camera phụ trùng camera chơi (thấy cả khu + probe layer: đèn có hướng chỉ được tính khi layer của nó nằm trong
+## cull_mask); camera chơi bỏ probe layer. Camera chơi có thể đổi giữa chừng (cắt cảnh) nên trả mask cho camera cũ
+func _sync_late_view(camera: Camera3D) -> void:
+	var probe_bit: int = _probe_layer_bit()
+	if camera != _late_main_camera:
+		_restore_late_main_camera()
+		_late_main_camera = camera
+		_late_saved_mask = camera.cull_mask
+		camera.cull_mask &= ~probe_bit
+	_late_camera.global_transform = camera.global_transform
+	_late_camera.projection = camera.projection
+	_late_camera.fov = camera.fov
+	_late_camera.size = camera.size
+	_late_camera.near = camera.near
+	_late_camera.far = camera.far
+	_late_camera.cull_mask = _late_saved_mask | probe_bit
+
+
+func _restore_late_main_camera() -> void:
+	if _late_main_camera != null and is_instance_valid(_late_main_camera):
+		_late_main_camera.cull_mask = _late_saved_mask
+	_late_main_camera = null
+
+
+func _end_late_view() -> void:
+	_restore_late_main_camera()
+	if _late_view:
+		_late_view.queue_free()
+		_late_view = null
+		_late_camera = null
 
 
 func _add_3d(node: GeometryInstance3D) -> void:
@@ -659,6 +759,35 @@ func _show(copy: Node) -> void:
 		(copy as GPUParticles2D).restart()
 	elif copy is CPUParticles2D:
 		(copy as CPUParticles2D).restart()
+
+
+## Chờ các shader đang dịch song song xong (tối đa data.async_wait_timeout) rồi tắt chế độ dịch song song. Thanh tiến
+## trình đi từ total tới total * 2 theo số shader đã xong
+func _wait_async_compiles(total: int) -> void:
+	var peak: int = 1
+	var started_msec: int = Time.get_ticks_msec()
+	var timeout_msec: int = roundi(data.async_wait_timeout * 1000.0)
+	while true:
+		var pending: int = _async_pending()
+		peak = maxi(peak, pending)
+		_report(total + roundi(total * (1.0 - float(pending) / float(peak))), total * 2)
+		if pending == 0 or Time.get_ticks_msec() - started_msec > timeout_msec:
+			break
+		await RenderingServer.frame_post_draw
+	_set_async_compile(false)
+
+
+## Số shader template vá engine còn đang dịch song song
+func _async_pending() -> int:
+	return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION)
+
+
+func _set_async_compile(on: bool) -> void:
+	if _async_on == on:
+		return
+	_async_on = on
+	ProjectSettings.set_setting(ASYNC_ACTIVE_SETTING, on)
+	ProjectSettings.set_setting(ASYNC_PARTICLE_SETTING, on and data != null and data.async_particles)
 
 
 func _report(done: int, total: int) -> void:

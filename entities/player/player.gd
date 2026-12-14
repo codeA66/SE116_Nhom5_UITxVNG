@@ -77,6 +77,11 @@ const ANIM_DEATH := &"Rig_Medium_General/Death_A"
 @export var soft_lock_range: float = 4.0
 ## Góc lệch tối đa (độ) giữa hướng input và mục tiêu để được soft-lock
 @export var soft_lock_angle: float = 60.0
+## Chơi cảm ứng (kiểu Liên Quân): chạm đánh / chạm nhanh nút chiêu là tự quay về quái gần nhất trong tầm này,
+## vì ngón cái khó chỉnh hướng chính xác như chuột
+@export var touch_lock_range: float = 6.0
+## Góc tìm khi chơi cảm ứng; 180 = cả vòng, quái sau lưng cũng được
+@export_range(0.0, 180.0, 1.0) var touch_lock_angle: float = 180.0
 ## Mức dự trữ tối thiểu; pool được làm nóng thêm theo số phát và thời gian tên tồn tại.
 @export var arrow_pool_size: int = 4
 ## Chuẩn bị cả vũ khí chưa nhặt, không cấp vũ khí cho tiến trình.
@@ -185,8 +190,20 @@ var _saved_anim_speed_scale: float = 1.0
 @onready var _bow_volley_timer: Timer = $BowVolleyTimer
 
 
+func _enter_tree() -> void:
+	# Vào lại cây (đã _ready trước đó): báo lại cho lớp cảm ứng. Lần đầu thì đợi _ready vì node con chưa gắn
+	if is_node_ready():
+		TouchControls.set_player(self)
+
+
+func _exit_tree() -> void:
+	TouchControls.set_player(null)
+
+
 func _ready() -> void:
 	super()
+	# Lớp cảm ứng cần biết player để hiện nút theo kỹ năng đã có và vẽ chỉ báo ngắm dưới chân
+	TouchControls.set_player(self)
 	_bow_volley_timer.timeout.connect(_on_bow_volley_timeout)
 	add_to_group(ShaderWarmup.SOURCE_GROUP)
 	# Chỉ đòn được nhận thật mới dừng hình; chém trúng mục tiêu bất tử không khựng
@@ -369,6 +386,9 @@ func play_slip_animation() -> void:
 ## Hướng ngang từ player tới điểm con trỏ chuột chỉ trên mặt phẳng ngang ở độ cao chân player.
 ## Trả về Vector3.ZERO nếu không xác định được (chuột ngoài cửa sổ, tia song song mặt phẳng, chuột trùng chân player)
 func get_mouse_aim_direction() -> Vector3:
+	# Chơi cảm ứng: hướng kéo nút ngắm; chạm nhanh / không ngắm thì ZERO để state tự chọn hướng trước mặt / quái gần
+	if TouchControls.is_touch_mode():
+		return TouchControls.get_aim_direction()
 	# Chạy headless (test tự động) không có chuột thật: vị trí chuột vô nghĩa, để state dùng hướng phím
 	if DisplayServer.get_name() == "headless":
 		return Vector3.ZERO
@@ -380,7 +400,32 @@ func get_mouse_aim_direction() -> Vector3:
 	return offset.normalized() if offset.length() > 0.05 else Vector3.ZERO
 
 
+## Điểm ngắm trên mặt phẳng ngang ở độ cao height: chuột, hoặc điểm kéo của nút ngắm cảm ứng. INF nếu không có
+func get_aim_point(height: float) -> Vector3:
+	if TouchControls.is_touch_mode():
+		var origin := Vector3(global_position.x, height, global_position.z)
+		return TouchControls.get_aim_ground_point(origin, get_facing_direction())
+	if DisplayServer.get_name() == "headless":
+		return Vector3.INF
+	return project_cursor_to_height(get_viewport().get_mouse_position(), height)
+
+
+## Vị trí trên màn hình của điểm ngắm (cho code cũ làm việc theo con trỏ). INF nếu chơi cảm ứng mà không ngắm
+func get_aim_cursor(height: float) -> Vector2:
+	if not TouchControls.is_touch_mode():
+		return get_viewport().get_mouse_position()
+	var point := get_aim_point(height)
+	return _camera.unproject_position(point) if point.is_finite() else Vector2.INF
+
+
+## Vừa kéo nút ngắm vào ô Huỷ (cảm ứng): cung thả dây mà không bắn
+func is_aim_cancelled(action: StringName) -> bool:
+	return TouchControls.is_cancelled(action)
+
+
 func project_cursor_to_height(cursor: Vector2, height: float) -> Vector3:
+	if not cursor.is_finite():
+		return Vector3.INF
 	var origin: Vector3 = _camera.project_ray_origin(cursor)
 	var direction: Vector3 = _camera.project_ray_normal(cursor)
 	var point: Variant = Plane(Vector3.UP, height).intersects_ray(origin, direction)
@@ -1192,11 +1237,15 @@ func return_to_safe_ground(stunned: bool = false) -> void:
 
 
 ## Hướng ra đòn: ưu tiên mục tiêu gần nhất nằm trong tầm và lệch không quá soft_lock_angle so với preferred
+## (chơi cảm ứng dùng touch_lock_range / touch_lock_angle)
 func find_attack_direction(preferred: Vector3) -> Vector3:
 	var best_direction := preferred
 	var best_distance := INF
 	var weapon := get_weapon()
-	var lock_range := weapon.attack_range if weapon and weapon.is_ranged() else soft_lock_range
+	var touch: bool = TouchControls.is_touch_mode()
+	var lock_range: float = weapon.attack_range if weapon and weapon.is_ranged() \
+			else (touch_lock_range if touch else soft_lock_range)
+	var lock_angle: float = touch_lock_angle if touch else soft_lock_angle
 	for node in get_tree().get_nodes_in_group(HurtboxComponent.GROUP):
 		var hurtbox := node as HurtboxComponent
 		# Chỉ nhắm vào phe mà hitbox của mình đánh được
@@ -1208,7 +1257,8 @@ func find_attack_direction(preferred: Vector3) -> Vector3:
 		if distance > lock_range or distance < 0.01:
 			continue
 		var direction := offset / distance
-		if rad_to_deg(preferred.angle_to(direction)) > soft_lock_angle:
+		# Góc 180 = cả vòng: bỏ hẳn phép so góc, vì quái đúng sau lưng có thể ra 180.00001 độ do làm tròn
+		if lock_angle < 180.0 and rad_to_deg(preferred.angle_to(direction)) > lock_angle:
 			continue
 		if distance < best_distance:
 			best_distance = distance

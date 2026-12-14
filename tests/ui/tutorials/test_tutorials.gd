@@ -117,17 +117,12 @@ func _test_menu_and_help_key() -> void:
 
 
 func _test_hub_and_trigger() -> void:
-	print("\nTest 5: Hub scene và TutorialTrigger chờ cutscene")
+	print("\nTest 5: Hub không còn popup hướng dẫn di chuyển")
 	const HUB_SCENE := preload("res://levels/temple_center/hub/hub.tscn")
 	var hub := HUB_SCENE.instantiate()
 	_assert(hub != null, "Load và instantiate hub.tscn thành công")
-	
-	var trigger: TutorialTrigger = hub.get_node_or_null(^"IntroTutorialTrigger") as TutorialTrigger
-	_assert(trigger != null, "Tìm thấy IntroTutorialTrigger trong Hub")
-	_assert(trigger.tutorial != null and trigger.tutorial.id == &"movement", "Trigger gán đúng tutorial movement")
-	_assert(trigger.tutorials.size() == 2, "Trigger chứa chuỗi 2 tutorial (movement & dash)")
-	_assert(is_zero_approx(trigger.delay_after_cutscene), "Hiện gợi ý ngay sau cutscene")
-	_assert(trigger.wait_for_cutscene != null, "Trigger liên kết đúng với IntroCutscene")
+	# Di chuyển dạy ở khu Bãi Tập; bỏ qua khu thì bài được mở im lặng vào Sổ (TutorialExit)
+	_assert(hub.find_children("*", "TutorialTrigger", true, false).is_empty(), "Hub không còn TutorialTrigger nào")
 	hub.queue_free()
 
 

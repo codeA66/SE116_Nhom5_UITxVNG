@@ -49,6 +49,8 @@ Tài liệu này là quy tắc bắt buộc cho Codex khi làm việc trong proj
 9. **Xây hoặc sửa map: BẮT BUỘC đọc [docs/map_building_rules.md](docs/map_building_rules.md) trước** (cấu trúc tier 1, 2, 3,
    luật thiết kế, quét chống vệt loang toàn map, cấm thứ làm hỏng bản export, test tự đi hết tuyến rồi nhờ người dùng chơi thử
    toàn bộ). Chưa làm đủ thì không được báo xong.
+10. **Build bản phát hành (web, Windows, macOS) để up game: BẮT BUỘC đọc [docs/export_build_guide.md](docs/export_build_guide.md) trước**
+    và làm đúng thứ tự trong đó. Chưa làm đủ các bước kiểm tra thì không được báo build xong.
 
 ## 3. Cấu trúc thư mục (tổ chức theo tính năng)
 

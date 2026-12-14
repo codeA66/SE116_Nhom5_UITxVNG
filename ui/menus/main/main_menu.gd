@@ -6,6 +6,9 @@ extends Node
 
 enum Sfx { MOVE, CONFIRM, BACK, DELETE }
 
+const STORY_INTRO_FLAG: StringName = &"intro.story_seen"
+const STORY_INTRO_REQUIRED_FLAG: StringName = &"intro.story_required"
+
 @export var data: MainMenuData
 @export var registry: ZoneRegistry
 
@@ -26,7 +29,10 @@ var _sfx: Dictionary[Sfx, AudioStreamPlayer] = {}
 @onready var difficulty_screen: DifficultyScreen = $UI/Root/DifficultyScreen
 @onready var _state_machine: StateMachine = $StateMachine
 @onready var _fade: ColorRect = $UI/Root/Fade
+@onready var _story_intro: StoryIntro = $UI/Root/StoryIntro
 @onready var _music: AudioStreamPlayer = $Audio/Music
+## Nền menu; nền nào có play_launch() thì được diễn hiệu ứng trước khi vào hành trình mới
+@onready var _backdrop: Node = $Background/MenuBackground
 
 
 func _ready() -> void:
@@ -71,12 +77,26 @@ func start_profile(slot: int, difficulty_id: StringName = &"") -> void:
 	play_sfx(Sfx.CONFIRM)
 	get_viewport().gui_release_focus()
 	SaveManager.select_slot(slot)
-	if not SaveManager.load_game():
+	var is_new := not SaveManager.load_game()
+	if is_new:
 		var fresh := PlayerProgress.new()
 		fresh.difficulty_id = difficulty_id
+		# Nếu tắt game giữa intro, hồ sơ được lưu tự động vẫn biết cần chiếu lại.
+		fresh.flags[STORY_INTRO_REQUIRED_FLAG] = true
 		GameState.replace_progress(fresh)
 	if _music.playing:
 		create_tween().tween_property(_music, ^"volume_db", -40.0, data.screen_fade_time * 2.0)
+	if GameState.has_flag(STORY_INTRO_REQUIRED_FLAG) and not GameState.has_flag(STORY_INTRO_FLAG):
+		if _backdrop and _backdrop.has_method(&"play_launch"):
+			await _backdrop.call(&"play_launch")
+		if _story_intro.play():
+			SceneManager.prefetch_opening()
+			await _story_intro.finished
+			# Mốc intro độc lập với checkpoint và cảnh camera trong Hub.
+			GameState.set_flag_permanent(STORY_INTRO_FLAG)
+			SaveManager.save_game()
+			SceneManager.go_to_last_checkpoint(_story_intro)
+			return
 	SceneManager.go_to_last_checkpoint()
 
 

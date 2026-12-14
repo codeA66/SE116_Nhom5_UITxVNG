@@ -339,3 +339,16 @@ của Windows — một lần bị tiến trình khác dọn mất bản sao lư
 2. **Gộp shader StandardMaterial3D:** mỗi bộ tính năng khác nhau là một shader riêng (Hub 16 bộ, Gió 11). Nhiều bộ chỉ có
    1–2 vật dùng. Gộp bằng cách bật tính năng trung tính (ví dụ emission màu đen), so ảnh từng điểm ảnh trước và sau.
 3. **Nền mây Hub:** cắt thành nhiều mảnh để LOD, culling và tầng bóng có tác dụng. Builder phòng Gió: sinh LOD cho mesh gộp.
+
+### Template web vá engine lần 2: dịch shader song song (11/12/2026, đã đo trên web, chưa commit)
+- Chi tiết bản vá, cách bật/tắt và bảng đo đầy đủ: `docs/optimization/optimization_summary.md`, mục 2.6.
+- Tóm tắt cách làm:
+  - Engine dùng extension `KHR_parallel_shader_compile`: ra lệnh dịch rồi bỏ qua lệnh vẽ, mỗi khung hỏi
+    `COMPLETION_STATUS_KHR`, không chờ.
+  - Chỉ bật trong lúc warmup (màn tải còn phủ đen). Game chờ dịch xong mới mở màn.
+  - Ra ngoài warmup, biến thể nào chưa dịch xong thì chờ xong rồi vẽ, giống cũ, nên không có vật hiện trễ.
+- Đo cùng ngày (Chrome headless, Intel UHD, cache trống):
+  - Hub: 22–25 s → 17 s;
+  - Gió tier 1: 40–44 s → 24–25 s.
+- Shader xử lý hạt vẫn dịch kiểu cũ, mỗi lô một cái (`ShaderWarmupData.async_particles = false`). Lý do: bật song song
+  thì Chrome dịch 4 shader hạt nặng sau cùng và rất chậm, nên vào khu lâu hơn (Hub 26–28 s).

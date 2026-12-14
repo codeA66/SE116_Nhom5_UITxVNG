@@ -81,7 +81,7 @@ func close() -> void:
 func _show_next() -> void:
 	_current = _queue.pop_front()
 	_title.text = _current.title
-	_body.text = _current.summary
+	_body.text = _current.get_summary(TouchControls.is_touch_mode())
 	if not _paused_by_me and not get_tree().paused:
 		get_tree().paused = true
 		_paused_by_me = true

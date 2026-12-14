@@ -22,6 +22,16 @@ extends Resource
 ## trang trong lúc dịch: một lô gặp nhiều shader mới từng làm một frame đứng 9–25 s (đo 09/12/2026). Giới hạn 1 thì mỗi
 ## lần đứng chỉ còn một shader, thanh tiến trình nhích đều hơn; tổng thời gian dịch không đổi
 @export_range(0, 64) var web_max_new_shaders: int = 1
+## Bản web dùng template vá engine: trình duyệt dịch nhiều shader cùng lúc (KHR_parallel_shader_compile) thay vì từng
+## cái một và trang không đứng trong lúc dịch. Template chính thức, desktop hay trình duyệt không có extension thì tự
+## dùng cách cũ. Tắt để đo so sánh
+@export var async_compile: bool = true
+## Dịch song song cả shader xử lý hạt (cần async_compile). Bật: màn tải gần như không đứng hình nhưng vào khu lâu hơn,
+## vì Chrome dồn shader hạt nặng xuống cuối và dịch chậm (đo 11/12/2026: Hub 28 s so với 19–21 s). Tắt: shader hạt dịch
+## kiểu cũ, mỗi lô một cái (web_max_new_shaders), vào khu nhanh nhất
+@export var async_particles: bool = false
+## Chờ tối đa (giây) cho shader đang dịch song song xong rồi mới mở màn. Quá hạn thì phần còn lại được chờ dịch nốt lúc vẽ
+@export_range(1.0, 600.0, 1.0) var async_wait_timeout: float = 120.0
 ## Khoảng cách từ camera tới chỗ đặt bản sao (m); phải nằm trong khung nhìn của camera
 @export var distance_from_camera: float = 6.0
 ## Scene chỉ được tạo lúc chạy (đạn, mô hình vũ khí...) nên khu không có sẵn: quét hình của chúng mà không đưa vào cây

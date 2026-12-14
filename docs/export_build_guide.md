@@ -1,0 +1,79 @@
+# Hướng dẫn build bản phát hành (Web + Windows + macOS) — AI BẮT BUỘC đọc trước khi export
+
+Đọc kèm [export_release_rules.md](export_release_rules.md) (luật code cho bản release, lỗi chỉ có ở bản export).
+File này là **quy trình build và đóng gói** để người dùng up lên itch.io. Làm đúng thứ tự, không bỏ bước.
+
+## 0. Trước khi build
+
+1. **Godot phải đang tắt** (`tasklist | grep -i godot` không ra gì). Editor đang mở sẽ ghi đè file và làm hỏng bản xuất.
+2. Đứng ở nhánh `main`, đã `git pull`. `git status` chỉ được còn file người dùng cho phép để ngoài. File `.tres` do
+   editor tự lưu lại (chỉ thêm `uid`, đảo thứ tự khối) thì hỏi người dùng rồi `git restore`, không build kèm thay đổi lạ.
+3. Đặt số phiên bản `vN` tăng dần (bản trước là bao nhiêu thì xem tên file cũ trên ổ D). Mọi thư mục/zip của lần build
+   này mang đuôi `_vN`, **không xuất đè vào thư mục cũ** (file thừa của bản cũ sẽ lẫn vào gói).
+4. Bản build cũ: hỏi người dùng trước khi xoá. AI có thể bị chặn xoá thư mục ở ổ D, khi đó đưa lệnh PowerShell để
+   người dùng tự chạy.
+
+## 1. Xuất 4 preset (Godot 4.7.2, chạy headless)
+
+```bash
+G="/c/Program Files/Godot/Godot.exe.exe"
+"$G" --headless --path . --export-release "Web"             D:/FoxyWeb_vN/index.html
+"$G" --headless --path . --export-release "Web Extra Pack"  D:/FoxyWeb_vN/extra.html
+"$G" --headless --path . --export-release "Windows Desktop" D:/FoxyWin_vN/Foxy.exe
+"$G" --headless --path . --export-release "macOS"           D:/FoxyMac_vN/Foxy.zip
+```
+
+- Mỗi lệnh phải thoát mã 0. Ghi log ra file rồi lọc `ERROR`.
+- Bỏ qua được: `RID allocations ... leaked at exit`, `resources still in use at exit`, `Pages in use exist at exit`
+  (rác lúc tắt engine headless).
+- macOS báo `CodeSign: Invalid executable file` / `MachO: File is not a valid MachO binary` khi xuất trên Windows: bản Mac
+  **chưa ký**, vẫn có file zip. Phải báo người dùng: người chơi Mac mở bằng chuột phải > Open hoặc System Settings >
+  Privacy & Security > Open Anyway. Chưa có máy Mac thì nói rõ là chưa chạy thử.
+- Preset Web dùng template tự build `D:/GodotData/web_template_foxy/web_nothreads_release.zip` (engine vá
+  `KHR_parallel_shader_compile`, cách build ở `build_web.sh` cùng thư mục). Không đổi sang template mặc định, không bật
+  đa luồng (đã thử, chậm hơn).
+
+## 2. Web: chia gói → kiểm tra → đóng gói itch
+
+```bash
+# Chia index.pck + extra.pck thành core.pck + zone_<khu>.pck, ghi web_packs.json
+"$G" --headless --path . -s res://dev/tools/web_packs/split_web_packs.gd -- D:/FoxyWeb_vN
+
+# Kiểm tra như người chơi mới vào (APPDATA tạm để không đụng save thật)
+APPDATA="<thư mục tạm>" "$G" --headless --main-pack D:/FoxyWeb_vN/core.pck \
+  -s "<đường dẫn tuyệt đối>/dev/tools/web_packs/verify_web_packs.gd" -- D:/FoxyWeb_vN
+# Phải in RESULT fails=0. Ngoại lệ đã biết: "ice: có scene chính ''" khi Khu Băng chưa gắn scene_path
+# (hub chưa cho vào khu đó). Lỗi khác thì DỪNG, không đóng gói.
+
+python dev/tools/package_web_itch.py D:/FoxyWeb_vN D:/FoxyWeb_itch_vN.zip
+```
+
+- `package_web_itch.py` tự kiểm giới hạn itch (mỗi file ≤ 200 MB, tổng ≤ 500 MB, ≤ 1000 file) và ghi mã phiên bản gói
+  vào `index.html`.
+- Kiểm tra zip đúng code mới: giải nén `core.pck` ra thư mục tạm, `grep -a` tên một file/hàm vừa thêm trong lần này.
+
+## 3. Windows: chạy thử rồi nén
+
+```bash
+APPDATA="<thư mục tạm>" timeout 25 D:/FoxyWin_vN/Foxy.exe --headless --quit-after 600   # không được có ERROR/SCRIPT
+powershell -NoProfile -Command "Compress-Archive -Path D:\FoxyWin_vN\* -DestinationPath D:\FoxyWin_vN.zip -Force"
+```
+
+## 4. Giao cho người dùng
+
+- File để up: `D:\FoxyWeb_itch_vN.zip`, `D:\FoxyWin_vN.zip`, `D:\FoxyMac_vN\Foxy.zip` (ghi dung lượng từng file).
+- Báo đúng những gì đã kiểm và **chưa kiểm** (chưa chơi có hình, chưa thử điện thoại thật / Safari / Mac).
+- Thư mục trung gian `D:\FoxyWeb_vN`, `D:\FoxyWin_vN` để người dùng xoá sau khi up (đưa lệnh PowerShell).
+- Xoá thư mục tạm (APPDATA tạm, file giải nén để kiểm) ngay khi xong.
+
+## 5. Lỗi đã biết của bản web (kiểm lại mỗi lần build)
+
+1. **Điện thoại vẫn chạy bản cũ sau khi up bản mới (12/12/2026, CHƯA SỬA).** `autoload/web_pack_loader/web_shell.html`
+   tải gói bằng `fetch(url)` với tên file không đổi (`core.pck`...) và không bỏ qua bộ nhớ đệm HTTP, nên trình duyệt có
+   thể trả gói cũ rồi trang cất gói cũ đó dưới mã phiên bản mới. Hướng sửa: gắn `?v=<FOXY_PACKS_VERSION>` và
+   `cache: 'no-cache'` khi tải gói. Chưa sửa thì dặn người dùng thử bằng tab ẩn danh.
+2. **Chữ trên web khác bản Windows.** Theme dùng `SystemFont` (Cambria → Times New Roman → Georgia) ở
+   `ui/theme/menu_theme.tres`, `ui/area_title/area_title.tscn`, `ability_acquire_panel.tscn`. Web không đọc được font
+   của máy nên rơi về font mặc định của Godot. Hết lỗi khi game kèm file font riêng (người dùng đang chọn font).
+3. Dung lượng: engine chiếm ~109 MB (Windows), ~40 MB (web `index.wasm`); bản Mac gấp đôi engine vì chứa cả Intel và
+   Apple Silicon. Phần nội dung game ~186 MB (model/scene ~74, texture ~63, nhạc ~40).

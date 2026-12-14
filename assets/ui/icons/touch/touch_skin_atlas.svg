@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="160" viewBox="0 0 800 160">
+  <defs>
+    <radialGradient id="glass" cx="0.4" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#34484b" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#10181b" stop-opacity="0.85"/>
+    </radialGradient>
+    <linearGradient id="jadeRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d6efe6"/>
+      <stop offset="0.5" stop-color="#a6cfc2"/>
+      <stop offset="1" stop-color="#5f8784"/>
+    </linearGradient>
+    <radialGradient id="ember" cx="0.45" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#6b3f27" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#24140d" stop-opacity="0.92"/>
+    </radialGradient>
+    <linearGradient id="goldRim" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#fbe3ad"/>
+      <stop offset="0.35" stop-color="#efb675"/>
+      <stop offset="0.7" stop-color="#c97e51"/>
+      <stop offset="1" stop-color="#7d4426"/>
+    </linearGradient>
+    <radialGradient id="heroGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.82" stop-color="#efb675" stop-opacity="0"/>
+      <stop offset="0.92" stop-color="#efb675" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#efb675" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="padGlass" cx="0.45" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#2c3d40" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#0e1517" stop-opacity="0.62"/>
+    </radialGradient>
+    <radialGradient id="knob" cx="0.38" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#e4f3ed"/>
+      <stop offset="0.55" stop-color="#a6cfc2"/>
+      <stop offset="1" stop-color="#5f8784"/>
+    </radialGradient>
+    <radialGradient id="cancelGlass" cx="0.45" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#6e2a25" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#2a0f0d" stop-opacity="0.85"/>
+    </radialGradient>
+    <radialGradient id="emberCore" cx="0.5" cy="0.42" r="0.6">
+      <stop offset="0" stop-color="#b8612f" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#5a2e1a" stop-opacity="0.94"/>
+      <stop offset="1" stop-color="#1e0f08" stop-opacity="0.95"/>
+    </radialGradient>
+    <linearGradient id="goldRim2" x1="0" y1="1" x2="0.2" y2="0">
+      <stop offset="0" stop-color="#fbe3ad"/>
+      <stop offset="0.5" stop-color="#c97e51"/>
+      <stop offset="1" stop-color="#6e3a1f"/>
+    </linearGradient>
+    <radialGradient id="heroGlow2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.78" stop-color="#ffcf8a" stop-opacity="0"/>
+      <stop offset="0.9" stop-color="#ffb35c" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="foxFur" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3a35c"/>
+      <stop offset="0.6" stop-color="#d0743a"/>
+      <stop offset="1" stop-color="#8f4522"/>
+    </linearGradient>
+    <radialGradient id="padWell" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0" stop-color="#0a1012" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#22343a" stop-opacity="0.5"/>
+    </radialGradient>
+    <radialGradient id="gem" cx="0.38" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#f2fbf7"/>
+      <stop offset="0.35" stop-color="#b5ddd0"/>
+      <stop offset="0.75" stop-color="#6f9e98"/>
+      <stop offset="1" stop-color="#3c605e"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Ô 0: nút thường (kính tối, viền ngọc) -->
+  <g transform="translate(16 16)">
+    <circle cx="64" cy="64" r="62" fill="none" stroke="#06090b" stroke-opacity="0.35" stroke-width="3"/>
+    <circle cx="64" cy="64" r="58" fill="url(#glass)"/>
+    <circle cx="64" cy="64" r="57" fill="none" stroke="url(#jadeRim)" stroke-width="4"/>
+    <circle cx="64" cy="64" r="51" fill="none" stroke="#f3e8ce" stroke-opacity="0.16" stroke-width="1.5"/>
+    <path d="M22 52a44 44 0 0 1 84 0c-12-10-26-14-42-14s-30 4-42 14Z" fill="#ffffff" fill-opacity="0.08"/>
+  </g>
+
+  <!-- Ô 1: nút chính (viền kim loại cam vàng 2 lớp, tai cáo) -->
+  <g transform="translate(176 16)">
+    <circle cx="64" cy="64" r="64" fill="url(#heroGlow2)"/>
+    <path d="M10 98C-8 88-12 62 0 44 2 60 8 68 16 72Z" fill="url(#foxFur)" stroke="#3a1c0c" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M18 118C0 118-12 104-12 88-4 98 6 102 14 102Z" fill="url(#foxFur)" stroke="#3a1c0c" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M6 84C0 76-2 66 0 58M2 108C-4 104-8 98-8 94" fill="none" stroke="#f8d79b" stroke-opacity="0.75" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M60 120C90 140 136 128 142 92 145 70 140 50 128 38 132 56 130 76 120 92 108 108 86 114 66 110Z" fill="url(#foxFur)" stroke="#3a1c0c" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M128 38C138 48 143 60 143 74L137 69 133 75 129 68C131 58 131 48 128 38Z" fill="#f3e8ce" stroke="#3a1c0c" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M84 128C108 130 128 116 136 96M100 122C116 118 126 108 130 98" fill="none" stroke="#f8d79b" stroke-opacity="0.55" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M28 24 25-8 56 8Z M100 24 103-8 72 8Z" fill="url(#goldRim)" stroke="#3a1c0c" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M32 15 30 1 46 9Z M96 15 98 1 82 9Z" fill="#c97e51"/>
+    <circle cx="64" cy="66" r="57" fill="#0a0503" fill-opacity="0.45"/>
+    <circle cx="64" cy="64" r="56" fill="url(#emberCore)"/>
+    <circle cx="64" cy="64" r="55" fill="none" stroke="url(#goldRim)" stroke-width="8"/>
+    <path d="M74.2 12.5L75.2 7.6M84.1 15.5L86.0 10.9M93.2 20.3L95.9 16.2M101.1 26.9L104.7 23.3M107.7 34.8L111.8 32.1M112.5 43.9L117.1 42.0M115.5 53.8L120.4 52.8M115.5 74.2L120.4 75.2M112.5 84.1L117.1 86.0M107.7 93.2L111.8 95.9M101.1 101.1L104.7 104.7M93.2 107.7L95.9 111.8M84.1 112.5L86.0 117.1M74.2 115.5L75.2 120.4M53.8 115.5L52.8 120.4M43.9 112.5L42.0 117.1M34.8 107.7L32.1 111.8M26.9 101.1L23.3 104.7M20.3 93.2L16.2 95.9M15.5 84.1L10.9 86.0M12.5 74.2L7.6 75.2M12.5 53.8L7.6 52.8M15.5 43.9L10.9 42.0M20.3 34.8L16.2 32.1M26.9 26.9L23.3 23.3M34.8 20.3L32.1 16.2M43.9 15.5L42.0 10.9M53.8 12.5L52.8 7.6" stroke="#5a2e14" stroke-opacity="0.75" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="64" cy="64" r="50.5" fill="none" stroke="#1e0f08" stroke-width="2"/>
+    <circle cx="64" cy="64" r="48" fill="none" stroke="url(#goldRim2)" stroke-width="2.4"/>
+    <circle cx="64" cy="64" r="44.5" fill="none" stroke="#a6cfc2" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="3 4"/>
+    <path d="M85.0 9.6L88.6 13.2L85.0 16.8L81.4 13.2ZM114.8 39.4L118.4 43.0L114.8 46.6L111.2 43.0ZM114.8 81.4L118.4 85.0L114.8 88.6L111.2 85.0ZM85.0 111.2L88.6 114.8L85.0 118.4L81.4 114.8ZM43.0 111.2L46.6 114.8L43.0 118.4L39.4 114.8ZM13.2 81.4L16.8 85.0L13.2 88.6L9.6 85.0ZM13.2 39.4L16.8 43.0L13.2 46.6L9.6 43.0ZM43.0 9.6L46.6 13.2L43.0 16.8L39.4 13.2Z" fill="#fff1cf"/>
+    <path d="M64.0 4.0L69.0 9.0L64.0 14.0L59.0 9.0ZM119.0 59.0L124.0 64.0L119.0 69.0L114.0 64.0ZM64.0 114.0L69.0 119.0L64.0 124.0L59.0 119.0ZM9.0 59.0L14.0 64.0L9.0 69.0L4.0 64.0Z" fill="#fbe3ad"/>
+    <path d="M64 4.5l3 3-3 3-3-3Z M64 117.5l3 3-3 3-3-3Z M4.5 64l3-3 3 3-3 3Z M117.5 64l3-3 3 3-3 3Z" fill="#7d4426"/>
+    <path d="M24 52a42 42 0 0 1 80 0c-12-9-25-13-40-13s-28 4-40 13Z" fill="#ffe9c4" fill-opacity="0.14"/>
+    <path d="M30 34a44 44 0 0 1 24-16" fill="none" stroke="#fff6e0" stroke-opacity="0.75" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Ô 2: đế cần điều khiển (la bàn ngọc) -->
+  <g transform="translate(336 16)">
+    <circle cx="64" cy="64" r="62" fill="url(#padGlass)"/>
+    <circle cx="64" cy="64" r="61" fill="none" stroke="#06090b" stroke-opacity="0.4" stroke-width="2"/>
+    <circle cx="64" cy="64" r="59" fill="none" stroke="url(#jadeRim)" stroke-opacity="0.9" stroke-width="3"/>
+    <path d="M77.5 13.8L78.4 10.4M83.9 16.0L85.2 12.7M90.0 19.0L91.8 15.9M95.7 22.7L97.8 20.0M100.8 27.2L103.2 24.8M105.3 32.3L108.0 30.2M109.0 38.0L112.1 36.2M112.0 44.1L115.3 42.8M114.2 50.5L117.6 49.6M114.2 77.5L117.6 78.4M112.0 83.9L115.3 85.2M109.0 90.0L112.1 91.7M105.3 95.7L108.0 97.8M100.8 100.8L103.2 103.2M95.7 105.3L97.8 108.0M90.0 109.0L91.8 112.1M83.9 112.0L85.2 115.3M77.5 114.2L78.4 117.6M50.5 114.2L49.6 117.6M44.1 112.0L42.8 115.3M38.0 109.0L36.3 112.1M32.3 105.3L30.2 108.0M27.2 100.8L24.8 103.2M22.7 95.7L20.0 97.8M19.0 90.0L15.9 91.8M16.0 83.9L12.7 85.2M13.8 77.5L10.4 78.4M13.8 50.5L10.4 49.6M16.0 44.1L12.7 42.8M19.0 38.0L15.9 36.2M22.7 32.3L20.0 30.2M27.2 27.2L24.8 24.8M32.3 22.7L30.2 20.0M38.0 19.0L36.2 15.9M44.1 16.0L42.8 12.7M50.5 13.8L49.6 10.4" stroke="#c9e3d9" stroke-opacity="0.4" stroke-width="1.2" stroke-linecap="round"/>
+    <circle cx="64" cy="64" r="49" fill="none" stroke="#f3e8ce" stroke-opacity="0.18" stroke-width="1.2"/>
+    <circle cx="64" cy="64" r="36" fill="url(#padWell)"/>
+    <circle cx="64" cy="64" r="36" fill="none" stroke="#a6cfc2" stroke-opacity="0.3" stroke-width="1.4" stroke-dasharray="2 5"/>
+    <path d="M44 44c8-7 22-7 30 1M84 84c-8 7-22 7-30-1" fill="none" stroke="#c9e3d9" stroke-opacity="0.18" stroke-width="2" stroke-linecap="round"/>
+    <g>
+    <g transform="rotate(0 64 64)">
+      <path d="M56-3C46-6 34-3 27 4 23 9 27 13 31 10M72-3C82-6 94-3 101 4 105 9 101 13 97 10" fill="none" stroke="#3a1c0c" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M56-3C46-6 34-3 27 4 23 9 27 13 31 10M72-3C82-6 94-3 101 4 105 9 101 13 97 10" fill="none" stroke="url(#goldRim)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M64-12 75 6 64 2 53 6Z" fill="url(#goldRim)" stroke="#3a1c0c" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M64-8 70 3 64 1Z" fill="#fff1cf"/>
+    </g>
+    <g transform="rotate(90 64 64)">
+      <path d="M56-3C46-6 34-3 27 4 23 9 27 13 31 10M72-3C82-6 94-3 101 4 105 9 101 13 97 10" fill="none" stroke="#3a1c0c" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M56-3C46-6 34-3 27 4 23 9 27 13 31 10M72-3C82-6 94-3 101 4 105 9 101 13 97 10" fill="none" stroke="url(#goldRim)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M64-12 75 6 64 2 53 6Z" fill="url(#goldRim)" stroke="#3a1c0c" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M64-8 70 3 64 1Z" fill="#fff1cf"/>
+    </g>
+    <g transform="rotate(180 64 64)">
+      <path d="M56-3C46-6 34-3 27 4 23 9 27 13 31 10M72-3C82-6 94-3 101 4 105 9 101 13 97 10" fill="none" stroke="#3a1c0c" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M56-3C46-6 34-3 27 4 23 9 27 13 31 10M72-3C82-6 94-3 101 4 105 9 101 13 97 10" fill="none" stroke="url(#goldRim)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M64-12 75 6 64 2 53 6Z" fill="url(#goldRim)" stroke="#3a1c0c" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M64-8 70 3 64 1Z" fill="#fff1cf"/>
+    </g>
+    <g transform="rotate(270 64 64)">
+      <path d="M56-3C46-6 34-3 27 4 23 9 27 13 31 10M72-3C82-6 94-3 101 4 105 9 101 13 97 10" fill="none" stroke="#3a1c0c" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M56-3C46-6 34-3 27 4 23 9 27 13 31 10M72-3C82-6 94-3 101 4 105 9 101 13 97 10" fill="none" stroke="url(#goldRim)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M64-12 75 6 64 2 53 6Z" fill="url(#goldRim)" stroke="#3a1c0c" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M64-8 70 3 64 1Z" fill="#fff1cf"/>
+    </g>
+    </g>
+    <path d="M104.3 20.7L107.3 23.7L104.3 26.7L101.3 23.7ZM104.3 101.3L107.3 104.3L104.3 107.3L101.3 104.3ZM23.7 101.3L26.7 104.3L23.7 107.3L20.7 104.3ZM23.7 20.7L26.7 23.7L23.7 26.7L20.7 23.7Z" fill="#a6cfc2"/>
+    <path d="M18 46a50 50 0 0 1 30-28" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Ô 3: núm cần điều khiển (ngọc bọc vàng, dấu chân cáo) -->
+  <g transform="translate(496 16)">
+    <circle cx="64" cy="69" r="57" fill="#06090b" fill-opacity="0.4"/>
+    <circle cx="64" cy="64" r="58" fill="url(#goldRim)"/>
+    <circle cx="64" cy="64" r="58" fill="none" stroke="#5a2e14" stroke-width="1.5"/>
+    <circle cx="64" cy="64" r="50" fill="#2a160c"/>
+    <circle cx="64" cy="64" r="48.5" fill="url(#gem)"/>
+    <path d="M64 16 98 30 112 64 98 98 64 112 30 98 16 64 30 30Z" fill="none" stroke="#f2fbf7" stroke-opacity="0.22" stroke-width="1.5" stroke-linejoin="round"/>
+    <g fill="#3c605e" fill-opacity="0.55">
+      <ellipse cx="64" cy="75" rx="15" ry="12"/>
+      <ellipse cx="46" cy="58" rx="6" ry="8" transform="rotate(-20 46 58)"/>
+      <ellipse cx="57" cy="48" rx="6" ry="8.5" transform="rotate(-6 57 48)"/>
+      <ellipse cx="71" cy="48" rx="6" ry="8.5" transform="rotate(6 71 48)"/>
+      <ellipse cx="82" cy="58" rx="6" ry="8" transform="rotate(20 82 58)"/>
+    </g>
+    <ellipse cx="48" cy="36" rx="19" ry="9" transform="rotate(-30 48 36)" fill="#ffffff" fill-opacity="0.5"/>
+    <circle cx="84" cy="88" r="3" fill="#ffffff" fill-opacity="0.35"/>
+    <path d="M22 50a44 44 0 0 1 20-28" fill="none" stroke="#fff6e0" stroke-opacity="0.8" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Ô 4: vùng huỷ -->
+  <g transform="translate(656 16)">
+    <circle cx="64" cy="64" r="58" fill="url(#cancelGlass)"/>
+    <circle cx="64" cy="64" r="57" fill="none" stroke="#e8907f" stroke-width="4"/>
+    <path d="M45 41l19 19 19-19 6 6-19 17 19 19-6 6-19-19-19 19-6-6 19-19-19-17Z" fill="#f3e8ce"/>
+  </g>
+</svg>

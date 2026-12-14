@@ -25,7 +25,13 @@ func _ready() -> void:
 	menu.connect(&"closed", _on_closed)
 
 
+func _exit_tree() -> void:
+	TouchControls.pop_menu(self)
+
+
 func _on_opened() -> void:
+	# Lớp cảm ứng không ẩn hẳn: còn nút Túi đồ để đóng túi trên điện thoại
+	TouchControls.push_menu(self)
 	for layer in layers:
 		_hide(layer)
 	for layer_name in root_layer_names:
@@ -39,6 +45,7 @@ func _hide(layer: CanvasLayer) -> void:
 
 
 func _on_closed() -> void:
+	TouchControls.pop_menu(self)
 	for layer in _hidden:
 		if is_instance_valid(layer):
 			layer.visible = true

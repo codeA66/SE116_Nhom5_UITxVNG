@@ -67,6 +67,9 @@ var _deflect_left: float = 0.0
 ## Truy vấn quét khối cầu tạo một lần, mỗi frame chỉ đổi vị trí / quãng (không cấp phát trong vòng lặp nóng)
 var _sweep: PhysicsShapeQueryParameters3D
 var _sweep_shape: SphereShape3D
+## Tư thế gốc của Model trong scene (có thể đã xoay sẵn để đầu tên hướng +Z); trả về đúng tư thế này thay vì
+## đặt rotation = 0, nếu không tên dùng lại từ pool sẽ bị lật ngược 180 độ
+var _model_rest: Transform3D
 
 @onready var _model: Node3D = $Model
 @onready var _trail: MeshInstance3D = $Trail
@@ -75,6 +78,7 @@ var _sweep_shape: SphereShape3D
 
 func _ready() -> void:
 	add_to_group(&"arrows")
+	_model_rest = _model.transform
 	_trail_intensity = float(_trail_material.get_shader_parameter(&"intensity"))
 	# Tạo pool hiệu ứng trúng ngay khi tên được tạo (lúc pool tên khởi tạo), tránh giật ở phát trúng đầu tiên
 	if impact_scene:
@@ -143,7 +147,7 @@ func _physics_process(delta: float) -> void:
 		global_position += _deflect_vel * delta
 		_model.rotation_degrees += Vector3(680.0, 260.0, 420.0) * delta
 		if _deflect_left <= 0.0:
-			_model.rotation_degrees = Vector3.ZERO
+			_model.transform = _model_rest
 			_deflected = false
 			_finish()
 		return
@@ -289,7 +293,7 @@ func pool_released() -> void:
 	set_physics_process(false)
 	_deflected = false
 	_fading = false
-	_model.rotation_degrees = Vector3.ZERO
+	_model.transform = _model_rest
 	_stop_flight_particles()
 
 

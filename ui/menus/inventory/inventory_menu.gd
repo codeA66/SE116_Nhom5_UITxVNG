@@ -101,6 +101,8 @@ func _ready() -> void:
 	_detail.configure(style)
 	_footer.add_theme_constant_override(&"separation", style.footer_gap)
 	_refresh_footer()
+	# Chạm màn / dùng lại bàn phím lúc túi đang mở: đổi chân màn giữa gợi ý phím và gợi ý chạm (có nút Đóng)
+	TouchControls.mode_changed.connect(_refresh_footer.unbind(1))
 	
 	_setup_pages_in_holder(_tab_page_holder, _tab_pages)
 	_setup_pages_in_holder(_help_page_holder, _help_pages)
@@ -484,6 +486,34 @@ func _notification(what: int) -> void:
 
 
 func _refresh_footer() -> void:
+	var touch := TouchControls.is_touch_mode()
+	var entries: Array[PackedStringArray] = _touch_footer_entries() if touch else _key_footer_entries()
+	while _footer_keys.size() < entries.size():
+		_add_footer_entry()
+	for i in _footer_keys.size():
+		var used := i < entries.size()
+		var group := _footer_keys[i].get_parent() as Control
+		group.visible = used
+		# Cảm ứng: mục đầu là nút Đóng chạm được (game đang dừng nên nút trên màn không bấm được)
+		group.mouse_filter = Control.MOUSE_FILTER_STOP if touch and i == 0 else Control.MOUSE_FILTER_IGNORE
+		if used:
+			var icon: Texture2D = TouchControls.get_action_icon(toggle_action) if touch and i == 0 else null
+			_footer_keys[i].icon = icon
+			_footer_keys[i].text = entries[i][0]
+			_footer_keys[i].visible = icon != null or not entries[i][0].is_empty()
+			_footer_labels[i].text = entries[i][1]
+
+
+## Gợi ý chạm: [chữ trong ô phím, chữ sau]; mục đầu luôn là nút Đóng
+func _touch_footer_entries() -> Array[PackedStringArray]:
+	# Bố cục thiếu nút Túi đồ thì ô nút Đóng ghi chữ X
+	var entries: Array[PackedStringArray] = [PackedStringArray(["X", tr("Đóng")])]
+	entries.append(PackedStringArray(["", tr("Chạm biểu tượng trang: Đổi trang")]))
+	entries.append(PackedStringArray(["", tr("Chạm ô: Chọn")]))
+	return entries
+
+
+func _key_footer_entries() -> Array[PackedStringArray]:
 	var entries: Array[PackedStringArray] = []
 	if _mode == Mode.TAB:
 		entries.append(PackedStringArray([PageTabs.key_name(toggle_action), tr("Đóng")]))
@@ -495,14 +525,7 @@ func _refresh_footer() -> void:
 		entries.append(PackedStringArray([
 			"%s / %s" % [PageTabs.key_name(help_action), PageTabs.key_name(&"ui_cancel")], tr("Đóng")]))
 		entries.append(PackedStringArray([PageTabs.key_name(&"ui_accept"), tr("Xác nhận")]))
-	while _footer_keys.size() < entries.size():
-		_add_footer_entry()
-	for i in _footer_keys.size():
-		var used := i < entries.size()
-		_footer_keys[i].get_parent().visible = used
-		if used:
-			_footer_keys[i].text = entries[i][0]
-			_footer_labels[i].text = entries[i][1]
+	return entries
 
 
 func _add_footer_entry() -> void:
@@ -521,9 +544,18 @@ func _add_footer_entry() -> void:
 	label.add_theme_color_override(&"font_color", style.dim)
 	group.add_child(key)
 	group.add_child(label)
+	group.gui_input.connect(_on_footer_input.bind(_footer_keys.size()))
 	_footer.add_child(group)
 	_footer_keys.append(key)
 	_footer_labels.append(label)
+
+
+## Chỉ mục nút Đóng (index 0) nhận chạm, và chỉ khi chơi cảm ứng (mouse_filter đặt ở _refresh_footer)
+func _on_footer_input(event: InputEvent, index: int) -> void:
+	var click := event as InputEventMouseButton
+	if index == 0 and click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		accept_event()
+		close()
 
 
 func _play_sound(kind: StringName) -> void:

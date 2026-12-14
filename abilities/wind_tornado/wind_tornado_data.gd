@@ -54,3 +54,15 @@ const ID := &"wind_tornado"
 
 func get_lockout() -> float:
 	return duration + cooldown
+
+
+## Lốc hiện ra trước mặt, chạy thẳng travel_distance (dải rộng bằng vùng chạm) rồi nổ ở cuối
+func get_aim_shape() -> AimShape:
+	var band := AimShapeBand.new()
+	band.start = spawn_offset
+	band.length = travel_distance
+	band.width_start = contact_radius * 2.0
+	band.width_end = contact_radius * 2.0
+	band.arrow = false
+	band.end_radius = burst_radius
+	return _tinted(band, spawn_offset + travel_distance)

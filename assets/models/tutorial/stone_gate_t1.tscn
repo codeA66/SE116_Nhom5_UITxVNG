@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://objects/gates/stone_gate/stone_gate.tscn" id="1_gate"]
+[ext_resource type="PackedScene" path="res://assets/models/tutorial/stone_gate_t1.glb" id="2_frame"]
+[ext_resource type="PackedScene" path="res://assets/models/tutorial/stone_gate_t1_rune.glb" id="3_rune"]
+[ext_resource type="Material" path="res://assets/materials/wind_glow.tres" id="4_glow"]
+
+[node name="StoneGateT1" instance=ExtResource("1_gate")]
+
+[node name="Slab" parent="Visual" index="0"]
+visible = false
+
+[node name="Rune" parent="Visual" index="1"]
+visible = false
+
+[node name="Frame" parent="Visual" instance=ExtResource("2_frame")]
+
+[node name="RuneGlow" parent="Visual" instance=ExtResource("3_rune")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.08, 0, 0, 0)
+
+[node name="stone_gate_t1_rune" parent="Visual/RuneGlow" index="0"]
+material_override = ExtResource("4_glow")
+
+[editable path="Visual/RuneGlow"]

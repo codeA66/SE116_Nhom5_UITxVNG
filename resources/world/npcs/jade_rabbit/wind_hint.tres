@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_condition.gd" id="condition"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/conditions/flag_condition.gd" id="flag"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_line.gd" id="line"]
+
+[sub_resource type="Resource" id="C0"]
+script = ExtResource("flag")
+flag = &"hub.story.jade_rabbit_met"
+must_be_set = false
+
+[sub_resource type="Resource" id="WindUncleared"]
+script = ExtResource("flag")
+flag = &"zone.wind.cleared"
+must_be_set = false
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("line")
+text = "Một con cáo nhỏ... Lâu lắm rồi mới có người lên đây. Bao lâu nhỉ? Ta quên mất rồi."
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("line")
+text = "Quả cầu này là Tâm Đảo. Bốn cung điện quanh đây từng rót ánh sáng vào nó. Giờ chúng ngủ cả rồi."
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("line")
+text = "Muốn vào Đền Trung Tâm, phải đánh thức cả bốn. Cổng Gió còn mở. Đi đi, ta giã thuốc chờ."
+
+[resource]
+script = ExtResource("dialogue")
+priority = 40
+conditions = Array[ExtResource("condition")]([SubResource("C0"), SubResource("WindUncleared")])
+lines = Array[ExtResource("line")]([SubResource("L0"), SubResource("L1"), SubResource("L2")])
+flag_on_finish = &"hub.story.jade_rabbit_met"
+opens_service = true

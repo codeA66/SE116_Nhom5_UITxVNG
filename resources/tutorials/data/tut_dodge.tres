@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TutorialData" format=3]
+
+[ext_resource type="Script" uid="uid://j74iydu2a0vu" path="res://resources/tutorials/tutorial_data.gd" id="1_tut"]
+
+[resource]
+script = ExtResource("1_tut")
+id = &"dodge"
+title = "Lướt Né"
+category = "Cơ Bản"
+input_action = &"dash"
+prompt_template = "{key} Lướt né"
+summary = "Lướt xuyên qua đòn đánh để không bị thương."
+hint = "Thấy địch sắp đánh thì lướt."
+order = 3
+wait_for_action = true
+completion_state = &"Dash"

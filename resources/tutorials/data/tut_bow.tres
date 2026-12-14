@@ -10,9 +10,11 @@ category = "Chiến Đấu"
 input_actions = Array[StringName]([&"aim"])
 prompt_template = "Giữ {key} để ngắm · Thả để bắn"
 summary = "Vũ khí tầm xa luôn sẵn sàng bằng chuột phải, tiêu diệt kẻ thù từ xa và kích hoạt cơ chế bí mật."
+touch_summary = "Vũ khí tầm xa luôn sẵn sàng bằng nút Cung, tiêu diệt kẻ thù từ xa và kích hoạt cơ chế bí mật."
 sections = Array[Dictionary]([{
 "heading": "Ngắm bắn chuẩn xác",
 "text": "Giữ [RMB] để giương cung ngắm bắn, rê chuột đến mục tiêu và buông chuột để phóng tên.",
+"touch_text": "Giữ nút Cung để giương cung, kéo ngón tay về phía mục tiêu để ngắm và thả tay để phóng tên.",
 "warning": false
 }, {
 "heading": "Bắn cơ chế từ xa",

@@ -4,6 +4,11 @@ extends Control
 ## Hình một phím bấm (khung bo góc + chữ phím) nằm giữa câu hướng dẫn, thay cho chữ "Nhấn E".
 ## Tự giãn theo độ dài chữ phím (E, Space, Chuột trái...). Chỉ vẽ lại khi đổi chữ / màu.
 
+## Biểu tượng nút cảm ứng; có thì vẽ ô tròn + biểu tượng thay cho chữ phím (chơi trên điện thoại)
+@export var icon: Texture2D:
+	set(value):
+		icon = value
+		_refresh()
 @export var text: String = "E":
 	set(value):
 		text = value
@@ -50,6 +55,11 @@ func _draw() -> void:
 	if _box == null:
 		return
 	draw_style_box(_box, Rect2(Vector2.ZERO, size))
+	if icon:
+		var side := minf(size.x, size.y) - (padding.y + border_width) * 2.0
+		var icon_rect := Rect2((size - Vector2.ONE * side) * 0.5, Vector2.ONE * side)
+		draw_texture_rect(icon, icon_rect, false)
+		return
 	var font := get_theme_default_font()
 	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 	var baseline := Vector2((size.x - text_size.x) * 0.5, (size.y - text_size.y) * 0.5 + font.get_ascent(font_size))
@@ -62,9 +72,16 @@ func _refresh() -> void:
 	_box.bg_color = fill_color
 	_box.border_color = border_color
 	_box.set_border_width_all(roundi(border_width))
-	_box.set_corner_radius_all(roundi(corner_radius))
 	_box.anti_aliasing = true
 	var font := get_theme_default_font()
+	if icon:
+		# Ô tròn như nút trên màn; to hơn ô chữ một chút để biểu tượng còn đọc được
+		var diameter := font.get_height(font_size) * 1.25 + padding.y * 2.0
+		_box.set_corner_radius_all(ceili(diameter))
+		custom_minimum_size = Vector2.ONE * diameter
+		queue_redraw()
+		return
+	_box.set_corner_radius_all(roundi(corner_radius))
 	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 	# Phím 1 ký tự vẫn vuông vức, không bị hẹp hơn cao
 	var height := text_size.y + padding.y * 2.0

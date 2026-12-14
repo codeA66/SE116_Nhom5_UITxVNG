@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TutorialData" format=3]
+
+[ext_resource type="Script" uid="uid://j74iydu2a0vu" path="res://resources/tutorials/tutorial_data.gd" id="1_tut"]
+
+[resource]
+script = ExtResource("1_tut")
+id = &"health"
+title = "Máu"
+category = "Cơ Bản"
+prompt_template = "Máu của bạn"
+summary = "Đây là thanh máu. Mỗi ô là một phần máu, bị đánh trúng sẽ mất ô. Hết ô là ngã. Chạm miếu để hồi đầy máu."
+order = 4
+hud_focus = &"health"
