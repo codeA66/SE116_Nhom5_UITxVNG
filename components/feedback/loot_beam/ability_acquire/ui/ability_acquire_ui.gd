@@ -70,7 +70,7 @@ func set_focus(world: Vector3) -> void:
 func show_panel() -> void:
 	_clock = 0.0
 	_mode = 1
-	_panel.play(_ability, _key_text(_ability))
+	_panel.play(_ability, _key_text(_ability), _key_icon(_ability))
 	set_process(true)
 	_play_panel_fx()
 ## UI test và nút xác nhận cùng dùng một đường đóng. Bấm khi bảng đang diễn = hiện hết ngay, bấm lần nữa mới đóng.
@@ -169,6 +169,10 @@ func _key_text(ability: AbilityData) -> String:
 		var key: InputEventKey = events[0] as InputEventKey
 		label = OS.get_keycode_string(key.physical_keycode if key.physical_keycode != 0 else key.keycode)
 	return label
+## Chơi cảm ứng: biểu tượng nút của kỹ năng trên màn (null = hiện chữ phím)
+func _key_icon(ability: AbilityData) -> Texture2D:
+	if not ability is SkillData: return null
+	return TouchControls.get_action_icon((ability as SkillData).input_action)
 ## Layout dùng tỷ lệ của khung cấu hình, không phụ thuộc độ phân giải cửa sổ.
 func _build() -> void:
 	_root = Control.new()

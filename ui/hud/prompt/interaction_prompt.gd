@@ -12,6 +12,9 @@ var _alpha: float = 0.0
 var _anchor: Vector2 = Vector2.ZERO
 var _key_style: StyleBoxFlat = StyleBoxFlat.new()
 var _empty: StyleBoxEmpty = StyleBoxEmpty.new()
+## Ô tròn cho chế độ cảm ứng (giống nút trên màn); ô vuông _key_style cho bàn phím
+var _touch_style: StyleBoxFlat = StyleBoxFlat.new()
+var _touch_icon: TextureRect
 @onready var _key_label: Label = %KeyLabel
 @onready var _action_label: Label = %ActionLabel
 @onready var _key_box: PanelContainer = $HBox/KeyBox
@@ -24,6 +27,8 @@ func _ready() -> void:
 	set_process(false)
 	if interactor != null: interactor.focus_changed.connect(_on_focus_changed)
 	Settings.bindings_changed.connect(_refresh_text)
+	# Chạm màn / dùng lại bàn phím lúc khung đang hiện: đổi ngay giữa chữ phím và biểu tượng nút
+	TouchControls.mode_changed.connect(_on_touch_mode_changed)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
@@ -36,7 +41,18 @@ func apply_style() -> void:
 	_key_style.border_color = style.gold
 	_key_style.set_border_width_all(maxi(roundi(style.stroke_width()),1))
 	_key_style.set_corner_radius_all(2)
-	_key_box.add_theme_stylebox_override(&"panel",_key_style)
+	_touch_style.bg_color = style.ink
+	_touch_style.border_color = style.gold
+	_touch_style.set_border_width_all(maxi(roundi(style.stroke_width()),1))
+	_touch_style.set_corner_radius_all(512)
+	_touch_style.anti_aliasing = true
+	if _touch_icon == null:
+		_touch_icon = TextureRect.new()
+		_touch_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_touch_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_touch_icon.mouse_filter = MOUSE_FILTER_IGNORE
+		_key_box.add_child(_touch_icon)
+	_apply_key_mode()
 	_key_box.custom_minimum_size = Vector2(maxf(style.prompt_key_size.x,1),maxf(style.prompt_key_size.y,1))
 	_row.add_theme_constant_override(&"separation",maxi(style.prompt_gap,0))
 	_key_label.add_theme_font_size_override(&"font_size",clampi(style.prompt_key_font,1,64))
@@ -48,7 +64,6 @@ func apply_style() -> void:
 	for label: Label in [_key_label,_action_label]:
 		label.add_theme_color_override(&"font_outline_color",style.text_outline_color)
 		label.add_theme_constant_override(&"outline_size",clampi(style.text_outline_size,0,8))
-	_key_label.text = _get_key_text()
 	queue_redraw()
 ## Vị trí cần cập nhật theo camera; không tìm group/overlap hoặc dựng lại UI trong vòng này.
 func _process(delta: float) -> void:
@@ -89,8 +104,30 @@ func _refresh_text() -> void:
 		and not _target.can_interact(interactor.owner as Node3D)
 	_key_box.visible = not shows_hint
 	_action_label.text = tr(_target.unavailable_prompt_text if shows_hint else _target.prompt_text).to_upper()
-	_key_label.text = _get_key_text()
+	_apply_key_mode()
 	reset_size()
+func _on_touch_mode_changed(_touch: bool) -> void:
+	_apply_key_mode()
+	reset_size()
+
+## Cảm ứng: ô tròn có biểu tượng nút Tương tác; bố cục thiếu nút đó hoặc chơi bàn phím thì hiện chữ phím.
+func _apply_key_mode() -> void:
+	var icon: Texture2D = _get_touch_icon()
+	_touch_icon.texture = icon
+	_touch_icon.visible = icon != null
+	_key_label.visible = icon == null
+	_key_label.text = _get_key_text()
+	var side: float = maxf(style.prompt_key_size.y,1)
+	_key_box.custom_minimum_size = Vector2(side,side) if icon != null \
+		else Vector2(maxf(style.prompt_key_size.x,1),side)
+	_key_box.add_theme_stylebox_override(&"panel",_touch_style if icon != null else _key_style)
+
+func _get_touch_icon() -> Texture2D:
+	if not TouchControls.is_touch_mode() or TouchControls.get_layout() == null:
+		return null
+	var button: TouchButtonData = TouchControls.get_layout().find_button(action)
+	return button.icon if button != null else null
+
 ## Không gán cứng phím để người chơi đổi binding vẫn có prompt đúng.
 func _get_key_text() -> String:
 	for event: InputEvent in InputMap.action_get_events(action):

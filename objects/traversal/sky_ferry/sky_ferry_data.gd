@@ -1,6 +1,6 @@
 class_name SkyFerryData
 extends Resource
-## Thông số thuyền bay chở khách (gọi ở trụ, tự cất cánh khi có người đứng trên boong).
+## Thông số thuyền bay chở khách, từ lúc được gọi tới lúc chở khách sang bến mới.
 
 @export_group("Flight")
 ## Tốc độ bay tới bến khi được gọi (m/s)
@@ -16,7 +16,7 @@ extends Resource
 @export var turn_response: float = 2.5
 
 @export_group("Boarding")
-## Người chơi đứng trên boong (chạm sàn) đủ bấy nhiêu giây thì thuyền cất cánh
+## Số giây từ lúc người chơi bấm Vào thuyền đến lúc cất cánh
 @export var board_delay: float = 1.5
 
 @export_group("Hover")

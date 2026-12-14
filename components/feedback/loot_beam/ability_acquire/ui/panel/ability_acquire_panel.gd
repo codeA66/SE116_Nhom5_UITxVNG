@@ -65,15 +65,16 @@ func configure(data: Tuning) -> void:
 	_illustration.prewarm()
 
 
-## Bắt đầu diễn bảng cho một kỹ năng. key_text rỗng = kỹ năng không có phím (bị động)
-func play(ability: AbilityData, key_text: String) -> void:
+## Bắt đầu diễn bảng cho một kỹ năng. key_text rỗng = kỹ năng không có phím (bị động).
+## key_icon: biểu tượng nút cảm ứng (chơi trên điện thoại) thay cho chữ phím
+func play(ability: AbilityData, key_text: String, key_icon: Texture2D = null) -> void:
 	_stop_tweens()
 	_intro_done = false
 	_illustration.setup(ability)
 	_verb.text = ability.acquire_verb
 	_verb.visible = not ability.acquire_verb.is_empty()
 	_title.text = ability.display_name
-	_fill_prompt(ability, key_text)
+	_fill_prompt(ability, key_text, key_icon)
 	_description.text = ability.description
 	_description.visible = not ability.description.is_empty()
 	modulate.a = 1.0
@@ -180,7 +181,7 @@ func _set_title_reveal(value: float) -> void:
 
 
 ## Tách câu hướng dẫn quanh {key}: chữ trước + hình phím + chữ sau. Không có phím thì bỏ câu có {key}
-func _fill_prompt(ability: AbilityData, key_text: String) -> void:
+func _fill_prompt(ability: AbilityData, key_text: String, key_icon: Texture2D) -> void:
 	var template := ability.acquire_prompt if not ability.acquire_prompt.is_empty() else _data.default_prompt
 	template = tr(template)
 	var index := template.find(KEY_TOKEN)
@@ -197,6 +198,7 @@ func _fill_prompt(ability: AbilityData, key_text: String) -> void:
 	_prompt_after.visible = not _prompt_after.text.is_empty()
 	_key.visible = true
 	_key.text = key_text
+	_key.icon = key_icon
 
 
 func _style_label(label: Label, font_size: int, color: Color) -> void:

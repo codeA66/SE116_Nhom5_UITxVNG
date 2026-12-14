@@ -180,6 +180,20 @@ func pop_menu(source: Node) -> void:
 	_refresh_buttons()
 
 
+## Bố cục nút đang dùng (gợi ý hướng dẫn đọc biểu tượng nút từ đây)
+func get_layout() -> TouchLayoutData:
+	return layout
+
+
+## Biểu tượng nút cảm ứng của action khi đang chơi cảm ứng; null = đang chơi bàn phím / bố cục không có nút đó
+## (khi đó UI hiện chữ phím như thường)
+func get_action_icon(action: StringName) -> Texture2D:
+	if not _touch_mode or layout == null:
+		return null
+	var button: TouchButtonData = layout.find_button(action)
+	return button.icon if button != null else null
+
+
 func get_joystick() -> TouchJoystick:
 	return _joystick
 
