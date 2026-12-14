@@ -31,8 +31,10 @@ var _base_meshes: Array[MeshInstance3D] = []
 var _p2_meshes: Array[MeshInstance3D] = []
 var _p2_mat: ShaderMaterial
 var _p1_cut_mat: ShaderMaterial
+var _last_crack_phase: int = -1
 
 @onready var _light: OmniLight3D = $Firelight
+@onready var _damage_cracks: BossDamageCracksComponent = get_parent().get_node_or_null(^"BossDamageCracks") as BossDamageCracksComponent
 @onready var _embers: CPUParticles3D = $Embers
 
 
@@ -203,6 +205,8 @@ func is_reverting() -> bool:
 func begin_revert_top_down() -> void:
 	# Chuẩn bị tan biến hiệu ứng Phase 2 từ đỉnh đầu xuống chân đồng thời lộ dần thân trắng Phase 1 bên dưới.
 	_reverting = true
+	if _damage_cracks != null:
+		_damage_cracks.set_suppressed(true)
 	for mesh: MeshInstance3D in _base_meshes:
 		mesh.material_override = null
 		mesh.show()
@@ -274,6 +278,8 @@ func _start_sequence() -> void:
 	if _defer_transform or _staging:
 		return
 	_staging = true
+	if _damage_cracks != null:
+		_damage_cracks.set_suppressed(true)
 	_stage_time = 0.0
 	_wing_burst_done = false
 	# Gắn tạm shader cắt đồng bộ lên mesh gốc Phase 1 để trước sóng giữ hiệu ứng khung lưới và sau sóng biến mất từng pixel không nháy.
@@ -322,6 +328,13 @@ func _set_form(phase_two: bool) -> void:
 	_light.visible = phase_two
 	_light.light_energy = 0.82
 	_embers.emitting = phase_two
+	if is_node_ready() and _damage_cracks != null:
+		var crack_phase: int = 1 if phase_two else 0
+		if _last_crack_phase != crack_phase:
+			_last_crack_phase = crack_phase
+			_damage_cracks.set_phase_index(crack_phase)
+		else:
+			_damage_cracks.set_suppressed(false)
 
 
 func _return_from_shot() -> void:

@@ -21,16 +21,17 @@
 [ext_resource type="PackedScene" path="res://entities/bosses/dragons/dragon_usurper.tscn" id="lab_dragon_usurper"]
 [ext_resource type="PackedScene" path="res://entities/bosses/fire/war_elephant.tscn" id="lab_elephant"]
 [ext_resource type="PackedScene" path="res://entities/bosses/ice/frostguard_jarl/frostguard_jarl.tscn" id="lab_frostguard_jarl"]
+[ext_resource type="PackedScene" path="res://entities/bosses/ice/ice_usurper/ice_usurper.tscn" id="lab_ice_usurper"]
 [ext_resource type="Script" uid="uid://bfsxpea20gw4" path="res://components/core/interaction/interactable_component.gd" id="lab_interaction"]
 [ext_resource type="PackedScene" path="res://entities/bosses/fire/pyralon.tscn" id="lab_pyralon"]
 [ext_resource type="PackedScene" path="res://entities/bosses/beasts/rhino.tscn" id="lab_rhino"]
 [ext_resource type="PackedScene" path="res://entities/bosses/fire/fire_sabretooth.tscn" id="lab_sabretooth"]
 [ext_resource type="PackedScene" uid="uid://ogqrogwu58gt" path="res://entities/player/player.tscn" id="player"]
+[ext_resource type="Script" uid="uid://dhapvrsgi56x6" path="res://tests/enemies/new_enemy_test/real_play/real_play_pillar.gd" id="real_play_pillar"]
 [ext_resource type="Script" uid="uid://c66nnp5cr7w4p" path="res://tests/enemies/new_enemy_test/new_enemy_test.gd" id="script"]
 [ext_resource type="Script" uid="uid://bh6rk7xi8ofdw" path="res://entities/enemies/wildlife/_shared/monkey_squad.gd" id="squad"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/werewolf/werewolf.tscn" id="wolf"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wildlife/variants/werewolf_cub/werewolf_cub.tscn" id="wolf_cub"]
-[ext_resource type="Script" path="res://tests/enemies/new_enemy_test/real_play/real_play_pillar.gd" id="real_play_pillar"]
 
 [sub_resource type="StandardMaterial3D" id="WallMaterial"]
 albedo_color = Color(0.29, 0.38, 0.42, 1)
@@ -227,6 +228,18 @@ prompt_offset = Vector3(0, 1.9, 0)
 [node name="Reach" type="CollisionShape3D" parent="IceBossPillar/InteractableComponent" unique_id=719205439]
 shape = SubResource("IceBossPillarReach")
 
+[node name="IceUsurperPillar" type="StaticBody3D" parent="." unique_id=2109767462]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, 19.5)
+collision_mask = 0
+script = ExtResource("boss_portal_pillar")
+target_scene = "res://tests/enemies/new_enemy_test/boss_labs/ice/ice_usurper_lab.tscn"
+label_text = "Rồng Băng
+(Map Băng)"
+prompt_text = "Vào Đấu Trường Rồng Băng"
+pillar_color = Color(0.16, 0.52, 0.84, 1)
+emission_color = Color(0.2, 0.78, 1, 1)
+label_color = Color(0.76, 0.96, 1, 1)
+
 [node name="LabReturn" type="Marker3D" parent="." unique_id=944999979]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.04, 17)
 
@@ -235,7 +248,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0, 0)
 player = NodePath("../Player")
 entrance = NodePath("../LabPillar/InteractableComponent")
 outside_arrival = NodePath("../LabReturn")
-roster = Array[PackedScene]([ExtResource("bear"), ExtResource("bear_cub"), ExtResource("wolf"), ExtResource("wolf_cub"), ExtResource("chief"), ExtResource("grunt"), ExtResource("15_5qixk"), ExtResource("lab_elephant"), ExtResource("lab_pyralon"), ExtResource("lab_sabretooth"), ExtResource("lab_dragon_nightmare"), ExtResource("lab_dragon_soul_eater"), ExtResource("lab_dragon_terror_bringer"), ExtResource("lab_dragon_usurper"), ExtResource("lab_ashwing_drake"), ExtResource("lab_bear"), ExtResource("lab_rhino"), ExtResource("lab_frostguard_jarl")])
+roster = Array[PackedScene]([ExtResource("bear"), ExtResource("bear_cub"), ExtResource("wolf"), ExtResource("wolf_cub"), ExtResource("chief"), ExtResource("grunt"), ExtResource("15_5qixk"), ExtResource("lab_elephant"), ExtResource("lab_pyralon"), ExtResource("lab_sabretooth"), ExtResource("lab_dragon_nightmare"), ExtResource("lab_dragon_soul_eater"), ExtResource("lab_dragon_terror_bringer"), ExtResource("lab_dragon_usurper"), ExtResource("lab_ashwing_drake"), ExtResource("lab_bear"), ExtResource("lab_rhino"), ExtResource("lab_frostguard_jarl"), ExtResource("lab_ice_usurper")])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1767321464]
 environment = SubResource("Environment")
@@ -324,6 +337,7 @@ min_run_playback = 0.85
 max_run_playback = 1.65
 locomotion_blend = 0.08
 run_playback_response = 12.0
+footstep_min_speed = 0.15
 outline_color = Color(0.17, 0.08, 0.05, 1)
 face_blink_interval = Vector2(2, 4.5)
 face_blink_time = 0.1
@@ -346,18 +360,22 @@ bow_volley_limit = 8
 [node name="ArmoredPolarBear" parent="." unique_id=843727499 instance=ExtResource("bear")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.766106, 0.05, -12.31006)
 hit_flash_time = 0.06
+outline_material = null
 
 [node name="Werewolf" parent="." unique_id=843591914 instance=ExtResource("wolf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.05, -16.433819)
 hit_flash_time = 0.06
+outline_material = null
 
 [node name="PolarBearCub" parent="." unique_id=1851422277 instance=ExtResource("bear_cub")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.445822, 0.05, 6)
 hit_flash_time = 0.06
+outline_material = null
 
 [node name="WerewolfCub" parent="." unique_id=380689946 instance=ExtResource("wolf_cub")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.11119, 0.05, -10.736923)
 hit_flash_time = 0.06
+outline_material = null
 
 [node name="MonkeySquad" type="Node3D" parent="." unique_id=1327012690 node_paths=PackedStringArray("leader", "members")]
 script = ExtResource("squad")
@@ -371,14 +389,17 @@ battlecry_duration = 10.0
 battlecry_cooldown = 20.0
 display_minimum_gap = 6.0
 hit_flash_time = 0.06
+outline_material = null
 
 [node name="Grunt4" parent="MonkeySquad" unique_id=1666908142 instance=ExtResource("grunt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.72939, 0.05, 8.012437)
 hit_flash_time = 0.06
+outline_material = null
 
 [node name="Grunt2" parent="MonkeySquad" unique_id=1197726246 instance=ExtResource("grunt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 0.05, -4)
 hit_flash_time = 0.06
+outline_material = null
 
 [node name="OverviewCamera" type="Camera3D" parent="." unique_id=2090014405]
 transform = Transform3D(0.8660254, -0.27959645, 0.4145188, 0, 0.8290376, 0.5591929, -0.5, -0.48427525, 0.7179676, 15, 20, 25)
@@ -410,8 +431,9 @@ wind_detonation_delay = 0.08
 blast_radius = 3.2
 blast_push = 9.0
 hit_flash_time = 0.06
+outline_material = null
 
-[node name="RealPlayPillar" type="StaticBody3D" parent="."]
+[node name="RealPlayPillar" type="StaticBody3D" parent="." unique_id=1812971021]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 19.5)
 collision_mask = 0
 script = ExtResource("real_play_pillar")

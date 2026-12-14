@@ -13,6 +13,7 @@ func _ready() -> void:
 	training.focus_mode = Control.FOCUS_NONE
 	training.button_pressed = training_mode
 	training.toggled.connect(_set_training)
+	training.visible = false
 	player.health.damaged.connect(_on_damaged)
 	_apply_ice_pillar_materials(get_node_or_null("IceBossPillar/Visual"))
 	# Báo sẵn sàng nếu người chơi quay về từ phòng boss bằng phím U qua SceneManager.
@@ -22,6 +23,11 @@ func _ready() -> void:
 
 func _set_training(enabled: bool) -> void:
 	training_mode = enabled
+	if is_instance_valid(training):
+		training.set_pressed_no_signal(enabled)
+	var lab := get_node_or_null(^"AnimationLab")
+	if lab != null and lab.has_method(&"set_training_mode"):
+		lab.call(&"set_training_mode", enabled)
 	if enabled: player.health.heal_full()
 
 func _on_damaged(_amount: int) -> void:

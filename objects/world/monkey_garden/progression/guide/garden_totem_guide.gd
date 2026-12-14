@@ -5,6 +5,7 @@ signal reading_closed
 const MARKER: Texture2D = preload("res://assets/ui/map_wind/tier3/guide_marker.svg")
 @export_multiline var instructions: String
 @export var title: String = "LỜI NHẮN TỪ VƯỜN KHỈ"
+@export var custom_guide_scene: PackedScene
 @export var initially_enabled: bool = true
 @export var arrow_height: float = 5.3
 @export var bob_speed: float = 8.5
@@ -13,6 +14,7 @@ var has_been_read: bool = false
 var interaction: InteractableComponent
 var _arrow: Node3D
 var _popup: ItemDiscoveryPopup
+var _custom_visual: Control
 var _actor: Player
 var _clock: float = 0.0
 
@@ -48,7 +50,9 @@ func _process(delta: float) -> void:
 func _open(actor: Node3D) -> void:
 	if _popup.visible or not actor is Player: return
 	_actor = actor as Player
-	_popup.present_text.call_deferred(_actor,title,instructions)
+	if _custom_visual == null and custom_guide_scene != null:
+		_custom_visual = custom_guide_scene.instantiate() as Control
+	_popup.present_text.call_deferred(_actor,title,instructions,null,_custom_visual)
 
 func is_reading() -> bool:
 	return _popup.visible

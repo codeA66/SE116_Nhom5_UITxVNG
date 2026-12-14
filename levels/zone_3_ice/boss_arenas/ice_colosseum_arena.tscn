@@ -1,0 +1,240 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/boss_arena/colosseum/colosseum_stage.glb" id="stage"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/boss_arena/colosseum/colosseum_ruins.glb" id="ruins"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/boss_arena/weather.glb" id="weather"]
+[ext_resource type="PackedScene" path="res://assets/vfx/ambient/ice_sanctuary/ice_sanctuary_ambience.tscn" id="ambience"]
+[ext_resource type="Script" path="res://levels/zone_3_ice/boss_arenas/ice_colosseum_braziers.gd" id="braziers"]
+
+[sub_resource type="Environment" id="IceColosseumSky"]
+background_mode = 1
+background_color = Color(0.02, 0.055, 0.11, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.5, 0.68, 0.84, 1)
+ambient_light_energy = 0.48
+reflected_light_source = 2
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.16
+glow_bloom = 0.04
+glow_hdr_threshold = 1.12
+fog_enabled = true
+fog_light_color = Color(0.04, 0.12, 0.22, 1)
+fog_density = 0.0011
+
+[sub_resource type="CylinderShape3D" id="ArenaFloorShape"]
+height = 1.0
+radius = 20.6
+
+[sub_resource type="BoxShape3D" id="BridgeFloorShape"]
+size = Vector3(7.6, 1.0, 9.6)
+
+[sub_resource type="BoxShape3D" id="BridgeSideShape"]
+size = Vector3(0.74, 1.15, 9.2)
+
+[sub_resource type="BoxShape3D" id="BridgeEndShape"]
+size = Vector3(9.1, 1.2, 0.7)
+
+[sub_resource type="BoxShape3D" id="WallTall"]
+size = Vector3(5.6, 4.6, 2.2)
+
+[sub_resource type="BoxShape3D" id="WallLow"]
+size = Vector3(5.6, 1.6, 2.2)
+
+[sub_resource type="CylinderShape3D" id="BrazierShape"]
+height = 1.4
+radius = 0.72
+
+[node name="IceColosseumArena" type="Node3D" groups=["enemy_attack_pool_scope"]]
+editor_description = "Đấu Trường Băng Đổ Nát (1.3x đấu trường Rồng Gió, ~40m). Có sẵn cầu vào phía Nam (Anchors/BridgeEntry), điểm đứng mở màn (Anchors/Entry), điểm spawn Boss (Anchors/BossSpawn), 6 chậu lửa trang trí, bầu trời cực quang & bão tuyết Phase 2."
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting"]
+environment = SubResource("IceColosseumSky")
+
+[node name="ArcticMoon" type="DirectionalLight3D" parent="Lighting"]
+rotation_degrees = Vector3(-56, -32, 0)
+light_color = Color(0.82, 0.93, 1, 1)
+light_energy = 0.86
+shadow_enabled = true
+directional_shadow_max_distance = 86.0
+
+[node name="AuroraFill" type="DirectionalLight3D" parent="Lighting"]
+rotation_degrees = Vector3(-34, 145, 0)
+light_color = Color(0.28, 0.82, 0.78, 1)
+light_energy = 0.3
+
+[node name="Architecture" type="Node3D" parent="."]
+
+[node name="Stage" parent="Architecture" instance=ExtResource("stage")]
+
+[node name="Ruins" parent="Architecture" instance=ExtResource("ruins")]
+
+[node name="Weather" parent="Architecture" instance=ExtResource("weather")]
+
+[node name="IceSanctuaryAmbience" parent="." node_paths=PackedStringArray("stage", "shrine", "weather", "world_environment", "main_light", "fill_light") instance=ExtResource("ambience")]
+stage = NodePath("../Architecture/Stage")
+shrine = NodePath("../Architecture/Ruins")
+weather = NodePath("../Architecture/Weather")
+world_environment = NodePath("../Lighting/WorldEnvironment")
+main_light = NodePath("../Lighting/ArcticMoon")
+fill_light = NodePath("../Lighting/AuroraFill")
+snow_particle_count = 64
+
+[node name="IceColosseumBraziers" type="Node3D" parent="."]
+script = ExtResource("braziers")
+
+[node name="Collisions" type="Node3D" parent="."]
+
+[node name="ArenaFloor" type="StaticBody3D" parent="Collisions"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collisions/ArenaFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("ArenaFloorShape")
+
+[node name="BridgeFloor" type="StaticBody3D" parent="Collisions"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collisions/BridgeFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 25.18)
+shape = SubResource("BridgeFloorShape")
+
+[node name="BridgeWallWest" type="CollisionShape3D" parent="Collisions/BridgeFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.17, 0.55, 25.18)
+shape = SubResource("BridgeSideShape")
+
+[node name="BridgeWallEast" type="CollisionShape3D" parent="Collisions/BridgeFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.17, 0.55, 25.18)
+shape = SubResource("BridgeSideShape")
+
+[node name="BridgeSouthEnd" type="CollisionShape3D" parent="Collisions/BridgeFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 30.04)
+shape = SubResource("BridgeEndShape")
+
+[node name="PerimeterWalls" type="StaticBody3D" parent="Collisions"]
+collision_mask = 0
+
+[node name="RimWall_00" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(-0.130526, 0, 0.991445, 0, 1, 0, -0.991445, 0, -0.130526, 20.7708, 2.3, -2.7345)
+shape = SubResource("WallTall")
+
+[node name="RimWall_01" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(-0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, -0.382683, 19.3553, 2.3, -8.0172)
+shape = SubResource("WallTall")
+
+[node name="RimWall_02" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(-0.608761, 0, 0.793353, 0, 1, 0, -0.793353, 0, -0.608761, 16.6208, 2.3, -12.7536)
+shape = SubResource("WallTall")
+
+[node name="RimWall_03" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(-0.793353, 0, 0.608761, 0, 1, 0, -0.608761, 0, -0.793353, 12.7536, 2.3, -16.6208)
+shape = SubResource("WallTall")
+
+[node name="RimWall_04" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(-0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, -0.92388, 8.0172, 2.3, -19.3553)
+shape = SubResource("WallTall")
+
+[node name="RimWall_05" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(-0.991445, 0, 0.130526, 0, 1, 0, -0.130526, 0, -0.991445, 2.7345, 2.3, -20.7708)
+shape = SubResource("WallTall")
+
+[node name="RimWall_06" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(-0.991445, 0, -0.130526, 0, 1, 0, 0.130526, 0, -0.991445, -2.7345, 2.3, -20.7708)
+shape = SubResource("WallTall")
+
+[node name="RimWall_07" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(-0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, -0.92388, -8.0172, 2.3, -19.3553)
+shape = SubResource("WallTall")
+
+[node name="RimWall_08" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(-0.793353, 0, -0.608761, 0, 1, 0, 0.608761, 0, -0.793353, -12.7536, 2.3, -16.6208)
+shape = SubResource("WallTall")
+
+[node name="RimWall_09" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(-0.608761, 0, -0.793353, 0, 1, 0, 0.793353, 0, -0.608761, -16.6208, 2.3, -12.7536)
+shape = SubResource("WallTall")
+
+[node name="RimWall_10" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(-0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, -0.382683, -19.3553, 2.3, -8.0172)
+shape = SubResource("WallTall")
+
+[node name="RimWall_11" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(-0.130526, 0, -0.991445, 0, 1, 0, 0.991445, 0, -0.130526, -20.7708, 2.3, -2.7345)
+shape = SubResource("WallTall")
+
+[node name="RimWall_12" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(0.130526, 0, -0.991445, 0, 1, 0, 0.991445, 0, 0.130526, -20.7708, 2.3, 2.7345)
+shape = SubResource("WallTall")
+
+[node name="RimWall_13" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, 0.382683, -19.3553, 2.3, 8.0172)
+shape = SubResource("WallTall")
+
+[node name="RimWall_14" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(0.608761, 0, -0.793353, 0, 1, 0, 0.793353, 0, 0.608761, -16.6208, 2.3, 12.7536)
+shape = SubResource("WallTall")
+
+[node name="RimWall_15" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(0.793353, 0, -0.608761, 0, 1, 0, 0.608761, 0, 0.793353, -12.7536, 0.8, 16.6208)
+shape = SubResource("WallLow")
+
+[node name="RimWall_16" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, 0.92388, -8.0172, 0.8, 19.3553)
+shape = SubResource("WallLow")
+
+[node name="RimWall_19" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, 0.92388, 8.0172, 0.8, 19.3553)
+shape = SubResource("WallLow")
+
+[node name="RimWall_20" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(0.793353, 0, 0.608761, 0, 1, 0, -0.608761, 0, 0.793353, 12.7536, 0.8, 16.6208)
+shape = SubResource("WallLow")
+
+[node name="RimWall_21" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(0.608761, 0, 0.793353, 0, 1, 0, -0.793353, 0, 0.608761, 16.6208, 2.3, 12.7536)
+shape = SubResource("WallTall")
+
+[node name="RimWall_22" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, 0.382683, 19.3553, 2.3, 8.0172)
+shape = SubResource("WallTall")
+
+[node name="RimWall_23" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(0.130526, 0, 0.991445, 0, 1, 0, -0.991445, 0, 0.130526, 20.7708, 2.3, 2.7345)
+shape = SubResource("WallTall")
+
+[node name="BrazierCol_0" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.45, 0.65, 12.45)
+shape = SubResource("BrazierShape")
+
+[node name="BrazierCol_1" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.45, 0.65, 12.45)
+shape = SubResource("BrazierShape")
+
+[node name="BrazierCol_2" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.45, 0.65, -12.45)
+shape = SubResource("BrazierShape")
+
+[node name="BrazierCol_3" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.45, 0.65, -12.45)
+shape = SubResource("BrazierShape")
+
+[node name="BrazierCol_4" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.35, 0.65, 21.1)
+shape = SubResource("BrazierShape")
+
+[node name="BrazierCol_5" type="CollisionShape3D" parent="Collisions/PerimeterWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 0.65, 21.1)
+shape = SubResource("BrazierShape")
+
+[node name="Anchors" type="Node3D" parent="."]
+
+[node name="Entry" type="Marker3D" parent="Anchors"]
+position = Vector3(0, 0.08, 9)
+
+[node name="BossSpawn" type="Marker3D" parent="Anchors"]
+position = Vector3(0, 0.05, -2.5)
+
+[node name="BridgeEntry" type="Marker3D" parent="Anchors"]
+position = Vector3(0, 0.08, 25)

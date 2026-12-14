@@ -88,6 +88,7 @@ var _loot_drop: LootDropComponent
 @onready var phase2_field: PHASE2_FIELD_SCRIPT = get_node_or_null("Phase2Field") as PHASE2_FIELD_SCRIPT
 @onready var sfx: ActionSfxComponent = get_node_or_null(^"ActionSfxComponent") as ActionSfxComponent
 @onready var boss_music: BossMusicComponent = get_node_or_null(^"BossMusicComponent") as BossMusicComponent
+@onready var damage_cracks: BossDamageCracksComponent = get_node_or_null(^"BossDamageCracks") as BossDamageCracksComponent
 
 
 func _ready() -> void:
@@ -239,6 +240,8 @@ func reset_combat(reset_phase: bool = true) -> void:
 		var hp_cap := phase2_data.phase2_max_health if is_phase_two() else phase1_data.phase1_max_health
 		health.max_health = maxi(hp_cap, 1)
 		health.heal_full()
+	if damage_cracks != null:
+		damage_cracks.set_phase_index(1 if is_phase_two() else 0)
 
 
 func is_petrified() -> bool:
@@ -264,6 +267,8 @@ func play_petrify_death_preview(viewer: Node3D) -> void:
 
 func mark_petrified_complete() -> void:
 	_petrified = true
+	if damage_cracks != null:
+		damage_cracks.set_suppressed(true)
 	_phase_two_transforming = false
 	set_physics_process(false)
 	set_dormant(true)
@@ -446,6 +451,8 @@ func _on_died() -> void:
 	if _flash_tween:
 		_flash_tween.kill()
 	_set_overlay(null)
+	if damage_cracks != null:
+		damage_cracks.set_suppressed(true)
 	_area_speed_factors.clear()
 	_area_speed_factor = 1.0
 	if not is_phase_two():
@@ -484,11 +491,15 @@ func _on_target_entered(body: Node3D) -> void:
 func _on_phase_surge_started() -> void:
 	if not _petrified and not encounter_complete and not _preview_death:
 		start_boss_music(1)
+	if damage_cracks != null:
+		damage_cracks.set_phase_index(1)
 
 
 func _on_phase_reset() -> void:
 	if boss_music != null and boss_music.is_playing_music() and not _petrified and not encounter_complete and not _preview_death:
 		start_boss_music(0, 0.8)
+	if damage_cracks != null:
+		damage_cracks.set_phase_index(1 if is_phase_two() else 0)
 
 
 func _configure_clip_loops() -> void:

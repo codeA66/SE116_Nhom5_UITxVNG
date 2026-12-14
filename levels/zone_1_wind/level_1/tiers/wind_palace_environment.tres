@@ -1,19 +1,35 @@
 [gd_resource type="Environment" format=3 uid="uid://4gxsqnntiolt"]
 
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_wind"]
+sky_top_color = Color(0.28, 0.54, 0.72, 1)
+sky_horizon_color = Color(0.72, 0.87, 0.9, 1)
+sky_curve = 0.24
+ground_bottom_color = Color(0.4, 0.6, 0.72, 1)
+ground_horizon_color = Color(0.72, 0.87, 0.9, 1)
+sun_angle_max = 18.0
+
+[sub_resource type="Sky" id="Sky_wind"]
+sky_material = SubResource("SkyMat_wind")
+
 [resource]
-background_mode = 1
-background_color = Color(0.42, 0.6, 0.8, 1)
+background_mode = 2
+sky = SubResource("Sky_wind")
 ambient_light_source = 2
-ambient_light_color = Color(0.62, 0.7, 0.8, 1)
-ambient_light_energy = 0.3
+ambient_light_color = Color(0.64, 0.72, 0.82, 1)
+ambient_light_energy = 0.34
 tonemap_mode = 3
-tonemap_exposure = 0.8
+tonemap_exposure = 0.84
 glow_enabled = true
 glow_bloom = 0.02
 glow_hdr_threshold = 1.1
 fog_enabled = true
-fog_light_color = Color(0.6, 0.72, 0.85, 1)
-fog_density = 0.0015
+fog_mode = 1
+fog_light_color = Color(0.68, 0.83, 0.88, 1)
+fog_density = 0.65
+fog_sky_affect = 0.35
+fog_depth_curve = 1.25
+fog_depth_begin = 82.0
+fog_depth_end = 270.0
 adjustment_enabled = true
-adjustment_contrast = 1.18
-adjustment_saturation = 1.05
+adjustment_contrast = 1.15
+adjustment_saturation = 1.04

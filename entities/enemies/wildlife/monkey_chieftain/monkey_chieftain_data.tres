@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://entities/enemies/wildlife/monkey_chieftain/movement.tres" id="move"]
 [ext_resource type="Resource" path="res://entities/enemies/wildlife/monkey_chieftain/skills/leap_claw.tres" id="s0"]
 [ext_resource type="Resource" uid="uid://cj61nrmytg1l6" path="res://entities/enemies/wildlife/monkey_chieftain/skills/boulder_throw.tres" id="s1"]
+[ext_resource type="Resource" path="res://entities/enemies/wildlife/monkey_chieftain/skills/bomb_monkey_throw.tres" id="s2"]
 [ext_resource type="Script" uid="uid://spirok3yst3w" path="res://entities/enemies/wildlife/_shared/skills/enemy_skill_data.gd" id="skill"]
 
 [resource]
@@ -13,7 +14,7 @@ walk_animation = &"Gorilla_Locomotion"
 run_animation = &"Gorilla_Quadrupedal_Run_Fast"
 alert_animation = &"Gorilla_ChestBeat_Roar"
 model_scale = 0.504
-skills = Array[ExtResource("skill")]([ExtResource("s0"), ExtResource("s1")])
+skills = Array[ExtResource("skill")]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2")])
 advance_on_cooldown = true
 approach_stop_distance = 1.4
 display_name = "Monkey Chieftain"

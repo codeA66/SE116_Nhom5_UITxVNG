@@ -9,13 +9,18 @@ signal clip_selected(clip: StringName)
 signal move_selected(id: StringName, title: String)
 signal preview_pause_requested
 signal ai_changed(enabled: bool)
+signal training_toggled(enabled: bool)
 signal dismissed
 signal animation_hovered(inside: bool)
 
 const MENU_THEME := preload("res://ui/theme/menu_theme.tres")
 
+## Mặc định ẩn dòng chữ gợi ý I / O để giữ màn hình sạch khi quay video; phím tắt vẫn hoạt động bình thường.
+@export var show_hint: bool = false
+
 var _hint: Label
 var _catalog: Control
+var _training_toggle: CheckButton
 var _cards: GridContainer
 var _previews: Array[SubViewport]
 var _bar: PanelContainer
@@ -53,10 +58,15 @@ func _input(event: InputEvent) -> void:
 
 
 func set_in_room(value: bool) -> void:
-	_hint.visible = value
+	_hint.visible = value and show_hint
 	if not value:
 		hide_catalog()
 		hide_clips()
+
+
+func set_training_mode(enabled: bool) -> void:
+	if is_instance_valid(_training_toggle):
+		_training_toggle.set_pressed_no_signal(enabled)
 
 
 func show_catalog(roster: Array[PackedScene]) -> void:
@@ -157,11 +167,18 @@ func _build_catalog() -> void:
 	stack.add_theme_constant_override("separation", 12)
 	panel.add_child(stack)
 	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 14)
 	stack.add_child(header)
 	var title := Label.new()
 	title.text = "Chọn quái"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+	_training_toggle = CheckButton.new()
+	_training_toggle.text = "Bất tử"
+	_training_toggle.focus_mode = Control.FOCUS_NONE
+	_training_toggle.add_theme_font_size_override("font_size", 17)
+	_training_toggle.toggled.connect(func(pressed: bool) -> void: training_toggled.emit(pressed))
+	header.add_child(_training_toggle)
 	var close := _button("Đóng [I]")
 	close.pressed.connect(func() -> void: dismissed.emit())
 	header.add_child(close)

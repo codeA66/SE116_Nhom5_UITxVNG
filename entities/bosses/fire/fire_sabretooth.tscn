@@ -36,6 +36,8 @@
 [ext_resource type="Resource" path="res://resources/enemies/fire_bosses/fire_sabretooth_sfx.tres" id="sfx_set"]
 [ext_resource type="Script" path="res://components/feedback/player_juice/boss_music/boss_music_component.gd" id="music_comp"]
 [ext_resource type="Resource" path="res://resources/feedback/boss_music/fire_sabretooth_music.tres" id="music_set"]
+[ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_cracks_component.gd" id="cracks_comp"]
+[ext_resource type="Resource" path="res://resources/feedback/boss_damage_cracks/fire_sabretooth_cracks.tres" id="cracks_profile"]
 
 [sub_resource type="Resource" id="FinaleAttack"]
 resource_local_to_scene = true
@@ -239,3 +241,7 @@ panning_strength = 0.65
 [node name="BossMusicComponent" type="Node" parent="."]
 script = ExtResource("music_comp")
 music_set = ExtResource("music_set")
+
+[node name="BossDamageCracks" type="Node" parent="."]
+script = ExtResource("cracks_comp")
+profile = ExtResource("cracks_profile")

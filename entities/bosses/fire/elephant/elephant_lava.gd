@@ -1,6 +1,6 @@
 class_name ElephantLava
 extends Node3D
-## Một đồng hồ cho toàn bộ lava đang chạm chân player. Vũng và vệt dùng chung phần hiển thị.
+## Quản lý toàn bộ vũng, vệt chạy, sóng, giọt phun và đốt cháy của Voi Chiến; tách cấu hình Phase 1 / Phase 2 qua ElephantLavaStyleData.
 
 class Patch:
 	var at: Vector3
@@ -10,6 +10,7 @@ class Patch:
 	var persistent: bool
 	var mesh: MeshInstance3D
 	var erupt_delay: float = -1.0
+	var auto_erupt_left: float = -1.0
 
 class Drop:
 	var from: Vector3
@@ -19,6 +20,7 @@ class Drop:
 	var elapsed: float
 	var height: float
 	var radius: float
+	var damage: int
 	var makes_pool: bool
 	var hit: bool
 	var trunk: ElephantCoat
@@ -29,6 +31,7 @@ class Drop:
 class Splash:
 	var mesh: MeshInstance3D
 	var radius: float
+	var height_scale: float
 	var age: float
 	var floor_y: float
 	var activation: bool
@@ -39,6 +42,10 @@ class Wave:
 	var distance: float
 	var radius: float
 	var previous_radius: float
+	var speed: float
+	var max_range: float
+	var width: float
+	var half_angle: float
 	var hit: bool
 	var mesh: MeshInstance3D
 	var material: ShaderMaterial
@@ -49,9 +56,9 @@ const MOTION := preload("res://entities/bosses/fire/elephant/vfx/lava_motion.gds
 const TELEGRAPH := preload("res://entities/bosses/fire/elephant/vfx/lava_telegraph.gdshader")
 const WARNING := preload("res://entities/bosses/fire/elephant/vfx/lava_warning.gdshader")
 const WARNING_ICON := preload("res://entities/bosses/fire/elephant/vfx/lava_warning.svg")
+const DEFAULT_P1_STYLE := preload("res://resources/enemies/war_elephant/lava_phase_1.tres")
+const DEFAULT_P2_STYLE := preload("res://resources/enemies/war_elephant/lava_phase_2.tres")
 const STRIKE_DAMAGE_HEIGHT: float = 1.8
-const WAVE_HALF_ANGLE: float = deg_to_rad(46.0)
-const WAVE_WIDTH: float = 1.28
 const TAIL_SECONDS: float = 0.18
 const SPLASH_SECONDS: float = 0.39
 const ACTIVATION_SECONDS: float = 0.59
@@ -60,20 +67,12 @@ const TRAIL_HEIGHT: float = 0.085
 const PATCH_LAYER_GAP: float = 0.011
 
 @export var arena_size: Vector2 = Vector2(36.0, 32.0)
-@export var pool_radius: float = 1.575
-@export var pool_lifetime: float = 15.0
-## Vũng lava từ chiêu phun mưa (rain) giữ nguyên trên sân cho đến khi voi phun đợt mưa lava tiếp theo mới biến mất.
-@export var rain_pools_persist_until_next_rain: bool = true
-@export var trail_radius: float = 1.125
-@export_range(0.1, 1.0, 0.05) var ground_slow: float = 0.5
-@export_range(0.1, 20.0, 0.1) var burn_interval: float = 1.0
-@export var wave_speed: float = 4.6
-@export var wave_range: float = 13.0
-@export var drop_radius: float = 0.65
-@export var rain_warning: float = 1.05
-@export var eruption_distance: Vector2 = Vector2(2.85, 5.25)
+@export var phase_one_style: ElephantLavaStyleData = DEFAULT_P1_STYLE
+@export var phase_two_style: ElephantLavaStyleData = DEFAULT_P2_STYLE
 
 var arena_center: Vector3
+var _phase_two: bool = false
+var _active_style: ElephantLavaStyleData
 var _target: Player
 var _hurtbox: HurtboxComponent
 var _patches: Array[Patch]
@@ -82,6 +81,7 @@ var _waves: Array[Wave]
 var _splashes: Array[Splash]
 var _burn: float
 var _wet: bool
+var _total_drops_thrown: int = 0
 var _warning: Sprite3D
 var _warning_material: ShaderMaterial
 var _meshes: ObjectPool
@@ -110,9 +110,11 @@ func _ready() -> void:
 	arena_center = global_position
 	global_transform = Transform3D.IDENTITY
 	_excluded = [(get_parent() as CollisionObject3D).get_rid()]
+	_refresh_active_style()
 	_pool_material = _surface_material(0)
 	_drop_material = _surface_material(2)
-	_drop_material.set_shader_parameter(&"crust", Color("844027"))
+	_apply_surface_params(_pool_material, false)
+	_apply_surface_params(_drop_material, true)
 	_puddle_mesh = _make_puddle()
 	_drop_mesh = SphereMesh.new()
 	_drop_mesh.radius = 0.5
@@ -125,10 +127,10 @@ func _ready() -> void:
 	var mesh_scene := PackedScene.new()
 	mesh_scene.pack(mesh_template)
 	mesh_template.free()
-	_meshes = _make_pool(mesh_scene, 72)
-	_tails = _make_pool(mesh_scene, 28, _configure_motion.bind(_make_tail(), false))
-	_impacts = _make_pool(mesh_scene, 16, _configure_motion.bind(_make_splash(), true))
-	_markers = _make_pool(mesh_scene, 28, _configure_marker)
+	_meshes = _make_pool(mesh_scene, 96)
+	_tails = _make_pool(mesh_scene, 64, _configure_motion.bind(_make_tail(), false))
+	_impacts = _make_pool(mesh_scene, 32, _configure_motion.bind(_make_splash(), true))
+	_markers = _make_pool(mesh_scene, 64, _configure_marker)
 	_wave_pool = _make_pool(mesh_scene, 4, _configure_wave.bind(_make_wave()))
 	_stomp = MeshInstance3D.new()
 	_configure_marker(_stomp)
@@ -172,8 +174,55 @@ func set_target(player: Player) -> void:
 	_hurtbox = player.get_node("HurtboxComponent") as HurtboxComponent if player else null
 
 
+func set_phase_two(active: bool) -> void:
+	_phase_two = active
+	_refresh_active_style()
+	var style := get_active_style()
+	for patch: Patch in _patches:
+		if style.auto_erupt_interval > 0.0 and (not patch.trail or style.trail_can_erupt):
+			var stagger := randf_range(0.0, maxf(style.auto_erupt_stagger_max, 0.0))
+			patch.auto_erupt_left = style.auto_erupt_interval + stagger
+		else:
+			patch.auto_erupt_left = -1.0
+	_sync_all_materials()
+
+
+func is_phase_two() -> bool:
+	return _phase_two
+
+
+func get_active_style() -> ElephantLavaStyleData:
+	_refresh_active_style()
+	return _active_style
+
+
+func get_trail_spacing() -> float:
+	return get_active_style().trail_spacing
+
+
+func get_patch_count() -> int:
+	return _patches.size()
+
+
+func get_active_drop_count() -> int:
+	return _drops.size()
+
+
+func get_total_drops_spawned() -> int:
+	return _total_drops_thrown
+
+
+func spawn_rain_pool(at: Vector3) -> bool:
+	var ground := _ground(at)
+	if not ground.is_finite():
+		return false
+	_add_patch(ground, get_active_style().pool_radius, false)
+	return true
+
+
 func rain(trunk: ElephantCoat) -> void:
-	if rain_pools_persist_until_next_rain:
+	var style := get_active_style()
+	if style.rain_pools_persist_until_next_rain:
 		_clear_rain_pools()
 	var quadrant := arena_size * 0.5
 	var spacing := quadrant / Vector2(3, 2)
@@ -188,13 +237,14 @@ func rain(trunk: ElephantCoat) -> void:
 				at = _ground(arena_center + Vector3(grid.x, 0.0, grid.y))
 			if at.is_finite():
 				# Phóng toàn bộ 24 vũng dung nham cùng một lúc từ vòi (lệch siêu nhỏ cho tự nhiên).
-				_throw(Vector3.ZERO, at, pool_radius, randf_range(0.0, 0.06), rain_warning, 3.8, trunk)
+				_throw(Vector3.ZERO, at, style.pool_radius, randf_range(0.0, 0.06), style.rain_warning, 3.8, style.drop_damage, trunk)
 
 
 func leave_trail(at: Vector3) -> void:
+	var style := get_active_style()
 	var ground := _ground(at)
 	if ground.is_finite():
-		_add_patch(ground, trail_radius, true)
+		_add_patch(ground, style.trail_radius, true)
 		if _elephant != null:
 			_elephant.play_sfx_at(&"lava_trail_sizzle", ground, 0.0, 0.0, 0.32)
 
@@ -203,22 +253,27 @@ func warn_stomp(at: Vector3, radius: float, duration: float) -> void:
 	_stomp_warning_duration = maxf(0.01, duration)
 	_stomp_warning_left = _stomp_warning_duration
 	_show_marker(_stomp, at, radius, 2)
-	set_physics_process(true)
+	_set_lava_processing(true)
 
 
 func erupt_all(at: Vector3, skill: ElephantSkill) -> void:
-	var radius := skill.effect_radius
+	erupt_stomp_pulse(at, skill.effect_radius, skill, true)
+
+
+func erupt_stomp_pulse(at: Vector3, radius: float, skill: AttackData, trigger_pools: bool) -> void:
+	var style := get_active_style()
 	_stomp.hide()
 	_stomp_warning_left = 0.0
 	_stomp_hitbox.global_position = at + Vector3.UP * (STRIKE_DAMAGE_HEIGHT * 0.5)
 	_stomp_shape.radius = radius
 	_stomp_hitbox.activate(skill, skill.active_end - skill.active_start)
 	_stomp_vfx.play(at, radius)
-	for patch: Patch in _patches:
-		if not patch.trail:
-			var quadrant := int(patch.at.x >= arena_center.x) + int(patch.at.z >= arena_center.z) * 2
-			_queue_eruption(patch, quadrant * 0.13 + randf_range(0.0, 0.12))
-	set_physics_process(true)
+	if trigger_pools:
+		for patch: Patch in _patches:
+			if not patch.trail or style.trail_can_erupt:
+				var quadrant := int(patch.at.x >= arena_center.x) + int(patch.at.z >= arena_center.z) * 2
+				_queue_eruption(patch, quadrant * 0.13 + randf_range(0.0, 0.12))
+	_set_lava_processing(true)
 
 
 func cancel_stomp() -> void:
@@ -229,26 +284,33 @@ func cancel_stomp() -> void:
 
 
 func send_wave(at: Vector3, forward: Vector3) -> void:
+	var style := get_active_style()
 	var wave := Wave.new()
 	wave.center = at
 	wave.facing = forward
 	wave.radius = 1.0
 	wave.previous_radius = wave.radius
+	wave.speed = style.wave_speed
+	wave.max_range = style.wave_range
+	wave.width = style.wave_width
+	wave.half_angle = deg_to_rad(style.wave_half_angle_degrees)
 	wave.mesh = _wave_pool.acquire() as MeshInstance3D
 	wave.material = wave.mesh.material_override as ShaderMaterial
+	_apply_wave_params(wave.material, wave, style)
 	wave.mesh.global_position = at + Vector3.UP * 0.14
 	wave.mesh.rotation.y = atan2(forward.x, forward.z)
 	wave.mesh.reset_physics_interpolation()
 	_set_wave_visual(wave, wave.radius)
 	_waves.append(wave)
 	set_process(true)
-	set_physics_process(true)
+	_set_lava_processing(true)
 
 
 func clear() -> void:
 	_leave_lava()
 	if _elephant != null:
 		_elephant.stop_sfx(&"lava_pool_ambience")
+		_elephant.stop_sfx(&"p2_lava_pool_boil")
 		_elephant.stop_sfx(&"lava_burn_warn")
 	cancel_stomp()
 	_stomp_vfx.stop()
@@ -262,7 +324,7 @@ func clear() -> void:
 	_waves.clear()
 	_splashes.clear()
 	set_process(false)
-	set_physics_process(false)
+	_set_lava_processing(false)
 
 
 func _process(_delta: float) -> void:
@@ -272,10 +334,11 @@ func _process(_delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var style := get_active_style()
 	for i: int in range(_drops.size() - 1, -1, -1):
-		_update_drop(_drops[i], i, delta)
+		_update_drop(_drops[i], i, delta, style)
 	for i: int in range(_waves.size() - 1, -1, -1):
-		_update_wave(_waves[i], i, delta)
+		_update_wave(_waves[i], i, delta, style)
 	for i: int in range(_splashes.size() - 1, -1, -1):
 		_update_splash(_splashes[i], i, delta)
 	var wet := false
@@ -287,38 +350,45 @@ func _physics_process(delta: float) -> void:
 			patch.erupt_delay = (patch.erupt_delay - delta) if patch.persistent else minf(patch.erupt_delay - delta, patch.left)
 			if patch.erupt_delay <= 0.0:
 				patch.erupt_delay = -1.0
-				_erupt(patch)
+				_erupt(patch, style)
+		elif patch.auto_erupt_left >= 0.0:
+			patch.auto_erupt_left -= delta
+			if patch.auto_erupt_left <= 0.0:
+				patch.auto_erupt_left = style.auto_erupt_interval if style.auto_erupt_interval > 0.0 else -1.0
+				_erupt(patch, style)
 		if not patch.persistent and patch.left <= 0.0:
 			_meshes.release(patch.mesh)
 			_patches.remove_at(i)
 			continue
 		wet = wet or _player_at(patch.at, patch.radius, 0.65)
-	if _patches.is_empty() and _elephant != null and _elephant.is_sfx_playing(&"lava_pool_ambience"):
+	if _patches.is_empty() and _elephant != null:
 		_elephant.stop_sfx(&"lava_pool_ambience")
-	_update_burn(wet, delta)
+		_elephant.stop_sfx(&"p2_lava_pool_boil")
+	_update_burn(wet, delta, style)
 	if _stomp_warning_left > 0.0:
 		_stomp_warning_left = maxf(_stomp_warning_left - delta, 0.0)
 		_marker_progress(_stomp, 1.0 - _stomp_warning_left / _stomp_warning_duration)
 	if _patches.is_empty() and _drops.is_empty() and _waves.is_empty() and _splashes.is_empty() and _stomp_warning_left <= 0.0:
-		set_physics_process(false)
+		_set_lava_processing(false)
 
 
-func _update_burn(wet: bool, delta: float) -> void:
+func _update_burn(wet: bool, delta: float, style: ElephantLavaStyleData) -> void:
 	if not wet:
 		_leave_lava()
 		return
+	var burn_time := maxf(style.burn_interval, 0.05)
 	_warning.global_position = _target.global_position + Vector3.UP * 2.58
 	if not _wet:
-		_target.set_terrain_speed(self, ground_slow)
+		_target.set_terrain_speed(self, style.ground_slow)
 		_warning.reset_physics_interpolation()
 		_warning.show()
 		_wet = true
 		if _elephant != null:
 			_elephant.play_sfx(&"lava_burn_warn")
 	_burn += delta
-	if _burn >= burn_interval:
+	if _burn >= burn_time:
 		_burn = 0.0
-		_deal_hit()
+		_deal_hit(style.burn_damage)
 		if _elephant != null:
 			_elephant.stop_sfx(&"lava_burn_warn")
 			_elephant.play_sfx_at(&"lava_burn_tick", _target.global_position if is_instance_valid(_target) else global_position)
@@ -327,7 +397,7 @@ func _update_burn(wet: bool, delta: float) -> void:
 			return
 		if _elephant != null:
 			_elephant.play_sfx(&"lava_burn_warn")
-	_warning_material.set_shader_parameter(&"fill", _burn / burn_interval)
+	_warning_material.set_shader_parameter(&"fill", _burn / burn_time)
 
 
 func _leave_lava() -> void:
@@ -353,12 +423,16 @@ func _clear_rain_pools() -> void:
 
 
 func _add_patch(at: Vector3, radius: float, trail: bool) -> void:
+	var style := get_active_style()
 	var patch := Patch.new()
 	patch.at = at
 	patch.radius = radius
 	patch.trail = trail
-	patch.persistent = rain_pools_persist_until_next_rain and not trail
-	patch.left = INF if patch.persistent else pool_lifetime
+	patch.persistent = style.rain_pools_persist_until_next_rain and not trail
+	patch.left = INF if patch.persistent else (style.trail_lifetime if trail else style.pool_lifetime)
+	if style.auto_erupt_interval > 0.0 and (not trail or style.trail_can_erupt):
+		var stagger := randf_range(0.0, maxf(style.auto_erupt_stagger_max, 0.0))
+		patch.auto_erupt_left = style.auto_erupt_interval + stagger
 	patch.mesh = _take_mesh(_puddle_mesh, _pool_material)
 	patch.mesh.scale = Vector3(radius, 1.0, radius)
 	patch.mesh.rotation.y = randf_range(0.0, TAU)
@@ -367,9 +441,14 @@ func _add_patch(at: Vector3, radius: float, trail: bool) -> void:
 	patch.mesh.global_position = draw_at
 	patch.mesh.reset_physics_interpolation()
 	_patches.append(patch)
-	if _elephant != null and not _elephant.is_sfx_playing(&"lava_pool_ambience"):
-		_elephant.play_sfx(&"lava_pool_ambience")
-	set_physics_process(true)
+	if _elephant != null:
+		var boil_event := &"p2_lava_pool_boil" if _phase_two else &"lava_pool_ambience"
+		if not _elephant.is_sfx_playing(boil_event) and not _elephant.is_sfx_playing(&"lava_pool_ambience"):
+			if _phase_two:
+				_elephant.play_phase_sfx(&"p2_lava_pool_boil", &"lava_pool_ambience")
+			else:
+				_elephant.play_sfx(&"lava_pool_ambience")
+	_set_lava_processing(true)
 
 
 func _patch_draw_height(at: Vector3, radius: float, trail: bool) -> float:
@@ -390,7 +469,7 @@ func _patch_draw_height(at: Vector3, radius: float, trail: bool) -> float:
 
 
 func _throw(from: Vector3, at: Vector3, radius: float, delay: float, time: float, height: float,
-		trunk: ElephantCoat = null) -> void:
+		damage: int = 1, trunk: ElephantCoat = null) -> void:
 	var drop := Drop.new()
 	drop.from = from
 	drop.to = at
@@ -398,13 +477,23 @@ func _throw(from: Vector3, at: Vector3, radius: float, delay: float, time: float
 	drop.delay = delay
 	drop.time = time
 	drop.height = height
+	drop.damage = damage
 	drop.makes_pool = trunk != null
 	drop.trunk = trunk
+	_total_drops_thrown += 1
 	_drops.append(drop)
-	set_physics_process(true)
+	_set_lava_processing(true)
 
 
-func _update_drop(drop: Drop, index: int, delta: float) -> void:
+func _set_lava_processing(active: bool) -> void:
+	if is_physics_processing() == active:
+		return
+	set_physics_process(active)
+	if _elephant != null:
+		_elephant.offscreen_sleep_blockers_changed.emit()
+
+
+func _update_drop(drop: Drop, index: int, delta: float, style: ElephantLavaStyleData) -> void:
 	drop.elapsed += delta
 	if drop.elapsed < drop.delay:
 		return
@@ -425,8 +514,16 @@ func _update_drop(drop: Drop, index: int, delta: float) -> void:
 	var previous := drop.mesh.global_position
 	var flight := drop.to + Vector3.UP * 0.06 - drop.from
 	var at := drop.from + flight * t + Vector3.UP * (4.0 * t * (1.0 - t) * drop.height)
-	drop.mesh.global_position = at
-	_update_tail(drop, at, flight + Vector3.UP * (4.0 * drop.height * (1.0 - 2.0 * t)), t)
+	var velocity := flight + Vector3.UP * (4.0 * drop.height * (1.0 - 2.0 * t))
+	if style.molten_mode > 0.5 and velocity.length_squared() > 0.0001:
+		var fwd := velocity.normalized()
+		var axis := Vector3.FORWARD if absf(fwd.y) > 0.98 else Vector3.UP
+		var right := axis.cross(fwd).normalized()
+		var up := fwd.cross(right)
+		drop.mesh.global_transform = Transform3D(Basis(right, up, fwd).scaled_local(Vector3.ONE * (drop.radius * 0.78)), at)
+	else:
+		drop.mesh.global_position = at
+	_update_tail(drop, at, velocity, t, style)
 	if launched:
 		drop.mesh.reset_physics_interpolation()
 		drop.tail.reset_physics_interpolation()
@@ -435,23 +532,23 @@ func _update_drop(drop: Drop, index: int, delta: float) -> void:
 		var nearest := Geometry3D.get_closest_point_to_segment(chest, previous, at)
 		if nearest.distance_squared_to(chest) <= pow(drop.radius * 0.43 + 0.35, 2.0):
 			drop.hit = true
-			_deal_hit()
+			_deal_hit(drop.damage)
 	if t < 1.0:
 		return
 	if not drop.hit and _player_at(drop.to, drop.radius, STRIKE_DAMAGE_HEIGHT):
-		_deal_hit()
+		_deal_hit(drop.damage)
 	if drop.makes_pool:
 		_add_patch(drop.to, drop.radius, false)
 	if _elephant != null:
 		_elephant.play_sfx_at(&"lava_drop_impact", drop.to, 0.0 if drop.makes_pool else -2.5, 0.0, 0.14)
-	_spawn_splash(drop.to, drop.radius * (1.0 if drop.makes_pool else 0.76))
+	_spawn_splash(drop.to, drop.radius * (1.0 if drop.makes_pool else 0.76), false, style.splash_height_scale)
 	_markers.release(drop.warning)
 	_meshes.release(drop.mesh)
 	_tails.release(drop.tail)
 	_drops.remove_at(index)
 
 
-func _update_tail(drop: Drop, at: Vector3, velocity: Vector3, t: float) -> void:
+func _update_tail(drop: Drop, at: Vector3, velocity: Vector3, t: float, style: ElephantLavaStyleData) -> void:
 	var forward := velocity.normalized()
 	if forward.is_zero_approx():
 		return
@@ -459,17 +556,18 @@ func _update_tail(drop: Drop, at: Vector3, velocity: Vector3, t: float) -> void:
 	var right := axis.cross(forward).normalized()
 	var up := forward.cross(right)
 	var fraction := minf(t, TAIL_SECONDS / drop.time)
-	var width := drop.radius * 0.45
+	var width := drop.radius * 0.45 * style.tail_width_scale
 	var size := Vector3(width, width, maxf(0.005, velocity.length() * fraction))
 	drop.tail.global_transform = Transform3D(Basis(right, up, forward).scaled_local(size), at)
 	var material := drop.tail.material_override as ShaderMaterial
-	material.set_shader_parameter(&"bend", 4.0 * drop.height * fraction * fraction * up.y / width)
+	material.set_shader_parameter(&"bend", 4.0 * drop.height * fraction * fraction * up.y / maxf(width, 0.01))
 
 
-func _spawn_splash(at: Vector3, radius: float, activation: bool = false) -> void:
+func _spawn_splash(at: Vector3, radius: float, activation: bool = false, height_scale: float = 1.0) -> void:
 	var splash := Splash.new()
 	splash.mesh = _impacts.acquire() as MeshInstance3D
 	splash.radius = radius
+	splash.height_scale = height_scale
 	splash.floor_y = at.y
 	splash.activation = activation
 	splash.mesh.global_position = at + Vector3.UP * 0.095
@@ -492,28 +590,28 @@ func _update_splash(splash: Splash, index: int, delta: float) -> void:
 	var spread := lerpf(0.36, 1.0, 1.0 - pow(1.0 - t, 3.0)) * splash.radius
 	var fade := 1.0 - smoothstep(0.22, 1.0, t)
 	if splash.activation:
-		splash.mesh.scale = Vector3(spread, splash.radius * 0.47, spread)
-		splash.mesh.global_position.y = splash.floor_y + lerpf(0.095, 0.45, t)
+		splash.mesh.scale = Vector3(spread, splash.radius * 0.47 * splash.height_scale, spread)
+		splash.mesh.global_position.y = splash.floor_y + lerpf(0.095, 0.45 * splash.height_scale, t)
 		fade *= smoothstep(0.0, 0.17, t)
 	else:
 		var lift := sin(pow(t, 0.62) * PI)
-		splash.mesh.scale = Vector3(spread, (0.24 + lift) * splash.radius, spread)
+		splash.mesh.scale = Vector3(spread, (0.24 + lift) * splash.radius * splash.height_scale, spread)
 	(splash.mesh.material_override as ShaderMaterial).set_shader_parameter(&"fade", fade)
 
 
-func _update_wave(wave: Wave, index: int, delta: float) -> void:
+func _update_wave(wave: Wave, index: int, delta: float, style: ElephantLavaStyleData) -> void:
 	wave.previous_radius = wave.radius
-	wave.distance += wave_speed * delta
+	wave.distance += wave.speed * delta
 	wave.radius = 1.0 + wave.distance
 	if not wave.hit and _valid_target() and _target.global_position.y - wave.center.y < STRIKE_DAMAGE_HEIGHT:
 		if _wave_touches(wave, _target.global_position, 0.4):
 			wave.hit = true
-			_deal_hit()
+			_deal_hit(1)
 	for patch: Patch in _patches:
-		if not patch.trail and patch not in wave.touched and _wave_touches(wave, patch.at, patch.radius):
+		if (not patch.trail or style.trail_can_erupt) and patch not in wave.touched and _wave_touches(wave, patch.at, patch.radius):
 			wave.touched.append(patch)
 			_queue_eruption(patch, randf_range(0.03, 0.16))
-	if wave.distance >= wave_range:
+	if wave.distance >= wave.max_range:
 		_wave_pool.release(wave.mesh)
 		_waves.remove_at(index)
 		if _waves.is_empty():
@@ -528,56 +626,81 @@ func _wave_touches(wave: Wave, at: Vector3, padding: float) -> bool:
 	var offset := (at - wave.center).slide(Vector3.UP)
 	var distance := offset.length()
 	var angle := absf(wave.facing.signed_angle_to(offset, Vector3.UP))
-	if distance > wave.radius + padding or angle > WAVE_HALF_ANGLE + atan2(padding, distance):
+	if distance > wave.radius + padding or angle > wave.half_angle + atan2(padding, distance):
 		return false
-	var taper := pow(maxf(0.0, cos(0.5 * PI * angle / WAVE_HALF_ANGLE)), 0.62)
-	var depth := minf(WAVE_WIDTH, wave.previous_radius * 0.44) * taper
+	var taper := pow(maxf(0.0, cos(0.5 * PI * angle / wave.half_angle)), 0.62)
+	var depth := minf(wave.width, wave.previous_radius * 0.44) * taper
 	return distance >= wave.previous_radius - depth - padding
 
 
 func _configure_wave(node: MeshInstance3D, mesh: Mesh) -> void:
+	var style := get_active_style()
 	var material := _surface_material(1)
+	_apply_surface_params(material, false)
 	material.set_shader_parameter(&"crust", Color("723721"))
-	material.set_shader_parameter(&"wave_half_angle", WAVE_HALF_ANGLE)
-	material.set_shader_parameter(&"wave_width", WAVE_WIDTH)
+	material.set_shader_parameter(&"wave_half_angle", deg_to_rad(style.wave_half_angle_degrees))
+	material.set_shader_parameter(&"wave_width", style.wave_width)
+	material.set_shader_parameter(&"wave_height_scale", style.wave_height_scale)
 	material.set_shader_parameter(&"arena_center", Vector2(arena_center.x, arena_center.z))
 	material.set_shader_parameter(&"arena_extent", arena_size * 0.5)
 	node.mesh = mesh
 	node.material_override = material
-	var extent := 2.0 + wave_range
-	node.custom_aabb = AABB(Vector3(-extent, -0.4, -0.5), Vector3(extent * 2.0, 1.8, extent + 0.5))
+	var extent := 2.0 + maxf(style.wave_range, 18.0)
+	node.custom_aabb = AABB(Vector3(-extent, -0.4, -0.5), Vector3(extent * 2.0, 2.4, extent + 0.5))
+
+
+func _apply_wave_params(material: ShaderMaterial, wave: Wave, style: ElephantLavaStyleData) -> void:
+	_apply_surface_params(material, false)
+	material.set_shader_parameter(&"crust", style.crust_color if _phase_two else Color("723721"))
+	material.set_shader_parameter(&"wave_half_angle", wave.half_angle)
+	material.set_shader_parameter(&"wave_width", wave.width)
+	material.set_shader_parameter(&"wave_height_scale", style.wave_height_scale)
+	material.set_shader_parameter(&"arena_center", Vector2(arena_center.x, arena_center.z))
+	material.set_shader_parameter(&"arena_extent", arena_size * 0.5)
 
 
 func _set_wave_visual(wave: Wave, radius: float) -> void:
 	var distance := radius - 1.0
 	wave.material.set_shader_parameter(&"wave_radius", radius)
-	wave.material.set_shader_parameter(&"wave_age", distance / maxf(wave_speed, 0.01))
-	wave.material.set_shader_parameter(&"wave_fade", 1.0 - smoothstep(maxf(0.0, wave_range - 1.1), wave_range, distance))
+	wave.material.set_shader_parameter(&"wave_age", distance / maxf(wave.speed, 0.01))
+	wave.material.set_shader_parameter(&"wave_fade", 1.0 - smoothstep(maxf(0.0, wave.max_range - 1.1), wave.max_range, distance))
 
 
 func _queue_eruption(patch: Patch, delay: float) -> void:
+	var style := get_active_style()
+	if patch.trail and not style.trail_can_erupt:
+		return
 	if patch.erupt_delay < 0.0:
 		patch.erupt_delay = delay
 
 
-func _erupt(patch: Patch) -> void:
-	_spawn_splash(patch.at, patch.radius, true)
+func _erupt(patch: Patch, style: ElephantLavaStyleData) -> void:
+	if style.auto_erupt_interval > 0.0 and (not patch.trail or style.trail_can_erupt):
+		patch.auto_erupt_left = style.auto_erupt_interval
+	_spawn_splash(patch.at, patch.radius, true, style.splash_height_scale)
 	if _elephant != null:
-		_elephant.play_sfx_at(&"pool_erupt", patch.at, 0.0, 0.0, 0.14)
+		if _phase_two:
+			_elephant.play_phase_sfx_at(&"p2_lava_auto_erupt", &"pool_erupt", patch.at, 0.0, 0.0, 0.14)
+		else:
+			_elephant.play_sfx_at(&"pool_erupt", patch.at, 0.0, 0.0, 0.14)
 	var heading := randf_range(0.0, TAU)
 	var landings := PackedVector3Array()
-	var extent := arena_size * 0.5 - Vector2.ONE * (drop_radius + 0.25)
-	for i: int in 3:
-		var distance := randf_range(eruption_distance.x, eruption_distance.y)
-		var at := _eruption_destination(patch.at, heading, distance, extent, landings)
-		heading += TAU / 3.0
+	var extent := arena_size * 0.5 - Vector2.ONE * (style.drop_radius + 0.25)
+	var jet_count := maxi(style.eruption_count, 1)
+	var angle_step := TAU / float(jet_count)
+	for i: int in jet_count:
+		if _drops.size() >= style.max_active_drops:
+			break
+		var distance := randf_range(style.eruption_distance.x, style.eruption_distance.y)
+		var at := _eruption_destination(patch.at, heading, distance, extent, landings, style.drop_radius)
+		heading += angle_step
 		landings.append(at)
-		_throw(patch.at + Vector3.UP * 0.12, at, drop_radius, i * 0.09, 0.86, 2.5)
+		_throw(patch.at + Vector3.UP * 0.12, at, style.drop_radius, i * style.eruption_stagger, style.eruption_flight_time, style.eruption_height, style.drop_damage)
 
 
 func _eruption_destination(origin: Vector3, heading: float, distance: float, extent: Vector2,
-		landings: PackedVector3Array) -> Vector3:
-	var min_separation := (drop_radius * 2.0) ** 2
+		landings: PackedVector3Array, drop_rad: float) -> Vector3:
+	var min_separation := (drop_rad * 2.0) ** 2
 	for step: int in 12:
 		# Thử các hướng gần nhất trước để các giọt cạnh tường vẫn bay xa vào sân.
 		var side := 1.0 if step % 2 == 0 else -1.0
@@ -610,10 +733,10 @@ func _player_at(at: Vector3, radius: float, height: float) -> bool:
 	return absf(offset.y) <= height and Vector2(offset.x, offset.z).length_squared() <= radius * radius
 
 
-func _deal_hit() -> void:
+func _deal_hit(amount: int) -> void:
 	if not _valid_target():
 		return
-	var info := DamageInfo.new(1, DamageInfo.Type.FIRE, Vector3.ZERO, get_parent())
+	var info := DamageInfo.new(maxi(amount, 1), DamageInfo.Type.FIRE, Vector3.ZERO, get_parent())
 	info.staggers = false
 	_hurtbox.receive_hit(info)
 
@@ -624,6 +747,55 @@ func _ground(at: Vector3) -> Vector3:
 	if hit.is_empty() or (hit.normal as Vector3).y < 0.7 or absf((hit.position as Vector3).y - arena_center.y) > 0.9:
 		return Vector3.INF
 	return hit.position
+
+
+func _refresh_active_style() -> void:
+	var candidate := phase_two_style if _phase_two else phase_one_style
+	if candidate == null:
+		candidate = DEFAULT_P2_STYLE if _phase_two else DEFAULT_P1_STYLE
+	_active_style = candidate
+
+
+func _apply_surface_params(material: ShaderMaterial, is_drop: bool) -> void:
+	if material == null:
+		return
+	var style := get_active_style()
+	material.set_shader_parameter(&"molten_mode", style.molten_mode)
+	material.set_shader_parameter(&"crust", Color("844027") if (is_drop and not _phase_two) else style.crust_color)
+	material.set_shader_parameter(&"melt", style.lava_base_color)
+	material.set_shader_parameter(&"lava_base", style.lava_base_color)
+	material.set_shader_parameter(&"lava_mid", style.lava_mid_color)
+	material.set_shader_parameter(&"lava_core", style.lava_core_color)
+	material.set_shader_parameter(&"flow_speed", style.flow_speed)
+	material.set_shader_parameter(&"bubble_intensity", style.bubble_intensity)
+
+
+func _sync_all_materials() -> void:
+	if not is_node_ready():
+		return
+	var style := get_active_style()
+	var golden := 1.0 if style.molten_mode > 0.5 else 0.0
+	_apply_surface_params(_pool_material, false)
+	_apply_surface_params(_drop_material, true)
+	for pool: ObjectPool in [_tails, _impacts]:
+		if pool == null:
+			continue
+		for child: Node in pool.get_children():
+			var mesh_node := child as MeshInstance3D
+			if mesh_node and mesh_node.material_override is ShaderMaterial:
+				(mesh_node.material_override as ShaderMaterial).set_shader_parameter(&"golden_lava", golden)
+	if _markers != null:
+		for child: Node in _markers.get_children():
+			var mesh_node := child as MeshInstance3D
+			if mesh_node and mesh_node.material_override is ShaderMaterial:
+				(mesh_node.material_override as ShaderMaterial).set_shader_parameter(&"golden_lava", golden)
+	if _stomp != null and _stomp.material_override is ShaderMaterial:
+		(_stomp.material_override as ShaderMaterial).set_shader_parameter(&"golden_lava", golden)
+	if _wave_pool != null:
+		for child: Node in _wave_pool.get_children():
+			var mesh_node := child as MeshInstance3D
+			if mesh_node and mesh_node.material_override is ShaderMaterial:
+				_apply_surface_params(mesh_node.material_override as ShaderMaterial, false)
 
 
 func _make_pool(scene: PackedScene, initial: int, configure: Callable = Callable()) -> ObjectPool:
@@ -654,6 +826,7 @@ func _configure_marker(node: MeshInstance3D) -> void:
 	var material := ShaderMaterial.new()
 	material.shader = TELEGRAPH
 	material.render_priority = 3
+	material.set_shader_parameter(&"golden_lava", 1.0 if get_active_style().molten_mode > 0.5 else 0.0)
 	node.mesh = _ring
 	node.material_override = material
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -676,6 +849,7 @@ func _configure_motion(node: MeshInstance3D, mesh: Mesh, splash: bool) -> void:
 	var material := ShaderMaterial.new()
 	material.shader = MOTION
 	material.set_shader_parameter(&"splash", splash)
+	material.set_shader_parameter(&"golden_lava", 1.0 if get_active_style().molten_mode > 0.5 else 0.0)
 	node.mesh = mesh
 	node.material_override = material
 	node.extra_cull_margin = 1.0

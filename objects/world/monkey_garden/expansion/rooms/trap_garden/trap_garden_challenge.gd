@@ -10,10 +10,14 @@ signal cleared
 @export_group("Thời gian bệ cuối")
 @export_range(1, 7, 1) var late_stage_remaining: int = 3
 @export_range(1, 20, 1) var late_stage_interval: int = 3
+@export_range(1, 7, 1) var compass_remaining_threshold: int = 3
 var started: bool = false
 var completed: bool = false
 var _guard_ids: Array[int] = []
 var _projectile_pools: Array[ObjectPool] = []
+var _player: Player
+var _compass: SealTargetCompass
+var _tracked_seal: GardenSwitch
 
 func _ready() -> void:
 	_setup.call_deferred()
@@ -37,6 +41,12 @@ func is_cleared() -> bool:
 func begin(actor: Player) -> void:
 	if started: return
 	started = true
+	_player = actor
+	if _compass == null:
+		_compass = SealTargetCompass.new()
+		_compass.name = "SealTargetCompass"
+		add_child(_compass)
+	_compass.set_player(actor)
 	for seal: GardenSwitch in seals:
 		if is_instance_valid(seal): seal.interaction.enabled = true
 	for hazard: GardenTimedSpikes in hazards:
@@ -46,6 +56,7 @@ func begin(actor: Player) -> void:
 	for mover: ShiftingGardenSeal in moving_seals:
 		if is_instance_valid(mover): mover.begin()
 	if is_instance_valid(wind_ambush): wind_ambush.begin(actor)
+	_refresh_compass()
 
 func _check() -> void:
 	if not started or completed or seals.is_empty(): return
@@ -55,8 +66,10 @@ func _check() -> void:
 		if not seal.is_active(): remaining += 1
 	if remaining > 0:
 		_update_remaining_intervals(remaining)
+		_refresh_compass()
 		return
 	completed = true
+	_refresh_compass()
 	for mover: ShiftingGardenSeal in moving_seals:
 		if is_instance_valid(mover): mover.stop()
 	if is_instance_valid(wind_ambush): wind_ambush.stop()
@@ -78,6 +91,42 @@ func _update_remaining_intervals(remaining: int) -> void:
 	for mover: ShiftingGardenSeal in moving_seals:
 		if is_instance_valid(mover) and is_instance_valid(mover.seal) and not mover.seal.is_active():
 			mover.set_interval_seconds(late_stage_interval)
+
+
+func _refresh_compass() -> void:
+	if _compass == null:
+		return
+	if not started or completed:
+		_tracked_seal = null
+		_compass.set_target(null)
+		return
+	var unactivated: Array[GardenSwitch] = []
+	for seal: GardenSwitch in seals:
+		if is_instance_valid(seal) and not seal.is_active():
+			unactivated.append(seal)
+	var remaining := unactivated.size()
+	if remaining == 0 or remaining > compass_remaining_threshold:
+		_tracked_seal = null
+		_compass.set_target(null)
+		return
+	if not is_instance_valid(_tracked_seal) or _tracked_seal.is_active():
+		_tracked_seal = _pick_closest_seal(unactivated)
+	_compass.set_target(_tracked_seal)
+
+
+func _pick_closest_seal(candidates: Array[GardenSwitch]) -> GardenSwitch:
+	if candidates.is_empty():
+		return null
+	if not is_instance_valid(_player):
+		return candidates[0]
+	var best: GardenSwitch = candidates[0]
+	var best_d2 := INF
+	for seal: GardenSwitch in candidates:
+		var d2 := _player.global_position.distance_squared_to(seal.global_position)
+		if d2 < best_d2:
+			best_d2 = d2
+			best = seal
+	return best
 
 func _resolve_moving_seals() -> void:
 	# Editor có thể làm mất tham chiếu khi reload script: khôi phục theo bia mà mỗi component quản lý.

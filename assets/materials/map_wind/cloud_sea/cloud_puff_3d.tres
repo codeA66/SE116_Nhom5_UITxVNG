@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/environment/sky/cloud_puff_3d.gdshader" id="1_shader"]
+
+[resource]
+render_priority = -1
+shader = ExtResource("1_shader")
+shader_parameter/shadow_color = Color(0.4, 0.61, 0.76, 1)
+shader_parameter/mid_color = Color(0.65, 0.8, 0.88, 1)
+shader_parameter/lit_color = Color(0.9, 0.92, 0.89, 1)
+shader_parameter/rim_color = Color(0.97, 0.96, 0.91, 1)
+shader_parameter/horizon_color = Color(0.72, 0.87, 0.9, 1)
+shader_parameter/sun_direction = Vector3(0.45, 0.78, 0.44)
+shader_parameter/cloud_y = -4.0
+shader_parameter/base_blend_span = 3.2
+shader_parameter/drift_speed = 0.42
+shader_parameter/bob_amp = 0.35
+shader_parameter/sway_amp = 0.85
+shader_parameter/horizon_fade_start = 155.0
+shader_parameter/horizon_fade_end = 340.0
