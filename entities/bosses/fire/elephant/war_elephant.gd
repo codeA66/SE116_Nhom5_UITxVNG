@@ -5,6 +5,8 @@ extends PreviewFireBoss
 signal corpse_settled
 signal stomp_impacted(step_index: int, radius: float, triggers_pools: bool)
 signal wave_launched(wave_index: int, speed: float, max_range: float, half_angle_deg: float)
+signal dash_glint_flashed(slash_index: int)
+signal dash_slash_executed(slash_index: int, origin: Vector3, heading: Vector3)
 
 const SLEEP := &"sleep"
 const WAKE := &"wakeup"
@@ -29,6 +31,7 @@ const WAKE_STRETCH: float = 0.8
 @export var phase_two_health: int = 36
 @export var phase_two_sfx: ActionSfxSet = preload("res://resources/enemies/war_elephant/war_elephant_p2_sfx.tres")
 @export var triple_stomp_data: ElephantTripleStompData = preload("res://resources/enemies/war_elephant/triple_stomp_phase_2.tres")
+@export var dash_slash_data: ElephantDashSlashData = preload("res://resources/enemies/war_elephant/dash_slash_phase_2.tres")
 
 var _introduced: bool
 var _intro_stage: int
@@ -62,6 +65,8 @@ func _ready() -> void:
 	introduction.finished.connect(_finish_introduction)
 	_anim.animation_finished.connect(_on_intro_clip_finished)
 	body_collision.shape = body_collision.shape.duplicate()
+	if attack_collision != null and attack_collision.shape != null:
+		attack_collision.shape = attack_collision.shape.duplicate()
 	if hurtbox != null:
 		hurtbox.hurt.connect(_on_hurt_sfx)
 	if phase != null and phase.has_signal(&"phase_changed"):
@@ -78,7 +83,7 @@ func resists_knockback() -> bool:
 func can_sleep_offscreen() -> bool:
 	if _intro_stage > 0:
 		return false
-	if state_machine != null and state_machine.current_state != null and state_machine.current_state.name in [&"ElephantTransformation", &"ElephantTripleStomp", &"SkillAttack"]:
+	if state_machine != null and state_machine.current_state != null and state_machine.current_state.name in [&"ElephantTransformation", &"ElephantTripleStomp", &"ElephantDashSlash", &"SkillAttack"]:
 		return false
 	if phase != null and phase.is_playing():
 		return false
@@ -113,11 +118,21 @@ func get_triple_stomp_data() -> ElephantTripleStompData:
 	return ElephantTripleStompData.new()
 
 
+func get_dash_slash_data() -> ElephantDashSlashData:
+	if dash_slash_data != null:
+		return dash_slash_data
+	return ElephantDashSlashData.new()
+
+
 func begin_skill(skill: EnemySkillData) -> void:
 	var es := skill as ElephantSkill
 	if es != null and es.kind == ElephantSkill.Kind.STOMP and is_in_phase_two() and state_machine.has_state(&"ElephantTripleStomp"):
 		pending_skill = skill
 		state_machine.transition_to(&"ElephantTripleStomp")
+		return
+	if es != null and es.kind == ElephantSkill.Kind.CHARGE and is_in_phase_two() and state_machine.has_state(&"ElephantDashSlash"):
+		pending_skill = skill
+		state_machine.transition_to(&"ElephantDashSlash")
 		return
 	super(skill)
 

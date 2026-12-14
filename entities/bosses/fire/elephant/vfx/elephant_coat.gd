@@ -5,6 +5,7 @@ extends Node3D
 const LIMBS := ["leftLeg1", "rightLeg1", "leftLeg2", "rightLeg2"]
 const FLAME := preload("res://assets/shaders/fire/grid_flame.gdshader")
 const LAVA := preload("res://entities/bosses/fire/elephant/vfx/lava_surface.gdshader")
+const TRUNK_GLINT := preload("res://assets/vfx/enemies/fire/war_elephant/trunk_charge_glint.gdshader")
 
 var _skeleton: Skeleton3D
 var _segments: Array[MeshInstance3D]
@@ -14,6 +15,12 @@ var _trunk_count: int
 var _flame_material: ShaderMaterial
 var _molten_material: ShaderMaterial
 var _trunk_glow: MeshInstance3D
+var _glint_mesh: MeshInstance3D
+var _glint_material: ShaderMaterial
+var _trunk_charge: float = 0.0
+var _glint_age: float = -1.0
+var _glint_duration: float = 0.20
+var _glint_clock: float = 0.0
 
 
 func setup(rig: Skeleton3D) -> void:
@@ -56,6 +63,18 @@ func setup(rig: Skeleton3D) -> void:
 	_trunk_glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_trunk_glow)
 	_trunk_glow.hide()
+
+	var glint_quad := QuadMesh.new()
+	glint_quad.size = Vector2.ONE
+	_glint_material = ShaderMaterial.new()
+	_glint_material.shader = TRUNK_GLINT
+	_glint_mesh = MeshInstance3D.new()
+	_glint_mesh.mesh = glint_quad
+	_glint_mesh.material_override = _glint_material
+	_glint_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_glint_mesh.extra_cull_margin = 2.0
+	add_child(_glint_mesh)
+	_glint_mesh.hide()
 	set_coating(false, false)
 
 
@@ -66,9 +85,60 @@ func set_coating(trunk: bool, legs: bool, molten_trunk: bool = false) -> void:
 		_segments[i].material_override = _molten_material if is_trunk and molten_trunk else _flame_material
 	if not legs:
 		set_leg_heat(0.0)
-	set_process(trunk or legs or _trunk_glow.visible)
+	_refresh_processing()
 	if is_processing():
 		_process(0.0)
+
+
+func set_trunk_charge(intensity: float) -> void:
+	_trunk_charge = clampf(intensity, 0.0, 1.0)
+	if _molten_material != null:
+		_molten_material.set_shader_parameter(&"molten_mode", _trunk_charge * 0.52)
+		_molten_material.set_shader_parameter(&"flow_speed", lerpf(1.15, 2.6, _trunk_charge))
+		_molten_material.set_shader_parameter(&"lava_core", Color(1.0, 0.96, 0.56).lerp(Color(1.55, 1.25, 0.45), _trunk_charge))
+	if _trunk_glow != null:
+		_trunk_glow.scale = Vector3.ONE * lerpf(1.0, 1.35, _trunk_charge)
+	if _glint_material != null:
+		_glint_material.set_shader_parameter(&"charge_level", _trunk_charge)
+	if _glint_mesh != null:
+		_glint_mesh.visible = _trunk_charge > 0.01 or _glint_age >= 0.0
+	_refresh_processing()
+	if is_processing():
+		_process(0.0)
+
+
+func trigger_trunk_glint(duration: float = 0.20) -> void:
+	_glint_age = 0.0
+	_glint_duration = maxf(duration, 0.06)
+	if _glint_material != null:
+		_glint_material.set_shader_parameter(&"glint_progress", 0.02)
+	if _glint_mesh != null:
+		_glint_mesh.show()
+		_glint_mesh.global_position = trunk_tip()
+	_refresh_processing()
+	if is_processing():
+		_process(0.0)
+
+
+func reset_trunk_charge() -> void:
+	_trunk_charge = 0.0
+	_glint_age = -1.0
+	if _molten_material != null:
+		_molten_material.set_shader_parameter(&"molten_mode", 0.0)
+		_molten_material.set_shader_parameter(&"flow_speed", 1.15)
+		_molten_material.set_shader_parameter(&"lava_core", Color(1.0, 0.96, 0.56))
+	if _trunk_glow != null:
+		_trunk_glow.scale = Vector3.ONE
+	if _glint_material != null:
+		_glint_material.set_shader_parameter(&"charge_level", 0.0)
+		_glint_material.set_shader_parameter(&"glint_progress", 0.0)
+	if _glint_mesh != null:
+		_glint_mesh.hide()
+	_refresh_processing()
+
+
+func is_trunk_glint_visible() -> bool:
+	return _glint_mesh != null and _glint_mesh.visible
 
 
 func set_leg_heat(boost: float) -> void:
@@ -81,7 +151,7 @@ func set_leg_heat(boost: float) -> void:
 
 func set_trunk_glow(enabled: bool) -> void:
 	_trunk_glow.visible = enabled
-	set_process(enabled or _segments.any(func(segment: MeshInstance3D) -> bool: return segment.visible))
+	_refresh_processing()
 	if enabled:
 		_process(0.0)
 
@@ -90,9 +160,27 @@ func trunk_tip() -> Vector3:
 	return _world_bone(_bones[_trunk_count - 1].y)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_glint_clock += delta
+	var tip := trunk_tip()
 	if _trunk_glow.visible:
-		_trunk_glow.global_position = trunk_tip()
+		_trunk_glow.global_position = tip
+	if _glint_mesh != null and _glint_mesh.visible:
+		_glint_mesh.global_position = tip
+		if _glint_material != null:
+			_glint_material.set_shader_parameter(&"clock", _glint_clock)
+		if _glint_age >= 0.0:
+			_glint_age += delta
+			var gp := clampf(_glint_age / _glint_duration, 0.0, 1.0)
+			if _glint_material != null:
+				_glint_material.set_shader_parameter(&"glint_progress", gp)
+			if _glint_age >= _glint_duration:
+				_glint_age = -1.0
+				if _glint_material != null:
+					_glint_material.set_shader_parameter(&"glint_progress", 0.0)
+				if _trunk_charge <= 0.01:
+					_glint_mesh.hide()
+					_refresh_processing()
 	for i: int in _segments.size():
 		var segment := _segments[i]
 		if not segment.visible:
@@ -122,6 +210,12 @@ func _segment(mesh: Mesh, from: String, to: String, radius: float) -> void:
 	_segments.append(part)
 	_bones.append(pair)
 	_base_radii.append(radius)
+
+
+func _refresh_processing() -> void:
+	var any_segment := _segments.any(func(segment: MeshInstance3D) -> bool: return segment.visible)
+	var glint_on := _glint_mesh != null and _glint_mesh.visible
+	set_process(any_segment or _trunk_glow.visible or glint_on)
 
 
 func _world_bone(index: int) -> Vector3:
