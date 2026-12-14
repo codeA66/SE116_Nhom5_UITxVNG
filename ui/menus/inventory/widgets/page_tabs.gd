@@ -27,6 +27,9 @@ func _ready() -> void:
 	($Previous as Control).gui_input.connect(_on_side_input.bind(false))
 	($Next as Control).gui_input.connect(_on_side_input.bind(true))
 	_icons.page_requested.connect(page_requested.emit)
+	# Cảm ứng: đổi trang bằng chạm biểu tượng, ô phím hai bên thành thừa
+	TouchControls.mode_changed.connect(_apply_touch_mode)
+	_apply_touch_mode(TouchControls.is_touch_mode())
 
 
 func configure(style: InventoryStyle, previous_action: StringName, next_action: StringName) -> void:
@@ -47,6 +50,11 @@ func configure(style: InventoryStyle, previous_action: StringName, next_action: 
 	_next.visible = style.show_side_page_names
 	_previous_key.text = key_name(previous_action)
 	_next_key.text = key_name(next_action)
+
+
+func _apply_touch_mode(touch: bool) -> void:
+	_previous_key.visible = not touch
+	_next_key.visible = not touch
 
 
 ## titles / icons: tên và icon các trang đang mở được (icon có thể null); index: trang đang xem

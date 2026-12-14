@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TutorialData" format=3]
+
+[ext_resource type="Script" uid="uid://j74iydu2a0vu" path="res://resources/tutorials/tutorial_data.gd" id="1_tut"]
+
+[resource]
+script = ExtResource("1_tut")
+id = &"energy"
+title = "Năng Lượng"
+category = "Cơ Bản"
+prompt_template = "Hết năng lượng: chém trúng để nạp lại"
+summary = "Đây là thanh năng lượng. Bắn cung và dùng kỹ năng đều tốn năng lượng. Chém trúng địch bằng kiếm để nạp lại."
+order = 5
+hud_focus = &"energy"

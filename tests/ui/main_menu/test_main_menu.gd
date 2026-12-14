@@ -261,7 +261,8 @@ func _check_story_intro() -> void:
 	var backdrop: DockBackdrop = _menu.get_node("Background/MenuBackground")
 	await _wait(backdrop.flare_time + backdrop.darken_time + intro.data.fade_duration + 0.15)
 	var caption: Label = intro.get_node("Footer/Content/Caption")
-	_check(OS.has_feature("web") or SceneManager.is_zone_prefetched(SceneManager.START_ZONE), "UC7: đã yêu cầu tải Hub trong lúc đọc")
+	_check(OS.has_feature("web") or SceneManager.is_zone_prefetched(SceneManager.get_new_profile_zone()),
+		"UC7: đã yêu cầu tải khu đầu của hồ sơ mới (%s) trong lúc đọc" % SceneManager.get_new_profile_zone())
 	var skip: Button = intro.get_node("Skip")
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var use_pointer: bool = "--skip-story-last" in args

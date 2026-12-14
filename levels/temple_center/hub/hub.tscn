@@ -19,10 +19,6 @@
 [ext_resource type="PackedScene" path="res://levels/temple_center/hub/hub_scenery.tscn" id="19_scenery"]
 [ext_resource type="PackedScene" path="res://levels/_base/area_title_trigger/area_title_trigger.tscn" id="20_title"]
 [ext_resource type="Resource" path="res://resources/world/zones/hub.tres" id="21_hub"]
-[ext_resource type="PackedScene" path="res://objects/core/triggers/tutorial_trigger/tutorial_trigger.tscn" id="23_tut_trigger"]
-[ext_resource type="Resource" uid="uid://djc1eu6arm3uk" path="res://resources/tutorials/data/tut_movement.tres" id="24_tut_movement"]
-[ext_resource type="Script" uid="uid://j74iydu2a0vu" path="res://resources/tutorials/tutorial_data.gd" id="25_jxn7q"]
-[ext_resource type="Resource" uid="uid://1qcwmfithx5u" path="res://resources/tutorials/data/tut_dash.tres" id="25_tut_dash"]
 [ext_resource type="Script" path="res://objects/hub/zone_gate/password/password_unlock.gd" id="27_password"]
 [ext_resource type="PackedScene" path="res://objects/hub/zone_gate/password/password_gate.tscn" id="28_password_gate"]
 [ext_resource type="PackedScene" path="res://entities/npcs/jade_rabbit/jade_rabbit.tscn" id="29_jade_rabbit"]
@@ -183,12 +179,6 @@ trigger_size = Vector3(6, 4, 6)
 [node name="AreaTitleTrigger" parent="." unique_id=215693071 node_paths=PackedStringArray("wait_for_cutscene") instance=ExtResource("20_title")]
 area = ExtResource("21_hub")
 wait_for_cutscene = NodePath("../IntroCutscene")
-
-[node name="IntroTutorialTrigger" parent="." unique_id=836143957 node_paths=PackedStringArray("wait_for_cutscene") instance=ExtResource("23_tut_trigger")]
-tutorial = ExtResource("24_tut_movement")
-tutorials = Array[ExtResource("25_jxn7q")]([ExtResource("24_tut_movement"), ExtResource("25_tut_dash")])
-wait_for_cutscene = NodePath("../IntroCutscene")
-delay_after_cutscene = 0.0
 
 [node name="WindGuide" parent="." node_paths=PackedStringArray("intro", "rabbit") instance=ExtResource("31_guide")]
 intro = NodePath("../IntroCutscene")

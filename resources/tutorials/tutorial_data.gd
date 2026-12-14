@@ -17,10 +17,15 @@ extends Resource
 @export var prompt_template: String = ""
 ## Tóm tắt ngắn gọn dùng cho Popup nổi 1 lần trên màn hình
 @export_multiline var summary: String = ""
-## Nội dung chi tiết các phần: mảng Dictionary [{"heading": "...", "text": "...", "warning": bool}]
+## Tóm tắt khi chơi cảm ứng (trống = dùng summary). Viết khi summary nhắc phím / chuột
+@export_multiline var touch_summary: String = ""
+## Nội dung chi tiết các phần: mảng Dictionary [{"heading": "...", "text": "...", "warning": bool}].
+## Thêm khoá "touch_text" khi "text" nhắc phím / chuột: chơi cảm ứng thì hiện câu đó thay cho "text"
 @export var sections: Array[Dictionary] = []
 ## Gợi ý phím tắt ở cuối bảng (ví dụ: "[W, A, S, D] Di chuyển")
 @export var hint: String = ""
+## Gợi ý cuối bảng khi chơi cảm ứng (trống = dùng hint)
+@export var touch_hint: String = ""
 ## Câu ghi chú / mẹo nhỏ ở đáy bảng
 @export_multiline var lore: String = ""
 ## Thứ tự sắp xếp hiển thị
@@ -38,18 +43,30 @@ extends Resource
 @export_group("Màn hướng dẫn")
 ## Bật: hiện ở giữa màn hình, dừng game tới khi người chơi bấm OK (TutorialModal) thay vì gợi ý nhỏ ở góc
 @export var pause_game: bool = false
+## Khác rỗng: lúc hiện bài thì làm tối màn hình, chỉ chừa phần HUD này (khoá trong TutorialPopup.focus_targets,
+## vd. &"health", &"energy")
+@export var hud_focus: StringName = &""
 
 
-## Tạo DetailEntry để đổ sang DetailPanel của màn Tab
-func create_detail_entry() -> DetailEntry:
+## Tóm tắt theo chế độ đang chơi (touch = cảm ứng)
+func get_summary(touch: bool = false) -> String:
+	return touch_summary if touch and not touch_summary.is_empty() else summary
+
+
+## Tạo DetailEntry để đổ sang DetailPanel của màn Tab; touch = chơi cảm ứng thì lấy câu riêng cho cảm ứng
+func create_detail_entry(touch: bool = false) -> DetailEntry:
 	var entry := DetailEntry.new()
 	entry.title = title
 	entry.subtitle = tr(category).to_upper()
 	entry.art_ability = art_ability
 	entry.art_texture = art_texture if art_texture else icon
 	entry.sections = sections.duplicate(true)
+	if touch:
+		for section: Dictionary in entry.sections:
+			if section.has("touch_text"):
+				section["text"] = section["touch_text"]
 	entry.lore = lore
-	entry.hint = hint
+	entry.hint = touch_hint if touch and not touch_hint.is_empty() else hint
 	return entry
 
 

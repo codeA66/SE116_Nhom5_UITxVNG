@@ -67,3 +67,11 @@ extends Resource
 ## Chuột thật chỉ đưa về chế độ máy tính khi đã qua bấy nhiêu giây từ lần chạm cuối: trình duyệt điện thoại có thể
 ## tự phát thêm sự kiện chuột ngay sau mỗi cú chạm
 @export_range(0.0, 5.0, 0.05) var mouse_return_delay: float = 1.0
+
+
+## Nút bấm action này (null nếu bố cục không có). Gợi ý hướng dẫn dùng để vẽ đúng nút người chơi thấy trên màn
+func find_button(action: StringName) -> TouchButtonData:
+	for button: TouchButtonData in buttons:
+		if button != null and button.action == action:
+			return button
+	return null
