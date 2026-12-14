@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 
 uniform int kind = 0;
+uniform float golden_lava : hint_range(0.0, 1.0) = 0.0;
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
 varying float flame_layer;
 
@@ -22,9 +23,9 @@ float spark_noise(vec2 p) {
 }
 
 void fragment() {
-	vec3 blood = vec3(0.62, 0.012, 0.019);
-	vec3 red = vec3(1.0, 0.048, 0.027);
-	vec3 ember = vec3(1.0, 0.31, 0.078);
+	vec3 blood = mix(vec3(0.62, 0.012, 0.019), vec3(0.68, 0.16, 0.015), golden_lava);
+	vec3 red = mix(vec3(1.0, 0.048, 0.027), vec3(1.0, 0.48, 0.04), golden_lava);
+	vec3 ember = mix(vec3(1.0, 0.31, 0.078), vec3(1.0, 0.90, 0.30), golden_lava);
 	float heat = smoothstep(0.28, 1.0, progress);
 	if (flame_layer > 0.5) {
 		float angle = UV.x * 6.283185;

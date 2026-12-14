@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/combat/projectiles/chieftain_bomb_monkey/suicide_bomb_monkey.gd" id="script"]
+[ext_resource type="PackedScene" path="res://objects/combat/projectiles/enemy_throwables/banana_visual.tscn" id="banana"]
+[ext_resource type="PackedScene" path="res://objects/combat/indicators/aoe_circle_indicator.tscn" id="indicator"]
+
+[sub_resource type="SphereMesh" id="CoreSphere"]
+radius = 0.09
+height = 0.18
+radial_segments = 10
+rings = 6
+
+[node name="SuicideBombMonkey" type="Node3D"]
+script = ExtResource("script")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="MonkeyVisual" type="Node3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+
+[node name="BombPack" type="Node3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.08)
+
+[node name="BombCore" type="MeshInstance3D" parent="VisualRoot/BombPack"]
+cast_shadow = 0
+mesh = SubResource("CoreSphere")
+
+[node name="Banana" parent="VisualRoot/BombPack" instance=ExtResource("banana")]
+transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 0, 0.03, 0)
+
+[node name="AoeCircleIndicator" parent="." instance=ExtResource("indicator")]
+fill_color = Color(1, 0.14, 0.06, 0.42)
+border_color = Color(1, 0.46, 0.1, 0.95)

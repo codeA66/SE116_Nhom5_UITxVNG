@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ElephantLavaStyleData" format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/fire/elephant/phase_two/elephant_lava_style_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+pool_radius = 1.72
+trail_radius = 1.28
+trail_spacing = 0.9
+pool_lifetime = 15.0
+trail_lifetime = 11.0
+rain_pools_persist_until_next_rain = true
+ground_slow = 0.42
+burn_interval = 0.72
+burn_damage = 1
+eruption_count = 5
+trail_can_erupt = true
+auto_erupt_interval = 3.0
+auto_erupt_stagger_max = 3.0
+max_active_drops = 60
+drop_radius = 0.7
+drop_damage = 1
+rain_warning = 0.95
+eruption_distance = Vector2(3, 6.2)
+eruption_height = 3.25
+eruption_flight_time = 0.78
+eruption_stagger = 0.065
+wave_speed = 8.4
+wave_range = 17.5
+wave_width = 1.75
+wave_half_angle_degrees = 52.0
+wave_height_scale = 1.38
+molten_mode = 1.0
+crust_color = Color(0.18, 0.045, 0.02, 1)
+lava_base_color = Color(0.95, 0.18, 0.01, 1)
+lava_mid_color = Color(1, 0.46, 0.02, 1)
+lava_core_color = Color(1, 0.84, 0.14, 1)
+flow_speed = 1.15
+bubble_intensity = 0.9
+tail_width_scale = 1.55
+splash_height_scale = 1.45

@@ -10,7 +10,9 @@ const BOOTS_ICON: Texture2D = preload("res://ui/hud/icons/banana_items/banana_bo
 var _panel: PanelContainer
 var _title: Label
 var _illustration: TextureRect
+var _custom_holder: CenterContainer
 var _body: Label
+var _hint: Label
 var _player: Player
 var _opened_at: int
 var _was_paused: bool
@@ -34,20 +36,28 @@ func _ready() -> void:
 	var divider: OrnamentDivider = OrnamentDivider.new(); divider.custom_minimum_size.y = 24; divider.flourish = true; divider.color = STYLE.ornament; column.add_child(divider)
 	_illustration = TextureRect.new(); _illustration.custom_minimum_size = Vector2(0,64); _illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; column.add_child(_illustration)
+	_custom_holder = CenterContainer.new(); _custom_holder.hide(); column.add_child(_custom_holder)
 	_body = Label.new(); _body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_body.add_theme_font_size_override("font_size",STYLE.body_font+2); _body.add_theme_constant_override("line_spacing",6); column.add_child(_body)
-	var hint: Label = Label.new(); hint.text = "F  ·  Tiếp tục"; hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size",STYLE.key_font); hint.add_theme_color_override("font_color",STYLE.dim); column.add_child(hint)
+	_hint = Label.new(); _hint.text = tr("F  ·  Tiếp tục"); _hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.add_theme_font_size_override("font_size",STYLE.key_font); _hint.add_theme_color_override("font_color",STYLE.dim); column.add_child(_hint)
 	_panel.resized.connect(_center_panel); get_viewport().size_changed.connect(_layout)
 	hide(); set_process_input(false)
 
 func present(player: Player, kind: StringName) -> void:
 	if kind == &"boots": present_text(player,"GIÀY CHUỐI","Không bị trượt khi giẫm vỏ chuối. Giẫm vỏ chuối còn giúp tăng tốc chạy trong 3 giây!",BOOTS_ICON)
 
-func present_text(player: Player, heading: String, message: String, illustration: Texture2D = null) -> void:
+func present_text(player: Player, heading: String, message: String, illustration: Texture2D = null, custom_visual: Control = null) -> void:
 	if visible: return
 	_player = player; _was_paused = get_tree().paused; _was_enabled = player.controls_enabled
-	_title.text = heading; _body.text = message; _illustration.texture = illustration; _illustration.visible = illustration != null
+	_title.text = tr(heading); _body.text = tr(message); _hint.text = tr("F  ·  Tiếp tục")
+	_illustration.texture = illustration; _illustration.visible = illustration != null
+	_detach_custom_visual()
+	if is_instance_valid(custom_visual):
+		_custom_holder.add_child(custom_visual)
+		_custom_holder.show()
+	else:
+		_custom_holder.hide()
 	_opened_at = Time.get_ticks_msec(); player.set_controls_enabled(false); show(); get_tree().paused = true; set_process_input(true)
 	_layout(); _layout.call_deferred()
 	_panel.modulate.a = 0; create_tween().tween_property(_panel,"modulate:a",1.0,STYLE.open_time)
@@ -68,10 +78,18 @@ func _input(event: InputEvent) -> void:
 
 func close() -> void:
 	if not visible: return
+	_detach_custom_visual()
 	hide(); set_process_input(false); get_tree().paused = _was_paused
 	get_tree().create_timer(0.1).timeout.connect(func() -> void:
 		if is_instance_valid(_player): _player.set_controls_enabled(_was_enabled))
 	dismissed.emit()
+
+func _detach_custom_visual() -> void:
+	if _custom_holder == null:
+		return
+	for child: Node in _custom_holder.get_children():
+		_custom_holder.remove_child(child)
+	_custom_holder.hide()
 
 func _exit_tree() -> void:
 	if visible and is_instance_valid(get_tree()): get_tree().paused = _was_paused

@@ -26,6 +26,9 @@ var _current: int = 0
 var _listening: KeybindRow
 var _description: Label
 var _last_row: SettingRow
+var _tab_time: float = 0.0
+var _tab_travel: float = 0.0
+var _tab_tween: Tween
 
 
 func _ready() -> void:
@@ -81,7 +84,22 @@ func _input(event: InputEvent) -> void:
 
 ## Đưa con trỏ vào khung (mục đầu tiên)
 func focus_default() -> void:
-	_tabs[_current].grab_focus()
+	get_active_tab().grab_focus()
+
+
+func get_active_tab() -> MenuItem:
+	return _tabs[_current]
+
+
+## Mặc định tắt để menu tạm dừng và túi đồ giữ cách đổi thẻ cũ.
+func set_tab_motion(duration: float, travel: float) -> void:
+	_tab_time = duration
+	_tab_travel = travel
+	# Hàng phím có thể gần tab Điều khiển hơn tab Ngôn ngữ khi Godot tự dò hướng.
+	for index: int in _tabs.size():
+		var tab: MenuItem = _tabs[index]
+		tab.focus_neighbor_left = tab.get_path_to(_tabs[maxi(0, index - 1)])
+		tab.focus_neighbor_right = tab.get_path_to(_tabs[mini(_tabs.size() - 1, index + 1)])
 
 
 ## Esc khi đang ở khung. true = khung đã xử lý (huỷ chờ phím), nơi chứa không đóng
@@ -97,11 +115,22 @@ func is_listening() -> bool:
 
 
 func _show_category(index: int) -> void:
+	var direction: int = signi(index - _current)
 	if index != _current:
 		sound_requested.emit(&"move")
+		if _tab_tween:
+			_tab_tween.kill()
+			_pages[_current].modulate.a = 1.0
+			_pages[_current].position.x = 0.0
 	_current = index
 	for i in _pages.size():
 		_pages[i].visible = i == index
+	if direction != 0 and _tab_time > 0.0:
+		var page: VBoxContainer = _pages[index]
+		page.modulate.a = 0.12
+		_tab_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		_tab_tween.tween_property(page, ^"modulate:a", 1.0, _tab_time)
+		_tab_tween.tween_property(page, ^"position:x", 0.0, _tab_time).from(direction * _tab_travel)
 	_description.text = ""
 	_link_focus(index)
 

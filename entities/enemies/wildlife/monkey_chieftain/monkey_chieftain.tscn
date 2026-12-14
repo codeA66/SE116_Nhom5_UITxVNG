@@ -15,6 +15,10 @@
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/skills/abilities/chieftain_boulder_emitter.gd" id="boulder_emitter"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/skills/states/chieftain_boulder_throw.gd" id="boulder_state"]
 [ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/monkey_chieftain/animations/boulder_throw.tres" id="boulder_anim"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/monkey_chieftain/animations/chieftain_extra.tres" id="chieftain_extra_anim"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/skills/states/chieftain_dead.gd" id="chieftain_dead"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/skills/states/chieftain_bomb_throw.gd" id="bomb_throw_state"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/skills/abilities/chieftain_bomb_emitter.gd" id="bomb_emitter"]
 [ext_resource type="Resource" path="res://resources/enemies/loot/drop_large.tres" id="jade_loot_large"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/skills/states/chieftain_introduction.gd" id="introduction"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/abilities/chieftain_peel_boost.gd" id="peel_boost"]
@@ -23,6 +27,8 @@
 [ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/monkey_chieftain/monkey_chieftain_sfx.tres" id="sfx_set"]
 [ext_resource type="Script" path="res://components/feedback/player_juice/boss_music/boss_music_component.gd" id="music_comp"]
 [ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/monkey_chieftain/monkey_chieftain_music.tres" id="music_set"]
+[ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_cracks_component.gd" id="cracks_comp"]
+[ext_resource type="Resource" path="res://resources/feedback/boss_damage_cracks/monkey_chieftain_cracks.tres" id="cracks_profile"]
 [sub_resource type="CapsuleShape3D" id="Body"]
 resource_local_to_scene = true
 radius = 0.576
@@ -56,7 +62,8 @@ shape = SubResource("Hit")
 callback_mode_process = 0
 libraries = {
 &"": ExtResource("anim0"),
-&"Boulder": ExtResource("boulder_anim")
+&"Boulder": ExtResource("boulder_anim"),
+&"Extra": ExtResource("chieftain_extra_anim")
 }
 [node name="CollisionShape3D" parent="HurtboxComponent" index="0"]
 position = Vector3(0, 1.41, 0)
@@ -87,11 +94,24 @@ script = ExtResource("slam_vfx")
 script = ExtResource("leap_attack")
 [node name="BoulderThrow" type="Node" parent="StateMachine"]
 script = ExtResource("boulder_state")
+
+[node name="BombMonkeyThrow" type="Node" parent="StateMachine"]
+script = ExtResource("bomb_throw_state")
+
+[node name="Dead" parent="StateMachine"]
+script = ExtResource("chieftain_dead")
+
 [node name="BoulderEmitter" type="Node3D" parent="."]
 script = ExtResource("boulder_emitter")
 
+[node name="BombMonkeyEmitter" type="Node3D" parent="."]
+script = ExtResource("bomb_emitter")
+
 [node name="LootDropComponent" parent="."]
 drop_table = ExtResource("jade_loot_large")
+
+[node name="DeathEffectComponent" parent="."]
+script = null
 
 
 [node name="Introduction" type="Node" parent="StateMachine"]
@@ -117,3 +137,7 @@ panning_strength = 0.65
 [node name="BossMusicComponent" type="Node" parent="."]
 script = ExtResource("music_comp")
 music_set = ExtResource("music_set")
+
+[node name="BossDamageCracks" type="Node" parent="."]
+script = ExtResource("cracks_comp")
+profile = ExtResource("cracks_profile")

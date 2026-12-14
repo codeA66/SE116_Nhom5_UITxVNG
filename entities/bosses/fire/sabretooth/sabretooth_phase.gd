@@ -31,8 +31,10 @@ var _flames: Array[MeshInstance3D]
 var _original_materials: Array[Material]
 var _skins: Array[ShaderMaterial]
 var _preview_library := AnimationLibrary.new()
+var _last_crack_phase: int = -1
 
 @onready var _light: OmniLight3D = $Firelight
+@onready var _damage_cracks: BossDamageCracksComponent = get_parent().get_node_or_null(^"BossDamageCracks") as BossDamageCracksComponent
 @onready var _embers: CPUParticles3D = $Embers
 @onready var _motion: SabretoothMotion = $"../Motion"
 @onready var _fire_vfx: SabretoothFireVfx = $"../FireVfx"
@@ -119,6 +121,8 @@ func show_phase_one_form() -> void:
 
 func begin_revert_to_phase_one() -> void:
 	# Chuẩn bị tan biến hiệu ứng lửa Phase 2 từ trên đỉnh đầu xuống chân đồng thời trong lúc hổ ngã gục.
+	if _damage_cracks != null:
+		_damage_cracks.set_suppressed(true)
 	var ground := global_position.y
 	for material: ShaderMaterial in _skins:
 		material.set_shader_parameter(&"rise_origin", ground)
@@ -151,6 +155,8 @@ func set_revert_progress(progress: float, head_world: Vector3 = Vector3.INF) -> 
 
 
 func dissolve_finale(progress: float) -> void:
+	if progress > 0.001 and _damage_cracks != null:
+		_damage_cracks.set_suppressed(true)
 	_skins[2].set_shader_parameter(&"dissolve", progress)
 	_skins[3].set_shader_parameter(&"dissolve", progress)
 	_fire_vfx.set_tail_dissolve(progress)
@@ -199,6 +205,8 @@ func cancel_preview() -> void:
 
 func _start_roar() -> void:
 	_roaring = true
+	if _damage_cracks != null:
+		_damage_cracks.set_suppressed(true)
 	var ground := global_position.y
 	for material: ShaderMaterial in _skins:
 		material.set_shader_parameter(&"rise_origin", ground)
@@ -245,6 +253,13 @@ func _set_form(flame: bool) -> void:
 	_light.light_energy = 0.68
 	_embers.emitting = flame
 	_sync_flame_body_audio(flame)
+	if is_node_ready() and _damage_cracks != null:
+		var crack_phase: int = 1 if flame else 0
+		if _last_crack_phase != crack_phase:
+			_last_crack_phase = crack_phase
+			_damage_cracks.set_phase_index(crack_phase)
+		else:
+			_damage_cracks.set_suppressed(false)
 
 
 func _sync_flame_body_audio(active: bool) -> void:

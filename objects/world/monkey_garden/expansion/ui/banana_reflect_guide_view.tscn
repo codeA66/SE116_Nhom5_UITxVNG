@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/world/monkey_garden/expansion/ui/banana_reflect_guide_view.gd" id="1_view"]
+
+[node name="BananaReflectGuideView" type="Control"]
+custom_minimum_size = Vector2(520, 210)
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_view")

@@ -47,7 +47,9 @@ func get_display_text() -> String:
 
 
 func get_marker_position() -> Vector3:
-	if marker_target == null or not is_instance_valid(marker_target) or marker_target.is_queued_for_deletion():
+	# Lúc rời khu, mục tiêu có thể đã ra khỏi cây trước khi bị giải phóng: đọc global_position lúc đó báo lỗi engine
+	if marker_target == null or not is_instance_valid(marker_target) or marker_target.is_queued_for_deletion() \
+			or not marker_target.is_inside_tree():
 		return Vector3.INF
 	return marker_target.global_position + Vector3.UP * marker_height
 

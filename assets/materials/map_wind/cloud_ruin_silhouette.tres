@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/environment/sky/cloud_ruin_silhouette.gdshader" id="1_shader"]
+
+[resource]
+render_priority = -1
+shader = ExtResource("1_shader")
+shader_parameter/shadow_color = Color(0.2, 0.35, 0.46, 1)
+shader_parameter/lit_color = Color(0.41, 0.58, 0.67, 1)
+shader_parameter/sun_rim_color = Color(0.9, 0.95, 0.9, 1)
+shader_parameter/cloud_mist_color = Color(0.79, 0.89, 0.92, 1)
+shader_parameter/horizon_mist_color = Color(0.64, 0.8, 0.86, 1)
+shader_parameter/sun_direction = Vector3(0.45, 0.74, 0.5)
+shader_parameter/cloud_y = -4.0
+shader_parameter/height_fade_span = 9.0
+shader_parameter/dist_fade_start = 46.0
+shader_parameter/dist_fade_end = 185.0
+shader_parameter/bob_speed = 0.45
+shader_parameter/base_bob_amp = 0.34
+shader_parameter/mist_wave_speed = 0.45

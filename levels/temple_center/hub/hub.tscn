@@ -19,8 +19,6 @@
 [ext_resource type="PackedScene" path="res://levels/temple_center/hub/hub_scenery.tscn" id="19_scenery"]
 [ext_resource type="PackedScene" path="res://levels/_base/area_title_trigger/area_title_trigger.tscn" id="20_title"]
 [ext_resource type="Resource" path="res://resources/world/zones/hub.tres" id="21_hub"]
-[ext_resource type="Script" path="res://objects/hub/zone_gate/password/password_unlock.gd" id="27_password"]
-[ext_resource type="PackedScene" path="res://objects/hub/zone_gate/password/password_gate.tscn" id="28_password_gate"]
 [ext_resource type="PackedScene" path="res://entities/npcs/jade_rabbit/jade_rabbit.tscn" id="29_jade_rabbit"]
 [ext_resource type="Resource" path="res://resources/vfx/shader_warmup_hub.tres" id="30_warmup"]
 
@@ -29,11 +27,6 @@
 script = ExtResource("12_cleared")
 zones = Array[ExtResource("14_zdata")]([ExtResource("7_wind")])
 hint = "Đánh bại boss Khu Gió"
-
-[sub_resource type="Resource" id="FireAccess"]
-script = ExtResource("27_password")
-access_id = &"tester_fire"
-password_sha256 = "b0039b4ce3ad1e007b309c0baec8dbbd261b6b5353a6fe006a02b43bb9094852"
 
 [sub_resource type="Resource" id="AfterFire"]
 script = ExtResource("12_cleared")
@@ -74,14 +67,9 @@ portal_id = &"wind_gate"
 [node name="FireGate" parent="Gates" instance=ExtResource("3_gate")]
 transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 19.587, 0, -19.587)
 zone = ExtResource("8_fire")
-conditions = Array[ExtResource("13_cond")]([SubResource("AfterWind"), SubResource("FireAccess")])
+conditions = Array[ExtResource("13_cond")]([SubResource("AfterWind")])
 
 
-[node name="PasswordGate" parent="Gates/FireGate" node_paths=PackedStringArray("gate") instance=ExtResource("28_password_gate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
-gate = NodePath("..")
-condition = SubResource("FireAccess")
-title_text = "Nhập mật khẩu để vào Khu Lửa"
 [node name="IceGate" parent="Gates" instance=ExtResource("3_gate")]
 transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, 19.587, 0, 19.587)
 zone = ExtResource("9_ice")

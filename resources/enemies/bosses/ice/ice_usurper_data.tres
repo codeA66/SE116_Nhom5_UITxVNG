@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="WildEnemyData" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/wild_enemy_data.gd" id="data"]
+[ext_resource type="Script" path="res://entities/_base/movement_stats.gd" id="movement"]
+[ext_resource type="Script" path="res://entities/bosses/fire/combat/fire_boss_strike.gd" id="strike"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/skills/enemy_skill_data.gd" id="skill"]
+
+[sub_resource type="Resource" id="Motion"]
+script = ExtResource("movement")
+max_speed = 5.4
+
+[sub_resource type="Resource" id="Skill_Claw"]
+script = ExtResource("strike")
+skill_id = &"claw_swipe"
+cooldown = 2.2
+minimum_range = 0.0
+maximum_range = 6.2
+windup_end = 0.52
+track_during_windup = true
+hitbox_center = Vector3(0, 1.5, 3.6)
+hitbox_size = Vector3(4.8, 2.8, 4.0)
+automatic = true
+animation = &"attackHand"
+anim_speed = 1.1
+damage = 2
+knockback = 7.5
+active_start = 0.56
+active_end = 1.05
+duration = 2.05
+
+[sub_resource type="Resource" id="Skill_Bite"]
+script = ExtResource("strike")
+skill_id = &"frost_bite"
+cooldown = 2.0
+minimum_range = 0.0
+maximum_range = 5.4
+windup_end = 0.25
+track_during_windup = true
+hitbox_center = Vector3(0, 1.4, 3.8)
+hitbox_size = Vector3(3.8, 2.6, 4.4)
+automatic = true
+animation = &"attackMouth"
+anim_speed = 1.0
+damage = 2
+knockback = 6.5
+active_start = 0.28
+active_end = 0.58
+duration = 0.90
+lunge_speed = 5.5
+lunge_time = 0.24
+
+[sub_resource type="Resource" id="Skill_Breath"]
+script = ExtResource("strike")
+skill_id = &"frost_breath"
+cooldown = 4.5
+minimum_range = 3.2
+maximum_range = 9.0
+windup_end = 0.58
+track_during_windup = true
+hitbox_center = Vector3(0, 1.5, 5.2)
+hitbox_size = Vector3(4.6, 3.0, 6.8)
+automatic = true
+animation = &"attackFlame"
+anim_speed = 1.0
+damage = 3
+knockback = 8.0
+active_start = 0.64
+active_end = 1.45
+duration = 2.05
+
+[resource]
+script = ExtResource("data")
+idle_animation = &"idle01"
+walk_animation = &"Walk"
+run_animation = &"Run"
+hurt_animation = &"getHit"
+death_animation = &"Die"
+skills = Array[ExtResource("skill")]([SubResource("Skill_Claw"), SubResource("Skill_Bite"), SubResource("Skill_Breath")])
+approach_stop_distance = 4.2
+display_name = "Rồng Băng Krymvar"
+max_health = 60
+movement = SubResource("Motion")
+detect_range = 48.0
+lose_range = 65.0
+leash_range = 65.0
+attack_range = 7.5
+hitbox_reach = 4.5
+attack_cooldown = 1.15
+patrol_radius = 0.0
+stagger_on_hit = false
+wind_multiplier = 0.0
+stagger_on_wind = false

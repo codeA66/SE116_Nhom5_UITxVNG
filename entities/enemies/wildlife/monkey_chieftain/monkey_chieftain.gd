@@ -5,9 +5,11 @@ extends WildEnemy
 @export var battlecry_duration: float = 10.0
 @export var battlecry_cooldown: float = 20.0
 @export var display_minimum_gap: float = 6.0
+@export var skill_rotation: Array[StringName] = [&"leap_claw", &"boulder_throw", &"bomb_monkey_throw"]
+
 var _battlecry_left: float = 0.0
 var _display_gap_left: float = 0.0
-var _next_boulder: bool = false
+var _rotation_index: int = 0
 var _display_elapsed: float = 0.0
 var _buff_applied: bool = false
 @onready var peel_boost: ChieftainPeelBoost = $PeelResponse
@@ -15,6 +17,7 @@ var _buff_applied: bool = false
 @onready var sfx: ActionSfxComponent = get_node_or_null(^"ActionSfxComponent") as ActionSfxComponent
 @onready var boss_music: BossMusicComponent = get_node_or_null(^"BossMusicComponent") as BossMusicComponent
 @onready var _boulder_emitter: ChieftainBoulderEmitter = get_node_or_null(^"BoulderEmitter") as ChieftainBoulderEmitter
+@onready var _bomb_emitter: ChieftainBombEmitter = get_node_or_null(^"BombMonkeyEmitter") as ChieftainBombEmitter
 
 func _ready() -> void:
 	super()
@@ -85,16 +88,23 @@ func complete_introduction() -> void:
 	_display_gap_left = maxf(_display_gap_left, display_minimum_gap)
 
 func choose_skill() -> EnemySkillData:
-	var desired: StringName = &"boulder_throw" if _next_boulder else &"leap_claw"
+	if skill_rotation.is_empty():
+		return null
+	var desired: StringName = skill_rotation[_rotation_index % skill_rotation.size()]
 	for skill: EnemySkillData in wildlife.skills:
-		if skill.skill_id != desired or not skill_ready(skill): continue
-		if desired == &"leap_claw" and not pathfinder.clear_attack_path(): continue
+		if skill.skill_id != desired or not skill_ready(skill):
+			continue
+		if desired == &"leap_claw" and not pathfinder.clear_attack_path():
+			continue
 		return skill
-	# Chờ tới tầm nhảy thay vì lặp mãi đòn ném khi đang luân phiên.
+	# Chờ tới tầm của đòn đang tới lượt thay vì spam mãi đòn đánh xa.
 	return null
 
 func complete_skill(skill: EnemySkillData, completed: bool, cooldown_started: bool = false) -> void:
-	if completed: _next_boulder = skill.skill_id == &"leap_claw"
+	if completed and skill != null and not skill_rotation.is_empty():
+		var idx: int = skill_rotation.find(skill.skill_id)
+		if idx >= 0:
+			_rotation_index = (idx + 1) % skill_rotation.size()
 	super(skill, completed, cooldown_started)
 
 func alert_pending() -> bool:
@@ -160,5 +170,12 @@ func _on_chieftain_damaged(_amount: int) -> void:
 
 
 func _on_chieftain_died(_enemy: Enemy) -> void:
+	if _bomb_emitter != null:
+		_bomb_emitter.cancel_active()
 	stop_boss_music()
 	play_sfx(&"death_collapse", 0.0, 1.0, 0.0, false)
+
+
+func can_sleep_offscreen() -> bool:
+	# Không cho xác Vua Khỉ bị đóng băng giữa pha ngã / giữ collider 3 giây khi ra khỏi khung hình.
+	return false if is_dead() else super()

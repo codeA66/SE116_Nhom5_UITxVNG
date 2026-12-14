@@ -56,7 +56,7 @@ func slash(at: Vector3, direction: Vector3, speed: float) -> void:
 	_arc_distance = 0.0
 	_seed_index = 0
 	var data := _field.profile
-	_arc_gold_goal = _field.scaled_gold_count(data.arc_gold_count)
+	_arc_gold_goal = _field.select_gold_count(data.arc_gold_count, data.p2_arc_gold_count)
 	_arc_fx = _field.effect(
 		PyralonFireFx.Kind.ARC,
 		_center + Vector3.UP * 0.75,
@@ -167,10 +167,11 @@ func _step_arc(delta: float) -> void:
 	if is_instance_valid(_arc_fx):
 		_arc_fx.set_pose(_center + level, _heading)
 
-	var seed_step := profile.arc_range / maxi(1, _arc_gold_goal)
-	if _seed_index < _arc_gold_goal and _arc_distance >= seed_step * (_seed_index + 0.5):
-		_drop_seed(basis.x)
-		_seed_index += 1
+	if _arc_gold_goal > 0:
+		var seed_step := profile.arc_range / float(_arc_gold_goal)
+		while _seed_index < _arc_gold_goal and _arc_distance >= seed_step * (_seed_index + 0.5):
+			_drop_seed(basis.x)
+			_seed_index += 1
 
 
 func _begin_wall_press(wall_hit: Dictionary) -> void:

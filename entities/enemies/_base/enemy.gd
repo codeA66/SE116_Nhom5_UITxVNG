@@ -52,6 +52,7 @@ var _attack_cooldown_left: float = 0.0
 var _flash_tween: Tween
 var _area_speed_factors: Dictionary[Node, float] = {}
 var _area_speed_factor: float = 1.0
+var _persistent_overlay_hook: Callable = Callable()
 
 @onready var hitbox: HitboxComponent = $Model/Hitbox
 @onready var health: HealthComponent = $HealthComponent
@@ -234,7 +235,7 @@ func freeze(duration: float) -> bool:
 
 
 func is_frozen() -> bool:
-	return state_machine.current_state != null and state_machine.current_state.name == EnemyState.FROZEN
+	return state_machine != null and state_machine.current_state != null and state_machine.current_state.name == EnemyState.FROZEN
 
 
 ## Ngủ yên (đứng sẵn trong phòng, trận chưa bắt đầu): tắt cảm biến nên không tự lao vào player.
@@ -337,9 +338,27 @@ func _flash_hit() -> void:
 	_flash_tween.tween_callback(_set_overlay.bind(null))
 
 
-## mat = null: trả về lớp phủ thường trực (viền, nếu có)
+## Đăng ký callback vẽ lớp phủ thường trực (vd vệt nứt máu boss) để hit flash luôn trả về đúng trạng thái hiện tại.
+func set_persistent_overlay_hook(hook: Callable) -> void:
+	_persistent_overlay_hook = hook
+	refresh_persistent_overlay()
+
+
+func refresh_persistent_overlay() -> void:
+	_set_overlay(null)
+
+
+## mat = null: trả về lớp phủ thường trực (viền hoặc hook nứt máu, nếu có)
 func _set_overlay(mat: Material) -> void:
 	if mat == null:
-		mat = frozen_material if frozen_material and is_frozen() else outline_material
+		if frozen_material and is_frozen():
+			mat = frozen_material
+		elif _persistent_overlay_hook.is_valid():
+			_persistent_overlay_hook.call(outline_material)
+			return
+		else:
+			mat = outline_material
+	if model == null:
+		return
 	for node in model.find_children("*", "GeometryInstance3D", true, false):
 		(node as GeometryInstance3D).material_overlay = mat

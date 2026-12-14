@@ -15,6 +15,7 @@ func _ready() -> void:
 	training.focus_mode = Control.FOCUS_NONE
 	training.button_pressed = training_mode
 	training.toggled.connect(_set_training)
+	training.visible = false
 	player.health.damaged.connect(_on_damaged)
 	player.health.heal_full.call_deferred()
 	# Chạy trước khi báo zone_ready để màn hình sáng lên ngay vào góc quay giới thiệu rồng trên cao.
@@ -47,6 +48,10 @@ func _enter_arena() -> void:
 
 func _set_training(enabled: bool) -> void:
 	training_mode = enabled
+	if is_instance_valid(training):
+		training.set_pressed_no_signal(enabled)
+	if boss_lab != null and boss_lab.has_method(&"set_training_mode"):
+		boss_lab.call(&"set_training_mode", enabled)
 	if enabled:
 		player.health.heal_full()
 

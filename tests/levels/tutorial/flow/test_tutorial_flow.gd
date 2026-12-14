@@ -74,6 +74,9 @@ func _run() -> void:
 	await _walk_to(Vector3(0, 0, -7.5))
 	await _walk_to(Vector3(-2.5, 0, -9.0))
 	_check(track.get_current().name == &"TakeSword" and track.get_marker().visible, "TC10 mục tiêu nhặt kiếm có mũi tên")
+	# Mũi tên dạng chữ "▼" mất trên web (font mặc định thiếu ký tự, web không mượn được font máy): phải là khối 3D
+	var marker: Node3D = track.get_marker()
+	_check(marker is MeshInstance3D and (marker as MeshInstance3D).mesh != null, "TC10 mũi tên là khối 3D, không phụ thuộc font")
 	await _press(&"interact")
 	await _wait(2.5)
 	_check(GameState.get_weapon_in_slot(WeaponData.Slot.SWORD) != null, "TC03 nhặt được kiếm")

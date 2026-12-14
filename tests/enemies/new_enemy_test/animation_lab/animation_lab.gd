@@ -4,6 +4,7 @@ extends Node3D
 const SPAWN_ACTION := &"lab_spawn_menu"
 const CLIP_ACTION := &"lab_clip_menu"
 const PHYSICS_DRAIN := preload("res://ui/transition/scene_physics_drain.gd")
+const FREE_CHARM_STATION := preload("res://tests/enemies/new_enemy_test/animation_lab/free_charm_station.gd")
 const BOX_EDGES := [0, 1, 0, 2, 0, 4, 1, 3, 1, 5, 2, 3, 2, 6, 3, 7, 4, 5, 4, 6, 5, 7, 6, 7]
 
 @export var player: Player
@@ -16,6 +17,8 @@ const BOX_EDGES := [0, 1, 0, 2, 0, 4, 1, 3, 1, 5, 2, 3, 2, 6, 3, 7, 4, 5, 4, 6, 
 ## Cho phép đặt điểm sinh quái và điểm đứng bên ngoài cây AnimationLab.
 @export var spawn_point_override: Marker3D
 @export var arrival_override: Marker3D
+## Cho phép chỉnh bùa (Charm) trong túi đồ ở bất cứ đâu trong phòng thử này (không cần checkpoint).
+@export var allow_free_charm_edit: bool = true
 
 var inside: bool = false
 var _controlled: Enemy
@@ -47,6 +50,10 @@ var _exit: InteractableComponent
 
 
 func _ready() -> void:
+	if allow_free_charm_edit and get_node_or_null(^"FreeCharmStation") == null:
+		var station: Node = FREE_CHARM_STATION.new()
+		station.name = &"FreeCharmStation"
+		add_child(station)
 	_spawn_point = spawn_point_override if spawn_point_override != null else get_node_or_null("EnemySpawn") as Marker3D
 	_arrival = arrival_override if arrival_override != null else get_node_or_null("Arrival") as Marker3D
 	_exit = get_node_or_null("ReturnPillar/InteractableComponent") as InteractableComponent
@@ -62,8 +69,12 @@ func _ready() -> void:
 	_menu.move_selected.connect(_play_move)
 	_menu.preview_pause_requested.connect(_toggle_preview_pause)
 	_menu.ai_changed.connect(_set_ai)
+	_menu.training_toggled.connect(_on_training_toggled)
 	_menu.dismissed.connect(_close_catalog)
 	_menu.shortcut_input.connect(handle_menu_input)
+	var host := get_parent()
+	if host != null and &"training_mode" in host:
+		_menu.set_training_mode(bool(host.get(&"training_mode")))
 	if player != null:
 		_menu.animation_hovered.connect(player.set_attack_blocked_by_ui)
 	set_physics_process(false)
@@ -117,6 +128,17 @@ func handle_menu_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(CLIP_ACTION) and not get_tree().paused:
 		_menu.toggle_clips()
 		get_viewport().set_input_as_handled()
+
+
+func set_training_mode(enabled: bool) -> void:
+	if is_instance_valid(_menu):
+		_menu.set_training_mode(enabled)
+
+
+func _on_training_toggled(enabled: bool) -> void:
+	var host := get_parent()
+	if host != null and host.has_method(&"_set_training"):
+		host.call(&"_set_training", enabled)
 
 
 func _register_test_action(action: StringName, key: Key) -> void:
@@ -241,6 +263,7 @@ func _replace_enemy(scene: PackedScene) -> void:
 			if elephant.phase:
 				elephant.phase.finished.connect(_on_manual_intro_finished)
 				_menu.add_move(ElephantPhase.MOVE_ID, ElephantPhase.MOVE_TITLE)
+				_menu.add_move(&"elephant_toggle_phase_two", "P2 · Bật / Tắt nhanh Phase 2")
 		var phase := _controlled.get_node_or_null("Phase") as SabretoothPhase
 		if phase:
 			phase.finished.connect(_on_manual_intro_finished)
@@ -681,6 +704,11 @@ func _play_move(id: StringName, title: String) -> void:
 		return
 	if id == ElephantPhase.MOVE_ID and elephant.phase:
 		elephant.phase.preview(player)
+		return
+	if id == &"elephant_toggle_phase_two":
+		var next_p2 := elephant.phase != null and not elephant.phase.is_in_phase_two
+		elephant.set_phase_two_instant(next_p2)
+		_menu.set_playing(&"Phase 2 (Dung nham vàng-cam)" if next_p2 else &"Phase 1")
 		return
 	for skill: EnemySkillData in elephant.wildlife.skills:
 		if skill.skill_id == id:

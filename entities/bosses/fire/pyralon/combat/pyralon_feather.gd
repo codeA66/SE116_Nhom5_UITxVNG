@@ -51,6 +51,7 @@ var _base: Vector3
 var _floor_y: float
 var _last_floor_sample: Vector3
 var _age: float
+var _bob_time: float
 var _lifetime: float
 var _deadline: float
 var _warning_duration: float = 0.50
@@ -128,6 +129,7 @@ func setup(field: PyralonField, target: Node3D, at: Vector3, gold: bool, crimson
 	_gold = gold
 	_crimson = crimson and not gold
 	_age = 0.0
+	_bob_time = 0.0
 	_lifetime = 0.0
 	_tumble = 0.0
 	_queued = false
@@ -284,8 +286,10 @@ func chase() -> void:
 	_base.y = _floor_y + _data.gold_hover_height
 	mode = Mode.CHASE
 	_age = 0.0
-	_deadline = _data.gold_chase_time
+	_deadline = maxf(_data.gold_chase_time, 0.0)
 	_warning_duration = _data.gold_warning_time
+	_ring.visible = false
+	_halo.scale = Vector3.ONE
 	_blade.material_override = _gold_hot_material
 	_fire_mat.set_shader_parameter(&"heat", 0.48)
 	_field.command_feather_flash(global_position)
@@ -305,11 +309,7 @@ func trigger_domino(delay: float, warn_time: float) -> void:
 	_age = 0.0
 	_blade.material_override = _gold_hot_material
 	if _domino_delay <= 0.01:
-		mode = Mode.WARNING
-		_deadline = _warning_duration
-		_field.command_feather_flash(global_position)
-		if _field.actor != null:
-			_field.actor.play_sfx_at(&"gold_warn", global_position, 0.0, 1.0, 0.14)
+		_enter_warning(_warning_duration, true)
 	else:
 		mode = Mode.DOMINO_WAIT
 		_fire_mat.set_shader_parameter(&"heat", 0.34)
@@ -466,6 +466,7 @@ func _step_drop(delta: float) -> void:
 
 
 func _step_gold(delta: float) -> void:
+	_bob_time += delta
 	if mode == Mode.HOVER:
 		_lifetime += delta
 		if _lifetime >= _data.gold_lifetime:
@@ -474,28 +475,34 @@ func _step_gold(delta: float) -> void:
 	var to_target := Vector3.INF
 	if is_instance_valid(_target):
 		to_target = _target.global_position - _base
-	var near := absf(to_target.y) <= 1.65 and to_target.slide(Vector3.UP).length_squared() <= _data.gold_trigger_range ** 2.0
+	var near := _is_in_trigger_range(to_target)
 	if mode == Mode.HOVER and near:
-		mode = Mode.WARNING
-		_age = 0.0
-		_warning_duration = _data.gold_hover_warning_time
-		_deadline = _warning_duration
-		_blade.material_override = _gold_hot_material
-		if _field.actor != null:
-			_field.actor.play_sfx_at(&"gold_warn", global_position, 0.0, 1.0, 0.14)
-	elif mode == Mode.CHASE and near:
-		mode = Mode.WARNING
-		_warning_duration = _data.gold_warning_time
-		_deadline = minf(_deadline, _age + _warning_duration)
-		_blade.material_override = _gold_hot_material
-		if _field.actor != null:
-			_field.actor.play_sfx_at(&"gold_warn", global_position, 0.0, 1.0, 0.14)
+		_enter_warning(_data.gold_hover_warning_time)
+	elif mode == Mode.CHASE and (near or _age >= _deadline):
+		_enter_warning(_data.gold_warning_time)
 
-	var drift := Vector3(sin(_age * 1.5 + _phase), 0.0, cos(_age * 1.8 + _phase)) * 0.28
-	if mode == Mode.CHASE and to_target.is_finite():
-		var chase_spd := _data.gold_chase_speed * (_data.p2_gold_chase_mult if _field.is_phase_two() else 1.0)
-		drift += to_target.slide(Vector3.UP).normalized() * chase_spd
-	_base = _shove(_base, (drift + _wind) * delta)
+	var move := Vector3.ZERO
+	if mode == Mode.CHASE:
+		if to_target.is_finite():
+			var flat := to_target.slide(Vector3.UP)
+			var dist := flat.length()
+			var chase_spd := _data.gold_chase_speed * (_data.p2_gold_chase_mult if _field.is_phase_two() else 1.0)
+			var max_step := chase_spd * delta
+			# Dừng ngay rìa tầm kích nổ trong tick chạm tới để lông không lao lố rồi mới bắt đầu đếm nổ.
+			var trigger_edge := maxf(0.0, _data.gold_trigger_range - 0.02)
+			var stop_gap := maxf(0.0, dist - trigger_edge)
+			var step := minf(max_step, stop_gap) if absf(to_target.y) <= 1.65 else max_step
+			if dist > 0.0001 and step > 0.0:
+				move = (flat / dist) * step
+	elif mode != Mode.WARNING:
+		move = Vector3(sin(_bob_time * 1.5 + _phase), 0.0, cos(_bob_time * 1.8 + _phase)) * 0.28 * delta
+
+	_base = _shove(_base, move + _wind * delta)
+	if mode == Mode.CHASE and is_instance_valid(_target):
+		to_target = _target.global_position - _base
+		if _is_in_trigger_range(to_target):
+			_enter_warning(_data.gold_warning_time)
+
 	var wind_speed := _wind.length()
 	if wind_speed > 0.2:
 		_tumble += wind_speed * 0.95 * delta
@@ -504,38 +511,34 @@ func _step_gold(delta: float) -> void:
 		_floor_y = _field.floor_at(_base).y
 		_last_floor_sample = _base
 		_base.y = _floor_y + _data.gold_hover_height
-	global_position = _base + Vector3.UP * (sin(_age * 3.4 + _phase) * 0.13)
+	global_position = _base + Vector3.UP * (sin(_bob_time * 3.4 + _phase) * 0.13)
 
 	# Lông vàng lơ lửng hơi nghiêng để lộ silhouette cánh rõ ở camera cao, lộn mạnh khi gặp gió E.
 	var wind_tumble := clampf(wind_speed / 10.0, 0.0, 1.0)
-	var pitch := 1.18 + 0.18 * sin(_age * 2.5 + _phase) + sin(_tumble * 3.2) * 0.85 * wind_tumble
-	var yaw := _phase + _age * 0.95 + _tumble * 1.25
-	var roll := 0.22 * sin(_age * 3.1) + cos(_tumble * 2.6) * 0.75 * wind_tumble
+	var pitch := 1.18 + 0.18 * sin(_bob_time * 2.5 + _phase) + sin(_tumble * 3.2) * 0.85 * wind_tumble
+	var yaw := _phase + _bob_time * 0.95 + _tumble * 1.25
+	var roll := 0.22 * sin(_bob_time * 3.1) + cos(_tumble * 2.6) * 0.75 * wind_tumble
 	_visual.rotation = Vector3(pitch, yaw, roll)
 
 	if mode == Mode.DOMINO_WAIT:
 		var wait_ratio := clampf(_age / maxf(_domino_delay, 0.01), 0.0, 1.0)
 		_fire_mat.set_shader_parameter(&"heat", lerpf(0.28, 0.62, wait_ratio))
 		if _age >= _domino_delay:
-			mode = Mode.WARNING
-			_age = 0.0
-			_deadline = _warning_duration
-			_field.command_feather_flash(global_position)
-			if _field.actor != null:
-				_field.actor.play_sfx_at(&"gold_warn", global_position, 0.0, 1.0, 0.14)
+			_enter_warning(_warning_duration, true)
 	var in_warning := mode == Mode.WARNING
 	_ring.visible = in_warning
-	if mode in [Mode.WARNING, Mode.CHASE]:
-		var remaining := maxf(0.0, _deadline - _age)
-		var warning := 1.0 - clampf(remaining / maxf(_warning_duration, 0.01), 0.0, 1.0)
-		var heat_val := lerpf(0.36, 0.56, warning) if mode == Mode.CHASE else lerpf(0.62, 1.0, warning)
-		_fire_mat.set_shader_parameter(&"heat", heat_val)
-		if in_warning:
-			_ring_mat.set_shader_parameter(&"heat", warning)
-			_halo.scale = Vector3.ONE * lerpf(1.0, 1.28, warning)
+	if in_warning:
+		# Chỉ Mode.WARNING mới đếm ngược và phát nổ sau khi lông đã dừng hẳn tại chỗ.
+		var warning := clampf(_age / maxf(_warning_duration, 0.01), 0.0, 1.0)
+		_fire_mat.set_shader_parameter(&"heat", lerpf(0.62, 1.0, warning))
+		_ring_mat.set_shader_parameter(&"heat", warning)
+		_halo.scale = Vector3.ONE * lerpf(1.0, 1.28, warning)
 		if _age >= _deadline:
 			_field.explode_gold(global_position)
 			_field.recycle(self)
+			return
+	elif mode == Mode.CHASE:
+		_fire_mat.set_shader_parameter(&"heat", 0.48)
 	elif mode == Mode.DOMINO_WAIT:
 		pass
 	elif mode == Mode.QUEUED:
@@ -544,6 +547,26 @@ func _step_gold(delta: float) -> void:
 		_fire_mat.set_shader_parameter(&"heat", 0.08)
 
 	_sync_floor_markers()
+
+
+func _is_in_trigger_range(to_target: Vector3) -> bool:
+	return to_target.is_finite() and absf(to_target.y) <= 1.65 and to_target.slide(Vector3.UP).length_squared() <= _data.gold_trigger_range ** 2.0
+
+
+func _enter_warning(duration: float, flash: bool = false) -> void:
+	mode = Mode.WARNING
+	_age = 0.0
+	_warning_duration = maxf(duration, 0.05)
+	_deadline = _warning_duration
+	_blade.material_override = _gold_hot_material
+	_ring.visible = true
+	_ring_mat.set_shader_parameter(&"heat", 0.0)
+	_fire_mat.set_shader_parameter(&"heat", 0.62)
+	_halo.scale = Vector3.ONE
+	if flash:
+		_field.command_feather_flash(global_position)
+	if _field.actor != null:
+		_field.actor.play_sfx_at(&"gold_warn", global_position, 0.0, 1.0, 0.14)
 
 
 func _sync_floor_markers() -> void:

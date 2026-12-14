@@ -22,6 +22,9 @@ const FOCUS_MARK_MAX_HALF_HEIGHT: float = 19.0
 const FOCUS_MARK_TILE_RATIO: float = 0.22
 const FOCUS_MARK_TIME_RATIO: float = 0.85
 const CHARM_BACKDROP_DIM: float = 0.64
+## Đổi dữ liệu khi cả hai cột vừa khuất, giữ phần lớn thời gian cho trang mới.
+const TURN_OUT: float = 0.25
+const OPEN_LIFT: float = 22.0
 
 @export var player: Player
 @export var toggle_action: StringName = &"inventory"
@@ -41,6 +44,14 @@ var _help_page_index: int = 0
 
 var _tween: Tween
 var _page_tween: Tween
+var _closing: bool = false
+var _open_amount: float = 0.0
+var _lit_tile: MenuTile
+var _turn_amount: float = 1.0
+var _turn_direction: int = 0
+var _pending_page: MenuPage
+var _exit_start: Vector2
+var _page_pose: Vector2 = Vector2(0.0, 1.0)
 var _focus_tween: Tween
 var _focus_tile: MenuTile
 var _focus_scroll: ScrollContainer
@@ -55,12 +66,14 @@ var _footer_labels: Array[Label] = []
 @onready var _backdrop: ColorRect = $Backdrop
 @onready var _backdrop_material: ShaderMaterial = _backdrop.material as ShaderMaterial
 @onready var _charm_frame: CornerFrame = $CharmFrame
+@onready var _header: Control = $Header
 @onready var _tabs: PageTabs = $Header/Tabs
 @onready var _page_icons: PageIconBar = $Header/Tabs/Center/PageIcons
 @onready var _header_rule: OrnamentDivider = $Header/Tabs/Center/Rule
 ## Icon ngọc + số (dùng chung bộ đếm của HUD), tự cập nhật qua signal tiền
 @onready var _currency_counter: CurrencyCounter = $Currency
 @onready var _body: PanelContainer = $Body
+@onready var _body_origin: Vector2 = Vector2(_body.offset_left, _body.offset_top)
 @onready var _columns: HBoxContainer = $Body/Columns
 @onready var _body_default: StyleBox = _body.get_theme_stylebox(&"panel")
 @onready var _column_gap_default: int = _columns.get_theme_constant(&"separation")
@@ -138,7 +151,10 @@ func _setup_pages_in_holder(holder: Control, target_array: Array[MenuPage]) -> v
 func _input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed(toggle_action):
 		get_viewport().set_input_as_handled()
-		close()
+		if _closing:
+			open()
+		else:
+			close()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -156,7 +172,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			open(Mode.TAB)
 		return
 	# Màn đang đóng thì Esc thuộc về menu tạm dừng (PauseMenu), không mở màn Tab
-	if not visible:
+	if not visible or _closing:
 		return
 	if event.is_action_pressed(previous_page_action):
 		get_viewport().set_input_as_handled()
@@ -173,8 +189,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## mode: màn Tab hay Sổ tay; page_index < 0 thì giữ trang đang xem lần trước
 func open(mode: Mode = Mode.TAB, page_index: int = -1) -> void:
-	if visible:
+	if visible and not _closing:
 		return
+	_closing = false
+	mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
+	focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 	_mode = mode
 	if page_index >= 0:
 		_set_current_page_index(page_index)
@@ -187,7 +206,8 @@ func open(mode: Mode = Mode.TAB, page_index: int = -1) -> void:
 		player.set_attack_blocked_by_ui(true)
 	_refresh_header()
 	_refresh_footer()
-	_show_page(available[_get_current_page_index()], 0)
+	_reset_turn()
+	_show_page(available[_get_current_page_index()])
 	_animate_open(true)
 	_play_sound(&"open")
 	opened.emit()
@@ -199,7 +219,7 @@ func open_to_page_type(target_type: Variant) -> void:
 		var pages := _pages_of(mode)
 		for i in pages.size():
 			if is_instance_of(pages[i], target_type):
-				if not visible:
+				if not visible or _closing:
 					open(mode, i)
 				else:
 					_switch_mode(mode, i)
@@ -209,8 +229,12 @@ func open_to_page_type(target_type: Variant) -> void:
 
 
 func close() -> void:
-	if not visible:
+	if not visible or _closing:
 		return
+	_closing = true
+	_stop_turn()
+	mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	var page := _current_page()
 	if page:
 		page.handle_cancel()
@@ -265,6 +289,7 @@ func _set_current_page_index(val: int) -> void:
 func _switch_mode(target: Mode, target_page_index: int = -1) -> void:
 	if _mode == target and target_page_index < 0:
 		return
+	_reset_turn()
 	var old := _current_page()
 	if old:
 		old.handle_cancel()
@@ -278,45 +303,90 @@ func _switch_mode(target: Mode, target_page_index: int = -1) -> void:
 	if not available.is_empty():
 		var idx := clampi(_get_current_page_index(), 0, available.size() - 1)
 		_set_current_page_index(idx)
-		_show_page(available[idx], 0)
+		_show_page(available[idx])
+		_present_menu(_open_amount)
 	_play_sound(&"page")
 
 
 ## direction -1 = trang trước, 1 = trang sau (vòng tròn trong màn hiện tại)
 func _change_page(direction: int) -> void:
-	var available := _current_available_pages()
-	if not visible or available.size() < 2:
+	var available: Array[MenuPage] = _current_available_pages()
+	if not visible or _closing or available.size() < 2:
 		return
-	var old := _current_page()
-	if old:
-		old.handle_cancel()
-		old.hide()
-	var new_idx := posmod(_get_current_page_index() + direction, available.size())
-	_set_current_page_index(new_idx)
-	_show_page(available[new_idx], direction)
-	_play_sound(&"page")
+	# Nhấn dồn vẫn tính đủ từng bước kể cả lúc chưa thay nội dung.
+	var index: int = available.find(_pending_page) if _pending_page else -1
+	if index < 0:
+		index = _get_current_page_index()
+	_turn_to(available[posmod(index + direction, available.size())], direction)
 
 
 ## Bấm icon trang: nhảy thẳng tới trang index (trượt theo chiều đi tới)
 func _go_to_page(index: int) -> void:
-	var available := _current_available_pages()
-	if not visible or index < 0 or index >= available.size() or index == _get_current_page_index():
+	var available: Array[MenuPage] = _current_available_pages()
+	if not visible or _closing or index < 0 or index >= available.size() or index == _get_current_page_index():
 		return
-	var direction := 1 if index > _get_current_page_index() else -1
-	var old := _current_page()
+	_turn_to(available[index], signi(index - _get_current_page_index()))
+
+
+func _turn_to(target: MenuPage, direction: int) -> void:
+	_play_sound(&"page")
+	_turn_direction = direction
+	if _pending_page:
+		_pending_page = target
+		return
+	_stop_turn()
+	var old: MenuPage = _current_page()
 	if old:
 		old.handle_cancel()
-		old.hide()
-	_set_current_page_index(index)
-	_show_page(available[index], direction)
-	_play_sound(&"page")
+	_pending_page = target
+	_exit_start = _page_pose
+	_body.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	_body.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	if style.page_time <= 0.0:
+		_set_turn(1.0)
+		return
+	_page_tween = create_tween()
+	_page_tween.tween_method(_set_turn, 0.0, 1.0, style.page_time)
 
 
-func _show_page(page: MenuPage, direction: int) -> void:
-	if _page_tween and _page_tween.is_valid():
+func _stop_turn() -> void:
+	if _page_tween:
 		_page_tween.kill()
-	_page_holder.position.x = 0.0
-	_page_holder.modulate.a = 1.0
+	_pending_page = null
+	_body.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+	_body.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
+
+
+func _reset_turn() -> void:
+	_stop_turn()
+	_turn_direction = 0
+	_turn_amount = 1.0
+	_page_pose = Vector2(0.0, 1.0)
+
+
+func _set_turn(amount: float) -> void:
+	_turn_amount = amount
+	var travel: float = minf(style.page_slide, size.x * 0.12) * _turn_direction
+	if amount < TURN_OUT:
+		var exit: float = smoothstep(0.0, TURN_OUT, amount)
+		_page_pose = _exit_start.lerp(Vector2(-travel * 0.55, 0.0), exit)
+	else:
+		if _pending_page:
+			var available: Array[MenuPage] = _current_available_pages()
+			var index: int = available.find(_pending_page)
+			_pending_page = null
+			_body.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+			_body.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
+			if not available.is_empty():
+				index = maxi(index, 0)
+				_set_current_page_index(index)
+				_show_page(available[index])
+		var enter: float = (amount - TURN_OUT) / (1.0 - TURN_OUT)
+		_page_pose = Vector2(travel * pow(1.0 - enter, 3.0), smoothstep(0.0, 0.75, enter))
+	_present_content()
+
+
+func _show_page(page: MenuPage) -> void:
 	_reset_focus_mark()
 	_set_page_appearance(page is CharmsPage)
 	for other: MenuPage in _tab_pages + _help_pages:
@@ -336,14 +406,6 @@ func _show_page(page: MenuPage, direction: int) -> void:
 	page.show()
 	page.focus_default()
 	_refresh_tabs()
-	if direction == 0:
-		return
-	# Trang mới trượt vào từ phía đang đổi tới
-	_page_holder.position.x = style.page_slide * float(direction)
-	_page_holder.modulate.a = 0.0
-	_page_tween = create_tween().set_parallel(true)
-	_page_tween.tween_property(_page_holder, "position:x", 0.0, style.page_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_page_tween.tween_property(_page_holder, "modulate:a", 1.0, style.page_time)
 
 
 func _set_page_appearance(ornamented: bool) -> void:
@@ -361,25 +423,71 @@ func _set_page_appearance(ornamented: bool) -> void:
 
 
 func _animate_open(showing: bool) -> void:
-	if _tween and _tween.is_valid():
+	if _tween:
 		_tween.kill()
-	_tween = create_tween().set_parallel(true)
-	if showing:
-		modulate.a = 0.0
-		_header_rule.reveal = 0.0
-		_set_backdrop_reveal(0.0)
-		_tween.tween_property(self, "modulate:a", 1.0, style.open_time).set_trans(Tween.TRANS_SINE)
-		_tween.tween_property(_header_rule, ^"reveal", 1.0, open_reveal_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_tween.tween_method(_set_backdrop_reveal, 0.0, 1.0, open_reveal_time).set_trans(Tween.TRANS_SINE)
-	else:
-		_tween.tween_property(self, "modulate:a", 0.0, style.close_time).set_trans(Tween.TRANS_SINE)
-		_tween.tween_method(_set_backdrop_reveal, _backdrop_reveal, 0.0, style.close_time).set_trans(Tween.TRANS_SINE)
-		_tween.chain().tween_callback(hide)
+	var target: float = 1.0 if showing else 0.0
+	var duration: float = style.open_time if showing else style.close_time
+	_present_menu(_open_amount)
+	_tween = create_tween()
+	_tween.tween_method(_present_menu, _open_amount, target, maxf(duration, 0.0) * absf(target - _open_amount))
+	if not showing:
+		_tween.tween_callback(hide)
+
+
+func _present_menu(amount: float) -> void:
+	_open_amount = amount
+	var reveal: float = amount * style.open_time / maxf(open_reveal_time, 0.001)
+	_set_backdrop_reveal(smoothstep(0.0, 1.0, maxf(amount, reveal)))
+	var tab: bool = _mode == Mode.TAB
+	var heading: float = smoothstep(0.10, 0.54, amount) if tab else smoothstep(0.06, 0.61, amount)
+	_header.position.y = -OPEN_LIFT * (0.32 if tab else 0.55) * (1.0 - heading)
+	_header.modulate.a = heading
+	_footer.modulate.a = smoothstep(0.64 if tab else 0.46, 1.0, amount)
+	_currency_counter.modulate.a = _footer.modulate.a
+	_present_content()
+
+
+func _present_content() -> void:
+	# Body nắm cả hai cột. Không dịch các con do HBoxContainer tự xếp lại.
+	var tab: bool = _mode == Mode.TAB
+	var content: float = smoothstep(0.17, 0.94, _open_amount)
+	if tab:
+		# Để ô chọn bắt sáng trước khi cả lưới hiện rõ.
+		content = 0.22 * smoothstep(0.06, 0.30, _open_amount) + 0.78 * smoothstep(0.30, 0.76, _open_amount)
+	_body.position = _body_origin + Vector2(_page_pose.x, (1.0 - content) * OPEN_LIFT * (0.35 if tab else 1.0))
+	_body.modulate.a = content * _page_pose.y
+	_detail.modulate.a = smoothstep(0.40, 0.90, _open_amount) if tab else 1.0
+	_charm_frame.modulate.a = smoothstep(0.22, 0.87, _open_amount) * _page_pose.y
+	_present_selection(content)
+	var rule: float = smoothstep(0.15, 0.86, _open_amount)
+	_tabs.set_motion(_turn_direction, _turn_amount, _page_pose.x, _page_pose.y, rule, _open_amount if tab else 1.0)
+
+
+func _present_selection(content: float) -> void:
+	# Bùa và vật phẩm tự vẽ con trỏ, không gửi tín hiệu của vạch chọn.
+	var tile: MenuTile = null
+	if _mode == Mode.TAB and not _closing and _turn_direction == 0 and _open_amount < 1.0:
+		tile = get_viewport().gui_get_focus_owner() as MenuTile
+		if tile and not _page_holder.is_ancestor_of(tile):
+			tile = null
+	if _lit_tile != tile:
+		if is_instance_valid(_lit_tile):
+			_lit_tile.set_opening_light(1.0, 1.0)
+		_backdrop_material.set_shader_parameter(&"focus_light", Vector4.ZERO)
+	_lit_tile = tile
+	if tile:
+		tile.set_opening_light(_open_amount, content)
+		# Vẽ trên nền để ScrollContainer không xén ánh sáng ở hàng đầu.
+		var center: Vector2 = _backdrop.get_global_transform().affine_inverse() * tile.get_global_rect().get_center()
+		var uv: Vector2 = center / _backdrop.size
+		var radius: float = 0.5 * minf(tile.size.x, tile.size.y)
+		_backdrop_material.set_shader_parameter(&"focus_light", Vector4(uv.x, uv.y, radius / _backdrop.size.y, _open_amount))
 
 
 func _set_backdrop_reveal(amount: float) -> void:
 	_backdrop_reveal = amount
 	var palette: InventoryStyle = _charm_style if _charm_frame.visible else style
+	_backdrop_material.set_shader_parameter(&"veil", amount if _mode == Mode.TAB else 0.0)
 	_backdrop_material.set_shader_parameter(&"base_dim", palette.backdrop_dim * amount)
 	_backdrop_material.set_shader_parameter(&"edge_strength", _backdrop_edge * amount)
 	_backdrop_material.set_shader_parameter(&"blur_lod", style.backdrop_blur * amount)
@@ -449,7 +557,7 @@ func _reset_focus_mark() -> void:
 
 
 func _refresh_if_open() -> void:
-	if not visible:
+	if not visible or _closing:
 		return
 	_refresh_header()
 	var page := _current_page()
@@ -457,7 +565,9 @@ func _refresh_if_open() -> void:
 		_set_current_page_index(0)
 		var available := _current_available_pages()
 		if not available.is_empty():
-			_show_page(available[0], 0)
+			_reset_turn()
+			_show_page(available[0])
+			_present_content()
 		return
 	page.refresh()
 	_refresh_tabs()
