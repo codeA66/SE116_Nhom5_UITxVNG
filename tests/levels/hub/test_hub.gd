@@ -7,6 +7,7 @@ extends Node
 ## UC3  Đi bộ thật: chân cầu thang -> lên sân; ép vào lan can mép sân không rơi ra ngoài; ép vào bệ tâm không leo lên.
 ## UC4  Chưa thắng boss Gió: cổng Lửa đóng, bảng ghi "Đánh bại boss Khu Gió", hub không còn chìa Lửa.
 ##      Thắng boss Gió (cờ zone.wind.cleared) -> dấu Gió sáng, cổng Lửa mở 1 lần (dẫn tới map lửa, điểm "start"); cổng Băng còn khóa.
+##      Cổng Lửa không còn hỏi mật khẩu: không có điều kiện mật khẩu, không có ô nhập, thắng boss Gió là vào được ngay.
 ## UC6  Lưu / nạp lại -> cổng Gió + cổng Lửa vẫn mở.
 ## UC7  Bước vào cổng Gió đã mở -> chờ vào đúng khu Gió rồi mới kiểm tra cổng tiếp theo.
 ## UC8  Quay lại hub, bước vào cổng Lửa -> nạp tier 1 Lửa và đứng ở điểm spawn phòng 1.
@@ -34,7 +35,6 @@ func _run() -> void:
 	# Test so khớp chữ tiếng Việt, còn game mặc định tiếng Anh: ghim locale để kết quả không phụ thuộc cấu hình máy.
 	var saved_locale := TranslationServer.get_locale()
 	TranslationServer.set_locale("vi")
-	_grant_fire_password()
 	GameState.replace_progress(PlayerProgress.new())
 	if "--wind-route" in OS.get_cmdline_user_args():
 		await _walk_wind_route()
@@ -236,6 +236,9 @@ func _uc4_wind_cleared() -> void:
 	var portal := fire.get_node("Portal") as Portal
 	_check(fire.is_open() and opened[0] == 1 and portal.target_zone == FIRE and portal.target_portal_id == &"start", "UC4: thắng boss Gió -> cổng Lửa mở (opened %d lần), dẫn tới map lửa / start" % opened[0])
 	_check(not _gate("IceGate").is_open(), "UC4: cổng Băng còn khóa")
+	var has_password: bool = fire.conditions.any(func(c: UnlockCondition) -> bool: return c is PasswordUnlock)
+	_check(not has_password and fire.find_children("*", "", true, false).all(func(n: Node) -> bool: return not n is PasswordGate), "UC4: cổng Lửa không còn mật khẩu (không điều kiện, không ô nhập)")
+	_check(fire.is_enterable(), "UC4: thắng boss Gió -> vào được cổng Lửa ngay, không hỏi mật khẩu")
 
 
 func _uc6_reload() -> void:
@@ -324,19 +327,6 @@ func _capture(file: String) -> void:
 		return
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("res://output/fire_level_3/qa/" + file)
-
-
-## Cổng Lửa còn cần mật khẩu (bản cho người test): ghi sẵn "đã nhập đúng" vào file mật khẩu của thư mục dữ liệu test,
-## để test này chỉ kiểm luật phá khu / lễ thức. Luồng nhập mật khẩu kiểm riêng trong test_password_gate
-func _grant_fire_password() -> void:
-	var hub := (load(HUB) as PackedScene).instantiate()
-	for c in (hub.get_node("Gates/FireGate") as ZoneGate).conditions:
-		if c is PasswordUnlock:
-			var cfg := ConfigFile.new()
-			cfg.load(PasswordUnlock.store_path)
-			cfg.set_value(PasswordUnlock.SECTION, String((c as PasswordUnlock).access_id), (c as PasswordUnlock).password_sha256)
-			cfg.save(PasswordUnlock.store_path)
-	hub.free()
 
 
 func _wait(seconds: float) -> void:
