@@ -37,11 +37,18 @@ extends Resource
 @export_range(0.0, 0.4, 0.01) var eruption_stagger: float = 0.09
 
 @export_group("Wave")
-@export_range(1.0, 24.0, 0.1) var wave_speed: float = 4.6
+@export_range(1.0, 36.0, 0.1) var wave_speed: float = 4.6
+@export_range(0.0, 24.0, 0.2) var wave_acceleration: float = 0.0
 @export_range(4.0, 32.0, 0.2) var wave_range: float = 13.0
 @export_range(0.4, 4.0, 0.05) var wave_width: float = 1.28
 @export_range(15.0, 85.0, 1.0) var wave_half_angle_degrees: float = 46.0
 @export_range(0.4, 2.5, 0.05) var wave_height_scale: float = 1.0
+@export_range(0.5, 2.0, 0.05) var wave_second_speed_mult: float = 1.0
+@export_range(0.5, 2.0, 0.05) var wave_second_angle_mult: float = 1.0
+@export_range(0.5, 2.5, 0.05) var wave_growth_scale: float = 1.0
+@export_range(0.5, 2.0, 0.05) var wave_sweep_windup_mult: float = 1.0
+@export_range(0.2, 4.0, 0.05) var wave_start_radius: float = 1.0
+@export_range(1, 10, 1) var wave_damage: int = 1
 
 @export_group("Visuals")
 ## 0 = đá basalt nứt kiểu Phase 1; 1 = dung nham lỏng sôi vàng-cam kiểu Phase 2.

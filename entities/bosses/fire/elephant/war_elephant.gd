@@ -4,6 +4,7 @@ extends PreviewFireBoss
 @warning_ignore("unused_signal")
 signal corpse_settled
 signal stomp_impacted(step_index: int, radius: float, triggers_pools: bool)
+signal wave_launched(wave_index: int, speed: float, max_range: float, half_angle_deg: float)
 
 const SLEEP := &"sleep"
 const WAKE := &"wakeup"
@@ -65,6 +66,8 @@ func _ready() -> void:
 		hurtbox.hurt.connect(_on_hurt_sfx)
 	if phase != null and phase.has_signal(&"phase_changed"):
 		phase.phase_changed.connect(_on_phase_changed)
+	if state_machine != null:
+		state_machine.state_changed.connect(_on_state_changed)
 	call_deferred(&"_sync_initial_music")
 
 
@@ -362,6 +365,10 @@ func _on_hurt_sfx(_info: DamageInfo, damage: int) -> void:
 func _on_phase_changed(phase_two: bool) -> void:
 	if phase_two:
 		_phase_two_started = true
+
+
+func _on_state_changed(_from: StringName, _to: StringName) -> void:
+	offscreen_sleep_blockers_changed.emit()
 
 
 func _play_phase_sfx_internal(

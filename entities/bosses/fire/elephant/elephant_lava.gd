@@ -39,16 +39,23 @@ class Splash:
 class Wave:
 	var center: Vector3
 	var facing: Vector3
+	var start_radius: float
 	var distance: float
 	var radius: float
 	var previous_radius: float
 	var speed: float
+	var acceleration: float
 	var max_range: float
 	var width: float
 	var half_angle: float
+	var growth_scale: float
+	var damage: int
+	var age: float
 	var hit: bool
 	var mesh: MeshInstance3D
 	var material: ShaderMaterial
+	var aura_mesh: MeshInstance3D
+	var aura_material: ShaderMaterial
 	var touched: Array[Patch]
 
 const SURFACE := preload("res://entities/bosses/fire/elephant/vfx/lava_surface.gdshader")
@@ -211,6 +218,10 @@ func get_active_drop_count() -> int:
 	return _drops.size()
 
 
+func get_active_wave_count() -> int:
+	return _waves.size()
+
+
 func get_total_drops_spawned() -> int:
 	return _total_drops_thrown
 
@@ -300,20 +311,36 @@ func cancel_stomp() -> void:
 		_stomp_hitbox.deactivate()
 
 
-func send_wave(at: Vector3, forward: Vector3) -> void:
+func send_wave(at: Vector3, forward: Vector3, wave_index: int = 0) -> void:
 	var style := get_active_style()
 	var wave := Wave.new()
 	wave.center = at
 	wave.facing = forward
-	wave.radius = 1.0
+	wave.start_radius = style.wave_start_radius
+	wave.radius = wave.start_radius
 	wave.previous_radius = wave.radius
-	wave.speed = style.wave_speed
+	wave.speed = style.wave_speed * (style.wave_second_speed_mult if wave_index > 0 else 1.0)
+	wave.acceleration = style.wave_acceleration
 	wave.max_range = style.wave_range
 	wave.width = style.wave_width
-	wave.half_angle = deg_to_rad(style.wave_half_angle_degrees)
+	var angle_deg := style.wave_half_angle_degrees * (style.wave_second_angle_mult if wave_index > 0 else 1.0)
+	wave.half_angle = deg_to_rad(clampf(angle_deg, 15.0, 82.0))
+	wave.growth_scale = style.wave_growth_scale
+	wave.damage = maxi(style.wave_damage, 1)
+	wave.age = 0.0
 	wave.mesh = _wave_pool.acquire() as MeshInstance3D
 	wave.material = wave.mesh.material_override as ShaderMaterial
+	wave.aura_mesh = wave.mesh.get_node_or_null(^"WaveAura") as MeshInstance3D
+	wave.aura_material = wave.aura_mesh.material_override as ShaderMaterial if wave.aura_mesh != null else null
+	var extent := wave.start_radius + maxf(wave.max_range, 18.0) + 2.0
+	var bounds := AABB(Vector3(-extent, -0.4, -0.5), Vector3(extent * 2.0, 3.6, extent + 0.5))
+	wave.mesh.custom_aabb = bounds
+	if wave.aura_mesh != null:
+		wave.aura_mesh.custom_aabb = bounds
+		wave.aura_mesh.visible = _phase_two or style.molten_mode > 0.5
 	_apply_wave_params(wave.material, wave, style)
+	if wave.aura_material != null:
+		_apply_wave_aura_params(wave.aura_material, wave, style)
 	wave.mesh.global_position = at + Vector3.UP * 0.14
 	wave.mesh.rotation.y = atan2(forward.x, forward.z)
 	wave.mesh.reset_physics_interpolation()
@@ -619,12 +646,14 @@ func _update_splash(splash: Splash, index: int, delta: float) -> void:
 
 func _update_wave(wave: Wave, index: int, delta: float, style: ElephantLavaStyleData) -> void:
 	wave.previous_radius = wave.radius
+	wave.age += delta
+	wave.speed += wave.acceleration * delta
 	wave.distance += wave.speed * delta
-	wave.radius = 1.0 + wave.distance
+	wave.radius = wave.start_radius + wave.distance
 	if not wave.hit and _valid_target() and _target.global_position.y - wave.center.y < STRIKE_DAMAGE_HEIGHT:
 		if _wave_touches(wave, _target.global_position, 0.4):
 			wave.hit = true
-			_deal_hit(1)
+			_deal_hit(wave.damage)
 	for patch: Patch in _patches:
 		if (not patch.trail or style.trail_can_erupt) and patch not in wave.touched and _wave_touches(wave, patch.at, patch.radius):
 			wave.touched.append(patch)
@@ -659,12 +688,28 @@ func _configure_wave(node: MeshInstance3D, mesh: Mesh) -> void:
 	material.set_shader_parameter(&"wave_half_angle", deg_to_rad(style.wave_half_angle_degrees))
 	material.set_shader_parameter(&"wave_width", style.wave_width)
 	material.set_shader_parameter(&"wave_height_scale", style.wave_height_scale)
+	material.set_shader_parameter(&"wave_range", style.wave_range)
+	material.set_shader_parameter(&"wave_growth", style.wave_growth_scale)
 	material.set_shader_parameter(&"arena_center", Vector2(arena_center.x, arena_center.z))
 	material.set_shader_parameter(&"arena_extent", arena_size * 0.5)
 	node.mesh = mesh
 	node.material_override = material
 	var extent := 2.0 + maxf(style.wave_range, 18.0)
-	node.custom_aabb = AABB(Vector3(-extent, -0.4, -0.5), Vector3(extent * 2.0, 2.4, extent + 0.5))
+	var bounds := AABB(Vector3(-extent, -0.4, -0.5), Vector3(extent * 2.0, 3.6, extent + 0.5))
+	node.custom_aabb = bounds
+
+	var aura := MeshInstance3D.new()
+	aura.name = &"WaveAura"
+	aura.mesh = mesh
+	aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	aura.custom_aabb = bounds
+	var aura_mat := ShaderMaterial.new()
+	aura_mat.shader = MOTION
+	aura_mat.set_shader_parameter(&"wave_aura", true)
+	aura_mat.set_shader_parameter(&"golden_lava", 1.0)
+	aura.material_override = aura_mat
+	aura.visible = _phase_two or style.molten_mode > 0.5
+	node.add_child(aura)
 
 
 func _apply_wave_params(material: ShaderMaterial, wave: Wave, style: ElephantLavaStyleData) -> void:
@@ -673,15 +718,34 @@ func _apply_wave_params(material: ShaderMaterial, wave: Wave, style: ElephantLav
 	material.set_shader_parameter(&"wave_half_angle", wave.half_angle)
 	material.set_shader_parameter(&"wave_width", wave.width)
 	material.set_shader_parameter(&"wave_height_scale", style.wave_height_scale)
+	material.set_shader_parameter(&"wave_range", wave.max_range)
+	material.set_shader_parameter(&"wave_growth", wave.growth_scale)
+	material.set_shader_parameter(&"arena_center", Vector2(arena_center.x, arena_center.z))
+	material.set_shader_parameter(&"arena_extent", arena_size * 0.5)
+
+
+func _apply_wave_aura_params(material: ShaderMaterial, wave: Wave, style: ElephantLavaStyleData) -> void:
+	material.set_shader_parameter(&"wave_aura", true)
+	material.set_shader_parameter(&"golden_lava", 1.0 if style.molten_mode > 0.5 else 0.0)
+	material.set_shader_parameter(&"wave_half_angle", wave.half_angle)
+	material.set_shader_parameter(&"wave_width", wave.width)
+	material.set_shader_parameter(&"wave_height_scale", style.wave_height_scale)
+	material.set_shader_parameter(&"wave_range", wave.max_range)
+	material.set_shader_parameter(&"wave_growth", wave.growth_scale)
 	material.set_shader_parameter(&"arena_center", Vector2(arena_center.x, arena_center.z))
 	material.set_shader_parameter(&"arena_extent", arena_size * 0.5)
 
 
 func _set_wave_visual(wave: Wave, radius: float) -> void:
-	var distance := radius - 1.0
+	var distance := radius - wave.start_radius
+	var fade := 1.0 - smoothstep(maxf(0.0, wave.max_range - 1.1), wave.max_range, distance)
 	wave.material.set_shader_parameter(&"wave_radius", radius)
-	wave.material.set_shader_parameter(&"wave_age", distance / maxf(wave.speed, 0.01))
-	wave.material.set_shader_parameter(&"wave_fade", 1.0 - smoothstep(maxf(0.0, wave.max_range - 1.1), wave.max_range, distance))
+	wave.material.set_shader_parameter(&"wave_age", wave.age)
+	wave.material.set_shader_parameter(&"wave_fade", fade)
+	if wave.aura_material != null:
+		wave.aura_material.set_shader_parameter(&"wave_radius", radius)
+		wave.aura_material.set_shader_parameter(&"wave_age", wave.age)
+		wave.aura_material.set_shader_parameter(&"wave_fade", fade)
 
 
 func _queue_eruption(patch: Patch, delay: float) -> void:

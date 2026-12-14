@@ -17,12 +17,15 @@ uniform float wave_radius = 1.0;
 uniform float wave_width = 1.28;
 uniform float wave_half_angle = 0.80285;
 uniform float wave_height_scale = 1.0;
+uniform float wave_range = 13.0;
+uniform float wave_growth = 1.0;
 uniform float wave_age = 0.0;
 uniform float wave_fade = 1.0;
 uniform vec2 arena_center;
 uniform vec2 arena_extent = vec2(18.0, 16.0);
 varying vec2 wave_metres;
 varying vec2 wave_world;
+varying float wave_progress;
 varying vec3 drop_local_pos;
 
 vec2 jitter(vec2 cell) {
@@ -57,18 +60,41 @@ void vertex() {
 	if (style == 1) {
 		float angle = (2.0 * UV.x - 1.0) * wave_half_angle;
 		float along = angle * wave_radius;
-		float taper = pow(max(0.0, sin(3.14159 * UV.x)), 0.62);
-		float depth = min(wave_width, wave_radius * 0.44) * taper;
-		float travelled = UV.y * depth;
-		float ripples = sin(along * 5.1 - wave_age * 8.0) * 0.055
-			+ sin(along * 13.7 + wave_age * 14.0) * 0.026;
-		float edge = wave_radius - travelled + ripples * taper;
-		float curl = (1.0 - taper) * travelled * 0.17;
-		float crest = sin(3.14159 * min(UV.y, 1.0)) * exp(-UV.y * 1.95);
-		float height = crest * (0.49 + ripples * 2.45) * taper * wave_height_scale;
-		VERTEX = vec3(sin(angle + sign(angle) * curl) * edge, height, cos(angle + sign(angle) * curl) * edge);
-		wave_metres = vec2(along, travelled);
-		wave_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+		if (molten_mode > 0.5) {
+			// Sóng lưỡi liềm dung nham Phase 2: vút cong ở hai đầu cánh, lớn dần theo quãng đường và nổi gai lửa dọc sống sóng.
+			float progress = clamp((wave_radius - 1.0) / max(wave_range, 1.0), 0.0, 1.0);
+			wave_progress = progress;
+			float grow = mix(0.68, wave_growth, progress);
+			float taper = pow(max(0.0, sin(3.14159 * UV.x)), 0.52);
+			float depth = min(wave_width * mix(0.82, 1.18, progress), wave_radius * 0.52) * taper;
+			float travelled = UV.y * depth;
+			float ripples = sin(along * 4.6 - wave_age * 11.0) * 0.055
+				+ sin(along * 11.4 + wave_age * 16.0) * 0.025;
+			float crest = sin(3.14159 * min(UV.y, 1.0)) * exp(-UV.y * 1.65);
+			float horn_sweep = (1.0 - taper) * min(wave_radius * 0.24, 1.85);
+			float forward_lean = crest * 0.34 * taper * grow;
+			float spines = (pow(abs(sin(along * 2.5 - wave_age * 11.5)), 2.2) * 0.28 + sin(along * 6.8 + wave_age * 16.0) * 0.08) * taper;
+			float edge = wave_radius - travelled - horn_sweep + forward_lean + ripples * taper;
+			float curl = (1.0 - taper) * (travelled * 0.24 + 0.14);
+			float height = (crest * (0.58 + ripples * 2.2) + crest * spines) * taper * wave_height_scale * grow;
+			VERTEX = vec3(sin(angle + sign(angle) * curl) * edge, height, cos(angle + sign(angle) * curl) * edge);
+			wave_metres = vec2(along, travelled);
+			wave_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+		} else {
+			wave_progress = 0.0;
+			float taper = pow(max(0.0, sin(3.14159 * UV.x)), 0.62);
+			float depth = min(wave_width, wave_radius * 0.44) * taper;
+			float travelled = UV.y * depth;
+			float ripples = sin(along * 5.1 - wave_age * 8.0) * 0.055
+				+ sin(along * 13.7 + wave_age * 14.0) * 0.026;
+			float edge = wave_radius - travelled + ripples * taper;
+			float curl = (1.0 - taper) * travelled * 0.17;
+			float crest = sin(3.14159 * min(UV.y, 1.0)) * exp(-UV.y * 1.95);
+			float height = crest * (0.49 + ripples * 2.45) * taper * wave_height_scale;
+			VERTEX = vec3(sin(angle + sign(angle) * curl) * edge, height, cos(angle + sign(angle) * curl) * edge);
+			wave_metres = vec2(along, travelled);
+			wave_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+		}
 	} else if (style == 2 && molten_mode > 0.5) {
 		// Kéo giọt dung nham P2 thành giọt nham thạch thuôn mềm theo hướng bay (+Z).
 		drop_local_pos = VERTEX;
@@ -146,6 +172,35 @@ vec3 molten_drop_color(vec2 uv, vec3 view_norm, vec3 local_pos) {
 	return col;
 }
 
+vec3 molten_wave_color(vec2 uv, vec3 plate) {
+	float tips = sin(3.14159 * uv.x);
+	float streak = sin(wave_metres.x * 22.0 + sin(wave_metres.x * 13.0 - wave_age * 14.0) * 2.6) * 0.5 + 0.5;
+	float ragged_end = mix(0.72, 1.24, streak * streak) * (0.92 + 0.08 * tips);
+	float breakup = 0.77 + 0.23 * plate.y;
+	vec2 wall = arena_extent - abs(wave_world - arena_center);
+	float clearance = min(wall.x, wall.y);
+	if (clearance < 0.18 + 0.16 * plate.y) {
+		discard;
+	}
+	if (uv.y > ragged_end * smoothstep(0.0, 0.28, wave_fade) || wave_fade < (1.0 - breakup) * (0.45 + uv.y * 0.55)) {
+		discard;
+	}
+	// Dòng dung nham cao tốc chảy dọc cánh cung: mép chém vàng rực -> thân cam nóng -> rìa sau có vảy nguội tương phản.
+	float flow_a = basalt_noise(vec2(wave_metres.x * 2.2, wave_metres.y * 3.6 + wave_age * 6.2));
+	float flow_b = basalt_noise(vec2(wave_metres.x * 4.8 + 3.1, wave_metres.y * 6.4 + wave_age * 9.5));
+	float veins = clamp(flow_a * 0.62 + flow_b * 0.38, 0.0, 1.0);
+	float ridge = 1.0 - abs(flow_a * 2.0 - 1.0);
+	float lip = 1.0 - smoothstep(0.012, 0.115 + 0.055 * streak, wave_metres.y);
+	float slag_tail = smoothstep(0.68, 0.84, flow_b) * smoothstep(0.32, 0.88, uv.y);
+
+	vec3 col = mix(lava_base.rgb, lava_mid.rgb, smoothstep(0.18, 0.78, veins + 0.18 * (1.0 - uv.y)));
+	col = mix(col, lava_core.rgb, clamp(pow(lip, 1.15) * (0.85 + 0.15 * streak) + pow(ridge, 2.8) * 0.42, 0.0, 1.0));
+	col = mix(col, crust.rgb * 0.9, slag_tail * 0.78);
+	col *= mix(1.0, 0.58, smoothstep(0.70, 1.2, uv.y));
+	col *= mix(vec3(0.55, 0.34, 0.22), vec3(1.0), smoothstep(0.19, 0.60, clearance));
+	return col;
+}
+
 void fragment() {
 	if (style == 0) {
 		if (molten_mode > 0.5) {
@@ -156,6 +211,10 @@ void fragment() {
 			float edge = smoothstep(0.69, 1.02, length(p));
 			ALBEDO = basalt_ground(p * 0.43, smoulder, 0.0, 0.24, 0.86).rgb * mix(1.0, 0.79, edge);
 		}
+	} else if (style == 1 && molten_mode > 0.5) {
+		float shear = sin(wave_metres.x * 4.2 - wave_age * 6.0) * 0.16;
+		vec2 sample_point = (wave_metres + vec2(wave_age * 0.58 + shear, wave_age * 1.7)) * vec2(3.1, 3.9);
+		ALBEDO = molten_wave_color(UV, plates(sample_point));
 	} else if (style == 2 && molten_mode > 0.5) {
 		ALBEDO = molten_drop_color(UV, NORMAL, drop_local_pos);
 	} else {
@@ -200,9 +259,7 @@ void fragment() {
 			color = mix(color, hot_core, pow(lip, 1.35) * (0.72 + 0.28 * streak));
 			color *= mix(1.0, 0.52, smoothstep(0.68, 1.2, UV.y));
 			color *= mix(vec3(0.55, 0.34, 0.22), vec3(1.0), smoothstep(0.19, 0.60, clearance));
-		} else if (style == 2 && molten_mode > 0.5) {
-		ALBEDO = molten_drop_color(UV, NORMAL, drop_local_pos);
-	} else {
+		} else {
 			float edge = pow(1.0 - abs(NORMAL.z), 2.0);
 			color = mix(color, mid_lava, edge * 0.72 + molten_mode * 0.28);
 			color = mix(color, hot_core, edge * 0.55 + molten_mode * 0.25 * (1.0 - smoothstep(0.2, 0.8, UV.y)));
