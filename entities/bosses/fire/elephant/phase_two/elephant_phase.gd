@@ -4,6 +4,7 @@ extends Node3D
 ## Camera zoom vào xoay vòng quanh voi, dung nham phủ lần lượt 4 phần (chân -> vòi & ngà -> tai & đầu -> núi lửa mọc trên lưng & trào dung nham).
 
 signal finished
+signal phase_changed(is_phase_two: bool)
 
 const MOVE_ID := &"elephant_phase_two"
 const MOVE_TITLE := "P2 · Biến hình Dung Nham (Cinematic)"
@@ -90,10 +91,17 @@ func _ready() -> void:
 	set_process(false)
 
 
+func is_playing() -> bool:
+	return _playing
+
+
 func preview(viewer: Player) -> void:
 	if _playing:
 		return
 	_playing = true
+	var elephant := get_parent() as WarElephant
+	if elephant != null:
+		elephant.offscreen_sleep_blockers_changed.emit()
 	_transformed = false
 	_was_in_phase_two = is_in_phase_two
 	_set_form(false)
@@ -185,12 +193,18 @@ func _process(delta: float) -> void:
 		_trumpet_played = true
 		if animator and animator.has_animation(&"idle trumpet"):
 			animator.play(&"idle trumpet", 0.22)
+		var elephant := get_parent() as WarElephant
+		if elephant != null:
+			elephant.play_sfx(&"trumpet_roar")
 		ScreenShake.add_trauma_at(0.38, global_position, 10.0, 26.0)
 
 	# Sóng dung nham bộc phát quanh chân khi núi lửa mọc trọn & dung nham đổ tràn xuống hông!
 	if not _eruption_burst_done and p >= 0.78:
 		_eruption_burst_done = true
 		_trigger_shock_ring()
+		var elephant := get_parent() as WarElephant
+		if elephant != null:
+			elephant.play_phase_sfx(&"p2_transform_eruption", &"stomp_impact", 2.0, -0.08)
 		ScreenShake.add_trauma_at(0.52, global_position, 12.0, 28.0)
 
 	_caldera_embers.emitting = s_volcano > 0.20
@@ -298,6 +312,9 @@ func _set_form(phase_two: bool) -> void:
 	_light.visible = phase_two
 	_light.light_energy = 1.25
 	_caldera_embers.emitting = phase_two
+	var elephant := get_parent() as WarElephant
+	if elephant != null and elephant.lava != null and elephant.lava.has_method(&"set_phase_two"):
+		elephant.lava.set_phase_two(phase_two)
 	if is_node_ready() and _damage_cracks != null:
 		var crack_phase: int = 1 if phase_two else 0
 		if _last_crack_phase != crack_phase:
@@ -305,12 +322,16 @@ func _set_form(phase_two: bool) -> void:
 			_damage_cracks.set_phase_index(crack_phase)
 		else:
 			_damage_cracks.set_suppressed(false)
+	phase_changed.emit(phase_two)
 
 
 func _return_from_shot() -> void:
 	if not _playing or _staging:
 		return
 	_playing = false
+	var elephant := get_parent() as WarElephant
+	if elephant != null:
+		elephant.offscreen_sleep_blockers_changed.emit()
 	if animator:
 		animator.speed_scale = 1.0
 		if _transformed and animator.has_animation(WarElephant.INTRO_FINISH):

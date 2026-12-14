@@ -263,6 +263,7 @@ func _replace_enemy(scene: PackedScene) -> void:
 			if elephant.phase:
 				elephant.phase.finished.connect(_on_manual_intro_finished)
 				_menu.add_move(ElephantPhase.MOVE_ID, ElephantPhase.MOVE_TITLE)
+				_menu.add_move(&"elephant_toggle_phase_two", "P2 · Bật / Tắt nhanh Phase 2")
 		var phase := _controlled.get_node_or_null("Phase") as SabretoothPhase
 		if phase:
 			phase.finished.connect(_on_manual_intro_finished)
@@ -703,6 +704,11 @@ func _play_move(id: StringName, title: String) -> void:
 		return
 	if id == ElephantPhase.MOVE_ID and elephant.phase:
 		elephant.phase.preview(player)
+		return
+	if id == &"elephant_toggle_phase_two":
+		var next_p2 := elephant.phase != null and not elephant.phase.is_in_phase_two
+		elephant.set_phase_two_instant(next_p2)
+		_menu.set_playing(&"Phase 2 (Dung nham vàng-cam)" if next_p2 else &"Phase 1")
 		return
 	for skill: EnemySkillData in elephant.wildlife.skills:
 		if skill.skill_id == id:

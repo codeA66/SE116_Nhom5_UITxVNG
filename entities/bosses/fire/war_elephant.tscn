@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://entities/bosses/fire/elephant/elephant_lava.gd" id="lava"]
 [ext_resource type="Script" path="res://entities/bosses/fire/elephant/vfx/elephant_coat.gd" id="coat"]
 [ext_resource type="Script" path="res://entities/bosses/fire/elephant/phase_two/elephant_phase.gd" id="phase"]
+[ext_resource type="Script" path="res://entities/bosses/fire/elephant/phase_two/states/elephant_transformation.gd" id="transform_state"]
 [ext_resource type="PackedScene" path="res://assets/models/bosses/fire/war_elephant_phase_two.glb" id="phase_two_model"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_display.gd" id="display"]
 [ext_resource type="PackedScene" path="res://objects/world/camera_cutscene/camera_cutscene.tscn" id="cutscene"]
@@ -83,6 +84,9 @@ script = null
 
 [node name="SkillAttack" parent="StateMachine"]
 script = ExtResource("attack")
+
+[node name="ElephantTransformation" type="Node" parent="StateMachine"]
+script = ExtResource("transform_state")
 
 [node name="Display" type="Node" parent="StateMachine"]
 script = ExtResource("display")

@@ -204,7 +204,8 @@ func _pursue(delta: float) -> void:
 	_elephant.move_toward_direction(drive, delta)
 	_elephant.face_direction(direction, delta)
 	var at := _elephant.global_position
-	if at.distance_squared_to(_trail_at) >= _elephant.trail_spacing ** 2:
+	var spacing := _elephant.lava.get_trail_spacing() if _elephant.lava != null else _elephant.trail_spacing
+	if at.distance_squared_to(_trail_at) >= spacing ** 2:
 		_elephant.lava.leave_trail(at)
 		_trail_at = at
 

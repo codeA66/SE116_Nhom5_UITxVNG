@@ -22,12 +22,17 @@ const WAKE_STRETCH: float = 0.8
 @export var charge_stop_distance: float = 2.2
 @export_range(0.1, 0.99, 0.01) var charge_player_speed_ratio: float = 0.78
 @export_range(0.1, 1.0, 0.05) var true_death_time_scale: float = 0.5
+@export_group("Phase 2")
+@export var auto_phase_two: bool = true
+@export var phase_two_health: int = 36
+@export var phase_two_sfx: ActionSfxSet = preload("res://resources/enemies/war_elephant/war_elephant_p2_sfx.tres")
 
 var _introduced: bool
 var _intro_stage: int
 var _preview_intro: bool
 var _skill_index: int
 var _preview_skill: bool
+var _phase_two_started: bool = false
 var keep_test_corpse: bool
 
 @onready var lava: ElephantLava = $Lava
@@ -56,11 +61,25 @@ func _ready() -> void:
 	body_collision.shape = body_collision.shape.duplicate()
 	if hurtbox != null:
 		hurtbox.hurt.connect(_on_hurt_sfx)
+	if phase != null and phase.has_signal(&"phase_changed"):
+		phase.phase_changed.connect(_on_phase_changed)
 	call_deferred(&"_sync_initial_music")
 
 
 func resists_knockback() -> bool:
 	return true
+
+
+func can_sleep_offscreen() -> bool:
+	if _intro_stage > 0:
+		return false
+	if state_machine != null and state_machine.current_state != null and state_machine.current_state.name == &"ElephantTransformation":
+		return false
+	if phase != null and phase.is_playing():
+		return false
+	if lava != null and lava.is_physics_processing():
+		return false
+	return super()
 
 
 func alert_pending() -> bool:
@@ -109,6 +128,39 @@ func stop_all_sfx() -> void:
 
 func is_sfx_playing(event: StringName) -> bool:
 	return sfx != null and sfx.is_playing_event(event)
+
+
+## Trả về file âm thanh Phase 2 nếu đã gắn; nếu để trống (null) thì tự lùi về âm Phase 1 tương ứng.
+func resolve_phase_sfx_stream(p2_event: StringName, fallback_p1_event: StringName) -> AudioStream:
+	if phase_two_sfx != null:
+		var custom_stream := phase_two_sfx.get_stream(p2_event)
+		if custom_stream != null:
+			return custom_stream
+	if sfx != null and sfx.sfx != null and not fallback_p1_event.is_empty():
+		return sfx.sfx.get_stream(fallback_p1_event)
+	return null
+
+
+func play_phase_sfx(p2_event: StringName, fallback_p1_event: StringName, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0) -> bool:
+	return _play_phase_sfx_internal(p2_event, fallback_p1_event, false, Vector3.ZERO, volume_offset_db, pitch_offset, min_interval)
+
+
+func play_phase_sfx_at(p2_event: StringName, fallback_p1_event: StringName, world_pos: Vector3, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0) -> bool:
+	return _play_phase_sfx_internal(p2_event, fallback_p1_event, true, world_pos, volume_offset_db, pitch_offset, min_interval)
+
+
+func set_phase_two_instant(enabled: bool) -> void:
+	_phase_two_started = enabled
+	if lava != null:
+		lava.clear()
+	if phase != null:
+		phase.set_phase_two_form(enabled)
+	elif lava != null:
+		lava.set_phase_two(enabled)
+	if health != null and wildlife != null:
+		var target_hp := phase_two_health if enabled else wildlife.max_health
+		health.set_max_health(target_hp, false)
+		health.heal_full()
 
 
 func start_boss_music(fade_override: float = -1.0) -> bool:
@@ -283,7 +335,41 @@ func _on_hurt_sfx(_info: DamageInfo, damage: int) -> void:
 		play_sfx(&"armor_hit", 0.0, 0.0, 0.20)
 
 
+func _on_phase_changed(phase_two: bool) -> void:
+	if phase_two:
+		_phase_two_started = true
+
+
+func _play_phase_sfx_internal(
+	p2_event: StringName,
+	fallback_p1_event: StringName,
+	use_world_pos: bool,
+	world_pos: Vector3,
+	volume_offset_db: float,
+	pitch_offset: float,
+	min_interval: float
+) -> bool:
+	if sfx == null:
+		return false
+	if phase_two_sfx != null and phase_two_sfx.get_stream(p2_event) != null:
+		var base_set := sfx.sfx
+		sfx.sfx = phase_two_sfx
+		var played := sfx.play_at(p2_event, world_pos, volume_offset_db, pitch_offset, min_interval) if use_world_pos else sfx.play(p2_event, volume_offset_db, pitch_offset, min_interval)
+		sfx.sfx = base_set
+		return played
+	if fallback_p1_event.is_empty():
+		return false
+	return sfx.play_at(fallback_p1_event, world_pos, volume_offset_db, pitch_offset, min_interval) if use_world_pos else sfx.play(fallback_p1_event, volume_offset_db, pitch_offset, min_interval)
+
+
 func _on_died() -> void:
+	if auto_phase_two and not _phase_two_started and phase != null and not phase.is_in_phase_two:
+		_phase_two_started = true
+		if health != null:
+			health.set_max_health(phase_two_health, true)
+			health.heal_full()
+		state_machine.transition_to(&"ElephantTransformation")
+		return
 	stop_all_sfx()
 	stop_boss_music()
 	super()
