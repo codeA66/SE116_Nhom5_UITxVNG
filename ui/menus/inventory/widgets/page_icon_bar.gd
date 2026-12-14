@@ -12,6 +12,9 @@ var _selected: int = -1
 var _hovered: int = -1
 var _pressed: int = -1
 var _round_tabs: bool = false
+var _arrival: float = 0.0
+var _reveal: float = 1.0
+var _direction: int = 0
 
 
 func _ready() -> void:
@@ -49,6 +52,13 @@ func set_round_tabs(round_tabs: bool) -> void:
 	queue_redraw()
 
 
+func set_motion(direction: int, progress: float, reveal: float) -> void:
+	_direction = direction
+	_reveal = reveal
+	_arrival = smoothstep(0.26, 0.43, progress) * (1.0 - smoothstep(0.43, 1.0, progress))
+	queue_redraw()
+
+
 func _update_size() -> void:
 	if _style == null:
 		return
@@ -72,31 +82,50 @@ func _draw() -> void:
 		var active := i == _selected
 		var center: Vector2 = rect.get_center()
 		var depth: Vector2 = Vector2.DOWN * 1.5 if _pressed == i else Vector2.ZERO
+		# Mở từ trang đang xem, kể cả khi Tab quay lại trang cuối.
+		var delay: float = 0.38 * float(absi(i - _selected)) / maxi(1, _icons.size() - 1)
+		var appear: float = smoothstep(delay, delay + (0.36 if active else 0.62), _reveal)
+		if appear <= 0.0:
+			continue
+		depth.x += (1.0 - appear) * (0.5 * size.x - center.x) * 0.22
+		center += depth
+		rect.position += depth
 		var tint: Color = _style.ink if active or _hovered == i else Color(_style.ink, 0.54)
+		if active and _arrival > 0.0:
+			var light: Color = _style.accent.lerp(Color.WHITE, 0.5)
+			var start: float = PI if _direction > 0 else 0.0
+			var radius: float = rect.size.x * (0.63 - 0.15 * _arrival)
+			draw_circle(center, radius, Color(light, 0.14 * _arrival), true, -1.0, true)
+			draw_arc(center, radius, start - _arrival * PI, start + _arrival * PI, 32,
+				Color(light, 0.84 * _arrival), 1.45, true)
 		if _round_tabs:
 			var radius: float = rect.size.x * 0.5
 			if active or _hovered == i:
-				draw_circle(center, radius, Color(0.0, 0.0, 0.0, 0.45))
+				draw_circle(center, radius, Color(0.0, 0.0, 0.0, 0.45 * appear))
 			var outline: Color = _style.accent if active else _style.faint
-			draw_arc(center, radius - 1.0, 0.0, TAU, 40, outline, 2.0 if active else 1.0, true)
+			outline.a *= appear
+			draw_arc(center, radius - 1.0, PI * 0.5 - PI * appear, PI * 0.5 + PI * appear, 40, outline, 2.0 if active else 1.0, true)
 			tint = Color(Color.WHITE, 1.0 if active or _hovered == i else 0.45)
 		else:
 			if _hovered == i:
 				draw_rect(rect.grow(-3.0), Color(_style.accent, 0.07 if _pressed != i else 0.14))
 			if active:
-				var half_length: float = rect.size.x * 0.23
+				var half_length: float = rect.size.x * 0.23 * appear
 				draw_line(Vector2(center.x - half_length, rect.end.y - 2.0),
 					Vector2(center.x + half_length, rect.end.y - 2.0), _style.accent, 2.0, true)
 		var icon := _icons[i]
 		var inner := rect.grow(-rect.size.x * _style.page_icon_padding)
-		inner.position += depth
+		if active:
+			inner = inner.grow(inner.size.x * 0.085 * _arrival)
+			tint = tint.lerp(Color.WHITE, _arrival)
+		tint.a *= appear
 		if icon:
 			draw_texture_rect(icon, inner, false, tint)
 		elif font and i < _titles.size():
 			var letter := tr(_titles[i]).substr(0, 1).to_upper()
 			var font_size := int(rect.size.y * 0.45)
 			var text_size := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-			draw_string(font, center + depth + Vector2(-text_size.x * 0.5, text_size.y * 0.32), letter,
+			draw_string(font, center + Vector2(-text_size.x * 0.5, text_size.y * 0.32), letter,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, tint)
 
 

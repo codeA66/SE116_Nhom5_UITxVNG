@@ -1,7 +1,7 @@
 extends Node
-## Test cổng cần mật khẩu ở Đền Tứ Linh (bản cho người test, chưa thương mại). Chạy headless; save và file mật khẩu
-## đều ở thư mục dữ liệu riêng của test. Test không chứa mật khẩu thật: logic dùng mật khẩu thử, cổng Lửa thật chỉ
-## kiểm tra có điều kiện mật khẩu, mã băm đúng định dạng và không lộ chữ gốc.
+## Test hệ thống cổng cần mật khẩu (PasswordUnlock + PasswordGate). Cổng Lửa thật đã bỏ mật khẩu (13/12/2026) nhưng hệ
+## thống giữ lại để dùng cho cổng khác: test gắn tạm điều kiện + ô nhập mật khẩu thử lên cổng Lửa lúc nạp hub.
+## Chạy headless; save và file mật khẩu đều ở thư mục dữ liệu riêng của test.
 ##
 ## ===== USE CASE =====
 ## UC1  Chưa thắng boss Gió: bước tới cổng Lửa -> không hiện ô mật khẩu, cổng báo cần đánh boss.
@@ -13,7 +13,7 @@ extends Node
 ## UC5  Gõ đúng rồi Enter -> ô đóng, player đi lại được, vào được (vách chặn tắt, cổng dịch chuyển bật); opened không
 ##      phát thêm (đã phát lúc thắng boss Gió).
 ## UC6  Nhớ theo máy: nạp lại hub, hoặc chơi save mới (đã thắng boss Gió) -> vào được ngay, không hỏi lại.
-## UC7  Cổng Lửa thật trong hub có điều kiện mật khẩu; file scene chỉ chứa mã băm SHA-256, không có chữ gốc.
+## UC7  Cổng Lửa thật trong hub KHÔNG còn mật khẩu: không có điều kiện mật khẩu, không có ô nhập.
 ##
 ## ===== TEST CASE =====
 ## TC1 (UC1)  Không cờ zone.wind.cleared, đi bộ thật vào vùng -> prompt ẩn.
@@ -23,12 +23,15 @@ extends Node
 ## TC4 (UC4)  Esc -> prompt ẩn, điều khiển bật lại, chưa vào được; ra khỏi vùng rồi vào lại -> prompt hiện.
 ## TC5 (UC5)  Gõ phím thật mật khẩu thử + Enter -> prompt ẩn, điều khiển bật, vào được (portal bật, vách chặn tắt), opened = 1.
 ## TC6 (UC6)  Nạp lại hub; rồi thay tiến trình mới (chỉ có cờ boss Gió) -> vào được ngay, prompt không hiện.
-## TC7 (UC7)  FireGate có PasswordUnlock, mã băm 64 ký tự hex, hub.tscn không chứa chữ gốc mật khẩu thử.
+## TC7 (UC7)  hub.tscn gốc: FireGate không có PasswordUnlock, không có node PasswordGate.
 
 const HUB := "res://levels/temple_center/hub/hub.tscn"
 ## Mật khẩu thử chỉ dùng trong test (gắn đè lên cổng lúc test), không phải mật khẩu thật
 const TEST_PASSWORD := "foxy-test-pass"
 const STORE := "user://test_password_gate.cfg"
+const PASSWORD_GATE_SCENE := "res://objects/hub/zone_gate/password/password_gate.tscn"
+## Mỗi lần nạp hub gắn lại điều kiện cùng access_id, để TC6 kiểm được "nhớ theo máy"
+const TEST_ACCESS_ID := &"test_fire_gate"
 
 var _fails: int = 0
 var _hub: Node3D
@@ -87,15 +90,13 @@ func _new_progress(wind_cleared: bool) -> void:
 		GameState.set_flag(&"zone.wind.cleared")
 
 
-## Nạp hub, gắn mật khẩu thử lên điều kiện mật khẩu của cổng Lửa trước khi vào cây
+## Nạp hub, gắn tạm điều kiện mật khẩu thử + ô nhập lên cổng Lửa trước khi vào cây (cổng thật không còn mật khẩu)
 func _load_hub() -> void:
 	if is_instance_valid(_hub):
 		_hub.queue_free()
 		await get_tree().process_frame
 	_hub = (load(HUB) as PackedScene).instantiate() as Node3D
-	var condition := _password_condition(_hub)
-	if condition:
-		condition.call(&"set_password", TEST_PASSWORD)
+	_attach_password(_hub.get_node("Gates/FireGate") as ZoneGate)
 	get_tree().root.add_child(_hub)
 	await _wait(1.0)
 	_p = _hub.get_node("Player") as Player
@@ -106,6 +107,21 @@ func _load_hub() -> void:
 
 func _gate() -> ZoneGate:
 	return _hub.get_node("Gates/FireGate") as ZoneGate
+
+
+func _attach_password(gate: ZoneGate) -> void:
+	var condition := PasswordUnlock.new()
+	condition.access_id = TEST_ACCESS_ID
+	condition.set_password(TEST_PASSWORD)
+	var conditions: Array[UnlockCondition] = gate.conditions.duplicate()
+	conditions.append(condition)
+	gate.conditions = conditions
+	var prompt := (load(PASSWORD_GATE_SCENE) as PackedScene).instantiate() as PasswordGate
+	prompt.name = &"PasswordGate"
+	prompt.gate = gate
+	prompt.condition = condition
+	prompt.position = Vector3(0.0, 0.0, 2.0)
+	gate.add_child(prompt)
 
 
 func _password_condition(hub: Node) -> Resource:
@@ -227,15 +243,9 @@ func _tc6_remember() -> void:
 
 func _tc7_scene_condition() -> void:
 	var hub := (load(HUB) as PackedScene).instantiate()
-	var condition := _password_condition(hub)
-	_check(condition != null, "TC7: cổng Lửa có điều kiện mật khẩu")
-	if condition:
-		var hash_text := String(condition.get(&"password_sha256"))
-		var hex := RegEx.create_from_string("^[0-9a-f]{64}$")
-		_check(hex.search(hash_text) != null, "TC7: mã băm SHA-256 đúng định dạng (%d ký tự)" % hash_text.length())
+	_check(_password_condition(hub) == null, "TC7: cổng Lửa thật không còn điều kiện mật khẩu")
+	_check(hub.find_child("PasswordGate", true, false) == null, "TC7: cổng Lửa thật không còn ô nhập mật khẩu")
 	hub.free()
-	var scene_text := FileAccess.get_file_as_string(HUB)
-	_check(not scene_text.contains(TEST_PASSWORD), "TC7: hub.tscn không chứa chữ gốc mật khẩu")
 
 
 func _line_edit() -> LineEdit:

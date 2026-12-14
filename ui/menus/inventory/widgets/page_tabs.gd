@@ -10,6 +10,7 @@ signal next_requested
 signal page_requested(index: int)
 
 var _style: InventoryStyle
+var _spark: float = 0.0
 
 @onready var _previous: Label = $Previous/Name
 @onready var _previous_key: KeyGlyph = $Previous/Key
@@ -21,6 +22,7 @@ var _style: InventoryStyle
 
 
 func _ready() -> void:
+	_rule.draw.connect(_draw_rule_tips)
 	for side: Control in [$Previous, $Next]:
 		side.mouse_filter = Control.MOUSE_FILTER_STOP
 		side.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -69,6 +71,42 @@ func show_pages(titles: PackedStringArray, index: int, icons: Array[Texture2D] =
 	if many:
 		_previous.text = titles[posmod(index - 1, titles.size())]
 		_next.text = titles[posmod(index + 1, titles.size())]
+
+
+## Dùng chung nhịp của hai cột để không còn tween cũ khi bấm ngược chiều.
+func set_motion(direction: int, progress: float, offset: float, opacity: float, reveal: float, opening: float) -> void:
+	var title_in: float = smoothstep(0.24, 0.63, opening)
+	_title.position.x = offset * 0.45
+	_title.modulate.a = opacity * title_in
+	_title.pivot_offset = _title.size * 0.5
+	_title.scale = Vector2(0.90 + 0.10 * title_in, 1.0)
+	_spark = smoothstep(0.30, 0.52, opening) * (1.0 - smoothstep(0.52, 0.83, opening)) * opacity
+	_rule.modulate = Color.WHITE.lerp(Color(1.65, 1.54, 1.34), _spark)
+	_rule.reveal = reveal * opacity
+	var keys_in: float = smoothstep(0.54, 0.96, opening)
+	_previous_key.modulate.a = keys_in
+	_next_key.modulate.a = keys_in
+	var pulse: float = smoothstep(0.0, 0.14, progress) * (1.0 - smoothstep(0.14, 0.8, progress))
+	_light_key(_previous_key, pulse if direction < 0 else 0.0)
+	_light_key(_next_key, pulse if direction > 0 else 0.0)
+	_icons.set_motion(direction, progress, reveal)
+
+
+func _draw_rule_tips() -> void:
+	if _spark <= 0.0:
+		return
+	var center: Vector2 = _rule.size * 0.5
+	var extent: float = center.x * _rule.reveal
+	for i in range(2):
+		var tip: Vector2 = center + Vector2.RIGHT * extent * (1.0 if i == 0 else -1.0)
+		_rule.draw_circle(tip, 4.0 * _spark, Color(_style.ink, 0.16 * _spark), true, -1.0, true)
+		_rule.draw_circle(tip, 1.4 * _spark, Color(_style.ink, _spark), true, -1.0, true)
+
+
+func _light_key(key: KeyGlyph, pulse: float) -> void:
+	key.pivot_offset = key.size * 0.5
+	key.scale = Vector2.ONE * (1.0 - 0.115 * pulse)
+	key.self_modulate = Color.WHITE.lerp(Color(1.68, 1.58, 1.36), pulse)
 
 
 func _on_side_input(event: InputEvent, forward: bool) -> void:

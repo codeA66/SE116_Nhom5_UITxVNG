@@ -7,18 +7,46 @@ signal start_pressed
 signal settings_pressed
 signal quit_pressed
 
+@export_group("Nhịp xác nhận")
+@export_range(0.1, 0.8, 0.01, "suffix:s") var confirm_time: float = 0.32
+
+var _confirming: bool = false
+var _confirmation: Tween
+var _return_to: MenuItem
+
 @onready var _continue: MenuItem = $Items/Continue
 @onready var _start: MenuItem = $Items/Start
 @onready var _settings: MenuItem = $Items/Settings
 @onready var _quit: MenuItem = $Items/Quit
+@onready var _items: Array[MenuItem] = [_continue, _start, _settings, _quit]
+@onready var _list: VBoxContainer = $Items
+@onready var _rest_top: float = _list.offset_top
 
 
 func _ready() -> void:
 	super._ready()
-	_continue.pressed.connect(continue_pressed.emit)
-	_start.pressed.connect(start_pressed.emit)
-	_settings.pressed.connect(settings_pressed.emit)
-	_quit.pressed.connect(quit_pressed.emit)
+	_bind_item(_continue, continue_pressed)
+	_bind_item(_start, start_pressed)
+	_bind_item(_settings, settings_pressed)
+	_bind_item(_quit, quit_pressed)
+
+
+func show_screen(data: MainMenuData, focus: Control = null) -> void:
+	if _confirmation:
+		_confirmation.kill()
+	_confirming = false
+	for item: MenuItem in _items:
+		item.reset_feedback()
+	var target: Control = focus if focus else _return_to
+	_return_to = null
+	super.show_screen(data, target)
+
+
+func hide_screen(data: MainMenuData) -> void:
+	# Esc có thể về tiêu đề ngay giữa nhịp xác nhận.
+	if _confirmation:
+		_confirmation.kill()
+	super.hide_screen(data)
 
 
 func get_settings_button() -> Control:
@@ -29,3 +57,40 @@ func get_settings_button() -> Control:
 func set_can_continue(can_continue: bool) -> void:
 	_continue.visible = can_continue
 	default_focus = _continue if can_continue else _start
+
+
+func _bind_item(item: MenuItem, action: Signal) -> void:
+	item.enable_feedback()
+	item.pressed.connect(_confirm.bind(item, action))
+
+
+func _confirm(selected: MenuItem, action: Signal) -> void:
+	if _confirming or not visible:
+		return
+	_confirming = true
+	selected.modulate.a = 1.0
+	for item: MenuItem in _items:
+		if item.visible:
+			item.play_feedback(item.get_index() - selected.get_index(), confirm_time)
+	_confirmation = create_tween()
+	_confirmation.tween_interval(confirm_time)
+	_confirmation.tween_callback(_commit_selection.bind(selected, action))
+
+
+func _commit_selection(selected: MenuItem, action: Signal) -> void:
+	_return_to = selected
+	action.emit()
+
+
+func _present_content(amount: float, travel: float) -> void:
+	# Khi xác nhận, chính các nút đã có nhịp lùi riêng.
+	if _confirming:
+		return
+	var lift: float = travel * (1.0 - smoothstep(0.12, 0.92, amount))
+	_list.position.y = size.y * _list.anchor_top + _rest_top + lift
+	var order: int = 0
+	for item: MenuItem in _items:
+		if item.visible:
+			var start: float = 0.16 + order * 0.095
+			item.modulate.a = smoothstep(start, start + 0.55, amount)
+			order += 1
