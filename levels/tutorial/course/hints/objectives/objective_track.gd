@@ -90,7 +90,8 @@ func _show_current() -> void:
 	_panel.pivot_offset = _panel.size * 0.5
 	_panel.scale = Vector2.ONE * pop_scale
 	create_tween().tween_property(_panel, ^"scale", Vector2.ONE, pop_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	var spot := current.get_marker_position()
+	# Bảng đã rời cây (đang đổi khu) thì không đặt mũi tên: global_position của node ngoài cây báo lỗi engine
+	var spot := current.get_marker_position() if _marker.is_inside_tree() else Vector3.INF
 	_marker.visible = spot.is_finite()
 	if _marker.visible:
 		_marker.global_position = spot
