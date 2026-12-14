@@ -1494,3 +1494,6 @@ arm_signal = &"tree_exited"
 [connection signal="finished" from="HudExplainer" to="TutorialCourse/JustInTimeHints" method="show_intro"]
 [connection signal="activated" from="Stage2/Step" to="TutorialCourse" method="save_quietly"]
 [connection signal="activated" from="Stage5/Target" to="TutorialCourse" method="save_quietly"]
+
+[editable path="Stage2/SwordPickup"]
+[editable path="Stage5/BowPickup"]
