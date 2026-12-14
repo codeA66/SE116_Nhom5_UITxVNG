@@ -177,6 +177,7 @@ func _strike(frame: float) -> void:
 			_elephant.play_sfx_at(&"stomp_impact", _elephant.global_position)
 			_elephant.lava.erupt_all(_elephant.global_position, _skill)
 			ScreenShake.add_trauma(0.18)
+			_elephant.stomp_impacted.emit(0, _skill.effect_radius, true)
 		ElephantSkill.Kind.CHARGE:
 			_elephant.play_sfx(&"charge_gore", 0.0, 0.0, 0.25)
 

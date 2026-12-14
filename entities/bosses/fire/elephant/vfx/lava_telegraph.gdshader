@@ -9,7 +9,7 @@ varying float flame_layer;
 void vertex() {
 	flame_layer = UV2.x;
 	if (flame_layer > 0.5) {
-		float height = kind == 2 ? 0.31 : 0.28;
+		float height = kind == 2 ? mix(0.31, 0.52, golden_lava) : 0.28;
 		VERTEX.y *= height * mix(0.57, 1.0, progress);
 		VERTEX.xz *= 1.0 + UV.y * 0.033 * sin(UV.x * 113.097 + TIME * 10.0);
 	}

@@ -3,15 +3,24 @@ extends Node3D
 
 const ERUPTION := preload("res://entities/bosses/fire/elephant/vfx/lava_eruption.gdshader")
 const DURATION: float = 1.18
+const BASE_RADIUS: float = 4.3
 
 var _age: float
 var _materials: Array[ShaderMaterial]
+var _floor_mesh: MeshInstance3D
+var _flame_mesh: MeshInstance3D
+var _rocks_node: MultiMeshInstance3D
+var _rock_batch: MultiMesh
+var _rock_normals: PackedVector3Array
+var _rock_radii_norm: PackedFloat32Array
+var _rock_sizes: PackedVector3Array
+var _rock_tilts: Array[Basis]
 
 
 func _ready() -> void:
 	var floor_mesh := PlaneMesh.new()
 	floor_mesh.size = Vector2.ONE * 2.0
-	_add_layer(floor_mesh, 0, Vector3.UP * 0.12)
+	_floor_mesh = _add_layer(floor_mesh, 0, Vector3.UP * 0.12)
 	var flame := CylinderMesh.new()
 	flame.radial_segments = 32
 	flame.height = 1.65
@@ -19,15 +28,29 @@ func _ready() -> void:
 	flame.bottom_radius = 0.95
 	flame.cap_top = false
 	flame.cap_bottom = false
-	_add_layer(flame, 1, Vector3.UP * 0.89)
+	_flame_mesh = _add_layer(flame, 1, Vector3.UP * 0.89)
 	_build_rocks()
 	stop()
 
 
-func play(at: Vector3, radius: float) -> void:
+func play(at: Vector3, radius: float, golden: bool = false, intensity: float = 1.0) -> void:
 	global_position = at
 	rotation.y = randf_range(0.0, TAU)
-	scale = Vector3(radius, 1.0, radius)
+	scale = Vector3.ONE
+	_floor_mesh.scale = Vector3(radius, 1.0, radius)
+	_flame_mesh.scale = Vector3(radius, intensity, radius)
+	_flame_mesh.position.y = 0.89 * intensity
+	var chunk_scale := clampf(radius / BASE_RADIUS, 1.0, 1.65)
+	for i: int in _rock_batch.instance_count:
+		var rock_xf := Transform3D(_rock_tilts[i].scaled(_rock_sizes[i] * chunk_scale), _rock_normals[i] * (_rock_radii_norm[i] * radius))
+		_rock_batch.set_instance_transform(i, rock_xf)
+	_rocks_node.custom_aabb = AABB(Vector3(-radius - 2.0, -1.0, -radius - 2.0), Vector3((radius + 2.0) * 2.0, 8.0 * intensity, (radius + 2.0) * 2.0))
+	_floor_mesh.custom_aabb = AABB(Vector3(-1.2, -0.2, -1.2), Vector3(2.4, 0.5, 2.4))
+	_flame_mesh.custom_aabb = AABB(Vector3(-1.2, -1.0, -1.2), Vector3(2.4, 3.0, 2.4))
+	var golden_val := 1.0 if golden else 0.0
+	for material: ShaderMaterial in _materials:
+		material.set_shader_parameter(&"golden_lava", golden_val)
+		material.set_shader_parameter(&"intensity", intensity)
 	reset_physics_interpolation()
 	_age = 0.0
 	_update_materials()
@@ -61,39 +84,45 @@ func _material(layer: int) -> ShaderMaterial:
 	return material
 
 
-func _add_layer(mesh: Mesh, layer: int, offset: Vector3) -> void:
+func _add_layer(mesh: Mesh, layer: int, offset: Vector3) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.material_override = _material(layer)
 	node.position = offset
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
+	return node
 
 
 func _build_rocks() -> void:
-	var batch := MultiMesh.new()
-	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.use_custom_data = true
-	batch.mesh = _rock_mesh()
-	batch.instance_count = 34
+	_rock_batch = MultiMesh.new()
+	_rock_batch.transform_format = MultiMesh.TRANSFORM_3D
+	_rock_batch.use_custom_data = true
+	_rock_batch.mesh = _rock_mesh()
+	_rock_batch.instance_count = 34
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1138
-	for i: int in batch.instance_count:
-		var angle := TAU * (i + rng.randf_range(-0.48, 0.48)) / batch.instance_count
+	for i: int in _rock_batch.instance_count:
+		var angle := TAU * (i + rng.randf_range(-0.48, 0.48)) / _rock_batch.instance_count
 		var radial := Vector3(cos(angle), 0.0, sin(angle))
 		var large := i % 3 == 0
-		var width := rng.randf_range(0.082, 0.14) if large else rng.randf_range(0.024, 0.079)
+		var width := (rng.randf_range(0.082, 0.14) if large else rng.randf_range(0.024, 0.079)) * BASE_RADIUS
 		var height := rng.randf_range(0.52, 0.99) if large else rng.randf_range(0.17, 0.55)
 		var size := Vector3(width, height, width * rng.randf_range(0.76, 1.2))
 		var tilt := Basis.from_euler(Vector3(rng.randf_range(-0.3, 0.3), angle, rng.randf_range(-0.3, 0.3)))
-		batch.set_instance_transform(i, Transform3D(tilt.scaled(size), radial * rng.randf_range(0.23, 0.88)))
-		batch.set_instance_custom_data(i, Color(angle / TAU, rng.randf(), rng.randf(), rng.randf()))
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = batch
-	node.material_override = _material(2)
-	node.custom_aabb = AABB(Vector3(-1, 0, -1), Vector3(2, 3, 2))
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(node)
+		var norm_r := rng.randf_range(0.23, 0.88)
+		_rock_normals.append(radial)
+		_rock_radii_norm.append(norm_r)
+		_rock_sizes.append(size)
+		_rock_tilts.append(tilt)
+		_rock_batch.set_instance_transform(i, Transform3D(tilt.scaled(size), radial * (norm_r * BASE_RADIUS)))
+		_rock_batch.set_instance_custom_data(i, Color(angle / TAU, rng.randf(), rng.randf(), rng.randf()))
+	_rocks_node = MultiMeshInstance3D.new()
+	_rocks_node.multimesh = _rock_batch
+	_rocks_node.material_override = _material(2)
+	_rocks_node.custom_aabb = AABB(Vector3(-BASE_RADIUS - 2.0, -1.0, -BASE_RADIUS - 2.0), Vector3((BASE_RADIUS + 2.0) * 2.0, 8.0, (BASE_RADIUS + 2.0) * 2.0))
+	_rocks_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_rocks_node)
 
 
 func _rock_mesh() -> ArrayMesh:

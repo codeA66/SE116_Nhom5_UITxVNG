@@ -95,7 +95,8 @@ var _ring: ArrayMesh
 var _puddle_mesh: ArrayMesh
 var _drop_mesh: SphereMesh
 var _stomp: MeshInstance3D
-var _stomp_vfx: ElephantStompVfx
+var _stomp_vfx_pool: Array[ElephantStompVfx] = []
+var _stomp_vfx_cursor: int = 0
 var _stomp_warning_left: float
 var _stomp_warning_duration: float
 var _excluded: Array[RID]
@@ -147,8 +148,10 @@ func _ready() -> void:
 	_stomp_hitbox.add_child(collision)
 	add_child(_stomp_hitbox)
 	_stomp_hitbox.owner = get_parent()
-	_stomp_vfx = ElephantStompVfx.new()
-	add_child(_stomp_vfx)
+	for _i: int in 2:
+		var stomp_vfx := ElephantStompVfx.new()
+		add_child(stomp_vfx)
+		_stomp_vfx_pool.append(stomp_vfx)
 	_warning = Sprite3D.new()
 	_warning.texture = WARNING_ICON
 	_warning.pixel_size = 0.0094
@@ -260,20 +263,34 @@ func erupt_all(at: Vector3, skill: ElephantSkill) -> void:
 	erupt_stomp_pulse(at, skill.effect_radius, skill, true)
 
 
-func erupt_stomp_pulse(at: Vector3, radius: float, skill: AttackData, trigger_pools: bool) -> void:
+func erupt_stomp_pulse(at: Vector3, radius: float, skill: AttackData, trigger_pools: bool, vfx_intensity: float = 1.0, active_duration: float = -1.0) -> void:
 	var style := get_active_style()
 	_stomp.hide()
 	_stomp_warning_left = 0.0
+	if _stomp_hitbox.is_active():
+		_stomp_hitbox.cancel()
 	_stomp_hitbox.global_position = at + Vector3.UP * (STRIKE_DAMAGE_HEIGHT * 0.5)
 	_stomp_shape.radius = radius
-	_stomp_hitbox.activate(skill, skill.active_end - skill.active_start)
-	_stomp_vfx.play(at, radius)
+	var dur := active_duration if active_duration > 0.0 else (skill.active_end - skill.active_start)
+	_stomp_hitbox.activate(skill, dur)
+	var vfx := _stomp_vfx_pool[_stomp_vfx_cursor]
+	_stomp_vfx_cursor = (_stomp_vfx_cursor + 1) % _stomp_vfx_pool.size()
+	vfx.play(at, radius, _phase_two or style.molten_mode > 0.5, vfx_intensity)
 	if trigger_pools:
 		for patch: Patch in _patches:
 			if not patch.trail or style.trail_can_erupt:
 				var quadrant := int(patch.at.x >= arena_center.x) + int(patch.at.z >= arena_center.z) * 2
 				_queue_eruption(patch, quadrant * 0.13 + randf_range(0.0, 0.12))
 	_set_lava_processing(true)
+
+
+func deactivate_stomp_hitbox() -> void:
+	if _stomp_hitbox.is_active():
+		_stomp_hitbox.deactivate()
+
+
+func is_stomp_hitbox_active() -> bool:
+	return _stomp_hitbox != null and _stomp_hitbox.is_active()
 
 
 func cancel_stomp() -> void:
@@ -313,7 +330,8 @@ func clear() -> void:
 		_elephant.stop_sfx(&"p2_lava_pool_boil")
 		_elephant.stop_sfx(&"lava_burn_warn")
 	cancel_stomp()
-	_stomp_vfx.stop()
+	for stomp_vfx: ElephantStompVfx in _stomp_vfx_pool:
+		stomp_vfx.stop()
 	_meshes.release_all()
 	_tails.release_all()
 	_impacts.release_all()

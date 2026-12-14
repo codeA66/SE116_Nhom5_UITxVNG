@@ -64,9 +64,19 @@ func set_coating(trunk: bool, legs: bool, molten_trunk: bool = false) -> void:
 		var is_trunk := i < _trunk_count
 		_segments[i].visible = trunk if is_trunk else legs
 		_segments[i].material_override = _molten_material if is_trunk and molten_trunk else _flame_material
+	if not legs:
+		set_leg_heat(0.0)
 	set_process(trunk or legs or _trunk_glow.visible)
 	if is_processing():
 		_process(0.0)
+
+
+func set_leg_heat(boost: float) -> void:
+	if _flame_material == null:
+		return
+	var k := clampf(boost, 0.0, 1.0)
+	_flame_material.set_shader_parameter(&"strength", lerpf(0.53, 1.25, k))
+	_flame_material.set_shader_parameter(&"tip_color", Color("a71607").lerp(Color("ffd038"), k))
 
 
 func set_trunk_glow(enabled: bool) -> void:

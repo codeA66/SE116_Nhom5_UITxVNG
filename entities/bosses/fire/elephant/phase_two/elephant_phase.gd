@@ -130,6 +130,14 @@ func set_phase_two_form(active: bool) -> void:
 	_set_form(active)
 
 
+func set_charge_glow(amount: float) -> void:
+	if not is_in_phase_two or _light == null:
+		return
+	var k := clampf(amount, 0.0, 1.0)
+	_light.light_energy = 1.25 + k * 2.35
+	_light.omni_range = 10.5 + k * 5.0
+
+
 func set_stage_preview(legs: float, trunk: float, head: float, back: float, volcano: float, overflow: float) -> void:
 	var mid := legs < 0.999 or trunk < 0.999 or head < 0.999 or back < 0.999 or volcano < 0.999 or overflow < 0.999
 	for mesh: MeshInstance3D in _base_meshes:
