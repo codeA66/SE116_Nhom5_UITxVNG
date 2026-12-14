@@ -9,11 +9,11 @@ extends Node
 ## UC4  Xóa: hộp xác nhận chọn sẵn "Không" -> Enter không xóa; chọn "Xóa" -> file mất, ô thành trống; ô khác không đổi.
 ## UC5  Esc lùi từng màn: hồ sơ -> menu -> tiêu đề.
 ## UC6  Save cũ (1 file) tự chuyển sang ô 1; ô 1 đã có thì không ghi đè.
-## UC7  Chọn ô trống -> màn chọn độ khó trước; chọn xong -> hành trình mới: tiến trình trống đúng độ khó, ô đang dùng = ô đó,
-##      mở intro, xem hoặc bỏ qua rồi mới tải Hub; bấm tiếp không gọi lần 2.
-## UC8  Màn chọn độ khó: chỉ Siêu dễ, Dễ (Khó khoá nên ẩn), chọn sẵn Dễ, mô tả đổi theo lựa chọn, mũi tên không lạc ra ngoài;
-##      Esc -> về hồ sơ, con trỏ ở ô vừa chọn, chưa vào game.
-## UC9  Ô hồ sơ ghi độ khó của hồ sơ; save cũ không có độ khó ghi Dễ.
+## UC7  Chọn ô trống -> chỉ còn Siêu dễ nên vào thẳng, không qua màn chọn độ khó: tiến trình trống Siêu dễ, ô đang dùng = ô
+##      đó, mở intro, xem hoặc bỏ qua rồi mới tải Hub; bấm tiếp không gọi lần 2.
+## UC8  Mở lại Dễ (bỏ khoá lúc chạy): ô trống -> màn chọn độ khó có Siêu dễ, Dễ, chọn sẵn Siêu dễ (mặc định), mô tả đổi
+##      theo lựa chọn, mũi tên không lạc ra ngoài; Esc -> về hồ sơ, con trỏ ở ô vừa chọn, chưa vào game.
+## UC9  Ô hồ sơ ghi độ khó của hồ sơ; save cũ không có độ khó ghi Siêu dễ (mặc định).
 
 const MENU := "res://ui/menus/main/main_menu.tscn"
 const TEST_DIR := "user://test_main_menu_saves/"
@@ -82,6 +82,7 @@ func _run_menu_cases(args: PackedStringArray) -> void:
 	elif "--resume-story" in args:
 		await _action_quick(&"ui_up")
 		await _action_quick(&"ui_accept")
+		await _wait(_menu.home_screen.confirm_time)
 		await _check_story_intro()
 	else:
 		await _uc2_settings()
@@ -171,7 +172,7 @@ func _uc3_profiles() -> void:
 	_check(_label(slots[1], "Main/Row/Info/Name") == "Khu Gió", "UC3: ô 2 ghi nơi đang đứng ('%s')" % _label(slots[1], "Main/Row/Info/Name"))
 	_check(_label(slots[1], "Main/Row/Info/Detail").contains("120"), "UC3: ô 2 ghi số tiền ('%s')" % _label(slots[1], "Main/Row/Info/Detail"))
 	_check(_label(slots[1], "Main/Row/Info/Detail").begins_with("Siêu dễ"), "UC9: ô 2 ghi độ khó Siêu dễ ('%s')" % _label(slots[1], "Main/Row/Info/Detail"))
-	_check(_label(slots[3], "Main/Row/Info/Detail").begins_with("Dễ"), "UC9: ô 4 save cũ ghi Dễ ('%s')" % _label(slots[3], "Main/Row/Info/Detail"))
+	_check(_label(slots[3], "Main/Row/Info/Detail").begins_with("Siêu dễ"), "UC9: ô 4 save cũ ghi Siêu dễ ('%s')" % _label(slots[3], "Main/Row/Info/Detail"))
 	_check(not slots[0].get_delete_button().focus_mode == Control.FOCUS_ALL and slots[1].get_delete_button().focus_mode == Control.FOCUS_ALL, "UC3: ô trống không có nút Xóa, ô có dữ liệu có")
 	_check(_focused() == slots[0].get_main_button(), "UC3: chọn sẵn ô 1")
 
@@ -240,13 +241,11 @@ func _uc7_new_game() -> void:
 	await _action(&"ui_down")
 	await _action(&"ui_down")
 	_check(_focused() == _slots()[2].get_main_button(), "UC7: mũi tên xuống 2 lần -> ô 3")
-	await _action(&"ui_accept")
 	await _uc8_difficulty()
-	await _action(&"ui_accept")
-	_check(_state() == &"Difficulty", "UC7: chọn lại ô 3 -> màn chọn độ khó")
-	await _action(&"ui_up")
-	_check(_focused() == _menu.difficulty_screen.get_option_button(&"super_easy"), "UC7: mũi tên lên -> Siêu dễ")
+	_check(_focused() == _slots()[2].get_main_button(), "UC7: đứng ở ô 3 (%s)" % _focused())
+	# Chỉ còn Siêu dễ: bấm ô trống là vào thẳng, không qua màn chọn độ khó
 	await _action_quick(&"ui_accept")
+	_check(_state() != &"Difficulty", "UC7: chỉ còn Siêu dễ -> không hiện màn chọn độ khó (%s)" % _state())
 	_check(SaveManager.current_slot == 3 and GameState.progress.flags.size() == 1
 		and GameState.has_flag(MainMenu.STORY_INTRO_REQUIRED_FLAG), "UC7: hồ sơ mới có mốc chờ intro")
 	_check(GameState.get_difficulty().id == &"super_easy", "UC7: hành trình mới đúng độ khó đã chọn (%s)" % GameState.get_difficulty().id)
@@ -313,25 +312,38 @@ func _continue_without_story() -> void:
 	var intro: StoryIntro = _menu.get_node("UI/Root/StoryIntro")
 	await _action_quick(&"ui_up")
 	await _action_quick(&"ui_accept")
+	await _wait(_menu.home_screen.confirm_time)
+	# Timer cùng hạn chạy trước Tween phát tín hiệu xác nhận cuối khung hình.
+	await get_tree().process_frame
 	_check(not intro.visible and SceneManager.is_busy(), "Chơi tiếp: tải thẳng checkpoint của hồ sơ cũ")
+	# Chờ đọc xong tài nguyên đang tải để không tắt Godot giữa lúc đọc scene.
+	while ResourceLoader.load_threaded_get_status(WIND_LEVEL) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await get_tree().process_frame
 
 
+## Hộp chọn độ khó vẫn phải chạy đúng khi mở lại nhiều độ khó: bỏ khoá Dễ lúc chạy (không ghi file; nút trong hộp dựng một lần
+## mỗi lần chạy game, đây là lần đầu hộp mở) rồi khoá lại. Đang đứng ở ô 3 trống
 func _uc8_difficulty() -> void:
-	_check(_state() == &"Difficulty", "UC8: ô trống -> màn chọn độ khó, chưa vào game (%s)" % _state())
+	var easy_data: DifficultyData = GameState.find_difficulty(&"easy")
+	easy_data.locked = false
+	await _action(&"ui_accept")
+	_check(_state() == &"Difficulty", "UC8: mở lại Dễ -> ô trống hiện màn chọn độ khó, chưa vào game (%s)" % _state())
 	_check(not _menu.is_launching(), "UC8: chưa bắt đầu chuyển cảnh")
 	var screen: DifficultyScreen = _menu.difficulty_screen
-	_check(screen.get_option_ids() == ([&"super_easy", &"easy"] as Array[StringName]), "UC8: chỉ có Siêu dễ, Dễ (%s)" % [screen.get_option_ids()])
+	_check(screen.get_option_ids() == ([&"super_easy", &"easy"] as Array[StringName]), "UC8: có Siêu dễ, Dễ (%s)" % [screen.get_option_ids()])
 	var easy := screen.get_option_button(&"easy")
 	var super_easy := screen.get_option_button(&"super_easy")
-	_check(_focused() == easy, "UC8: chọn sẵn Dễ (%s)" % _focused())
+	_check(_focused() == super_easy, "UC8: chọn sẵn Siêu dễ (mặc định) (%s)" % _focused())
 	_check(easy != null and easy.text == "Dễ" and super_easy != null and super_easy.text == "Siêu dễ", "UC8: tên nút đúng")
 	var description: Label = screen.get_node("Box/Description") as Label
-	var easy_text := description.text
+	var super_text := description.text
+	await _action(&"ui_down")
+	_check(_focused() == easy and description.text != super_text and not description.text.is_empty(), "UC8: mô tả đổi theo lựa chọn")
 	await _action(&"ui_up")
-	_check(_focused() == super_easy and description.text != easy_text and not description.text.is_empty(), "UC8: mô tả đổi theo lựa chọn")
 	await _action(&"ui_up")
 	_check(_focused() == super_easy, "UC8: mũi tên lên ở nút đầu không lạc ra ngoài")
 	await _action(&"ui_cancel")
+	easy_data.locked = true
 	_check(_state() == &"Profiles" and not _menu.is_launching(), "UC8: Esc -> về hồ sơ, chưa vào game")
 	await get_tree().process_frame
 	_check(_focused() == _slots()[2].get_main_button(), "UC8: con trỏ về ô 3 (%s)" % _focused())

@@ -1,5 +1,6 @@
 extends MenuState
-## Chọn hồ sơ: ô có dữ liệu -> vào game; ô trống -> chọn độ khó rồi mới vào; Xóa -> hộp xác nhận; Esc -> menu chính.
+## Chọn hồ sơ: ô có dữ liệu -> vào game; ô trống -> chọn độ khó rồi mới vào (chỉ một độ khó mở thì vào thẳng);
+## Xóa -> hộp xác nhận; Esc -> menu chính.
 
 ## Hộp phủ lên màn hồ sơ: đóng hộp thì màn hồ sơ vẫn đang hiện, chỉ trả focus về ô vừa thao tác
 const OVERLAYS: Array[StringName] = [CONFIRM_DELETE, DIFFICULTY]
@@ -43,6 +44,12 @@ func _on_slot_chosen(slot: int) -> void:
 		return
 	menu.pending_new_slot = slot
 	menu.play_sfx(MainMenu.Sfx.CONFIRM)
+	# Chỉ còn một độ khó mở thì không có gì để chọn: vào thẳng. Mở thêm độ khó (bỏ locked trong .tres) là hộp tự hiện lại
+	var choices: Array[DifficultyData] = GameState.get_difficulty_registry().get_selectable()
+	if choices.size() == 1:
+		_link(false)
+		menu.start_profile(slot, choices[0].id)
+		return
 	state_machine.transition_to(DIFFICULTY)
 
 
