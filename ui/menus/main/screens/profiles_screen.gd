@@ -12,6 +12,7 @@ var _slots: Array[ProfileSlot] = []
 
 @onready var _list: VBoxContainer = $List
 @onready var _back: MenuItem = $Back
+@onready var _rest_top: float = _list.offset_top
 
 
 func _ready() -> void:
@@ -43,3 +44,10 @@ func set_interactive(enabled: bool) -> void:
 		var delete := slot.get_delete_button()
 		delete.focus_mode = Control.FOCUS_ALL if enabled and not delete.disabled else Control.FOCUS_NONE
 	_back.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
+
+
+func _present_content(amount: float, travel: float) -> void:
+	_list.position.y = _rest_top + travel * (1.0 - smoothstep(0.23, 0.92, amount))
+	for i: int in _slots.size():
+		var delay: float = 0.23 + 0.3 * float(i) / maxi(1, _slots.size() - 1)
+		_slots[i].modulate.a = smoothstep(delay, delay + 0.47, amount)

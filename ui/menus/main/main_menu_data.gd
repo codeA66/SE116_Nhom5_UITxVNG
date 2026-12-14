@@ -20,6 +20,10 @@ extends Resource
 @export_group("Timing")
 ## Màn hiện / ẩn (s)
 @export_range(0.05, 2.0, 0.01) var screen_fade_time: float = 0.35
+## Nhịp mở hết một trang. Nút nhận điều hướng ngay trong lúc hiện.
+@export_range(0.2, 1.0, 0.01, "suffix:s") var page_reveal_time: float = 0.48
+## Chỉ áp dụng cho các thẻ Cài đặt trong menu chính.
+@export_range(0.0, 0.4, 0.01, "suffix:s") var tab_change_time: float = 0.16
 ## Màn trượt lên bấy nhiêu px khi hiện
 @export_range(0.0, 80.0, 1.0) var screen_slide: float = 18.0
 ## Chu kỳ nhấp nháy dòng "Nhấn phím bất kỳ" (s)
