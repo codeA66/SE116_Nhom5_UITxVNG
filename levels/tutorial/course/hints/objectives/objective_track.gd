@@ -2,16 +2,21 @@ class_name ObjectiveTrack
 extends CanvasLayer
 ## Dòng mục tiêu giữa mép trên màn hình: các con CourseObjective hiện lần lượt, xong cái này sang cái sau.
 ## Mục tiêu có marker_target thì một mũi tên vàng nhấp nhô trên vật cần tìm.
+## Mũi tên là khối nón 3D chúc xuống, không dùng chữ "▼": font mặc định thiếu ký tự này, bản web không mượn được
+## font máy nên mũi tên chữ biến mất.
 
 signal objective_changed(objective: CourseObjective)
 
 @export_group("Mũi tên")
-@export var marker_text: String = "▼"
 @export var marker_color: Color = Color(1.0, 0.84, 0.3)
 @export var marker_outline_color: Color = Color(0.25, 0.15, 0.05)
-@export var marker_font_size: int = 96
-@export var marker_outline_size: int = 18
-@export var marker_pixel_size: float = 0.011
+## Bán kính miệng nón (m)
+@export_range(0.05, 2.0, 0.01) var marker_radius: float = 0.3
+## Chiều dài từ miệng tới mũi nón (m)
+@export_range(0.05, 3.0, 0.01) var marker_length: float = 0.55
+## Độ dày viền tối quanh nón (m), 0 = không viền
+@export_range(0.0, 0.5, 0.01) var marker_outline_width: float = 0.06
+@export_range(3, 32) var marker_segments: int = 12
 @export var bob_height: float = 0.3
 @export var bob_time: float = 0.45
 @export_group("Hiệu ứng đổi mục tiêu")
@@ -20,7 +25,7 @@ signal objective_changed(objective: CourseObjective)
 
 var _objectives: Array[CourseObjective] = []
 var _index: int = -1
-var _marker: Label3D
+var _marker: MeshInstance3D
 var _bob: Tween
 
 @onready var _panel: Control = %Panel
@@ -36,19 +41,16 @@ func _ready() -> void:
 		objective.completed.connect(_on_objective_completed.bind(objective))
 		if objective.progress_step:
 			objective.progress_step.progressed.connect(_on_progressed.bind(objective))
-	_marker = Label3D.new()
+	_marker = _make_cone(marker_radius, marker_length, marker_color, 0)
 	_marker.name = "ObjectiveMarker"
-	_marker.text = marker_text
-	_marker.modulate = marker_color
-	_marker.outline_modulate = marker_outline_color
-	_marker.font_size = marker_font_size
-	_marker.outline_size = marker_outline_size
-	_marker.pixel_size = marker_pixel_size
-	_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_marker.no_depth_test = true
-	_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_marker.visible = false
 	_marker.top_level = true
+	if marker_outline_width > 0.0:
+		# Viền: nón tối to hơn vẽ trước, nón vàng đè lên; cả hai bỏ kiểm tra độ sâu nên luôn thấy qua tường
+		var outline := _make_cone(marker_radius + marker_outline_width, marker_length + marker_outline_width * 2.0,
+				marker_outline_color, -1)
+		outline.position.y = -marker_outline_width * 0.5
+		_marker.add_child(outline)
 	add_child(_marker)
 	_panel.visible = false
 	# Chờ cả khu sẵn sàng: chỗ nhặt đã nhặt từ trước tự xoá trong _ready của nó, mục tiêu đó phải được bỏ qua
@@ -65,8 +67,28 @@ func get_current() -> CourseObjective:
 	return _objectives[_index] if _index >= 0 and _index < _objectives.size() else null
 
 
-func get_marker() -> Label3D:
+func get_marker() -> MeshInstance3D:
 	return _marker
+
+
+## Nón chúc mũi xuống, gốc node ở giữa nón (CylinderMesh có tâm ở giữa); marker_height của mục tiêu là độ cao tâm nón
+func _make_cone(radius: float, length: float, color: Color, priority: int) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = 0.0
+	mesh.height = length
+	mesh.radial_segments = marker_segments
+	mesh.rings = 0
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = color
+	material.no_depth_test = true
+	material.render_priority = priority
+	mesh.material = material
+	var cone := MeshInstance3D.new()
+	cone.mesh = mesh
+	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return cone
 
 
 func _advance() -> void:
