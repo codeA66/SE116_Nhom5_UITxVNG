@@ -6,30 +6,35 @@
 [sub_resource type="Resource" id="P1"]
 script = ExtResource("style")
 crack_color = Color(1, 0.45, 0.14, 1)
-crack_core_color = Color(1, 0.95, 0.84, 1)
-glow_strength = 1.8
-crack_scale = 2.0
-crack_width = 0.06
-start_loss_ratio = 0.15
+crack_core_color = Color(1, 0.95, 0.86, 1)
+glow_strength = 3.2
+core_intensity = 1.65
+halo_intensity = 1.2
+crack_scale = 1.25
+crack_width = 1.18
+start_loss_ratio = 0.12
 critical_hp_ratio = 0.25
 pulse_speed = 5.5
 pulse_strength = 0.45
-scorch_darkness = 0.22
+scorch_darkness = 0.0
 
 [sub_resource type="Resource" id="P2"]
 script = ExtResource("style")
-crack_color = Color(0.91, 1, 0.18, 1)
+crack_color = Color(0.88, 1, 0.15, 1)
 crack_core_color = Color(1, 1, 0.92, 1)
-glow_strength = 2.15
-crack_scale = 2.15
-crack_width = 0.066
-start_loss_ratio = 0.15
+glow_strength = 3.6
+core_intensity = 1.75
+halo_intensity = 1.25
+crack_scale = 1.35
+crack_width = 1.2
+start_loss_ratio = 0.12
 critical_hp_ratio = 0.25
 pulse_speed = 6.5
 pulse_strength = 0.55
-scorch_darkness = 0.26
+scorch_darkness = 0.22
 
 [resource]
 script = ExtResource("profile")
+mapping_mode = 0
 vertex_alpha_cutoff = 0.955
 phase_styles = Array[ExtResource("style")]([SubResource("P1"), SubResource("P2")])

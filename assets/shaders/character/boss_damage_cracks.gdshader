@@ -1,44 +1,39 @@
 shader_type spatial;
 render_mode unshaded, depth_draw_never, cull_back, blend_mix, shadows_disabled;
 
+uniform sampler2D crack_map : filter_linear_mipmap, repeat_enable;
+uniform sampler2D custom_mask : filter_linear_mipmap, repeat_disable, hint_default_black;
+uniform int mapping_mode = 0; // 0: TRIPLANAR_LOCAL, 1: UV_TILE, 2: CUSTOM_UV_MASK
+uniform bool use_uv2 = false;
+uniform bool custom_mask_is_grayscale = false;
+
 uniform float crack_progress : hint_range(0.0, 1.0) = 0.0;
-uniform float crack_scale : hint_range(0.4, 16.0) = 2.8;
-uniform float crack_width : hint_range(0.01, 0.25) = 0.075;
+uniform float crack_scale : hint_range(0.1, 16.0) = 1.15;
+uniform float crack_width : hint_range(0.25, 2.5) = 1.0;
 uniform vec4 crack_color : source_color = vec4(1.0, 0.35, 0.1, 1.0);
-uniform vec4 crack_core_color : source_color = vec4(1.0, 0.94, 0.82, 1.0);
-uniform float glow_strength : hint_range(0.5, 6.0) = 2.4;
-uniform float scorch_darkness : hint_range(0.0, 1.0) = 0.24;
+uniform vec4 crack_core_color : source_color = vec4(1.0, 0.96, 0.92, 1.0);
+uniform float glow_strength : hint_range(0.5, 8.0) = 3.2;
+uniform float core_intensity : hint_range(0.5, 4.0) = 1.65;
+uniform float halo_intensity : hint_range(0.2, 3.0) = 1.15;
+uniform float scorch_darkness : hint_range(0.0, 1.0) = 0.0;
 uniform float pulse_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float pulse_speed : hint_range(0.5, 14.0) = 5.5;
-uniform float normal_bias : hint_range(0.0, 0.02) = 0.004;
+uniform float normal_bias : hint_range(0.0, 0.02) = 0.0045;
 uniform float vertex_alpha_cutoff : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 local_pos;
+varying vec3 local_normal;
+varying vec2 uv_coord;
 varying float vertex_alpha;
 
-float hash31(vec3 p) {
-	vec3 q = fract(p * vec3(0.1031, 0.1030, 0.0973));
-	q += dot(q, q.yxz + 33.33);
-	return fract((q.x + q.y) * q.z);
-}
-
-// Nội suy tuyến tính thuần (không smoothstep) để các đường giao cắt tạo góc gấp khúc sắc nhọn kiểu Death's Door.
-float linear_noise3(vec3 x) {
-	vec3 i = floor(x);
-	vec3 f = fract(x);
-	float c000 = hash31(i + vec3(0.0, 0.0, 0.0));
-	float c100 = hash31(i + vec3(1.0, 0.0, 0.0));
-	float c010 = hash31(i + vec3(0.0, 1.0, 0.0));
-	float c110 = hash31(i + vec3(1.0, 1.0, 0.0));
-	float c001 = hash31(i + vec3(0.0, 0.0, 1.0));
-	float c101 = hash31(i + vec3(1.0, 0.0, 1.0));
-	float c011 = hash31(i + vec3(0.0, 1.0, 1.0));
-	float c111 = hash31(i + vec3(1.0, 1.0, 1.0));
-	float c00 = mix(c000, c100, f.x);
-	float c10 = mix(c010, c110, f.x);
-	float c01 = mix(c001, c101, f.x);
-	float c11 = mix(c011, c111, f.x);
-	return mix(mix(c00, c10, f.y), mix(c01, c11, f.y), f.z);
+vec2 eval_crack(vec3 sample_rgb, float progress, float width_mul) {
+	float growth = sample_rgb.b;
+	float reveal_edge = mix(0.22, 1.04, pow(clamp(progress, 0.0, 1.0), 0.80));
+	float reveal = smoothstep(growth - 0.032, growth + 0.016, reveal_edge);
+	float core_thresh = clamp(0.54 - 0.22 * width_mul, 0.14, 0.70);
+	float core = smoothstep(core_thresh, 0.88, sample_rgb.r) * reveal;
+	float halo = pow(clamp(sample_rgb.g, 0.0, 1.0), clamp(1.30 / max(width_mul, 0.35), 0.45, 2.3)) * reveal;
+	return vec2(core, halo);
 }
 
 void vertex() {
@@ -50,8 +45,11 @@ void vertex() {
 	);
 	float avg_scale = max((model_scale.x + model_scale.y + model_scale.z) / 3.0, 0.0001);
 	local_pos = VERTEX * model_scale;
+	float n_len = length(NORMAL);
+	local_normal = (n_len > 0.0001) ? (NORMAL / n_len) : vec3(0.0, 1.0, 0.0);
+	uv_coord = use_uv2 ? UV2 : UV;
 	vertex_alpha = COLOR.a;
-	VERTEX += NORMAL * (normal_bias / avg_scale);
+	VERTEX += local_normal * (normal_bias / avg_scale);
 }
 
 void fragment() {
@@ -59,60 +57,55 @@ void fragment() {
 		discard;
 	}
 
-	vec3 p = local_pos * crack_scale;
-	// Bẻ góc gấp khúc tuyến tính 2 tầng cho đường nứt chạy thẳng rồi gãy nhọn như tia sét.
-	vec3 warp1 = vec3(
-		linear_noise3(p * 0.72 + vec3(1.7, 5.2, 2.3)),
-		linear_noise3(p * 0.72 + vec3(8.3, 1.4, 6.7)),
-		linear_noise3(p * 0.72 + vec3(4.1, 9.8, 0.9))
-	) * 2.0 - 1.0;
-	vec3 q1 = p + warp1 * 0.58;
-	vec3 warp2 = vec3(
-		linear_noise3(q1 * 1.45 + vec3(11.3, 2.7, 7.1)),
-		linear_noise3(q1 * 1.45 + vec3(3.9, 12.1, 5.4)),
-		linear_noise3(q1 * 1.45 + vec3(7.6, 4.8, 13.5))
-	) * 2.0 - 1.0;
-	q1 += warp2 * 0.24;
+	float pulse_wave = 1.0 + pulse_amount * (0.30 * sin(TIME * pulse_speed) + 0.10);
+	float w_mul = crack_width * (1.0 + pulse_amount * 0.10);
+	vec2 ch = vec2(0.0);
 
-	float d1 = abs(linear_noise3(q1) * 2.0 - 1.0);
-	float m1 = smoothstep(0.24, 0.76, linear_noise3(p * 0.48 + vec3(3.1, 7.4, 11.9)));
-	float p1 = clamp((crack_progress * 0.92 + 0.08 - m1) / 0.34, 0.0, 1.0);
+	if (mapping_mode == 2) {
+		vec3 m = texture(custom_mask, uv_coord).rgb;
+		if (custom_mask_is_grayscale) {
+			float v = m.r;
+			m = vec3(smoothstep(0.45, 0.88, v), v, clamp(1.0 - v * 0.85, 0.05, 0.95));
+		}
+		ch = eval_crack(m, crack_progress, w_mul);
+	} else if (mapping_mode == 1) {
+		vec3 m = texture(crack_map, uv_coord * crack_scale).rgb;
+		ch = eval_crack(m, crack_progress, w_mul);
+	} else {
+		float uv_scale = crack_scale * 0.28;
+		vec3 blend = pow(abs(local_normal), vec3(10.0));
+		blend /= max(blend.x + blend.y + blend.z, 0.0001);
 
-	float pulse_wave = 1.0 + pulse_amount * (0.26 * sin(TIME * pulse_speed) + 0.08);
-	float w1 = crack_width * mix(0.46, 0.88, crack_progress) * p1 * (1.0 + pulse_amount * 0.12);
+		vec2 ch_x = eval_crack(texture(crack_map, local_pos.zy * uv_scale).rgb, crack_progress, w_mul);
+		vec2 ch_y = eval_crack(texture(crack_map, local_pos.xz * uv_scale + vec2(0.37, 0.19)).rgb, crack_progress, w_mul);
+		vec2 ch_z = eval_crack(texture(crack_map, local_pos.xy * uv_scale + vec2(0.71, 0.53)).rgb, crack_progress, w_mul);
 
-	// Mạch nhánh rẽ chữ Y góc ~55-65 độ chỉ bám quanh mạch chính để giữ mảng hở tự nhiên.
-	const mat3 branch_rot = mat3(
-		vec3(0.54, -0.78, 0.32),
-		vec3(0.76, 0.62, 0.19),
-		vec3(-0.35, 0.14, 0.92)
-	);
-	vec3 bp = branch_rot * (p * 1.85) + vec3(19.3, 5.7, 13.1);
-	vec3 q2 = bp + warp1 * 0.72 + warp2 * 0.32;
-	float d2 = abs(linear_noise3(q2) * 2.0 - 1.0);
-	float m2 = smoothstep(0.24, 0.76, linear_noise3(p * 0.78 + vec3(23.7, 2.9, 8.3)));
-	float near_main = smoothstep(0.32, 0.02, d1) * smoothstep(0.05, 0.35, p1);
-	float p2 = clamp((crack_progress * 0.96 - 0.16 - m2 * 0.55) / 0.36, 0.0, 1.0) * near_main;
-	float w2 = crack_width * 0.48 * mix(0.40, 0.85, crack_progress) * p2;
+		// Giữ độ sắc cạnh ở góc 45 độ mà không bị giảm một nửa độ sáng như phép cộng mờ.
+		ch = max(
+			max(ch_x * smoothstep(0.08, 0.35, blend.x), ch_y * smoothstep(0.08, 0.35, blend.y)),
+			ch_z * smoothstep(0.08, 0.35, blend.z)
+		);
+	}
 
-	float core1 = (w1 > 0.0005) ? (1.0 - smoothstep(w1 * 0.16, w1 * 0.56, d1)) : 0.0;
-	float halo1 = (w1 > 0.0005) ? exp(-d1 / max(w1 * 1.45, 0.002)) * smoothstep(w1 * 5.4, w1 * 0.35, d1) * smoothstep(0.0, 0.22, p1) : 0.0;
+	float core = clamp(ch.x * (1.0 + pulse_amount * 0.18), 0.0, 1.0);
+	float halo = clamp(ch.y * (1.0 + pulse_amount * 0.15), 0.0, 1.0);
+	float rim_mask = (scorch_darkness > 0.01)
+		? smoothstep(0.015, 0.24, halo) * scorch_darkness
+		: 0.0;
 
-	float core2 = (w2 > 0.0005) ? (1.0 - smoothstep(w2 * 0.16, w2 * 0.54, d2)) : 0.0;
-	float halo2 = (w2 > 0.0005) ? exp(-d2 / max(w2 * 1.4, 0.002)) * smoothstep(w2 * 5.0, w2 * 0.35, d2) * smoothstep(0.0, 0.22, p2) : 0.0;
-
-	float core = max(core1, core2 * 0.88);
-	float halo = clamp(max(halo1, halo2 * 0.82), 0.0, 1.0);
-	float scorch = clamp(halo * (1.0 - core) * scorch_darkness * 0.55, 0.0, 0.45);
-
-	float alpha = clamp(max(core, max(halo * 0.94, scorch)), 0.0, 1.0);
-	if (alpha <= 0.015) {
+	float alpha = clamp(max(core, max(halo * 0.96, rim_mask * 0.92)), 0.0, 1.0);
+	if (alpha <= 0.02) {
 		discard;
 	}
 
-	vec3 glow_rgb = crack_color.rgb * (glow_strength * 1.08 * pulse_wave);
-	vec3 core_rgb = mix(crack_color.rgb, crack_core_color.rgb, 0.72) * (glow_strength * 1.32 * pulse_wave);
-	vec3 final_rgb = mix(vec3(0.025, 0.016, 0.02), glow_rgb, clamp(halo * 1.22, 0.0, 1.0));
+	float core_white_mix = (scorch_darkness > 0.4) ? mix(0.84, 0.52, scorch_darkness) : 0.84;
+	vec3 halo_rgb = crack_color.rgb * (glow_strength * halo_intensity * pulse_wave);
+	vec3 core_rgb = mix(crack_color.rgb, crack_core_color.rgb, core_white_mix) * (glow_strength * core_intensity * pulse_wave);
+	vec3 final_rgb = halo_rgb;
+	if (rim_mask > 0.01) {
+		vec3 rim_rgb = mix(vec3(0.06, 0.02, 0.03), crack_color.rgb * 0.22, 0.45);
+		final_rgb = mix(rim_rgb, halo_rgb, smoothstep(0.16, 0.58, halo));
+	}
 	final_rgb = mix(final_rgb, core_rgb, core);
 
 	ALBEDO = final_rgb;

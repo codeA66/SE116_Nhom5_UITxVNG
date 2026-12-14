@@ -3,6 +3,7 @@ extends Node
 ## Hiển thị mạch nứt phát sáng tăng dần khi boss mất máu, tách riêng từng phase và không đụng material gốc.
 
 const CRACK_SHADER: Shader = preload("res://assets/shaders/character/boss_damage_cracks.gdshader")
+const DEFAULT_CRACK_TEXTURE: Texture2D = preload("res://assets/vfx/shared/textures/boss_damage_cracks_map.png")
 const DEFAULT_EXCLUDED: PackedStringArray = [
 	"eye", "pupil", "iris", "vfx", "fx", "aura", "trail",
 	"glow", "spark", "flamevfx", "flamering", "flametrail", "ember",
@@ -35,6 +36,7 @@ func _ready() -> void:
 
 	_material = ShaderMaterial.new()
 	_material.shader = CRACK_SHADER
+	_material.set_shader_parameter(&"crack_map", DEFAULT_CRACK_TEXTURE)
 	add_to_group(ShaderWarmup.SOURCE_GROUP)
 
 	# Chờ Enemy hoàn tất @onready và _ready() trước khi gắn hook & đọc health/model.
@@ -165,18 +167,47 @@ func _recompute_from_health() -> void:
 
 
 func _apply_style() -> void:
+	if _material == null:
+		return
+	var crack_tex: Texture2D = DEFAULT_CRACK_TEXTURE
+	var custom_mask_tex: Texture2D = null
+	var mode: int = BossDamageCrackProfile.MappingMode.TRIPLANAR_LOCAL
+	var use_uv2: bool = false
+	var mask_grayscale: bool = false
+	var alpha_cutoff: float = 0.0
+
+	if profile != null:
+		if profile.crack_texture != null:
+			crack_tex = profile.crack_texture
+		custom_mask_tex = profile.custom_uv_mask
+		mode = int(profile.mapping_mode)
+		# Nếu chọn chế độ mask Blender nhưng chưa gắn ảnh mask, tự lùi về Triplanar để vẫn hiện vết nứt.
+		if mode == BossDamageCrackProfile.MappingMode.CUSTOM_UV_MASK and custom_mask_tex == null:
+			mode = BossDamageCrackProfile.MappingMode.TRIPLANAR_LOCAL
+		use_uv2 = profile.use_uv2_for_custom_mask
+		mask_grayscale = profile.custom_mask_is_grayscale
+		alpha_cutoff = profile.vertex_alpha_cutoff
+
+	_material.set_shader_parameter(&"crack_map", crack_tex)
+	_material.set_shader_parameter(&"custom_mask", custom_mask_tex)
+	_material.set_shader_parameter(&"mapping_mode", mode)
+	_material.set_shader_parameter(&"use_uv2", use_uv2)
+	_material.set_shader_parameter(&"custom_mask_is_grayscale", mask_grayscale)
+	_material.set_shader_parameter(&"vertex_alpha_cutoff", alpha_cutoff)
+
 	var style := _current_style()
-	if _material == null or style == null:
+	if style == null:
 		return
 	_active_color = style.crack_color
 	_material.set_shader_parameter(&"crack_color", style.crack_color)
 	_material.set_shader_parameter(&"crack_core_color", style.crack_core_color)
 	_material.set_shader_parameter(&"glow_strength", style.glow_strength)
+	_material.set_shader_parameter(&"core_intensity", style.core_intensity)
+	_material.set_shader_parameter(&"halo_intensity", style.halo_intensity)
 	_material.set_shader_parameter(&"crack_scale", style.crack_scale)
 	_material.set_shader_parameter(&"crack_width", style.crack_width)
 	_material.set_shader_parameter(&"pulse_speed", style.pulse_speed)
 	_material.set_shader_parameter(&"scorch_darkness", style.scorch_darkness)
-	_material.set_shader_parameter(&"vertex_alpha_cutoff", profile.vertex_alpha_cutoff if profile != null else 0.0)
 
 
 func _current_style() -> BossDamageCrackPhaseStyle:
