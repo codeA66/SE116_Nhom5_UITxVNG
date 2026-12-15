@@ -60,6 +60,9 @@ func _run() -> void:
 
 	_boss_lab = _lab_root.get_node("BossLab")
 	_player = _lab_root.get_node("Player") as Player
+	# Cáo ăn nhiều đòn qua các bài: chết là màn nạp lại và test treo
+	_player.health.max_health = 1000
+	_player.health.heal_full()
 	_boss_lab.call("_replace_enemy", packed_ashwing)
 	var deadline := Time.get_ticks_msec() + 10000
 	while bool(_boss_lab.get("_swapping")) and Time.get_ticks_msec() < deadline:

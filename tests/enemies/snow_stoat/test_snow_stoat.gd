@@ -147,6 +147,9 @@ func _make(opts: Dictionary) -> Trial:
 		hurt.set_invincible(100000.0)
 	hurt.invincibility_time = 0.0
 	await _frames(2)
+	# Máu cáo mang từ bài trước sang: cáo chết giữa bài thì game chạy chậm, đo nhịp đòn sai
+	t.player.health.max_health = 100
+	t.player.health.heal_full()
 	t.enemy.face_instantly(Vector3.BACK)
 	if opts.get("skip_alert", true) and t.enemy.alert_pending():
 		t.enemy.begin_alert()
