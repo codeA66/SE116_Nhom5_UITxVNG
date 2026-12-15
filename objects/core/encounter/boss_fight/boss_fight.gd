@@ -81,6 +81,20 @@ func skip() -> void:
 	_on_boss_defeated()
 
 
+## Dùng trong chế độ Chơi thật (phím I / O): vô hiệu hóa trigger/cắt cảnh để điều khiển boss thủ công hoặc thay boss khác.
+func suppress_for_lab(remove_boss: bool = true) -> void:
+	_running = true
+	if is_instance_valid(_trigger):
+		_trigger.monitoring = false
+		_trigger.set_deferred(&"monitoring", false)
+	if introduction and introduction.is_processing():
+		introduction.cancel_playback()
+	if remove_boss and is_instance_valid(boss):
+		var old_boss := boss
+		boss = null
+		old_boss.queue_free()
+
+
 func _on_body_entered(body: Node3D) -> void:
 	if _running or is_defeated or not body is Player or boss_scene == null:
 		return

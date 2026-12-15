@@ -250,68 +250,14 @@ func _replace_enemy(scene: PackedScene) -> void:
 			_default_hitbox_size = (collision.shape as BoxShape3D).size
 		if _controlled is PreviewFireBoss:
 			_show_active_hitbox(_controlled.hitbox, collision)
-		var clips: PackedStringArray = _animator.get_animation_list()
-		if elephant or _controlled is FireSabretooth:
-			clips = _animator.get_animation_library(&"").get_animation_list()
-		_menu.set_enemy(_controlled.data.display_name, clips)
+		var clips: PackedStringArray = BossLabMoveAdapter.get_clips(_controlled, _animator)
+		_menu.set_enemy(BossLabMoveAdapter.get_display_name(_controlled), clips)
 		if elephant:
 			_show_corpse_hitbox(elephant)
 			elephant.lava.set_target(player)
-			elephant.skill_finished.connect(_on_manual_move_finished)
-			elephant.introduction.finished.connect(_on_manual_intro_finished)
-			_menu.set_elephant_moves(elephant.wildlife.skills)
-			if elephant.phase:
-				elephant.phase.finished.connect(_on_manual_intro_finished)
-				_menu.add_move(ElephantPhase.MOVE_ID, ElephantPhase.MOVE_TITLE)
-				_menu.add_move(&"elephant_toggle_phase_two", "P2 · Bật / Tắt nhanh Phase 2")
-				_menu.add_move(&"elephant_p2_triple_stomp", "P2 · Giẫm 3 lần liên hoàn")
-				_menu.add_move(&"elephant_p2_fast_waves", "P2 · Quật vòi 2 sóng lava nhanh")
-				_menu.add_move(&"elephant_p2_dash_slash", "P2 · Lướt quật vòi dung nham (4 lần)")
-		var phase := _controlled.get_node_or_null("Phase") as SabretoothPhase
-		if phase:
-			phase.finished.connect(_on_manual_intro_finished)
-			_menu.add_move(SabretoothPhase.MOVE_ID, SabretoothPhase.MOVE_TITLE)
-			for skill: EnemySkillData in (_controlled as FireSabretooth).wildlife.skills:
-				_menu.add_move(skill.skill_id, (skill as SabretoothSkill).title)
-			(_controlled as FireSabretooth).skill_finished.connect(_on_manual_move_finished)
-		var bird := _controlled as Pyralon
-		if bird:
-			if bird.phase:
-				bird.phase.finished.connect(_on_manual_intro_finished)
-				_menu.add_move(PyralonPhase.MOVE_ID, PyralonPhase.MOVE_TITLE)
-			if bird.phase_three:
-				bird.phase_three.finished.connect(_on_manual_intro_finished)
-				_menu.add_move(PyralonPhaseThree.MOVE_TRANSFORM, PyralonPhaseThree.TITLE_TRANSFORM)
-				_menu.add_move(PyralonPhaseThree.MOVE_SUPER_SAIYAN, PyralonPhaseThree.TITLE_SUPER_SAIYAN)
-				_menu.add_move(PyralonPhaseThree.MOVE_DESCEND_KNEEL, PyralonPhaseThree.TITLE_DESCEND_KNEEL)
-			for id: StringName in Pyralon.MOVE_TITLES:
-				_menu.add_move(id, Pyralon.MOVE_TITLES[id])
-			bird.preview_finished.connect(_on_pyralon_move_finished)
-		var drake := _controlled as AshwingDrake
-		if drake and drake.intro:
-			drake.intro.finished.connect(_on_manual_intro_finished)
-			_menu.add_move(AshwingIntro.MOVE_ID, AshwingIntro.MOVE_TITLE)
-		if drake:
-			drake.cyclone_surge.finished.connect(_on_manual_intro_finished)
-			_menu.add_move(AshwingCycloneSurge.MOVE_ID, AshwingCycloneSurge.MOVE_TITLE)
-			for id: StringName in AshwingDrake.PHASE1_MOVE_TITLES:
-				_menu.add_move(id, AshwingDrake.PHASE1_MOVE_TITLES[id])
-			for id: StringName in AshwingDrake.PHASE2_MOVE_TITLES:
-				_menu.add_move(id, AshwingDrake.PHASE2_MOVE_TITLES[id])
-			_menu.add_move(AshwingDrake.DEATH_MOVE_ID, AshwingDrake.DEATH_MOVE_TITLE)
-			drake.preview_finished.connect(_on_pyralon_move_finished)
-		var wind_beast := _controlled as WindBeastBoss
-		if wind_beast:
-			for move: Dictionary in wind_beast.get_lab_moves():
-				_menu.add_move(move[&"id"], move[&"title"])
-			wind_beast.preview_finished.connect(_on_pyralon_move_finished)
-		elif _controlled.has_method(&"get_lab_moves") and _controlled.has_method(&"play_lab_move"):
-			for move: Dictionary in _controlled.call(&"get_lab_moves"):
-				_menu.add_move(move[&"id"], move[&"title"])
-			if _controlled.has_signal(&"preview_finished"):
-				_controlled.connect(&"preview_finished", _on_pyralon_move_finished)
+		BossLabMoveAdapter.register_moves(_controlled, _menu, _on_manual_move_finished, _on_manual_intro_finished)
 		_set_ai(false)
-		if phase:
+		if _controlled is FireSabretooth:
 			await get_tree().physics_frame
 			_controlled.apply_floor_snap()
 			_controlled.reset_physics_interpolation()
@@ -587,222 +533,17 @@ func _toggle_preview_pause() -> void:
 func _play_move(id: StringName, title: String) -> void:
 	if _ai_enabled or not is_instance_valid(_controlled):
 		return
-	var bird := _controlled as Pyralon
-	if bird:
-		if id == PyralonPhase.MOVE_ID and bird.phase:
-			_stop_manual_move()
-			if bird.phase_three:
-				bird.phase_three.set_phase_three_form(false)
-			bird.restore_preview()
-			_reset_preview(false)
-			_menu.set_playing(StringName(title))
-			bird.phase.preview(player)
-			return
-		if id == PyralonPhaseThree.MOVE_TRANSFORM and bird.phase_three:
-			_stop_manual_move()
-			bird.restore_preview()
-			_reset_preview(false)
-			_menu.set_playing(StringName(title))
-			bird.phase_three.preview_transform(player)
-			return
-		if id == PyralonPhaseThree.MOVE_SUPER_SAIYAN and bird.phase_three:
-			_stop_manual_move()
-			bird.restore_preview()
-			_reset_preview(false)
-			_menu.set_playing(StringName(title))
-			bird.phase_three.preview_super_saiyan()
-			return
-		if id == PyralonPhaseThree.MOVE_DESCEND_KNEEL and bird.phase_three:
-			_stop_manual_move()
-			bird.restore_preview()
-			_reset_preview(false)
-			_menu.set_playing(StringName(title))
-			bird.phase_three.preview_descend_kneel()
-			return
-		if Pyralon.MOVE_TITLES.has(id):
-			_stop_manual_move()
-			_reset_preview(false)
-			_manual_move = true
-			_menu.set_playing(StringName(title))
-			bird.play_move(id, player)
-			return
-	if _controlled is FireSabretooth and id == SabretoothPhase.MOVE_ID:
-		var phase := _controlled.get_node_or_null("Phase") as SabretoothPhase
-		if phase:
-			_stop_manual_move()
-			if _controlled is FireSabretooth:
-				(_controlled as FireSabretooth).restore_preview()
-			_reset_preview(false)
-			_menu.set_playing(StringName(title))
-			phase.preview(player)
-		return
-	var tiger := _controlled as FireSabretooth
-	if tiger:
-		for entry: EnemySkillData in tiger.wildlife.skills:
-			if entry.skill_id == id:
-				_stop_manual_move()
-				_reset_preview(false)
-				_manual_move = true
-				_menu.set_playing(StringName(title))
-				tiger.preview_skill(entry as SabretoothSkill, player)
-				return
-	var drake := _controlled as AshwingDrake
-	if drake and AshwingDrake.PHASE1_MOVE_TITLES.has(id):
-		_stop_manual_move()
-		_reset_preview(false)
-		_manual_move = true
-		_menu.set_playing(StringName(title))
-		drake.play_phase1_move(id, player)
-		return
-	if drake and AshwingDrake.PHASE2_MOVE_TITLES.has(id):
-		_stop_manual_move()
-		_reset_preview(false)
-		_manual_move = true
-		_menu.set_playing(StringName(title))
-		drake.play_phase2_move(id, player)
-		return
-	if drake and id == AshwingDrake.DEATH_MOVE_ID:
-		_stop_manual_move()
-		_reset_preview(false)
-		_manual_move = true
-		_menu.set_playing(StringName(title))
-		drake.play_petrify_death_preview(player)
-		return
-	if drake and id == AshwingCycloneSurge.MOVE_ID:
-		_stop_manual_move()
-		_reset_preview(false)
-		if drake.cyclone_surge.preview(player):
-			_menu.set_playing(StringName(title))
-		return
-	if drake and id == AshwingIntro.MOVE_ID:
-		_stop_manual_move()
-		_reset_preview(false)
-		_menu.set_playing(StringName(title))
-		drake.play_introduction(player)
-		return
-	var wind_beast := _controlled as WindBeastBoss
-	if wind_beast:
-		_stop_manual_move()
-		_reset_preview(false)
-		if wind_beast.play_lab_move(id, player):
-			_manual_move = true
-			_menu.set_playing(StringName(title))
-		return
-	if _controlled != null and _controlled.has_method(&"play_lab_move"):
-		_stop_manual_move()
-		_reset_preview(false)
-		if bool(_controlled.call(&"play_lab_move", id, player)):
-			_manual_move = true
-			_menu.set_playing(StringName(title))
-		return
-	var elephant := _controlled as WarElephant
-	if not elephant:
-		return
 	_stop_manual_move()
-	_restore_elephant_for_preview(elephant)
-	_reset_preview(id != &"introduction" and id != ElephantPhase.MOVE_ID)
-	_menu.set_playing(StringName(title))
-	if id == &"introduction":
-		elephant.play_introduction(player, true)
-		return
-	if id == ElephantPhase.MOVE_ID and elephant.phase:
-		elephant.phase.preview(player)
-		return
-	if id == &"elephant_toggle_phase_two":
-		var next_p2 := elephant.phase != null and not elephant.phase.is_in_phase_two
-		elephant.set_phase_two_instant(next_p2)
-		_menu.set_playing(&"Phase 2 (Dung nham vàng-cam)" if next_p2 else &"Phase 1")
-		return
-	if id == &"elephant_p2_triple_stomp":
-		if not elephant.is_in_phase_two():
-			elephant.set_phase_two_instant(true)
-		for entry: EnemySkillData in elephant.wildlife.skills:
-			var es := entry as ElephantSkill
-			if es != null and es.kind == ElephantSkill.Kind.STOMP:
-				_manual_move = true
-				elephant.target = player
-				elephant.set_physics_process(true)
-				elephant.begin_preview_skill(es)
-				return
-		return
-	if id == &"elephant_p2_fast_waves":
-		if not elephant.is_in_phase_two():
-			elephant.set_phase_two_instant(true)
-		for entry: EnemySkillData in elephant.wildlife.skills:
-			var es := entry as ElephantSkill
-			if es != null and es.kind == ElephantSkill.Kind.SWEEP:
-				_manual_move = true
-				elephant.target = player
-				elephant.set_physics_process(true)
-				elephant.begin_preview_skill(es)
-				return
-		return
-	if id == &"elephant_p2_dash_slash":
-		if not elephant.is_in_phase_two():
-			elephant.set_phase_two_instant(true)
-		for entry: EnemySkillData in elephant.wildlife.skills:
-			var es := entry as ElephantSkill
-			if es != null and es.kind == ElephantSkill.Kind.CHARGE:
-				_manual_move = true
-				elephant.target = player
-				elephant.set_physics_process(true)
-				elephant.begin_preview_skill(es)
-				return
-		return
-	for skill: EnemySkillData in elephant.wildlife.skills:
-		if skill.skill_id == id:
-			_manual_move = true
-			elephant.target = player
-			elephant.set_physics_process(true)
-			elephant.begin_preview_skill(skill)
-			return
+	_restore_elephant_for_preview(_controlled as WarElephant)
+	var reset_pose := (_controlled is WarElephant) and id != &"introduction" and id != ElephantPhase.MOVE_ID
+	_reset_preview(reset_pose)
+	var outcome := BossLabMoveAdapter.play_move(_controlled, id, title, player, _menu)
+	if bool(outcome.get(&"handled", false)):
+		_manual_move = bool(outcome.get(&"manual_move", false))
 
 
 func _stop_manual_move() -> void:
-	if not is_instance_valid(_controlled):
-		return
-	var bird := _controlled as Pyralon
-	if bird:
-		if bird.phase:
-			bird.phase.cancel_preview()
-		if bird.phase_three:
-			bird.phase_three.cancel_preview()
-		if bird.is_previewing():
-			bird.reset_combat()
-			_manual_move = false
-	var phase := _controlled.get_node_or_null("Phase") as SabretoothPhase
-	if phase:
-		phase.cancel_preview()
-	var tiger := _controlled as FireSabretooth
-	if tiger:
-		tiger.stop_preview_skill()
-		_manual_move = false
-	var drake := _controlled as AshwingDrake
-	if drake:
-		drake.cancel_introduction()
-		drake.cyclone_surge.cancel_preview()
-		if drake.is_previewing_move():
-			drake.reset_combat(false)
-			_manual_move = false
-	var wind_beast := _controlled as WindBeastBoss
-	if wind_beast and wind_beast.is_previewing_move():
-		wind_beast.stop_lab_move()
-		_manual_move = false
-	elif _controlled != null and _controlled.has_method(&"stop_lab_move") and _controlled.has_method(&"is_previewing_move") and bool(_controlled.call(&"is_previewing_move")):
-		_controlled.call(&"stop_lab_move")
-		_manual_move = false
-	var elephant := _controlled as WarElephant
-	if not elephant:
-		return
-	elephant.cancel_introduction()
-	if elephant.phase:
-		elephant.phase.cancel_preview()
-	if _manual_move:
-		elephant.state_machine.transition_to(&"Idle")
-
-
-func _on_pyralon_move_finished() -> void:
-	_on_manual_move_finished(null, true)
+	_manual_move = BossLabMoveAdapter.stop_manual_move(_controlled, _manual_move)
 
 
 func _on_manual_move_finished(_skill: EnemySkillData, _completed: bool) -> void:

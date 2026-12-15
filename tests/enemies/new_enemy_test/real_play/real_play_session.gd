@@ -36,8 +36,11 @@ var _controlled: Enemy
 var _animator: AnimationPlayer
 var _ai_enabled: bool = true
 var _paused_preview: bool = false
+var _manual_move: bool = false
 var _training_mode: bool = false
 var _bound_training_player: Player
+var _boss_anchor: Vector3 = Vector3.ZERO
+var _has_boss_anchor: bool = false
 
 
 static func launch(tree: SceneTree, preset: RealBossPreset, full_kit: bool) -> RealPlaySession:
@@ -190,6 +193,28 @@ func _on_zone_changed(_zone_path: String) -> void:
 	if player != null and player.health != null:
 		player.health.heal_full()
 		_bind_training_player(player)
+
+	_has_boss_anchor = false
+	if current_scene != null:
+		for fight_node: Node in current_scene.find_children("*", "BossFight", true, false):
+			var fight := fight_node as BossFight
+			if fight == null:
+				continue
+			if not fight.started.is_connected(_on_boss_fight_started):
+				fight.started.connect(_on_boss_fight_started)
+			var spawn_marker := fight.get_node_or_null(^"Spawn") as Node3D
+			if spawn_marker != null and not _has_boss_anchor:
+				_boss_anchor = _snap_point_to_floor(spawn_marker.global_position)
+				_has_boss_anchor = true
+		if not _has_boss_anchor:
+			for anchor_name: String in ["Anchors/BossSpawn", "Anchors/BossFocus"]:
+				var fallback := current_scene.get_node_or_null(NodePath(anchor_name)) as Node3D
+				if fallback != null:
+					_boss_anchor = _snap_point_to_floor(fallback.global_position)
+					_has_boss_anchor = true
+					break
+	_ensure_lab_menu()
+	_bind_target_enemy()
 
 
 func is_warping() -> bool:
@@ -416,6 +441,7 @@ func _toggle_clips_bar() -> void:
 
 
 func _bind_target_enemy() -> void:
+	_ensure_lab_menu()
 	var candidate := _find_live_boss_or_nearest_enemy()
 	if candidate == null or not is_instance_valid(candidate):
 		_controlled = null
@@ -423,37 +449,61 @@ func _bind_target_enemy() -> void:
 		_menu.set_enemy("", PackedStringArray())
 		_menu.set_preview_pause(false)
 		return
-	if candidate == _controlled and is_instance_valid(_animator):
+	if candidate == _controlled and is_instance_valid(_animator) and _menu._moves.item_count > 0:
 		return
 	_controlled = candidate
 	_ai_enabled = _controlled.process_mode != Node.PROCESS_MODE_DISABLED and _controlled.is_physics_processing()
 	_paused_preview = false
-	_animator = _resolve_enemy_animator(_controlled)
-	var clips := PackedStringArray()
-	if _animator != null:
-		clips = _animator.get_animation_list()
-	_menu.set_enemy(_controlled.name, clips)
-	if _controlled.has_method(&"get_lab_moves"):
-		for mv: Dictionary in _controlled.call(&"get_lab_moves"):
-			_menu.add_move(mv[&"id"], mv[&"title"])
+	_animator = BossLabMoveAdapter.resolve_animator(_controlled)
+	var clips := BossLabMoveAdapter.get_clips(_controlled, _animator)
+	_menu.set_enemy(BossLabMoveAdapter.get_display_name(_controlled), clips)
+	BossLabMoveAdapter.register_moves(_controlled, _menu, _on_manual_move_finished, _on_manual_intro_finished)
 	_menu.set_ai(_ai_enabled)
 	_menu.set_preview_pause(true, false)
 
 
+func _on_boss_fight_started(boss: Node3D) -> void:
+	var enemy := boss as Enemy
+	if not is_instance_valid(enemy):
+		return
+	_controlled = enemy
+	_animator = null
+	_bind_target_enemy()
+	_ai_enabled = true
+	if is_instance_valid(_menu):
+		_menu.set_ai(true)
+
+
 func _find_live_boss_or_nearest_enemy() -> Enemy:
-	if is_instance_valid(_controlled) and not _controlled.is_dead():
+	if is_instance_valid(_controlled) and not _controlled.is_queued_for_deletion() and not _controlled.is_dead():
 		return _controlled
 	var current := get_tree().current_scene
 	if current != null and _preset != null and not _preset.boss_hint_path.is_empty():
 		var hinted := current.get_node_or_null(NodePath(_preset.boss_hint_path)) as Enemy
-		if is_instance_valid(hinted) and not hinted.is_dead():
+		if is_instance_valid(hinted) and not hinted.is_queued_for_deletion() and not hinted.is_dead():
 			return hinted
+	if current != null:
+		for fight_node: Node in current.find_children("*", "BossFight", true, false):
+			var fight := fight_node as BossFight
+			if fight != null and is_instance_valid(fight.boss) and fight.boss is Enemy:
+				var fb := fight.boss as Enemy
+				if not fb.is_queued_for_deletion() and not fb.is_dead():
+					return fb
 	var player := _find_player()
 	var best: Enemy = null
 	var best_d2: float = INF
+	if current != null:
+		for node: Node in current.find_children("*", "Enemy", true, false):
+			var e := node as Enemy
+			if not is_instance_valid(e) or e.is_queued_for_deletion() or e.is_dead():
+				continue
+			var d2 := player.global_position.distance_squared_to(e.global_position) if player != null else 0.0
+			if d2 < best_d2:
+				best_d2 = d2
+				best = e
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
 		var e := node as Enemy
-		if not is_instance_valid(e) or e.is_dead():
+		if not is_instance_valid(e) or e.is_queued_for_deletion() or e.is_dead():
 			continue
 		var d2 := player.global_position.distance_squared_to(e.global_position) if player != null else 0.0
 		if d2 < best_d2:
@@ -462,54 +512,102 @@ func _find_live_boss_or_nearest_enemy() -> Enemy:
 	return best
 
 
-func _resolve_enemy_animator(enemy: Enemy) -> AnimationPlayer:
-	if enemy.has_method(&"animation_player"):
-		var ap := enemy.call(&"animation_player") as AnimationPlayer
-		if ap != null:
-			return ap
-	return enemy.find_child("AnimationPlayer", true, false) as AnimationPlayer
+func _retire_room_default_bosses() -> void:
+	var current := get_tree().current_scene
+	if current != null:
+		for fight_node: Node in current.find_children("*", "BossFight", true, false):
+			var fight := fight_node as BossFight
+			if fight != null:
+				fight.suppress_for_lab(true)
+		for enc_node: Node in current.find_children("*", "Encounter", true, false):
+			for trigger_node: Node in enc_node.find_children("*", "Area3D", true, false):
+				var area := trigger_node as Area3D
+				if area != null:
+					area.monitoring = false
+					area.set_deferred(&"monitoring", false)
+		if _preset != null and not _preset.boss_hint_path.is_empty():
+			var hinted := current.get_node_or_null(NodePath(_preset.boss_hint_path)) as Enemy
+			if is_instance_valid(hinted) and not hinted.is_queued_for_deletion():
+				hinted.queue_free()
+		for node: Node in current.find_children("*", "Enemy", true, false):
+			var e := node as Enemy
+			if is_instance_valid(e) and not e.is_queued_for_deletion():
+				e.queue_free()
+	if is_instance_valid(_spawn_slot):
+		_spawn_slot.queue_free()
+		_spawn_slot = null
+
+
+func _suppress_owning_boss_fight(enemy: Enemy) -> void:
+	if not is_instance_valid(enemy):
+		return
+	var current := get_tree().current_scene
+	if current == null:
+		return
+	for fight_node: Node in current.find_children("*", "BossFight", true, false):
+		var fight := fight_node as BossFight
+		if fight != null and fight.boss == enemy:
+			fight.suppress_for_lab(false)
+			return
 
 
 func _on_spawn_selected(scene: PackedScene) -> void:
 	_close_catalog()
+	_ensure_lab_menu()
 	var current := get_tree().current_scene as Node3D
 	var player := _find_player()
 	if current == null or player == null or scene == null:
 		return
-	if not is_instance_valid(_spawn_slot):
-		_spawn_slot = Node3D.new()
-		_spawn_slot.name = &"RealPlaySpawnSlot"
-		_spawn_slot.add_to_group(Enemy.ATTACK_POOL_SCOPE)
-		current.add_child(_spawn_slot)
-	var fwd := -player.global_basis.z.slide(Vector3.UP)
-	if fwd.length_squared() < 0.001:
-		fwd = Vector3(0.0, 0.0, -1.0)
-	var spawn_pos := _snap_point_to_floor(player.global_position + fwd.normalized() * 6.0)
+	_manual_move = BossLabMoveAdapter.stop_manual_move(_controlled, _manual_move)
+	_retire_room_default_bosses()
+
+	_spawn_slot = Node3D.new()
+	_spawn_slot.name = &"RealPlaySpawnSlot"
+	_spawn_slot.add_to_group(Enemy.ATTACK_POOL_SCOPE)
+	current.add_child(_spawn_slot)
+
+	var spawn_pos := _boss_anchor
+	if not _has_boss_anchor:
+		var fwd := -player.global_basis.z.slide(Vector3.UP)
+		if fwd.length_squared() < 0.001:
+			fwd = Vector3(0.0, 0.0, -1.0)
+		spawn_pos = _snap_point_to_floor(player.global_position + fwd.normalized() * 6.0)
 	var spawned := scene.instantiate() as Enemy
 	if spawned == null:
 		return
+	var elephant := spawned as WarElephant
+	if elephant:
+		elephant.auto_introduction = false
 	_spawn_slot.add_child(spawned)
 	spawned.global_position = spawn_pos
-	spawned.target = player
+	spawned.face_instantly((player.global_position - spawned.global_position).slide(Vector3.UP).normalized())
 	_controlled = spawned
 	_animator = null
 	_bind_target_enemy()
+	BossLabMoveAdapter.apply_ai_state(spawned, false, player, _menu)
+	_ai_enabled = false
 
 
 func _on_clear_selected() -> void:
 	_close_catalog()
-	if is_instance_valid(_spawn_slot):
-		_spawn_slot.queue_free()
-		_spawn_slot = null
+	_ensure_lab_menu()
+	_manual_move = BossLabMoveAdapter.stop_manual_move(_controlled, _manual_move)
+	_retire_room_default_bosses()
 	_controlled = null
 	_animator = null
-	_bind_target_enemy()
+	_ai_enabled = false
+	_menu.set_enemy("", PackedStringArray())
+	_menu.set_preview_pause(false)
 
 
 func _on_clip_selected(clip: StringName) -> void:
 	if not is_instance_valid(_controlled):
 		return
 	_on_ai_changed(false)
+	BossLabMoveAdapter.reset_for_clip(_controlled)
+	var bird := _controlled as Pyralon
+	if bird and String(clip).begins_with("pyralon/P3_") and bird.phase_three:
+		bird.phase_three.set_phase_three_form(true)
 	if is_instance_valid(_animator) and _animator.has_animation(clip):
 		_animator.speed_scale = 1.0
 		_animator.play(clip)
@@ -521,10 +619,16 @@ func _on_clip_selected(clip: StringName) -> void:
 func _on_move_selected(move_id: StringName, title: String) -> void:
 	if not is_instance_valid(_controlled):
 		return
+	_ensure_lab_menu()
+	_suppress_owning_boss_fight(_controlled)
+	if _ai_enabled:
+		_on_ai_changed(false)
+	_manual_move = BossLabMoveAdapter.stop_manual_move(_controlled, _manual_move)
 	var player := _find_player()
-	if _controlled.has_method(&"play_lab_move"):
-		_controlled.call(&"play_lab_move", move_id, player)
-		_menu.set_playing(StringName(title))
+	var outcome := BossLabMoveAdapter.play_move(_controlled, move_id, title, player, _menu)
+	if bool(outcome.get(&"handled", false)):
+		_manual_move = bool(outcome.get(&"manual_move", false))
+		_ai_enabled = false
 		_menu.set_ai(false)
 
 
@@ -537,17 +641,30 @@ func _on_preview_pause_requested() -> void:
 
 
 func _on_ai_changed(enabled: bool) -> void:
+	_ensure_lab_menu()
 	_ai_enabled = enabled
 	if not is_instance_valid(_controlled):
 		return
-	if not enabled and _controlled.has_method(&"stop_lab_move"):
-		_controlled.call(&"stop_lab_move")
-	_controlled.set_physics_process(enabled)
-	if _controlled.state_machine != null:
-		_controlled.state_machine.set_physics_process(enabled)
-		if not enabled and _controlled.state_machine.has_state(&"Idle"):
-			_controlled.state_machine.transition_to(&"Idle")
-	_menu.set_ai(enabled)
+	_suppress_owning_boss_fight(_controlled)
+	_manual_move = BossLabMoveAdapter.stop_manual_move(_controlled, _manual_move)
+	var player := _find_player()
+	BossLabMoveAdapter.apply_ai_state(_controlled, enabled, player, _menu)
+
+
+func _on_manual_move_finished(_skill: EnemySkillData = null, _completed: bool = true) -> void:
+	if not _manual_move:
+		return
+	_manual_move = false
+	if is_instance_valid(_controlled):
+		_controlled.target = null
+		_controlled.set_physics_process(false)
+	if is_instance_valid(_menu):
+		_menu.set_playing(&"")
+
+
+func _on_manual_intro_finished() -> void:
+	if not _ai_enabled and is_instance_valid(_menu):
+		_menu.set_playing(&"")
 
 
 func _on_training_toggled(enabled: bool) -> void:
