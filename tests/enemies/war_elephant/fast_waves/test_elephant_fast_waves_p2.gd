@@ -29,6 +29,7 @@ func _run() -> void:
 	await _tc3_player_hit_speed_high_velocity_and_angle_miss()
 	await _tc4_fast_wave_triggers_pools_and_trails()
 	await _tc5_cancel_mid_sweep_and_clear_cleanup()
+	await _tc6_sweep_between_wave_delay()
 
 	if is_instance_valid(_arena):
 		_arena.queue_free()
@@ -286,6 +287,96 @@ func _tc5_cancel_mid_sweep_and_clear_cleanup() -> void:
 		"TC5: hủy giữa chừng và clear() thu hồi toàn bộ sóng sạch sẽ")
 	elephant.queue_free()
 	await _frames(2)
+
+
+func _tc6_sweep_between_wave_delay() -> void:
+	var p1 := ResourceLoader.load(LAVA_P1_PATH)
+	var p2 := ResourceLoader.load(LAVA_P2_PATH)
+	var has_delay_field := p1 != null and p2 != null and p2.get(&"wave_between_delay") != null and p1.get(&"wave_between_delay") != null
+	_check(has_delay_field, "TC6: ElephantLavaStyleData có thông số wave_between_delay")
+	if not has_delay_field:
+		return
+
+	_check(is_zero_approx(float(p1.get(&"wave_between_delay"))) and float(p2.get(&"wave_between_delay")) >= 0.35,
+		"TC6: Phase 1 delay = 0.0s, Phase 2 delay >= 0.35s (thực tế: %.2fs)" % float(p2.get(&"wave_between_delay")))
+
+	var elephant := _spawn_elephant()
+	await _frames(3)
+	var skill := _sweep_skill(elephant)
+	if skill == null:
+		_check(false, "TC6: thiếu skill SWEEP")
+		elephant.queue_free()
+		await _frames(2)
+		return
+
+	var target := Node3D.new()
+	target.position = Vector3(0.0, 0.0, 9.0)
+	_arena.add_child(target)
+	elephant.target = target
+
+	# 1. Đo thời gian giữa 2 sóng khi delay = 0.0s
+	var zero_style: Resource = p2.duplicate()
+	zero_style.set(&"wave_between_delay", 0.0)
+	elephant.lava.set(&"phase_two_style", zero_style)
+	elephant.set_phase_two_instant(true)
+	var dt_zero := await _measure_sweep_wave_gap(elephant, skill)
+
+	# 2. Đo thời gian giữa 2 sóng với cấu hình mặc định trong lava_phase_2.tres
+	var default_delay := float(p2.get(&"wave_between_delay"))
+	elephant.lava.set(&"phase_two_style", p2)
+	elephant.set_phase_two_instant(true)
+	var dt_default := await _measure_sweep_wave_gap(elephant, skill)
+	_check(dt_zero > 0.0 and dt_default >= dt_zero + default_delay - 0.12,
+		"TC6: khoảng cách 2 sóng tăng đúng theo wave_between_delay (zero=%.2fs, default=%.2fs)" % [dt_zero, dt_default])
+
+	# 3. Kiểm tra giá trị delay lớn hơn (1.2s)
+	var slow_style: Resource = p2.duplicate()
+	slow_style.set(&"wave_between_delay", 1.2)
+	elephant.lava.set(&"phase_two_style", slow_style)
+	elephant.set_phase_two_instant(true)
+	var dt_slow := await _measure_sweep_wave_gap(elephant, skill)
+	_check(dt_slow >= dt_zero + 1.05,
+		"TC6: hỗ trợ chỉnh wave_between_delay dài hơn (1.2s -> %.2fs)" % dt_slow)
+
+	# 4. Ngắt giữa lúc đang dừng delay giữa 2 sóng phải thoát sạch về Idle
+	var w1_seen := [false]
+	var on_w1 := func(idx: int, _s: float, _r: float, _a: float) -> void:
+		if idx == 0:
+			w1_seen[0] = true
+	elephant.connect(&"wave_launched", on_w1)
+	elephant.begin_skill(skill)
+	var wait_t := 0.0
+	while wait_t < 3.0 and not w1_seen[0]:
+		await get_tree().physics_frame
+		wait_t += get_physics_process_delta_time()
+	elephant.disconnect(&"wave_launched", on_w1)
+	await _wait_physics(0.25)
+	elephant.target = null
+	elephant.state_machine.transition_to(&"Idle")
+	await _frames(2)
+	_check(w1_seen[0] and elephant.state_machine.current_state.name == &"Idle",
+		"TC6: hủy chiêu giữa lúc chờ delay giữa 2 sóng trở về Idle sạch sẽ")
+
+	elephant.target = null
+	target.queue_free()
+	elephant.queue_free()
+	await _frames(2)
+
+
+func _measure_sweep_wave_gap(elephant: WarElephant, skill: ElephantSkill) -> float:
+	var times: Array[float] = []
+	var elapsed := [0.0]
+	var cb := func(_idx: int, _spd: float, _rng: float, _ang: float) -> void:
+		times.append(elapsed[0])
+	elephant.connect(&"wave_launched", cb)
+	elephant.begin_skill(skill)
+	while elapsed[0] < 6.0 and elephant.state_machine.current_state.name == &"SkillAttack":
+		await get_tree().physics_frame
+		elapsed[0] += get_physics_process_delta_time()
+	elephant.disconnect(&"wave_launched", cb)
+	if times.size() < 2:
+		return -1.0
+	return times[1] - times[0]
 
 
 func _frames(count: int) -> void:
