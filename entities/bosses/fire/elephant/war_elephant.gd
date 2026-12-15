@@ -5,6 +5,7 @@ extends PreviewFireBoss
 signal corpse_settled
 signal stomp_impacted(step_index: int, radius: float, triggers_pools: bool)
 signal wave_launched(wave_index: int, speed: float, max_range: float, half_angle_deg: float)
+signal dash_charge_ready(slash_index: int)
 signal dash_glint_flashed(slash_index: int)
 signal dash_slash_executed(slash_index: int, origin: Vector3, heading: Vector3)
 

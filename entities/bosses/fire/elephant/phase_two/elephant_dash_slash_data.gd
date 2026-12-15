@@ -39,3 +39,12 @@ extends Resource
 @export_range(0.06, 0.4, 0.01) var slash_active_duration: float = 0.16
 @export_range(0.15, 1.0, 0.02) var after_slash_duration: float = 0.42
 @export_range(0.0, 1.0, 0.02) var screen_shake: float = 0.28
+
+@export_group("Trunk Energy & Telegraph")
+@export_range(0.0, 1.2, 0.02) var initial_charge_duration: float = 0.45
+@export_range(0.0, 0.6, 0.01) var followup_implode_duration: float = 0.18
+@export_range(0.15, 0.65, 0.02) var implode_snap_fraction: float = 0.38
+@export_range(1.5, 6.5, 0.1) var glint_scale: float = 3.8
+@export_range(0.5, 4.0, 0.1) var pre_whip_flash_boost: float = 1.85
+@export var show_ground_telegraph: bool = true
+@export_range(0.15, 1.0, 0.05) var ground_telegraph_opacity: float = 0.78

@@ -29,6 +29,7 @@ func _run() -> void:
 	await _tc4_lava_trail_toggle()
 	await _tc5_mid_combo_interrupt_cleanup()
 	await _tc6_trunk_energy_charge_implode_flash_and_telegraph()
+	await _maybe_capture_vfx_shots()
 
 	if is_instance_valid(_arena):
 		_arena.queue_free()
@@ -477,6 +478,9 @@ func _tc6_trunk_energy_charge_implode_flash_and_telegraph() -> void:
 	elephant.set(&"dash_slash_data", no_tele_cfg)
 	elephant.global_position = Vector3(0.0, 0.0, -7.0)
 	var any_tele := false
+	var finished_no_tele := [false]
+	var fin_cb := func(_s: EnemySkillData, ok: bool) -> void: finished_no_tele[0] = ok
+	elephant.skill_finished.connect(fin_cb, CONNECT_ONE_SHOT)
 	elephant.begin_skill(skill)
 	t = 0.0
 	while t < 6.0 and elephant.state_machine.current_state.name == &"ElephantDashSlash":
@@ -484,9 +488,10 @@ func _tc6_trunk_energy_charge_implode_flash_and_telegraph() -> void:
 		t += get_physics_process_delta_time()
 		if bool(coat.call(&"is_ground_telegraph_visible")):
 			any_tele = true
+	var ended_state := elephant.state_machine.current_state.name
 	await _frames(2)
-	_check(not any_tele and elephant.state_machine.current_state.name == &"Idle",
-		"TC6: show_ground_telegraph=false & initial_charge_duration=0 không hiện telegraph và hoàn thành sạch")
+	_check(not any_tele and finished_no_tele[0] and ended_state == &"Idle",
+		"TC6: show_ground_telegraph=false & initial_charge_duration=0 không hiện telegraph và hoàn thành sạch (state=%s, ok=%s)" % [ended_state, str(finished_no_tele[0])])
 
 	# Ngắt ngang giữa pha PRE_CHARGE -> dọn sạch hoàn toàn
 	elephant.set(&"dash_slash_data", cfg)
@@ -505,6 +510,81 @@ func _tc6_trunk_energy_charge_implode_flash_and_telegraph() -> void:
 	target.queue_free()
 	elephant.queue_free()
 	await _frames(2)
+
+
+func _maybe_capture_vfx_shots() -> void:
+	var out_dir := OS.get_environment("ELEPHANT_VFX_SHOT_DIR")
+	if out_dir.is_empty():
+		return
+	if not out_dir.ends_with("/"):
+		out_dir += "/"
+
+	var stage_node := Node3D.new()
+	_arena.add_child(stage_node)
+
+	var floor_mesh := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(38.0, 38.0)
+	var floor_mat := StandardMaterial3D.new()
+	floor_mat.albedo_color = Color(0.11, 0.09, 0.10)
+	floor_mat.roughness = 0.92
+	plane.material = floor_mat
+	floor_mesh.mesh = plane
+	stage_node.add_child(floor_mesh)
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-50.0, 28.0, 0.0)
+	sun.light_energy = 0.85
+	sun.light_color = Color(1.0, 0.90, 0.80)
+	stage_node.add_child(sun)
+
+	var cam := Camera3D.new()
+	cam.position = Vector3(5.6, 8.8, 10.6)
+	stage_node.add_child(cam)
+	cam.look_at(Vector3(0.0, 1.4, 0.8), Vector3.UP)
+	cam.current = true
+
+	var elephant := _spawn_elephant(Vector3.ZERO)
+	await _frames(4)
+	elephant.set_phase_two_instant(true)
+	elephant.face_instantly(Vector3.BACK)
+	elephant.coat.set_coating(true, true, true)
+	elephant.coat.set_trunk_glow(true)
+	elephant.coat.set_trunk_glint_scale(3.8)
+	var anim := elephant.animation_player()
+	anim.play(&"attack", 0.0)
+	anim.seek(0.62, true)
+
+	elephant.coat.set_trunk_charge_state(ElephantTrunkChargeVfx.ChargeStage.GATHERING, 0.65, 1.0, 0.0, Vector3.BACK, 0.0)
+	await _capture_png(0.28, out_dir + "elephant_p2_trunk_gather.png")
+
+	elephant.coat.set_trunk_charge_state(ElephantTrunkChargeVfx.ChargeStage.IMPLODE_READY, 0.95, -1.35, 0.25, Vector3.BACK, 0.55)
+	await _capture_png(0.14, out_dir + "elephant_p2_trunk_implode.png")
+
+	anim.play(WarElephant.CHARGE_WINDUP, 0.0)
+	anim.advance(0.15)
+	elephant.coat.set_trunk_charge_state(ElephantTrunkChargeVfx.ChargeStage.DASH_SURGE, 0.86, -0.95, 0.0, Vector3.BACK, 0.0)
+	await _capture_png(0.16, out_dir + "elephant_p2_trunk_dash_surge.png")
+
+	anim.play(&"attack", 0.0)
+	anim.seek(0.62, true)
+	elephant.coat.set_trunk_charge_state(ElephantTrunkChargeVfx.ChargeStage.PRE_WHIP_FLASH, 1.0, -1.8, 1.85, Vector3.BACK, 1.0)
+	elephant.coat.trigger_trunk_glint(0.32)
+	elephant.coat.show_slash_telegraph(elephant.global_position, Vector3.BACK, 5.4, 165.0, 0.88, true, 0.78)
+	await _capture_png(0.10, out_dir + "elephant_p2_trunk_flash_telegraph.png")
+
+	elephant.coat.reset_trunk_charge()
+	elephant.queue_free()
+	stage_node.queue_free()
+	await _frames(2)
+
+
+func _capture_png(seconds: float, path: String) -> void:
+	await _wait_physics(seconds)
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	var err := img.save_png(path)
+	print("SAVED %s err=%d" % [path, err])
 
 
 func _frames(count: int) -> void:
