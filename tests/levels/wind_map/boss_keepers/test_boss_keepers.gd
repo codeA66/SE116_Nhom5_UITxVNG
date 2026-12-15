@@ -3,6 +3,7 @@ extends Node
 ## UC2 Đi qua cổng. TC2 Đi bộ từ hành lang tới NPC, qua cổng, chạm vùng chiến đấu.
 ## UC3 Nhận thưởng. TC3 Thắng, chưa nhặt, nhặt và trở về.
 ## UC4 Save cũ chưa có cờ NPC. TC4 Phân biệt đã thắng và đã nhặt thưởng.
+## UC5 Gọi checkpoint sau khi nói chuyện. TC5 Chưa nói chuyện -> checkpoint ẩn, chạm không lưu; hủy thoại -> vẫn ẩn; nói hết -> trồi lên nhưng chưa tự lưu; chạm vào -> lưu đúng checkpoint_id và tìm thấy SpawnPoint.
 
 const TIER_PATH: String = "res://levels/zone_1_wind/level_1/tiers/tier_%d.tscn"
 const WIND: AbilityData = preload("res://abilities/wind_blast/wind_blast.tres")
@@ -10,6 +11,7 @@ const ROOMS: Array[String] = ["RhinoKeeper", "BearKeeper"]
 const ARENAS: Array[String] = ["Room08RelicRoom", "T2Room26Treasure"]
 const BATTLES: Array[String] = ["WolfFight", "BearFight"]
 const PORTALS: Array[StringName] = [&"zone_1_wind.t1.rhino_portal", &"zone_1_wind.t2.bear_portal"]
+const CHECKPOINTS: Array[StringName] = [&"zone_1_wind.t1.rhino_keeper", &"zone_1_wind.t2.bear_keeper"]
 const REWARDS: Array[StringName] = [&"level_1.wolf_key", &"level_1.bear_wind_seal"]
 const GATES: Array[Vector3] = [Vector3(-32, 3.6, -30), Vector3(-24, 19.62, -206)]
 const MAX_STEPS: int = 300
@@ -59,11 +61,18 @@ func _exercise(i: int, zone: ZoneRoot, room: Node3D, arena: Node3D) -> void:
 	var player: Player = zone.get_node("Player")
 	var npc: Npc = room.get_node("Keeper")
 	var portal: WarpPortal = room.get_node("Portal")
+	var checkpoint: Checkpoint = room.get_node_or_null("Checkpoint") as Checkpoint
 	var battle: Encounter = arena.get_node(BATTLES[i])
 	var exit: ArenaWarp = arena.get_node(BATTLES[i] + "ExitWarp")
 	var intro: Dialogue = npc.pick_dialogue(Npc.CONTEXT_GREETING)
 	_check(intro.flag_on_finish == PORTALS[i] and not portal.is_active(), "TC1 khóa đúng cổng")
 	_check(npc.get_service() == null, "TC1 không thu phí thuyền")
+	_check(checkpoint != null, "TC5 có checkpoint trong phòng " + ROOMS[i])
+	if checkpoint != null:
+		_check(not checkpoint.visible and not checkpoint.is_summoned(), "TC5 chưa nói chuyện thì checkpoint ẩn")
+		player.teleport(checkpoint.global_position + Vector3(0, 0.1, 0), Vector3.LEFT)
+		await _frames(4)
+		_check(GameState.get_checkpoint_spawn_id() != CHECKPOINTS[i], "TC5 checkpoint ẩn không lưu khi đứng lên")
 	player.teleport(GATES[i] + Vector3(2, 0.1, 0), Vector3.LEFT)
 	await _frames(8)
 	await _walk(player, npc.global_position + Vector3(1, 0, 0))
@@ -75,6 +84,8 @@ func _exercise(i: int, zone: ZoneRoot, room: Node3D, arena: Node3D) -> void:
 	_check(box.is_open(), "TC1 bắt đầu hội thoại")
 	await _tap(&"ui_cancel")
 	_check(not portal.is_active() and not npc.is_busy(), "TC1 thoát không mở cổng")
+	if checkpoint != null:
+		_check(not checkpoint.visible and not checkpoint.is_summoned(), "TC5 thoát thoại không gọi checkpoint")
 	interactor.try_interact()
 	await _frames(3)
 	for step: int in intro.lines.size() * 2 + 2:
@@ -82,6 +93,16 @@ func _exercise(i: int, zone: ZoneRoot, room: Node3D, arena: Node3D) -> void:
 			break
 		await _tap(&"interact")
 	_check(portal.is_active() and not GameState.has_flag(PORTALS[1 - i]), "TC1 chỉ mở cổng đã nói hết")
+	if checkpoint != null:
+		_check(checkpoint.visible and checkpoint.is_summoned(), "TC5 nói chuyện xong gọi checkpoint lên")
+		_check(not checkpoint.is_active() and GameState.get_checkpoint_spawn_id() != CHECKPOINTS[i], "TC5 miếu chỉ trồi lên, chưa tự lưu")
+		await _frames(50)
+		_check(absf(checkpoint.position.y) < 0.05, "TC5 miếu trồi đúng mặt sàn")
+		await _walk(player, npc.global_position + Vector3(0, 0, 2.0))
+		await _walk(player, checkpoint.global_position)
+		await _frames(4)
+		_check(checkpoint.is_active() and GameState.get_checkpoint_spawn_id() == CHECKPOINTS[i], "TC5 chạm checkpoint thì lưu đúng id")
+		_check(SpawnPoint.find_in(zone, CHECKPOINTS[i]) != null, "TC5 tìm thấy SpawnPoint hồi sinh")
 	var hint: Dialogue = npc.pick_dialogue(Npc.CONTEXT_GREETING)
 	_check(hint != intro and not npc.is_busy(), "TC1 gặp lại đổi lời dặn")
 	if not portal.is_active():

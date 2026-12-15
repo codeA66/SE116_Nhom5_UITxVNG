@@ -6,6 +6,8 @@ extends Node3D
 ## Chỉ một checkpoint sáng tại một thời điểm; hình ảnh do một ShrineVisual (miếu Gió, Lửa...) quản lý.
 ## @tool chỉ để hiện cảnh báo cấu hình trong editor.
 
+signal summoned
+
 ## Tên checkpoint, duy nhất trong khu; cũng là tên điểm xuất hiện khi hồi sinh
 @export var checkpoint_id: StringName:
 	set(value):
@@ -17,9 +19,21 @@ extends Node3D
 @export var crystal_spin_speed: float = 12.0
 ## Hình ảnh miếu. Để trống = node con WindShrineVisual (scene checkpoint cũ)
 @export var visual: ShrineVisual
+## Cờ cần có để miếu xuất hiện. Trống = luôn hiện sẵn
+@export var required_flag: StringName
+@export_group("Summon")
+## Độ sâu miếu trồi lên từ dưới sàn (m)
+@export var summon_rise_height: float = 2.2
+## Thời gian trồi lên (giây); <= 0 = hiện ngay tại chỗ
+@export var summon_duration: float = 0.7
+## Bật = tự lưu checkpoint ngay khi gọi lên; tắt = chỉ trồi lên, lưu khi player chạm
+@export var activate_on_summon: bool = false
 
 ## Player đang đứng trong vùng chạm: đã báo GameState là đang ở chỗ đổi bùa
 var _player_inside: bool = false
+var _rest_y: float = 0.0
+var _summoned: bool = true
+var _summon_tween: Tween
 
 @onready var _trigger: Area3D = $Trigger
 @onready var _spawn: SpawnPoint = $Spawn
@@ -37,12 +51,14 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	_rest_y = position.y
 	_spawn.spawn_id = checkpoint_id
 	set_process(false)
 	if Engine.is_editor_hint():
 		return
 	_trigger.body_entered.connect(_on_body_entered)
 	_trigger.body_exited.connect(_on_body_exited)
+	_sync_availability(true)
 	_update_visual(true)
 
 
@@ -56,6 +72,10 @@ func _exit_tree() -> void:
 		GameState.checkpoint_changed.disconnect(_on_checkpoint_changed)
 	if GameState.progress_replaced.is_connected(_on_progress_replaced):
 		GameState.progress_replaced.disconnect(_on_progress_replaced)
+	if GameState.progress_changed.is_connected(_on_progress_changed):
+		GameState.progress_changed.disconnect(_on_progress_changed)
+	if _summon_tween:
+		_summon_tween.kill()
 	# Đổi khu khi player còn đứng trong: trả lại bộ đếm để không kẹt quyền đổi bùa
 	if _player_inside:
 		_player_inside = false
@@ -70,6 +90,10 @@ func _get_configuration_warnings() -> PackedStringArray:
 
 func is_active() -> bool:
 	return GameState.get_checkpoint_zone() == _zone_path() and GameState.get_checkpoint_spawn_id() == checkpoint_id
+
+
+func is_summoned() -> bool:
+	return _summoned
 
 
 ## Player vừa hồi sinh tại checkpoint này (ZoneRoot gọi qua điểm xuất hiện): miếu loé sáng
@@ -107,7 +131,62 @@ func _on_checkpoint_changed(_zone: String, _spawn_id: StringName) -> void:
 
 
 func _on_progress_replaced() -> void:
+	_sync_availability(true)
 	_update_visual(true)
+
+
+func _is_unlocked() -> bool:
+	return required_flag.is_empty() or GameState.has_flag(required_flag) \
+		or (not checkpoint_id.is_empty() and GameState.get_checkpoint_spawn_id() == checkpoint_id)
+
+
+func _sync_availability(immediate: bool) -> void:
+	if _is_unlocked():
+		if GameState.progress_changed.is_connected(_on_progress_changed):
+			GameState.progress_changed.disconnect(_on_progress_changed)
+		if immediate:
+			_summoned = true
+			visible = true
+			position.y = _rest_y
+			_trigger.monitoring = true
+		elif not _summoned:
+			_summon()
+		return
+	if _summon_tween:
+		_summon_tween.kill()
+	_summoned = false
+	visible = false
+	position.y = _rest_y
+	_trigger.monitoring = false
+	if _player_inside:
+		_player_inside = false
+		GameState.exit_charm_station()
+	if not GameState.progress_changed.is_connected(_on_progress_changed):
+		GameState.progress_changed.connect(_on_progress_changed)
+
+
+func _on_progress_changed() -> void:
+	if not _summoned and _is_unlocked():
+		_sync_availability(false)
+
+
+func _summon() -> void:
+	_summoned = true
+	visible = true
+	_trigger.monitoring = true
+	if _summon_tween:
+		_summon_tween.kill()
+	if summon_rise_height > 0.0 and summon_duration > 0.0:
+		position.y = _rest_y - summon_rise_height
+		_summon_tween = create_tween()
+		_summon_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_summon_tween.tween_property(self, ^"position:y", _rest_y, summon_duration)
+	else:
+		position.y = _rest_y
+	play_revive()
+	if activate_on_summon:
+		GameState.set_checkpoint(_zone_path(), checkpoint_id)
+	summoned.emit()
 
 
 func _update_visual(immediate: bool = false) -> void:
