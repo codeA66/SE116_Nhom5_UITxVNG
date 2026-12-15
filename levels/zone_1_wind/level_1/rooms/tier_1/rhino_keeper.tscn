@@ -49,7 +49,10 @@ collision_mask = 0
 position = Vector3(0, -0.12, 0)
 shape = SubResource("Floor")
 
-[node name="Partition" type="CollisionShape3D" parent="Palace"]
+[node name="PartitionBody" type="StaticBody3D" parent="Palace"]
+collision_mask = 0
+
+[node name="Partition" type="CollisionShape3D" parent="Palace/PartitionBody"]
 position = Vector3(-7.65, 2.04, 0)
 shape = SubResource("West")
 
