@@ -13,6 +13,9 @@ uniform vec4 lava_mid : source_color = vec4(1.0, 0.68, 0.07, 1.0);
 uniform vec4 lava_core : source_color = vec4(1.0, 0.96, 0.56, 1.0);
 uniform float flow_speed = 1.15;
 uniform float bubble_intensity = 0.9;
+uniform float energy_flow_dir = 0.0;
+uniform float charge_progress : hint_range(0.0, 1.0) = 0.0;
+uniform float flash_boost : hint_range(0.0, 3.0) = 0.0;
 uniform float wave_radius = 1.0;
 uniform float wave_width = 1.28;
 uniform float wave_half_angle = 0.80285;
@@ -228,6 +231,9 @@ void fragment() {
 		if (style == 1) {
 			float shear = sin(wave_metres.x * 4.2 - wave_age * 6.0) * 0.16;
 			sample_point = (wave_metres + vec2(wave_age * 0.58 + shear, wave_age * 1.7)) * vec2(3.1, 3.9);
+		} else if (style == 3 && abs(energy_flow_dir) > 0.01) {
+			// Cuộn dòng năng lượng dọc thân vòi: dương chạy ra đầu vòi, âm đảo chiều hút chảy ngược vào trong.
+			sample_point.y += TIME * flow_speed * energy_flow_dir * 0.95;
 		}
 		vec3 plate = plates(sample_point);
 		float pulse = 0.93 + 0.07 * sin(TIME * 3.0 + plate.y * 15.0);
@@ -263,6 +269,18 @@ void fragment() {
 			float edge = pow(1.0 - abs(NORMAL.z), 2.0);
 			color = mix(color, mid_lava, edge * 0.72 + molten_mode * 0.28);
 			color = mix(color, hot_core, edge * 0.55 + molten_mode * 0.25 * (1.0 - smoothstep(0.2, 0.8, UV.y)));
+			if (style == 3) {
+				if (abs(energy_flow_dir) > 0.01 || charge_progress > 0.01) {
+					float wave = sin(UV.y * 12.56637 + TIME * max(flow_speed, 0.8) * 6.5 * energy_flow_dir) * 0.5 + 0.5;
+					float stream_band = pow(wave, 2.2) * (0.35 + 0.65 * charge_progress) * clamp(abs(energy_flow_dir) + charge_progress * 0.4, 0.0, 1.4);
+					color += hot_core * stream_band * 0.62;
+				}
+				if (flash_boost > 0.001) {
+					float core_heat = clamp((1.0 - UV.y) * 0.65 + (1.0 - abs(NORMAL.z)) * 0.55, 0.0, 1.0);
+					vec3 flash_col = mix(vec3(1.45, 0.62, 0.06), vec3(2.15, 1.82, 0.78), core_heat);
+					color = mix(color, flash_col, clamp(flash_boost * 0.44, 0.0, 0.88));
+				}
+			}
 		}
 		ALBEDO = color;
 	}

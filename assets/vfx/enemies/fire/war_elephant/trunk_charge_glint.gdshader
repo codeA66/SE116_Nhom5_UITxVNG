@@ -2,9 +2,10 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 
 uniform float charge_level : hint_range(0.0, 1.0) = 0.0;
+uniform float implode_progress : hint_range(0.0, 1.0) = 0.0;
 uniform float glint_progress : hint_range(0.0, 1.0) = 0.0;
 uniform float clock = 0.0;
-uniform float quad_scale = 3.2;
+uniform float quad_scale = 3.8;
 uniform vec4 core_color : source_color = vec4(2.1, 1.95, 1.25, 1.0);
 uniform vec4 gold_color : source_color = vec4(1.65, 0.86, 0.08, 1.0);
 uniform vec4 orange_color : source_color = vec4(1.15, 0.24, 0.01, 1.0);
@@ -36,7 +37,22 @@ void fragment() {
 	col += core_color.rgb * exp(-r * r * 42.0) * c * 0.75;
 	float alpha = clamp((outer_aura * 0.72 + energy_threads * 0.55 + tighten_ring * 0.72 + inner_orb * 0.65) * smoothstep(0.0, 0.12, c), 0.0, 0.96);
 
-	// 2. Tia chói sao 4 cánh bén gắt ở nhịp cuối ngay trước khi quật vòi.
+	// 2. Nhịp hút chảy ngược khi nạp đầy: 2 vòng nén siết mạnh vào tâm + tia năng lượng hội tụ.
+	if (implode_progress > 0.001) {
+		float im = clamp(implode_progress, 0.0, 1.0);
+		float ring1_r = mix(0.94, 0.08, im * im);
+		float ring2_r = mix(0.66, 0.04, clamp(im * 1.15 - 0.10, 0.0, 1.0));
+		float implode_ring1 = exp(-pow((r - ring1_r) * 18.0, 2.0));
+		float implode_ring2 = exp(-pow((r - ring2_r) * 24.0, 2.0)) * 0.85;
+		float inward_rays = pow(abs(sin(angle * 5.0 + clock * 4.0)), 6.0) * smoothstep(0.92, 0.08, r) * (1.0 - im * 0.45);
+		float snap_core = exp(-r * r * mix(22.0, 7.5, im)) * im;
+		float im_a = clamp((implode_ring1 + implode_ring2 + inward_rays * 0.65 + snap_core) * sin(min(im, 0.98) * 3.141593), 0.0, 1.0);
+		vec3 im_col = mix(gold_color.rgb, core_color.rgb, clamp(snap_core + implode_ring2 * 0.75, 0.0, 1.0));
+		col = mix(col, im_col, clamp(im_a, 0.0, 1.0));
+		alpha = max(alpha, im_a);
+	}
+
+	// 3. Tia chói sao 4 cánh bén gắt ở nhịp cuối ngay trước khi quật vòi.
 	if (glint_progress > 0.001) {
 		float g = clamp(glint_progress, 0.0, 1.0);
 		float spike_env = pow(max(sin(g * 3.141593), 0.0), 0.45);
