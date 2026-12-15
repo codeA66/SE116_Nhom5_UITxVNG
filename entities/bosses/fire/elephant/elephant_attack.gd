@@ -21,6 +21,8 @@ var _hit_size: Vector3
 var _sweep_aim: Vector3
 var _windup_sfx_idx: int = -1
 var _sweep_wave_count: int = 0
+var _sweep_pause_left: float = 0.0
+var _sweep_pause_done: bool = false
 
 
 func enter(_previous: StringName) -> void:
@@ -34,6 +36,8 @@ func enter(_previous: StringName) -> void:
 	_cast = false
 	_windup_sfx_idx = -1
 	_sweep_wave_count = 0
+	_sweep_pause_left = 0.0
+	_sweep_pause_done = false
 	_trail_at = _elephant.global_position
 	_elephant.face_instantly(_elephant.direction_to_target())
 	_sweep_aim = _elephant.global_position + _elephant.get_facing_direction()
@@ -80,6 +84,8 @@ func exit() -> void:
 	_elephant.coat.set_trunk_glow(false)
 	if _elephant.phase != null:
 		_elephant.phase.set_charge_glow(0.0)
+	_sweep_pause_left = 0.0
+	_sweep_pause_done = false
 	_elephant.lava.cancel_stomp()
 	_elephant.complete_skill(_skill, _complete)
 
@@ -97,6 +103,14 @@ func physics_update(delta: float) -> void:
 	var speed := 1.0
 	var frame := _animation.current_animation_position
 	if _skill.kind == ElephantSkill.Kind.SWEEP:
+		if _sweep_wave_count >= 1 and frame >= _skill.active_end and not _sweep_pause_done:
+			_sweep_pause_done = true
+			var pause := _elephant.lava.get_active_style().wave_between_delay if _elephant.lava != null else 0.0
+			_sweep_pause_left = maxf(pause, 0.0)
+		if _sweep_pause_left > 0.0:
+			_sweep_pause_left = maxf(_sweep_pause_left - delta, 0.0)
+			_track_sweep(frame, delta)
+			return
 		_track_sweep(frame, delta)
 	for w_idx: int in _skill.windups.size():
 		var window: Vector2 = _skill.windups[w_idx]
