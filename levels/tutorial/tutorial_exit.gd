@@ -6,6 +6,8 @@ extends RefCounted
 
 const SWORD: WeaponData = preload("res://resources/combat/weapons/sword.tres")
 const BOW: WeaponData = preload("res://resources/combat/weapons/bow.tres")
+## Học hết thì luyện món này với Thỏ Ngọc ở cuối khu; bỏ qua thì được tặng cấp 1 để vào Hub không thiếu máu hơn
+const FIRST_UPGRADE: UpgradeData = preload("res://resources/player/currency/upgrades/max_health.tres")
 const DONE_FLAG: StringName = &"tutorial.done"
 const SKIPPED_FLAG: StringName = &"tutorial.skipped"
 ## Trùng persistent_id chỗ nhặt kiếm (phòng 1) và cung (phòng 10) map Gió: có cờ thì chỗ nhặt tự biến mất
@@ -32,6 +34,7 @@ static func finish(skipped: bool) -> void:
 		flags.append(SKIPPED_FLAG)
 		for tut: TutorialData in COURSE_TUTORIALS:
 			GameState.unlock_tutorial(tut, false)
+		GameState.grant_upgrade_level(FIRST_UPGRADE, 1)
 	for flag: StringName in flags:
 		GameState.set_flag_permanent(flag)
 	GameState.reset_player_health()
