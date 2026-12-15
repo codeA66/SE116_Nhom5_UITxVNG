@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://objects/core/checkpoint/spirit_summon/spirit_summon.tscn" id="9_summon"]
 [ext_resource type="Script" path="res://objects/core/checkpoint/checkpoint.gd" id="1_cp"]
 [ext_resource type="Script" path="res://objects/core/spawn_point/spawn_point.gd" id="2_spawn"]
 [ext_resource type="PackedScene" path="res://objects/core/checkpoint/ice/ice_shrine_visual.tscn" id="3_visual"]
@@ -44,3 +45,5 @@ shape = SubResource("Trigger")
 [node name="Spawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0.9)
 script = ExtResource("2_spawn")
+
+[node name="SpiritSummon" parent="." instance=ExtResource("9_summon")]

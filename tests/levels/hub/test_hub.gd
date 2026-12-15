@@ -67,8 +67,6 @@ func _run() -> void:
 func _walk_wind_route() -> void:
 	await _load_hub()
 	var guide: Node3D = _hub.get_node("WindGuide") as Node3D
-	var rabbit: Npc = _hub.get_node("JadeRabbit") as Npc
-	_check(rabbit.pick_dialogue(Npc.CONTEXT_GREETING).resource_path.ends_with("wind_hint.tres"), "Lời dẫn Gió trước khi gặp Thỏ Ngọc")
 	var seen: bool = false
 	for frame: int in 720:
 		await get_tree().physics_frame
@@ -77,8 +75,6 @@ func _walk_wind_route() -> void:
 		if GameState.has_flag(&"hub.intro_seen"):
 			break
 	_check(seen and _p.controls_enabled and guide.is_processing(), "Gió trong cảnh mở đầu và khi trả điều khiển")
-	if "--rabbit" in OS.get_cmdline_user_args():
-		await _meet_rabbit(rabbit, guide)
 	var points: PackedVector3Array = PackedVector3Array([
 		Vector3(0, 0, 20), Vector3(-10, 0, 8), Vector3(-11, 0, -7),
 		Vector3(-16, 0, -16), _gate("WindGate").global_position,
@@ -108,37 +104,6 @@ func _walk_wind_route() -> void:
 	if await _wait_for_zone(HUB, "Về đền"):
 		_use_hub(get_tree().current_scene as ZoneRoot)
 		_check(GameState.has_flag(&"hub.intro_seen") and _hub.get_node("WindGuide").is_processing(), "Về đền còn gió, bỏ qua phim")
-
-
-func _meet_rabbit(rabbit: Npc, guide: Node3D) -> void:
-	_p.teleport(rabbit.global_position + Vector3.BACK, Vector3.FORWARD)
-	await _wait(0.5)
-	rabbit.talk_requested.emit(_p)
-	await _wait(1.5)
-	await _advance_lines(rabbit)
-	var menu: UpgradeMenu = rabbit.get_node("UpgradeService").get_child(0) as UpgradeMenu
-	_check(GameState.has_flag(&"hub.story.jade_rabbit_met") and menu != null and menu.visible, "Đọc hết thoại mở nâng cấp")
-	if menu:
-		menu.close()
-	await _wait(0.3)
-	await _advance_lines(rabbit)
-	await _wait(0.3)
-	_check(not rabbit.is_busy() and guide.is_processing(), "Gió trở lại sau lời tạm biệt")
-
-
-func _advance_lines(rabbit: Npc) -> void:
-	for step: int in 8:
-		if get_tree().paused or not rabbit.is_busy():
-			break
-		var event: InputEventAction = InputEventAction.new()
-		event.action = &"interact"
-		event.pressed = true
-		Input.parse_input_event(event)
-		await get_tree().process_frame
-		event = InputEventAction.new()
-		event.action = &"interact"
-		Input.parse_input_event(event)
-		await _wait(0.15)
 
 
 func _load_hub() -> void:
@@ -231,8 +196,8 @@ func _uc4_wind_cleared() -> void:
 	fire.opened.connect(func() -> void: opened[0] += 1)
 	GameState.set_flag(&"zone.wind.cleared")
 	await get_tree().process_frame
-	var rabbit: Npc = _hub.get_node("JadeRabbit") as Npc
-	_check(not _hub.get_node("WindGuide").is_processing() and rabbit.pick_dialogue(Npc.CONTEXT_GREETING).resource_path.ends_with("first.tres"), "Xong Gió thì ngừng dẫn đường và dùng lời chào cũ")
+	_check(not _hub.get_node("WindGuide").is_processing(), "Xong Gió thì ngừng dẫn đường")
+	_check(not _hub.has_node("JadeRabbit"), "Hub không còn Thỏ Ngọc (gọi ở miếu)")
 	var portal := fire.get_node("Portal") as Portal
 	_check(fire.is_open() and opened[0] == 1 and portal.target_zone == FIRE and portal.target_portal_id == &"start", "UC4: thắng boss Gió -> cổng Lửa mở (opened %d lần), dẫn tới map lửa / start" % opened[0])
 	_check(not _gate("IceGate").is_open(), "UC4: cổng Băng còn khóa")

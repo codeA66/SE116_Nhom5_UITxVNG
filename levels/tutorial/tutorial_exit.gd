@@ -18,6 +18,8 @@ const COURSE_TUTORIALS: Array[TutorialData] = [
 	preload("res://resources/tutorials/data/tut_energy.tres"),
 	preload("res://resources/tutorials/data/tut_dodge.tres"),
 	preload("res://resources/tutorials/data/tut_checkpoint.tres"),
+	preload("res://resources/tutorials/data/tut_soul_jade.tres"),
+	preload("res://resources/tutorials/data/tut_jade_spirit.tres"),
 ]
 
 
@@ -33,6 +35,7 @@ static func finish(skipped: bool) -> void:
 	for flag: StringName in flags:
 		GameState.set_flag_permanent(flag)
 	GameState.reset_player_health()
+	# Chỉ xoá tiền thừa: món nâng cấp đã luyện với Thỏ Ngọc là phần thưởng của trận cuối, được mang theo
 	_drop_course_currency()
 	GameState.set_checkpoint(SceneManager.START_ZONE, &"start")
 	SceneManager.change_zone(SceneManager.START_ZONE, &"start")

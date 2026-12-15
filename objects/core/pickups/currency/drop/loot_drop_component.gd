@@ -7,6 +7,8 @@ extends Node
 ## Thân quái: lấy vị trí chỗ gục
 @export var body: Node3D
 @export var drop_table: DropTable
+## Đặt id thì cả game chỉ rơi một lần (boss): chết rồi đánh lại không rơi nữa. Trống = rơi mỗi lần chết
+@export var once_id: StringName
 
 
 func _ready() -> void:
@@ -20,7 +22,7 @@ func _on_died() -> void:
 	if drop_table == null:
 		return
 	var collector := get_tree().get_first_node_in_group(PickupCollector.GROUP) as PickupCollector
-	if collector == null:
+	if collector == null or not GameState.claim_once(once_id):
 		return
 	for entry: DropEntry in drop_table.entries:
 		if entry and entry.currency and entry.amount > 0:

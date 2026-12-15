@@ -19,7 +19,7 @@ extends Node
 ## TC1  (UC1)  get_selectable() = [super_easy]; find(easy).locked, find(hard).locked; find(bogus) / find("") = super_easy.
 ## TC2  (UC2)  PlayerProgress mới -> get_difficulty() = super_easy; to_dict/from_dict giữ easy; dict không có khoá -> super_easy;
 ##             snapshot() giữ difficulty_id.
-## TC3  (UC3)  Dễ: set_flag + add_currency, chờ 0.3 s -> 0 lần ghi; restore_checkpoint -> mất cả hai.
+## TC3  (UC3)  Dễ: set_flag + add_currency, chờ 0.3 s -> 0 lần ghi; restore_checkpoint -> mất cờ, giữ tiền.
 ## TC4  (UC3)  Dễ: set_checkpoint -> 1 lần ghi; restore_checkpoint -> giữ.
 ## TC5  (UC4)  Siêu dễ: set_flag + add_currency -> sau 2 frame: 1 lần ghi; file có cờ + tiền; restore_checkpoint giữ;
 ##             checkpoint_changed không phát, khu / điểm xuất hiện không đổi.
@@ -113,7 +113,7 @@ func _tc3_easy_no_save() -> void:
 	await _wait(0.3)
 	_check(_saves == 0, "TC3: Dễ đổi cờ + tiền không ghi file (%d lần)" % _saves)
 	GameState.restore_checkpoint()
-	_check(not GameState.has_flag(&"test.easy_flag") and GameState.get_currency(JADE) == 0, "TC3: Dễ chết -> mất cờ và tiền chưa qua checkpoint")
+	_check(not GameState.has_flag(&"test.easy_flag") and GameState.get_currency(JADE) == 30, "TC3: Dễ chết -> mất cờ chưa qua checkpoint, giữ Ngọc Hồn")
 
 
 func _tc4_easy_checkpoint() -> void:

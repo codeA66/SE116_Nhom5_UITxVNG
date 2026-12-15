@@ -3,11 +3,9 @@ extends Node3D
 
 const Segment = preload("res://objects/hub/wind_guide/wind_guide_segment.gd")
 const CLEARED: StringName = &"zone.wind.cleared"
-const MET: StringName = &"hub.story.jade_rabbit_met"
 
 @export_group("Liên kết")
 @export var intro: CameraCutscene
-@export var rabbit: Npc
 @export_group("Nhịp gió")
 @export_range(0.1, 30.0) var interval_min: float = 5.0
 @export_range(0.1, 30.0) var interval_max: float = 8.0
@@ -25,8 +23,6 @@ var _particles: Array[MeshInstance3D] = []
 var _time: float
 var _duration: float
 var _cinematic: bool
-var _show_hint: bool
-var _talking: bool
 var _orbit: Tween
 var _gust: Tween
 
@@ -42,8 +38,6 @@ func _ready() -> void:
 		_duration += segment.duration
 	_build_pool()
 	GameState.progress_changed.connect(_check_progress)
-	rabbit.conversation_started.connect(_on_talk)
-	rabbit.conversation_ended.connect(_on_leave)
 	_timer.timeout.connect(_play)
 	if intro.is_pending():
 		intro.shot_reached.connect(_on_shot, CONNECT_ONE_SHOT)
@@ -139,29 +133,13 @@ func _on_return() -> void:
 
 
 func _play(cinematic: bool = false) -> void:
-	if GameState.has_flag(CLEARED) or _talking:
+	if GameState.has_flag(CLEARED):
 		return
 	_cinematic = cinematic
 	_time = 0.0
 	set_process(true)
 	if not cinematic:
 		_timer.start(maxf(_duration / speed, randf_range(minf(interval_min, interval_max), maxf(interval_min, interval_max))))
-
-
-func _on_talk(_player: Player) -> void:
-	_talking = true
-	_show_hint = not GameState.has_flag(MET)
-	_timer.stop()
-
-
-func _on_leave(_player: Player) -> void:
-	_talking = false
-	if GameState.has_flag(CLEARED):
-		return
-	if _show_hint and GameState.has_flag(MET):
-		_play()
-	else:
-		_timer.start(interval_min)
 
 
 func _check_progress() -> void:

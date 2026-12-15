@@ -40,6 +40,14 @@
 [ext_resource type="PackedScene" path="res://levels/tutorial/course/hints/slow_mo_dash/slow_mo_dash_prompt.tscn" id="38_r"]
 [ext_resource type="Resource" path="res://resources/tutorials/data/tut_dodge.tres" id="39_r"]
 [ext_resource type="PackedScene" path="res://levels/tutorial/course/hints/hud_explainer/energy_feedback.tscn" id="40_r"]
+[ext_resource type="PackedScene" path="res://objects/core/checkpoint/spirit_summon/spirit_summon.tscn" id="90_summon"]
+[ext_resource type="Script" path="res://levels/tutorial/course/shrine/spirit_lesson.gd" id="91_lesson"]
+[ext_resource type="Script" path="res://levels/tutorial/course/hints/popups/currency_hint.gd" id="92_hint"]
+[ext_resource type="Resource" path="res://resources/tutorials/data/tut_jade_spirit.tres" id="93_spirit"]
+[ext_resource type="Resource" path="res://resources/tutorials/data/tut_soul_jade.tres" id="94_jade"]
+[ext_resource type="Resource" path="res://resources/player/currency/soul_jade.tres" id="95_currency"]
+[ext_resource type="Script" uid="uid://j74iydu2a0vu" path="res://resources/tutorials/tutorial_data.gd" id="98_tutdata"]
+[ext_resource type="Resource" path="res://levels/tutorial/course/hints/hud_explainer/jade_ready.tres" id="97_jadeready"]
 
 [sub_resource type="StandardMaterial3D" id="s1"]
 albedo_color = Color(0.2, 0.25, 0.17, 1)
@@ -1366,9 +1374,22 @@ visual = NodePath("../ShrineVisual")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.5, 0)
 shape = SubResource("s53")
 
+[node name="SpiritSummon" parent="Stage6" instance=ExtResource("90_summon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -69.5)
+greeting_context = &"lesson"
+
+[node name="SpiritLesson" type="Node" parent="Stage6" node_paths=PackedStringArray("summon", "encounter")]
+script = ExtResource("91_lesson")
+summon = NodePath("../SpiritSummon")
+encounter = NodePath("../Encounter")
+tutorial = ExtResource("93_spirit")
+currency = ExtResource("95_currency")
+
 [node name="Encounter" parent="Stage6" instance=ExtResource("27_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -76.5)
-trigger_size = Vector3(15, 4, 10)
+required_flag = &"tut_jade_spirit"
+enemies_visible_before_start = false
+trigger_size = Vector3(15, 4, 19)
 
 [node name="GuardA" parent="Stage6/Encounter/Enemies" instance=ExtResource("28_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -2.5, 0, -2.5)
@@ -1379,8 +1400,8 @@ transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 3, 0, 
 [node name="Step" type="Node" parent="Stage6" node_paths=PackedStringArray("progress_sources")]
 script = ExtResource("19_r")
 required = 1
-progress_sources = [NodePath("../Encounter")]
-progress_signal = &"cleared"
+progress_sources = [NodePath("../SpiritLesson")]
+progress_signal = &"upgraded"
 
 [node name="Gate" parent="Stage6" node_paths=PackedStringArray("sources") instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -82)
@@ -1466,18 +1487,46 @@ done_source = NodePath("../../Stage6/Shrine")
 done_signal = &"player_entered"
 marker_target = NodePath("../../Stage6/ShrineVisual")
 
+[node name="CallSpirit" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
+script = ExtResource("36_r")
+text = "Gọi Thỏ Ngọc ở miếu"
+marker_height = 3.4
+done_source = NodePath("../../Stage6/SpiritLesson")
+done_signal = &"introduced"
+marker_target = NodePath("../../Stage6/ShrineVisual")
+
 [node name="BeatGuards" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source")]
 script = ExtResource("36_r")
 text = "Hạ 2 lính canh"
 marker_height = 1.8
-done_source = NodePath("../../Stage6/Step")
-done_signal = &"activated"
+done_source = NodePath("../../Stage6/Encounter")
+done_signal = &"cleared"
+
+[node name="FirstUpgrade" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
+script = ExtResource("36_r")
+text = "Gọi Thỏ Ngọc để nâng cấp"
+marker_height = 3.4
+done_source = NodePath("../../Stage6/SpiritLesson")
+done_signal = &"upgraded"
+marker_target = NodePath("../../Stage6/ShrineVisual")
 
 [node name="Leave" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("marker_target")]
 script = ExtResource("36_r")
 text = "Đi vào cổng để tới Đền Trung Tâm"
 marker_height = 3.4
 marker_target = NodePath("../../ExitRift")
+
+[node name="JadeExplainer" parent="." instance=ExtResource("16_r")]
+steps = Array[ExtResource("98_tutdata")]([ExtResource("97_jadeready")])
+
+[node name="FirstJadeExplainer" parent="." instance=ExtResource("16_r")]
+steps = Array[ExtResource("98_tutdata")]([ExtResource("94_jade")])
+
+[node name="CurrencyHint" type="Node" parent="." node_paths=PackedStringArray("explainer")]
+script = ExtResource("92_hint")
+currency = ExtResource("95_currency")
+tutorial = ExtResource("94_jade")
+explainer = NodePath("../FirstJadeExplainer")
 
 [node name="SlowMoBeam" parent="." node_paths=PackedStringArray("trigger_source", "zone_area") instance=ExtResource("38_r")]
 trigger_source = NodePath("../Stage3/Statue")
@@ -1490,6 +1539,7 @@ tutorial = ExtResource("39_r")
 arm_source = NodePath("../Stage5/BowPickup")
 arm_signal = &"tree_exited"
 
+[connection signal="rewarded" from="Stage6/SpiritLesson" to="JadeExplainer" method="start"]
 [connection signal="chose_learn" from="IntroChoice" to="HudExplainer" method="start"]
 [connection signal="finished" from="HudExplainer" to="TutorialCourse/JustInTimeHints" method="show_intro"]
 [connection signal="activated" from="Stage2/Step" to="TutorialCourse" method="save_quietly"]

@@ -10,6 +10,10 @@
 [ext_resource type="Script" path="res://components/feedback/conversation/conversation_cinematic.gd" id="8_cinema"]
 
 [ext_resource type="Resource" path="res://resources/world/npcs/jade_rabbit/wind_hint.tres" id="9_hint"]
+[ext_resource type="Script" path="res://components/feedback/spirit_form/spirit_form.gd" id="10_form"]
+[ext_resource type="Resource" path="res://resources/world/npcs/jade_rabbit/lesson_first.tres" id="11_lesson"]
+[ext_resource type="Resource" path="res://resources/world/npcs/jade_rabbit/lesson_repeat.tres" id="12_lesson"]
+
 [sub_resource type="CapsuleShape3D" id="Body"]
 radius = 0.6
 height = 2.4
@@ -17,11 +21,43 @@ height = 2.4
 [sub_resource type="SphereShape3D" id="Talk"]
 radius = 2.0
 
+[sub_resource type="Curve" id="MoteFade"]
+_data = [Vector2(0, 0), 0.0, 4.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.3, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="MoteScale"]
+curve = SubResource("MoteFade")
+
+[sub_resource type="ParticleProcessMaterial" id="MoteMotion"]
+emission_shape = 1
+emission_sphere_radius = 0.8
+direction = Vector3(0, 1, 0)
+spread = 40.0
+initial_velocity_min = 0.5
+initial_velocity_max = 1.4
+gravity = Vector3(0, 0.4, 0)
+scale_curve = SubResource("MoteScale")
+
+[sub_resource type="StandardMaterial3D" id="MoteMaterial"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0.62, 0.95, 1, 0.9)
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="SphereMesh" id="MoteMesh"]
+material = SubResource("MoteMaterial")
+radius = 0.05
+height = 0.1
+radial_segments = 8
+rings = 4
+
 [node name="JadeRabbit" node_paths=PackedStringArray("animation_player") instance=ExtResource("1_npc")]
 display_name = "Thỏ Ngọc"
-dialogues = Array[ExtResource("4_dialogue")]([ExtResource("9_hint"), ExtResource("5_first"), ExtResource("6_repeat"), ExtResource("7_farewell")])
+dialogues = Array[ExtResource("4_dialogue")]([ExtResource("9_hint"), ExtResource("5_first"), ExtResource("6_repeat"), ExtResource("7_farewell"), ExtResource("11_lesson"), ExtResource("12_lesson")])
 look_at_player = false
-turn_speed = 0.0
+turn_speed = 8.0
 animation_player = NodePath("Visual/Model/AnimationPlayer")
 idle_animation = &"Pound"
 talk_animation = &"Talk"
@@ -33,6 +69,7 @@ talk_bounce = 0.0
 playback_default_blend_time = 0.25
 
 [node name="Shadow" parent="." index="1"]
+visible = false
 transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1.6, 0, 0.06, 0.2)
 
 [node name="CollisionShape3D" parent="." index="2"]
@@ -48,6 +85,22 @@ shape = SubResource("Talk")
 
 [node name="UpgradeService" type="Node" parent="."]
 script = ExtResource("3_service")
+
+[node name="Motes" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+cast_shadow = 0
+emitting = false
+amount = 28
+lifetime = 1.1
+one_shot = true
+explosiveness = 0.85
+process_material = SubResource("MoteMotion")
+draw_pass_1 = SubResource("MoteMesh")
+
+[node name="SpiritForm" type="Node" parent="." node_paths=PackedStringArray("visual", "motes")]
+script = ExtResource("10_form")
+visual = NodePath("../Visual")
+motes = NodePath("../Motes")
 
 [node name="ConversationCinematic" type="Node" parent="."]
 script = ExtResource("8_cinema")

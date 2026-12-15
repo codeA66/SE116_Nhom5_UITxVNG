@@ -302,7 +302,7 @@ func _check_save() -> void:
 	_check(saved != null and saved.currencies.get(CURRENCY, 0) == jade, "TC7: số dư lúc mua có trên đĩa")
 	GameState.add_currency(CURRENCY, 99)
 	GameState.restore_checkpoint()
-	_check(_balance() == jade and _level(_data[0]) == 1, "TC7: hồi sinh giữ giao dịch đã chốt")
+	_check(_balance() == jade + 99 and _level(_data[0]) == 1, "TC7: hồi sinh giữ giao dịch đã chốt và Ngọc Hồn nhặt sau đó")
 	var max_hp: int = _player.health.max_health
 	GameState.replace_progress(PlayerProgress.new())
 	_check(SaveManager.load_game(), "TC7: đọc được file save đã ghi")
