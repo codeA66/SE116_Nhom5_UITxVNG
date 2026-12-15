@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/transition/story_intro/story_intro.gd" id="1_intro"]
 
 [ext_resource type="Script" path="res://ui/menus/main/widgets/menu_item.gd" id="2_menu"]
+[ext_resource type="Script" path="res://ui/transition/story_intro/presentation/story_frame_view.gd" id="3_frame"]
 
 [sub_resource type="Gradient" id="LightGradient"]
 offsets = PackedFloat32Array(0, 0.32, 0.7, 1)
@@ -83,8 +84,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("3_frame")
 
-[node name="Artwork" type="TextureRect" parent="ArtFit/Art/Front"]
+[node name="Layers" type="Control" parent="ArtFit/Art/Front"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -92,16 +94,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-expand_mode = 1
-
-[node name="Boat" type="TextureRect" parent="ArtFit/Art/Front"]
-layout_mode = 1
-anchor_left = 0.255492
-anchor_top = 0.52111
-anchor_right = 0.661395
-anchor_bottom = 0.77492
-mouse_filter = 2
-expand_mode = 1
 
 [node name="Glow" type="TextureRect" parent="ArtFit/Art/Front"]
 material = SubResource("LightBlend")
@@ -118,8 +110,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("3_frame")
 
-[node name="Artwork" type="TextureRect" parent="ArtFit/Art/Back"]
+[node name="Layers" type="Control" parent="ArtFit/Art/Back"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -127,16 +120,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-expand_mode = 1
-
-[node name="Boat" type="TextureRect" parent="ArtFit/Art/Back"]
-layout_mode = 1
-anchor_left = 0.255492
-anchor_top = 0.52111
-anchor_right = 0.661395
-anchor_bottom = 0.77492
-mouse_filter = 2
-expand_mode = 1
 
 [node name="Glow" type="TextureRect" parent="ArtFit/Art/Back"]
 material = SubResource("LightBlend")

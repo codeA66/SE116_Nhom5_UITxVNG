@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_24_rampart.scn" id="19_gic63"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_25_arena.scn" id="20_aliqb"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_26_treasure.scn" id="21_1w4y3"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/bear_keeper.tscn" id="bear_keeper"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_27_boss_gate.scn" id="22_1stda"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_2a_wind_court.scn" id="23_1asvm"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_2b_laser_court.tscn" id="24_y68c7"]
@@ -178,8 +179,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -176)
 [node name="T2Room25Arena" parent="Rooms/Tier2" unique_id=711716276 instance=ExtResource("20_aliqb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -202)
 
+[node name="BearKeeper" parent="Rooms/Tier2" instance=ExtResource("bear_keeper")]
+position = Vector3(-32, 19.62, -204)
+
 [node name="T2Room26Treasure" parent="Rooms/Tier2" unique_id=142655249 instance=ExtResource("21_1w4y3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0, -204)
+position = Vector3(-54, 0, -204)
+
+[node name="BearFightExitLanding" parent="Rooms/Tier2/T2Room26Treasure"]
+position = Vector3(34, 19.62, -2)
 
 [node name="CollisionShape3D" parent="Rooms/Tier2/T2Room26Treasure/BearFight/Trigger" index="0"]
 shape = SubResource("BoxShape3D_trydm")

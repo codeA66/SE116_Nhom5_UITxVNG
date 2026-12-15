@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_06_tower_base.scn" id="12_p4kwa"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_07_sail_storage.scn" id="13_hja6v"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_08_relic_room.scn" id="14_j7cxw"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/rhino_keeper.tscn" id="rhino_keeper"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_09_grand_stair.scn" id="15_hgbn6"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_10_tier2_gate.scn" id="16_k8hea"]
 [ext_resource type="PackedScene" path="res://levels/_base/tier_zone.tscn" id="26_t5yoq"]
@@ -166,8 +167,14 @@ brightness = 0.6
 [node name="Room07SailStorage" parent="Rooms/Tier1" unique_id=1035599555 instance=ExtResource("13_hja6v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -76)
 
+[node name="RhinoKeeper" parent="Rooms/Tier1" instance=ExtResource("rhino_keeper")]
+position = Vector3(-40, 3.6, -28)
+
 [node name="Room08RelicRoom" parent="Rooms/Tier1" unique_id=1234880866 instance=ExtResource("14_j7cxw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, -28)
+position = Vector3(-60, 0, -28)
+
+[node name="WolfFightExitLanding" parent="Rooms/Tier1/Room08RelicRoom"]
+position = Vector3(32, 3.6, -2)
 
 [node name="WolfFightExitWarp" parent="Rooms/Tier1/Room08RelicRoom"]
 tutorial = ExtResource("tut_checkpoint")
@@ -197,7 +204,7 @@ multimesh = ExtResource("Room09GrandStairTerrainBatch14")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -92)
 
 [node name="SecretZone" parent="." unique_id=429125787 node_paths=PackedStringArray("hide_when_inside", "show_when_inside", "sun", "world_environment") instance=ExtResource("26_t5yoq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 6.6, -28)
+position = Vector3(-60, 6.6, -28)
 hide_when_inside = [NodePath("../Rooms/Tier1/Room08RelicRoom/SecretCover")]
 show_when_inside = [NodePath("../SecretFillLight")]
 sun = NodePath("../WindEnvironment/Lighting/MoonLight")

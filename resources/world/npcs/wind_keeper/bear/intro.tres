@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_line.gd" id="line"]
+
+[sub_resource type="Resource" id="Line0"]
+script = ExtResource("line")
+text = "Lại gặp ngươi rồi, khách lạ. Xem ra những cơn gió nơi đây đã chịu nghe lời ngươi."
+
+[sub_resource type="Resource" id="Line1"]
+script = ExtResource("line")
+text = "Nhưng ngươi có biết… gió còn có thể làm được nhiều hơn thế không?"
+
+[sub_resource type="Resource" id="Line2"]
+script = ExtResource("line")
+text = "Sâu trong cung điện này, một con Gấu Gió đang canh giữ một cổ vật mang tên Ấn Gió."
+
+[sub_resource type="Resource" id="Line3"]
+script = ExtResource("line")
+text = "Có được nó, ngươi sẽ có thể biến những luồng gió của mình thành một cơn lốc, cuốn mọi kẻ địch vào giữa."
+
+[sub_resource type="Resource" id="Line4"]
+script = ExtResource("line")
+text = "Nếu muốn làm chủ sức mạnh ấy, ngươi phải vượt qua con gấu."
+
+[sub_resource type="Resource" id="Line5"]
+script = ExtResource("line")
+text = "Ta sẽ mở đường. Mong rằng lần tới gặp lại, ngươi vẫn còn nguyên vẹn."
+
+[resource]
+script = ExtResource("dialogue")
+flag_on_finish = &"zone_1_wind.t2.bear_portal"
+lines = Array[ExtResource("line")]([SubResource("Line0"), SubResource("Line1"), SubResource("Line2"), SubResource("Line3"), SubResource("Line4"), SubResource("Line5")])

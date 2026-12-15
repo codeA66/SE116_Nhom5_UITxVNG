@@ -83,8 +83,8 @@ func present(path: String, duration: float, story: Control = null, already_loade
 	_stage_base = 0.0
 	_since_report = 0.0
 	_progress.value = 0.0
-	_progress.modulate = _style.progress_color
-	_percent.modulate = _style.progress_color
+	_progress.modulate = _style.progress_color if _style != null else Color.WHITE
+	_percent.modulate = _progress.modulate
 	_story = story
 	if _story != null:
 		# Chuyển cả cây tranh sang CanvasLayer tồn tại xuyên scene, không sao chép texture.
