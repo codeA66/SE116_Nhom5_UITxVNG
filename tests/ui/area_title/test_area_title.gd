@@ -74,13 +74,13 @@ func _uc1_full() -> void:
 	await _wait(_style.start_delay + _style.title_delay + _style.title_reveal_time + 0.2)
 	var root := AreaTitle.get_node("Root") as Control
 	var subtitle := AreaTitle.get_node("Root/Block/Subtitle") as Label
-	var rule := AreaTitle.get_node("Root/Block/Rule") as OrnamentDivider
+	var rule := AreaTitle.get_node("Root/Block/Rule") as InkStroke
 	var reveal := float((AreaTitle.get_node("Root/Block/Title").material as ShaderMaterial).get_shader_parameter(&"reveal"))
 	_check(root.visible and root.modulate.a > 0.9, "UC1: đang hiện (alpha %.2f, sau %.2f s, band %.2f)" % [root.modulate.a, (Time.get_ticks_msec() - t0) / 1000.0, (AreaTitle.get_node("Root/Band") as Control).modulate.a])
 	_check(reveal >= 0.5, "UC1: chữ đã loang hết (reveal %.2f)" % reveal)
 	var zoom := AreaTitle.scale.x
 	_check(zoom > 1.0 and zoom < _style.zoom_from, "UC1: khối chữ đang thu dần về cỡ thật (%.4f, từ %.3f)" % [zoom, _style.zoom_from])
-	_check(subtitle.visible and subtitle.text == "Dòng phụ thử" and rule.visible and rule.reveal > 0.99, "UC1: có dòng phụ + nét kẻ mở hết")
+	_check(subtitle.visible and subtitle.text == "Dòng phụ thử" and rule.visible and rule.head > 0.99, "UC1: có dòng phụ + nét kẻ mở hết")
 	await _wait(_total_full() - (_style.start_delay + _style.title_delay + _style.title_reveal_time + 0.2) + 0.3)
 	var font := (AreaTitle.get_node("Root/Block/Title") as Label).get_theme_font(&"font") as FontVariation
 	_check(not root.visible and not AreaTitle.is_showing(), "UC1: hết giờ -> ẩn hẳn, tween dừng")

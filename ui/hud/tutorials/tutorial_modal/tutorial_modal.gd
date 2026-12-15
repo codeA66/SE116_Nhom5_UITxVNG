@@ -2,6 +2,7 @@ class_name TutorialModal
 extends CanvasLayer
 ## Màn hướng dẫn giữa màn hình cho bài có pause_game: dừng game tới khi người chơi bấm OK (chuột, Enter / Space, F).
 ## Nghe GameState.tutorial_unlocked như TutorialPopup; bài mới chỉ cần tạo .tres bật pause_game, không sửa code.
+## Giấy mực tối: mở thì giấy bung dọc từ giữa, nét bút dưới tiêu đề kẻ dần; font Lora nhúng (web giống bản máy).
 
 signal modal_opened(tutorial: TutorialData)
 signal modal_closed(tutorial: TutorialData)
@@ -9,6 +10,7 @@ signal modal_closed(tutorial: TutorialData)
 ## Các action đóng màn (ngoài nút OK)
 @export var confirm_actions: Array[StringName] = [&"ui_accept", &"interact"]
 @export_range(0.0, 1.0, 0.01) var fade_duration: float = 0.18
+@export var skin: UiSkin = preload("res://resources/ui/skins/ink_night.tres")
 
 var _queue: Array[TutorialData] = []
 var _current: TutorialData
@@ -21,6 +23,8 @@ var _tween: Tween
 @onready var _title: Label = %Title
 @onready var _body: Label = %Body
 @onready var _ok: Button = %Ok
+@onready var _panel: Control = %Panel
+@onready var _rule: InkStroke = %Rule
 
 
 func _ready() -> void:
@@ -29,6 +33,10 @@ func _ready() -> void:
 	hide()
 	set_process_unhandled_input(false)
 	_ok.pressed.connect(close)
+	_root.theme = skin.panel_theme(true)
+	_title.add_theme_color_override(&"font_color", skin.light)
+	_body.add_theme_color_override(&"font_color", skin.light)
+	_panel.resized.connect(func() -> void: _panel.pivot_offset = _panel.size * 0.5)
 	GameState.tutorial_unlocked.connect(show_tutorial)
 
 
@@ -93,8 +101,14 @@ func _show_next() -> void:
 	set_process_unhandled_input(true)
 	if _tween:
 		_tween.kill()
-	_tween = create_tween()
+	_panel.scale = Vector2(1.0, skin.press_scale.y)
+	_rule.head = 0.0
+	_tween = create_tween().set_parallel()
 	_tween.tween_property(_root, ^"modulate:a", 1.0, fade_duration)
+	# Giấy bung dọc như mở cuộn giấy, nét bút kẻ sau khi giấy đã mở phần lớn
+	_tween.tween_property(_panel, ^"scale:y", 1.0, fade_duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_rule, ^"head", 1.0, skin.swipe_time * skin.stroke_time_ratio).set_delay(fade_duration * 0.5) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	modal_opened.emit(_current)
 
 
