@@ -123,7 +123,7 @@ func _uc2_first_talk() -> void:
 	_check(not _player.controls_enabled, "UC2: khóa điều khiển cáo")
 	_check(box.is_open() and box.visible, "UC2: hộp thoại mở")
 	var name_label := box.get_node("Box/Name") as Label
-	var text := box.get_node("Box/Panel/Margin/Content/Text") as Label
+	var text := box.get_node("Box/Panel/Margin/Content/Text") as RichTextLabel
 	_check(name_label.text == "NGƯỜI GIỮ LỬA", "UC2: tên NPC trên hộp ('%s')" % name_label.text)
 	_check(text.visible_characters >= 0 and text.visible_characters < text.get_total_character_count(), "UC2: chữ đang hiện dần (%d/%d)" % [text.visible_characters, text.get_total_character_count()])
 	_check(not _npc_a._interactable.enabled, "UC2: tắt gợi ý tương tác khi đang nói")
@@ -158,7 +158,7 @@ func _uc3_choice_and_farewell() -> void:
 	var service := _npc_a.get_node("ChoiceService")
 	_check(int(service.get(&"last_choice")) == 1, "UC3: service nhận lựa chọn 1")
 	await _settle_typing(box)
-	var text := box.get_node("Box/Panel/Margin/Content/Text") as Label
+	var text := box.get_node("Box/Panel/Margin/Content/Text") as RichTextLabel
 	_check(text.text.contains("Tùy ngươi"), "UC3: câu đáp đúng lựa chọn ('%s')" % text.text)
 	await _press(&"interact")
 	await _physics(4)
@@ -180,7 +180,7 @@ func _uc4_repeat_and_cancel() -> void:
 	await _press(&"interact")
 	var box := _box(_npc_a)
 	await _settle_typing(box)
-	var text := box.get_node("Box/Panel/Margin/Content/Text") as Label
+	var text := box.get_node("Box/Panel/Margin/Content/Text") as RichTextLabel
 	_check(text.text.contains("Lại là ngươi"), "UC4: lần sau -> đoạn gặp lại ('%s')" % text.text)
 	await _press(&"ui_cancel")
 	await _physics(4)
@@ -223,7 +223,7 @@ func _uc6_two_npcs() -> void:
 func _uc7_mouse() -> void:
 	await _press(&"interact")
 	var box := _box(_npc_a)
-	var text := box.get_node("Box/Panel/Margin/Content/Text") as Label
+	var text := box.get_node("Box/Panel/Margin/Content/Text") as RichTextLabel
 	await _settle_typing(box)
 	await _click(Vector2(5, 5))
 	await _physics(4)
@@ -244,7 +244,7 @@ func _uc8_extreme() -> void:
 	var box := _box(_npc_a)
 	var style := box.style
 	var old_speed := style.chars_per_second
-	var text := box.get_node("Box/Panel/Margin/Content/Text") as Label
+	var text := box.get_node("Box/Panel/Margin/Content/Text") as RichTextLabel
 	# Tốc độ 0 = hiện ngay
 	style.chars_per_second = 0.0
 	await _press(&"interact")

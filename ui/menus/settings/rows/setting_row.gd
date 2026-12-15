@@ -1,9 +1,7 @@
 class_name SettingRow
 extends HBoxContainer
-## Một dòng của màn Cài đặt: tên bên trái, ô điều chỉnh bên phải. Dòng được chọn thì tên sáng và có hạt thoi đánh dấu.
-## Loại dòng mới (thanh trượt, bật/tắt, đổi phím...) kế thừa lớp này và tự dựng ô điều chỉnh trong _build_control().
+## Mỗi dòng tự giữ phản hồi riêng để có thể đảo chiều khi chuyển nhanh.
 
-## Ô điều chỉnh của dòng vừa được chọn: khung Cài đặt hiện mô tả
 signal focused(row: SettingRow)
 
 var title: String = ""
@@ -11,7 +9,19 @@ var description: String = ""
 
 var _label: Label
 var _style: SettingsPanelStyle
-var _selected: bool = false
+var _selection: Tween
+var _pulse: Tween
+var _reveal: float = 0.0
+
+
+func _draw() -> void:
+	if _reveal <= 0.0:
+		return
+	var line: Texture2D = _style.skin.divider
+	var width: float = _label.size.x * _reveal
+	var h: float = _style.line_height
+	draw_texture_rect_region(line, Rect2(0, size.y - h, width, h),
+			Rect2(0, 0, line.get_width() * _reveal, line.get_height()), _style.accent)
 
 
 func setup(row_title: String, row_description: String, panel_style: SettingsPanelStyle) -> void:
@@ -19,57 +29,67 @@ func setup(row_title: String, row_description: String, panel_style: SettingsPane
 	description = row_description
 	_style = panel_style
 	custom_minimum_size.y = _style.row_height
-	add_theme_constant_override(&"separation", 16)
+	add_theme_constant_override(&"separation", _style.field_gap)
 	_label = Label.new()
 	_label.text = title
 	_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label.add_theme_font_size_override(&"font_size", _style.row_font)
+	_label.add_theme_color_override(&"font_color", Color.WHITE)
+	_label.self_modulate = _style.dim
 	add_child(_label)
-	var control := _build_control()
-	control.custom_minimum_size.x = _style.control_width
+	var control: Control = _build_control()
+	control.custom_minimum_size.x = _control_width()
 	add_child(control)
-	var target := get_focus_control()
+	var target: Control = get_focus_control()
 	target.focus_entered.connect(_set_selected.bind(true))
 	target.focus_exited.connect(_set_selected.bind(false))
 	target.mouse_entered.connect(target.grab_focus)
-	_set_selected(false)
 	refresh()
 
 
-## Ô nhận focus của dòng (khung Cài đặt dùng để đưa con trỏ vào trang)
 func get_focus_control() -> Control:
 	return get_child(1) as Control
 
 
-## Đọc lại giá trị từ Settings. Lớp con ghi đè
 func refresh() -> void:
 	pass
 
 
-## Lớp con ghi đè: tạo ô điều chỉnh (Control nhận focus)
+func _control_width() -> float:
+	return _style.control_width
+
+
 func _build_control() -> Control:
 	return Control.new()
 
 
 func _set_selected(selected: bool) -> void:
-	_selected = selected
-	_label.add_theme_color_override(&"font_color", _style.ink if selected else _style.dim)
-	queue_redraw()
+	if _selection:
+		_selection.kill()
+	_selection = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var time: float = _style.skin.swipe_time if selected else _style.skin.leave_time
+	_selection.tween_method(_set_reveal, _reveal, 1.0 if selected else 0.0, time)
 	if selected:
 		focused.emit(self)
 
 
-func _draw() -> void:
-	if not _selected:
+func _set_reveal(amount: float) -> void:
+	_reveal = amount
+	_label.self_modulate = _style.dim.lerp(_style.accent, amount)
+	queue_redraw()
+
+
+func _pulse_value(control: Control) -> void:
+	if _pulse:
+		_pulse.kill()
+	_pulse = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if control is Label:
+		control.pivot_offset = control.size * 0.5
+		control.self_modulate = _style.accent
+		control.scale = Vector2.ONE + (Vector2.ONE - _style.skin.press_scale)
+		_pulse.tween_property(control, ^"self_modulate", _style.ink, _style.skin.return_time)
+		_pulse.parallel().tween_property(control, ^"scale", Vector2.ONE, _style.skin.return_time)
 		return
-	var y := size.y * 0.5
-	var s := _style.marker_size
-	var at := Vector2(-s * 3.0, y)
-	draw_colored_polygon(PackedVector2Array([at + Vector2(0, -s), at + Vector2(s, 0), at + Vector2(0, s), at + Vector2(-s, 0)]), _style.accent)
-	var faint := _style.accent
-	faint.a = 0.0
-	var line := _style.accent
-	line.a = 0.35
-	draw_polyline_colors(PackedVector2Array([Vector2(0, size.y - 1), Vector2(size.x * 0.5, size.y - 1), Vector2(size.x, size.y - 1)]),
-		PackedColorArray([line, line, faint]), 1.0, true)
+	_pulse.tween_property(control, ^"self_modulate", Color.WHITE * (1.0 + _style.skin.press_brighten), _style.skin.press_time)
+	_pulse.tween_property(control, ^"self_modulate", Color.WHITE, _style.skin.return_time)

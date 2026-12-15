@@ -18,10 +18,15 @@ func setup_style(menu_style: InventoryStyle) -> void:
 	_empty.add_theme_color_override(&"font_color", style.faint)
 
 
+func configure_detail(panel: DetailPanel) -> void:
+	panel.use_ink_layout()
+
+
 func refresh() -> void:
-	var owned := GameState.get_owned_elements()
+	var owned: Array[ElementData] = GameState.get_owned_elements()
 	while _cards.size() < owned.size():
 		var card := ElementCard.new()
+		card.ink_selection = true
 		card.custom_minimum_size = style.element_card_size
 		bind_tile(card)
 		_card_grid.add_child(card)

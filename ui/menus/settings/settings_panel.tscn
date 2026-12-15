@@ -4,5 +4,38 @@
 [ext_resource type="Resource" path="res://resources/ui/settings_panel_style.tres" id="2_style"]
 
 [node name="SettingsPanel" type="VBoxContainer"]
+theme_override_constants/separation = 15
 script = ExtResource("1_panel")
 panel_style = ExtResource("2_style")
+
+[node name="Tabs" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Choices" type="HBoxContainer" parent="Tabs"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Brush" type="TextureRect" parent="Tabs"]
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Pages" type="Control" parent="."]
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Description" type="Label" parent="."]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

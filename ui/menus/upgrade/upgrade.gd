@@ -10,23 +10,13 @@ signal closed
 signal purchased(data: UpgradeData, new_level: int)
 
 const ROW: PackedScene = preload("res://ui/menus/upgrade/upgrade_row.tscn")
-const MENU_THEME: Theme = preload("res://ui/theme/menu_theme.tres")
-const PREVIEW_INK: Color = Color("#acc8ae")
-const JADE_INK: Color = Color("#d1ead4")
-const PRICE_READY: Color = Color("#9fd1b2")
-const PRICE_SHORT: Color = Color("#8a8a80")
-const RING_SOCKET: Color = Color("#2a332c")
-const RING_JADE: Color = Color("#9fd1b2")
-const RING_WIDTH: float = 3.0
-const RING_POINTS: int = 40
-## Ô phím ở chân màn: cùng kiểu với chân màn túi đồ
-const FOOTER_FONT: int = 15
-const FOOTER_KEY_GAP: int = 8
-const FOOTER_INK: Color = Color(0.94, 0.91, 0.85)
-const FOOTER_DIM: Color = Color(0.69, 0.69, 0.64)
-const FOOTER_KEY_FILL: Color = Color(0.0, 0.0, 0.0, 0.45)
-const FOOTER_KEY_BORDER: Color = Color(0.69, 0.69, 0.64, 0.7)
+const Style = preload("res://ui/menus/upgrade/upgrade_style.gd")
+const RING_POINTS: int = 48
 
+@export_group("Giấy mực")
+@export var style: Style = preload("res://resources/ui/skins/upgrade.tres")
+
+@export_group("Kết quả luyện")
 @export_range(0.0, 1.0, 0.01) var purchase_fx_time: float = 0.30
 @export_range(0.0, 2.0, 0.01) var result_hold_time: float = 0.65
 ## Con số mới phóng to bao nhiêu lúc vừa luyện xong
@@ -48,6 +38,12 @@ const FOOTER_KEY_BORDER: Color = Color(0.69, 0.69, 0.64, 0.7)
 ## Giao dịch bị GameState từ chối giữa chừng (số dư đổi, đang lưu...)
 @export_multiline var failed_line: String = "Lò chưa nhận. Thử lại một lần nữa."
 
+var _skin: UiSkin
+var _left_origin: float
+var _right_origin: float
+var _entrance: Tween
+var _turn: Tween
+var _refusal: Tween
 var _player: Player
 var _mouse_mode: Input.MouseMode
 var _controls_were_enabled: bool = true
@@ -65,12 +61,19 @@ var _footer_keys: Array[KeyGlyph] = []
 var _footer_labels: Array[Label] = []
 
 @onready var _frame: Control = $Frame
+@onready var _list: InkPanel = $Frame/List
+@onready var _detail: InkPanel = $Frame/Detail
+@onready var _content: VBoxContainer = $Frame/Detail/Content
+@onready var _stamp: InkPanel = $Frame/Detail/Content/Disc/DetailIcon/Stamp
+@onready var _heading: Control = $Frame/Heading
+@onready var _landscape: Control = $Frame/Landscape
+@onready var _title_rule: InkPanel = $Frame/TitleRule
 @onready var _rows_box: VBoxContainer = %Rows
 @onready var _jade_delta: Label = %JadeDelta
 @onready var _footer: HBoxContainer = %Footer
 @onready var _status: Label = %Status
-@onready var _close: Button = %Close
-@onready var _buy: Button = %Buy
+@onready var _close: InkButton = %Close
+@onready var _buy: InkButton = %Buy
 @onready var _hold_ring: Control = %HoldRing
 @onready var _hold_key: Label = %HoldKey
 @onready var _detail_title: Label = %DetailTitle
@@ -79,7 +82,7 @@ var _footer_labels: Array[Label] = []
 @onready var _flavor: Label = %Flavor
 @onready var _numbers: HBoxContainer = %Numbers
 @onready var _preview_value: Label = %PreviewValue
-@onready var _preview_arrow: Label = %PreviewArrow
+@onready var _preview_arrow: Control = %PreviewArrow
 @onready var _next_value: Label = %NextValue
 @onready var _preview_unit: Label = %PreviewUnit
 @onready var _preview_level: Label = %PreviewLevel
@@ -88,12 +91,11 @@ var _footer_labels: Array[Label] = []
 
 
 func _ready() -> void:
-	# Giữ style nút của màn nhưng lấy đúng font và bộ fallback của túi đồ.
-	_frame.theme.default_font = MENU_THEME.default_font
+	_apply_style()
 	for data: UpgradeData in GameState.get_upgrades():
 		var row: UpgradeRow = ROW.instantiate() as UpgradeRow
 		_rows_box.add_child(row)
-		row.setup(data)
+		row.setup(data, style)
 		row.selected.connect(_select)
 		_rows.append(row)
 	_close.pressed.connect(close)
@@ -141,6 +143,7 @@ func _process(delta: float) -> void:
 	else:
 		_hold_progress = maxf(0.0, _hold_progress - delta * hold_release_speed / hold_time)
 	_hold_ring.queue_redraw()
+	_content.queue_redraw()
 	if not _holding and _hold_progress <= 0.0:
 		set_process(false)
 
@@ -152,6 +155,7 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and visible:
 		_refresh_hints()
+		_status.hide()
 		_refresh()
 
 
@@ -175,6 +179,7 @@ func open(player: Player, allow_locked_controls: bool = false) -> bool:
 	_refresh_hints()
 	_refresh()
 	_focus_selected()
+	_open_paper()
 	return true
 
 
@@ -182,6 +187,7 @@ func close() -> void:
 	if not visible:
 		return
 	hide()
+	_stop_motion()
 	set_process_input(false)
 	_cancel_hold()
 	_status.hide()
@@ -203,7 +209,7 @@ func purchase_selected() -> bool:
 	var before: String = _get_preview(level, level)[0]
 	if not GameState.buy_upgrade(data):
 		_status.text = failed_line
-		_status.show()
+		_play_refusal()
 		return false
 	var new_level: int = GameState.get_upgrade_level(data)
 	var after: String = _get_preview(new_level, new_level)[0]
@@ -218,6 +224,89 @@ func purchase_selected() -> bool:
 	return true
 
 
+func _apply_style() -> void:
+	_skin = style.dark_skin()
+	_left_origin = _list.offset_left
+	_right_origin = _detail.offset_left
+	_frame.theme = _skin.base_theme
+	$Frame/Shade.color = Color(_skin.night, style.shade)
+	$Frame/Currency.theme = _skin.base_theme
+	for panel: InkPanel in [_list, _detail, _title_rule, _stamp, $Frame/Detail/Content/DetailRule]:
+		panel.skin = _skin
+	for button: InkButton in [_close, _buy]:
+		button.skin = _skin
+		button.theme = _skin.panel_theme(true)
+		button.focus_mode = Control.FOCUS_NONE
+	for label: Label in [_status, _jade_delta]:
+		label.add_theme_color_override(&"font_color", style.warning)
+	_preview_level.add_theme_color_override(&"font_color", style.secondary)
+	_preview_arrow.draw.connect(_draw_arrow)
+	_next_value.add_theme_color_override(&"font_color", Color.WHITE)
+	_set_result_accent(0.0)
+	_landscape.draw.connect(_draw_band.bind(_landscape, 0.0))
+	_heading.draw.connect(_draw_band.bind(_heading, 1.0))
+	_content.draw.connect(_draw_charge)
+	# Cùng một vệt son cho cả phím và chuột, giữ đường viền từ theme.
+	_buy.add_theme_stylebox_override(&"pressed", _buy.get_theme_stylebox(&"normal"))
+
+
+func _draw_arrow() -> void:
+	# Lora không có U+2192, vẽ nét chuyển cấp để Web không cần font hệ thống.
+	var mid: Vector2 = _preview_arrow.size * 0.5
+	var tip: Vector2 = Vector2(_preview_arrow.size.x, mid.y)
+	_preview_arrow.draw_texture_rect(_skin.edge, Rect2(0, mid.y - _skin.edge_height * 0.5,
+		tip.x, _skin.edge_height), false, style.jade)
+	_preview_arrow.draw_line(tip, tip + Vector2(-mid.y, mid.y), style.jade, _skin.outline_width, true)
+	_preview_arrow.draw_line(tip, tip - Vector2.ONE * mid.y, style.jade, _skin.outline_width, true)
+
+
+func _draw_band(band: Control, edge: float) -> void:
+	# Phủ phần thoại còn nằm dưới màn tạm dừng, giữ vùng nhìn vào NPC.
+	var bounds: Rect2 = Rect2(Vector2.ZERO, band.size)
+	band.draw_style_box(_skin.paper_box(true), bounds)
+	if _skin.landscape:
+		var image: Vector2 = _skin.landscape.get_size()
+		var extent: Vector2 = bounds.size / maxf(bounds.size.x / image.x, bounds.size.y / image.y)
+		band.draw_texture_rect_region(_skin.landscape, bounds,
+			Rect2((image - extent) * Vector2(0.5, 0.5 * (1.0 - edge)), extent), Color(Color.WHITE, _skin.landscape_opacity))
+	var y: float = (bounds.size.y - _skin.edge_height) * edge
+	band.draw_texture_rect(_skin.edge, Rect2(0, y, bounds.size.x, _skin.edge_height),
+		false, Color(_skin.light, style.border))
+
+
+func _open_paper() -> void:
+	_entrance = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_entrance.tween_property(_frame, ^"modulate:a", 1.0, style.open_time).from(0.0)
+	_entrance.tween_property(_title_rule, ^"reveal", 1.0, style.open_time).from(0.0)
+	_entrance.tween_method(_set_drift, _skin.exit_distance, 0.0, style.open_time)
+
+
+func _set_drift(distance: float) -> void:
+	_list.position.x = _left_origin - distance
+	_detail.position.x = _frame.size.x + _right_origin + distance
+
+
+func _play_refusal() -> void:
+	_flavor.hide()
+	_status.show()
+	if _refusal:
+		_refusal.kill()
+	_refusal = create_tween()
+	_refusal.tween_property(_price, ^"position:x", -style.recoil, _skin.press_time).from(style.recoil)
+	_refusal.tween_property(_price, ^"position:x", 0.0, _skin.return_time).set_trans(Tween.TRANS_BACK)
+
+
+func _stop_motion() -> void:
+	for motion: Tween in [_entrance, _turn, _refusal]:
+		if motion:
+			motion.kill()
+	_set_drift(0.0)
+	_content.modulate.a = 1.0
+	_flavor.modulate.a = 1.0
+	_detail_icon.scale = Vector2.ONE
+	_price.position.x = 0.0
+
+
 func _begin_hold() -> void:
 	if not visible or _selected == null or _holding:
 		return
@@ -225,6 +314,7 @@ func _begin_hold() -> void:
 		_show_refusal(_selected)
 		return
 	_status.hide()
+	_flavor.visible = not _flavor.text.is_empty()
 	_holding = true
 	set_process(true)
 
@@ -239,6 +329,7 @@ func _cancel_hold() -> void:
 	_hold_progress = 0.0
 	set_process(false)
 	_hold_ring.queue_redraw()
+	_content.queue_redraw()
 
 
 func _show_refusal(data: UpgradeData) -> void:
@@ -249,16 +340,33 @@ func _show_refusal(data: UpgradeData) -> void:
 		var missing: int = cost - GameState.get_currency(GameState.UPGRADE_CURRENCY)
 		# Đủ tiền mà vẫn bị từ chối = GameState đang khoá một giao dịch khác
 		_status.text = tr(shortage_line).format({"missing": missing}) if missing > 0 else failed_line
-	_status.show()
+	_play_refusal()
+
+
+func _draw_charge() -> void:
+	if _hold_progress <= 0.0 or not _hold_ring.visible:
+		return
+	var fraction: Vector2 = Vector2(_hold_progress, 1.0)
+	_content.draw_texture_rect_region(_skin.swipe, Rect2(_buy.position, _buy.size * fraction),
+		Rect2(Vector2.ZERO, _skin.swipe.get_size() * fraction))
 
 
 func _draw_hold_ring() -> void:
 	var center: Vector2 = _hold_ring.size * 0.5
-	var radius: float = minf(center.x, center.y) - RING_WIDTH
-	_hold_ring.draw_arc(center, radius, 0.0, TAU, RING_POINTS, RING_SOCKET, RING_WIDTH, true)
-	if _hold_progress > 0.0:
-		_hold_ring.draw_arc(center, radius, -PI * 0.5, -PI * 0.5 + TAU * _hold_progress,
-			RING_POINTS, RING_JADE, RING_WIDTH, true)
+	var radius: float = minf(center.x, center.y) - style.ring_width
+	_hold_ring.draw_arc(center, radius, 0.0, TAU, RING_POINTS,
+		Color(_skin.light, style.track_alpha), style.ring_width, true)
+	if _hold_progress <= 0.0:
+		return
+	var angle: float = -PI * 0.5 + TAU * _hold_progress
+	_hold_ring.draw_arc(center, radius, -PI * 0.5, angle, RING_POINTS, style.jade, style.ring_width, true)
+	_hold_ring.draw_circle(center + Vector2.from_angle(angle) * radius, style.ring_width, _skin.light, true, -1.0, true)
+	# Dòng mực dưới chữ vẫn thấy rõ khi ngón tay che vòng giữ.
+	var width: float = _buy.size.x * _hold_progress
+	var at: Vector2 = Vector2(0, _buy.size.y - _skin.edge_height) - _hold_ring.position
+	var src: Vector2 = _skin.underline.get_size() * Vector2(_hold_progress, 1.0)
+	_hold_ring.draw_texture_rect_region(_skin.underline, Rect2(at, Vector2(width, _skin.edge_height)),
+		Rect2(Vector2.ZERO, src), style.jade)
 
 
 func _release_controls() -> void:
@@ -276,6 +384,7 @@ func _play_purchase_feedback(cost: int, result: PackedStringArray) -> void:
 	_clear_purchase_feedback()
 	_purchase_result = result
 	_jade_delta.text = "−%d" % cost
+	_jade_delta.offset_right = $Frame/Currency.offset_right - $Frame/Currency.get_combined_minimum_size().x - style.key_gap
 	_jade_delta.modulate.a = 1.0
 	_jade_delta.visible = cost > 0
 	for row: UpgradeRow in _rows:
@@ -285,7 +394,13 @@ func _play_purchase_feedback(cost: int, result: PackedStringArray) -> void:
 			break
 	_numbers.pivot_offset = _numbers.size * 0.5
 	_numbers.scale = Vector2.ONE * result_pop_scale
-	_pop_tween = create_tween()
+	_stamp.show()
+	_stamp.pivot_offset = _stamp.size * 0.5
+	_stamp.scale = Vector2.ONE * _skin.stamp_scale
+	_stamp.modulate.a = 1.0
+	_pop_tween = create_tween().set_parallel()
+	_pop_tween.tween_property(_stamp, ^"scale", Vector2.ONE, purchase_fx_time) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_pop_tween.tween_property(_numbers, ^"scale", Vector2.ONE, purchase_fx_time) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_purchase_tween = create_tween()
@@ -293,11 +408,13 @@ func _play_purchase_feedback(cost: int, result: PackedStringArray) -> void:
 	_purchase_tween.tween_method(_set_result_accent, 0.0, 1.0, purchase_fx_time * 0.76).set_trans(Tween.TRANS_SINE)
 	_purchase_tween.tween_interval(result_hold_time)
 	_purchase_tween.tween_property(_jade_delta, ^"modulate:a", 0.0, purchase_fx_time * 0.25)
+	if GameState.get_next_cost(_selected) >= 0:
+		_purchase_tween.parallel().tween_property(_stamp, ^"modulate:a", 0.0, purchase_fx_time * 0.25)
 	_purchase_tween.tween_callback(_finish_purchase_feedback)
 
 
 func _set_result_accent(amount: float) -> void:
-	_next_value.self_modulate = PREVIEW_INK.lerp(JADE_INK, amount)
+	_next_value.self_modulate = style.jade.lerp(_skin.selected, amount)
 
 
 func _finish_purchase_feedback() -> void:
@@ -316,6 +433,7 @@ func _clear_purchase_feedback() -> void:
 		_feedback_row = null
 	_purchase_result.clear()
 	_jade_delta.hide()
+	_stamp.hide()
 	_set_result_accent(0.0)
 
 
@@ -386,14 +504,14 @@ func _touch_hints() -> Array[PackedStringArray]:
 func _add_footer_entry() -> void:
 	var group: HBoxContainer = HBoxContainer.new()
 	group.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	group.add_theme_constant_override(&"separation", FOOTER_KEY_GAP)
+	group.add_theme_constant_override(&"separation", style.key_gap)
 	var prefix: Label = _footer_label()
 	var key: KeyGlyph = KeyGlyph.new()
 	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	key.font_size = FOOTER_FONT
-	key.text_color = FOOTER_INK
-	key.fill_color = FOOTER_KEY_FILL
-	key.border_color = FOOTER_KEY_BORDER
+	key.font_size = style.key_size
+	key.text_color = _skin.light
+	key.fill_color = _skin.night
+	key.border_color = Color(_skin.light, style.border)
 	var label: Label = _footer_label()
 	group.add_child(prefix)
 	group.add_child(key)
@@ -406,8 +524,8 @@ func _add_footer_entry() -> void:
 
 func _footer_label() -> Label:
 	var label: Label = Label.new()
-	label.add_theme_font_size_override(&"font_size", FOOTER_FONT)
-	label.add_theme_color_override(&"font_color", FOOTER_DIM)
+	label.add_theme_font_size_override(&"font_size", style.key_size)
+	label.add_theme_color_override(&"font_color", style.secondary)
 	return label
 
 
@@ -427,7 +545,17 @@ func _select(data: UpgradeData) -> void:
 	_clear_purchase_feedback()
 	_selected = data
 	_status.hide()
+	if _refusal:
+		_refusal.kill()
+		_price.position.x = 0.0
 	_refresh()
+	if _turn:
+		_turn.kill()
+	_turn = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	for item: Control in [_content, _flavor]:
+		_turn.tween_property(item, ^"modulate:a", 1.0, style.turn_time).from(style.turn_opacity)
+	_detail_icon.pivot_offset = _detail_icon.size * 0.5
+	_turn.tween_property(_detail_icon, ^"scale", Vector2.ONE, style.turn_time).from(_skin.press_scale)
 
 
 func _refresh_detail() -> void:
@@ -445,8 +573,8 @@ func _refresh_detail() -> void:
 	var line: String = _selected.flavor
 	if maxed:
 		line = _selected.maxed_flavor if not _selected.maxed_flavor.is_empty() else maxed_line
-	_flavor.text = "“%s”" % tr(line)
-	_flavor.visible = not line.is_empty()
+	_flavor.text = "" if line.is_empty() else "“%s”" % tr(line)
+	_flavor.visible = not line.is_empty() and not _status.visible
 	_preview_unit.text = preview[2]
 	var showing_result: bool = not _purchase_result.is_empty()
 	var has_comparison: bool = showing_result or next != level
@@ -454,19 +582,21 @@ func _refresh_detail() -> void:
 	_preview_arrow.visible = has_comparison
 	_next_value.visible = has_comparison
 	_next_value.text = _purchase_result[1] if showing_result else preview[1]
-	_preview_value.modulate = Color(0.67, 0.66, 0.62) if has_comparison else Color.WHITE
+	_preview_value.modulate = style.secondary if has_comparison else Color.WHITE
 	if showing_result:
 		_preview_level.text = tr("Đã luyện · Cấp %d / %d") % [level, _selected.get_max_level()]
-	elif has_comparison:
-		_preview_level.text = tr("Cấp %d → %d") % [level, next]
 	else:
 		_preview_level.text = tr("Cấp %d / %d") % [level, _selected.get_max_level()]
 	_price.text = "Đã luyện tối đa" if maxed else tr("%d Ngọc Hồn") % cost
 	var affordable: bool = not maxed and GameState.can_afford(GameState.UPGRADE_CURRENCY, cost)
-	_price.add_theme_color_override(&"font_color", PRICE_READY if affordable else PRICE_SHORT)
+	_price.add_theme_color_override(&"font_color", style.jade if affordable or maxed else style.warning)
 	# Thiếu tiền vẫn bấm được để người bán nói còn thiếu bao nhiêu; chỉ khoá khi đã đầy cấp
 	_buy.disabled = maxed
 	_hold_ring.visible = not maxed
+	if not showing_result:
+		_stamp.visible = maxed
+		_stamp.modulate.a = 1.0
+		_stamp.scale = Vector2.ONE
 
 
 func _get_preview(level: int, next: int) -> PackedStringArray:

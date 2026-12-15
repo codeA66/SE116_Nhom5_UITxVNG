@@ -1,23 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/tutorial/intro_choice/intro_choice.gd" id="1_choice"]
-[ext_resource type="Theme" path="res://ui/theme/menu_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://ui/theme/ink/ink_panel.gd" id="2_paper"]
+[ext_resource type="Script" path="res://ui/theme/ink/ink_stroke.gd" id="3_stroke"]
+[ext_resource type="Script" path="res://ui/theme/ink/ink_button.gd" id="4_button"]
+[ext_resource type="Resource" path="res://resources/ui/skins/ink_night.tres" id="5_skin"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/ornaments/divider.png" id="6_divider"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/buttons/button_swipe_red.png" id="7_red"]
 
-[sub_resource type="StyleBoxFlat" id="Panel"]
-bg_color = Color(0.149, 0.173, 0.192, 0.94)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.937, 0.729, 0.443, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-content_margin_left = 48.0
-content_margin_top = 36.0
-content_margin_right = 48.0
-content_margin_bottom = 36.0
+[sub_resource type="StyleBoxEmpty" id="Panel"]
 
 [node name="IntroChoice" type="CanvasLayer"]
 layer = 20
@@ -30,7 +21,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("2_theme")
 
 [node name="Dim" type="ColorRect" parent="Root"]
 layout_mode = 1
@@ -39,7 +29,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.05, 0.06, 0.07, 0.55)
+color = Color(0.0235294, 0.0352941, 0.0470588, 0.55)
 
 [node name="Center" type="CenterContainer" parent="Root"]
 layout_mode = 1
@@ -50,62 +40,96 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Root/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("Panel")
 
-[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel"]
+[node name="Paper" type="Control" parent="Root/Center/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 22
+mouse_filter = 2
+script = ExtResource("2_paper")
+skin = ExtResource("5_skin")
+modal = true
 
-[node name="Title" type="Label" parent="Root/Center/Panel/VBox"]
+[node name="Margin" type="MarginContainer" parent="Root/Center/Panel"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.969, 0.914, 0.804, 1)
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 40
+
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="Root/Center/Panel/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "Bãi Tập"
 horizontal_alignment = 1
 
-[node name="Body" type="Label" parent="Root/Center/Panel/VBox"]
+[node name="Rule" type="Control" parent="Root/Center/Panel/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 16)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("3_stroke")
+texture = ExtResource("6_divider")
+tint = Color(0.92549, 0.901961, 0.839216, 0.78)
+from_center = true
+
+[node name="Body" type="Label" parent="Root/Center/Panel/Margin/VBox"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(520, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.969, 0.914, 0.804, 0.85)
 theme_override_font_sizes/font_size = 24
 text = "Vài phút làm quen: đi lại, chém, lướt né, bắn cung."
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Buttons" type="HBoxContainer" parent="Root/Center/Panel/VBox"]
+[node name="Buttons" type="HBoxContainer" parent="Root/Center/Panel/Margin/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 36
 alignment = 1
-theme_override_constants/separation = 28
 
-[node name="LearnButton" type="Button" parent="Root/Center/Panel/VBox/Buttons"]
+[node name="LearnButton" type="Button" parent="Root/Center/Panel/Margin/VBox/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 72)
+custom_minimum_size = Vector2(240, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "Học cách chơi"
+script = ExtResource("4_button")
+skin = ExtResource("5_skin")
+modal = true
 
-[node name="SkipButton" type="Button" parent="Root/Center/Panel/VBox/Buttons"]
+[node name="SkipButton" type="Button" parent="Root/Center/Panel/Margin/VBox/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(230, 72)
+custom_minimum_size = Vector2(220, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 text = "Giữ để bỏ qua"
+script = ExtResource("4_button")
+skin = ExtResource("5_skin")
+modal = true
 
-[node name="SkipProgress" type="ProgressBar" parent="Root/Center/Panel/VBox/Buttons/SkipButton"]
+[node name="SkipProgress" type="Control" parent="Root/Center/Panel/Margin/VBox/Buttons/SkipButton"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 6)
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = -12.0
-offset_right = -10.0
-offset_bottom = -6.0
+offset_left = 6.0
+offset_top = -2.0
+offset_right = -6.0
+offset_bottom = 10.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-max_value = 1.0
-show_percentage = false
+script = ExtResource("3_stroke")
+texture = ExtResource("7_red")
+head = 0.0
+feather = 0.05

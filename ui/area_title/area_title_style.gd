@@ -11,6 +11,8 @@ extends Resource
 @export_range(8, 120, 1) var subtitle_font_size: int = 26
 ## Bề ngang nét kẻ trang trí (px)
 @export_range(40.0, 1600.0, 1.0) var rule_width: float = 560.0
+## Bề dày nét bút dưới tên (px)
+@export_range(2.0, 80.0, 1.0) var rule_height: float = 18.0
 ## Chiều cao dải tối sau chữ (px)
 @export_range(20.0, 800.0, 1.0) var band_height: float = 240.0
 

@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Autoload "AreaTitle": chữ giới thiệu khu vực hiện giữa màn khi tới một khu / vùng con.
-## Lần đầu tới: nét kẻ mở ra, tên loang như mực, dòng phụ hiện sau (bản đầy đủ). Các lần sau: chỉ tên, ngắn.
+## Lần đầu tới: nét bút mực kẻ từ giữa ra, tên loang như mực, dòng phụ hiện sau (bản đầy đủ). Các lần sau: chỉ tên, ngắn.
 ## Nơi gọi là AreaTitleTrigger trong scene; ở đây chỉ quyết định hiện hay không và diễn hiệu ứng.
 ## Không chặn điều khiển. Chỉ chạy tween khi đang hiện, xong thì ẩn hẳn.
 
@@ -25,7 +25,7 @@ var _rise: float = 0.0
 @onready var _band: TextureRect = $Root/Band
 @onready var _block: VBoxContainer = $Root/Block
 @onready var _title: Label = $Root/Block/Title
-@onready var _rule: OrnamentDivider = $Root/Block/Rule
+@onready var _rule: InkStroke = $Root/Block/Rule
 @onready var _subtitle: Label = $Root/Block/Subtitle
 @onready var _sound: AudioStreamPlayer = $Sound
 @onready var _title_material: ShaderMaterial = _title.material as ShaderMaterial
@@ -96,7 +96,8 @@ func apply_style() -> void:
 	_title.add_theme_color_override(&"font_color", style.title_color)
 	_subtitle.add_theme_color_override(&"font_color", style.subtitle_color)
 	_subtitle.add_theme_font_size_override(&"font_size", style.subtitle_font_size)
-	_rule.color = style.rule_color
+	_rule.tint = style.rule_color
+	_rule.custom_minimum_size.y = style.rule_height
 	_rule.custom_minimum_size.x = style.rule_width
 	_title_material.set_shader_parameter(&"glow_color", style.reveal_glow_color)
 	_title_font.spacing_glyph = roundi(style.letter_spacing)
@@ -121,7 +122,7 @@ func _start(area: AreaData, full: bool) -> void:
 	_subtitle.text = area.subtitle
 	_subtitle.visible = with_subtitle
 	_rule.visible = full
-	_rule.reveal = 0.0
+	_rule.head = 0.0
 	_subtitle.modulate.a = 0.0
 	_band.modulate.a = 0.0
 	_title_material.set_shader_parameter(&"reveal", 0.0)
@@ -137,7 +138,7 @@ func _start(area: AreaData, full: bool) -> void:
 	_tween = _new_tween().set_parallel(true)
 	if full:
 		_tween.tween_property(_band, "modulate:a", 1.0, style.rule_time).set_delay(start)
-		_tween.tween_property(_rule, "reveal", 1.0, style.rule_time).set_delay(start) \
+		_tween.tween_property(_rule, "head", 1.0, style.rule_time).set_delay(start) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		if with_subtitle:
 			_tween.tween_property(_subtitle, "modulate:a", 1.0, style.subtitle_time).set_delay(start + style.subtitle_delay)

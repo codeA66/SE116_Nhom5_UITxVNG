@@ -122,7 +122,7 @@ func _set_jade(amount: int) -> void:
 
 
 func _text(keeper: Gatekeeper) -> String:
-	return (keeper.get_dialogue_box().get_node("Box/Panel/Margin/Content/Text") as Label).text
+	return (keeper.get_dialogue_box().get_node("Box/Panel/Margin/Content/Text") as RichTextLabel).text
 
 
 func _state(npc: Npc) -> StringName:

@@ -1,9 +1,10 @@
 class_name DialogueBox
 extends Control
-## Hộp thoại NPC ở đáy màn: tên người nói, nét hoa văn trên dưới, chữ hiện dần, dấu "đọc tiếp" nhấp nháy.
+## Hộp thoại NPC ở đáy màn, giấy mực tối: giấy trải ngang khi mở, tên người nói là vệt son đóng xuống như con dấu,
+## chữ hiện như mực thấm (InkRevealEffect), nét "đọc tiếp" nhấp nhô.
 ## Hai chế độ: đọc một chuỗi câu (play_lines) hoặc hỏi kèm lựa chọn (ask) cho cửa hàng, gác cổng thu tiền...
 ## Kết quả trả qua signal finished: chuỗi câu = RESULT_DONE, lựa chọn = chỉ số đã chọn, thoát (Esc) = RESULT_CANCELLED.
-## Chỉ process khi chữ đang hiện dần; chỉ nhận phím khi đang mở.
+## Chỉ process khi chữ đang hiện dần; chỉ nhận phím khi đang mở. Hiện xong câu thì bỏ thẻ hiệu ứng để chữ đứng yên không tốn gì.
 
 signal finished(result: int)
 ## Bắt đầu hiện một câu mới (NPC nảy nhẹ / đổi hoạt ảnh theo câu)
@@ -15,6 +16,8 @@ const RESULT_DONE := 0
 const RESULT_CANCELLED := -1
 ## Ký tự được dừng thêm một nhịp sau khi hiện
 const PUNCTUATION := ".,!?…:;"
+## Khoảng hở tối thiểu giữa đáy nhãn tên và dòng chữ đầu (px)
+const NAME_CLEARANCE := 6.0
 
 # Style được nhả cùng hộp thoại, không bị hằng khởi tạo trong script giữ lại.
 @export var style: DialogueStyle = load("res://resources/ui/dialogue_style.tres")
@@ -30,21 +33,29 @@ var _default_speaker: String = ""
 var _options: PackedStringArray = PackedStringArray()
 var _char_timer: float = 0.0
 var _revealed_count: int = 0
+var _speaker_source: String = ""
+var _line_source: String = ""
+## Câu đã dịch, chưa thoát BBCode (đọc dấu câu khi chữ chạy)
+var _plain: String = ""
 var _tween: Tween
 var _arrow_tween: Tween
-var _panel_style: StyleBoxFlat = StyleBoxFlat.new()
+var _stamp_tween: Tween
+var _choices_tween: Tween
+## Một hiệu ứng riêng mỗi hộp: thời điểm hiện của từng chữ là của câu đang đọc
+var _ink_fx: InkRevealEffect = InkRevealEffect.new()
+var _plate_style: StyleBoxTexture = StyleBoxTexture.new()
 ## Nút lựa chọn dựng sẵn, dùng lại giữa các lần hỏi (không tạo node mới mỗi lần)
 var _choice_buttons: Array[Button] = []
 
 @onready var _box: VBoxContainer = $Box
 @onready var _name: Label = $Box/Name
-@onready var _top_rule: OrnamentDivider = $Box/TopRule
 @onready var _panel: PanelContainer = $Box/Panel
+@onready var _paper: InkPanel = $Box/Panel/Paper
 @onready var _margin: MarginContainer = $Box/Panel/Margin
-@onready var _text: Label = $Box/Panel/Margin/Content/Text
+@onready var _text: RichTextLabel = $Box/Panel/Margin/Content/Text
 @onready var _choices: VBoxContainer = $Box/Panel/Margin/Content/Choices
-@onready var _arrow: OrnamentDivider = $Box/Panel/Margin/Content/Arrow
-@onready var _bottom_rule: OrnamentDivider = $Box/BottomRule
+@onready var _arrow: Control = $Box/Panel/Margin/Content/Arrow
+@onready var _stroke: TextureRect = $Box/Panel/Margin/Content/Arrow/Stroke
 @onready var _sound: AudioStreamPlayer = $Sound
 @onready var _blip: AudioStreamPlayer = $Blip
 
@@ -52,24 +63,32 @@ var _choice_buttons: Array[Button] = []
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
+	_text.install_effect(_ink_fx)
 	_apply_style()
 	set_process(false)
 	set_process_unhandled_input(false)
+	# Phóng / đóng dấu quanh tâm: tâm đổi theo cỡ chữ và bề ngang hộp
+	_name.resized.connect(_center_pivot.bind(_name))
+	_panel.resized.connect(_center_pivot.bind(_panel))
 	get_viewport().size_changed.connect(_fit_width)
 	_fit_width()
 
 
 func _process(delta: float) -> void:
-	_char_timer -= delta
+	_ink_fx.advance(delta)
 	var total := _text.get_total_character_count()
-	while _char_timer <= 0.0 and _revealed_count < total:
-		_revealed_count += 1
-		var character := _text.text[_revealed_count - 1] if _revealed_count <= _text.text.length() else ""
-		_char_timer += 1.0 / style.chars_per_second + (style.punctuation_pause if PUNCTUATION.contains(character) else 0.0)
-		if _revealed_count % style.blip_interval == 0:
-			_play(_blip, style.sound_blip)
-	_text.visible_characters = _revealed_count
-	if _revealed_count >= total:
+	if _revealed_count < total:
+		_char_timer -= delta
+		while _char_timer <= 0.0 and _revealed_count < total:
+			_ink_fx.mark(_revealed_count)
+			_revealed_count += 1
+			var character := _plain[_revealed_count - 1] if _revealed_count <= _plain.length() else ""
+			_char_timer += 1.0 / style.chars_per_second + (style.punctuation_pause if PUNCTUATION.contains(character) else 0.0)
+			if _revealed_count % style.blip_interval == 0:
+				_play(_blip, style.sound_blip)
+		# Đủ chữ thì bỏ giới hạn ngay; vài chữ cuối vẫn đang thấm nốt nhờ hiệu ứng
+		_text.visible_characters = _revealed_count if _revealed_count < total else -1
+	elif _ink_fx.is_settled():
 		_on_line_revealed()
 
 
@@ -93,6 +112,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			var index := _choice_buttons.find(focused)
 			if index >= 0 and index < _options.size():
 				_choose(index)
+
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_TRANSLATION_CHANGED or not is_node_ready() or not _open:
+		return
+	_name.text = tr(_speaker_source).to_upper()
+	_set_line_text(_is_typing())
+	if _is_typing():
+		_revealed_count = mini(_revealed_count, _text.get_total_character_count())
+		_text.visible_characters = _revealed_count
+	if _choices.visible:
+		_refresh_choice_marks()
 
 
 ## Đọc lần lượt các câu. Người nói để trống trong câu = default_speaker. Hết câu -> finished(RESULT_DONE), hộp vẫn mở
@@ -147,6 +178,8 @@ func _open_box() -> void:
 	if _open:
 		return
 	_open = true
+	# Mở hộp mới: tên người nói luôn được đóng dấu lại
+	_speaker_source = ""
 	_play(_sound, style.sound_open)
 	_animate(true)
 
@@ -163,38 +196,37 @@ func _show_line(index: int) -> void:
 
 
 func _set_speaker(speaker: String) -> void:
+	var changed := speaker != _speaker_source
 	_speaker_source = speaker
 	_name.text = tr(speaker).to_upper()
-	_name.modulate.a = 0.0 if speaker.is_empty() else 1.0
+	if speaker.is_empty():
+		_kill(_stamp_tween)
+		_name.modulate.a = 0.0
+	elif changed:
+		# Hộp đang trải thì chờ giấy mở gần xong mới đóng dấu
+		var opening := _tween != null and _tween.is_running() and _open
+		_stamp_name(style.open_time * style.content_delay if opening else 0.0)
 
 
 func _start_typing(text: String) -> void:
 	_stop_arrow()
 	_line_source = text
-	_text.text = tr(text)
+	_set_line_text(true)
 	_revealed_count = 0
 	_char_timer = 0.0
 	if style.chars_per_second <= 0.0 or text.is_empty():
 		_reveal_all()
 		return
 	_text.visible_characters = 0
+	_ink_fx.begin(maxi(_text.get_total_character_count(), _plain.length()))
 	set_process(true)
 
 
-var _speaker_source: String = ""
-var _line_source: String = ""
-
-
-func _notification(what: int) -> void:
-	if what != NOTIFICATION_TRANSLATION_CHANGED or not is_node_ready() or not _open:
-		return
-	_name.text = tr(_speaker_source).to_upper()
-	_text.text = tr(_line_source)
-	if _is_typing():
-		_revealed_count = mini(_revealed_count, _text.get_total_character_count())
-		_text.visible_characters = _revealed_count
-	if _choices.visible:
-		_refresh_choice_marks()
+## animated: bọc thẻ mực thấm (đang chạy chữ); không thì chữ thường, RichTextLabel thôi xử lý mỗi khung
+func _set_line_text(animated: bool) -> void:
+	_plain = tr(_line_source)
+	var escaped := InkRevealEffect.escape(_plain)
+	_text.text = InkRevealEffect.wrap(escaped) if animated else escaped
 
 
 func _is_typing() -> bool:
@@ -203,12 +235,12 @@ func _is_typing() -> bool:
 
 func _reveal_all() -> void:
 	_revealed_count = _text.get_total_character_count()
-	_text.visible_characters = -1
 	_on_line_revealed()
 
 
 func _on_line_revealed() -> void:
 	set_process(false)
+	_set_line_text(false)
 	_text.visible_characters = -1
 	if _mode == Mode.CHOICES:
 		_show_choices()
@@ -219,11 +251,16 @@ func _on_line_revealed() -> void:
 func _show_choices() -> void:
 	while _choice_buttons.size() < _options.size():
 		_choice_buttons.append(_make_choice_button(_choice_buttons.size()))
+	_kill(_choices_tween)
+	_choices_tween = create_tween().set_parallel(true)
 	for index in _choice_buttons.size():
 		var button := _choice_buttons[index]
 		button.visible = index < _options.size()
 		if button.visible:
 			button.text = _options[index]
+			# Lựa chọn hiện lần lượt từ trên xuống như được viết ra
+			button.modulate.a = 0.0
+			_choices_tween.tween_property(button, ^"modulate:a", 1.0, style.choice_fade_time).set_delay(index * style.choice_stagger)
 	_choices.visible = true
 	_choice_buttons[0].grab_focus()
 	_refresh_choice_marks()
@@ -237,14 +274,12 @@ func _hide_choices() -> void:
 
 
 func _make_choice_button(index: int) -> Button:
-	var button := Button.new()
-	button.flat = true
-	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var button := InkButton.new()
+	button.skin = style.skin
+	button.modal = true
+	button.custom_minimum_size = Vector2(style.choice_min_width, style.skin.option_min.y)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.add_theme_font_size_override(&"font_size", style.choice_font)
-	for color_name: StringName in [&"font_color", &"font_disabled_color"]:
-		button.add_theme_color_override(color_name, style.choice_color)
-	for color_name: StringName in [&"font_focus_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"]:
-		button.add_theme_color_override(color_name, style.choice_focus_color)
 	button.pressed.connect(_choose.bind(index))
 	# Rê chuột lên lựa chọn = chọn nó, giống phím lên / xuống
 	button.mouse_entered.connect(button.grab_focus)
@@ -263,7 +298,7 @@ func _on_choice_focused() -> void:
 func _refresh_choice_marks() -> void:
 	for index in _options.size():
 		var button := _choice_buttons[index]
-		var marker := "%s  " % style.choice_marker if button.has_focus() else ""
+		var marker := "%s  " % style.choice_marker if button.has_focus() and not style.choice_marker.is_empty() else ""
 		button.text = marker + tr(_options[index])
 
 
@@ -298,53 +333,104 @@ func _is_advance(event: InputEvent) -> bool:
 
 func _start_arrow() -> void:
 	_stop_arrow()
+	if not is_inside_tree():
+		return
+	var beat := maxf(style.arrow_pulse_time, 0.05)
 	_arrow.modulate.a = 1.0
-	_arrow_tween = create_tween().set_loops()
-	_arrow_tween.tween_property(_arrow, "modulate:a", 0.25, style.arrow_pulse_time).set_trans(Tween.TRANS_SINE)
-	_arrow_tween.tween_property(_arrow, "modulate:a", 1.0, style.arrow_pulse_time).set_trans(Tween.TRANS_SINE)
+	_arrow_tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_arrow_tween.tween_property(_stroke, ^"position:y", style.arrow_bob, beat)
+	_arrow_tween.parallel().tween_property(_arrow, ^"modulate:a", 0.45, beat)
+	_arrow_tween.tween_property(_stroke, ^"position:y", 0.0, beat)
+	_arrow_tween.parallel().tween_property(_arrow, ^"modulate:a", 1.0, beat)
 
 
 func _stop_arrow() -> void:
-	if _arrow_tween and _arrow_tween.is_valid():
-		_arrow_tween.kill()
+	_kill(_arrow_tween)
 	_arrow.modulate.a = 0.0
+	_stroke.position.y = 0.0
+
+
+## Vệt son mang tên đập xuống giấy: to và mờ -> lún nhẹ dưới cỡ thật -> bật về
+func _stamp_name(delay: float) -> void:
+	_kill(_stamp_tween)
+	_name.modulate.a = 0.0
+	_name.scale = Vector2.ONE * style.stamp_scale
+	if not is_inside_tree():
+		_name.modulate.a = 1.0
+		_name.scale = Vector2.ONE
+		return
+	var hit := maxf(style.stamp_time, 0.01)
+	_stamp_tween = create_tween()
+	_stamp_tween.tween_interval(delay)
+	_stamp_tween.tween_property(_name, ^"modulate:a", 1.0, hit * 0.6)
+	_stamp_tween.parallel().tween_property(_name, ^"scale", Vector2(1.02, 0.94), hit) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_stamp_tween.tween_property(_name, ^"scale", Vector2.ONE, hit * 0.8) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _animate(showing: bool) -> void:
-	if _tween and _tween.is_valid():
-		_tween.kill()
+	_kill(_tween)
 	if not is_inside_tree():
 		# Đang bị xóa cùng NPC: không tạo tween được, ẩn / hiện ngay
 		visible = showing
 		return
 	_tween = create_tween().set_parallel(true)
+	var open := maxf(style.open_time, 0.01)
 	if showing:
 		visible = true
 		modulate.a = 0.0
+		_margin.modulate.a = 0.0
+		_panel.scale = Vector2(style.unroll_from, 1.0)
 		# Neo đáy + mọc lên trên: kéo offset_bottom là cả hộp trượt, nội dung dài thì hộp tự cao lên phía trên
 		_box.offset_bottom = -style.bottom_margin + style.slide
-		_tween.tween_property(self, "modulate:a", 1.0, style.open_time).set_trans(Tween.TRANS_SINE)
-		_tween.tween_property(_box, "offset_bottom", -style.bottom_margin, style.open_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_tween.tween_property(self, ^"modulate:a", 1.0, open * 0.5).set_trans(Tween.TRANS_SINE)
+		_tween.tween_property(_box, ^"offset_bottom", -style.bottom_margin, open).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		# Giấy trải ngang từ giữa, vượt nhẹ rồi nằm yên như cuộn giấy bung ra
+		_tween.tween_property(_panel, ^"scale:x", 1.025, open * 0.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_tween.tween_property(_panel, ^"scale:x", 1.0, open * 0.25).set_trans(Tween.TRANS_SINE).set_delay(open * 0.75)
+		# Chữ chỉ hiện khi giấy đã trải phần lớn: không thấy chữ bị bóp méo
+		_tween.tween_property(_margin, ^"modulate:a", 1.0, maxf(open * (1.0 - style.content_delay), 0.01)) \
+			.set_delay(open * style.content_delay)
 	else:
-		_tween.tween_property(self, "modulate:a", 0.0, style.close_time).set_trans(Tween.TRANS_SINE)
+		var shut := maxf(style.close_time, 0.01)
+		_tween.tween_property(self, ^"modulate:a", 0.0, shut).set_trans(Tween.TRANS_SINE)
+		_tween.tween_property(_panel, ^"scale:x", style.roll_to, shut).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 		_tween.chain().tween_callback(hide)
 
 
 func _apply_style() -> void:
+	var skin := style.skin
+	# Font Lora và màu nút theo giấy tối của skin
+	theme = skin.panel_theme(true)
+	_paper.skin = skin
+	_paper.queue_redraw()
+	_panel.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
+	_box.add_theme_constant_override(&"separation", -roundi(style.name_overlap))
+	_plate_style.texture = skin.swipe
+	_plate_style.modulate_color = style.name_plate_tint
+	_plate_style.content_margin_left = style.name_padding.x
+	_plate_style.content_margin_right = style.name_padding.x
+	_plate_style.content_margin_top = style.name_padding.y
+	_plate_style.content_margin_bottom = style.name_padding.y
+	_name.add_theme_stylebox_override(&"normal", _plate_style)
 	_name.add_theme_font_size_override(&"font_size", style.name_font)
 	_name.add_theme_color_override(&"font_color", style.name_color)
-	_text.add_theme_font_size_override(&"font_size", style.text_font)
-	_text.add_theme_color_override(&"font_color", style.text_color)
+	_name.rotation = style.name_tilt
+	_text.add_theme_font_size_override(&"normal_font_size", style.text_font)
+	_text.add_theme_color_override(&"default_color", style.text_color)
 	_text.custom_minimum_size.y = style.text_min_height
-	for rule: OrnamentDivider in [_top_rule, _bottom_rule]:
-		rule.color = style.ornament
-		rule.custom_minimum_size.y = style.rule_height
-	_arrow.color = style.ornament
-	_panel_style.bg_color = style.panel_fill
-	_panel.add_theme_stylebox_override(&"panel", _panel_style)
+	_ink_fx.fade_time = style.ink_fade_time
+	_ink_fx.drop = style.ink_drop
+	_stroke.texture = skin.underline
+	_stroke.self_modulate = style.text_color
+	_stroke.size = style.arrow_size
+	_arrow.custom_minimum_size = Vector2(style.arrow_size.x, style.arrow_size.y + maxf(style.arrow_bob, 0.0))
+	_arrow.modulate.a = 0.0
 	_margin.add_theme_constant_override(&"margin_left", roundi(style.padding.x))
 	_margin.add_theme_constant_override(&"margin_right", roundi(style.padding.x))
-	_margin.add_theme_constant_override(&"margin_top", roundi(style.padding.y))
+	# Nhãn tên đè lên mép giấy: lề trên không nhỏ hơn phần đè, chữ không bao giờ nằm dưới nhãn
+	_margin.add_theme_constant_override(&"margin_top", roundi(maxf(style.padding.y, style.name_overlap + NAME_CLEARANCE)))
 	_margin.add_theme_constant_override(&"margin_bottom", roundi(style.padding.y))
 
 
@@ -357,6 +443,15 @@ func _fit_width() -> void:
 	if not (_tween and _tween.is_running()):
 		_box.offset_bottom = -style.bottom_margin
 	_box.offset_top = _box.offset_bottom
+
+
+func _center_pivot(control: Control) -> void:
+	control.pivot_offset = control.size * 0.5
+
+
+func _kill(tween: Tween) -> void:
+	if tween and tween.is_valid():
+		tween.kill()
 
 
 func _play(player: AudioStreamPlayer, stream: AudioStream) -> void:

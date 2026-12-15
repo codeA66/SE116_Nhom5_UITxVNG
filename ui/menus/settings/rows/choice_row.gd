@@ -6,7 +6,7 @@ var key: StringName
 ## Giá trị lưu -> chữ hiện
 var options: Dictionary = {}
 
-var _button: Button
+var _button: InkButton
 
 
 func _init(setting_key: StringName, choices: Dictionary) -> void:
@@ -38,7 +38,8 @@ func _on_gui_input(event: InputEvent) -> void:
 func _step(direction: int) -> void:
 	if options.size() <= 1:
 		return
-	var keys := options.keys()
-	var index := keys.find(Settings.get_value(key))
+	var keys: Array = options.keys()
+	var index: int = keys.find(Settings.get_value(key))
 	Settings.set_value(key, keys[posmod(index + direction, keys.size())])
 	refresh()
+	_pulse_value(_button)

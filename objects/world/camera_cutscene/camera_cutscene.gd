@@ -29,6 +29,12 @@ signal shot_reached
 @export var trigger_signal: StringName = &"unlock_started"
 @export var manual_only: bool = false
 
+## Cutscene đang giữ camera. Mỗi lúc chỉ một cutscene được chạy: hai cảnh cùng giữ camera thì cảnh sau lấy nhầm
+## camera của cảnh trước làm "camera player" và cảnh trước trả camera giữa chừng (gấu chết + tường sập)
+static var _active: CameraCutscene
+## Cutscene được gọi lúc camera đang bận, chạy lần lượt khi cảnh trước trả camera
+static var _waiting: Array[CameraCutscene] = []
+
 var player: Player
 ## Camera của player lúc bắt đầu (để trả lại khi xong)
 var player_camera: Camera3D
@@ -38,6 +44,8 @@ var unscaled_time: bool = false
 var hold_indefinitely: bool = false
 ## Cho phép caller tự điều khiển camera trong state Hold (xoay vòng, zoom cận/văng ra, shake)
 var custom_hold_control: bool = false
+
+var _waiting_player: Player
 
 @onready var state_machine: StateMachine = $StateMachine
 @onready var camera: Camera3D = $CutCamera
@@ -79,6 +87,20 @@ func _ready() -> void:
 	else:
 		_trigger.body_entered.connect(_on_body_entered)
 	set_process(false)
+
+
+func _exit_tree() -> void:
+	if Engine.is_editor_hint():
+		return
+	_waiting.erase(self)
+	if _active != self:
+		return
+	# Bị gỡ khỏi cây giữa cảnh (boss bị xoá, đổi khu): trả camera và điều khiển rồi cho cảnh đang chờ chạy
+	if is_processing():
+		end()
+	else:
+		_active = null
+		_play_next()
 
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -128,6 +150,17 @@ func begin(body_player: Player) -> void:
 	started.emit()
 
 
+## Xin giữ camera trước khi chạy. Đang có cảnh khác chạy thì xếp hàng, trả false; cảnh đó xong sẽ tự gọi lại
+func claim_camera(body_player: Player) -> bool:
+	if _active != self and is_instance_valid(_active) and _active.is_processing():
+		_waiting_player = body_player
+		if not _waiting.has(self):
+			_waiting.append(self)
+		return false
+	_active = self
+	return true
+
+
 ## Còn chiếu được: chưa xem (hoặc không lưu cờ). Đã xem thì vật nghe cutscene không cần chờ
 func is_pending() -> bool:
 	return persistent_id.is_empty() or not GameState.has_flag(persistent_id)
@@ -171,7 +204,10 @@ func end() -> void:
 		_set_hud_visible(true)
 	if not persistent_id.is_empty():
 		GameState.set_flag(persistent_id)
+	if _active == self:
+		_active = null
 	finished.emit()
+	_play_next()
 
 
 ## State Hold gọi khi camera tới khung hình: signal phát từ chính class khai báo nó
@@ -191,13 +227,29 @@ func _on_body_entered(body: Node3D) -> void:
 
 
 func _on_source_triggered() -> void:
-	# Camera đang dùng là camera của player (con của scene Player): owner của nó chính là player
-	var current := get_viewport().get_camera_3d()
-	var target_player := current.owner as Player if current else null
+	# Tìm player qua camera rig, không qua camera hiện tại: lúc cảnh khác đang chạy, camera hiện tại là camera cắt cảnh
+	var rig := get_tree().get_first_node_in_group(CameraRig.GROUP) as CameraRig
+	var target_player := rig.get_parent() as Player if rig else null
 	if target_player == null:
-		push_warning("%s: không tìm thấy player từ camera hiện tại, bỏ qua cutscene" % get_path())
+		push_warning("%s: không tìm thấy player qua camera rig, bỏ qua cutscene" % get_path())
 		return
 	(state_machine.current_state as CameraCutsceneState).on_player_entered(target_player)
+
+
+## Chạy cảnh đang chờ kế tiếp; bỏ qua cảnh đã bị xoá hoặc không chạy được (không có camera)
+static func _play_next() -> void:
+	while not _waiting.is_empty() and not (is_instance_valid(_active) and _active.is_processing()):
+		# Đọc qua Variant: gán thẳng vật đã bị giải phóng vào biến có kiểu sẽ báo lỗi
+		var entry: Variant = _waiting.pop_front()
+		if not is_instance_valid(entry):
+			continue
+		var next: CameraCutscene = entry as CameraCutscene
+		if not next.is_inside_tree():
+			continue
+		var next_player: Variant = next._waiting_player
+		next._waiting_player = null
+		if is_instance_valid(next_player):
+			next.play_for(next_player as Player)
 
 
 ## Vị trí mục tiêu đã nội suy vật lý: mục tiêu di chuyển theo nhịp vật lý (thuyền, thang) mà camera chạy theo khung hình;

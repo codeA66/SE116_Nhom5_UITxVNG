@@ -28,13 +28,13 @@ var _intro_done: bool = false
 @onready var _illustration: AbilityIllustration = $Content/Illustration
 @onready var _verb: Label = $Content/Verb
 @onready var _title: Label = $Content/Title
-@onready var _rule: OrnamentDivider = $Content/Rule
+@onready var _rule: InkStroke = $Content/Rule
 @onready var _prompt: HBoxContainer = $Content/Prompt
 @onready var _prompt_before: Label = $Content/Prompt/Before
 @onready var _key: KeyGlyph = $Content/Prompt/Key
 @onready var _prompt_after: Label = $Content/Prompt/After
 @onready var _description: Label = $Content/Description
-@onready var _continue: OrnamentDivider = $Continue
+@onready var _continue: InkStroke = $Continue
 @onready var _title_material: ShaderMaterial = _title.material as ShaderMaterial
 
 
@@ -54,9 +54,9 @@ func configure(data: Tuning) -> void:
 	_style_label(_prompt_after, data.prompt_font, data.prompt_color)
 	_style_label(_description, data.body_font, data.body_color)
 	_description.custom_minimum_size.x = data.description_width
-	_rule.color = data.rule_color
+	_rule.tint = data.rule_color
 	_rule.custom_minimum_size.x = data.rule_width
-	_continue.color = data.continue_color
+	_continue.tint = data.continue_color
 	_key.font_size = data.key_font
 	_key.text_color = data.prompt_color
 	_key.fill_color = data.key_fill_color
@@ -82,7 +82,7 @@ func play(ability: AbilityData, key_text: String, key_icon: Texture2D = null) ->
 	for node: CanvasItem in [_illustration, _verb, _title, _rule, _prompt, _description]:
 		node.modulate = DARK
 	_continue.modulate.a = 0.0
-	_rule.reveal = 0.0
+	_rule.head = 0.0
 	_illustration.set_reveal(1.0)
 	_set_title_reveal(TITLE_REVEAL_FULL)
 	show()
@@ -130,7 +130,7 @@ func _run_intro() -> void:
 		_intro.tween_property(node, "modulate", Color.WHITE, _data.head_fade_time).set_delay(head) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_intro.tween_property(_rule, "modulate", Color.WHITE, _data.rule_time).set_delay(rule_at)
-	_intro.tween_property(_rule, "reveal", 1.0, _data.rule_time).set_delay(rule_at) \
+	_intro.tween_property(_rule, "head", 1.0, _data.rule_time).set_delay(rule_at) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_intro.tween_property(_prompt, "modulate", Color.WHITE, _data.body_fade_time).set_delay(body_at)
 	_intro.tween_property(_description, "modulate", Color.WHITE, _data.body_fade_time).set_delay(body_at)

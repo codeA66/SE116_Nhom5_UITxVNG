@@ -34,7 +34,6 @@
 [ext_resource type="Material" path="res://assets/materials/map_wind/cloud_ruin_silhouette.tres" id="crb_1_sstbt"]
 [ext_resource type="Material" path="res://assets/materials/map_wind/cloud_ruin_banner.tres" id="crb_6_bmat2"]
 [ext_resource type="Material" path="res://assets/materials/map_wind/cloud_sea/cloud_puff_3d.tres" id="crb_15_cpmat2"]
-[ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_2/spires.res" id="crb_2_jcide"]
 [ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_2/aqueducts.res" id="crb_3_nklgh"]
 [ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_2/cliffs.res" id="crb_4_g3u6h"]
 [ext_resource type="MultiMesh" path="res://assets/models/shared/generated/wind_ruins/backdrop/meshes/tiers/tier_2/arches.res" id="crb_5_7mahp"]
@@ -337,13 +336,6 @@ cast_shadow = 0
 custom_aabb = AABB(-82.6174, -5.4456, -342.6013, 161.5309, 27.3256, 246.8592)
 gi_mode = 0
 multimesh = ExtResource("crb_17_cpwm2")
-
-[node name="Spires" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=609005052]
-material_override = ExtResource("crb_1_sstbt")
-cast_shadow = 0
-custom_aabb = AABB(-81.5759, -6.37, -331.6999, 161.9355, 67.859, 219.6505)
-gi_mode = 0
-multimesh = ExtResource("crb_2_jcide")
 
 [node name="Aqueducts" type="MultiMeshInstance3D" parent="CloudRuinsBackdrop" unique_id=1805420658]
 material_override = ExtResource("crb_1_sstbt")
