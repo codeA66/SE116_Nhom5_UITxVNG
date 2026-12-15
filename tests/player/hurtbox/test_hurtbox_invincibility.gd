@@ -147,6 +147,8 @@ func _tc7_to_tc9_player_reaction() -> void:
 	await _f(8)
 	var hb := p.get_node("HurtboxComponent") as HurtboxComponent
 	var health := hb.health
+	# Chịu 3 đòn liên tiếp: không phụ thuộc máu khởi đầu của cáo, kẻo chết giữa TC9
+	health.max_health = 10
 	health.current_health = health.max_health
 	# TC7: tick cháy lúc đứng yên
 	var hp := health.current_health
