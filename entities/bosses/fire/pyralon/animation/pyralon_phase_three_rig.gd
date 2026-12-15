@@ -16,6 +16,9 @@ const BURST_SPREAD := &"pyralon/P3_SuperSaiyanBurst"
 const BURST_HOLD := &"pyralon/P3_BurstHold"
 const FULL_SUPER_SAIYAN := &"pyralon/P3_FullSuperSaiyan"
 const DESCEND_KNEEL := &"pyralon/P3_DescendKneel"
+const SWOOP_TILT := &"pyralon/P3_SwoopTilt"
+const DASH_WINDUP := &"pyralon/P3_DashWindup"
+const DASH_GLIDE := &"pyralon/P3_DashGlide"
 
 const HOVER_HEIGHT: float = 2.65
 const STAND_UP_LEN: float = 0.90
@@ -25,6 +28,9 @@ const BURST_SPREAD_LEN: float = 1.15
 const BURST_HOLD_LEN: float = 1.20
 const FULL_SUPER_SAIYAN_LEN: float = 6.20
 const DESCEND_KNEEL_LEN: float = 4.30
+const SWOOP_TILT_LEN: float = 0.70
+const DASH_WINDUP_LEN: float = 0.60
+const DASH_GLIDE_LEN: float = 0.50
 
 var _rig: PyralonRig
 var _skeleton: Skeleton3D
@@ -115,6 +121,19 @@ func build_into(rig: PyralonRig, skeleton: Skeleton3D, library: AnimationLibrary
 
 	library.add_animation(&"P3_DescendKneel", _rig._bake(DESCEND_KNEEL_LEN, func(t: float) -> Array[Transform3D]:
 		return _descend_kneel_pose(upright, t), 45.0))
+
+	var swoop_tilt := _rig._bake(SWOOP_TILT_LEN, func(t: float) -> Array[Transform3D]:
+		return _swoop_tilt_pose(t), 45.0)
+	swoop_tilt.loop_mode = Animation.LOOP_LINEAR
+	library.add_animation(&"P3_SwoopTilt", swoop_tilt)
+
+	library.add_animation(&"P3_DashWindup", _rig._bake(DASH_WINDUP_LEN, func(t: float) -> Array[Transform3D]:
+		return _dash_windup_pose(t), 45.0))
+
+	var dash_glide := _rig._bake(DASH_GLIDE_LEN, func(t: float) -> Array[Transform3D]:
+		return _dash_glide_pose(t), 45.0)
+	dash_glide.loop_mode = Animation.LOOP_LINEAR
+	library.add_animation(&"P3_DashGlide", dash_glide)
 
 
 func _cache_bones() -> void:
@@ -420,6 +439,112 @@ func _descend_kneel_pose(upright: Array[Transform3D], t: float) -> Array[Transfo
 	var blended := _rig._blend(touch_pose, kneel_pose, kneel_u)
 	_clamp_floor(blended, 0.05)
 	return blended
+
+
+func _swoop_tilt_pose(t: float) -> Array[Transform3D]:
+	# Tư thế nghiêng người khóa mục tiêu trên cao chuẩn bị lao chéo xuống:
+	# thân ngả trước ~30°, 2 tay ép gọn dọc sườn, 2 chân duỗi xuôi về sau, cánh xòe rộng lùi sau rung gió.
+	var wave := sin(TAU * t)
+	var pose: Array[Transform3D] = _rest.duplicate()
+	_shift_all(pose, Vector3(0.0, HOVER_HEIGHT * 0.72 + wave * 0.06, 0.0))
+	if _pelvis >= 0:
+		var pv := pose[_pelvis]
+		pv.basis = Basis(Vector3.RIGHT, 0.44 + wave * 0.03) * pv.basis
+		_rig._repose_branch(pose, _pelvis, pv)
+	_pitch_upper_body(pose, 0.14, -0.42)
+	_set_shoulders(pose, 0.28, -0.14)
+
+	_rig._aim_segment(pose, _ua_l, _el_l, Vector3(0.32, -0.68, -0.66), 1.0)
+	_rig._aim_segment(pose, _fa_l, _ha_l, Vector3(0.22, -0.48, -0.85), 1.0)
+	_align_hand(pose, _ha_l, Vector3(0.22, -0.48, -0.85), Vector3(0.92, 0.16, 0.35))
+
+	_rig._aim_segment(pose, _ua_r, _el_r, Vector3(-0.32, -0.68, -0.66), 1.0)
+	_rig._aim_segment(pose, _fa_r, _ha_r, Vector3(-0.22, -0.48, -0.85), 1.0)
+	_align_hand(pose, _ha_r, Vector3(-0.22, -0.48, -0.85), Vector3(-0.92, 0.16, 0.35))
+	_curl_fingers_natural(pose, 0.36, 0.36)
+
+	_rig._aim_segment(pose, _mt_l, _mk_l, Vector3(0.20, -0.58, -0.79), 1.0)
+	_rig._aim_segment(pose, _mk_l, _ml_l, Vector3(0.14, -0.48, -0.86), 1.0)
+	_rig._aim_segment(pose, _ml_l, _mf_l, Vector3(0.12, -0.42, -0.90), 1.0)
+	_rig._aim_segment(pose, _mf_l, _tb_l, Vector3(0.10, -0.32, -0.94), 1.0)
+
+	_rig._aim_segment(pose, _mt_r, _mk_r, Vector3(-0.20, -0.58, -0.79), 1.0)
+	_rig._aim_segment(pose, _mk_r, _ml_r, Vector3(-0.14, -0.48, -0.86), 1.0)
+	_rig._aim_segment(pose, _ml_r, _mf_r, Vector3(-0.12, -0.42, -0.90), 1.0)
+	_rig._aim_segment(pose, _mf_r, _tb_r, Vector3(-0.10, -0.32, -0.94), 1.0)
+
+	_rig._aim_wings(pose, Vector3(0.76, 0.44 + wave * 0.06, -0.48), Vector3(0.70, 0.38 + wave * 0.08, -0.60), 1.0)
+	return pose
+
+
+func _dash_windup_pose(t: float) -> Array[Transform3D]:
+	# Tư thế lấy đà lướt ngang sát sàn kiểu đấu sĩ: khuỵu thấp trọng tâm, thân rạp trước, cánh kéo căng về sau.
+	var ease_t := smoothstep(0.0, 1.0, t)
+	var pose: Array[Transform3D] = _rest.duplicate()
+	_shift_all(pose, Vector3(0.0, lerpf(-0.28, -0.54, ease_t), 0.0))
+	_pitch_upper_body(pose, lerpf(0.24, 0.48, ease_t), lerpf(-0.10, -0.36, ease_t))
+
+	_rig._aim_segment(pose, _mt_l, _mk_l, Vector3(0.26, 0.14, 0.95), 1.0)
+	_rig._aim_segment(pose, _mk_l, _ml_l, Vector3(0.08, -0.98, 0.18), 1.0)
+	_rig._aim_segment(pose, _ml_l, _mf_l, Vector3(0.06, -0.99, 0.10), 1.0)
+	_rig._aim_segment(pose, _mf_l, _tb_l, Vector3(0.08, -0.42, 0.90), 1.0)
+
+	_rig._aim_segment(pose, _mt_r, _mk_r, Vector3(-0.22, -0.64, -0.73), 1.0)
+	_rig._aim_segment(pose, _mk_r, _ml_r, Vector3(-0.10, -0.92, -0.38), 1.0)
+	_rig._aim_segment(pose, _ml_r, _mf_r, Vector3(-0.08, -0.90, -0.42), 1.0)
+	_rig._aim_segment(pose, _mf_r, _tb_r, Vector3(-0.06, -0.38, 0.92), 1.0)
+
+	_set_shoulders(pose, 0.24, -0.06)
+	# Tay trái thủ phía trước, tay phải kéo lùi tụ lực.
+	_rig._aim_segment(pose, _ua_l, _el_l, Vector3(0.46, -0.42, 0.78), 1.0)
+	_rig._aim_segment(pose, _fa_l, _ha_l, Vector3(-0.18, 0.34, 0.92), 1.0)
+	_align_hand(pose, _ha_l, Vector3(-0.18, 0.34, 0.92), Vector3(0.86, 0.38, 0.34))
+
+	_rig._aim_segment(pose, _ua_r, _el_r, Vector3(-0.38, -0.52, -0.76), 1.0)
+	_rig._aim_segment(pose, _fa_r, _ha_r, Vector3(-0.26, -0.22, -0.94), 1.0)
+	_align_hand(pose, _ha_r, Vector3(-0.26, -0.22, -0.94), Vector3(-0.92, 0.24, 0.30))
+	_curl_fingers_natural(pose, 0.85, 0.90)
+
+	_rig._aim_wings(pose, Vector3(0.62, 0.22, -0.75), Vector3(0.56, 0.14, -0.82), 1.0)
+	_clamp_floor(pose, 0.05)
+	return pose
+
+
+func _dash_glide_pose(t: float) -> Array[Transform3D]:
+	# Tư thế lao xé gió cực nhanh sát sàn / lao chéo xuống:
+	# thân chúi mạnh về trước, 2 tay ép xuôi, chân duỗi xuôi về sau, cánh xòe ngang quét lửa phía sau.
+	var flutter := sin(TAU * t * 2.0) * 0.04
+	var pose: Array[Transform3D] = _rest.duplicate()
+	_shift_all(pose, Vector3(0.0, 0.42 + flutter * 0.5, 0.0))
+	if _pelvis >= 0:
+		var pv := pose[_pelvis]
+		pv.basis = Basis(Vector3.RIGHT, 0.68) * pv.basis
+		_rig._repose_branch(pose, _pelvis, pv)
+	_pitch_upper_body(pose, 0.16, -0.64)
+	_set_shoulders(pose, 0.22, -0.18)
+
+	_rig._aim_segment(pose, _ua_l, _el_l, Vector3(0.28, -0.40, -0.87), 1.0)
+	_rig._aim_segment(pose, _fa_l, _ha_l, Vector3(0.18, -0.26, -0.95), 1.0)
+	_align_hand(pose, _ha_l, Vector3(0.18, -0.26, -0.95), Vector3(0.94, 0.20, 0.28))
+
+	_rig._aim_segment(pose, _ua_r, _el_r, Vector3(-0.28, -0.40, -0.87), 1.0)
+	_rig._aim_segment(pose, _fa_r, _ha_r, Vector3(-0.18, -0.26, -0.95), 1.0)
+	_align_hand(pose, _ha_r, Vector3(-0.18, -0.26, -0.95), Vector3(-0.94, 0.20, 0.28))
+	_curl_fingers_natural(pose, 0.24, 0.24)
+
+	_rig._aim_segment(pose, _mt_l, _mk_l, Vector3(0.16, -0.34, -0.93), 1.0)
+	_rig._aim_segment(pose, _mk_l, _ml_l, Vector3(0.12, -0.28, -0.95), 1.0)
+	_rig._aim_segment(pose, _ml_l, _mf_l, Vector3(0.10, -0.24, -0.96), 1.0)
+	_rig._aim_segment(pose, _mf_l, _tb_l, Vector3(0.08, -0.18, -0.98), 1.0)
+
+	_rig._aim_segment(pose, _mt_r, _mk_r, Vector3(-0.16, -0.34, -0.93), 1.0)
+	_rig._aim_segment(pose, _mk_r, _ml_r, Vector3(-0.12, -0.28, -0.95), 1.0)
+	_rig._aim_segment(pose, _ml_r, _mf_r, Vector3(-0.10, -0.24, -0.96), 1.0)
+	_rig._aim_segment(pose, _mf_r, _tb_r, Vector3(-0.08, -0.18, -0.98), 1.0)
+
+	_rig._aim_wings(pose, Vector3(0.84, 0.30 + flutter, -0.44), Vector3(0.80, 0.22 - flutter, -0.56), 1.0)
+	_clamp_floor(pose, 0.14)
+	return pose
 
 
 func _descend_touchdown_pose(upright: Array[Transform3D]) -> Array[Transform3D]:

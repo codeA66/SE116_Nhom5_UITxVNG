@@ -14,6 +14,7 @@ const SKY_DIVE := &"sky_dive"
 const RESONANCE_SLAM := &"resonance_slam"
 const P3_FEATHER_STORM := &"p3_feather_storm"
 const P3_CRIMSON_GRID := &"p3_crimson_grid"
+const P3_SOLAR_SWOOP := &"p3_solar_swoop"
 const P3_CYCLE := &"p3_full_cycle"
 const CYCLE := &"pyralon_cycle"
 const CYCLE_P2 := &"pyralon_p2_combo"
@@ -29,11 +30,12 @@ const MOVE_TITLES := {
 	CYCLE_P2: "P2 · Combo Sky Dive -> Resonance",
 	P3_FEATHER_STORM: "P3 · Đòn 1: Mưa lông vàng 6s",
 	P3_CRIMSON_GRID: "P3 · Đòn 2: Lưới lông đỏ bát giác",
+	P3_SOLAR_SWOOP: "P3 · Đòn 3: Lao chéo & 4 đợt lướt lửa",
 	P3_CYCLE: "P3 · Vòng lặp đầy đủ Phase 3",
 	CYCLE: "Chạy cả chuỗi chiêu",
 }
 
-@export var p3_move_states: Array[StringName] = [&"PyralonP3FeatherStorm", &"PyralonP3CrimsonGrid"]
+@export var p3_move_states: Array[StringName] = [&"PyralonP3FeatherStorm", &"PyralonP3CrimsonGrid", &"PyralonP3SolarSwoop"]
 
 var profile: PyralonData
 var rear_check_pending: bool = false
@@ -197,28 +199,13 @@ func play_move(id: StringName, viewer: Node3D) -> void:
 	target = viewer
 	set_physics_process(true)
 	if id == P3_FEATHER_STORM:
-		_phase_two_started = true
-		_phase_three_started = true
-		_p3_skip_opening_coil = false
-		if phase_three:
-			phase_three.set_phase_three_form(true, true)
-		start_boss_music(1)
-		global_position = get_p3_arena_center()
-		reset_physics_interpolation()
-		lock_p3_gate_facing()
-		state_machine.transition_to(&"PyralonP3FeatherStorm")
+		_enter_p3_move_preview(&"PyralonP3FeatherStorm")
 		return
 	if id == P3_CRIMSON_GRID:
-		_phase_two_started = true
-		_phase_three_started = true
-		_p3_skip_opening_coil = false
-		if phase_three:
-			phase_three.set_phase_three_form(true, true)
-		start_boss_music(1)
-		global_position = get_p3_arena_center()
-		reset_physics_interpolation()
-		lock_p3_gate_facing()
-		state_machine.transition_to(&"PyralonP3CrimsonGrid")
+		_enter_p3_move_preview(&"PyralonP3CrimsonGrid")
+		return
+	if id == P3_SOLAR_SWOOP:
+		_enter_p3_move_preview(&"PyralonP3SolarSwoop")
 		return
 	if id == P3_CYCLE:
 		_preview = &""
@@ -262,6 +249,19 @@ func play_move(id: StringName, viewer: Node3D) -> void:
 	elif id == BARRAGE_P2:
 		first_id = BARRAGE
 	begin_skill(_get_move(first_id))
+
+
+func _enter_p3_move_preview(state_name: StringName) -> void:
+	_phase_two_started = true
+	_phase_three_started = true
+	_p3_skip_opening_coil = false
+	if phase_three:
+		phase_three.set_phase_three_form(true, true)
+	start_boss_music(1)
+	global_position = get_p3_arena_center()
+	reset_physics_interpolation()
+	lock_p3_gate_facing()
+	state_machine.transition_to(state_name)
 
 
 func is_previewing() -> bool:
@@ -487,9 +487,10 @@ func _clear_after_death(_enemy: Enemy) -> void:
 
 func _cleanup_p3_grid() -> void:
 	if state_machine != null:
-		var grid_state := state_machine.get_node_or_null(^"PyralonP3CrimsonGrid")
-		if grid_state != null and grid_state.has_method(&"cleanup_immediate"):
-			grid_state.call(&"cleanup_immediate")
+		for st_name: String in ["PyralonP3CrimsonGrid", "PyralonP3SolarSwoop"]:
+			var st_node := state_machine.get_node_or_null(NodePath(st_name))
+			if st_node != null and st_node.has_method(&"cleanup_immediate"):
+				st_node.call(&"cleanup_immediate")
 
 
 func _sync_initial_music() -> void:

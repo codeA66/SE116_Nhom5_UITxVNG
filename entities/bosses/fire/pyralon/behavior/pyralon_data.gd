@@ -160,3 +160,25 @@ extends WildEnemyData
 @export var p3_grid_badminton_interval: float = 1.65
 @export var p3_grid_feather_damage: int = 1
 @export var p3_grid_perimeter_knockback: float = 14.0
+
+@export_group("Phase Three Solar Swoop")
+@export var p3_swoop_ascend_time: float = 1.05
+@export var p3_swoop_aerial_height: float = 4.6
+@export var p3_swoop_perch_radius: float = 8.8
+@export var p3_swoop_warn_time: float = 0.88
+@export_range(0.1, 0.9, 0.05) var p3_swoop_track_ratio: float = 0.55
+@export var p3_swoop_dive_time: float = 0.34
+@export var p3_swoop_impact_radius: float = 3.6
+@export var p3_swoop_damage: int = 1
+@export_range(0, 20, 1) var p3_swoop_gold_count: int = 5
+@export_range(1, 8, 1) var p3_swoop_dash_count: int = 4
+@export var p3_swoop_dash_warn_time: float = 0.58
+@export_range(0.1, 0.9, 0.05) var p3_swoop_dash_track_ratio: float = 0.56
+@export var p3_swoop_dash_duration: float = 0.28
+@export var p3_swoop_dash_recover_time: float = 0.22
+@export var p3_swoop_dash_width: float = 2.4
+@export var p3_swoop_dash_min_dist: float = 9.0
+@export var p3_swoop_dash_max_dist: float = 18.0
+@export_range(0, 16, 1) var p3_swoop_dash_gold_count: int = 4
+@export var p3_swoop_dash_damage: int = 1
+@export var p3_swoop_return_time: float = 0.72
