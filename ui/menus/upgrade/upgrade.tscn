@@ -1,169 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/menus/upgrade/upgrade.gd" id="1_menu"]
-[ext_resource type="Script" path="res://ui/menus/inventory/widgets/corner_frame.gd" id="2_frame"]
-[ext_resource type="Script" path="res://ui/menus/main/widgets/ornament_divider.gd" id="3_rule"]
+[ext_resource type="Script" path="res://ui/theme/ink/ink_panel.gd" id="2_panel"]
+[ext_resource type="Script" path="res://ui/theme/ink/ink_button.gd" id="3_button"]
 [ext_resource type="PackedScene" path="res://objects/core/pickups/currency/hud/currency_counter.tscn" id="4_currency"]
 [ext_resource type="Resource" path="res://resources/player/currency/soul_jade.tres" id="5_jade"]
-
-[sub_resource type="Gradient" id="ShadeRamp"]
-offsets = PackedFloat32Array(0, 0.45, 1)
-colors = PackedColorArray(0.012, 0.02, 0.027, 0.12, 0.012, 0.02, 0.027, 0.35, 0.012, 0.02, 0.027, 0.82)
-
-[sub_resource type="GradientTexture2D" id="Shade"]
-gradient = SubResource("ShadeRamp")
-width = 256
-height = 256
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
-[sub_resource type="StyleBoxFlat" id="ListCard"]
-content_margin_left = 14.0
-content_margin_top = 16.0
-content_margin_right = 14.0
-content_margin_bottom = 16.0
-bg_color = Color(0.043, 0.063, 0.075, 0.92)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.63, 0.54, 0.39, 0.62)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0, 0, 0, 0.34)
-shadow_size = 8
-shadow_offset = Vector2(0, 3)
-
-[sub_resource type="StyleBoxFlat" id="DetailCard"]
-content_margin_left = 30.0
-content_margin_top = 20.0
-content_margin_right = 30.0
-content_margin_bottom = 18.0
-bg_color = Color(0.043, 0.063, 0.075, 0.92)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.63, 0.54, 0.39, 0.62)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0, 0, 0, 0.34)
-shadow_size = 8
-shadow_offset = Vector2(0, 3)
-
-[sub_resource type="StyleBoxFlat" id="Disc"]
-content_margin_left = 13.0
-content_margin_top = 13.0
-content_margin_right = 13.0
-content_margin_bottom = 13.0
-bg_color = Color(0.65, 0.77, 0.64, 0.06)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.63, 0.54, 0.39, 0.38)
-corner_radius_top_left = 64
-corner_radius_top_right = 64
-corner_radius_bottom_right = 64
-corner_radius_bottom_left = 64
-corner_detail = 16
-
-[sub_resource type="StyleBoxFlat" id="StatBox"]
-content_margin_left = 10.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 9.0
-bg_color = Color(0, 0, 0, 0.28)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxEmpty" id="CloseNormal"]
-content_margin_left = 12.0
-content_margin_top = 4.0
-content_margin_right = 12.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBoxFlat" id="CloseHover"]
-content_margin_left = 12.0
-content_margin_top = 4.0
-content_margin_right = 12.0
-content_margin_bottom = 4.0
-bg_color = Color(1, 1, 1, 0.05)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxEmpty" id="NoFocus"]
-
-[sub_resource type="StyleBoxFlat" id="BrewNormal"]
-content_margin_left = 16.0
-content_margin_top = 3.0
-content_margin_right = 16.0
-content_margin_bottom = 3.0
-bg_color = Color(0.62, 0.82, 0.7, 0.1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.62, 0.82, 0.7, 0.7)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="BrewHover"]
-content_margin_left = 16.0
-content_margin_top = 3.0
-content_margin_right = 16.0
-content_margin_bottom = 3.0
-bg_color = Color(0.62, 0.82, 0.7, 0.17)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.74, 0.9, 0.8, 0.9)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="BrewDisabled"]
-content_margin_left = 16.0
-content_margin_top = 3.0
-content_margin_right = 16.0
-content_margin_bottom = 3.0
-bg_color = Color(1, 1, 1, 0.03)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.52, 0.53, 0.5, 0.35)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="Theme" id="UpgradeTheme"]
-resource_local_to_scene = true
-default_font_size = 16
-Button/colors/font_color = Color(0.94, 0.91, 0.85, 1)
-Button/colors/font_disabled_color = Color(0.55, 0.56, 0.52, 1)
-Button/colors/font_hover_color = Color(0.98, 0.96, 0.9, 1)
-Button/colors/font_hover_pressed_color = Color(0.98, 0.96, 0.9, 1)
-Button/colors/font_pressed_color = Color(0.98, 0.96, 0.9, 1)
-Button/styles/focus = SubResource("NoFocus")
-Label/colors/font_color = Color(0.94, 0.91, 0.85, 1)
-Label/colors/font_shadow_color = Color(0, 0, 0, 0.55)
-Label/constants/shadow_offset_x = 0
-Label/constants/shadow_offset_y = 1
 
 [node name="Upgrade" type="CanvasLayer"]
 process_mode = 3
@@ -178,62 +19,64 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = SubResource("UpgradeTheme")
 
-[node name="Shade" type="TextureRect" parent="Frame"]
+[node name="Shade" type="ColorRect" parent="Frame"]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = SubResource("Shade")
-expand_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 0
+offset_top = 0
+offset_right = 0
+offset_bottom = 0
+mouse_filter = 0
 
-[node name="Corners" type="Control" parent="Frame"]
+[node name="Landscape" type="Control" parent="Frame"]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+anchor_left = 0
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 0
+offset_top = -249
+offset_right = 0
+offset_bottom = 0
 mouse_filter = 2
-script = ExtResource("2_frame")
-color = Color(0.78, 0.7, 0.52, 0.6)
-margin = 22.0
-corner_size = 40.0
+
+[node name="Heading" type="Control" parent="Frame"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 94.0
+mouse_filter = 2
 
 [node name="Title" type="Label" parent="Frame"]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 22.0
-offset_bottom = 70.0
+offset_top = 11.0
+offset_bottom = 62.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(0.86, 0.77, 0.55, 1)
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 38
 text = "Lò Luyện"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="TitleRule" type="Control" parent="Frame"]
 layout_mode = 1
-anchors_preset = 5
 anchor_left = 0.5
+anchor_top = 0
 anchor_right = 0.5
-offset_left = -150.0
-offset_top = 76.0
-offset_right = 150.0
-offset_bottom = 96.0
-grow_horizontal = 2
+anchor_bottom = 0
+offset_left = -140
+offset_top = 61
+offset_right = 140
+offset_bottom = 78
 mouse_filter = 2
-script = ExtResource("3_rule")
-color = Color(0.72, 0.63, 0.44, 0.85)
-diamond_size = 4.0
-flourish = true
-flourish_size = 7.0
+script = ExtResource("2_panel")
+kind = 1
+modal = true
 
 [node name="Close" type="Button" parent="Frame"]
 unique_name_in_owner = true
@@ -242,74 +85,103 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -170.0
-offset_top = 34.0
+offset_top = 25.0
 offset_right = -56.0
-offset_bottom = 66.0
+offset_bottom = 69.0
 grow_horizontal = 0
 focus_mode = 0
-theme_override_colors/font_color = Color(0.69, 0.69, 0.64, 1)
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("CloseNormal")
-theme_override_styles/hover = SubResource("CloseHover")
-theme_override_styles/pressed = SubResource("CloseHover")
-theme_override_styles/hover_pressed = SubResource("CloseHover")
+theme_override_font_sizes/font_size = 18
 text = "Rời đi"
-alignment = 2
+script = ExtResource("3_button")
+modal = true
 
-[node name="List" type="PanelContainer" parent="Frame"]
+[node name="List" type="Control" parent="Frame"]
 layout_mode = 1
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 56.0
-offset_top = 14.0
-offset_right = 428.0
-offset_bottom = 14.0
-grow_vertical = 2
-theme_override_styles/panel = SubResource("ListCard")
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 1
+offset_left = 40
+offset_top = 107
+offset_right = 435
+offset_bottom = -75
+mouse_filter = 2
+script = ExtResource("2_panel")
+modal = true
 
 [node name="Rows" type="VBoxContainer" parent="Frame/List"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Detail" type="PanelContainer" parent="Frame"]
 layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -428.0
-offset_top = 108.0
-offset_right = -56.0
-offset_bottom = -80.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_styles/panel = SubResource("DetailCard")
+anchor_left = 0
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 34
+offset_top = 40
+offset_right = -34
+offset_bottom = -40
+mouse_filter = 2
+unique_name_in_owner = true
+theme_override_constants/separation = 0
+
+[node name="Detail" type="Control" parent="Frame"]
+layout_mode = 1
+anchor_left = 1
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -435
+offset_top = 107
+offset_right = -40
+offset_bottom = -75
+mouse_filter = 2
+script = ExtResource("2_panel")
+modal = true
 
 [node name="Content" type="VBoxContainer" parent="Frame/Detail"]
-layout_mode = 2
-theme_override_constants/separation = 8
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 45
+offset_top = 41
+offset_right = -45
+offset_bottom = -43
+mouse_filter = 2
+theme_override_constants/separation = 5
 
-[node name="Disc" type="PanelContainer" parent="Frame/Detail/Content"]
+[node name="Disc" type="CenterContainer" parent="Frame/Detail/Content"]
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Disc")
 
 [node name="DetailIcon" type="TextureRect" parent="Frame/Detail/Content/Disc"]
 unique_name_in_owner = true
 texture_filter = 2
-custom_minimum_size = Vector2(78, 78)
+custom_minimum_size = Vector2(81, 81)
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Stamp" type="Control" parent="Frame/Detail/Content/Disc/DetailIcon"]
+layout_mode = 1
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -10
+offset_top = -46
+offset_right = 40
+offset_bottom = 4
+mouse_filter = 2
+visible = false
+script = ExtResource("2_panel")
+kind = 3
+
 [node name="DetailTitle" type="Label" parent="Frame/Detail/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.77, 0.55, 1)
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -319,21 +191,14 @@ custom_minimum_size = Vector2(180, 9)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-script = ExtResource("3_rule")
-color = Color(0.63, 0.54, 0.39, 0.75)
-diamond_size = 3.5
+script = ExtResource("2_panel")
+modal = true
+kind = 1
 
 [node name="Effect" type="Label" parent="Frame/Detail/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.69, 0.69, 0.64, 1)
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Flavor" type="Label" parent="Frame/Detail/Content"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.8, 0.77, 0.68, 1)
+theme_override_font_sizes/font_size = 17
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -342,10 +207,9 @@ layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Stat" type="PanelContainer" parent="Frame/Detail/Content"]
+[node name="Stat" type="MarginContainer" parent="Frame/Detail/Content"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StatBox")
 
 [node name="Lines" type="VBoxContainer" parent="Frame/Detail/Content/Stat"]
 layout_mode = 2
@@ -360,40 +224,39 @@ alignment = 1
 [node name="PreviewValue" type="Label" parent="Frame/Detail/Content/Stat/Lines/Numbers"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.957, 0.902, 0.804, 1)
 theme_override_font_sizes/font_size = 44
 horizontal_alignment = 1
 
-[node name="PreviewArrow" type="Label" parent="Frame/Detail/Content/Stat/Lines/Numbers"]
+[node name="PreviewArrow" type="Control" parent="Frame/Detail/Content/Stat/Lines/Numbers"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.63, 0.64, 0.59, 1)
-theme_override_font_sizes/font_size = 24
-text = "→"
+custom_minimum_size = Vector2(40, 14)
+mouse_filter = 2
 
 [node name="NextValue" type="Label" parent="Frame/Detail/Content/Stat/Lines/Numbers"]
 unique_name_in_owner = true
-self_modulate = Color(0.6745, 0.7843, 0.6824, 1)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 44
 horizontal_alignment = 1
 
 [node name="PreviewUnit" type="Label" parent="Frame/Detail/Content/Stat/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.8, 0.78, 0.74, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 17
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="PreviewLevel" type="Label" parent="Frame/Detail/Content/Stat/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.52, 0.53, 0.5, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
+
+[node name="Gap" type="Control" parent="Frame/Detail/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
 
 [node name="Price" type="Label" parent="Frame/Detail/Content"]
 unique_name_in_owner = true
@@ -407,12 +270,9 @@ custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 19
-theme_override_styles/normal = SubResource("BrewNormal")
-theme_override_styles/hover = SubResource("BrewHover")
-theme_override_styles/pressed = SubResource("BrewHover")
-theme_override_styles/hover_pressed = SubResource("BrewHover")
-theme_override_styles/disabled = SubResource("BrewDisabled")
 text = "Luyện"
+script = ExtResource("3_button")
+modal = true
 
 [node name="HoldRing" type="Control" parent="Frame/Detail/Content/Buy"]
 unique_name_in_owner = true
@@ -439,13 +299,38 @@ theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Status" type="Label" parent="Frame/Detail/Content"]
+[node name="Flavor" type="Label" parent="Frame"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -180
+offset_top = -193
+offset_right = 180
+offset_bottom = -92
+mouse_filter = 2
 unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.7, 0.62, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Status" type="Label" parent="Frame"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -180
+offset_top = -188
+offset_right = 180
+offset_bottom = -92
+mouse_filter = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Footer" type="HBoxContainer" parent="Frame"]
@@ -475,14 +360,13 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -330.0
-offset_top = -92.0
-offset_right = -56.0
-offset_bottom = -62.0
+offset_left = -402.0
+offset_top = -58.0
+offset_right = -270.0
+offset_bottom = -28.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.92, 0.7, 0.62, 1)
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 2
 vertical_alignment = 1
