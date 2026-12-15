@@ -10,8 +10,6 @@ const RARITY_VFX: PackedScene = preload("res://ui/menus/inventory/effects/charm_
 const ARC_STEPS: int = 40
 const MEDALLION_RADIUS: float = 0.39
 const INNER_RADIUS: float = 0.80
-const ICON_RATIO: float = 0.64
-const LOCK_RATIO: float = 0.19
 ## Ô trống: số đoạn nét đứt và độ dài tay dấu cộng (theo bán kính)
 const EMPTY_DASHES: int = 12
 const EMPTY_PLUS_RATIO: float = 0.28
@@ -75,7 +73,8 @@ func uses_pendant() -> bool:
 
 func flash() -> void:
 	if not uses_pendant():
-		super.flash()
+		_restart_fx()
+		_fx_tween.tween_method(_set_flash, 1.0, 0.0, maxf(style.charm_land_time, 0.0))
 		return
 	if style == null:
 		return
@@ -116,7 +115,7 @@ func get_detail() -> DetailEntry:
 
 func _draw_content(rect: Rect2) -> void:
 	if floating:
-		_draw_emblem(charm.icon, rect.get_center(), minf(rect.size.x, rect.size.y) * style.charm_pendant_icon_ratio,
+		_draw_emblem(charm.icon, rect.get_center(), minf(rect.size.x, rect.size.y) * style.charm_icon_ratio,
 			Color.WHITE, tr(charm.display_name))
 		return
 	if uses_pendant():
@@ -137,28 +136,34 @@ func _draw_content(rect: Rect2) -> void:
 		return
 	var radius: float = minf(rect.size.x, rect.size.y) * MEDALLION_RADIUS
 	var line: float = style.charm_border_width
-	var rim: Color = style.charm_socket_edge
-	if _has_rarity():
-		rim = charm.rarity.tint
-	if has_focus():
-		rim = charm.rarity.highlight if _has_rarity() else style.charm_preview_color
-	_update_rarity_geometry(center, radius)
-	draw_circle(center, radius, _socket_fill(style.charm_socket_fill), true, -1.0, true)
-	draw_arc(center, radius, 0.0, TAU, ARC_STEPS, rim, line, true)
-	draw_arc(center, radius * INNER_RADIUS, 0.0, TAU, ARC_STEPS, Color(rim, 0.38), line, true)
 	if not owned or charm == null:
-		# Bùa chưa tìm thấy: hình thoi rỗng, cùng hoạ tiết thoi của đường kẻ tiêu đề menu
-		_draw_diamond(center, radius * LOCK_RATIO * 1.6, Color(rim, 0.60), false)
+		draw_arc(center, radius * 0.55, 0.0, TAU, ARC_STEPS, Color(style.charm_socket_edge, 0.64), line, true)
+		if has_focus():
+			style.draw_ink_ring(self, center, radius, style.ink)
 		return
-	var in_collection: bool = mode == Mode.COLLECTION
-	var dim: bool = in_collection and equipped
+	_update_rarity_geometry(center, radius)
+	if mode == Mode.EQUIPPED or _has_rarity():
+		draw_circle(center, radius, _socket_fill(style.charm_socket_fill), true, -1.0, true)
+		var rim: Color = charm.rarity.tint if _has_rarity() else style.charm_socket_edge
+		draw_arc(center, radius, 0.0, TAU, ARC_STEPS, rim, line, true)
+	var dim: bool = mode == Mode.COLLECTION and equipped
 	var tint: Color = Color.WHITE if charm.icon else style.ink
 	if dim:
-		tint.a *= 0.42
-	_draw_emblem(charm.icon, center, rect.size.x * ICON_RATIO, tint, tr(charm.display_name))
+		tint.a *= 0.48
+	var extent: float = minf(rect.size.x, rect.size.y) * style.charm_icon_ratio
+	_draw_emblem(charm.icon, center, extent, tint, tr(charm.display_name))
+	if has_focus():
+		style.draw_ink_ring(self, center, radius + line * 2.0, style.ink)
 	if dim:
 		var mark: Vector2 = center + Vector2(radius, -radius) * INNER_RADIUS
-		draw_circle(mark, radius * LOCK_RATIO * INNER_RADIUS, style.charm_preview_color, true, -1.0, true)
+		var stamp: Vector2 = Vector2.ONE * minf(style.stamp_size, radius)
+		draw_texture_rect(style.skin.seal, Rect2(mark - stamp * 0.5, stamp), false)
+
+
+func _draw_flash(rect: Rect2, amount: float) -> void:
+	var radius: float = minf(rect.size.x, rect.size.y) * MEDALLION_RADIUS
+	var expansion: float = style.charm_punch * (1.0 - amount)
+	style.draw_ink_ring(self, rect.get_center(), radius * (1.0 + expansion), Color(style.ink, amount))
 
 
 func _draw_brackets(rect: Rect2, color: Color) -> void:

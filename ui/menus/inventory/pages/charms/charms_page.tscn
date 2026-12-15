@@ -32,6 +32,7 @@ mouse_filter = 2
 [node name="Heading" type="Label" parent="Layout/Loadout"]
 layout_mode = 2
 text = "ĐANG ĐEO"
+mouse_filter = 2
 
 [node name="Scroll" type="ScrollContainer" parent="Layout/Loadout"]
 layout_mode = 2
@@ -64,12 +65,9 @@ script = ExtResource("2_notches")
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="Rule" type="HSeparator" parent="Layout"]
-layout_mode = 2
-mouse_filter = 2
-
 [node name="CollectionHeading" type="Label" parent="Layout"]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="Collection" type="VBoxContainer" parent="Layout"]
 layout_mode = 2

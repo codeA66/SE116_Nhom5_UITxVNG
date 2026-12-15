@@ -4,10 +4,10 @@ extends Node
 ##   Godot --headless --path . res://tests/project/difficulty/test_difficulty.tscn
 ##
 ## ===== USE CASE =====
-## UC1  Danh sách độ khó: menu chỉ có Siêu dễ, Dễ (đúng thứ tự); Khó có dữ liệu nhưng khoá nên ẩn; id lạ / rỗng -> Dễ.
-## UC2  Độ khó gắn với hồ sơ: hồ sơ mới mặc định Dễ; ghi file rồi đọc lại giữ đúng; save cũ không có độ khó -> Dễ;
+## UC1  Danh sách độ khó: menu chỉ có Siêu dễ; Dễ và Khó có dữ liệu nhưng khoá nên ẩn (13/12/2026); id lạ / rỗng -> Siêu dễ.
+## UC2  Độ khó gắn với hồ sơ: hồ sơ mới mặc định Siêu dễ; ghi file rồi đọc lại giữ đúng; save cũ không có độ khó -> Siêu dễ;
 ##      bản chụp checkpoint giữ độ khó (chết không đổi độ khó).
-## UC3  Dễ = game hiện tại: thay đổi tiến trình (cờ, tiền) không ghi file; chết -> mất thay đổi chưa qua checkpoint;
+## UC3  Dễ (đã ẩn nhưng hồ sơ Dễ cũ vẫn chạy luật Dễ): thay đổi tiến trình (cờ, tiền) không ghi file; chết -> mất thay đổi chưa qua checkpoint;
 ##      chạm checkpoint -> ghi file, chết không mất.
 ## UC4  Siêu dễ tự lưu: thay đổi (cờ, tiền) -> chết vẫn giữ; ghi file luôn, không chờ checkpoint; checkpoint
 ##      (khu, điểm xuất hiện) vẫn là checkpoint thật; mở lại game (đọc file) giữ mọi thứ và về checkpoint thật.
@@ -16,8 +16,8 @@ extends Node
 ## UC6  Đổi hồ sơ: đang Siêu dễ nạp hồ sơ Dễ -> luật tự lưu tắt ngay, lần ghi đang chờ bị huỷ; nạp lại Siêu dễ -> bật lại.
 ##
 ## ===== TEST CASE =====
-## TC1  (UC1)  get_selectable() = [super_easy, easy]; find(hard).locked; find(bogus) / find("") = easy.
-## TC2  (UC2)  PlayerProgress mới -> get_difficulty() = easy; to_dict/from_dict giữ super_easy; dict không có khoá -> easy;
+## TC1  (UC1)  get_selectable() = [super_easy]; find(easy).locked, find(hard).locked; find(bogus) / find("") = super_easy.
+## TC2  (UC2)  PlayerProgress mới -> get_difficulty() = super_easy; to_dict/from_dict giữ easy; dict không có khoá -> super_easy;
 ##             snapshot() giữ difficulty_id.
 ## TC3  (UC3)  Dễ: set_flag + add_currency, chờ 0.3 s -> 0 lần ghi; restore_checkpoint -> mất cả hai.
 ## TC4  (UC3)  Dễ: set_checkpoint -> 1 lần ghi; restore_checkpoint -> giữ.
@@ -82,24 +82,27 @@ func _tc1_registry() -> void:
 	var ids: Array[StringName] = []
 	for difficulty: DifficultyData in registry.get_selectable():
 		ids.append(difficulty.id)
-	_check(ids == ([&"super_easy", &"easy"] as Array[StringName]), "TC1: menu chỉ có Siêu dễ, Dễ đúng thứ tự (%s)" % [ids])
+	_check(ids == ([&"super_easy"] as Array[StringName]), "TC1: menu chỉ có Siêu dễ (%s)" % [ids])
+	var easy := registry.find(&"easy")
+	_check(easy != null and easy.id == &"easy" and easy.locked, "TC1: Dễ có dữ liệu nhưng khoá (ẩn khỏi menu)")
 	var hard := registry.find(&"hard")
 	_check(hard != null and hard.id == &"hard" and hard.locked, "TC1: Khó có dữ liệu nhưng khoá")
-	_check(registry.find(&"bogus").id == &"easy" and registry.find(&"").id == &"easy", "TC1: id lạ / rỗng -> Dễ")
+	_check(registry.find(&"bogus").id == &"super_easy" and registry.find(&"").id == &"super_easy", "TC1: id lạ / rỗng -> Siêu dễ")
 	for difficulty: DifficultyData in registry.difficulties:
 		_check(not difficulty.display_name.is_empty() and not difficulty.description.is_empty(), "TC1: '%s' có tên và mô tả" % difficulty.id)
 
 
 func _tc2_profile() -> void:
 	GameState.replace_progress(PlayerProgress.new())
-	_check(GameState.get_difficulty().id == &"easy", "TC2: hồ sơ mới mặc định Dễ")
+	_check(GameState.get_difficulty().id == &"super_easy", "TC2: hồ sơ mới mặc định Siêu dễ")
+	_check(GameState.find_difficulty(&"easy").id == &"easy", "TC2: hồ sơ Dễ cũ vẫn giữ luật Dễ dù Dễ đã ẩn")
 	var progress := _progress(&"super_easy")
 	var data := SaveManager.to_dict(progress)
 	var reloaded := SaveManager.from_dict(JSON.parse_string(JSON.stringify(data)) as Dictionary)
 	_check(reloaded.difficulty_id == &"super_easy", "TC2: ghi file rồi đọc lại giữ Siêu dễ (%s)" % reloaded.difficulty_id)
 	data.erase("difficulty")
 	var legacy := SaveManager.from_dict(data)
-	_check(GameState.find_difficulty(legacy.difficulty_id).id == &"easy", "TC2: save cũ không có độ khó -> Dễ")
+	_check(GameState.find_difficulty(legacy.difficulty_id).id == &"super_easy", "TC2: save cũ không có độ khó -> Siêu dễ")
 	_check(progress.snapshot().difficulty_id == &"super_easy", "TC2: bản chụp checkpoint giữ độ khó")
 
 

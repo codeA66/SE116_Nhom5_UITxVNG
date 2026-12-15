@@ -162,7 +162,8 @@ func _test_category_hierarchy_and_navigation() -> void:
 	# 2. Đổi trang trong Tab (E)
 	var before := menu.get_current_page()
 	menu._change_page(1)
-	await get_tree().process_frame
+	# Lật trang có chuyển động: nội dung chỉ đổi giữa nhịp lật, chờ hết page_time rồi mới kiểm tra
+	await get_tree().create_timer(menu.style.page_time + 0.1).timeout
 	_assert(menu.get_current_page() != before and menu._mode == InventoryMenu.Mode.TAB, "E đổi sang trang khác, vẫn ở màn Tab")
 
 	# 3. H khi đang mở Tab: chuyển sang Sổ tay

@@ -2,73 +2,25 @@
 
 [ext_resource type="Script" path="res://ui/menus/upgrade/upgrade_row.gd" id="1_row"]
 
-[sub_resource type="StyleBoxFlat" id="Idle"]
-content_margin_left = 12.0
-content_margin_right = 14.0
-draw_center = false
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.63, 0.54, 0.39, 0)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="Hover"]
-content_margin_left = 12.0
-content_margin_right = 14.0
-bg_color = Color(1, 1, 1, 0.035)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.63, 0.54, 0.39, 0.25)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="Selected"]
-content_margin_left = 12.0
-content_margin_right = 14.0
-bg_color = Color(0.65, 0.77, 0.64, 0.09)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.63, 0.54, 0.39, 0.62)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxEmpty" id="Focus"]
-
 [node name="UpgradeRow" type="Button"]
-custom_minimum_size = Vector2(0, 68)
+custom_minimum_size = Vector2(0, 78)
+size_flags_vertical = 3
 toggle_mode = true
-theme_override_styles/normal = SubResource("Idle")
-theme_override_styles/hover = SubResource("Hover")
-theme_override_styles/pressed = SubResource("Selected")
-theme_override_styles/hover_pressed = SubResource("Selected")
-theme_override_styles/focus = SubResource("Focus")
 script = ExtResource("1_row")
 
 [node name="Layout" type="HBoxContainer" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 12.0
-offset_right = -14.0
+offset_left = 9.0
+offset_right = -9.0
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="Layout"]
 unique_name_in_owner = true
 texture_filter = 2
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(52, 52)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -86,8 +38,8 @@ theme_override_constants/separation = 4
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 20
-text_overrun_behavior = 3
+theme_override_font_sizes/font_size = 19
+autowrap_mode = 3
 
 [node name="Pips" type="Control" parent="Layout/Text"]
 unique_name_in_owner = true
@@ -98,7 +50,7 @@ mouse_filter = 2
 
 [node name="Cost" type="Label" parent="Layout"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 0)
+custom_minimum_size = Vector2(62, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 18

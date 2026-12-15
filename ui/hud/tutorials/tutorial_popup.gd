@@ -1,6 +1,8 @@
 class_name TutorialPopup
 extends CanvasLayer
 ## Gợi ý phím trong lúc chơi, dùng dữ liệu chung với Sổ Hướng Dẫn.
+## Nền là một vệt mực quét từ trái sang rồi chữ / phím hiện; lúc ẩn vệt mực rút về phía đầu bút. Chữ dùng font Lora
+## nhúng trong skin (không dùng font hệ thống: bản web không có font máy, chữ sẽ đổi kiểu).
 
 signal popup_opened(tutorial: TutorialData)
 signal popup_closed(tutorial: TutorialData)
@@ -73,6 +75,14 @@ class JoystickGlyph extends Control:
 @export var display_duration: float = 6.0
 @export var entrance_offset: float = 6.0
 
+@export_group("Giấy mực")
+@export var skin: UiSkin = preload("res://resources/ui/skins/ink_night.tres")
+## Màu vệt mực nền (nhân với màu ảnh vệt bút)
+@export var stroke_tint: Color = Color(0.3, 0.29, 0.28, 0.92)
+## Vệt mực quét vào lâu gấp bấy nhiêu lần fade_duration; chữ hiện khi vệt quét được text_delay phần
+@export var stroke_time_ratio: float = 1.6
+@export_range(0.0, 1.0, 0.05) var text_delay: float = 0.4
+
 @export_group("Hướng dẫn Linh lực")
 @export_range(0.0, 1.0) var focus_opacity: float = 0.24
 @export var focus_preview_time: float = 2.8
@@ -99,6 +109,7 @@ var _focus_target: Control
 
 @onready var _root: Control = $Root
 @onready var _prompt: HBoxContainer = %Prompt
+@onready var _stroke: InkStroke = %Stroke
 @onready var _timeout: Timer = $Timeout
 @onready var _focus: ColorRect = $EnergyFocus
 @onready var _focus_material: ShaderMaterial = _focus.material as ShaderMaterial
@@ -106,6 +117,9 @@ var _focus_target: Control
 
 func _ready() -> void:
 	hide()
+	_root.theme = skin.panel_theme(true)
+	_stroke.texture = skin.hover_swipe
+	_stroke.tint = stroke_tint
 	_timeout.timeout.connect(dismiss)
 	GameState.tutorial_unlocked.connect(show_tutorial)
 	GameState.charms_changed.connect(_on_charms_changed)
@@ -159,6 +173,7 @@ func dismiss() -> void:
 	_tween.kill()
 	_tween = create_tween()
 	_tween.tween_property(_root, "modulate:a", 0.0, fade_duration)
+	_tween.parallel().tween_property(_stroke, "tail", 1.0, fade_duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	_tween.tween_callback(_finish_current)
 
 
@@ -213,11 +228,17 @@ func _show_next() -> void:
 	_spend_shown = false
 	_setup_prompt(_current)
 	_root.modulate.a = 0.0
+	_stroke.head = 0.0
+	_stroke.tail = 0.0
+	_prompt.modulate.a = 0.0
 	offset = Vector2(0.0, entrance_offset)
 	show()
+	var sweep: float = fade_duration * stroke_time_ratio
 	_tween = create_tween()
 	_tween.tween_property(_root, "modulate:a", 1.0, fade_duration)
 	_tween.parallel().tween_property(self, "offset", Vector2.ZERO, fade_duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.parallel().tween_property(_stroke, "head", 1.0, sweep).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.parallel().tween_property(_prompt, "modulate:a", 1.0, fade_duration).set_delay(sweep * text_delay)
 	if not _current.wait_for_action:
 		_timeout.start(display_duration)
 	if _current.completion_skill == &"wind_blast":
@@ -439,7 +460,8 @@ func _create_prompt_glyph(key_text: String) -> Control:
 	cap.border_color = Color(IVORY, 0.85)
 	cap.set_border_width_all(2)
 	cap.border_width_bottom = 3
-	cap.set_corner_radius_all(5)
+	# Góc gần vuông như ô in mộc bản, hợp giấy mực hơn phím bo tròn
+	cap.set_corner_radius_all(2)
 	cap.content_margin_left = 8.0
 	cap.content_margin_right = 8.0
 	cap.content_margin_bottom = 3.0

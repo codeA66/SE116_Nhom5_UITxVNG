@@ -1,20 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://components/feedback/loot_beam/ability_acquire/ui/panel/ability_acquire_panel.gd" id="1_script"]
-[ext_resource type="Theme" path="res://ui/theme/menu_theme.tres" id="2_theme"]
+[ext_resource type="Theme" path="res://ui/theme/ink/ink_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://components/feedback/loot_beam/ability_acquire/ui/panel/ability_illustration.tscn" id="3_figure"]
 [ext_resource type="Shader" path="res://assets/shaders/screen/area_title_reveal.gdshader" id="4_ink"]
-[ext_resource type="Script" path="res://ui/menus/main/widgets/ornament_divider.gd" id="5_rule"]
+[ext_resource type="Script" path="res://ui/theme/ink/ink_stroke.gd" id="5_rule"]
+[ext_resource type="FontFile" path="res://assets/ui/theme/ink/font/Lora.ttf" id="7_lora"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/ornaments/divider.png" id="8_divider"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/ornaments/title_underline.png" id="9_dash"]
 [ext_resource type="Script" path="res://components/feedback/loot_beam/ability_acquire/ui/panel/key_glyph.gd" id="6_key"]
 
-[sub_resource type="SystemFont" id="Serif"]
-font_names = PackedStringArray("Cambria", "Times New Roman", "Georgia", "Serif")
-antialiasing = 1
-hinting = 1
-subpixel_positioning = 1
-
 [sub_resource type="FontVariation" id="TitleFont"]
-base_font = SubResource("Serif")
+base_font = ExtResource("7_lora")
 spacing_glyph = 4
 
 [sub_resource type="ShaderMaterial" id="TitleInk"]
@@ -71,13 +68,13 @@ horizontal_alignment = 1
 uppercase = true
 
 [node name="Rule" type="Control" parent="Content"]
-custom_minimum_size = Vector2(560, 36)
+custom_minimum_size = Vector2(560, 22)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 script = ExtResource("5_rule")
-flourish = true
-flourish_size = 15.0
+texture = ExtResource("8_divider")
+from_center = true
 
 [node name="Prompt" type="HBoxContainer" parent="Content"]
 layout_mode = 2
@@ -122,5 +119,4 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("5_rule")
-diamond_size = 3.5
-fade_ratio = 0.8
+texture = ExtResource("9_dash")

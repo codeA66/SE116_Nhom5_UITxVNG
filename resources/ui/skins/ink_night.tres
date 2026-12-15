@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="UiSkin" format=3]
+
+[ext_resource type="Script" path="res://ui/theme/ink/ui_skin.gd" id="1_skin"]
+[ext_resource type="Theme" path="res://ui/theme/ink/ink_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/intro/ink/pages/tam_dao.webp" id="landscape"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/paper/paper_bg_light.png" id="sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/paper/paper_bg_dark.png" id="dark_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/panels/panel_corner.png" id="corner"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/panels/panel_edge.png" id="edge"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/ornaments/divider.png" id="divider"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/ornaments/title_underline.png" id="underline"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/ornaments/seal_fox.png" id="seal"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/buttons/button_swipe_red.png" id="swipe"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/buttons/button_swipe_black.png" id="hover_swipe"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/buttons/lantern_marker.png" id="lantern"]
+
+[resource]
+script = ExtResource("1_skin")
+base_theme = ExtResource("2_theme")
+landscape = ExtResource("landscape")
+use_dark_modal = true
+overlay_dim = 0.96
+landscape_opacity = 0.145
+sheet = ExtResource("sheet")
+dark_sheet = ExtResource("dark_sheet")
+corner = ExtResource("corner")
+edge = ExtResource("edge")
+divider = ExtResource("divider")
+underline = ExtResource("underline")
+seal = ExtResource("seal")
+swipe = ExtResource("swipe")
+hover_swipe = ExtResource("hover_swipe")
+lantern = ExtResource("lantern")

@@ -24,6 +24,10 @@ var held: bool = false:
 ## Phóng ô lên khi được chọn (tắt cho hàng dài như mục hướng dẫn: phóng làm hàng lệch ra ngoài cột)
 var zoom_on_focus: bool = true
 
+## Chỉ những ô có nét chọn riêng mới cần nội suy theo con trỏ.
+var ink_selection: bool = false
+var selection_amount: float = 0.0
+
 var _focus_tween: Tween
 var _fx_tween: Tween
 ## Độ phóng hiện tại khi vẽ. Phóng trong _draw thay vì đổi scale: Container đặt lại scale của ô con mỗi lần xếp
@@ -31,6 +35,7 @@ var _zoom: float = 1.0
 ## Độ lệch ngang khi rung (bị từ chối) và độ sáng lóe (vừa lên cấp / vừa đeo); vẽ trong _draw, không đổi position
 var _shake: float = 0.0
 var _flash: float = 0.0
+var _glint: float = 0.0
 
 
 func _ready() -> void:
@@ -44,6 +49,17 @@ func _ready() -> void:
 
 func setup_style(menu_style: InventoryStyle) -> void:
 	style = menu_style
+	queue_redraw()
+
+
+## Chỉ ô đang chọn nhận ánh sáng này. Không đổi tween rung hoặc lóe khi trang bị.
+func set_opening_light(amount: float, body_alpha: float) -> void:
+	_glint = smoothstep(0.08, 0.33, amount) * (1.0 - smoothstep(0.33, 0.92, amount))
+	var tint: Color = Color.WHITE.lerp(Color(1.28, 1.22, 1.12), _glint)
+	# Bù độ mờ của Body cho riêng biểu tượng, giữ nguyên độ mờ khi đổi trang.
+	var selected_alpha: float = smoothstep(0.07, 0.36, amount)
+	tint.a = maxf(1.0, selected_alpha / maxf(body_alpha, 0.01))
+	self_modulate = tint
 	queue_redraw()
 
 
@@ -91,13 +107,18 @@ func _draw() -> void:
 	var center := size * 0.5
 	# Rung = sóng sin tắt dần theo _shake (1 -> 0)
 	var offset := Vector2(sin(_shake * TAU * 3.0) * style.shake_strength * _shake, 0.0)
-	draw_set_transform(center - center * _zoom + offset, 0.0, Vector2.ONE * _zoom)
+	var zoom: float = _zoom * (1.0 + 0.075 * _glint)
+	draw_set_transform(center - center * zoom + offset, 0.0, Vector2.ONE * zoom)
 	_draw_content(rect)
 	if _flash > 0.0:
-		draw_rect(rect.grow(2.0 + 6.0 * (1.0 - _flash)), Color(style.ink, 0.55 * _flash), false, 2.0, true)
-		draw_rect(rect, Color(style.ink, 0.12 * _flash))
+		_draw_flash(rect, _flash)
 	if has_focus() or held:
 		_draw_brackets(rect, style.ink if held else style.ornament)
+
+
+func _draw_flash(rect: Rect2, amount: float) -> void:
+	draw_rect(rect.grow(2.0 + 6.0 * (1.0 - amount)), Color(style.ink, 0.55 * amount), false, 2.0, true)
+	draw_rect(rect, Color(style.ink, 0.12 * amount))
 
 
 ## Lớp con vẽ nội dung ô ở đây
@@ -130,10 +151,14 @@ func _draw_emblem(texture: Texture2D, center: Vector2, extent: float, color: Col
 		var box := Vector2.ONE * extent
 		draw_texture_rect(texture, Rect2(center - box * 0.5, box), false, color)
 		return
+	# Ô có thể chưa được Container xếp xong ở lần vẽ đầu.
+	var font_size: int = int(extent * 0.42)
+	if font_size <= 0:
+		return
 	var h := extent * 0.5
 	draw_colored_polygon(PackedVector2Array([center + Vector2(0, -h), center + Vector2(h, 0), center + Vector2(0, h), center + Vector2(-h, 0)]), Color(color, 0.18))
 	draw_polyline(PackedVector2Array([center + Vector2(0, -h), center + Vector2(h, 0), center + Vector2(0, h), center + Vector2(-h, 0), center + Vector2(0, -h)]), color, 1.5, true)
-	_draw_centered_text(fallback.left(1).to_upper(), center, int(extent * 0.42), color)
+	_draw_centered_text(fallback.left(1).to_upper(), center, font_size, color)
 
 
 func _on_focus_changed(is_focused: bool) -> void:
@@ -141,10 +166,20 @@ func _on_focus_changed(is_focused: bool) -> void:
 		focused.emit(self)
 	if _focus_tween and _focus_tween.is_valid():
 		_focus_tween.kill()
+	if ink_selection:
+		var duration: float = style.stroke_time if is_focused else style.skin.leave_time
+		_focus_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_focus_tween.tween_method(_set_selection, selection_amount, 1.0 if is_focused else 0.0, duration)
+		return
 	var target := style.focus_scale if is_focused and style and zoom_on_focus else 1.0
 	_focus_tween = create_tween()
 	_focus_tween.tween_method(_set_zoom, _zoom, target, style.focus_time if style else 0.1) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	queue_redraw()
+
+
+func _set_selection(amount: float) -> void:
+	selection_amount = amount
 	queue_redraw()
 
 

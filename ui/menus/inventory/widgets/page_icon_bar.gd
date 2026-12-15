@@ -11,7 +11,12 @@ var _titles: PackedStringArray = PackedStringArray()
 var _selected: int = -1
 var _hovered: int = -1
 var _pressed: int = -1
-var _round_tabs: bool = false
+var _width: float = 0.0
+var _labels: PackedStringArray = PackedStringArray()
+var _lengths: PackedFloat32Array = PackedFloat32Array()
+var _arrival: float = 1.0
+var _reveal: float = 1.0
+var _direction: int = 0
 
 
 func _ready() -> void:
@@ -31,7 +36,6 @@ func show_pages(icons: Array[Texture2D], titles: PackedStringArray, selected: in
 	_icons = icons
 	_titles = titles
 	_selected = selected
-	tooltip_text = tr(titles[selected]) if selected >= 0 and selected < titles.size() else ""
 	_update_size()
 	queue_redraw()
 
@@ -44,60 +48,68 @@ func get_selected() -> int:
 	return _selected
 
 
-func set_round_tabs(round_tabs: bool) -> void:
-	_round_tabs = round_tabs
+func set_motion(direction: int, progress: float, reveal: float) -> void:
+	_direction = direction
+	_reveal = reveal
+	_arrival = smoothstep(_style.turn_out, 1.0, progress) if direction != 0 and progress >= _style.turn_out else 1.0
 	queue_redraw()
 
 
 func _update_size() -> void:
 	if _style == null:
 		return
-	var count := maxi(_icons.size(), 1)
-	custom_minimum_size = Vector2(count * _style.page_icon_size + (count - 1) * _style.page_icon_gap, _style.page_icon_size)
+	var font: Font = get_theme_default_font()
+	_width = _style.tab_size.x
+	_labels.resize(_titles.size())
+	_lengths.resize(_titles.size())
+	for i: int in _titles.size():
+		_labels[i] = tr(_titles[i])
+		_lengths[i] = font.get_string_size(_labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1, _style.tab_font).x
+		_width = maxf(_width, _lengths[i] + _style.page_icon_size + _style.tab_label_gap * 3.0)
+	custom_minimum_size = Vector2(_icons.size() * _width, _style.tab_size.y)
 
 
 func _icon_rect(index: int) -> Rect2:
-	var total := _icons.size() * _style.page_icon_size + maxi(_icons.size() - 1, 0) * _style.page_icon_gap
-	var start_x := (size.x - total) * 0.5
-	return Rect2(Vector2(start_x + index * (_style.page_icon_size + _style.page_icon_gap), (size.y - _style.page_icon_size) * 0.5),
-		Vector2.ONE * _style.page_icon_size)
+	var start: float = (size.x - _icons.size() * _width) * 0.5
+	return Rect2(start + index * _width, 0.0, _width, size.y)
 
 
 func _draw() -> void:
-	if _style == null:
+	if not _style:
 		return
-	var font := get_theme_default_font()
-	for i in _icons.size():
-		var rect := _icon_rect(i)
-		var active := i == _selected
+	var font: Font = get_theme_default_font()
+	var baseline: float = font.get_ascent(_style.tab_font) - font.get_height(_style.tab_font) * 0.5
+	var skin: UiSkin = _style.skin
+	var side: float = _style.page_icon_size * (1.0 - _style.page_icon_padding)
+	for i: int in _icons.size():
+		var active: bool = i == _selected
+		var delay: float = 0.38 * float(absi(i - _selected)) / maxi(1, _icons.size() - 1)
+		var appear: float = smoothstep(delay, delay + (0.36 if active else 0.62), _reveal)
+		if appear <= 0.0:
+			continue
+		var rect: Rect2 = _icon_rect(i)
 		var center: Vector2 = rect.get_center()
-		var depth: Vector2 = Vector2.DOWN * 1.5 if _pressed == i else Vector2.ZERO
-		var tint: Color = _style.ink if active or _hovered == i else Color(_style.ink, 0.54)
-		if _round_tabs:
-			var radius: float = rect.size.x * 0.5
-			if active or _hovered == i:
-				draw_circle(center, radius, Color(0.0, 0.0, 0.0, 0.45))
-			var outline: Color = _style.accent if active else _style.faint
-			draw_arc(center, radius - 1.0, 0.0, TAU, 40, outline, 2.0 if active else 1.0, true)
-			tint = Color(Color.WHITE, 1.0 if active or _hovered == i else 0.45)
-		else:
-			if _hovered == i:
-				draw_rect(rect.grow(-3.0), Color(_style.accent, 0.07 if _pressed != i else 0.14))
-			if active:
-				var half_length: float = rect.size.x * 0.23
-				draw_line(Vector2(center.x - half_length, rect.end.y - 2.0),
-					Vector2(center.x + half_length, rect.end.y - 2.0), _style.accent, 2.0, true)
-		var icon := _icons[i]
-		var inner := rect.grow(-rect.size.x * _style.page_icon_padding)
-		inner.position += depth
-		if icon:
-			draw_texture_rect(icon, inner, false, tint)
-		elif font and i < _titles.size():
-			var letter := tr(_titles[i]).substr(0, 1).to_upper()
-			var font_size := int(rect.size.y * 0.45)
-			var text_size := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-			draw_string(font, center + depth + Vector2(-text_size.x * 0.5, text_size.y * 0.32), letter,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, tint)
+		center.x += (1.0 - appear) * (size.x * 0.5 - center.x) * 0.14
+		var scale_factor: Vector2 = skin.press_scale if _pressed == i else Vector2.ONE
+		draw_set_transform(center, 0.0, scale_factor)
+		var stroke: Vector2 = rect.size - Vector2(_style.page_icon_gap, 0.0)
+		if active or _pressed == i:
+			# Trải nét son từ đầu bút theo hướng lật, chữ không co theo chiều dài nét.
+			var t: float = minf(appear, _arrival) if active else appear
+			var width: float = stroke.x * lerpf(0.48, 1.0, t)
+			var x: float = -width * 0.5 - _direction * (stroke.x - width) * 0.5
+			draw_texture_rect(skin.swipe, Rect2(x, -stroke.y * 0.5, width, stroke.y), false, Color(Color.WHITE, appear))
+		elif i == _hovered:
+			draw_texture_rect(skin.hover_swipe, Rect2(-stroke * 0.5, stroke), false, Color(Color.WHITE, appear))
+		var tint: Color = skin.selected if active or i == _hovered or i == _pressed else _style.dim
+		tint.a *= appear
+		var x_text: float = -_lengths[i] * 0.5
+		if _icons[i]:
+			var span: float = side + _style.tab_label_gap
+			x_text += span * 0.5
+			draw_texture_rect(_icons[i], Rect2(x_text - span, -side * 0.5, side, side), false, tint)
+		draw_string(font, Vector2(x_text, baseline).round(), _labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1, _style.tab_font, tint)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _on_gui_input(event: InputEvent) -> void:

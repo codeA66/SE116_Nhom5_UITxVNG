@@ -8,9 +8,12 @@ extends CanvasLayer
 signal opened
 signal closed
 
-const MAIN_MENU := "res://ui/menus/main/main_menu.tscn"
+const MAIN_MENU: String = "res://ui/menus/main/main_menu.tscn"
 
+@export_group("Điều khiển")
 @export var pause_action: StringName = &"pause"
+@export_group("Chuyển trang")
+@export_range(0.0, 0.14, 0.005) var wash_opacity: float = 0.065
 @export_range(0.05, 1.0, 0.01) var fade_time: float = 0.18
 @export_range(0.0, 60.0, 1.0) var slide: float = 14.0
 
@@ -18,37 +21,60 @@ var is_open: bool = false
 
 var _confirm_action: Callable
 var _tween: Tween
+var _entrance: Tween
+var _selection: Tween
+var _skin: UiSkin
 var _views: Dictionary[StringName, Control] = {}
 var _current_view: StringName = &""
 
 @onready var _root: Control = $Root
+@onready var _dim: ColorRect = $Root/Dim
+@onready var _settings_dim: Color = _dim.color
+@onready var _paper: InkPanel = $Root/Views/List/Paper
+@onready var _dialog_paper: InkPanel = $Root/Views/Confirm/Paper
+@onready var _rule: InkPanel = $Root/Views/List/Items/Divider
+@onready var _dialog_rule: InkPanel = $Root/Views/Confirm/Box/Divider
 @onready var _list: Control = $Root/Views/List
+@onready var _settings_paper: InkPanel = $Root/Views/Settings/Paper
+@onready var _settings_rule: InkPanel = $Root/Views/Settings/Divider
 @onready var _settings_view: Control = $Root/Views/Settings
 @onready var _confirm_view: Control = $Root/Views/Confirm
-@onready var _resume: MenuItem = $Root/Views/List/Items/Resume
-@onready var _settings: MenuItem = $Root/Views/List/Items/Settings
-@onready var _tutorials: MenuItem = $Root/Views/List/Items/Tutorials
-@onready var _to_title: MenuItem = $Root/Views/List/Items/ToTitle
-@onready var _quit: MenuItem = $Root/Views/List/Items/Quit
+@onready var _resume: InkButton = $Root/Views/List/Items/Resume
+@onready var _settings: InkButton = $Root/Views/List/Items/Settings
+@onready var _tutorials: InkButton = $Root/Views/List/Items/Tutorials
+@onready var _to_title: InkButton = $Root/Views/List/Items/ToTitle
+@onready var _quit: InkButton = $Root/Views/List/Items/Quit
 @onready var _panel: SettingsPanel = $Root/Views/Settings/Panel
-@onready var _settings_back: MenuItem = $Root/Views/Settings/Back
+@onready var _settings_back: InkButton = $Root/Views/Settings/Back
 @onready var _question: Label = $Root/Views/Confirm/Box/Question
 @onready var _warning: Label = $Root/Views/Confirm/Box/Warning
-@onready var _no: MenuItem = $Root/Views/Confirm/Box/Buttons/No
-@onready var _yes: MenuItem = $Root/Views/Confirm/Box/Buttons/Yes
+@onready var _no: InkButton = $Root/Views/Confirm/Box/Buttons/No
+@onready var _yes: InkButton = $Root/Views/Confirm/Box/Buttons/Yes
+@onready var _actions: Array[InkButton] = [_resume, _settings, _tutorials, _to_title, _quit]
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_views = {&"list": _list, &"settings": _settings_view, &"confirm": _confirm_view}
 	_root.visible = false
+	_skin = _paper.skin
+	# Chỉ giấy của danh sách tối, không đổi skin dùng chung của màn độ khó.
+	var dark: UiSkin = _skin.duplicate(false) as UiSkin
+	dark.use_dark_modal = true
+	dark.landscape_opacity = wash_opacity
+	_paper.skin = dark
+	_rule.skin = dark
+	_list.theme = _skin.base_theme
+	_confirm_view.theme = _skin.panel_theme(false)
+	_settings_view.theme = _skin.panel_theme(false)
+	_yes.focus_entered.connect(_mark_exit)
 	for view: Control in _views.values():
 		view.visible = false
-	_resume.pressed.connect(close)
-	_settings.pressed.connect(_show_view.bind(&"settings"))
+	_resume.pressed.connect(_resume_now)
+	_settings.pressed.connect(_select.bind(_settings, _show_view.bind(&"settings")))
 	_tutorials.pressed.connect(_open_tutorials)
-	_to_title.pressed.connect(_ask.bind("Về menu chính?", _go_to_title))
-	_quit.pressed.connect(_ask.bind("Thoát game?", _quit_game))
+	_to_title.pressed.connect(_select.bind(_to_title, _ask.bind("Về menu chính?", _go_to_title)))
+	_quit.pressed.connect(_select.bind(_quit, _ask.bind("Thoát game?", _quit_game)))
 	_settings_back.pressed.connect(_show_view.bind(&"list"))
 	_no.pressed.connect(_show_view.bind(&"list"))
 	_yes.pressed.connect(_on_confirm)
@@ -70,8 +96,12 @@ func open() -> void:
 		return
 	is_open = true
 	get_tree().paused = true
+	_root.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
+	_root.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+	if not _root.visible:
+		_root.modulate.a = 0.0
 	_root.visible = true
-	_root.modulate.a = 0.0
+	_current_view = &""
 	_animate(1.0)
 	_show_view(&"list")
 	opened.emit()
@@ -81,7 +111,11 @@ func close() -> void:
 	if not is_open:
 		return
 	is_open = false
+	_stop_motion()
 	get_viewport().gui_release_focus()
+	# Menu còn hiện trong nhịp mờ cuối nhưng người chơi đã được điều khiển.
+	_root.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	_root.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	get_tree().paused = false
 	_animate(0.0)
 	closed.emit()
@@ -90,7 +124,7 @@ func close() -> void:
 func _can_open() -> bool:
 	if not get_tree().current_scene is ZoneRoot or SceneManager.is_busy() or get_tree().paused:
 		return false
-	var player := get_tree().current_scene.get_node_or_null(^"Player") as Player
+	var player: Player = get_tree().current_scene.get_node_or_null(^"Player") as Player
 	return player != null and player.controls_enabled
 
 
@@ -105,17 +139,36 @@ func _go_back() -> void:
 
 
 func _show_view(view: StringName) -> void:
-	var previous := _current_view
+	if not is_open:
+		return
+	_stop_motion()
+	var previous: StringName = _current_view
 	_current_view = view
 	for key: StringName in _views:
 		_views[key].visible = key == view
+	_entrance = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	var page: Control = _views[view]
+	var shade: Color = _settings_dim if view == &"settings" else Color(_skin.night, _skin.dim_amount)
+	if previous == &"":
+		_dim.color = shade
+	else:
+		_entrance.tween_property(_dim, ^"color", shade, fade_time)
+	_entrance.tween_property(page, ^"position:y", 0.0, fade_time).from(slide)
+	_entrance.tween_property(page, ^"modulate:a", 1.0, fade_time).from(0.0)
 	match view:
 		&"list":
+			_reveal_paper(_paper, _rule)
+			for i: int in _actions.size():
+				var item: InkButton = _actions[i]
+				item.reset_feedback()
+				_entrance.tween_property(item, ^"modulate:a", 1.0, fade_time).from(0.0).set_delay(i * _skin.stagger)
 			# Quay về từ Cài đặt thì con trỏ đứng lại ở Cài đặt
 			(_settings if previous == &"settings" else _resume).grab_focus.call_deferred()
 		&"settings":
+			_reveal_paper(_settings_paper, _settings_rule)
 			_panel.focus_default.call_deferred()
 		&"confirm":
+			_reveal_paper(_dialog_paper, _dialog_rule)
 			_no.grab_focus.call_deferred()
 
 
@@ -128,7 +181,7 @@ func _ask(question: String, action: Callable) -> void:
 
 
 func _on_confirm() -> void:
-	if _confirm_action.is_valid():
+	if is_open and _current_view == &"confirm" and _confirm_action.is_valid():
 		_confirm_action.call()
 
 
@@ -143,10 +196,61 @@ func _quit_game() -> void:
 
 
 func _open_tutorials() -> void:
-	var inventory := get_tree().get_first_node_in_group(InventoryMenu.GROUP) as InventoryMenu
+	if not is_open:
+		return
+	var inventory: InventoryMenu = get_tree().get_first_node_in_group(InventoryMenu.GROUP) as InventoryMenu
 	close()
 	if inventory:
 		inventory.open_to_page_type(TutorialsPage)
+
+
+func _mark_exit() -> void:
+	var red: StyleBox = _yes.get_theme_stylebox(&"pressed")
+	_yes.add_theme_stylebox_override(&"normal", red)
+	_yes.add_theme_stylebox_override(&"hover", red)
+
+
+func _reveal_paper(paper: InkPanel, rule: InkPanel) -> void:
+	# Mở giấy từ giữa, chữ và vùng bấm giữ nguyên kích thước.
+	paper.pivot_offset = paper.size * 0.5
+	_entrance.tween_property(paper, ^"scale:y", 1.0, fade_time).from(_skin.press_scale.y)
+	_entrance.tween_property(rule, ^"reveal", 1.0, _skin.swipe_time * _skin.stroke_time_ratio).from(0.0)
+
+
+func _stop_motion() -> void:
+	if _entrance:
+		_entrance.kill()
+	if _selection:
+		_selection.kill()
+		_selection = null
+
+
+func _resume_now() -> void:
+	if is_open:
+		# Trả điều khiển ngay, nhịp nhấn vẫn chạy khi giấy mờ đi.
+		_resume.play_feedback(0, fade_time)
+		close()
+
+
+func _select(selected: InkButton, action: Callable) -> void:
+	if not is_open or _selection or _current_view != &"list":
+		return
+	if _entrance:
+		_entrance.kill()
+	_list.modulate.a = 1.0
+	_list.position.y = 0.0
+	_paper.scale = Vector2.ONE
+	_rule.reveal = 1.0
+	for item: InkButton in _actions:
+		item.modulate.a = 1.0
+		item.play_feedback(item.get_index() - selected.get_index(), _skin.confirm_time)
+	# Giữ nền tối suốt lúc thay giấy, tránh lóe cảnh phía sau.
+	var dissolve: float = minf(_skin.return_time, _skin.confirm_time)
+	var delay: float = _skin.confirm_time - dissolve
+	_selection = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_selection.tween_property(_dim, ^"color:a", _skin.overlay_dim, dissolve).set_delay(delay)
+	_selection.tween_property(_list, ^"modulate:a", 0.0, dissolve).set_delay(delay)
+	_selection.chain().tween_callback(action)
 
 
 func _animate(target: float) -> void:
@@ -154,6 +258,6 @@ func _animate(target: float) -> void:
 		_tween.kill()
 	_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	_tween.tween_property(_root, ^"modulate:a", target, fade_time)
-	_tween.tween_property($Root/Views as Control, ^"position:y", 0.0 if target > 0.0 else slide, fade_time).from(slide if target > 0.0 else 0.0)
 	if target <= 0.0:
+		_tween.tween_property(_views[_current_view], ^"position:y", slide, fade_time)
 		_tween.chain().tween_callback(_root.hide)

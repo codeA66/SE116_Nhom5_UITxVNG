@@ -143,13 +143,13 @@ func _tc5_blur() -> void:
 func _tc6_currency() -> void:
 	_menu.open()
 	await wait_seconds(0.4)
-	var label := _menu.get_node_or_null(^"Currency") as Control
+	var label: Label = _menu.get_node_or_null(^"Currency/Count") as Label
 	if label == null:
-		label = _menu.get_node_or_null(^"Header/Currency") as Control
+		label = _menu.get_node_or_null(^"Header/Currency") as Label
 	var size := get_viewport().get_visible_rect().size
 	var center := label.get_global_rect().get_center() if label else Vector2.ZERO
 	_check(label != null and label.is_visible_in_tree(), "TC6 nhãn tiền hiện")
-	_check(label != null and (label as Label).text.strip_edges().right(1).is_valid_int(), "TC6 nhãn tiền có số")
+	_check(label != null and label.text.strip_edges().right(1).is_valid_int(), "TC6 nhãn tiền có số")
 	_check(center.x > size.x * 0.6 and center.y > size.y * 0.75, "TC6 tiền ở góc dưới phải (tâm %s / màn %s)" % [center, size])
 	var counter := actor.get_node_or_null(^"HUD/CurrencyCounter") as CanvasItem
 	_check(counter == null or not counter.is_visible_in_tree(), "TC6 không còn tiền thứ hai từ HUD")

@@ -21,8 +21,12 @@ func setup_style(menu_style: InventoryStyle) -> void:
 		_build_group(value)
 
 
+func configure_detail(panel: DetailPanel) -> void:
+	panel.use_ink_layout()
+
+
 func get_custom_detail_width() -> float:
-	return 590.0
+	return style.weapon_detail_width
 
 
 func get_group_tiles(slot: WeaponData.Slot) -> Array[WeaponTile]:
@@ -43,6 +47,7 @@ func get_group_empty(slot: WeaponData.Slot) -> Label:
 func refresh() -> void:
 	for slot: int in _groups:
 		var group: Dictionary = _groups[slot]
+		(group["heading"] as Label).text = tr(_group_title(slot)).to_upper()
 		var owned := GameState.get_owned_weapons(slot as WeaponData.Slot)
 		var equipped := GameState.get_weapon_in_slot(slot as WeaponData.Slot)
 		var bonus: int = player.get_weapon_damage_stat_bonus(slot as WeaponData.Slot) if player else 0
@@ -50,7 +55,8 @@ func refresh() -> void:
 		var grid: GridContainer = group["grid"]
 		while tiles.size() < owned.size():
 			var tile := WeaponTile.new()
-			tile.custom_minimum_size = Vector2(250.0, 68.0)
+			tile.ink_selection = true
+			tile.custom_minimum_size = style.weapon_tile_size
 			tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			tile.zoom_on_focus = false
 			bind_tile(tile)
@@ -75,6 +81,7 @@ func _on_tile_activated(tile: MenuTile) -> void:
 	if weapon_tile.equipped:
 		return
 	if GameState.equip_owned_weapon(weapon_tile.weapon):
+		weapon_tile.flash()
 		sound_requested.emit(&"confirm")
 	else:
 		weapon_tile.shake()
@@ -86,10 +93,11 @@ func _build_group(slot: int) -> void:
 	var heading := Label.new()
 	heading.text = tr(_group_title(slot)).to_upper()
 	heading.add_theme_font_size_override(&"font_size", style.heading_font)
-	heading.add_theme_color_override(&"font_color", style.dim)
+	heading.add_theme_color_override(&"font_color", style.ink)
+	heading.draw.connect(style.draw_group_rule.bind(heading))
 	var grid := GridContainer.new()
 	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	grid.add_theme_constant_override(&"v_separation", 10)
+	grid.add_theme_constant_override(&"v_separation", style.weapon_tile_gap)
 	var empty := Label.new()
 	empty.text = tr(empty_group_text)
 	empty.add_theme_font_size_override(&"font_size", style.body_font)
@@ -97,7 +105,7 @@ func _build_group(slot: int) -> void:
 	empty.visible = false
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override(&"separation", 12)
+	box.add_theme_constant_override(&"separation", roundi(style.heading_gap))
 	box.add_child(heading)
 	box.add_child(grid)
 	box.add_child(empty)

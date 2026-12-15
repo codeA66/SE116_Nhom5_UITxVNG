@@ -269,7 +269,7 @@ func _tc5_per_tier_multimesh() -> void:
 				scripted_nodes += 1
 		if backdrop.get_script() != null:
 			scripted_nodes += 1
-		_expect(mmi_list.size() >= 7, "TC5 %s có >= 7 MultiMeshInstance3D (gồm BridgeBanners, CloudBanks, CloudWisps, được %d)" % [tag, mmi_list.size()])
+		_expect(mmi_list.size() >= 6, "TC5 %s có >= 6 MultiMeshInstance3D (đã bỏ Spires che player) (gồm BridgeBanners, CloudBanks, CloudWisps, được %d)" % [tag, mmi_list.size()])
 		_expect(bad_nodes == 0, "TC5 %s CloudRuinsBackdrop có 0 collider (được %d)" % [tag, bad_nodes])
 		_expect(scripted_nodes == 0, "TC5 %s CloudRuinsBackdrop có 0 script _process (được %d)" % [tag, scripted_nodes])
 		_expect(backdrop.get_node_or_null(^"TierCloudVeil") == null, "TC5 %s đã bỏ TierCloudVeil phẳng, thay bằng CloudBanks/CloudWisps 3D" % tag)

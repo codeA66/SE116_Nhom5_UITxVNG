@@ -9,7 +9,8 @@ signal listening_changed(row: KeybindRow, listening: bool)
 var action: StringName
 var is_listening: bool = false
 
-var _button: Button
+var _button: InkButton
+var _waiting: Tween
 
 
 func _init(input_action: StringName) -> void:
@@ -21,7 +22,7 @@ func refresh() -> void:
 		_button.text = "Nhấn phím mới…"
 		_button.add_theme_color_override(&"font_color", _style.accent)
 		return
-	var event := Settings.get_primary_event(action)
+	var event: InputEvent = Settings.get_primary_event(action)
 	_button.text = Settings.describe_event(event) if event else "—"
 	_button.add_theme_color_override(&"font_color", _style.ink)
 
@@ -30,14 +31,14 @@ func refresh() -> void:
 func capture(event: InputEvent) -> bool:
 	if not is_listening:
 		return false
-	var key := event as InputEventKey
+	var key: InputEventKey = event as InputEventKey
 	if key and key.pressed and not key.echo:
 		if key.keycode == KEY_ESCAPE or key.physical_keycode == KEY_ESCAPE:
 			stop_listening()
 			return true
 		_finish(event)
 		return true
-	var mouse := event as InputEventMouseButton
+	var mouse: InputEventMouseButton = event as InputEventMouseButton
 	if mouse and mouse.pressed:
 		_finish(event)
 		return true
@@ -48,6 +49,8 @@ func capture(event: InputEvent) -> bool:
 func stop_listening() -> void:
 	if not is_listening:
 		return
+	_waiting.kill()
+	_button.modulate.a = 1.0
 	is_listening = false
 	refresh()
 	listening_changed.emit(self, false)
@@ -63,12 +66,14 @@ func _on_pressed() -> void:
 	if is_listening:
 		return
 	is_listening = true
+	_waiting = create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_waiting.tween_property(_button, ^"modulate:a", _style.wait_opacity, _style.wait_time)
+	_waiting.tween_property(_button, ^"modulate:a", 1.0, _style.wait_time)
 	refresh()
 	listening_changed.emit(self, true)
 
 
 func _finish(event: InputEvent) -> void:
 	Settings.rebind(action, event)
-	is_listening = false
-	refresh()
-	listening_changed.emit(self, false)
+	stop_listening()
+	_pulse_value(_button)

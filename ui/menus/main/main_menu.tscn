@@ -6,8 +6,6 @@
 [ext_resource type="Theme" path="res://ui/theme/menu_theme.tres" id="5_theme"]
 [ext_resource type="Shader" path="res://assets/shaders/screen/menu/menu_vignette.gdshader" id="6_vignette"]
 [ext_resource type="Script" path="res://ui/menus/main/widgets/menu_logo.gd" id="7_logo"]
-[ext_resource type="Script" path="res://ui/menus/main/widgets/ornament_divider.gd" id="8_divider"]
-[ext_resource type="Script" path="res://ui/menus/main/widgets/menu_item.gd" id="9_item"]
 [ext_resource type="Script" path="res://ui/menus/main/screens/title_screen.gd" id="10_title"]
 [ext_resource type="Script" path="res://ui/menus/main/screens/home_screen.gd" id="11_home"]
 [ext_resource type="Script" path="res://ui/menus/main/screens/profiles_screen.gd" id="12_profiles"]
@@ -26,6 +24,10 @@
 [ext_resource type="PackedScene" path="res://ui/menus/main/backdrop/dock/dock_backdrop.tscn" id="dock_backdrop"]
 [ext_resource type="PackedScene" path="res://ui/transition/story_intro/story_intro.tscn" id="story_intro"]
 [ext_resource type="Resource" path="res://resources/ui/intro/opening.tres" id="opening_story"]
+
+[ext_resource type="Script" path="res://ui/theme/ink/ink_panel.gd" id="23_paper"]
+[ext_resource type="Script" path="res://ui/theme/ink/ink_button.gd" id="24_button"]
+[ext_resource type="Theme" path="res://ui/theme/ink/ink_theme.tres" id="25_ink"]
 
 [sub_resource type="ShaderMaterial" id="Vignette"]
 shader = ExtResource("6_vignette")
@@ -65,6 +67,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Logo" type="Control" parent="UI/Root"]
+theme = ExtResource("25_ink")
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.22
@@ -84,9 +87,6 @@ anchor_right = 1.0
 offset_top = 82.0
 offset_bottom = 232.0
 grow_horizontal = 2
-theme_override_font_sizes/font_size = 128
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/shadow_outline_size = 10
 text = "FOXY"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -96,15 +96,27 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -165.0
-offset_top = 244.0
-offset_right = 165.0
-offset_bottom = 260.0
+offset_left = -190.0
+offset_top = 227.0
+offset_right = 190.0
+offset_bottom = 251.0
 grow_horizontal = 2
 mouse_filter = 2
-script = ExtResource("8_divider")
+script = ExtResource("23_paper")
+kind = 2
+
+[node name="Seal" type="Control" parent="UI/Root/Logo"]
+layout_mode = 0
+offset_left = 342.0
+offset_top = 226.0
+offset_right = 396.0
+offset_bottom = 280.0
+mouse_filter = 2
+script = ExtResource("23_paper")
+kind = 3
 
 [node name="TitleScreen" type="Control" parent="UI/Root"]
+theme = ExtResource("25_ink")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -115,7 +127,6 @@ mouse_filter = 2
 script = ExtResource("10_title")
 
 [node name="Prompt" type="Label" parent="UI/Root/TitleScreen"]
-modulate = Color(0.94, 0.93, 0.89, 1)
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.22
@@ -128,12 +139,12 @@ offset_right = 190.0
 offset_bottom = -130.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_font_sizes/font_size = 22
 text = "Nhấn phím bất kỳ"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="HomeScreen" type="Control" parent="UI/Root" node_paths=PackedStringArray("default_focus")]
+theme = ExtResource("25_ink")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -161,32 +172,33 @@ theme_override_constants/separation = 10
 [node name="Continue" type="Button" parent="UI/Root/HomeScreen/Items"]
 custom_minimum_size = Vector2(340, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
 text = "Tiếp tục"
-script = ExtResource("9_item")
+script = ExtResource("24_button")
+home_action = true
 
 [node name="Start" type="Button" parent="UI/Root/HomeScreen/Items"]
 custom_minimum_size = Vector2(340, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
 text = "Hành trình mới"
-script = ExtResource("9_item")
+script = ExtResource("24_button")
+home_action = true
 
 [node name="Settings" type="Button" parent="UI/Root/HomeScreen/Items"]
 custom_minimum_size = Vector2(340, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
 text = "Cài đặt"
-script = ExtResource("9_item")
+script = ExtResource("24_button")
+home_action = true
 
 [node name="Quit" type="Button" parent="UI/Root/HomeScreen/Items"]
 custom_minimum_size = Vector2(340, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
 text = "Thoát"
-script = ExtResource("9_item")
+script = ExtResource("24_button")
+home_action = true
 
 [node name="ProfilesScreen" type="Control" parent="UI/Root"]
+theme = ExtResource("25_ink")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -205,6 +217,23 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.02, 0.025, 0.035, 0.5)
+
+[node name="InkPanel" type="Control" parent="UI/Root/ProfilesScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -328.0
+offset_right = 450.0
+offset_bottom = 328.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("23_paper")
+stamped = true
 
 [node name="Header" type="Label" parent="UI/Root/ProfilesScreen"]
 layout_mode = 1
@@ -232,7 +261,8 @@ offset_right = 220.0
 offset_bottom = 138.0
 grow_horizontal = 2
 mouse_filter = 2
-script = ExtResource("8_divider")
+script = ExtResource("23_paper")
+kind = 1
 
 [node name="List" type="VBoxContainer" parent="UI/Root/ProfilesScreen"]
 layout_mode = 1
@@ -255,14 +285,14 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -120.0
-offset_top = -110.0
+offset_top = -151.0
 offset_right = 120.0
-offset_bottom = -62.0
+offset_bottom = -103.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_font_sizes/font_size = 24
 text = "Quay lại"
-script = ExtResource("9_item")
+script = ExtResource("24_button")
 
 [node name="SettingsScreen" type="Control" parent="UI/Root"]
 layout_mode = 1
@@ -284,16 +314,34 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.02, 0.025, 0.035, 0.5)
 
+[node name="Paper" type="Control" parent="UI/Root/SettingsScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -483.0
+offset_top = -335.0
+offset_right = 483.0
+offset_bottom = 335.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("23_paper")
+stamped = true
+
 [node name="Header" type="Label" parent="UI/Root/SettingsScreen"]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -300.0
-offset_top = 64.0
-offset_right = 300.0
-offset_bottom = 120.0
+offset_left = -310.0
+offset_top = 55.0
+offset_right = 310.0
+offset_bottom = 110.0
 grow_horizontal = 2
+grow_vertical = 2
 theme_override_font_sizes/font_size = 40
 text = "Cài đặt"
 horizontal_alignment = 1
@@ -301,47 +349,54 @@ vertical_alignment = 1
 
 [node name="Divider" type="Control" parent="UI/Root/SettingsScreen"]
 layout_mode = 1
-anchors_preset = 5
+anchors_preset = 8
 anchor_left = 0.5
+anchor_top = 0.5
 anchor_right = 0.5
-offset_left = -220.0
-offset_top = 124.0
-offset_right = 220.0
-offset_bottom = 138.0
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -251.0
+offset_right = 180.0
+offset_bottom = -237.0
 grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("8_divider")
+script = ExtResource("23_paper")
+kind = 1
 
 [node name="Panel" parent="UI/Root/SettingsScreen" instance=ExtResource("settings_panel")]
 layout_mode = 1
-anchors_preset = 5
+anchors_preset = 8
 anchor_left = 0.5
+anchor_top = 0.5
 anchor_right = 0.5
-offset_left = -380.0
-offset_top = 160.0
-offset_right = 380.0
-offset_bottom = 600.0
+anchor_bottom = 0.5
+offset_left = -395.0
+offset_top = -231.0
+offset_right = 395.0
+offset_bottom = 227.0
 grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Back" type="Button" parent="UI/Root/SettingsScreen"]
-custom_minimum_size = Vector2(240, 48)
 layout_mode = 1
-anchors_preset = 7
+anchors_preset = 8
 anchor_left = 0.5
-anchor_top = 1.0
+anchor_top = 0.5
 anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -120.0
-offset_top = -110.0
-offset_right = 120.0
-offset_bottom = -62.0
+anchor_bottom = 0.5
+offset_left = -103.0
+offset_top = 243.0
+offset_right = 103.0
+offset_bottom = 291.0
 grow_horizontal = 2
-grow_vertical = 0
-theme_override_font_sizes/font_size = 24
+grow_vertical = 2
+theme_override_font_sizes/font_size = 23
 text = "Quay lại"
-script = ExtResource("9_item")
+script = ExtResource("24_button")
 
 [node name="ConfirmScreen" type="Control" parent="UI/Root"]
+theme = ExtResource("25_ink")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -357,7 +412,39 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.025, 0.035, 0.72)
+color = Color(0.02, 0.025, 0.035, 0.9)
+
+[node name="Paper" type="Control" parent="UI/Root/ConfirmScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -165.0
+offset_right = 360.0
+offset_bottom = 165.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("23_paper")
+modal = true
+
+[node name="Seal" type="Control" parent="UI/Root/ConfirmScreen/Paper"]
+z_index = 1
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -132.0
+offset_top = 26.0
+offset_right = -72.0
+offset_bottom = 86.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("23_paper")
+kind = 3
 
 [node name="Box" type="VBoxContainer" parent="UI/Root/ConfirmScreen"]
 layout_mode = 1
@@ -372,7 +459,8 @@ offset_right = 300.0
 offset_bottom = 110.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 16
+alignment = 1
 
 [node name="Question" type="Label" parent="UI/Root/ConfirmScreen/Box"]
 layout_mode = 2
@@ -381,17 +469,20 @@ text = "Xóa hồ sơ 1?"
 horizontal_alignment = 1
 
 [node name="Divider" type="Control" parent="UI/Root/ConfirmScreen/Box"]
-custom_minimum_size = Vector2(0, 14)
+custom_minimum_size = Vector2(380, 14)
 layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 2
-script = ExtResource("8_divider")
+script = ExtResource("23_paper")
+kind = 1
+modal = true
 
 [node name="Warning" type="Label" parent="UI/Root/ConfirmScreen/Box"]
-modulate = Color(0.75, 0.77, 0.8, 1)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Hành trình này sẽ mất vĩnh viễn."
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="Buttons" type="HBoxContainer" parent="UI/Root/ConfirmScreen/Box"]
 layout_mode = 2
@@ -401,18 +492,23 @@ theme_override_constants/separation = 40
 [node name="No" type="Button" parent="UI/Root/ConfirmScreen/Box/Buttons"]
 custom_minimum_size = Vector2(180, 52)
 layout_mode = 2
+size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 26
 text = "Không"
-script = ExtResource("9_item")
+script = ExtResource("24_button")
+modal = true
 
 [node name="Yes" type="Button" parent="UI/Root/ConfirmScreen/Box/Buttons"]
 custom_minimum_size = Vector2(180, 52)
 layout_mode = 2
+size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 26
 text = "Xóa"
-script = ExtResource("9_item")
+script = ExtResource("24_button")
+modal = true
 
 [node name="DifficultyScreen" type="Control" parent="UI/Root"]
+theme = ExtResource("25_ink")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -429,6 +525,23 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.02, 0.025, 0.035, 0.9)
+
+[node name="InkPanel" type="Control" parent="UI/Root/DifficultyScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -370.0
+offset_top = -254.0
+offset_right = 370.0
+offset_bottom = 254.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("23_paper")
+modal = true
 
 [node name="Box" type="VBoxContainer" parent="UI/Root/DifficultyScreen"]
 layout_mode = 1
@@ -456,14 +569,15 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 mouse_filter = 2
-script = ExtResource("8_divider")
+script = ExtResource("23_paper")
+kind = 1
+modal = true
 
 [node name="Options" type="VBoxContainer" parent="UI/Root/DifficultyScreen/Box"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Description" type="Label" parent="UI/Root/DifficultyScreen/Box"]
-modulate = Color(0.75, 0.77, 0.8, 1)
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
@@ -476,7 +590,8 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 24
 text = "Quay lại"
-script = ExtResource("9_item")
+script = ExtResource("24_button")
+modal = true
 
 [node name="StoryIntro" parent="UI/Root" instance=ExtResource("story_intro")]
 data = ExtResource("opening_story")
