@@ -31,6 +31,8 @@ signal closed
 @export_flags_3d_physics var wall_mask: int = 1
 @export_group("Hiện")
 @export var fade_time: float = 0.12
+## Giây vệt bút lông nền quét hết bề ngang (thời gian thật, không bị chậm theo cảnh chậm)
+@export_range(0.05, 2.0, 0.01) var sweep_time: float = 0.22
 @export_group("Cảm ứng")
 ## Cạnh biểu tượng nút (px); ô tròn bao quanh lớn hơn theo lề
 @export var touch_icon_size: float = 64.0
@@ -53,6 +55,7 @@ var _touch_icon: TextureRect
 @onready var _root: Control = $Root
 @onready var _key: Label = %Key
 @onready var _text: Label = %Text
+@onready var _stroke: InkStroke = %Stroke
 @onready var _key_box: PanelContainer = _key.get_parent() as PanelContainer
 
 
@@ -106,8 +109,11 @@ func _trigger(threat: Node3D) -> void:
 	HitStop.begin_cinematic(self, time_scale)
 	_apply_key_mode()
 	_root.modulate.a = 0.0
+	_stroke.head = 0.0
 	show()
-	create_tween().set_ignore_time_scale().tween_property(_root, ^"modulate:a", 1.0, fade_time)
+	var tween := create_tween().set_ignore_time_scale().set_parallel()
+	tween.tween_property(_root, ^"modulate:a", 1.0, fade_time)
+	tween.tween_property(_stroke, ^"head", 1.0, sweep_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	set_process(true)
 	if tutorial:
 		GameState.unlock_tutorial(tutorial, false)
