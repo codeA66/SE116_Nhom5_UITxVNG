@@ -13,6 +13,7 @@ const COMMAND := &"axe_command"
 const SKY_DIVE := &"sky_dive"
 const RESONANCE_SLAM := &"resonance_slam"
 const P3_FEATHER_STORM := &"p3_feather_storm"
+const P3_CRIMSON_GRID := &"p3_crimson_grid"
 const P3_CYCLE := &"p3_full_cycle"
 const CYCLE := &"pyralon_cycle"
 const CYCLE_P2 := &"pyralon_p2_combo"
@@ -27,11 +28,12 @@ const MOVE_TITLES := {
 	BARRAGE_P2: "P2 · Mưa lông đỏ 5s & Bứng lông bắn lại",
 	CYCLE_P2: "P2 · Combo Sky Dive -> Resonance",
 	P3_FEATHER_STORM: "P3 · Đòn 1: Mưa lông vàng 6s",
+	P3_CRIMSON_GRID: "P3 · Đòn 2: Lưới lông đỏ bát giác",
 	P3_CYCLE: "P3 · Vòng lặp đầy đủ Phase 3",
 	CYCLE: "Chạy cả chuỗi chiêu",
 }
 
-@export var p3_move_states: Array[StringName] = [&"PyralonP3FeatherStorm"]
+@export var p3_move_states: Array[StringName] = [&"PyralonP3FeatherStorm", &"PyralonP3CrimsonGrid"]
 
 var profile: PyralonData
 var rear_check_pending: bool = false
@@ -206,6 +208,18 @@ func play_move(id: StringName, viewer: Node3D) -> void:
 		lock_p3_gate_facing()
 		state_machine.transition_to(&"PyralonP3FeatherStorm")
 		return
+	if id == P3_CRIMSON_GRID:
+		_phase_two_started = true
+		_phase_three_started = true
+		_p3_skip_opening_coil = false
+		if phase_three:
+			phase_three.set_phase_three_form(true, true)
+		start_boss_music(1)
+		global_position = get_p3_arena_center()
+		reset_physics_interpolation()
+		lock_p3_gate_facing()
+		state_machine.transition_to(&"PyralonP3CrimsonGrid")
+		return
 	if id == P3_CYCLE:
 		_preview = &""
 		_phase_two_started = true
@@ -273,6 +287,7 @@ func reset_combat() -> void:
 	pending_skill = null
 	for skill: EnemySkillData in wildlife.skills:
 		_cooldowns[skill.skill_id] = 0.0
+	_cleanup_p3_grid()
 	field.clear()
 	if sfx != null:
 		sfx.stop_all()
@@ -464,9 +479,17 @@ func _on_died() -> void:
 
 
 func _clear_after_death(_enemy: Enemy) -> void:
+	_cleanup_p3_grid()
 	field.clear()
 	if sfx != null:
 		sfx.stop_all()
+
+
+func _cleanup_p3_grid() -> void:
+	if state_machine != null:
+		var grid_state := state_machine.get_node_or_null(^"PyralonP3CrimsonGrid")
+		if grid_state != null and grid_state.has_method(&"cleanup_immediate"):
+			grid_state.call(&"cleanup_immediate")
 
 
 func _sync_initial_music() -> void:

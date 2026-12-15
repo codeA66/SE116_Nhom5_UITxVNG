@@ -135,3 +135,28 @@ extends WildEnemyData
 @export var phase_three_recast_ascend_time: float = 1.25
 @export var phase_three_recast_coil_time: float = 0.95
 @export var phase_three_kneel_descend_speed: float = 1.55
+
+@export_group("Phase Three Crimson Grid")
+@export var p3_grid_outer_apothem: float = 17.2
+@export var p3_grid_inner_wall_apothem: float = 10.2
+@export var p3_grid_inner_wall_height: float = 1.65
+@export_range(4, 12, 2) var p3_grid_feathers_per_edge: int = 8
+@export var p3_grid_feather_spacing: float = 1.92
+@export var p3_grid_feather_hit_radius: float = 0.34
+@export var p3_grid_ascend_time: float = 1.45
+@export var p3_grid_coil_time: float = 0.90
+@export var p3_grid_burst_time: float = 0.55
+@export var p3_grid_chain_speed: float = 82.0
+@export var p3_grid_pull_speed: float = 32.0
+@export var p3_grid_materialize_time: float = 0.75
+@export var p3_grid_sky_rise_time: float = 0.45
+@export var p3_grid_pair_drop_stagger: float = 0.055
+@export var p3_grid_pair_pause: float = 0.14
+@export var p3_grid_uproot_time: float = 0.42
+@export var p3_grid_single_edge_interval: float = 1.40
+@export var p3_grid_laser_warn_time: float = 0.50
+@export var p3_grid_launch_speed: float = 52.0
+@export_range(1, 8, 1) var p3_grid_badminton_waves: int = 4
+@export var p3_grid_badminton_interval: float = 1.65
+@export var p3_grid_feather_damage: int = 1
+@export var p3_grid_perimeter_knockback: float = 14.0

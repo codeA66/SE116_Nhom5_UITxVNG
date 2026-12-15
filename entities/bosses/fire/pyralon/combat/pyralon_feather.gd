@@ -609,6 +609,11 @@ func _orient(direction: Vector3) -> void:
 	_visual.rotate_object_local(Vector3.RIGHT, PI * 0.5)
 
 
+static func get_crimson_mesh() -> ArrayMesh:
+	_ensure_shared_assets()
+	return _crimson_mesh
+
+
 static func _ensure_shared_assets() -> void:
 	if _white_mesh != null:
 		return
