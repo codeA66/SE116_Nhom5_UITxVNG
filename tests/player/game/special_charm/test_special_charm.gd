@@ -139,7 +139,7 @@ func _run() -> void:
 	await _frames(19)
 	await _capture("06d_vet_ran")
 	await _frames(9)
-	_check(_target.health.current_health == target_before - 4, "TC5 Quái trong vòng mất đúng 4 máu")
+	_check(_target.health.current_health == target_before - 4 * DamageInfo.BASE_HIT, "TC5 Quái trong vòng mất đúng 4 máu")
 	_check(_outside.health.current_health == outside_before, "TC5 Quái ngoài vòng không mất máu")
 	_check(_charge() == 0 and not _casting(), "TC5 Xả thanh và kết thúc sau một phát")
 	_check(_player.global_position.distance_to(takeoff) < 0.15, "TC6 Tiếp đất đúng chỗ cất cánh")
@@ -266,7 +266,7 @@ func _verify_extremes() -> void:
 	await _frames(11)
 	await _capture("11_vet_chay_1m")
 	await _frames(11)
-	_check(_target.health.current_health == hp - 4 and _outside.health.current_health == outside_hp,
+	_check(_target.health.current_health == hp - 4 * DamageInfo.BASE_HIT and _outside.health.current_health == outside_hp,
 		"TC10 Bán kính 1 m đánh đúng tâm trong cửa ngắm 0,5 s")
 	await _fire_bow()
 	_press(ULTIMATE)
@@ -279,7 +279,7 @@ func _verify_extremes() -> void:
 	tuning.hits_to_fill = 50
 	tuning.aim_time = 10.0
 	tuning.radius = 12.0
-	_target.health.max_health = 300
+	_target.health.max_health = 30000
 	_target.health.heal_full()
 	for index: int in 50:
 		await _fire_bow()
@@ -306,7 +306,7 @@ func _verify_extremes() -> void:
 	await _frames(11)
 	await _capture("13_vet_chay_12m")
 	await _frames(16)
-	_check(boss.health.current_health == boss_hp - 4 and _outside.health.current_health == outside_hp - 4,
+	_check(boss.health.current_health == boss_hp - 4 * DamageInfo.BASE_HIT and _outside.health.current_health == outside_hp - 4 * DamageInfo.BASE_HIT,
 		"TC11 Bán kính 12 m gây đúng 4 máu lên cả ForgeBoss và lính")
 	_check(boss.target_player == _player, "TC11 ForgeBoss nhắm lại khi cáo đáp")
 
@@ -414,7 +414,7 @@ func _add_enemy(at: Vector3) -> Enemy:
 	var enemy: Enemy = ENEMY.instantiate() as Enemy
 	enemy.position = at
 	add_child(enemy)
-	enemy.health.max_health = 120
+	enemy.health.max_health = 12000
 	enemy.health.heal_full()
 	enemy.hurtbox.invincibility_time = 0.0
 	# Giữ mục tiêu tại chỗ để đo đúng biên nổ, cảm biến vẫn chạy bằng Area3D.

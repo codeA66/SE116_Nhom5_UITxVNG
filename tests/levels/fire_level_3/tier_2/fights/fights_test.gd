@@ -107,7 +107,7 @@ func _t_tower_fights() -> void:
 	_teleport(fight.global_position + Vector3(0, -0.22, 3), Vector3.FORWARD)
 	await _frames(20)
 	var mother := mother_ref[0] as SlimeMother
-	_check(mother != null and mother.health.max_health == 24, "vào tầng 3: Slime Mẹ xuất hiện (máu %d)" % (mother.health.max_health if mother else -1))
+	_check(mother != null and mother.health.max_health == 2400, "vào tầng 3: Slime Mẹ xuất hiện (máu %d)" % (mother.health.max_health if mother else -1))
 	if mother == null:
 		return
 	_clear_slimes(mother)

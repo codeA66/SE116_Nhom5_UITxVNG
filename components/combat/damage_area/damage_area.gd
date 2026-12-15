@@ -5,7 +5,7 @@ extends Area3D
 ## Phe bị ảnh hưởng do collision_mask quyết định (layer hurtbox của player / enemy).
 ## Hiệu năng: theo dõi mục tiêu bằng signal vào/ra, chỉ chạy _physics_process khi có mục tiêu bên trong.
 
-@export var damage: int = 1
+@export var damage: int = 100
 @export var damage_type: DamageInfo.Type = DamageInfo.Type.PHYSICAL
 @export var knockback: float = 6.0
 @export var hit_interval: float = 0.5

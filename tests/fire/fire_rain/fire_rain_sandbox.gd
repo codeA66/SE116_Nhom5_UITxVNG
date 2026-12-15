@@ -177,7 +177,7 @@ func _verify() -> void:
 	_check(form.energy_cost == 1, "TC1 tốn 1 năng lượng (%d)" % form.energy_cost)
 	_check(is_equal_approx(float(form.get(&"cooldown")), 13.0), "TC1 hồi chiêu 13 s trong .tres (%s)" % str(form.get(&"cooldown")))
 	_attack = form.get(&"attack") as AttackData
-	_check(_attack != null and _attack.damage == 1 and is_zero_approx(_attack.knockback), "TC1 đòn chiêu: 1 sát thương, không đẩy")
+	_check(_attack != null and _attack.damage == DamageInfo.BASE_HIT and is_zero_approx(_attack.knockback), "TC1 đòn chiêu: 1 sát thương, không đẩy")
 
 	var state := _player.get_node_or_null(STATE_PATH)
 	_check(state != null, "có state FireRain trong player")
@@ -224,7 +224,7 @@ func _verify() -> void:
 
 	# --- TC4: bị đánh trúng lúc ngắm thì hủy
 	var hurtbox := _player.get_node(^"HurtboxComponent") as HurtboxComponent
-	hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3.ZERO, _dummy("DummyOut")))
+	hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3.ZERO, _dummy("DummyOut")))
 	await _frames(2)
 	_check(_state_name() == &"Hurt", "TC4 trúng đòn lúc ngắm -> Hurt (đang ở %s)" % _state_name())
 	_check(_player.energy.current == energy_full, "TC4 hủy do trúng đòn không tốn năng lượng")

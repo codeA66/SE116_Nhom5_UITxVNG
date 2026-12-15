@@ -38,4 +38,4 @@ func _exited(body: Node3D) -> void:
 
 func _damage(player: Player) -> void:
 	if not is_instance_valid(player) or not player.is_on_floor(): return
-	(player.get_node("HurtboxComponent") as HurtboxComponent).receive_hit(DamageInfo.new(1,DamageInfo.Type.PHYSICAL,Vector3.ZERO,self))
+	(player.get_node("HurtboxComponent") as HurtboxComponent).receive_hit(DamageInfo.new(DamageInfo.BASE_HIT,DamageInfo.Type.PHYSICAL,Vector3.ZERO,self))

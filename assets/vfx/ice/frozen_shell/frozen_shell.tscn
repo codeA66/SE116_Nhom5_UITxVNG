@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://assets/vfx/ice/frozen_shell/frozen_shell.gd" id="1_shell"]
+[ext_resource type="AudioStream" uid="uid://ci3hkriqcnfv0" path="res://assets/audio/sfx/ice/ice_shatter.wav" id="2_shatter"]
 
 [sub_resource type="StandardMaterial3D" id="IceMaterial"]
 transparency = 1
@@ -59,3 +60,7 @@ explosiveness = 0.95
 visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
 process_material = SubResource("ShardProcess")
 draw_pass_1 = SubResource("ShardMesh")
+
+[node name="ShatterSfx" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("2_shatter")
+bus = &"SFX"

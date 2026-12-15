@@ -29,7 +29,7 @@ const WAKE_STRETCH: float = 0.8
 @export_range(0.1, 1.0, 0.05) var true_death_time_scale: float = 0.5
 @export_group("Phase 2")
 @export var auto_phase_two: bool = true
-@export var phase_two_health: int = 36
+@export var phase_two_health: int = 3600
 @export var phase_two_sfx: ActionSfxSet = preload("res://resources/enemies/war_elephant/war_elephant_p2_sfx.tres")
 @export var triple_stomp_data: ElephantTripleStompData = preload("res://resources/enemies/war_elephant/triple_stomp_phase_2.tres")
 @export var dash_slash_data: ElephantDashSlashData = preload("res://resources/enemies/war_elephant/dash_slash_phase_2.tres")

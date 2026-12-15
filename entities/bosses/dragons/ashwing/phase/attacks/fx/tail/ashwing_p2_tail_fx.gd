@@ -41,7 +41,7 @@ class ShurikenSpot:
 	var warn_dur: float = 1.0
 	var dome_dur: float = 3.0
 	var dome_radius: float = 4.6
-	var dome_dmg: int = 1
+	var dome_dmg: int = DamageInfo.BASE_HIT
 	var hit_tick: float = 0.55
 	var knockback: float = 13.0
 	var micro_laser: MeshInstance3D

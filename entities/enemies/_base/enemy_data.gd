@@ -3,7 +3,7 @@ extends Resource
 ## Thông số một loại quái. Thêm loại quái mới = thêm file .tres, không sửa code.
 
 @export var display_name: String = "Quái"
-@export var max_health: int = 3
+@export var max_health: int = 300
 ## Tốc độ, gia tốc, trọng lực của quái
 @export var movement: MovementStats
 

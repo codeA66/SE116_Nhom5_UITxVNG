@@ -64,7 +64,7 @@ func on_damage_received(info: DamageInfo, damage_taken: int) -> void:
 	if info != null and bool(info.get_meta(&"from_arrow", false)):
 		return
 	_damage_accumulated += damage_taken
-	var threshold := maxi(_data.damage_dodge_threshold, 1) if _data != null else 3
+	var threshold := maxi(_data.damage_dodge_threshold, 1) if _data != null else 3 * DamageInfo.BASE_HIT
 	if _damage_accumulated >= threshold:
 		_trigger_blink(JarlPhase2Blink.DodgeKind.BACKWARD)
 

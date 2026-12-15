@@ -4,7 +4,7 @@ extends Resource
 
 @export_group("General")
 @export var display_name: String = "Ngưu Vương Huyết Diệm"
-@export var max_health: int = 20
+@export var max_health: int = 2000
 
 @export_group("Health Gates")
 @export_range(0.01, 1.0) var phase2_health_ratio: float = 0.5

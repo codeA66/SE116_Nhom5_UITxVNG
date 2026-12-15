@@ -34,7 +34,7 @@ enum Phase { REST, WARNING, SLAM, HOLD, RISE }
 ## Độ cao đáy búa khi nhấc lên (m, so với sàn)
 @export_range(0.5, 12.0, 0.1) var raise_height: float = 3.2
 @export_group("Đòn nện")
-@export var damage: int = 1
+@export var damage: int = 100
 @export var knockback: float = 10.0
 @export_range(0.0, 1.0) var shake_trauma: float = 0.25
 ## Rung đủ mức khi camera nhìn trong bán kính này (m); xa dần yếu dần, ngoài shake_max_radius thì không rung

@@ -86,7 +86,7 @@ func _test_load() -> void:
 	_check(bearer.hurtbox.collision_layer == 4, "hurtbox giữ layer 4 kế thừa")
 	_check(bearer.guarded_hurtbox.guards.size() == 1 and bearer.guarded_hurtbox.guards[0] == bearer.guard, "guards trỏ đúng ShieldGuard")
 	_check(bearer.guard.facing_node == bearer.model, "facing_node = Model")
-	_check(bearer.health.max_health == 4 and bearer.health.current_health == 4, "máu 4")
+	_check(bearer.health.max_health == 400 and bearer.health.current_health == 400, "máu 4")
 	_check(bearer.state_machine.current_state.name == &"Idle", "bắt đầu ở Idle")
 	_check(bearer.chase_state == &"ShieldAdvance" and bearer.attack_state == &"ShieldSlam", "chase/attack state riêng")
 	_check(bearer.wind_receiver.wind_multiplier == 0.0, "wind_multiplier = 0")
@@ -104,11 +104,11 @@ func _test_block_arcs() -> void:
 	await _frames(3)
 	bearer.face_instantly(Vector3.BACK)
 	var r := _swing(bearer, 0.0)
-	_check(r.blocked == 1 and r.hurt == 0 and r.hp == 4, "chém chính diện: chặn, HP 4, không phát hurt")
+	_check(r.blocked == 1 and r.hurt == 0 and r.hp == 400, "chém chính diện: chặn, HP 4, không phát hurt")
 	r = _swing(bearer, 180.0)
-	_check(r.blocked == 0 and r.hurt == 1 and r.hp == 3 and r.state == &"Idle", "chém sau lưng: HP 3, không vào Hurt")
+	_check(r.blocked == 0 and r.hurt == 1 and r.hp == 300 and r.state == &"Idle", "chém sau lưng: HP 3, không vào Hurt")
 	r = _swing(bearer, 90.0)
-	_check(r.blocked == 0 and r.hurt == 1 and r.hp == 3 and r.state == &"Idle", "chém sườn +90: HP 3, không vào Hurt")
+	_check(r.blocked == 0 and r.hurt == 1 and r.hp == 300 and r.state == &"Idle", "chém sườn +90: HP 3, không vào Hurt")
 	r = _swing(bearer, -90.0)
 	_check(r.blocked == 0 and r.hurt == 1, "chém sườn -90: trúng")
 	var push_before := bearer.velocity
@@ -136,18 +136,18 @@ func _test_block_arcs() -> void:
 	# Không có hướng đẩy: dùng vị trí nguồn đòn
 	var attacker := _make_attacker(bearer, 0.0)
 	bearer.health.heal_full()
-	var front := bearer.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3.ZERO, attacker))
-	_check(not front and bearer.health.current_health == 4, "knockback 0: lấy hướng từ vị trí nguồn, chính diện bị chặn")
+	var front := bearer.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3.ZERO, attacker))
+	_check(not front and bearer.health.current_health == 400, "knockback 0: lấy hướng từ vị trí nguồn, chính diện bị chặn")
 	attacker.global_position = bearer.global_position + Vector3(0.0, 0.0, -2.0)
-	var back := bearer.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3.ZERO, attacker))
-	_check(back and bearer.health.current_health == 3, "knockback 0: nguồn phía sau thì trúng")
-	_check(bearer.hurtbox.receive_hit(DamageInfo.new(1)) and bearer.health.current_health == 2, "không có nguồn lẫn hướng: cho trúng")
+	var back := bearer.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3.ZERO, attacker))
+	_check(back and bearer.health.current_health == 300, "knockback 0: nguồn phía sau thì trúng")
+	_check(bearer.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT)) and bearer.health.current_health == 200, "không có nguồn lẫn hướng: cho trúng")
 	attacker.queue_free()
 	# Đổi hướng quái: chặn theo hướng mới
 	bearer.health.heal_full()
 	bearer.face_instantly(Vector3.RIGHT)
 	var rotated := _swing(bearer, 0.0)
-	_check(rotated.blocked == 1 and rotated.hp == 4, "quái quay sang +X: chặn đòn từ +X")
+	_check(rotated.blocked == 1 and rotated.hp == 400, "quái quay sang +X: chặn đòn từ +X")
 	bearer.queue_free()
 	await _frames(2)
 
@@ -160,7 +160,7 @@ func _test_block_projectiles_and_hazards() -> void:
 	var source := Node3D.new()
 	add_child(source)
 	var attack := AttackData.new()
-	attack.damage = 1
+	attack.damage = 100
 	attack.knockback = 5.0
 	var counts := {"blocked": 0, "hurt": 0}
 	bearer.guarded_hurtbox.blocked.connect(func(_i: DamageInfo, _g: HitGuard) -> void: counts.blocked += 1)
@@ -170,20 +170,20 @@ func _test_block_projectiles_and_hazards() -> void:
 	arrow.launch(attack, 20.0, 3.0, Vector3(0.0, 0.0, -1.0), source, arrow.global_position)
 	await _frames(30)
 	_check(not is_instance_valid(arrow), "tên trực diện biến mất")
-	_check(bearer.health.current_health == 4 and counts.blocked == 1 and counts.hurt == 0, "tên trực diện: HP không đổi, phát blocked")
+	_check(bearer.health.current_health == 400 and counts.blocked == 1 and counts.hurt == 0, "tên trực diện: HP không đổi, phát blocked")
 	# Tên bắn từ sau lưng
 	arrow = _make_arrow(Vector3(0.0, 1.0, -5.0))
 	arrow.launch(attack, 20.0, 3.0, Vector3(0.0, 0.0, 1.0), source, arrow.global_position)
 	await _frames(30)
 	_check(not is_instance_valid(arrow), "tên sau lưng biến mất")
-	_check(bearer.health.current_health == 3 and counts.hurt == 1, "tên sau lưng: HP giảm 1")
+	_check(bearer.health.current_health == 300 and counts.hurt == 1, "tên sau lưng: HP giảm 1")
 	# Gai thật (DamageArea bỏ qua bất tử) đứng phía trước
 	bearer.health.heal_full()
 	var spikes := DamageArea.new()
 	spikes.collision_layer = 0
 	spikes.collision_mask = 4
 	spikes.ignore_invincibility = true
-	spikes.damage = 1
+	spikes.damage = 100
 	var box := BoxShape3D.new()
 	box.size = Vector3(6.0, 4.0, 6.0)
 	var shape := CollisionShape3D.new()
@@ -192,15 +192,15 @@ func _test_block_projectiles_and_hazards() -> void:
 	spikes.position = Vector3(0.0, 1.0, 3.0)
 	add_child(spikes)
 	await _frames(6)
-	_check(counts.hurt == 2 and bearer.health.current_health == 3, "gai (ignore_invincibility) phía trước vẫn gây sát thương")
+	_check(counts.hurt == 2 and bearer.health.current_health == 300, "gai (ignore_invincibility) phía trước vẫn gây sát thương")
 	_check(counts.blocked == 1, "khiên không chặn gai")
 	spikes.queue_free()
 	# Bẫy chặn được khi bật blocks_hazards
-	var info := DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, -5.0), source)
+	var info := DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, -5.0), source)
 	info.ignores_invincibility = true
 	bearer.guard.blocks_hazards = true
 	bearer.health.heal_full()
-	_check(not bearer.hurtbox.receive_hit(info) and bearer.health.current_health == 4, "blocks_hazards = true: chặn cả bẫy")
+	_check(not bearer.hurtbox.receive_hit(info) and bearer.health.current_health == 400, "blocks_hazards = true: chặn cả bẫy")
 	source.queue_free()
 	bearer.queue_free()
 	await _frames(2)
@@ -221,11 +221,11 @@ func _test_slam_phases_and_death() -> void:
 	_check(not bearer.guard.enabled, "vào ShieldSlam: tắt khiên")
 	await _seconds(0.3)
 	var r := _swing(bearer, 0.0, false)
-	_check(r.blocked == 0 and r.hurt == 1 and r.hp == 3, "tụ lực: chém chính diện trúng")
+	_check(r.blocked == 0 and r.hurt == 1 and r.hp == 300, "tụ lực: chém chính diện trúng")
 	_check(bearer.state_machine.current_state.name == &"ShieldSlam", "chém lúc tụ lực không hủy đòn (không bị khựng)")
 	await _seconds(1.5)
 	r = _swing(bearer, 0.0, false)
-	_check(r.blocked == 0 and r.hurt == 1 and r.hp == 2, "pha hồi: chém chính diện trúng")
+	_check(r.blocked == 0 and r.hurt == 1 and r.hp == 200, "pha hồi: chém chính diện trúng")
 	_check(bearer.state_machine.current_state.name == &"ShieldSlam", "pha hồi: vẫn ShieldSlam")
 	await _seconds(0.6)
 	_check(bearer.guard.enabled, "hết ShieldSlam: khiên bật lại")
@@ -261,14 +261,14 @@ func _test_real_sword() -> void:
 	_min_time_scale = 1.0
 	await _tap(&"attack")
 	await _frames(30)
-	_check(counts.blocked == 1 and counts.hurt == 0 and bearer.health.current_health == 4, "player chém thật chính diện: bị chặn, HP 4")
+	_check(counts.blocked == 1 and counts.hurt == 0 and bearer.health.current_health == 400, "player chém thật chính diện: bị chặn, HP 4")
 	_check(_min_time_scale < 1.0, "player vẫn hitstop khi chém trúng khiên (time_scale min %.3f)" % _min_time_scale)
 	await _seconds(0.6)
 	_player.teleport(Vector3(0.0, 0.05, -1.2), Vector3.BACK)
 	await _frames(10)
 	await _tap(&"attack")
 	await _frames(30)
-	_check(counts.hurt == 1 and bearer.health.current_health == 3, "player chém thật từ sau lưng: HP 3")
+	_check(counts.hurt == 1 and bearer.health.current_health == 300, "player chém thật từ sau lưng: HP 3")
 	_check(bearer.state_machine.current_state.name != &"Hurt", "chém sau lưng không vào Hurt")
 	_park_player()
 	bearer.queue_free()
@@ -656,7 +656,7 @@ func _swing(bearer: ShieldBearer, angle_deg: float, heal_first: bool = true) -> 
 	bearer.hurtbox.hurt.connect(on_hurt)
 	if heal_first:
 		bearer.health.heal_full()
-	bearer.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, -to_target * 8.0, attacker))
+	bearer.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, -to_target * 8.0, attacker))
 	bearer.guarded_hurtbox.blocked.disconnect(on_blocked)
 	bearer.hurtbox.hurt.disconnect(on_hurt)
 	attacker.queue_free()

@@ -62,7 +62,7 @@ func _warning() -> void:
 	var scale_before: Vector3=warning.scale
 	await _frames(12)
 	_check(warning.scale.distance_to(scale_before)>0.02,"warning pulses in size")
-	bomber.health.take_damage(999); await _frames(3)
+	bomber.health.take_damage(999999); await _frames(3)
 	_check(not warning.visible,"death hides warning immediately")
 
 func _cooldown(roof: bool, expected: float) -> void:

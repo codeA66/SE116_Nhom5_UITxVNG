@@ -396,7 +396,7 @@ func _t_death_mid_slide() -> void:
 	var t := await _make({"player_pos": Vector3(0, 0, 3.0), "player_ghost": true})
 	await _until(t, func() -> bool: return t.at("phase_SLIDE") >= 0, 5.0)
 	await _frames(5)
-	t.enemy.health.take_damage(999)
+	t.enemy.health.take_damage(999999)
 	await _frames(3)
 	_check(not t.enemy.hitbox.is_active(), "chết giữa lúc trượt: hộp sát thương tắt")
 	_check(t.enemy.state_machine.current_state.name == &"Dead", "vào Dead")

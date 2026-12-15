@@ -14,7 +14,7 @@ const FLIGHT_MASK: int = 1 | 2 | 256
 @export_range(0.5, 40.0, 0.5) var firing_range: float = 17.5
 @export_range(0.1, 60.0, 0.5) var arrow_speed: float = 15.0
 @export_range(0.05, 8.0, 0.05) var arrow_lifetime: float = 1.6
-@export_range(1, 10, 1) var arrow_damage: int = 1
+@export_range(1, 1000, 1) var arrow_damage: int = 100
 @export var arrow_mesh: Mesh
 
 var _target: Player

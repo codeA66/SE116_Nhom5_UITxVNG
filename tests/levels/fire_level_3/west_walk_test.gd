@@ -47,7 +47,7 @@ func _run() -> void:
 	_check(guards.is_running(), "bước lên lối tây: sói canh thức dậy")
 	for e: Node in guards.get_node("Enemies").get_children():
 		if e is Enemy and not (e as Enemy).is_dead():
-			(e as Enemy).health.take_damage(9999)
+			(e as Enemy).health.take_damage(999999)
 	await _frames(90)
 	_check(GameState.has_flag(&"level_3.west_walk_guards"), "hạ hết sói canh: lưu cờ")
 	# 2. Đứng giữa lối (chờ ngoài vùng bẫy cho bẫy nghỉ hẳn)

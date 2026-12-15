@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/rhino_keeper.tscn" id="court"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
+[ext_resource type="Resource" path="res://resources/world/npcs/wind_keeper/bear/intro.tres" id="intro"]
+[ext_resource type="Resource" path="res://resources/world/npcs/wind_keeper/bear/hint.tres" id="hint"]
+[ext_resource type="Resource" path="res://resources/world/npcs/wind_keeper/bear/reminder.tres" id="reminder"]
+[ext_resource type="Resource" path="res://resources/world/npcs/wind_keeper/bear/reward.tres" id="reward"]
+
+[node name="BearKeeper" instance=ExtResource("court")]
+
+[node name="LanternGlow" parent="." index="1"]
+light_color = Color(0.38, 0.85, 1, 1)
+
+[node name="Story" parent="Keeper" index="8"]
+dialogues = Array[ExtResource("dialogue")]([ExtResource("intro"), ExtResource("hint"), ExtResource("reminder"), ExtResource("reward")])
+
+[node name="Portal" parent="." index="4"]
+required_flag = &"zone_1_wind.t2.bear_portal"
+
+[editable path="Keeper"]

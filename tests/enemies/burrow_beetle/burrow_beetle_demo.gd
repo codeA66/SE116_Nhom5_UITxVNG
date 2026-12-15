@@ -59,7 +59,7 @@ func _verify() -> void:
 		await get_tree().physics_frame
 	_check(_shots == 1 and anim.assigned_animation == &"Attack", "Mỗi lần Attack bắn đúng một viên đá")
 	_check(_shot_alignment > 0.98, "Mõm Bọ quay theo Foxy khi Foxy đổi vị trí trong lúc lấy đà")
-	_check(not _beetle.hurtbox.receive_hit(DamageInfo.new(4)), "Mai đá chặn sát thương thường")
+	_check(not _beetle.hurtbox.receive_hit(DamageInfo.new(4 * DamageInfo.BASE_HIT)), "Mai đá chặn sát thương thường")
 	if _shots > 0:
 		player.face_instantly(-_beetle.direction_to_target())
 		Input.action_press(&"skill")

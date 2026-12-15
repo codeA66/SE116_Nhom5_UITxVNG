@@ -76,7 +76,7 @@ func _capture_run() -> void:
 	for index: int in range(1, 4):
 		var energy_before: int = _player.energy.current
 		await _strike(crate)
-		_check(_health_of(crate).current_health == 3 - index, "Kiếm trừ đúng một hit (%d/3)" % index)
+		_check(_health_of(crate).current_health == (3 - index) * DamageInfo.BASE_HIT, "Kiếm trừ đúng một hit (%d/3)" % index)
 		_check(_player.energy.current == energy_before + 1, "Kiếm cộng một Linh lực (%d/3)" % index)
 		if index < 3:
 			if index == 1:

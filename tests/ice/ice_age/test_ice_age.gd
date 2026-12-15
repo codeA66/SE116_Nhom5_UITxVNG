@@ -88,7 +88,7 @@ func _use_skill(props: Dictionary = {}) -> Resource:
 
 
 ## Quái đứng yên (ngủ) tại khoảng cách distance về phía +X, máu nhiều để không chết
-func _spawn(distance: float, health: int = 20) -> Enemy:
+func _spawn(distance: float, health: int = 2000) -> Enemy:
 	var enemy := SNOWMAN.instantiate() as Enemy
 	add_child(enemy)
 	enemy.global_position = Vector3(distance, 0.05, 0)
@@ -170,7 +170,7 @@ func _t_hit_and_freeze() -> void:
 	var far_hp := far.health.current_health
 	await _cast()
 	await _wait(float(skill.get(&"active_start")) + float(skill.get(&"spread_time")) + 0.15)
-	_check(near_hp - near.health.current_health == 1, "TC4 quái cách 3 m mất đúng 1 máu (mất %d)" % (near_hp - near.health.current_health))
+	_check(near_hp - near.health.current_health == DamageInfo.BASE_HIT, "TC4 quái cách 3 m mất đúng 1 máu (mất %d)" % (near_hp - near.health.current_health))
 	_check(_enemy_state(near) == FROZEN, "TC4 quái cách 3 m bị đóng băng (%s)" % _enemy_state(near))
 	_check(far.health.current_health == far_hp, "TC4 quái cách 9 m không mất máu")
 	_check(_enemy_state(far) != FROZEN, "TC4 quái cách 9 m không bị đóng băng")
@@ -186,9 +186,9 @@ func _t_hit_and_freeze() -> void:
 	_check(not near.hitbox.is_active(), "TC5 quái đóng băng không ra đòn")
 	# TC6: đánh thêm khi đang đóng băng
 	var hp := near.health.current_health
-	near.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3.ZERO, _player))
+	near.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3.ZERO, _player))
 	await _frames(2)
-	_check(near.health.current_health == hp - 1, "TC6 đánh quái đóng băng vẫn mất máu")
+	_check(near.health.current_health == hp - DamageInfo.BASE_HIT, "TC6 đánh quái đóng băng vẫn mất máu")
 	_check(_enemy_state(near) == FROZEN, "TC6 bị đánh vẫn ở trong băng (%s)" % _enemy_state(near))
 	await _wait(1.3)
 	_check(_enemy_state(near) != FROZEN, "TC5 hết freeze_time thì tan băng (%s)" % _enemy_state(near))
@@ -247,7 +247,7 @@ func _t_extreme() -> void:
 	hp = far.health.current_health
 	await _cast()
 	await _wait(1.3)
-	_check(far.health.current_health == hp - 1, "TC8 bán kính 30 trúng quái cách 25 m")
+	_check(far.health.current_health == hp - DamageInfo.BASE_HIT, "TC8 bán kính 30 trúng quái cách 25 m")
 	_check(_enemy_state(far) == FROZEN, "TC8 bán kính 30 đóng băng quái cách 25 m")
 	await _clear_enemies()
 
@@ -259,7 +259,7 @@ func _t_extreme() -> void:
 	hp = instant.health.current_health
 	await _cast()
 	await _wait(0.6)
-	_check(instant.health.current_health == hp - 1, "TC8 spread_time 0 vẫn trúng")
+	_check(instant.health.current_health == hp - DamageInfo.BASE_HIT, "TC8 spread_time 0 vẫn trúng")
 	await _clear_enemies()
 
 	await _wait(_lockout())
@@ -270,7 +270,7 @@ func _t_extreme() -> void:
 	hp = no_freeze.health.current_health
 	await _cast()
 	await _wait(0.8)
-	_check(no_freeze.health.current_health == hp - 1, "TC8 freeze_time 0 vẫn gây sát thương")
+	_check(no_freeze.health.current_health == hp - DamageInfo.BASE_HIT, "TC8 freeze_time 0 vẫn gây sát thương")
 	_check(_enemy_state(no_freeze) != FROZEN, "TC8 freeze_time 0 không đóng băng")
 	await _clear_enemies()
 
@@ -283,7 +283,7 @@ func _t_extreme() -> void:
 	await _cast()
 	await _wait(0.9)
 	_check(_state() != &"IceAge", "TC8 active_start > duration: thoát chiêu sau duration (%s)" % _state())
-	_check(late.health.current_health == hp - 1, "TC8 active_start > duration: băng vẫn lan lúc hết chiêu")
+	_check(late.health.current_health == hp - DamageInfo.BASE_HIT, "TC8 active_start > duration: băng vẫn lan lúc hết chiêu")
 	await _clear_enemies()
 
 

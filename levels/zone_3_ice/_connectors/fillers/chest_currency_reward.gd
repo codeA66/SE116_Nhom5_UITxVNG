@@ -21,4 +21,8 @@ func _on_chest_opened() -> void:
 	var parent_3d: Node3D = get_parent() as Node3D
 	if collector == null or parent_3d == null or currency == null or amount <= 0:
 		return
+	# Chết thì rương quay về chưa mở nhưng Ngọc Hồn vẫn giữ: mở lại không được cộng thêm
+	var chest_id: Variant = get_parent().get(&"persistent_id")
+	if chest_id is StringName and not GameState.claim_once(chest_id):
+		return
 	collector.spawn(parent_3d.global_position + Vector3(0.0, spawn_height, 0.0), currency, amount)

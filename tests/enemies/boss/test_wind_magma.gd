@@ -106,7 +106,7 @@ func _test_normal_receivers() -> void:
 	await get_tree().physics_frame
 	blast.call(&"activate", data)
 	await get_tree().create_timer(0.1).timeout
-	_check(_normal_pushes == 1 and (target.get_node("HealthComponent") as HealthComponent).current_health == 99, "Receiver thường vẫn nhận lực và damage đúng một lần")
+	_check(_normal_pushes == 1 and (target.get_node("HealthComponent") as HealthComponent).current_health == 9900, "Receiver thường vẫn nhận lực và damage đúng một lần")
 	_check(bool(blast.call(&"is_active")), "Receiver thường không làm gió tan")
 	blast.call(&"deactivate")
 	blast.free()

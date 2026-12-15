@@ -12,7 +12,7 @@ var _speed: float = 22.0
 var _max_range: float = 34.0
 var _traveled: float = 0.0
 var _radius: float = 0.48
-var _damage: int = 1
+var _damage: int = 100
 var _knockback: float = 7.0
 var _hit_done: bool = false
 var _lance_pivot: Node3D

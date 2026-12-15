@@ -16,11 +16,8 @@ var _changing_page: bool = false
 var _finishing: bool = false
 var _skip_progress: float = 0.0
 var _skip_tween: Tween
-var _motion_tween: Tween
-var _ambient_tween: Tween
-var _framing: float = 0.0
-var _current_art: Control
-var _incoming_art: Control
+var _current_art: StoryFrameView
+var _incoming_art: StoryFrameView
 var _pending: Array[String] = []
 
 @onready var _art: Control = $ArtFit/Art
@@ -34,7 +31,6 @@ var _pending: Array[String] = []
 func _ready() -> void:
 	_current_art = $ArtFit/Art/Front
 	_incoming_art = $ArtFit/Art/Back
-	_art.resized.connect(_resize_art)
 	_pages.draw.connect(_draw_pages)
 	_skip.button_down.connect(_begin_skip)
 	_skip.button_up.connect(_cancel_skip)
@@ -44,6 +40,7 @@ func _ready() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if _finishing:
+		accept_event()
 		return
 	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
 	var tap: bool = event is InputEventScreenTouch and event.pressed
@@ -85,18 +82,20 @@ func play() -> bool:
 	if visible or data == null or data.pages.is_empty():
 		return false
 	for page: StoryPageData in data.pages:
-		if page == null or not ResourceLoader.exists(page.artwork, "Texture2D"):
+		if page == null or page.frame == null or page.frame.layers.is_empty():
 			return false
-		if not page.boat.is_empty() and not ResourceLoader.exists(page.boat, "Texture2D"):
-			return false
+		for layer: StoryLayerData in page.frame.layers:
+			if layer == null or not ResourceLoader.exists(layer.texture_path, "Texture2D"):
+				return false
 	_page_index = 0
 	_finishing = false
 	_changing_page = true
 	_fade.color.a = 1.0
-	_set_art(_current_art, data.pages[0])
+	_current_art.prepare(data.pages[0].frame, _take_texture)
 	_request_next_page()
 	_current_art.modulate.a = 1.0
-	_incoming_art.hide()
+	_incoming_art.release()
+	_pages.queue_redraw()
 	_caption.text = data.pages[0].caption
 	show()
 	grab_focus()
@@ -109,7 +108,7 @@ func _open_first_page() -> void:
 	tween.tween_property(_fade, ^"color:a", 0.0, data.fade_duration)
 	await tween.finished
 	_changing_page = false
-	_start_motion()
+	_start_frame()
 
 
 func _advance() -> void:
@@ -120,26 +119,35 @@ func _advance() -> void:
 		return
 	_changing_page = true
 	_cancel_skip()
-	_stop_motion()
 	_page_index += 1
-	_set_art(_incoming_art, data.pages[_page_index])
-	_art.move_child(_incoming_art, -1)
-	_incoming_art.modulate.a = 0.0
-	var blend: Tween = create_tween()
-	blend.tween_property(_incoming_art, ^"modulate:a", 1.0, data.fade_duration)
-	blend.parallel().tween_property(_caption, ^"modulate:a", 0.0, data.fade_duration * 0.5)
-	blend.parallel().tween_callback(_set_caption).set_delay(data.fade_duration * 0.5)
-	blend.parallel().tween_property(_caption, ^"modulate:a", 1.0, data.fade_duration * 0.5).set_delay(data.fade_duration * 0.5)
-	await blend.finished
-	_current_art.hide()
-	_current_art.get_node("Artwork").texture = null
-	_current_art.get_node("Boat").texture = null
-	var previous_art: Control = _current_art
+	_current_art.freeze()
+	_incoming_art.prepare(data.pages[_page_index].frame, _take_texture)
+	var previous_art: StoryFrameView = _current_art
 	_current_art = _incoming_art
 	_incoming_art = previous_art
+	_art.move_child(_current_art, -1)
+	_current_art.modulate.a = 0.0
 	_request_next_page()
+	var blend: Tween = create_tween()
+	blend.tween_property(_current_art, ^"modulate:a", 1.0, data.fade_duration)
+	var half_fade: float = data.fade_duration * 0.5
+	blend.parallel().tween_property(_caption, ^"modulate:a", 0.0, half_fade)
+	blend.parallel().tween_callback(_set_caption).set_delay(half_fade)
+	blend.parallel().tween_property(_caption, ^"modulate:a", 1.0, half_fade).set_delay(half_fade)
+	blend.tween_callback(_on_frame_blended)
+
+
+func _on_frame_blended() -> void:
+	_incoming_art.release()
 	_changing_page = false
-	_start_motion()
+	_start_frame()
+
+
+func _start_frame() -> void:
+	var page: StoryPageData = data.pages[_page_index]
+	var frame: StoryFrameData = page.frame
+	var duration: float = frame.motion_duration if frame.motion_duration > 0.0 else data.motion_duration
+	_current_art.play_motion(duration, data.motion_duration)
 
 
 func _set_caption() -> void:
@@ -148,11 +156,16 @@ func _set_caption() -> void:
 
 
 func _request_next_page() -> void:
-	if _page_index + 1 >= data.pages.size():
-		return
-	var page: StoryPageData = data.pages[_page_index + 1]
-	for path: String in [page.artwork, page.boat]:
-		if not path.is_empty() and ResourceLoader.load_threaded_request(path, "Texture2D") == OK:
+	if _page_index + 1 < data.pages.size():
+		_request_frame(data.pages[_page_index + 1].frame)
+
+
+func _request_frame(frame: StoryFrameData) -> void:
+	for layer: StoryLayerData in frame.layers:
+		var path: String = layer.texture_path
+		if _pending.has(path) or ResourceLoader.has_cached(path):
+			continue
+		if ResourceLoader.load_threaded_request(path, "Texture2D") == OK:
 			_pending.append(path)
 
 
@@ -175,67 +188,6 @@ func _release_pending() -> void:
 		ResourceLoader.load_threaded_get(path)
 	_pending.clear()
 
-
-func _set_art(slot: Control, page: StoryPageData) -> void:
-	var base: TextureRect = slot.get_node("Artwork")
-	var boat: TextureRect = slot.get_node("Boat")
-	base.texture = _take_texture(page.artwork)
-	boat.texture = _take_texture(page.boat)
-	boat.offset_top = 0.0
-	boat.offset_bottom = 0.0
-	_framing = 0.0
-	var glow: TextureRect = slot.get_node("Glow")
-	glow.modulate = page.light_color
-	_frame_art(0.0, slot, page)
-	_place_glow(glow, page)
-	slot.show()
-
-
-func _resize_art() -> void:
-	if not visible or data == null:
-		return
-	var page: StoryPageData = data.pages[_page_index]
-	var slot: Control = _incoming_art if _incoming_art.visible else _current_art
-	_frame_art(_framing, slot, page)
-	_place_glow(slot.get_node("Glow"), page)
-
-
-func _place_glow(glow: TextureRect, page: StoryPageData) -> void:
-	glow.size = Vector2.ONE * _art.size.y * page.light_diameter
-	glow.position = _art.size * page.light_position - glow.size * 0.5
-
-
-func _frame_art(t: float, slot: Control, page: StoryPageData) -> void:
-	_framing = t
-	var anchor: Vector2 = page.start_anchor.lerp(page.end_anchor, t).clamp(Vector2.ZERO, Vector2.ONE)
-	var zoom: float = lerpf(page.start_zoom, page.zoom, t)
-	slot.pivot_offset = _art.size * anchor
-	slot.scale = Vector2.ONE * zoom
-
-
-func _start_motion() -> void:
-	var page: StoryPageData = data.pages[_page_index]
-	var glow: TextureRect = _current_art.get_node("Glow")
-	var boat: TextureRect = _current_art.get_node("Boat")
-	_motion_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_motion_tween.tween_method(_frame_art.bind(_current_art, page), 0.0, 1.0, data.motion_duration)
-	_ambient_tween = create_tween().set_loops()
-	_ambient_tween.tween_method(_move_layers.bind(boat, glow, page), 0.0, TAU, data.motion_duration)
-
-
-func _move_layers(phase: float, boat: TextureRect, glow: TextureRect, page: StoryPageData) -> void:
-	glow.modulate.a = page.light_color.a * (0.82 + 0.18 * cos(phase * 3.0))
-	if boat.texture:
-		boat.position.y = _art.size.y * boat.anchor_top + sin(phase) * page.boat_bob
-
-
-func _stop_motion() -> void:
-	if _ambient_tween:
-		_ambient_tween.kill()
-		_ambient_tween = null
-	if _motion_tween:
-		_motion_tween.kill()
-		_motion_tween = null
 
 func _begin_skip() -> void:
 	if _changing_page or _finishing or _skip_tween != null:
@@ -280,8 +232,9 @@ func _finish() -> void:
 	if _skip_tween != null:
 		_cancel_skip()
 	_finishing = true
+	_current_art.freeze()
 	_release_pending()
-	# Giữ nguyên camera và các lớp tranh cho đến khi Hub sẵn sàng.
+	# Giữ khung cuối cho tới khi bàn giao cho màn chuyển khu.
 	focus_mode = Control.FOCUS_NONE
 	_skip.disabled = true
 	var tween: Tween = create_tween().set_parallel()

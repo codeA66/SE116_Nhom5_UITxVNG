@@ -147,6 +147,9 @@ func _make(opts: Dictionary) -> Trial:
 		hurt.set_invincible(100000.0)
 	hurt.invincibility_time = 0.0
 	await _frames(2)
+	# Máu cáo mang từ bài trước sang: cáo chết giữa bài thì game chạy chậm, đo nhịp đòn sai
+	t.player.health.max_health = 100
+	t.player.health.heal_full()
 	t.enemy.face_instantly(Vector3.BACK)
 	if opts.get("skip_alert", true) and t.enemy.alert_pending():
 		t.enemy.begin_alert()
@@ -309,7 +312,7 @@ func _t_dash_hit() -> void:
 	await _until(t, func() -> bool: return t.at("exit_" + String(DASH_STATE)) != -1, 3.0)
 	var traveled := _flat(t.enemy.global_position, start)
 	_check(traveled > 2.5, "hit: có lướt tới (%.2f m)" % traveled)
-	_check(t.count("player_hurt") == 1 and t.at("player_hurt_2") != -1, "hit: trúng đúng 1 lần, sát thương 2 (%d)" % t.count("player_hurt"))
+	_check(t.count("player_hurt") == 1 and t.at("player_hurt_200") != -1, "hit: trúng đúng 1 lần, sát thương 200 (%d)" % t.count("player_hurt"))
 	await _frames(30)
 	_check(t.at("enter_" + String(WAVE_STATE)) == -1 and t.at("wave_fired") == -1, "hit: trúng thì không chém sóng")
 	await _end(t)
@@ -325,7 +328,7 @@ func _t_miss_wave() -> void:
 	_check(t.at("exit_" + String(DASH_STATE)) == t.at("enter_" + String(WAVE_STATE)), "miss: nối ngay, không quay về đuổi")
 	var hit := await _until(t, func() -> bool: return t.at("player_hurt") != -1, 4.0)
 	_check(t.at("wave_fired") != -1, "miss: có sóng bay ra")
-	_check(hit and t.at("player_hurt_1") != -1, "miss: sóng trúng cáo, sát thương 1")
+	_check(hit and t.at("player_hurt_100") != -1, "miss: sóng trúng cáo, sát thương 100")
 	var bend := _max_side_offset(t.path)
 	_check(absf(bend) > 0.3, "miss: sóng bay vòng cung (lệch %.2f m)" % bend)
 	await _end(t)

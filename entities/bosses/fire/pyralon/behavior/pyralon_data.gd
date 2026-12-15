@@ -11,7 +11,7 @@ extends WildEnemyData
 @export var rear_lock_time: float = 0.65
 
 @export_group("Phase Two")
-@export var phase_two_health: int = 44
+@export var phase_two_health: int = 4400
 @export var transform_duration: float = 4.4
 @export var phase_two_down_time: float = 3.0
 @export var phase_two_launch_prep: float = 0.45
@@ -31,9 +31,9 @@ extends WildEnemyData
 @export var sky_dive_track_time: float = 0.40
 @export var sky_dive_track_speed: float = 5.5
 @export var sky_dive_radius: float = 3.0
-@export var sky_dive_damage: int = 2
+@export var sky_dive_damage: int = 200
 @export var sky_dive_final_radius: float = 5.2
-@export var sky_dive_final_damage: int = 3
+@export var sky_dive_final_damage: int = 300
 @export var sky_dive_impact_frame_duration: float = 0.36
 @export var sky_dive_impact_hitstop: float = 0.13
 @export var sky_launch_wind_radius: float = 5.0
@@ -64,7 +64,7 @@ extends WildEnemyData
 @export var p2_gold_chase_mult: float = 1.3
 @export var vertical_slash_range: float = 68.0
 @export var vertical_slash_height: float = 4.6
-@export var vertical_slash_damage: int = 2
+@export var vertical_slash_damage: int = 200
 @export var portal_size: Vector2 = Vector2(2.3, 3.1)
 @export var portal_open_time: float = 0.28
 @export var chain_max_range: float = 68.0
@@ -118,7 +118,7 @@ extends WildEnemyData
 @export var gold_chase_time: float = 3.0
 @export var gold_chase_speed: float = 6.4
 @export var command_interval: float = 0.68
-@export var feather_damage: int = 1
+@export var feather_damage: int = 100
 
 @export_group("Phase Three")
 @export var phase_three_health: int = 15

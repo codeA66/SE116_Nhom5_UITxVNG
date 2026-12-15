@@ -19,7 +19,6 @@
 [ext_resource type="PackedScene" path="res://levels/temple_center/hub/hub_scenery.tscn" id="19_scenery"]
 [ext_resource type="PackedScene" path="res://levels/_base/area_title_trigger/area_title_trigger.tscn" id="20_title"]
 [ext_resource type="Resource" path="res://resources/world/zones/hub.tres" id="21_hub"]
-[ext_resource type="PackedScene" path="res://entities/npcs/jade_rabbit/jade_rabbit.tscn" id="29_jade_rabbit"]
 [ext_resource type="Resource" path="res://resources/vfx/shader_warmup_hub.tres" id="30_warmup"]
 
 [ext_resource type="PackedScene" path="res://objects/hub/wind_guide/wind_guide.tscn" id="31_guide"]
@@ -142,9 +141,6 @@ focus_target = NodePath("../ThunderFocus")
 trigger_source = NodePath("../Thunder")
 trigger_signal = &"awaken_started"
 
-[node name="JadeRabbit" parent="." instance=ExtResource("29_jade_rabbit")]
-transform = Transform3D(0.524, 0, 0.852, 0, 1, 0, -0.852, 0, 0.524, 6.5, 0, 21)
-
 [node name="CenterFocus" type="Marker3D" parent="."]
 position = Vector3(0, 6, 0)
 
@@ -168,9 +164,8 @@ trigger_size = Vector3(6, 4, 6)
 area = ExtResource("21_hub")
 wait_for_cutscene = NodePath("../IntroCutscene")
 
-[node name="WindGuide" parent="." node_paths=PackedStringArray("intro", "rabbit") instance=ExtResource("31_guide")]
+[node name="WindGuide" parent="." node_paths=PackedStringArray("intro") instance=ExtResource("31_guide")]
 intro = NodePath("../IntroCutscene")
-rabbit = NodePath("../JadeRabbit")
 
 [connection signal="combat_ready" from="." to="AreaTitleTrigger" method="announce"]
 

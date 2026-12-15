@@ -109,7 +109,7 @@ func _alive(trial: Node3D) -> Array[Enemy]:
 
 func _kill_all(trial: Node3D) -> void:
 	for e in _alive(trial):
-		e.health.take_damage(9999)
+		e.health.take_damage(999999)
 
 
 func _log(trial: Node3D) -> Dictionary:

@@ -144,10 +144,10 @@ func _right_room_and_boss(path: String) -> void:
 	for guard: Enemy in grunts:
 		_check(guard.has_target() and guard.can_process(),"spawned grunt pursues player")
 	for guard: Enemy in challenge.guards:
-		if guard is RoofBananaGrunt: guard.health.take_damage(999)
+		if guard is RoofBananaGrunt: guard.health.take_damage(999999)
 	await _frames(2)
 	_check(not challenge.completed and trial.gates[0].is_locked(),"four roof kills do not unlock room with grunts alive")
-	for guard: Enemy in grunts: guard.health.take_damage(999)
+	for guard: Enemy in grunts: guard.health.take_damage(999999)
 	await _frames(150)
 	_check(challenge.completed and challenge.reward.available,"all seven kills award offering")
 	_check(not trial.gates[0].is_locked(),"clearing all seven opens room gate")

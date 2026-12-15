@@ -62,7 +62,7 @@ func _t_load() -> void:
 	await _frames(90)
 	var model := mask.get_node("Model/Visual/SoulMaskModel") as Node3D
 	var jaw := mask.get_node_or_null(mask.jaw_path) as Node3D
-	_check(model.is_visible_in_tree() and mask.data.display_name == "Đầu Lửa" and mask.health.max_health == 6, "nạp: model hiện, tên Đầu Lửa, máu 6")
+	_check(model.is_visible_in_tree() and mask.data.display_name == "Đầu Lửa" and mask.health.max_health == 600, "nạp: model hiện, tên Đầu Lửa, máu 600")
 	_check(jaw != null, "có node hàm Mask_Jaw")
 	var model_root := mask.get_node("Model") as Node3D
 	var muzzle_local := model_root.to_local(mask.muzzle_position())

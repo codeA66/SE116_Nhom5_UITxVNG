@@ -2,45 +2,97 @@
 
 [ext_resource type="Script" path="res://ui/transition/story_intro/data/story_intro_data.gd" id="1_intro"]
 [ext_resource type="Script" path="res://ui/transition/story_intro/data/story_page_data.gd" id="2_page"]
+[ext_resource type="Script" path="res://ui/transition/story_intro/data/frames/story_frame_data.gd" id="3_frame"]
+[ext_resource type="Script" path="res://ui/transition/story_intro/data/frames/story_layer_data.gd" id="4_layer"]
 
-[sub_resource type="Resource" id="Page_island"]
-script = ExtResource("2_page")
-artwork = "res://assets/ui/intro/ink/pages/tam_dao.webp"
-caption = "Ngày xưa, đảo Foxy sáng nhờ bốn ngọn đèn nguyên tố."
+[sub_resource type="Resource" id="Layer_Island"]
+script = ExtResource("4_layer")
+texture_path = "res://assets/ui/intro/ink/pages/tam_dao.webp"
+
+[sub_resource type="Resource" id="Layer_Jade"]
+script = ExtResource("4_layer")
+texture_path = "res://assets/ui/intro/ink/pages/ngoc_hon.webp"
+
+[sub_resource type="Resource" id="Layer_JadeHands"]
+script = ExtResource("4_layer")
+texture_path = "res://assets/ui/intro/ink/pages/ke_chuyen/khep_tay.webp"
+
+[sub_resource type="Resource" id="Layer_Steps"]
+script = ExtResource("4_layer")
+texture_path = "res://assets/ui/intro/ink/pages/ke_chuyen/soi_bac_da.webp"
+
+[sub_resource type="Resource" id="Layer_Bearer"]
+script = ExtResource("4_layer")
+texture_path = "res://assets/ui/intro/ink/pages/nguoi_mang_den.webp"
+
+[sub_resource type="Resource" id="Layer_Dock"]
+script = ExtResource("4_layer")
+texture_path = "res://assets/ui/intro/ink/dock/sea.webp"
+
+[sub_resource type="Resource" id="Layer_Boat"]
+script = ExtResource("4_layer")
+texture_path = "res://assets/ui/intro/ink/dock/boat.webp"
+bounds = Rect2(0.255492, 0.49, 0.405903, 0.25381)
+bob = 0.004167
+
+[sub_resource type="Resource" id="Frame_Island"]
+script = ExtResource("3_frame")
+layers = Array[ExtResource("4_layer")]([SubResource("Layer_Island")])
+motion_duration = 2.8
 start_zoom = 1.13
-zoom = 1.0
 start_anchor = Vector2(0.71, 0.35)
+shade_at_end = Color(0.81, 0.76, 0.72, 1)
 light_position = Vector2(0.695, 0.107)
-light_color = Color(1, 0.81, 0.5, 0.17)
+light_color = Color(1, 0.81, 0.5, 0.19)
 light_diameter = 0.24
+light_end = 0.08
 
-[sub_resource type="Resource" id="Page_jade"]
-script = ExtResource("2_page")
-artwork = "res://assets/ui/intro/ink/pages/ngoc_hon.webp"
-caption = "Rồi ánh sáng yếu dần. Người ta sợ mất nó, nên khoá cả linh hồn mình vào ngọc."
+[sub_resource type="Resource" id="Frame_Jade"]
+script = ExtResource("3_frame")
+layers = Array[ExtResource("4_layer")]([SubResource("Layer_Jade")])
+motion_duration = 1.0
 start_zoom = 1.025
-zoom = 1.24
+zoom = 1.1
 end_anchor = Vector2(0.49, 0.38)
 light_position = Vector2(0.49, 0.38)
-light_color = Color(1, 0.21, 0.14, 0.21)
-light_diameter = 0.48
+light_color = Color(1, 0.21, 0.14, 0.17)
+light_diameter = 0.42
 
-[sub_resource type="Resource" id="Page_bearer"]
-script = ExtResource("2_page")
-artwork = "res://assets/ui/intro/ink/pages/nguoi_mang_den.webp"
-caption = "Thầy tôi, Người Mang Đèn, ra đi mang ngọn lửa cuối cùng. Thầy không trở về."
+[sub_resource type="Resource" id="Frame_JadeHands"]
+script = ExtResource("3_frame")
+layers = Array[ExtResource("4_layer")]([SubResource("Layer_JadeHands")])
+start_zoom = 1.08
+zoom = 1.16
+light_position = Vector2(0.49, 0.38)
+light_color = Color(1, 0.21, 0.14, 0.1)
+light_diameter = 0.39
+light_end = 0.45
+
+[sub_resource type="Resource" id="Frame_Steps"]
+script = ExtResource("3_frame")
+layers = Array[ExtResource("4_layer")]([SubResource("Layer_Steps")])
+motion_duration = 1.6
+zoom = 1.07
+light_position = Vector2(0.43, 0.6)
+light_color = Color(1, 0.62, 0.25, 0.15)
+light_diameter = 0.34
+light_start = 0.4
+
+[sub_resource type="Resource" id="Frame_Bearer"]
+script = ExtResource("3_frame")
+layers = Array[ExtResource("4_layer")]([SubResource("Layer_Bearer")])
 start_zoom = 1.045
 zoom = 1.13
 start_anchor = Vector2(0.86, 0.46)
 end_anchor = Vector2(0.33, 0.54)
 light_position = Vector2(0.308, 0.57)
-light_color = Color(1, 0.52, 0.13, 0.41)
+light_color = Color(1, 0.52, 0.13, 0.28)
 light_diameter = 0.21
+light_end = 0.35
 
-[sub_resource type="Resource" id="Page_dock"]
-script = ExtResource("2_page")
-artwork = "res://assets/ui/intro/ink/dock/sea.webp"
-caption = "Chỉ chiếc đèn của thầy trở về, trên một con thuyền không người. Đèn đã tắt. Quai vẫn còn ấm."
+[sub_resource type="Resource" id="Frame_Dock"]
+script = ExtResource("3_frame")
+layers = Array[ExtResource("4_layer")]([SubResource("Layer_Dock"), SubResource("Layer_Boat")])
 start_zoom = 1.04
 zoom = 1.22
 start_anchor = Vector2(0.78, 0.55)
@@ -48,9 +100,37 @@ end_anchor = Vector2(0.48, 0.64)
 light_position = Vector2(0.22, 0.42)
 light_color = Color(1, 0.83, 0.61, 0.065)
 light_diameter = 0.95
-boat = "res://assets/ui/intro/ink/dock/boat.webp"
-boat_bob = 3.0
+
+[sub_resource type="Resource" id="Page_island"]
+script = ExtResource("2_page")
+caption = "Ngày xưa, đảo Foxy sáng nhờ bốn ngọn đèn nguyên tố.\nÁnh sáng chảy về Tâm Đảo. Từ ngoài khơi, người ta nhìn ánh ấy mà tìm đường về."
+frame = SubResource("Frame_Island")
+
+[sub_resource type="Resource" id="Page_jade"]
+script = ExtResource("2_page")
+caption = "Rồi ánh sáng yếu dần. Người ta sợ mất nó, nên khoá cả linh hồn mình vào ngọc."
+frame = SubResource("Frame_Jade")
+
+[sub_resource type="Resource" id="Page_hands"]
+script = ExtResource("2_page")
+caption = "Ngọc vẫn sáng trong tay họ. Ngoài bến, chẳng còn ai thắp đèn."
+frame = SubResource("Frame_JadeHands")
+
+[sub_resource type="Resource" id="Page_steps"]
+script = ExtResource("2_page")
+caption = "Thầy tôi, Người Mang Đèn, hạ đèn soi bậc đá cho tôi."
+frame = SubResource("Frame_Steps")
+
+[sub_resource type="Resource" id="Page_bearer"]
+script = ExtResource("2_page")
+caption = "Rồi thầy qua cầu, mang theo ngọn lửa cuối cùng. Tôi đứng đợi. Thầy không trở về."
+frame = SubResource("Frame_Bearer")
+
+[sub_resource type="Resource" id="Page_dock"]
+script = ExtResource("2_page")
+caption = "Chỉ chiếc đèn của thầy trở về, trên một con thuyền không người. Đèn đã tắt. Quai vẫn còn ấm.\nTôi lần tay theo nét khắc. Tôi nhớ buổi tập cuối cùng."
+frame = SubResource("Frame_Dock")
 
 [resource]
 script = ExtResource("1_intro")
-pages = Array[ExtResource("2_page")]([SubResource("Page_island"), SubResource("Page_jade"), SubResource("Page_bearer"), SubResource("Page_dock")])
+pages = Array[ExtResource("2_page")]([SubResource("Page_island"), SubResource("Page_jade"), SubResource("Page_hands"), SubResource("Page_steps"), SubResource("Page_bearer"), SubResource("Page_dock")])

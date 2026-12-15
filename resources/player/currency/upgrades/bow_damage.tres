@@ -7,12 +7,13 @@
 [sub_resource type="Resource" id="BowEffect"]
 script = ExtResource("2_effect")
 stat = &"bow_damage_bonus"
+amount_per_level = 25
 
 [resource]
 script = ExtResource("1_data")
 id = &"bow_damage"
 display_name = "Luyện Cung"
-description = "+1 sát thương mỗi cấp cho tên bắn từ cung."
+description = "+25% sát thương gốc mỗi cấp cho tên bắn từ cung."
 flavor = "Dây cung tẩm thuốc, mũi tên bay đi sẽ nặng tay hơn."
 icon = ExtResource("3_icon")
 display_order = 30

@@ -54,7 +54,7 @@ func _ready() -> void:
 	set_physics_process(false)
 	_hurtbox.remove_from_group(HurtboxComponent.GROUP)
 	_receiver.set_physics_process(false)
-	_health.max_health = data.max_hits if data else 1
+	_health.max_health = (data.max_hits if data else 1) * DamageInfo.BASE_HIT
 	_health.heal_full()
 	_display = _debris if use_debris_as_visual else _visual
 	_display_home = _display.transform

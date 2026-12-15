@@ -127,7 +127,7 @@ func _detonate() -> void:
 		var direction: Vector3 = actor.global_position-global_position; direction.y = 0
 		if direction.is_zero_approx(): direction = Vector3.RIGHT
 		direction = direction.normalized()
-		box.receive_hit(DamageInfo.new(1,DamageInfo.Type.PHYSICAL,Vector3.ZERO,self))
+		box.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT,DamageInfo.Type.PHYSICAL,Vector3.ZERO,self))
 		ForcedImpulse.push(actor,direction*blast_push)
 	exploded.emit()
 	health.take_damage(health.current_health)

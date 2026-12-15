@@ -72,6 +72,8 @@ func _run() -> void:
 	var ok := explainer.get_ok_button()
 	_check(ok.is_visible_in_tree() and ok.has_focus(), "TC02 nút Đã hiểu hiện và đang chọn")
 	# TC03
+	# Vừa mở thì chưa nhận bấm: chờ hết khoảng chặn như người chơi thật
+	await get_tree().create_timer(0.7, true, false, true).timeout
 	ok.pressed.emit()
 	await _frames(3)
 	_check(explainer.get_current() == TUT_ENERGY, "TC03 bấm Đã hiểu thì sang energy")

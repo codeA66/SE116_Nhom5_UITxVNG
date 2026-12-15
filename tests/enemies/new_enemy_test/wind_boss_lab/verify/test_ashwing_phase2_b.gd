@@ -113,13 +113,13 @@ func _tc1_p2_portal_12x_and_6_hover_orbs() -> void:
 		is_equal_approx(float(default_p2.get(&"p2_portal_radius_mult")), 1.2)
 		and int(default_p2.get(&"p2_prison_orb_count")) == 6
 		and is_equal_approx(float(default_p2.get(&"p2_prison_pillar_delay")), 1.0)
-		and int(default_p2.get(&"p2_prison_pillar_damage")) == 1
+		and int(default_p2.get(&"p2_prison_pillar_damage")) == 100
 		and float(p2.get(&"p2_portal_radius_mult")) >= 1.2
 		and int(p2.get(&"p2_prison_orb_count")) == 6
 		and float(p2.get(&"p2_prison_pillar_delay")) > 0.0
-		and int(p2.get(&"p2_prison_pillar_damage")) == 1
+		and int(p2.get(&"p2_prison_pillar_damage")) == 100
 	)
-	_check(defaults_ok, "TC1 Thong so mac dinh P2-3 dung spec (1.2x, 6 orbs, 1.0s pillar delay, 1 dmg)")
+	_check(defaults_ok, "TC1 Thong so mac dinh P2-3 dung spec (1.2x, 6 orbs, 1.0s pillar delay, 100 dmg)")
 
 	var custom: Resource = p2.duplicate(true)
 	custom.set(&"p2_portal_rain_duration", 1.65)

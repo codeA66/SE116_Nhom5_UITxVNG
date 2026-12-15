@@ -42,7 +42,7 @@ func _run() -> void:
 		t += get_physics_process_delta_time()
 	_check(cage.alive_count() >= 2, "vào phòng 4: lồng sinh quái (%d con)" % cage.alive_count())
 	_teleport(ROOM4_CENTER + Vector3(0, 0, 4))
-	(cage.get_node("HealthComponent") as HealthComponent).take_damage(9999)
+	(cage.get_node("HealthComponent") as HealthComponent).take_damage(999999)
 	await _frames(5)
 	var last_death := Vector3.ZERO
 	for e: Node in cage.get_node("Enemies").get_children():
@@ -50,7 +50,7 @@ func _run() -> void:
 		if enemy == null or enemy.is_dead():
 			continue
 		last_death = enemy.global_position
-		enemy.health.take_damage(9999)
+		enemy.health.take_damage(999999)
 		await _frames(20)
 	await _frames(60)
 	var books: Array[AbilityPickup] = _books()

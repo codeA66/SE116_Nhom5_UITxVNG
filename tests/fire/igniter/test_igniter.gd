@@ -32,7 +32,7 @@ extends Node
 
 const SANDBOX := "res://tests/fire/sandbox/fire_sandbox.tscn"
 const IGNITER_PATH := ^"Model/FlameIgniter"
-const TEST_ENEMY_HP := 99
+const TEST_ENEMY_HP := 9900
 
 var _fails: int = 0
 var _lv: Node
@@ -97,14 +97,14 @@ func _tc1_hit_burns() -> void:
 	var hp := _hp(e)
 	await _breath_at(e)
 	await _wait(0.6)
-	_check(_hp(e) == hp - 1, "TC1: Q trúng -> mất 1 máu ngay (%d -> %d)" % [hp, _hp(e)])
+	_check(_hp(e) == hp - DamageInfo.BASE_HIT, "TC1: Q trúng -> mất 1 máu ngay (%d -> %d)" % [hp, _hp(e)])
 	_check(_burn(e).is_burning(), "TC1: quái đang cháy")
 	_check((_lv.get_node(e + "/BurningVfx/Flames") as CPUParticles3D).emitting, "TC1: VFX tạm bật")
 	# Cú phun trúng trực tiếp là đòn thường (vẫn khựng như trước); chỉ tick cháy là không khựng -> đưa về Idle rồi đo lúc tick
 	(_lv.get_node(e) as Enemy).state_machine.transition_to(&"Idle")
 	# Bắt lửa ở ~0.16 s sau khi bấm; tick ở +1.5 s
 	await _wait(1.15)
-	_check(_hp(e) == hp - 2, "TC1: giây 1.5 kể từ bắt lửa mất thêm 1 máu (%d -> %d)" % [hp, _hp(e)])
+	_check(_hp(e) == hp - 2 * DamageInfo.BASE_HIT, "TC1: giây 1.5 kể từ bắt lửa mất thêm 1 máu (%d -> %d)" % [hp, _hp(e)])
 	_check(_state(e) == "Idle", "TC1: tick cháy không làm khựng (state %s)" % _state(e))
 	await _wait(0.5)
 	_check(not _burn(e).is_burning(), "TC1: hết 2 s thì tắt")

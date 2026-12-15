@@ -14,6 +14,7 @@ signal finished
 @export var focus_targets: Dictionary[StringName, NodePath] = {
 	&"health": ^"HUD/GameHud/HealthPanel",
 	&"energy": ^"HUD/EnergyBar",
+	&"soul_jade": ^"HUD/CurrencyCounter",
 }
 @export var frame_padding: float = 12.0
 ## Khoảng cách từ khung tới ô chữ
@@ -21,6 +22,11 @@ signal finished
 @export var screen_margin: float = 16.0
 @export var pulse_time: float = 0.45
 @export var fade_time: float = 0.15
+## Vừa mở thì chưa nhận phím trong chừng này giây: người chơi còn đang bấm đánh / nhảy sẽ tắt mất mà không kịp thấy
+@export_range(0.0, 3.0, 0.05) var input_guard_time: float = 0.6
+## Khung sáng thu từ cỡ này về đúng phần HUD, kéo mắt người chơi tới đó
+@export_range(1.0, 10.0, 0.1) var frame_zoom_from: float = 5.0
+@export_range(0.05, 2.0, 0.01) var frame_zoom_time: float = 0.45
 @export_group("Giấy mực")
 @export var skin: UiSkin = preload("res://resources/ui/skins/ink_night.tres")
 ## Cỡ vệt bút chỉ từ ô chữ sang khung (px)
@@ -34,6 +40,8 @@ var _focus_rect: Rect2
 var _paused_by_me: bool = false
 var _pulse: Tween
 var _strokes: Tween
+var _zoom: Tween
+var _opened_at: int = 0
 
 @onready var _root: Control = $Root
 @onready var _dims: Array[ColorRect] = [$Root/DimTop, $Root/DimBottom, $Root/DimLeft, $Root/DimRight]
@@ -52,7 +60,7 @@ func _ready() -> void:
 	_root.theme = skin.panel_theme(true)
 	_title.add_theme_color_override(&"font_color", skin.light)
 	_body.add_theme_color_override(&"font_color", skin.light)
-	_ok.pressed.connect(confirm)
+	_ok.pressed.connect(_confirm_from_input)
 	var zone := _find_zone()
 	if zone:
 		zone.player_spawned.connect(func(player: Player) -> void: _player = player)
@@ -68,7 +76,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Phím F (tương tác) cũng đóng được như bảng hướng dẫn chung; Enter / Space do nút đang chọn lo
 	if visible and event.is_action_pressed(&"interact") and not event.is_echo():
 		get_viewport().set_input_as_handled()
-		confirm()
+		_confirm_from_input()
 
 
 func start() -> void:
@@ -81,6 +89,7 @@ func start() -> void:
 	show()
 	create_tween().tween_property(_root, ^"modulate:a", 1.0, fade_time)
 	_index = -1
+	_opened_at = Time.get_ticks_msec()
 	_next()
 
 
@@ -106,6 +115,11 @@ func confirm() -> void:
 		_next()
 
 
+func _confirm_from_input() -> void:
+	if Time.get_ticks_msec() - _opened_at >= roundi(input_guard_time * 1000.0):
+		confirm()
+
+
 func _next() -> void:
 	_index += 1
 	if _index >= steps.size():
@@ -126,6 +140,8 @@ func _close() -> void:
 		_pulse.kill()
 	if _strokes:
 		_strokes.kill()
+	if _zoom:
+		_zoom.kill()
 	hide()
 	_index = -1
 	if _paused_by_me:
@@ -162,7 +178,13 @@ func _layout(target_rect: Rect2) -> void:
 	_play_strokes()
 	if _pulse:
 		_pulse.kill()
+	if _zoom:
+		_zoom.kill()
 	if _frame.visible:
+		_frame.pivot_offset = _frame.size * 0.5
+		_frame.scale = Vector2.ONE * frame_zoom_from
+		_zoom = create_tween()
+		_zoom.tween_property(_frame, ^"scale", Vector2.ONE, frame_zoom_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		_pulse = create_tween().set_loops()
 		_pulse.tween_property(_frame, ^"modulate:a", 0.35, pulse_time).set_trans(Tween.TRANS_SINE)
 		_pulse.tween_property(_frame, ^"modulate:a", 1.0, pulse_time).set_trans(Tween.TRANS_SINE)

@@ -518,7 +518,7 @@ func _t_no_skill_data() -> void:
 	_check("Attack" in seen, "vẫn cắn được")
 	# Bị đánh chết bằng sát thương thường
 	var hp := spider.get_node("HealthComponent") as HealthComponent
-	spider.hurtbox.receive_hit(DamageInfo.new(999, DamageInfo.Type.PHYSICAL, Vector3.ZERO, _player))
+	spider.hurtbox.receive_hit(DamageInfo.new(999999, DamageInfo.Type.PHYSICAL, Vector3.ZERO, _player))
 	await _seconds(0.3)
 	_check(hp.is_dead(), "nhện hết máu thì chết")
 
@@ -530,7 +530,7 @@ func _t_death_midair() -> void:
 	var bolt := spider.shoot_web(spider.web_aim_direction())
 	await _frames(10)
 	_check(bolt.is_flying(), "đạn đang bay")
-	spider.hurtbox.receive_hit(DamageInfo.new(999, DamageInfo.Type.PHYSICAL, Vector3.ZERO, _player))
+	spider.hurtbox.receive_hit(DamageInfo.new(999999, DamageInfo.Type.PHYSICAL, Vector3.ZERO, _player))
 	await _seconds(1.0)
 	_check(not bolt.is_flying(), "nhện chết: đạn tơ đang bay tan")
 	_check(_patches().is_empty() and not _entangled(), "nhện chết: không tạo tơ, player không dính")

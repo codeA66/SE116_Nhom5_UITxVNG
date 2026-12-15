@@ -16,7 +16,7 @@ const SurfaceProbe := preload("res://objects/ice_hazards/_base/floor_surface_pro
 	set(value):
 		wave_direction = value
 		_update_dir()
-@export_range(1, 10) var wave_damage: int = 1
+@export_range(1, 1000) var wave_damage: int = 100
 @export_range(0.0, 20.0, 0.5) var wave_knockback: float = 4.5
 @export var patch_size: Vector3 = Vector3(3.5, 2.0, 3.5)
 @export_range(0.1, 20.0, 0.1) var patch_duration: float = 3.5

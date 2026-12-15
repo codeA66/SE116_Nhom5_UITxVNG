@@ -318,11 +318,14 @@ func can_afford(id: StringName, amount: int) -> bool:
 	return amount >= 0 and get_currency(id) >= amount
 
 
-## Cộng tiền. Không phát progress_changed: nhặt tiền liên tục không cần cổng / trận kiểm tra lại
+## Cộng tiền. Không phát progress_changed: nhặt tiền liên tục không cần cổng / trận kiểm tra lại.
+## Cộng luôn vào bản chụp checkpoint để chết không mất. spend_currency thì không trừ ở đó: chết làm cửa / phí đã trả
+## quay về chưa trả nên tiền phí cũng được hoàn. Nguồn chỉ rơi một lần (rương, boss) phải hỏi claim_once
 func add_currency(id: StringName, amount: int) -> void:
 	if not _is_valid_currency_call(id, amount) or amount == 0:
 		return
 	progress.currencies[id] = get_currency(id) + amount
+	_committed.currencies[id] = _committed.currencies.get(id, 0) + amount
 	currency_changed.emit(id, progress.currencies[id])
 
 
@@ -586,6 +589,18 @@ func set_flag_permanent(id: StringName) -> void:
 		return
 	_committed.flags[id] = true
 	set_flag(id)
+
+
+## Phần thưởng chỉ nhận một lần, kể cả khi chết làm rương / boss quay về chưa mở / chưa thắng.
+## true = lần đầu (đã ghi nhận); id trống = không giới hạn, luôn true
+func claim_once(id: StringName) -> bool:
+	if id.is_empty():
+		return true
+	var flag := StringName("claimed." + String(id))
+	if has_flag(flag):
+		return false
+	set_flag_permanent(flag)
+	return true
 
 
 ## Giữ cho code cũ: giờ mọi cờ đều chỉ được ghi file khi chạm checkpoint, nên giống hệt set_flag

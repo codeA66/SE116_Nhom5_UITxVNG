@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://objects/core/checkpoint/spirit_summon/spirit_summon.tscn" id="9_summon"]
 [ext_resource type="Script" path="res://objects/core/checkpoint/checkpoint.gd" id="1_cp"]
 [ext_resource type="Script" path="res://objects/core/spawn_point/spawn_point.gd" id="2_spawn"]
 
@@ -24,3 +25,5 @@ shape = SubResource("SphereShape3D_trigger")
 
 [node name="Spawn" type="Marker3D" parent="."]
 script = ExtResource("2_spawn")
+
+[node name="SpiritSummon" parent="." instance=ExtResource("9_summon")]

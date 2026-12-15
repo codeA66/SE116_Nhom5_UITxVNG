@@ -129,8 +129,8 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 	var wait_for_player: bool = zone_path == START_ZONE and prefetched and _player_scene_requested
 	if wait_for_player:
 		prefetch_done = prefetch_done and ResourceLoader.load_threaded_get_status(PLAYER_SCENE_PATH) == ResourceLoader.THREAD_LOAD_LOADED
-	# Giữ tranh cả lúc dựng Hub và warmup shader, kể cả khi đọc file đã xong.
-	var illustrated: bool = (story != null or not prefetch_done) and _loading_screen.supports_zone(zone_path)
+	# Tranh truyện tự làm nền tải kể cả khi khu đầu chưa có tranh riêng.
+	var illustrated: bool = story != null or (not prefetch_done and _loading_screen.supports_zone(zone_path))
 	var threaded: bool = illustrated or prefetched
 	var packed: PackedScene
 	var request_error: Error = OK if prefetched else ERR_UNAVAILABLE

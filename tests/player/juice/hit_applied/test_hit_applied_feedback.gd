@@ -108,7 +108,7 @@ func _make_target(at: Vector3) -> HurtboxComponent:
 	shape.position.y = 0.8
 	target.add_child(shape)
 	var health := HealthComponent.new()
-	health.max_health = 20
+	health.max_health = 2000
 	target.add_child(health)
 	target.health = health
 	add_child(target)

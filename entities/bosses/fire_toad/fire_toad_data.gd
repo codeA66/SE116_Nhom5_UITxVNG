@@ -2,7 +2,7 @@ class_name FireToadData
 extends Resource
 ## Thông số Ếch Hoả Vương (boss cuối map Lửa): máu, các mốc phase và hai bộ skill (bình thường / cuồng loạn).
 
-@export var max_health: int = 40
+@export var max_health: int = 4000
 
 @export_group("Skill")
 @export var normal: FireToadSkills

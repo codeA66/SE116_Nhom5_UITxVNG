@@ -51,7 +51,7 @@ func run(zone: ZoneRoot) -> void:
 	for other: Node in zone.get_children():
 		if other is Enemy:
 			other.set_physics_process(false)
-	_target_enemy.health.max_health = 200
+	_target_enemy.health.max_health = 20000
 	_target_enemy.health.heal_full()
 	await _wear([])
 	var hero_base: float = await _run_speed()
@@ -158,13 +158,13 @@ func _combat_combinations() -> void:
 			"TC6 Hỏa Tiễn ghép %s: cung còn truyền lửa" % new_id)
 
 		await _wear([new_id, &"wrath_charm"])
-		var hit: DamageInfo = DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3.ZERO, null)
+		var hit: DamageInfo = DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3.ZERO, null)
 		hit.ignores_invincibility = true
 		hit.staggers = false
 		var hurtbox: HurtboxComponent = _player.get_node(^"HurtboxComponent") as HurtboxComponent
 		var received: bool = hurtbox.receive_hit(hit)
 		var sword: WeaponData = _player.get_weapon()
-		_check(received and _player.get_weapon_damage_bonus(_player.hitbox, sword.combo[0]) == 1,
+		_check(received and _player.get_weapon_damage_bonus(_player.hitbox, sword.combo[0]) == DamageInfo.BASE_HIT,
 			"TC6 Phẫn Nộ ghép %s: trúng đòn vẫn cộng một sát thương kiếm" % new_id)
 		_player.health.heal_full()
 	await _wear([])

@@ -208,7 +208,7 @@ use_external_skeleton = true
 external_skeleton = NodePath("../Model/Visual/Foxy/Foxy_Rig/Skeleton3D")
 
 [node name="HealthComponent" parent="."]
-max_health = 4
+max_health = 3
 
 [node name="EnergyComponent" type="Node" parent="."]
 script = ExtResource("38_energy")

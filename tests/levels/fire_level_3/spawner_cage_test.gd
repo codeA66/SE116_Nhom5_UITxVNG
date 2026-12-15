@@ -146,7 +146,7 @@ func _enemies(c: SpawnerCage) -> Array[Node]:
 
 func _kill(list: Array) -> void:
 	for e: Node in list:
-		(e as Enemy).health.take_damage(9999)
+		(e as Enemy).health.take_damage(999999)
 
 
 func _press(action: StringName) -> void:
