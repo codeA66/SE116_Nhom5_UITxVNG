@@ -130,7 +130,7 @@ func _physics_process(delta: float) -> void:
 				_velocity = to_target.normalized() * step_speed if to_target.length_squared() > 0.0001 else Vector3.UP * step_speed
 				if phase == Phase.FLIGHT and _reflected and to_target.length() <= maxf(step_speed * delta + 0.35, 0.55) and target.hurtbox != null:
 					global_position = aim_point
-					var hit_damage: int = maxi(1, target.hurtbox.health.max_health) if (target is RoofBananaGrunt and target.hurtbox.health != null) else 1
+					var hit_damage: int = maxi(1, target.hurtbox.health.max_health) if (target is RoofBananaGrunt and target.hurtbox.health != null) else DamageInfo.BASE_HIT
 					var info: DamageInfo = DamageInfo.new(hit_damage, _attack.damage_type, _velocity.normalized() * _attack.knockback, null)
 					info.attack = _attack
 					target.hurtbox.receive_hit(info)
@@ -154,7 +154,7 @@ func _physics_process(delta: float) -> void:
 				var hit_damage: int = _attack.damage
 				if _reflected:
 					var hit_owner: Node = hurtbox.get_parent()
-					hit_damage = maxi(1, hurtbox.health.max_health) if (hit_owner is RoofBananaGrunt and hurtbox.health != null) else 1
+					hit_damage = maxi(1, hurtbox.health.max_health) if (hit_owner is RoofBananaGrunt and hurtbox.health != null) else DamageInfo.BASE_HIT
 				var info: DamageInfo = DamageInfo.new(hit_damage, _attack.damage_type, _velocity.normalized() * _attack.knockback, null if _reflected else source)
 				info.attack = _attack
 				hurtbox.receive_hit(info)

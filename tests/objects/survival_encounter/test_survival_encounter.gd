@@ -121,7 +121,7 @@ func _alive(enc: Node3D) -> Array[Enemy]:
 
 func _kill_all(enc: Node3D) -> void:
 	for e in _alive(enc):
-		e.health.take_damage(9999)
+		e.health.take_damage(999999)
 
 
 func _enter(enc: Node3D) -> void:

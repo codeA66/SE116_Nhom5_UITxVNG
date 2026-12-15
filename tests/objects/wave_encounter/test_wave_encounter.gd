@@ -99,7 +99,7 @@ func _enemies_in_tree(enc: Node3D) -> Array[Enemy]:
 
 func _kill_all(enc: Node3D) -> void:
 	for e in _enemies_in_tree(enc):
-		e.health.take_damage(9999)
+		e.health.take_damage(999999)
 
 
 ## Đợi tới khi có đúng count quái sống trong cây (tối đa max_time s); trả về thời gian đã đợi, -1 nếu không tới

@@ -55,7 +55,7 @@ func _run() -> void:
 	_check(fired.size() >= 2, "vẫn phun tiếp theo nhịp %.2f s vào chỗ đang đứng (%d lần)" % [interval, fired.size()])
 	for e: Node in guard_list:
 		if is_instance_valid(e) and not (e as Enemy).is_dead():
-			(e as Enemy).health.take_damage(9999)
+			(e as Enemy).health.take_damage(999999)
 	_player.health.heal_full()
 	# 3. Phòng 10: nay là phòng người chèo đò (boss hổ ở đấu trường riêng, test trong tiger_arena/test_tiger_arena)
 	_check(_level.get_node_or_null("Room10BossFight") == null and _level.get_node_or_null("Room10Keeper") is Npc, "phòng 10: không còn boss, có người chèo đò")

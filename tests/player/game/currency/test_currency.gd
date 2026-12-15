@@ -10,7 +10,7 @@ extends Node
 ## UC5  Gọi sai (số 0, số âm, id rỗng) -> không đổi tiền, không làm hỏng game.
 ## UC6  Nhiều loại tiền (sau này) độc lập nhau; loại chưa có thì là 0.
 ## UC7  Thêm loại tiền mới chỉ cần thêm file .tres CurrencyData, không sửa code.
-## UC8  Chạm checkpoint chốt tiền; chết -> tiền về đúng số lúc chốt (sửa sau khi chốt không lây sang bản chốt).
+## UC8  Chết -> tiền không mất, giữ cả phần nhặt sau checkpoint (sửa sau khi chốt không lây sang bản chốt).
 ## UC9  Lưu / nạp giữ đủ mọi loại tiền; file save hỏng / sửa tay (số âm, chữ) không làm hỏng tiến trình.
 ## UC10 Số tiền rất lớn vẫn cộng / trừ đúng.
 ## UC11 HUD hiện số tiền của đúng loại được gán; loại tiền mới dùng lại cùng bộ đếm (chỉ đổi dữ liệu).
@@ -26,7 +26,7 @@ extends Node
 ## TC5  (UC5)  add 0 / add -4 / spend -1 / add với id rỗng -> tiền không đổi, không phát signal.
 ## TC6  (UC6)  add test_gem 7 -> soul_jade không đổi; get id chưa có = 0.
 ## TC7  (UC7)  soul_jade.tres nạp được, id = soul_jade, có tên hiển thị; CurrencyData mới tạo bằng code dùng được ngay với API.
-## TC8  (UC8)  có X, set_checkpoint, add 10 -> X+10; restore_checkpoint -> X; progress_replaced phát.
+## TC8  (UC8)  có X, set_checkpoint, add 10 -> X+10; restore_checkpoint -> vẫn X+10; progress_replaced phát.
 ##             snapshot() rồi sửa bản gốc -> bản chụp không đổi (từ điển chép riêng).
 ## TC9  (UC9)  to_dict -> JSON -> from_dict giữ đủ 2 loại tiền.
 ##             Dữ liệu sửa tay: số âm -> 0, chữ -> bỏ qua, "currencies" không phải từ điển -> rỗng, không lỗi.
@@ -34,7 +34,7 @@ extends Node
 ## TC10 (UC10) add 2_000_000_000 hai lần -> 4_000_000_000; spend 3_999_999_999 -> còn 1.
 ## TC11 (UC11) Hai bộ đếm (soul_jade, test_gem): add soul_jade -> chỉ bộ soul_jade hiện ra với tổng mới; bộ kia vẫn ẩn, số không đổi.
 ## TC12 (UC12) Mặc định ẩn; add -> hiện ngay với tổng mới; add tiếp giữa chừng -> giữ hiện thêm; hết show_time + fade -> ẩn hẳn.
-##              spend -> hiện với số đã giảm; chết (restore) -> số về số chốt, ẩn ngay.
+##              spend -> hiện với số đã giảm; chết (restore) -> số giữ nguyên, ẩn ngay.
 ## TC13 (UC13) Bộ đếm soul_jade dùng màu của soul_jade.tres; CurrencyData có icon -> bộ đếm hiện icon đó.
 ##             Bộ đếm không gán currency -> vẫn vào cây được, hiện 0, không văng lỗi script.
 
@@ -141,7 +141,7 @@ func _tc8_checkpoint(id: StringName) -> void:
 	_check(GameState.get_currency(id) == before + 10, "TC8: kiếm thêm sau checkpoint")
 	var replaced := _replaced
 	GameState.restore_checkpoint()
-	_check(GameState.get_currency(id) == before, "TC8: chết -> về số lúc chốt (%d)" % GameState.get_currency(id))
+	_check(GameState.get_currency(id) == before + 10, "TC8: chết -> giữ nguyên tiền (%d)" % GameState.get_currency(id))
 	_check(_replaced == replaced + 1, "TC8: progress_replaced phát để HUD cập nhật")
 	var original := PlayerProgress.new()
 	original.currencies[id] = 4
@@ -213,10 +213,10 @@ func _tc12_counter_show() -> void:
 	GameState.spend_currency(SOUL_JADE.id, 2)
 	_check(counter.is_showing() and counter.get_shown_value() == GameState.get_currency(SOUL_JADE.id), "TC12: nộp tiền -> hiện với số đã giảm")
 	GameState.set_checkpoint("res://tests/player/game/currency/test_currency.tscn", &"test")
-	var committed := GameState.get_currency(SOUL_JADE.id)
 	GameState.add_currency(SOUL_JADE.id, 9)
+	var kept := GameState.get_currency(SOUL_JADE.id)
 	GameState.restore_checkpoint()
-	_check(counter.get_shown_value() == committed and not counter.is_showing(), "TC12: chết -> về %d, ẩn ngay (%d)" % [committed, counter.get_shown_value()])
+	_check(counter.get_shown_value() == kept and not counter.is_showing(), "TC12: chết -> giữ %d, ẩn ngay (%d)" % [kept, counter.get_shown_value()])
 	counter.queue_free()
 
 

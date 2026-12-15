@@ -23,7 +23,7 @@ func spawn_target(at: Vector3, invincibility: float = 0.6) -> CharacterBody3D:
 	body.collision_mask = 0
 	var health: HealthComponent = HealthComponent.new()
 	health.name = "HealthComponent"
-	health.max_health = 100
+	health.max_health = 10000
 	body.add_child(health)
 	var hurtbox: HurtboxComponent = HurtboxComponent.new()
 	hurtbox.name = "HurtboxComponent"

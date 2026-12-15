@@ -58,7 +58,7 @@ func _tc1_tc2_windup_keeps_attack() -> void:
 	_hit(enemy)
 	await _frames(1)
 	_check(_state(enemy) == &"DashSlash", "TC1 chém lúc lấy đà không ngắt chiêu (state %s)" % _state(enemy))
-	_check(enemy.health.current_health == hp - 1, "TC1 vẫn mất 1 máu")
+	_check(enemy.health.current_health == hp - DamageInfo.BASE_HIT, "TC1 vẫn mất 1 máu")
 	await _frames(8)
 	var pushed: float = z_before - enemy.global_position.z
 	_check(pushed > 0.02, "TC2 bị đẩy nhẹ ra sau (%.3f m)" % pushed)
@@ -118,7 +118,7 @@ func _tc6_wolf_windup() -> void:
 	_hit(wolf)
 	await _frames(1)
 	_check(_state(wolf) == &"WolfBite", "TC6 sói bị chém lúc lấy đà không ngắt cắn (state %s)" % _state(wolf))
-	_check(wolf.health.current_health == hp - 1, "TC6 sói vẫn mất 1 máu")
+	_check(wolf.health.current_health == hp - DamageInfo.BASE_HIT, "TC6 sói vẫn mất 1 máu")
 	await _wait_until(func() -> bool: return not bites.is_empty(), 30)
 	_check(not bites.is_empty(), "TC6 cú cắn vẫn ra")
 	_clear()
@@ -206,7 +206,7 @@ func _spawn(scene: PackedScene, player_pos: Vector3, player_ghost: bool = false,
 		_add_floor()
 	var enemy := scene.instantiate() as Enemy
 	enemy.data = enemy.data.duplicate()
-	enemy.data.max_health = 50
+	enemy.data.max_health = 5000
 	enemy.data.attack_cooldown = 5.0
 	enemy.data.set(&"attack_armor", armor)
 	if enemy.data.get(&"bite_combo") != null:
@@ -242,7 +242,7 @@ func _add_floor() -> void:
 
 ## Đòn chém của player: 1 máu, đẩy ra xa player (về -Z), nguồn là player để quái biết ai đánh
 func _hit(enemy: Enemy) -> void:
-	var info := DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, -HIT_PUSH), _player)
+	var info := DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, -HIT_PUSH), _player)
 	enemy.hurtbox.receive_hit(info)
 
 

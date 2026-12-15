@@ -208,10 +208,10 @@ func _tier_2_case() -> void:
 func _clear_cage(cage: SpawnerCage) -> void:
 	if cage == null:
 		return
-	(cage.get_node("HealthComponent") as HealthComponent).take_damage(9999)
+	(cage.get_node("HealthComponent") as HealthComponent).take_damage(999999)
 	for e: Node in cage.get_node("Enemies").get_children():
 		if e is Enemy and not (e as Enemy).is_dead():
-			(e as Enemy).health.take_damage(9999)
+			(e as Enemy).health.take_damage(999999)
 
 
 func _room_center(level: Node, zone_path: String) -> Vector3:

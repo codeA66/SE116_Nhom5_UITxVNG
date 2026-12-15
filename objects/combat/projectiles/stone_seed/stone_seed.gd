@@ -78,7 +78,7 @@ func _physics_process(delta: float) -> void:
 	if hurtbox == null and collision.collider is CharacterBody3D:
 		hurtbox = collision.collider.get_node_or_null(^"HurtboxComponent") as HurtboxComponent
 	if hurtbox:
-		hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3.ZERO, self if _reflected else _shooter))
+		hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3.ZERO, self if _reflected else _shooter))
 	finished.emit(self)
 
 

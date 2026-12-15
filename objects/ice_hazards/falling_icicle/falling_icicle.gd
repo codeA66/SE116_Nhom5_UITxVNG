@@ -32,7 +32,7 @@ const SurfaceProbe := preload("res://objects/ice_hazards/_base/floor_surface_pro
 		impact_radius = value
 		if is_node_ready():
 			_sync_ring()
-@export_range(1, 10) var impact_damage: int = 2
+@export_range(1, 1000) var impact_damage: int = 200
 @export_range(0.0, 20.0, 0.5) var impact_knockback: float = 5.0
 ## Điểm rung chấn nhỏ cộng thêm mỗi khi chông băng rơi chạm đất
 @export_range(0.0, 10.0, 0.5) var impact_tremor_points: float = 1.5

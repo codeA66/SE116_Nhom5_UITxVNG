@@ -14,7 +14,7 @@ extends Area3D
 		size = value.max(Vector3.ONE * 0.1)
 		_apply_size()
 ## Máu mất ngay lúc bước vào (luật game: 1)
-@export var enter_damage: int = 1
+@export var enter_damage: int = 100
 ## Khoảng làm mới lửa khi đứng trong vùng (s); nên nhỏ hơn duration của BurnData
 @export_range(0.1, 10.0, 0.05) var refresh_interval: float = 0.5
 ## Kỹ năng / vật phẩm giúp miễn nhiễm (đọc qua body.has_ability). Để trống = ai cũng bị đốt

@@ -6,7 +6,8 @@ const CONTROLLER: PackedScene = preload("res://entities/player/charms/timed_hurt
 
 @export_group("Buff sau khi mất máu")
 @export var stat: StringName = &"weapon_damage_bonus"
-@export_range(0.0, 100.0, 1.0, "or_greater") var bonus: float = 1.0
+## Cộng thẳng vào sát thương; một đòn chuẩn là 100 (DamageInfo.BASE_HIT)
+@export_range(0.0, 1000.0, 1.0, "or_greater") var bonus: float = 100.0
 @export_range(0.0, 60.0, 0.1, "or_greater") var duration: float = 1.5
 
 @export_group("Hình ảnh tùy chọn")

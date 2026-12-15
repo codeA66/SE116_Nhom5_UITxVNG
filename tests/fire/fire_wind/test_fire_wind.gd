@@ -87,7 +87,7 @@ func _setup() -> void:
 		if n is Enemy:
 			n.set_physics_process(false)
 			n.get_node("StateMachine").process_mode = Node.PROCESS_MODE_DISABLED
-			(n.get_node("HealthComponent") as HealthComponent).current_health = 99
+			(n.get_node("HealthComponent") as HealthComponent).current_health = 9900
 	for n: String in ROW + ["Dummy1", "EnemyRow2", "CrateA"]:
 		_home[n] = (_lv.get_node(n) as Node3D).global_position
 	_wind = GameState.get_ability(WindBlastData.ID) as WindBlastData

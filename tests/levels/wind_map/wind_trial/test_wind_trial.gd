@@ -172,7 +172,7 @@ func _run_challenge() -> void:
 				break
 			for enemy: Node in waves[index].get_node(^"Enemies").get_children():
 				if enemy is Enemy and not (enemy as Enemy).is_dead():
-					(enemy as Enemy).health.take_damage(999)
+					(enemy as Enemy).health.take_damage(999999)
 			await get_tree().physics_frame
 			reward_hidden = reward_hidden and (_challenge.is_active() or not (_challenge.get_node(^"RewardCharm") as Node3D).visible)
 		_check(defeated[0] == totals[index], "TC23 đợt %d: xuất hiện và hạ đủ %d/%d quái" % [index + 1, defeated[0], totals[index]])

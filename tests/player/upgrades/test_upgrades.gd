@@ -18,7 +18,7 @@ const SWORD: WeaponData = preload("res://resources/combat/weapons/sword.tres")
 const BOW: BowData = preload("res://resources/combat/weapons/bow.tres")
 const CURRENCY: StringName = &"soul_jade"
 const TEST_JADE: int = 10000
-const DEMO_TARGET_HEALTH: int = 100
+const DEMO_TARGET_HEALTH: int = 10000
 const DEMO_CHARMS: Array[CharmData] = [
 	HEART,
 	preload("res://resources/player/items/charms/swift_slash_charm.tres"),
@@ -128,11 +128,11 @@ func _run() -> void:
 	await _spawn_combat_fixture()
 	# Sát thương cung lấy từ bow.tres để chỉnh cân bằng không làm hỏng test
 	var bow_full: int = BOW.get_shot_damage(1.0)
-	await _check_weapon_detail(1, bow_full)
+	await _check_weapon_detail(100, bow_full)
 	_check_hp()
 	await _check_hits()
 	await _check_keen_eye()
-	await _check_weapon_detail(2, bow_full + 1, true)
+	await _check_weapon_detail(125, bow_full + 25, true)
 	_check_notches()
 	_check_save()
 	_check_bad_data()
@@ -179,7 +179,7 @@ func _spawn_combat_fixture() -> void:
 	_dummy.position = Vector3(8.0, 0.0, 8.0)
 	_combat_fixture.add_child(_dummy)
 	_target_health = _dummy.get_node(^"HealthComponent") as HealthComponent
-	_target_health.set_max_health(100, true)
+	_target_health.set_max_health(10000, true)
 	await _frames(4)
 
 
@@ -200,22 +200,22 @@ func _check_hits() -> void:
 	var bow_cancelled: int = await _shoot(4)
 	_check(_shots_fired == 0 and bow_cancelled == 0, "TC5: thả sớm không phóng tên")
 	var bow_base: int = await _shoot()
-	_check(_shots_fired == 1 and sword_base == 1 and bow_base == BOW.get_shot_damage(1.0),
+	_check(_shots_fired == 1 and sword_base == DamageInfo.BASE_HIT and bow_base == BOW.get_shot_damage(1.0),
 		"TC5: đòn gốc chém/bắn đủ dây trúng thật, HP mất %d/%d" % [sword_base, bow_base])
 	_check(_buy(_data[1]), "TC5: mua một cấp kiếm")
 	var sword_up: int = await _strike()
 	var bow_unchanged: int = await _shoot()
-	_check(sword_up == sword_base + 1 and bow_unchanged == bow_base,
+	_check(sword_up == sword_base + 25 and bow_unchanged == bow_base,
 		"TC5: nâng kiếm chỉ tăng chém, HP mất %d/%d" % [sword_up, bow_unchanged])
 	_check(_buy(_data[2]), "TC5: mua một cấp cung")
 	var bow_up: int = await _shoot()
 	var sword_unchanged: int = await _strike()
-	_check(bow_up == bow_base + 1 and sword_unchanged == sword_up,
+	_check(bow_up == bow_base + 25 and sword_unchanged == sword_up,
 		"TC5: nâng cung chỉ tăng tên, HP mất %d/%d" % [sword_unchanged, bow_up])
-	_player.stats.set_bonus(&"weapon_damage_bonus", &"test_wrath", 1.0)
+	_player.stats.set_bonus(&"weapon_damage_bonus", &"test_wrath", 100.0)
 	var sword_generic: int = await _strike()
 	var bow_generic: int = await _shoot()
-	_check(sword_generic == sword_up + 1 and bow_generic == bow_up + 1, "TC5: bonus chung vẫn cộng vào cả kiếm và cung")
+	_check(sword_generic == sword_up + 100 and bow_generic == bow_up + 100, "TC5: bonus chung vẫn cộng vào cả kiếm và cung")
 	_player.stats.remove_bonus(&"weapon_damage_bonus", &"test_wrath")
 
 
@@ -259,7 +259,7 @@ func _check_keen_eye() -> void:
 		var damage: int = await _shoot(0, budget)
 		var arrows: int = _shots_fired - before
 		var paid: int = budget - _player.energy.current
-		_check(arrows == budget and paid == budget and damage == budget * (BOW.full_damage + 1),
+		_check(arrows == budget and paid == budget and damage == budget * (BOW.full_damage + 25),
 			"TC12: có %d linh lực, phóng %d tên, trừ %d, bia mất %d HP" % [budget, arrows, paid, damage])
 	GameState.unequip_charm(KEEN_EYE.id)
 	GameState.exit_charm_station()
@@ -277,9 +277,9 @@ func _check_weapon_detail(sword_damage: int, bow_damage: int, check_charm: bool 
 	if check_charm:
 		bow.grab_focus()
 		var displayed_damage: Label = inventory.get_node(^"Body/Columns/Detail/Featured/Overview/Value") as Label
-		_player.stats.set_bonus(&"weapon_damage_bonus", &"test_inventory_wrath", 1.0)
-		_check(sword.get_detail().stats[0]["value"] == str(sword_damage + 1)
-			and displayed_damage.text == str(bow_damage + 1), "TC10: buff đang có cập nhật cả hai vũ khí và dòng đang hiện")
+		_player.stats.set_bonus(&"weapon_damage_bonus", &"test_inventory_wrath", 100.0)
+		_check(sword.get_detail().stats[0]["value"] == str(sword_damage + 100)
+			and displayed_damage.text == str(bow_damage + 100), "TC10: buff đang có cập nhật cả hai vũ khí và dòng đang hiện")
 		_player.stats.remove_bonus(&"weapon_damage_bonus", &"test_inventory_wrath")
 		_check(displayed_damage.text == str(bow_damage), "TC10: dòng đang hiện cập nhật khi buff hết")
 	inventory.close()
@@ -302,7 +302,7 @@ func _check_save() -> void:
 	_check(saved != null and saved.currencies.get(CURRENCY, 0) == jade, "TC7: số dư lúc mua có trên đĩa")
 	GameState.add_currency(CURRENCY, 99)
 	GameState.restore_checkpoint()
-	_check(_balance() == jade and _level(_data[0]) == 1, "TC7: hồi sinh giữ giao dịch đã chốt")
+	_check(_balance() == jade + 99 and _level(_data[0]) == 1, "TC7: hồi sinh giữ giao dịch đã chốt và Ngọc Hồn nhặt sau đó")
 	var max_hp: int = _player.health.max_health
 	GameState.replace_progress(PlayerProgress.new())
 	_check(SaveManager.load_game(), "TC7: đọc được file save đã ghi")

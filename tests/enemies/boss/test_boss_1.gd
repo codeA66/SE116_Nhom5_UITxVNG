@@ -104,16 +104,16 @@ func _test_shared_hitbox() -> void:
 	var hurtbox: HurtboxComponent = target.get_node("HurtboxComponent") as HurtboxComponent
 	var health: HealthComponent = target.get_node("HealthComponent") as HealthComponent
 	var attack: AttackData = AttackData.new()
-	attack.damage = 3
+	attack.damage = 300
 	hitbox.hit_applied.connect(_on_applied)
 	_applied = 0
 	hurtbox.set_invincible(0.05)
 	hitbox.activate(attack)
-	_check(not hitbox.try_hit(hurtbox) and _applied == 0 and health.current_health == 100, "Đòn bị i-frame chặn không phát hit_applied")
+	_check(not hitbox.try_hit(hurtbox) and _applied == 0 and health.current_health == 10000, "Đòn bị i-frame chặn không phát hit_applied")
 	hitbox.deactivate()
 	await get_tree().create_timer(0.1).timeout
 	hitbox.activate(attack)
-	_check(hitbox.try_hit(hurtbox) and _applied == 1 and health.current_health == 97, "Hitbox thường giữ sát thương và i-frame")
+	_check(hitbox.try_hit(hurtbox) and _applied == 1 and health.current_health == 9700, "Hitbox thường giữ sát thương và i-frame")
 	_check(not hitbox.try_hit(hurtbox) and _applied == 1, "Mỗi mục tiêu chỉ trúng một lần")
 	hitbox.free()
 	target.free()
@@ -136,7 +136,7 @@ func _test_auto_magma() -> void:
 	spike.lifetime = 0.4
 	add_child(spike)
 	var attack: AttackData = AttackData.new()
-	attack.damage = 1
+	attack.damage = 100
 	spike.start(attack, Vector3(70, 0, 0), Vector3.BACK)
 	await get_tree().create_timer(0.5).timeout
 	_check(not spike.running and not spike.hitbox.is_active(), "Magma tự dựng collider kết thúc an toàn")
@@ -186,14 +186,14 @@ func _test_moveset_damage() -> void:
 		boss.target_player = target
 		boss.spawn_fireball()
 		await get_tree().create_timer(0.8).timeout
-		_check(100 - health.current_health == factor, "Cầu lửa chạm player có hệ số phase " + str(phase))
+		_check(10000 - health.current_health == factor * DamageInfo.BASE_HIT, "Cầu lửa chạm player có hệ số phase " + str(phase))
 		(boss.get_node("FireballPool") as ObjectPool).release_all()
 		health.heal_full()
 		target.position = Vector3(0, 0, 3.5)
 		await get_tree().physics_frame
 		boss.trigger_ground_slam()
 		await get_tree().create_timer(0.7).timeout
-		_check(100 - health.current_health == boss.shockwave_data.damage, "Sóng dậm chạm thật phase " + str(phase))
+		_check(10000 - health.current_health == boss.shockwave_data.damage, "Sóng dậm chạm thật phase " + str(phase))
 		boss.shockwave.stop()
 		health.heal_full()
 		hurtbox.invincibility_time = 0.6
@@ -201,7 +201,7 @@ func _test_moveset_damage() -> void:
 		await get_tree().physics_frame
 		boss.trigger_magma_stomp()
 		await get_tree().create_timer(0.2).timeout
-		_check(100 - health.current_health == boss.magma_attack_data.damage, "Magma chạm thật phase " + str(phase))
+		_check(10000 - health.current_health == boss.magma_attack_data.damage, "Magma chạm thật phase " + str(phase))
 		_check(target.velocity.y > 0.0 and hurtbox.is_invincible(), "Hất tung vẫn hoạt động sau khi cấp i-frame")
 		boss.radial_magma_hazard.cancel()
 		boss.free()
@@ -252,7 +252,7 @@ func _test_fast_fireball() -> void:
 		await get_tree().create_timer(0.1).timeout
 		print("FAST_FIREBALL wall=", with_wall, " active=", pool.get_active_count(), " hp=", health.current_health)
 		_check(pool.get_active_count() == 0, "Đạn nhanh không xuyên qua player/tường mỏng")
-		_check(health.current_health == (100 if with_wall else 99), "Tường chặn sát thương đạn nhanh")
+		_check(health.current_health == (10000 if with_wall else 9900), "Tường chặn sát thương đạn nhanh")
 		boss.free()
 		target.free()
 		if wall:

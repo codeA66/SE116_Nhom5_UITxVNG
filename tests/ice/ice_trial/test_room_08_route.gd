@@ -78,7 +78,7 @@ func _run() -> void:
 			alive += 1
 			var local := room8.to_local(e.global_position)
 			on_island = on_island and absf(local.x) < 11.5 and absf(local.z) < 11.5 and local.y > 2.0
-			e.health.take_damage(9999)
+			e.health.take_damage(999999)
 		peak = maxi(peak, alive)
 		await _secs(0.5)
 		t += 0.5

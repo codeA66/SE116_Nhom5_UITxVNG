@@ -28,13 +28,13 @@ const ID := &"wind_tornado"
 @export_group("Contact")
 ## Quái vào trong bán kính này bị lốc quẹt trúng (mỗi con một lần mỗi cơn lốc)
 @export var contact_radius: float = 1.3
-@export var contact_damage: int = 1
+@export var contact_damage: int = 100
 ## Vật không phải quái (thuyền, cối xay, đạn...) bị lốc đẩy một lần theo hướng lốc chạy, như cú Thổi gió
 @export var object_push_speed: float = 12.0
 
 @export_group("Burst")
 @export var burst_radius: float = 3.5
-@export var burst_damage: int = 1
+@export var burst_damage: int = 100
 ## Vận tốc hất văng ra khỏi tâm khi nổ (m/s)
 @export var burst_push_speed: float = 14.0
 ## Giữ node sau khi nổ để phần hình tan hết rồi mới trả về pool

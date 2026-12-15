@@ -43,14 +43,14 @@ extends Resource
 
 @export_group("Độ bền")
 ## Máu của tượng (số đòn đánh thường để vỡ, kiếm player gây 1)
-@export_range(1, 100) var max_health: int = 6
+@export_range(1, 10000) var max_health: int = 600
 ## Nháy trắng khi bị đánh (s)
 @export_range(0.0, 1.0, 0.01) var hit_flash_time: float = 0.1
 ## Thời gian tượng sụp xuống khi vỡ (s)
 @export_range(0.0, 3.0, 0.05) var crumble_time: float = 0.6
 
 @export_group("Sát thương")
-@export var damage: int = 1
+@export var damage: int = 100
 @export var damage_type: DamageInfo.Type = DamageInfo.Type.FIRE
 @export var knockback: float = 8.0
 @export_range(0.0, 1.0) var shake_trauma: float = 0.2

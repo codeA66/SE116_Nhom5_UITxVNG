@@ -64,7 +64,7 @@ func _case(label: String, settings: Dictionary) -> void:
 	var original_marker: Vector3 = boss.get_node("Model/FireballSpawn").position
 	_check((boss.get_node("Model/FireballSpawn") as Node3D).global_position.is_equal_approx(original_marker * size.multiplier), "Điểm phóng theo kích thước boss")
 	var health: HealthComponent = HealthComponent.new()
-	health.max_health = 20
+	health.max_health = 2000
 	add_child(health)
 	var target: HurtboxComponent = HurtboxComponent.new()
 	target.health = health
@@ -163,7 +163,7 @@ func _case(label: String, settings: Dictionary) -> void:
 		_check(boss.global_position.distance_to(expected) < 0.05, "Đi đúng quãng đường và hướng đã khóa " + label)
 		_check(absf(_started_at - charge.data.warning_duration) < 0.06, "Cảnh báo đủ thời gian " + label)
 		_check(_hit_count == (0 if dodged else 1), "Số lần trúng thật " + label)
-		_check(health.current_health == 20 - (0 if dodged else charge.data.attack.damage * boss.get_damage_multiplier()), "Sát thương thật " + label)
+		_check(health.current_health == 2000 - (0 if dodged else charge.data.attack.damage * boss.get_damage_multiplier()), "Sát thương thật " + label)
 		if not dodged:
 			_check(_last_impulse.normalized().dot(charge.get_locked_direction()) > 0.999, "Đẩy đúng hướng kể cả khi quét đã vượt player " + label)
 		_check(controller.get_cooldown_remaining() <= charge.data.get_cooldown(boss.current_phase), "Cooldown đúng phase")
@@ -230,7 +230,7 @@ func _test_fireball() -> void:
 		size.multiplier = value
 		_check(shot.global_basis.get_scale().is_equal_approx(Vector3.ONE * value), "Debug kích thước cầu lửa " + str(value))
 	var health: HealthComponent = HealthComponent.new()
-	health.max_health = 10
+	health.max_health = 1000
 	add_child(health)
 	var target: HurtboxComponent = HurtboxComponent.new()
 	target.health = health
@@ -245,10 +245,10 @@ func _test_fireball() -> void:
 	target.position.y = 1.2
 	shot.launch(Vector3(0.55, 1.2, 4), Vector3.FORWARD, boss)
 	var hit_elapsed: float = 0.0
-	while hit_elapsed < 0.7 and health.current_health == 10:
+	while hit_elapsed < 0.7 and health.current_health == 1000:
 		await get_tree().physics_frame
 		hit_elapsed += get_physics_process_delta_time()
-	_check(health.current_health == 9, "Vùng va chạm cầu lửa thực sự rộng hơn ở mép 0,55 m")
+	_check(health.current_health == 900, "Vùng va chạm cầu lửa thực sự rộng hơn ở mép 0,55 m")
 	pool.release(shot)
 	target.queue_free()
 	health.queue_free()

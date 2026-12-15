@@ -158,7 +158,7 @@ func _fight(room: String, waves: int, enc_name: String = "Encounter", has_barrie
 		_player.health.heal_full()
 		for e: Enemy in _enemies_under(enc):
 			if not e.is_dead():
-				e.health.take_damage(9999)
+				e.health.take_damage(999999)
 		await _secs(0.4)
 		t += 0.4
 	_check(cleared[0] and GameState.has_flag(enc.persistent_id), "%s: hạ hết quái, thắng trận (cờ %s)" % [room, enc.persistent_id])

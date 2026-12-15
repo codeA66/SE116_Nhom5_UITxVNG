@@ -54,12 +54,12 @@ func _run() -> void:
 	_check(spiders.all(func(sp: FireSpider) -> bool: return sp.target == _player), "cả hai nhện nhắm player")
 	await _frames(40)
 	await _capture("room2_spider_fight.png")
-	spiders[0].health.take_damage(9999)
+	spiders[0].health.take_damage(999999)
 	await _frames(30)
 	_check(spiders[0].is_dead() and not spiders[1].is_dead() and not GameState.has_flag(encounter.persistent_id), "hạ một nhện: trận chưa xong, chưa đặt cờ")
 	_check(not gates[0].is_open and not gates[1].is_open, "chưa hạ hết nhện: cổng tây vẫn đóng")
 	# 4. Hạ nốt con còn lại
-	spiders[1].health.take_damage(9999)
+	spiders[1].health.take_damage(999999)
 	await _frames(150)
 	_check(GameState.has_flag(encounter.persistent_id), "hạ hết nhện: lưu cờ %s" % encounter.persistent_id)
 	var drop: KeyDrop = _level.get_node("Room2/WestKeyDrop") as KeyDrop

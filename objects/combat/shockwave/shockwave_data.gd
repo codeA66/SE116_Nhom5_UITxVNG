@@ -3,7 +3,7 @@ extends Resource
 ## Thông số một sóng kích lan trên mặt đất. Quái / boss khác dùng lại bằng file .tres riêng.
 
 @export_group("Damage")
-@export var damage: int = 1
+@export var damage: int = 100
 @export var damage_type: DamageInfo.Type = DamageInfo.Type.PHYSICAL
 @export var knockback: float = 7.0
 ## Bỏ qua bất tử (dash). Mặc định không: dash xuyên qua sóng được

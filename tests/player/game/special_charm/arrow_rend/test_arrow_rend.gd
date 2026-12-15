@@ -56,7 +56,7 @@ func _run() -> void:
 	var charm: CharmData = GameState.ITEMS.get_charm(REND)
 	_check(charm != null and pickup.get(&"charm") == charm and charm.notch_cost == 3 and charm.rarity.sort_priority == 20,
 		"TC1 Đoạt Tiễn bậc Đặc biệt, 3 ô và có vật nhặt")
-	_check(_health(_dummy).max_health == 100, "TC1 hình nộm cung có đúng 100 máu")
+	_check(_health(_dummy).max_health == 10000, "TC1 hình nộm cung có đúng 10000 máu")
 	for id: StringName in [REND, KEEN, FIRE, WRATH, SONG_TRAM, SKYSTRIKE]:
 		GameState.add_charm(GameState.ITEMS.get_charm(id))
 	GameState.enter_charm_station()
@@ -80,7 +80,7 @@ func _test_normal_target() -> void:
 	_check(loss == _bow_damage() and _active_arrows() == 1, "TC2 cung gây %d máu và ghim một tên vào hình nộm" % _bow_damage())
 	await _stand(_spare, 1.5)
 	loss = await _slash(_spare)
-	_check(loss == 1 and _active_arrows() == 1, "TC2 chém con khác chỉ gây 1 máu và không rút tên")
+	_check(loss == DamageInfo.BASE_HIT and _active_arrows() == 1, "TC2 chém con khác chỉ gây 1 máu và không rút tên")
 	await _frames(24)
 	await _stand(_dummy, 1.5)
 	var hurtbox: HurtboxComponent = _dummy.get_node(^"HurtboxComponent") as HurtboxComponent
@@ -91,7 +91,7 @@ func _test_normal_target() -> void:
 	await _stand(_dummy, 1.6)
 	loss = await _slash(_dummy)
 	await _frames(24)
-	_check(loss == 2 and _active_arrows() == 0, "TC2 kiếm 1 + rút tên 1 = 2 máu, hiệu ứng về pool")
+	_check(loss == 2 * DamageInfo.BASE_HIT and _active_arrows() == 0, "TC2 kiếm 1 + rút tên 1 = 2 máu, hiệu ứng về pool")
 
 
 func _test_boss() -> void:
@@ -108,7 +108,7 @@ func _test_boss() -> void:
 	await _stand(boss, 1.9)
 	var loss: int = await _slash(boss, "05_rut_ten_boss")
 	await _frames(28)
-	_check(loss == 2 and _active_arrows() == 1, "TC3 boss ba tên mất 2 máu: kiếm 1 + rút một cặp 1, còn một tên")
+	_check(loss == 2 * DamageInfo.BASE_HIT and _active_arrows() == 1, "TC3 boss ba tên mất 2 máu: kiếm 1 + rút một cặp 1, còn một tên")
 	await _stand(boss, 5.0)
 	await _shoot(boss, 45)
 	await _stand(boss, 1.9)
@@ -132,7 +132,7 @@ func _test_other_charms() -> void:
 	var full: int = await _slash(_dummy, "02_rut_6_mui")
 	await _frames(30)
 	await _capture("03_sau_khi_rut")
-	_check(full == 7 and _active_arrows() == 0, "TC4 kiếm 1 + rút sáu tên 6 = 7 máu")
+	_check(full == 7 * DamageInfo.BASE_HIT and _active_arrows() == 0, "TC4 kiếm 1 + rút sáu tên 6 = 7 máu")
 	GameState.unequip_charm(KEEN)
 	_check(GameState.equip_charm(FIRE), "TC5 đeo cùng Hỏa Tiễn")
 	await _stand(_dummy, 4.2)
@@ -144,15 +144,15 @@ func _test_other_charms() -> void:
 	GameState.progress.charm_notches = 5
 	_check(GameState.equip_charm(WRATH), "TC6 đeo cùng Phẫn Nộ với tổng 5 ô mở khóa")
 	var player_hurt: HurtboxComponent = _player.get_node(^"HurtboxComponent") as HurtboxComponent
-	var damage: DamageInfo = DamageInfo.new(1)
+	var damage: DamageInfo = DamageInfo.new(DamageInfo.BASE_HIT)
 	damage.staggers = false
 	player_hurt.receive_hit(damage)
 	var wrath_arrow: int = await _shoot(_dummy, 35)
-	_check(wrath_arrow == _bow_damage() + 1 and _active_arrows() == 2, "TC6 Phẫn Nộ +1 sát thương cung nhưng chỉ ghim thêm một tên")
+	_check(wrath_arrow == _bow_damage() + DamageInfo.BASE_HIT and _active_arrows() == 2, "TC6 Phẫn Nộ +1 sát thương cung nhưng chỉ ghim thêm một tên")
 	await _stand(_dummy, 1.6)
 	var wrath_sword: int = await _slash(_dummy)
 	await _frames(26)
-	_check(wrath_sword == 4 and _active_arrows() == 0, "TC6 kiếm 1 + Phẫn Nộ 1 + hai tên 2 = 4 máu")
+	_check(wrath_sword == 4 * DamageInfo.BASE_HIT and _active_arrows() == 0, "TC6 kiếm 1 + Phẫn Nộ 1 + hai tên 2 = 4 máu")
 	GameState.unequip_charm(WRATH)
 	_check(GameState.equip_charm(SONG_TRAM), "TC7 đeo cùng Song Trảm với tổng 5 ô mở khóa")
 	await _stand(_dummy, 4.2)
@@ -163,7 +163,7 @@ func _test_other_charms() -> void:
 	await _stand(_dummy, 1.6)
 	var second: int = await _slash(_dummy)
 	await _frames(22)
-	_check(first == 2 and second == 1 and _active_arrows() == 0,
+	_check(first == 2 * DamageInfo.BASE_HIT and second == DamageInfo.BASE_HIT and _active_arrows() == 0,
 		"TC7 hai lần chém khi đeo Song Trảm mất %d rồi %d máu; chỉ nhát đầu rút tên" % [first, second])
 	GameState.unequip_charm(SONG_TRAM)
 
@@ -181,7 +181,7 @@ func _test_skystrike() -> void:
 	await _stand(_dummy, 1.6)
 	var loss: int = await _slash(_dummy)
 	await _frames(30)
-	_check(loss == 2 and _active_arrows() == 0 and skystrike.get_charge() == 1,
+	_check(loss == 2 * DamageInfo.BASE_HIT and _active_arrows() == 0 and skystrike.get_charge() == 1,
 		"TC8 rút tên gây sát thương và giữ nguyên điểm Thiên Kích")
 	GameState.unequip_charm(SKYSTRIKE)
 

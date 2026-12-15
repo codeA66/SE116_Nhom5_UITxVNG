@@ -96,7 +96,7 @@ func _setup() -> void:
 		var e := _lv.get_node(n) as Enemy
 		e.set_physics_process(false)
 		e.get_node("StateMachine").process_mode = Node.PROCESS_MODE_DISABLED
-		(e.get_node("HealthComponent") as HealthComponent).current_health = 99
+		(e.get_node("HealthComponent") as HealthComponent).current_health = 9900
 		_home[n] = e.global_position
 	_crate_home = (_lv.get_node("CrateA") as Node3D).global_position
 	_check(GameState.get_weapon_in_slot(BOW_SLOT) != null, "setup: sân thử cho sẵn cung")

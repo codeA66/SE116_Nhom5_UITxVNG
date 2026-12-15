@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TutorialData" format=3]
+
+[ext_resource type="Script" path="res://resources/tutorials/tutorial_data.gd" id="1_tut"]
+
+[resource]
+script = ExtResource("1_tut")
+id = &"soul_jade"
+title = "Ngọc Hồn"
+category = "Hệ Thống"
+summary = "Quái ngã xuống để lại Ngọc Hồn, dùng để nâng cấp. Ngã xuống cũng không mất Ngọc Hồn đã nhặt."
+sections = Array[Dictionary]([{
+"heading": "Nhặt Ngọc Hồn",
+"text": "Hạ quái thì Ngọc Hồn tự bay về phía ngươi.",
+"warning": false
+}, {
+"heading": "Không mất khi chết",
+"text": "Ngọc Hồn đã nhặt luôn được giữ lại, kể cả khi ngươi gục ngã.",
+"warning": false
+}])
+order = 9
+hud_focus = &"soul_jade"
+pause_game = true

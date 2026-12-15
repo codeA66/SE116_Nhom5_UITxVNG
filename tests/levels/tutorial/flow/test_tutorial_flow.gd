@@ -22,6 +22,8 @@ extends Node
 
 const DEADLINE_MS: int = 300_000
 
+const FIRST_UPGRADE: UpgradeData = preload("res://resources/player/currency/upgrades/max_health.tres")
+
 var _fails: int = 0
 var _deadline: int
 var _zone: ZoneRoot
@@ -56,6 +58,7 @@ func _run() -> void:
 	var explainer := _zone.get_node(^"HudExplainer") as HudExplainer
 	_check(explainer.is_open() and get_tree().paused and explainer.get_current().id == &"health", "TC13 chọn Học thì giải thích thanh máu, game dừng")
 	_check(not GameState.has_tutorial(&"movement"), "TC13 chưa hiện bài movement khi đang giải thích")
+	await _wait(explainer.input_guard_time + 0.1)
 	explainer.get_ok_button().pressed.emit()
 	await get_tree().process_frame
 	_check(explainer.get_current() != null and explainer.get_current().id == &"energy", "TC13 Đã hiểu thì sang thanh năng lượng")
@@ -169,6 +172,19 @@ func _run() -> void:
 	_kill(_zone.get_node(^"Stage4/Encounter/Enemies/Guard"))
 	_check(await _gate_opens("Stage4"), "TC05 hạ lính thì cổng 4 mở")
 	_player.health.heal_full()
+	# Viên Ngọc Hồn đầu tiên: tối màn, khoanh sáng ô Ngọc Hồn, dừng game tới khi bấm Đã hiểu
+	var first_jade := _zone.get_node(^"FirstJadeExplainer") as HudExplainer
+	await _until(func() -> bool: return first_jade.is_open(), 400)
+	var first_counter := _player.get_node(^"HUD/CurrencyCounter") as Control
+	_check(first_jade.is_open() and GameState.has_tutorial(&"soul_jade"), "TC15 nhặt Ngọc Hồn đầu tiên thì mở màn làm nổi")
+	_check(first_jade.get_focus_rect().encloses(first_counter.get_global_rect()), "TC15 khung sáng ôm đúng ô Ngọc Hồn")
+	first_jade.get_ok_button().pressed.emit()
+	_check(first_jade.is_open(), "TC15 bấm nhầm ngay lúc vừa mở thì không bị tắt")
+	await _shot_to("first_jade")
+	await _wait(0.7)
+	first_jade.get_ok_button().pressed.emit()
+	_check(not first_jade.is_open(), "TC15 bấm Đã hiểu thì đóng")
+	await _until(func() -> bool: return not get_tree().paused, 120)
 
 	# TC06
 	await _walk_to(Vector3(0, 0, -48.5))
@@ -228,15 +244,71 @@ func _run() -> void:
 	_check(all_open, "TC08 cổng 1-5 vẫn mở")
 	await _wait(2.5)
 
-	# TC09
+	# TC16: chưa gọi Thỏ Ngọc thì chưa có quái, đi ngang cũng không có trận
 	var encounter := _zone.get_node(^"Stage6/Encounter") as Encounter
-	await _walk_to(Vector3(-1.0, 0, -73.0))
-	await _until(func() -> bool: return encounter.is_running(), 300)
-	_check(encounter.is_running(), "TC09 bước vào thì trận 2 lính bắt đầu")
-	await _wait(1.0)
+	var objectives := _zone.get_node(^"ObjectiveTrack") as ObjectiveTrack
+	var summon := _zone.get_node(^"Stage6/SpiritSummon") as SpiritSummon
+	var enemies := _zone.get_node(^"Stage6/Encounter/Enemies")
+	await _walk_to(Vector3(-1.0, 0, -76.0))
+	await _wait(0.5)
+	_check(not encounter.is_running() and enemies.get_child_count() == 0, "TC16 chưa gọi Thỏ Ngọc thì chưa có quái")
+	_check(objectives.get_current().name == &"CallSpirit", "TC16 mục tiêu là gọi Thỏ Ngọc")
+	await _walk_to(Vector3(-4.1, 0, -68.9))
+	await _press(&"interact")
+	await _wait(0.5)
+	_check(summon.is_busy(), "TC16 gọi được Thỏ Ngọc")
+	await _talk_through(summon)
+	await _until(func() -> bool: return modal.is_open(), 300)
+	_check(modal.is_open() and GameState.has_tutorial(&"jade_spirit"), "TC16 Thỏ tan thì hiện bảng giải thích")
+	_check(GameState.get_upgrade_level(FIRST_UPGRADE) == 0, "TC16 lần gọi đầu chỉ hướng dẫn")
+	modal.close()
+	await _until(func() -> bool: return not get_tree().paused, 120)
+
+	# TC09
+	await _until(func() -> bool: return enemies.get_child_count() >= 2, 300)
+	_check(encounter.is_running() and enemies.has_node(^"GuardA") and enemies.has_node(^"GuardB"), "TC09 Thỏ tan thì 2 lính xuất hiện")
+	_check(objectives.get_current().name == &"BeatGuards", "TC09 mục tiêu là hạ 2 lính")
+	_check(not summon.get_node(^"InteractableComponent").can_interact(_player), "TC16 đang đánh thì không gọi được Thỏ")
+	await _wait(0.5)
 	_kill(_zone.get_node(^"Stage6/Encounter/Enemies/GuardA"))
 	_kill(_zone.get_node(^"Stage6/Encounter/Enemies/GuardB"))
-	_check(await _gate_opens("Stage6"), "TC09 hạ 2 lính thì cổng cuối mở")
+	await _wait(1.5)
+	_check(not (_zone.get_node(^"Stage6/Gate") as StoneGate).is_open, "TC17 hạ 2 lính mà chưa nâng cấp thì cổng cuối còn đóng")
+
+	# TC17: thắng thì có tiền, gọi Thỏ lần nữa để nâng cấp đầu tiên
+	await _until(func() -> bool: return GameState.get_currency(&"soul_jade") >= 50, 600)
+	_check(GameState.get_currency(&"soul_jade") >= 50, "TC17 thắng trận đủ Ngọc Hồn cho một món (%d)" % GameState.get_currency(&"soul_jade"))
+	# TC18: đủ tiền thì tối màn, khoanh sáng ô Ngọc Hồn
+	var jade_explainer := _zone.get_node(^"JadeExplainer") as HudExplainer
+	var counter := _player.get_node(^"HUD/CurrencyCounter") as CurrencyCounter
+	await _until(func() -> bool: return jade_explainer.is_open(), 300)
+	_check(jade_explainer.is_open() and get_tree().paused, "TC18 nhận đủ Ngọc Hồn thì mở màn làm nổi và dừng game")
+	_check(jade_explainer.get_focus_rect().encloses(counter.get_global_rect()) and counter.get_global_rect().has_area(), "TC18 khung sáng ôm đúng ô Ngọc Hồn")
+	_check(counter.get_displayed_value() == GameState.get_currency(&"soul_jade"), "TC18 số trên ô đã đếm xong")
+	await _wait(0.6)
+	await _shot_to("jade_ready")
+	jade_explainer.confirm()
+	await _frames(2)
+	_check(not jade_explainer.is_open() and not get_tree().paused, "TC18 bấm Đã hiểu thì chơi tiếp")
+	_check(objectives.get_current().name == &"FirstUpgrade", "TC17 mục tiêu là gọi Thỏ để nâng cấp")
+	await _walk_to(Vector3(-4.1, 0, -68.9))
+	await _press(&"interact")
+	await _wait(0.5)
+	var service := summon.get_spirit().get_node(^"UpgradeService")
+	for step in 20:
+		if service.get_child_count() > 0 and (service.get_child(0) as UpgradeMenu).visible:
+			break
+		await _press_event(&"interact")
+		await _wait(0.2)
+	_check(service.get_child_count() > 0 and (service.get_child(0) as UpgradeMenu).visible, "TC17 Thỏ mở màn nâng cấp")
+	_check(GameState.buy_upgrade(FIRST_UPGRADE), "TC17 luyện được món đầu tiên")
+	if service.get_child_count() > 0:
+		(service.get_child(0) as UpgradeMenu).close()
+	await _wait(0.3)
+	await _talk_through(summon)
+	_check(await _gate_opens("Stage6"), "TC17 nâng cấp xong thì cổng cuối mở")
+	_check(objectives.get_current().name == &"Leave", "TC17 nâng cấp xong thì mục tiêu là rời khu")
+	await _wait(1.0)
 	await _walk_to(Vector3(0, 0, -80.5))
 	await _walk_to(Vector3(0, 0, -84.0))
 	_check((_zone.get_node(^"ExitRift") as Node3D).visible, "TC09 cổng vết nứt cuối khu đang hiện")
@@ -244,6 +316,12 @@ func _run() -> void:
 	_check(await _wait_zone(SceneManager.START_ZONE), "TC09 đi vào lối ra thì sang Hub")
 	_check(GameState.get_weapon_in_slot(WeaponData.Slot.SWORD) != null and GameState.get_weapon_in_slot(WeaponData.Slot.BOW) != null, "TC09 vào Hub với kiếm + cung")
 	_check(GameState.has_flag(&"tutorial.done"), "TC09 có cờ tutorial.done")
+	_check(GameState.get_upgrade_level(FIRST_UPGRADE) == 1 and GameState.get_currency(&"soul_jade") == 0, "TC17 vào Hub giữ nâng cấp đầu tiên, không mang tiền thừa")
+	var hub_player: Player = null
+	for body: Node in get_tree().current_scene.find_children("*", "CharacterBody3D", true, false):
+		if body is Player:
+			hub_player = body as Player
+	_check(hub_player != null and hub_player.health.max_health == 4 and hub_player.health.current_health == 4, "TC17 ban đầu 3 máu, luyện xong sang Hub có 4 và đầy máu")
 	_finish()
 
 
@@ -256,6 +334,36 @@ func _finish() -> void:
 
 
 # ---------- thao tác ----------
+
+## Chụp màn hình khi chạy có cửa sổ và có tham số --capture-dir=
+func _shot_to(shot: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--capture-dir="):
+			await _wait(0.12)
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(arg.trim_prefix("--capture-dir=").path_join(shot + ".png"))
+
+
+## Bấm qua hết lời thoại tới khi buổi nói chuyện kết thúc
+func _talk_through(summon: SpiritSummon) -> void:
+	for step in 40:
+		if summon.get_spirit() == null or not summon.get_spirit().is_busy():
+			return
+		await _press_event(&"interact")
+		await _wait(0.2)
+
+
+## Hộp thoại nhận InputEvent, Input.action_press() không tạo ra event nên không lật được lời thoại
+func _press_event(action: StringName) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await _frames(2)
+
 
 func _walk_to(point: Vector3, tolerance: float = 0.5, max_seconds: float = 10.0, must_arrive: bool = true) -> void:
 	var end := Time.get_ticks_msec() + int(max_seconds * 1000.0)

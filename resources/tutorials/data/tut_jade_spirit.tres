@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="TutorialData" format=3]
+
+[ext_resource type="Script" path="res://resources/tutorials/tutorial_data.gd" id="1_tut"]
+
+[resource]
+script = ExtResource("1_tut")
+id = &"jade_spirit"
+title = "Thỏ Ngọc"
+category = "Hệ Thống"
+summary = "Đứng ở miếu đang sáng và bấm tương tác để gọi Thỏ Ngọc, đổi Ngọc Hồn lấy nâng cấp."
+sections = Array[Dictionary]([{
+"heading": "Gọi ở miếu",
+"text": "Đứng cạnh miếu đang sáng rồi bấm tương tác để gọi Thỏ Ngọc.",
+"warning": false
+}, {
+"heading": "Nâng cấp",
+"text": "Đổi Ngọc Hồn lấy máu tối đa, sát thương kiếm, sát thương cung hoặc ô khắc bùa.",
+"warning": false
+}])
+order = 10
+pause_game = true

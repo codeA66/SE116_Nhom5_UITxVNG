@@ -15,7 +15,7 @@ const ID := &"wind_blast"
 
 @export_group("Damage")
 ## Sát thương cho mỗi mục tiêu có máu trúng gió (luật game: 1); 0 = chỉ đẩy
-@export var damage: int = 1
+@export var damage: int = 100
 
 @export_group("Timing")
 ## Mốc (giây) bắt đầu thổi, khớp với lúc vung tay trong animation

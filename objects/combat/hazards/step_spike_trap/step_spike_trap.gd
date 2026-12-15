@@ -39,7 +39,7 @@ enum Phase { IDLE, WARNING, ACTIVE, COOLDOWN }
 @export_range(0.01, 0.5, 0.01) var rise_time: float = 0.06
 
 @export_group("Sát thương")
-@export var damage: int = 1
+@export var damage: int = 100
 @export var damage_type: DamageInfo.Type = DamageInfo.Type.PHYSICAL
 @export var knockback: float = 5.0
 ## Bỏ qua bất tử của mục tiêu (kể cả dash). Mặc định không: dash qua được là một cách né

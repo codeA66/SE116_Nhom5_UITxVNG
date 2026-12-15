@@ -527,7 +527,7 @@ func _t_death() -> void:
 	_place_player(Vector3(-25, 0, 25), Vector3.FORWARD)
 	var caster := await _spawn_caster(Vector3(-2, 0, -10), null, false)
 	await _frames(90)
-	caster.health.take_damage(99)
+	caster.health.take_damage(9900)
 	await _frames(40)
 	_check(is_instance_valid(caster) and caster.is_on_floor() and caster.global_position.y < 0.02, "chết trên đất: xác rơi xuống đất", "y = %.3f" % caster.global_position.y)
 	await _frames(60)
@@ -535,7 +535,7 @@ func _t_death() -> void:
 	var over_pit := await _spawn_caster(Vector3(9, 2, 10), null, false)
 	await _frames(30)
 	var y_before := over_pit.global_position.y
-	over_pit.health.take_damage(99)
+	over_pit.health.take_damage(9900)
 	await _frames(40)
 	_check(is_instance_valid(over_pit) and over_pit.global_position.y < y_before - 1.0, "chết trên vực: xác rơi", "y %.2f -> %.2f" % [y_before, over_pit.global_position.y])
 	await _frames(60)
@@ -672,7 +672,7 @@ func _t_interrupt() -> void:
 	await _wait_until(func() -> bool: return watcher.first_tick_of("CastOrb") >= 0, 300)
 	await _frames(20)
 	var shots_before := watcher.orbs.size()
-	caster.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3.ZERO, _player))
+	caster.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3.ZERO, _player))
 	await _frames(2)
 	_check(not (caster.get_node("Model/OrbSpawn/ChargeOrb") as Node3D).visible, "bị chém lúc niệm: quả đang niệm bị huỷ")
 	await _frames(55)
@@ -847,7 +847,7 @@ func _t_teleport_triggers() -> void:
 	var watcher := Watcher.new(caster, _now)
 	await _wait_until(func() -> bool: return caster.state_machine.current_state.name == &"KeepDistance", 200)
 	var hit_tick := _tick
-	caster.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3.ZERO, _player))
+	caster.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3.ZERO, _player))
 	await _wait_until(func() -> bool: return watcher.first_tick_of("Teleport", hit_tick) >= 0, 120)
 	var tele_tick := watcher.first_tick_of("Teleport", hit_tick)
 	var names := watcher.state_names()
@@ -1153,7 +1153,7 @@ func _t_extreme_teleport() -> void:
 	var watcher2 := Watcher.new(caster2, _now)
 	await _wait_until(func() -> bool: return caster2.state_machine.current_state.name == &"KeepDistance", 200)
 	var tick := _tick
-	caster2.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3.ZERO, _player))
+	caster2.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3.ZERO, _player))
 	await _frames(100)
 	_check(watcher2.first_tick_of("Teleport", tick) < 0, "teleport_on_hurt = false: bị đánh không dịch chuyển", str(watcher2.state_names()))
 

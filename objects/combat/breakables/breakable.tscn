@@ -102,7 +102,7 @@ shape = SubResource("BodyShape")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("2_health")
-max_health = 3
+max_health = 300
 
 [node name="HurtboxComponent" type="Area3D" parent="." node_paths=PackedStringArray("health")]
 collision_layer = 4

@@ -85,7 +85,7 @@ func _setup() -> void:
 		if n is Enemy:
 			n.set_physics_process(false)
 			n.get_node("StateMachine").process_mode = Node.PROCESS_MODE_DISABLED
-			(n.get_node("HealthComponent") as HealthComponent).current_health = 99
+			(n.get_node("HealthComponent") as HealthComponent).current_health = 9900
 	for n: String in ["Dummy1", "Dummy2", "Enemy", "EnemyRow2", "CrateA"]:
 		_home[n] = (_lv.get_node(n) as Node3D).global_position
 	_check(GameState.get_owned_elements().any(func(e: ElementData) -> bool: return e.id == &"fire"), "setup: có nguyên tố Lửa (đã mở Phun Lửa)")

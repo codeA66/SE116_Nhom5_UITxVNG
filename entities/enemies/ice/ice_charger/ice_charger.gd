@@ -19,7 +19,7 @@ const TremorBus := preload("res://objects/ice_hazards/_base/ice_tremor_bus.gd")
 @export_range(0.0, 1.0, 0.05) var crash_shake_trauma: float = 0.55
 
 @export_group("Enemy Ram")
-@export_range(0, 20) var ram_enemy_damage: int = 2
+@export_range(0, 2000) var ram_enemy_damage: int = 200
 @export_range(0.0, 25.0, 0.5) var ram_enemy_knockback: float = 10.0
 
 var charger_data: Variant

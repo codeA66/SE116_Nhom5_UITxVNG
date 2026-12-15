@@ -11,7 +11,7 @@ extends Node
 ##
 ## ===== TEST CASE =====
 ## TC1 (UC1)   Mới tạo state=0 (INTACT); player bước lên -> ngay lập tức state=1 (CRACKING); sau crack_delay=0.2 s -> state=2 (BROKEN_WATER).
-## TC2 (UC2,3) Trong BROKEN_WATER 0.55 s: player.y >= -0.05, max_speed giảm theo water_speed_scale=0.45, cold_tick giảm máu từ 4 xuống 1 và dừng ở min_health=1.
+## TC2 (UC2,3) Trong BROKEN_WATER 0.55 s: player.y >= -0.05, max_speed giảm theo water_speed_scale=0.45, cold_tick giảm máu từ 4 (test tự đặt) xuống 1 và dừng ở min_health=1.
 ## TC3 (UC4)   Player bước ra -> sau refreeze_delay=0.25 s trở về INTACT, tốc độ khôi phục, bước vào lại kích hoạt vòng 2 thành công.
 ## TC4 (UC5)   Ô chữ nhật 10.0 x 1.5 m tại (0, 0, 10): đầu xa X=4.2 m kích hoạt nứt, ngoài cạnh hẹp Z=12.0 m không kích hoạt.
 
@@ -76,6 +76,8 @@ func _tc1_to_tc3_full_cycles(tile_scene: PackedScene) -> void:
 
 	_check(int(tile.call(&"get_state")) == 0, "TC1: trạng thái ban đầu là INTACT (0)")
 
+	# 4 máu để đếm đủ 3 nhịp lạnh, không phụ thuộc máu khởi đầu của cáo
+	_p.health.max_health = 4
 	_p.health.heal_full()
 	_p.teleport(Vector3(0.0, 0.1, -6.0), Vector3.FORWARD)
 	await _f(3)

@@ -230,7 +230,7 @@ func _t_leap_hit() -> void:
 	var traveled := _flat(t.enemy.global_position, start)
 	_check(traveled > 3.0 and _flat(t.enemy.global_position, t.player.global_position) < 2.0, "leap: đáp sát cáo (bay %.2f m)" % traveled)
 	_check(t.count("player_hurt") == 1, "leap: trúng đúng 1 lần (%d)" % t.count("player_hurt"))
-	_check(t.at("player_hurt_2") != -1, "leap: sát thương 2")
+	_check(t.at("player_hurt_200") != -1, "leap: sát thương 200")
 	await _end(t)
 
 

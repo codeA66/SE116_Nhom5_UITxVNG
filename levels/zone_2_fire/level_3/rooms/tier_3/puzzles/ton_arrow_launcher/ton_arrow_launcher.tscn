@@ -38,7 +38,7 @@ arrow_mesh = SubResource("Bolt")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("health")
-max_health = 3
+max_health = 300
 
 [node name="HurtboxComponent" type="Area3D" parent="." node_paths=PackedStringArray("health")]
 collision_layer = 4

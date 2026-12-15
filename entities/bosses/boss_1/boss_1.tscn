@@ -173,6 +173,7 @@ script = ExtResource("jade_drop")
 health = NodePath("../HealthComponent")
 body = NodePath("..")
 drop_table = ExtResource("jade_loot_boss")
+once_id = &"boss_1.loot"
 
 [node name="ActionSelector" parent="." instance=ExtResource("selector")]
 

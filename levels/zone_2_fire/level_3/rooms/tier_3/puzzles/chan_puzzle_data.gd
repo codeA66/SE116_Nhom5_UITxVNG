@@ -7,7 +7,7 @@ extends Resource
 @export_range(0.05, 10.0, 0.05, "or_greater") var warning_time: float = 1.0
 @export_range(0.05, 5.0, 0.05, "or_greater") var wave_time: float = 0.55
 @export_range(0.05, 15.0, 0.05, "or_greater") var power_time: float = 3.0
-@export_range(1, 10) var wave_damage: int = 1
+@export_range(1, 1000) var wave_damage: int = 100
 
 @export_group("Giao chiến toàn phòng")
 @export_range(0.1, 30.0, 0.05, "or_greater") var combat_cycle_time: float = 2.25
