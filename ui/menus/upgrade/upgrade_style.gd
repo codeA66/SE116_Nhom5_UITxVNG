@@ -17,6 +17,17 @@ extends Resource
 @export_range(0.0, 12.0) var recoil: float = 5.0
 @export_range(0.0, 1.0) var turn_opacity: float = 0.55
 
+@export_group("Chỉ món phải luyện")
+## Một nhịp sáng lên rồi dịu đi (giây)
+@export_range(0.2, 3.0, 0.05) var guide_period: float = 1.1
+@export_range(1.0, 8.0, 0.5) var guide_width: float = 3.0
+## Viền loang ra ngoài tối đa bao nhiêu px lúc sáng nhất
+@export_range(0.0, 16.0, 0.5) var guide_spread: float = 6.0
+## Viền lúc dịu nhất vẫn còn rõ chừng này
+@export_range(0.0, 1.0) var guide_rest: float = 0.45
+## Độ rõ của các món chưa được luyện
+@export_range(0.0, 1.0) var locked_opacity: float = 0.38
+
 @export_group("Nấc luyện và vòng giữ")
 @export_range(12.0, 28.0) var step: float = 19.0
 @export_range(2.0, 6.0) var bead: float = 4.5
@@ -24,6 +35,13 @@ extends Resource
 @export_range(0.0, 1.0) var track_alpha: float = 0.34
 @export_range(12, 22) var key_size: int = 16
 @export_range(0, 16) var key_gap: int = 8
+
+
+## Viền sáng nhịp theo pulse (0..1), vẽ lên item quanh rect
+func draw_guide(item: CanvasItem, rect: Rect2, pulse: float) -> void:
+	var glow: Color = jade.lerp(Color.WHITE, pulse * 0.5)
+	item.draw_rect(rect, Color(glow, lerpf(guide_rest, 1.0, pulse)), false, guide_width)
+	item.draw_rect(rect.grow(guide_spread * pulse), Color(glow, guide_rest * (1.0 - pulse)), false, guide_width)
 
 
 func dark_skin() -> UiSkin:

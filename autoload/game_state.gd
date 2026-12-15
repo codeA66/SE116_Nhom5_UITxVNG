@@ -390,6 +390,23 @@ func buy_upgrade(upgrade: UpgradeData) -> bool:
 	return purchased
 
 
+## Tặng nâng cấp, không tốn Ngọc Hồn (bỏ qua Bãi Tập...). Không mất khi chết vì ghi luôn vào bản chụp checkpoint,
+## vẫn chỉ ghi file khi chạm checkpoint. Đã ở cấp đó hoặc cao hơn thì không đổi
+func grant_upgrade_level(upgrade: UpgradeData, level: int) -> void:
+	if upgrade == null or upgrade.id.is_empty():
+		return
+	var target: int = clampi(level, 0, upgrade.get_max_level())
+	var current: int = get_upgrade_level(upgrade)
+	if current >= target:
+		return
+	progress.upgrade_levels[upgrade.id] = target
+	_committed.upgrade_levels[upgrade.id] = target
+	upgrade_changed.emit(upgrade, target)
+	if upgrade.effect.get_notch_bonus(target) != upgrade.effect.get_notch_bonus(current):
+		charms_changed.emit()
+	progress_changed.emit()
+
+
 ## Số đang có của một vật phẩm (theo số lượng, hoặc theo cờ với chìa khóa)
 func get_item_count(item: ItemData) -> int:
 	return item.count_in(progress) if item else 0

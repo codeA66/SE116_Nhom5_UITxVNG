@@ -6,6 +6,9 @@ extends NpcService
 ## Màn nâng cấp; tạo lần đầu mở rồi giữ lại cho các lần sau
 @export var menu_scene: PackedScene = load("res://ui/menus/upgrade/upgrade.tscn")
 
+## Món phải luyện trước ở lần mở tới (bài học đặt vào). null = chọn tự do
+var required_upgrade: UpgradeData
+
 var _menu: UpgradeMenu
 
 
@@ -14,6 +17,7 @@ func _on_open() -> void:
 		_menu = menu_scene.instantiate() as UpgradeMenu
 		add_child(_menu)
 		_menu.closed.connect(_on_menu_closed)
+	_menu.required_upgrade = required_upgrade
 	# NPC đang khoá điều khiển cáo trong buổi nói chuyện nên phải cho mở khi bị khoá
 	if not _menu.open(player, true):
 		finish(true)

@@ -1,20 +1,22 @@
 class_name SpiritLesson
 extends Node
 ## Chặng cuối Bãi Tập: gọi Thỏ Ngọc -> Thỏ hướng dẫn rồi tan -> quái xuất hiện -> thắng thì có đủ Ngọc Hồn ->
-## gọi lại Thỏ để luyện nâng cấp đầu tiên -> cổng ra mở (Step nghe upgraded). Trận (encounter) tự chờ cờ của bài tutorial nhờ required_flag,
+## gọi lại Thỏ để luyện required_upgrade (màn nâng cấp chỉ rõ món này, khoá tạm món khác) -> cổng ra mở (Step nghe upgraded). Trận (encounter) tự chờ cờ của bài tutorial nhờ required_flag,
 ## ở đây chỉ mở bài đó đúng lúc. Đang đánh thì không gọi được Thỏ.
 
 ## Thỏ đã hướng dẫn xong và tan đi
 signal introduced
 ## Thắng trận và Ngọc Hồn đã bay về đủ để mua món đầu tiên (màn làm nổi ô Ngọc Hồn nghe)
 signal rewarded
-## Đã thắng trận và đã luyện món đầu tiên
+## Đã thắng trận và đã luyện required_upgrade
 signal upgraded
 
 @export var summon: SpiritSummon
 @export var encounter: Encounter
 @export var tutorial: TutorialData
 @export var currency: CurrencyData
+## Món phải luyện để mở cổng; giá cấp 1 không được quá reward_total, không thì kẹt cổng
+@export var required_upgrade: UpgradeData
 ## Cờ lời hướng dẫn đã đọc hết (flag_on_finish của lời chào). Bấm thoát giữa chừng thì chưa có, gọi lại nghe tiếp
 @export var intro_flag: StringName = &"tutorial.spirit_met"
 ## Thắng trận thì con cuối rơi thêm cho đủ chừng này (bằng giá món rẻ nhất)
@@ -27,14 +29,21 @@ var _fight_won: bool = false
 
 
 func _ready() -> void:
+	summon.summoned.connect(_on_summoned.unbind(1))
 	summon.dismissed.connect(_on_dismissed)
 	encounter.started.connect(_on_fight_started)
 	encounter.enemy_died.connect(_on_enemy_died)
 	encounter.cleared.connect(_on_fight_cleared)
-	GameState.upgrade_changed.connect(_on_upgrade_changed.unbind(2))
+	GameState.upgrade_changed.connect(_on_upgrade_changed)
 	if GameState.has_tutorial(tutorial.id):
 		# Vào lại khu sau khi đã nghe hướng dẫn: đi thẳng tới trận
 		introduced.emit.call_deferred()
+
+
+func _on_summoned() -> void:
+	for child: Node in summon.get_spirit().get_children():
+		if child is UpgradeService:
+			(child as UpgradeService).required_upgrade = required_upgrade
 
 
 func _on_dismissed() -> void:
@@ -54,8 +63,8 @@ func _on_enemy_died(enemy: Enemy) -> void:
 func _on_fight_cleared() -> void:
 	summon.enabled = true
 	_fight_won = true
-	# Đã luyện từ lần chơi trước rồi thoát giữa chừng: 50 Ngọc Hồn không đủ mua cấp sau, bắt mua nữa là kẹt cổng
-	if _has_any_upgrade():
+	# Đã luyện từ lần chơi trước rồi thoát giữa chừng: phần thưởng không đủ mua cấp sau, bắt mua nữa là kẹt cổng
+	if GameState.get_upgrade_level(required_upgrade) > 0:
 		upgraded.emit()
 		return
 	var missing: int = reward_total - GameState.get_currency(currency.id)
@@ -76,13 +85,6 @@ func _on_currency_changed(id: StringName, total: int) -> void:
 		rewarded.emit()
 
 
-func _on_upgrade_changed() -> void:
-	if _fight_won:
+func _on_upgrade_changed(upgrade: UpgradeData, _level: int) -> void:
+	if _fight_won and upgrade == required_upgrade:
 		upgraded.emit()
-
-
-func _has_any_upgrade() -> bool:
-	for upgrade: UpgradeData in GameState.get_upgrades():
-		if GameState.get_upgrade_level(upgrade) > 0:
-			return true
-	return false
