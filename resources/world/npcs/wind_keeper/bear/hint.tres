@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_line.gd" id="line"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_condition.gd" id="condition"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/conditions/flag_condition.gd" id="flag"]
+
+[sub_resource type="Resource" id="Progress"]
+script = ExtResource("flag")
+flag = &"zone_1_wind.t2.bear_portal"
+
+[sub_resource type="Resource" id="Line0"]
+script = ExtResource("line")
+text = "Đừng để thân hình nặng nề ấy đánh lừa ngươi."
+
+[sub_resource type="Resource" id="Line1"]
+script = ExtResource("line")
+text = "Một khi nó nổi giận, cả mặt đất dưới chân ngươi cũng chẳng còn an toàn."
+
+[resource]
+script = ExtResource("dialogue")
+priority = 10
+conditions = Array[ExtResource("condition")]([SubResource("Progress")])
+lines = Array[ExtResource("line")]([SubResource("Line0"), SubResource("Line1")])

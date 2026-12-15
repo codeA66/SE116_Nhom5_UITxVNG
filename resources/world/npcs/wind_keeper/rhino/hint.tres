@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_line.gd" id="line"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_condition.gd" id="condition"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/conditions/flag_condition.gd" id="flag"]
+
+[sub_resource type="Resource" id="Progress"]
+script = ExtResource("flag")
+flag = &"zone_1_wind.t1.rhino_portal"
+
+[sub_resource type="Resource" id="Line0"]
+script = ExtResource("line")
+text = "Vẫn còn do dự sao, khách lạ?"
+
+[sub_resource type="Resource" id="Line1"]
+script = ExtResource("line")
+text = "Cứ để nó lao tới. Một kẻ chỉ biết tiến về phía trước cũng có điểm yếu của mình."
+
+[resource]
+script = ExtResource("dialogue")
+priority = 10
+conditions = Array[ExtResource("condition")]([SubResource("Progress")])
+lines = Array[ExtResource("line")]([SubResource("Line0"), SubResource("Line1")])
