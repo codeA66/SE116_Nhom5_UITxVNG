@@ -148,17 +148,32 @@ func _recompute_from_health() -> void:
 	var start_loss: float = style.start_loss_ratio if style != null else 0.15
 	var crit_hp: float = style.critical_hp_ratio if style != null else 0.25
 	var pulse_str: float = style.pulse_strength if style != null else 0.45
+	var min_p: float = clampf(style.min_crack_progress, 0.0, 1.0) if style != null else 0.0
+	var max_p: float = clampf(style.max_crack_progress, 0.0, 1.0) if style != null else 1.0
+	if max_p < min_p:
+		var tmp: float = min_p
+		min_p = max_p
+		max_p = tmp
 
-	if loss_ratio <= start_loss or health.is_dead():
+	if health.is_dead():
 		_crack_progress = 0.0
 		_pulse_amount = 0.0
+	elif style != null and style.progress_curve != null:
+		var sampled: float = clampf(style.progress_curve.sample(loss_ratio), 0.0, 1.0)
+		_crack_progress = 0.0 if (sampled <= 0.001 and min_p <= 0.001) else lerpf(min_p, max_p, sampled)
+	elif style != null and style.invert_with_health:
+		_crack_progress = lerpf(min_p, max_p, hp_ratio)
+	elif loss_ratio <= start_loss:
+		_crack_progress = 0.0
 	else:
-		_crack_progress = clampf((loss_ratio - start_loss) / maxf(1.0 - start_loss, 0.001), 0.0, 1.0)
-		if hp_ratio <= crit_hp:
-			var crit_t: float = 1.0 - clampf(hp_ratio / maxf(crit_hp, 0.001), 0.0, 1.0)
-			_pulse_amount = pulse_str * clampf(0.35 + 0.65 * crit_t, 0.0, 1.0)
-		else:
-			_pulse_amount = 0.0
+		var raw_t: float = clampf((loss_ratio - start_loss) / maxf(1.0 - start_loss, 0.001), 0.0, 1.0)
+		_crack_progress = lerpf(min_p, max_p, raw_t)
+
+	if _crack_progress > 0.001 and not health.is_dead() and hp_ratio <= crit_hp:
+		var crit_t: float = 1.0 - clampf(hp_ratio / maxf(crit_hp, 0.001), 0.0, 1.0)
+		_pulse_amount = pulse_str * clampf(0.35 + 0.65 * crit_t, 0.0, 1.0)
+	else:
+		_pulse_amount = 0.0
 
 	if _material != null:
 		_material.set_shader_parameter(&"crack_progress", _crack_progress)
