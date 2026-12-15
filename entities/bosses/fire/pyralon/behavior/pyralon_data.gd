@@ -94,8 +94,8 @@ extends WildEnemyData
 @export var barrage_lead_time: float = 0.0
 @export var barrage_cluster_radius: float = 0.75
 @export var barrage_track_speed: float = 7.5
-@export var spread_radius: float = 15.0
-@export var gold_spacing: float = 2.3
+@export var spread_radius: float = 12.6
+@export var gold_spacing: float = 2.15
 
 @export_group("Gold Feather Counts")
 @export_range(0, 60, 1) var slam_gold_count: int = 0
@@ -119,3 +119,19 @@ extends WildEnemyData
 @export var gold_chase_speed: float = 6.4
 @export var command_interval: float = 0.68
 @export var feather_damage: int = 1
+
+@export_group("Phase Three")
+@export var phase_three_health: int = 15
+@export var phase_three_kneel_damage_cap: int = 5
+@export var phase_three_kneel_duration: float = 3.0
+@export var phase_three_repel_radius: float = 42.0
+@export var phase_three_repel_push_speed: float = 19.0
+@export var phase_three_storm_duration: float = 6.0
+@export var phase_three_storm_volley_interval: float = 0.22
+@export var phase_three_storm_feathers_per_volley: int = 3
+@export var phase_three_storm_gold_spacing: float = 1.45
+@export var phase_three_gold_auto_detonate_delay: float = 1.0
+@export var phase_three_gold_drop_time: float = 0.42
+@export var phase_three_recast_ascend_time: float = 1.25
+@export var phase_three_recast_coil_time: float = 0.95
+@export var phase_three_kneel_descend_speed: float = 1.55

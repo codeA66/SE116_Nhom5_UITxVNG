@@ -10,6 +10,7 @@ const WORLD := 1 | 256
 
 var actor: Pyralon
 var profile: PyralonData
+var p3_gold_dropped_count: int = 0
 var _gold: Array[PyralonFeather] = []
 var _crimson_wall: Array[PyralonFeather] = []
 var _crimson_ground: Array[PyralonFeather] = []
@@ -37,8 +38,8 @@ func setup(boss: Pyralon) -> void:
 	_explosion.attack = _attack
 	_floor.collision_mask = WORLD
 	_wall.collision_mask = WORLD
-	_feathers = _make_pool(feather_scene, 140)
-	_effects = _make_pool(fire_fx_scene, 160)
+	_feathers = _make_pool(feather_scene, 180)
+	_effects = _make_pool(fire_fx_scene, 200)
 	if sky_crater_scene:
 		_sky_craters = _make_pool(sky_crater_scene, 8)
 
@@ -140,6 +141,47 @@ func drop_gold(from: Vector3, landing: Vector3) -> void:
 	feather.drop(from, landing + Vector3.UP * profile.gold_hover_height)
 
 
+func drop_gold_auto(from: Vector3, landing: Vector3, auto_detonate_delay: float, drop_time_override: float = -1.0) -> void:
+	var feather := _feathers.acquire() as PyralonFeather
+	feather.setup(self, actor.target, from, true, false)
+	_gold.append(feather)
+	p3_gold_dropped_count += 1
+	feather.drop(from, landing + Vector3.UP * profile.gold_hover_height, auto_detonate_delay, drop_time_override)
+
+
+func sample_arena_gold_spots(count: int, spacing: float, bias_center: Vector3 = Vector3.ZERO) -> PackedVector3Array:
+	if count <= 0:
+		return PackedVector3Array()
+	var spots := PackedVector3Array()
+	if not bias_center.is_zero_approx():
+		for _attempt: int in 24:
+			var ang := randf() * TAU
+			var dist := sqrt(randf()) * 3.8
+			var pt := bias_center + Vector3(cos(ang) * dist, 0.0, sin(ang) * dist)
+			_try_gold_spot(pt, spots, spacing)
+			if not spots.is_empty():
+				break
+	for _q: int in count * 2:
+		if spots.size() >= count:
+			break
+		var angle := randf() * TAU
+		var distance := sqrt(randf_range(0.05, 1.0)) * profile.spread_radius
+		_try_gold_spot(actor.global_position + Vector3(sin(angle), 0.0, cos(angle)) * distance, spots, spacing)
+	var extra_attempts := 0
+	while spots.size() < count and extra_attempts < 80:
+		extra_attempts += 1
+		var angle := randf() * TAU
+		var distance := sqrt(randf_range(0.05, 1.0)) * profile.spread_radius
+		_try_gold_spot(actor.global_position + Vector3(sin(angle), 0.0, cos(angle)) * distance, spots, maxf(0.85, spacing * 0.65))
+	var final_attempts := 0
+	while spots.size() < count and final_attempts < 60:
+		final_attempts += 1
+		var angle := randf() * TAU
+		var distance := sqrt(randf_range(0.05, 1.0)) * profile.spread_radius
+		_try_gold_spot(actor.global_position + Vector3(sin(angle), 0.0, cos(angle)) * distance, spots, 0.35)
+	return spots
+
+
 func recycle(feather: PyralonFeather) -> void:
 	_gold.erase(feather)
 	_crimson_wall.erase(feather)
@@ -179,6 +221,7 @@ func clear() -> void:
 	ground.cancel()
 	if rift_chain:
 		rift_chain.cancel()
+	p3_gold_dropped_count = 0
 	_gold.clear()
 	_crimson_wall.clear()
 	_crimson_ground.clear()

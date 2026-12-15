@@ -23,6 +23,9 @@
 [ext_resource type="Script" path="res://entities/bosses/fire/pyralon/behavior/states/pyralon_resonance_slam.gd" id="resonance_slam"]
 [ext_resource type="Script" path="res://entities/bosses/fire/pyralon/behavior/states/pyralon_transformation.gd" id="transformation"]
 [ext_resource type="Script" path="res://entities/bosses/fire/pyralon/behavior/states/pyralon_true_death.gd" id="true_death"]
+[ext_resource type="Script" path="res://entities/bosses/fire/pyralon/phase_three/states/pyralon_p3_transform.gd" id="p3_transform"]
+[ext_resource type="Script" path="res://entities/bosses/fire/pyralon/phase_three/states/pyralon_p3_feather_storm.gd" id="p3_feather_storm"]
+[ext_resource type="Script" path="res://entities/bosses/fire/pyralon/phase_three/states/pyralon_p3_kneel.gd" id="p3_kneel"]
 [ext_resource type="Script" path="res://entities/bosses/fire/pyralon/combat/pyralon_death_effect.gd" id="death_fx"]
 [ext_resource type="PackedScene" path="res://entities/bosses/fire/pyralon/combat/pyralon_feather.tscn" id="feather"]
 [ext_resource type="PackedScene" path="res://entities/bosses/fire/pyralon/combat/pyralon_fire_fx.tscn" id="fire_fx"]
@@ -141,6 +144,15 @@ script = ExtResource("transformation")
 
 [node name="PyralonTrueDeath" type="Node" parent="StateMachine"]
 script = ExtResource("true_death")
+
+[node name="PyralonP3Transform" type="Node" parent="StateMachine"]
+script = ExtResource("p3_transform")
+
+[node name="PyralonP3FeatherStorm" type="Node" parent="StateMachine"]
+script = ExtResource("p3_feather_storm")
+
+[node name="PyralonP3Kneel" type="Node" parent="StateMachine"]
+script = ExtResource("p3_kneel")
 
 [node name="RigControl" type="Node" parent="."]
 script = ExtResource("pose")

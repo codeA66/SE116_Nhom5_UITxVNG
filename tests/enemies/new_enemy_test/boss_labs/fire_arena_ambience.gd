@@ -39,6 +39,8 @@ static var _elephant_magma_shader: Shader
 @export var cage_door_path: NodePath = ^"../Architecture/CageDoor"
 
 var _audio: FireArenaAudio
+var _p3_fx: PyralonP3ArenaFx
+var _bound_pyralon: Pyralon
 
 
 func _ready() -> void:
@@ -154,10 +156,62 @@ func _setup_pyralon() -> void:
 					sh.set_shader_parameter(&"environment_heat", 0.45)
 					mi.set_surface_override_material(s, sh)
 	var quad := _make_flame_quad(Vector2(1.35, 2.05))
+	var r_pillar := (18.58 * 0.80) / cos(PI / 8.0)
 	for i: int in range(8):
-		var ang := (float(i) + 0.5) * TAU / 8.0
-		var pt := Vector3(cos(ang) * 16.9, 3.65, sin(ang) * 16.9)
+		var ang := float(i) * (PI / 4.0) - (PI / 8.0)
+		var pt := Vector3(cos(ang) * r_pillar, 4.66, -sin(ang) * r_pillar)
 		_spawn_brazier(pt, quad, 1.7, 9.5)
+	_p3_fx = PyralonP3ArenaFx.new()
+	_p3_fx.name = &"PyralonP3ArenaFx"
+	add_child(_p3_fx)
+	_p3_fx.bind_arena_model(model)
+	_watch_lab_pyralon.call_deferred()
+
+
+func _watch_lab_pyralon() -> void:
+	var boss_lab := get_parent().get_node_or_null(^"BossLab")
+	if boss_lab != null and not boss_lab.child_entered_tree.is_connected(_on_lab_child_changed):
+		boss_lab.child_entered_tree.connect(_on_lab_child_changed)
+	_scan_for_pyralon()
+
+
+func _on_lab_child_changed(_node: Node) -> void:
+	_scan_for_pyralon.call_deferred()
+
+
+func _scan_for_pyralon() -> void:
+	var host := get_parent()
+	if host == null:
+		return
+	var found: Pyralon = null
+	for node: Node in host.find_children("*", "Pyralon", true, false):
+		found = node as Pyralon
+		break
+	if found == null and _p3_fx != null and not is_instance_valid(_bound_pyralon):
+		_p3_fx.set_active(false, false)
+	if found == _bound_pyralon:
+		return
+	if is_instance_valid(_bound_pyralon) and _bound_pyralon.phase_three_changed.is_connected(_on_lab_pyralon_p3_changed):
+		_bound_pyralon.phase_three_changed.disconnect(_on_lab_pyralon_p3_changed)
+	_bound_pyralon = found
+	if is_instance_valid(_bound_pyralon):
+		if not _bound_pyralon.phase_three_changed.is_connected(_on_lab_pyralon_p3_changed):
+			_bound_pyralon.phase_three_changed.connect(_on_lab_pyralon_p3_changed)
+		if _p3_fx != null:
+			_p3_fx.set_active(_bound_pyralon.is_phase_three(), true)
+		if not _bound_pyralon.tree_exited.is_connected(_on_lab_pyralon_exited):
+			_bound_pyralon.tree_exited.connect(_on_lab_pyralon_exited, CONNECT_ONE_SHOT)
+
+
+func _on_lab_pyralon_exited() -> void:
+	_bound_pyralon = null
+	if _p3_fx != null:
+		_p3_fx.set_active(false, true)
+
+
+func _on_lab_pyralon_p3_changed(active: bool) -> void:
+	if _p3_fx != null:
+		_p3_fx.set_active(active, false)
 
 
 func _make_flame_quad(card_size: Vector2) -> QuadMesh:

@@ -13,6 +13,7 @@ var _death_shot_offset: Vector3 = Vector3(3.3, 2.6, 4.3)
 var _stage: Stage = Stage.DYING
 var _timer: float = 0.0
 var _clip_len: float = 2.55
+var _dying_from_p3: bool = false
 
 
 func _ready() -> void:
@@ -44,7 +45,10 @@ func enter(_previous: StringName) -> void:
 	anim.speed_scale = 1.0
 	anim.play(PyralonRig.COLLAPSE, 0.14)
 	_clip_len = maxf(anim.get_animation(PyralonRig.COLLAPSE).length, 1.0)
-	if _bird.phase and _bird.phase.is_in_phase_two:
+	_dying_from_p3 = _bird.phase_three != null and _bird.phase_three.is_in_phase_three
+	if _dying_from_p3:
+		_bird.notify_phase_three_changed(false)
+	elif _bird.phase and _bird.phase.is_in_phase_two:
 		_bird.phase.begin_revert_top_down()
 	HitStop.begin_cinematic(self, clampf(_bird.profile.true_death_time_scale, 0.15, 1.0))
 	_start_death_zoom()
@@ -67,13 +71,18 @@ func physics_update(delta: float) -> void:
 	_timer += delta
 	_bird.pose.update_bones()
 	if _stage == Stage.DYING:
-		if _bird.phase and _bird.phase.is_reverting():
+		if _dying_from_p3 and _bird.phase_three:
+			var rev_dur := maxf(_bird.profile.death_revert_duration, 0.25)
+			_bird.phase_three.set_death_extinguish_progress(clampf(_timer / rev_dur, 0.0, 1.0))
+		elif _bird.phase and _bird.phase.is_reverting():
 			var rev_dur := maxf(_bird.profile.death_revert_duration, 0.25)
 			_bird.phase.set_revert_progress(clampf(_timer / rev_dur, 0.0, 1.0))
 		var anim := _bird.animation_player()
 		if _timer >= _clip_len or not anim.is_playing():
 			_stage = Stage.SETTLE_HOLD
 			_timer = 0.0
+			if _bird.phase_three:
+				_bird.phase_three.set_phase_three_form(false)
 			if _bird.phase:
 				_bird.phase.show_phase_two_form(false)
 			anim.seek(_clip_len, true)

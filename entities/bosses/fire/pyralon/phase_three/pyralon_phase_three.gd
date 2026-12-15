@@ -48,11 +48,7 @@ var _aura_embers: CPUParticles3D
 var _coil_ring_a: MeshInstance3D
 var _coil_ring_b: MeshInstance3D
 var _coil_mat: StandardMaterial3D
-var _burst_pillar: MeshInstance3D
-var _burst_sphere: MeshInstance3D
-var _burst_ring: MeshInstance3D
-var _burst_mat: StandardMaterial3D
-var _burst_age: float = -1.0
+var _burst_vfx: PyralonP3BurstVfx
 var _prev_cam_mode: bool = false
 var _clip_preview_mode: bool = false
 var _clip_preview_timer: float = 0.0
@@ -100,6 +96,7 @@ func _ready() -> void:
 
 
 func set_phase_three_form(active: bool, ignited: bool = true) -> void:
+	var prev_in_p3 := is_in_phase_three
 	is_in_phase_three = active and ignited
 	if active:
 		if phase_two:
@@ -124,6 +121,10 @@ func set_phase_three_form(active: bool, ignited: bool = true) -> void:
 		_aura_embers.emitting = false
 		if is_node_ready() and _damage_cracks != null:
 			_damage_cracks.set_phase_index(1 if (phase_two != null and phase_two.is_in_phase_two) else 0)
+	if is_in_phase_three != prev_in_p3:
+		var boss := get_parent()
+		if boss != null and boss.has_method(&"notify_phase_three_changed"):
+			boss.call(&"notify_phase_three_changed", is_in_phase_three)
 
 
 func preview_transform(viewer: Player) -> void:
@@ -134,7 +135,6 @@ func preview_transform(viewer: Player) -> void:
 	_stage = Stage.NONE
 	_stage_time = 0.0
 	_gear_shed_done = false
-	_burst_age = -1.0
 	_hide_temp_vfx()
 	if _debris:
 		_debris.clear()
@@ -174,7 +174,6 @@ func preview_super_saiyan() -> void:
 	_clip_preview_id = MOVE_SUPER_SAIYAN
 	_clip_preview_timer = 0.0
 	_clip_preview_hold = PyralonPhaseThreeRig.FULL_SUPER_SAIYAN_LEN + 0.65
-	_burst_age = -1.0
 	set_phase_three_form(true)
 	if animator:
 		animator.speed_scale = 1.0
@@ -189,7 +188,6 @@ func preview_descend_kneel() -> void:
 	_clip_preview_id = MOVE_DESCEND_KNEEL
 	_clip_preview_timer = 0.0
 	_clip_preview_hold = PyralonPhaseThreeRig.DESCEND_KNEEL_LEN + 1.4
-	_burst_age = -1.0
 	set_phase_three_form(true)
 	if animator:
 		animator.speed_scale = 1.0
@@ -232,9 +230,8 @@ func set_cinematic_stage_preview(stage_name: StringName, t: float) -> void:
 		animator.play(PyralonPhaseThreeRig.BURST_SPREAD, 0.0)
 		animator.seek(clampf(t, 0.0, 1.0) * PyralonPhaseThreeRig.BURST_SPREAD_LEN, true)
 		animator.pause()
-		_trigger_burst_vfx()
-		_burst_age = clampf(t, 0.0, 0.5)
-		_update_burst_vfx(0.0)
+		if _burst_vfx != null:
+			_burst_vfx.set_preview_progress(_boss_origin() + Vector3.UP * _live_body_height(), clampf(t, 0.05, 0.95))
 	elif stage_name == &"kneel":
 		set_phase_three_form(true)
 		animator.play(PyralonPhaseThreeRig.DESCEND_KNEEL, 0.0)
@@ -248,7 +245,6 @@ func cancel_preview() -> void:
 	_playing = false
 	_clip_preview_mode = false
 	_stage = Stage.NONE
-	_burst_age = -1.0
 	_hide_temp_vfx()
 	if _debris:
 		_debris.clear()
@@ -257,6 +253,38 @@ func cancel_preview() -> void:
 	if framing and framing.is_processing():
 		framing.cancel_playback()
 	set_process(false)
+
+
+func play_golden_burst_vfx(center_override: Vector3 = Vector3.INF) -> void:
+	var center := center_override if center_override.is_finite() else (_boss_origin() + Vector3.UP * _live_body_height())
+	if _burst_vfx != null:
+		_burst_vfx.play(center, 8.6, 0.88)
+
+
+func show_coil_rings(u: float) -> void:
+	_update_coil_rings(u)
+
+
+func hide_coil_rings() -> void:
+	_hide_coil_rings()
+
+
+func sync_aura() -> void:
+	_sync_aura_to_pelvis()
+
+
+func set_death_extinguish_progress(t: float) -> void:
+	var fade := clampf(1.0 - t, 0.0, 1.0)
+	if _p3_mat != null:
+		_p3_mat.set_shader_parameter(&"burn_state", fade)
+		_p3_mat.set_shader_parameter(&"flame_intensity", lerpf(0.05, 1.0, fade))
+		_p3_mat.set_shader_parameter(&"ignite_flash", 0.0)
+	if _light != null:
+		_light.light_energy = 1.45 * fade
+		if fade <= 0.05:
+			_light.hide()
+	if _aura_embers != null and t > 0.25:
+		_aura_embers.emitting = false
 
 
 func _on_shot_reached() -> void:
@@ -276,16 +304,12 @@ func _begin_stand_up() -> void:
 
 
 func _process(delta: float) -> void:
-	if _burst_age >= 0.0:
-		_update_burst_vfx(delta)
-
 	if _clip_preview_mode:
 		_step_clip_preview(delta)
 		return
 
 	if _stage == Stage.NONE:
-		if _burst_age < 0.0:
-			set_process(false)
+		set_process(false)
 		return
 
 	_stage_time += delta
@@ -371,7 +395,7 @@ func _step_clip_preview(delta: float) -> void:
 		var burst_at := PyralonPhaseThreeRig.FULL_SUPER_SAIYAN_LEN * 0.70
 		if _clip_preview_timer >= coil_start and _clip_preview_timer < burst_at:
 			_update_coil_rings((_clip_preview_timer - coil_start) / maxf(burst_at - coil_start, 0.1))
-		elif _clip_preview_timer >= burst_at and _burst_age < 0.0:
+		elif _clip_preview_timer >= burst_at and _burst_vfx != null and not _burst_vfx.visible:
 			_hide_coil_rings()
 			_trigger_burst_vfx()
 			ScreenShake.add_trauma_at(0.55, _boss_origin(), 10.0, 26.0)
@@ -522,36 +546,10 @@ func _build_vfx() -> void:
 	_coil_ring_a = _make_vfx_mesh(ring_mesh, _coil_mat)
 	_coil_ring_b = _make_vfx_mesh(ring_mesh, _coil_mat)
 
-	# Cột lửa vàng Super Saiyan + 2 vòng sóng xung kích xuyên suốt (không che trắng màn hình như quả cầu đặc!).
-	_burst_mat = StandardMaterial3D.new()
-	_burst_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_burst_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_burst_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	_burst_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_burst_mat.albedo_color = Color(1.0, 0.68, 0.14, 0.44)
-
-	var pillar := CylinderMesh.new()
-	pillar.top_radius = 1.05
-	pillar.bottom_radius = 0.85
-	pillar.height = 18.0
-	pillar.radial_segments = 20
-	pillar.cap_top = false
-	pillar.cap_bottom = false
-	_burst_pillar = _make_vfx_mesh(pillar, _burst_mat)
-
-	var ring_v := TorusMesh.new()
-	ring_v.inner_radius = 0.86
-	ring_v.outer_radius = 1.0
-	ring_v.rings = 32
-	ring_v.ring_segments = 8
-	_burst_sphere = _make_vfx_mesh(ring_v, _burst_mat)
-
-	var shock := TorusMesh.new()
-	shock.inner_radius = 0.78
-	shock.outer_radius = 1.0
-	shock.rings = 32
-	shock.ring_segments = 8
-	_burst_ring = _make_vfx_mesh(shock, _burst_mat)
+	# 1 làn sóng năng lượng mặt trời vàng duy nhất bằng shader (thay cụm cylinder + torus cũ).
+	_burst_vfx = PyralonP3BurstVfx.new()
+	_burst_vfx.name = &"SolarBurstVfx"
+	add_child(_burst_vfx)
 
 
 func _make_vfx_mesh(mesh: Mesh, material: Material) -> MeshInstance3D:
@@ -588,46 +586,13 @@ func _hide_coil_rings() -> void:
 
 
 func _trigger_burst_vfx() -> void:
-	_burst_age = 0.0
-	var center := _boss_origin() + Vector3.UP * _live_body_height()
-	_burst_pillar.global_position = Vector3(center.x, _boss_origin().y + 8.5, center.z)
-	_burst_sphere.global_position = center
-	_burst_ring.global_position = center
-	_burst_pillar.show()
-	_burst_sphere.show()
-	_burst_ring.show()
-	_update_burst_vfx(0.0)
-
-
-func _update_burst_vfx(delta: float) -> void:
-	_burst_age += delta
-	var t := clampf(_burst_age / 0.95, 0.0, 1.0)
-	var expand := 1.0 - pow(1.0 - t, 2.8)
-	var alpha := (1.0 - smoothstep(0.22, 1.0, t)) * 0.44
-	_burst_mat.albedo_color = Color(1.0, lerpf(0.84, 0.42, t), lerpf(0.28, 0.04, t), alpha)
-	var pr := lerpf(0.65, 2.8, expand)
-	_burst_pillar.scale = Vector3(pr, 1.0, pr)
-	_burst_pillar.rotation.y += delta * 4.5
-	var sr := lerpf(1.0, 7.2, expand)
-	_burst_sphere.rotation = Vector3(0.45, t * 4.0, 0.55)
-	_burst_sphere.scale = Vector3(sr, lerpf(0.42, 0.14, t), sr)
-	var rr := lerpf(1.2, 9.8, expand)
-	_burst_ring.scale = Vector3(rr, lerpf(0.55, 0.14, t), rr)
-	if t >= 1.0:
-		_burst_age = -1.0
-		_burst_pillar.hide()
-		_burst_sphere.hide()
-		_burst_ring.hide()
+	play_golden_burst_vfx()
 
 
 func _hide_temp_vfx() -> void:
 	_hide_coil_rings()
-	if _burst_pillar:
-		_burst_pillar.hide()
-	if _burst_sphere:
-		_burst_sphere.hide()
-	if _burst_ring:
-		_burst_ring.hide()
+	if _burst_vfx != null:
+		_burst_vfx.stop()
 
 
 func _boss_origin() -> Vector3:
