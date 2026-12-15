@@ -11,7 +11,7 @@ var _progress: PlayerProgress
 var _data: MainMenuData
 var _registry: ZoneRegistry
 
-@onready var _main: MenuItem = $Main
+@onready var _main: InkButton = $Main
 @onready var _number: Label = $Main/Row/Number
 @onready var _name: Label = $Main/Row/Info/Name
 @onready var _detail: Label = $Main/Row/Info/Detail
@@ -20,6 +20,8 @@ var _registry: ZoneRegistry
 
 
 func _ready() -> void:
+	_main.ink_changed.connect(_apply_ink)
+	_apply_ink(_main.skin.ink)
 	_main.pressed.connect(func() -> void: chosen.emit(slot))
 	_delete.pressed.connect(func() -> void: delete_requested.emit(slot))
 
@@ -32,9 +34,6 @@ func setup(slot_number: int, progress: PlayerProgress, data: MainMenuData, regis
 	slot = slot_number
 	_number.text = str(slot_number)
 	_delete.text = data.delete_text
-	_delete.add_theme_color_override(&"font_focus_color", data.danger_color)
-	_delete.add_theme_color_override(&"font_hover_color", data.danger_color)
-	_delete.accent_color = data.danger_color
 	var has_data := progress != null
 	# Giữ chỗ nút Xóa cả khi ô trống: 4 ô luôn thẳng hàng
 	_delete.disabled = not has_data
@@ -44,15 +43,21 @@ func setup(slot_number: int, progress: PlayerProgress, data: MainMenuData, regis
 	_detail.visible = has_data
 	_refresh_text()
 	if not has_data:
-		_name.modulate = data.dim_color
 		return
-	_name.modulate = Color.WHITE
 	var colors: Array[Color] = []
 	var lit: Array[bool] = []
 	for zone in registry.element_zones:
-		colors.append(zone.color)
+		colors.append(_main.skin.vermilion)
 		lit.append(zone.is_cleared_in(progress))
 	_pips.setup(colors, lit)
+
+
+func _apply_ink(color: Color) -> void:
+	_number.add_theme_color_override(&"font_color", _main.skin.vermilion if color == _main.skin.ink else color)
+	_name.add_theme_color_override(&"font_color", color)
+	_detail.add_theme_color_override(&"font_color", color)
+	_pips.empty_color = Color(color, _main.skin.frame_opacity)
+	_pips.queue_redraw()
 
 
 func _notification(what: int) -> void:
