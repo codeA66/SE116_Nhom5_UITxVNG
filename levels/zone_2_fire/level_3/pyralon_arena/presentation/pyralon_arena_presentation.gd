@@ -9,7 +9,7 @@ const FURNACE_AMBIENCE_STREAM: AudioStream = preload("res://assets/audio/ambienc
 const WING_SWEEP_STREAM: AudioStream = preload("res://assets/audio/ambience/pyralon_arena/pyralon_floor_wing_sweep.ogg")
 
 const PILLAR_COUNT := 8
-const ARENA_SCALE := 0.80
+const ARENA_SCALE := 1.0
 const WALL_TORCH_FACES: Array[int] = [1, 2, 3, 5]
 const ENVIRONMENT_SURFACES: Dictionary[StringName, int] = {
 	&"MoltenRock": 0,
@@ -64,6 +64,7 @@ func _ready() -> void:
 	_setup_wing_inlay()
 	_p3_fx = PyralonP3ArenaFx.new()
 	_p3_fx.name = &"PyralonP3ArenaFx"
+	_p3_fx.position = Vector3(0.0, 0.32, 0.0)
 	add_child(_p3_fx)
 	if _wing_material != null:
 		_p3_fx.bind_wing_material(_wing_material)
@@ -268,7 +269,7 @@ func _build_vfx() -> void:
 	_ash_rain.mesh = spark_mesh
 	_ash_rain.position = Vector3(0.0, 14.0, 0.0)
 	_ash_rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	_ash_rain.emission_box_extents = Vector3(13.0, 1.5, 13.0)
+	_ash_rain.emission_box_extents = Vector3(16.0, 1.5, 16.0)
 	_ash_rain.direction = Vector3(0.15, -1.0, 0.08).normalized()
 	_ash_rain.spread = 18.0
 	_ash_rain.initial_velocity_min = 2.2

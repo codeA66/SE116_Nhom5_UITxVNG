@@ -57,28 +57,28 @@ adjustment_contrast = 1.07
 adjustment_saturation = 0.96
 
 [sub_resource type="ConvexPolygonShape3D" id="Shape_OctagonFloor"]
-points = PackedVector3Array(15.08, 0, 6.2464, 15.08, 0, -6.2464, 6.2464, 0, -15.08, -6.2464, 0, -15.08, -15.08, 0, -6.2464, -15.08, 0, 6.2464, -6.2464, 0, 15.08, 6.2464, 0, 15.08, 15.08, 0.32, 6.2464, 15.08, 0.32, -6.2464, 6.2464, 0.32, -15.08, -6.2464, 0.32, -15.08, -15.08, 0.32, -6.2464, -15.08, 0.32, 6.2464, -6.2464, 0.32, 15.08, 6.2464, 0.32, 15.08)
+points = PackedVector3Array(18.85, 0, 7.808, 18.85, 0, -7.808, 7.808, 0, -18.85, -7.808, 0, -18.85, -18.85, 0, -7.808, -18.85, 0, 7.808, -7.808, 0, 18.85, 7.808, 0, 18.85, 18.85, 0.32, 7.808, 18.85, 0.32, -7.808, 7.808, 0.32, -18.85, -7.808, 0.32, -18.85, -18.85, 0.32, -7.808, -18.85, 0.32, 7.808, -7.808, 0.32, 18.85, 7.808, 0.32, 18.85)
 
 [sub_resource type="BoxShape3D" id="Box_HallFloor"]
-size = Vector3(4.16, 0.32, 6.4)
+size = Vector3(5.2, 0.32, 8)
 
 [sub_resource type="BoxShape3D" id="Box_WallGrate"]
-size = Vector3(0.8, 3.4, 12.8)
+size = Vector3(0.8, 3.4, 16)
 
 [sub_resource type="BoxShape3D" id="Box_WallSolid"]
-size = Vector3(0.8, 4.8, 12.8)
+size = Vector3(0.8, 4.8, 16)
 
 [sub_resource type="BoxShape3D" id="Box_WallSouthSide"]
-size = Vector3(4.96, 4.8, 0.8)
+size = Vector3(6.2, 4.8, 0.8)
 
 [sub_resource type="BoxShape3D" id="Box_WallSouthLintel"]
-size = Vector3(3.84, 1, 0.8)
+size = Vector3(4.8, 1, 0.8)
 
 [sub_resource type="BoxShape3D" id="Box_HallWall"]
-size = Vector3(0.8, 3.2, 6.4)
+size = Vector3(0.8, 3.2, 8)
 
 [sub_resource type="BoxShape3D" id="Box_HallEndWall"]
-size = Vector3(5.2, 3.2, 0.8)
+size = Vector3(6.4, 3.2, 0.8)
 
 [node name="FirePyralonLab" type="Node3D"]
 script = ExtResource("script")
@@ -104,10 +104,9 @@ light_energy = 0.34
 [node name="Architecture" type="Node3D" parent="."]
 
 [node name="ArenaModel" parent="Architecture" instance=ExtResource("arena_model")]
-transform = Transform3D(0.8, 0, 0, 0, 1, 0, 0, 0, 0.8, 0, 0, 0)
 
 [node name="EntryGateVisual" parent="Architecture" instance=ExtResource("gate_model")]
-transform = Transform3D(-0.8, 0, -2.606731e-07, 0, 1, 0, 2.606731e-07, 0, -0.8, 0, 0.32, 14.4)
+transform = Transform3D(-1, 0, -3.2584137e-07, 0, 1, 0, 3.2584137e-07, 0, -1, 0, 0.32, 18)
 
 [node name="FireArenaAmbience" type="Node3D" parent="."]
 script = ExtResource("ambience")
@@ -120,71 +119,71 @@ collision_mask = 0
 shape = SubResource("Shape_OctagonFloor")
 
 [node name="HallFloor" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 18.24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 22.8)
 shape = SubResource("Box_HallFloor")
 
 [node name="WallEastGrate" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.72, 2.02, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.4, 2.02, 0)
 shape = SubResource("Box_WallGrate")
 
 [node name="WallNorthEast" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(0.7071069, 0, 0.70710665, 0, 1, 0, -0.70710665, 0, 0.7071069, 10.4086, 2.72, -10.4086)
+transform = Transform3D(0.7071069, 0, 0.70710665, 0, 1, 0, -0.70710665, 0, 0.7071069, 13.0108, 2.72, -13.0108)
 shape = SubResource("Box_WallSolid")
 
 [node name="WallNorth" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, 0, 2.72, -14.72)
+transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, 0, 2.72, -18.4)
 shape = SubResource("Box_WallSolid")
 
 [node name="WallNorthWest" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(-0.7071065, 0, 0.7071071, 0, 1, 0, -0.7071071, 0, -0.7071065, -10.4086, 2.72, -10.4086)
+transform = Transform3D(-0.7071065, 0, 0.7071071, 0, 1, 0, -0.7071071, 0, -0.7071065, -13.0108, 2.72, -13.0108)
 shape = SubResource("Box_WallSolid")
 
 [node name="WallWest" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.72, 2.72, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.4, 2.72, 0)
 shape = SubResource("Box_WallSolid")
 
 [node name="WallSouthWest" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(-0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, -0.70710665, -10.4086, 2.72, 10.4086)
+transform = Transform3D(-0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, -0.70710665, -13.0108, 2.72, 13.0108)
 shape = SubResource("Box_WallSolid")
 
 [node name="WallSouthLeft" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 2.72, 14.72)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2.72, 18.4)
 shape = SubResource("Box_WallSouthSide")
 
 [node name="WallSouthRight" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 2.72, 14.72)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2.72, 18.4)
 shape = SubResource("Box_WallSouthSide")
 
 [node name="WallSouthLintel" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.62, 14.72)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.62, 18.4)
 shape = SubResource("Box_WallSouthLintel")
 
 [node name="WallSouthEastGrate" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 10.4086, 2.02, 10.4086)
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 13.0108, 2.02, 13.0108)
 shape = SubResource("Box_WallGrate")
 
 [node name="HallWallWest" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.24, 1.92, 18.24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 1.92, 22.8)
 shape = SubResource("Box_HallWall")
 
 [node name="HallWallEast" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.24, 1.92, 18.24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 1.92, 22.8)
 shape = SubResource("Box_HallWall")
 
 [node name="HallEndWall" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.92, 21.12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.92, 26.4)
 shape = SubResource("Box_HallEndWall")
 
 [node name="Anchors" type="Node3D" parent="."]
 
 [node name="Entry" type="Marker3D" parent="Anchors"]
-position = Vector3(0, 0.4, 8.5)
+position = Vector3(0, 0.4, 10.5)
 
 [node name="BossSpawn" type="Marker3D" parent="Anchors"]
-position = Vector3(0, 0.35, -5)
+position = Vector3(0, 0.35, -6)
 
 [node name="Player" parent="." instance=ExtResource("player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 8.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 10.5)
 preview_sword = true
 preview_dash = true
 preview_weapon = ExtResource("sword")

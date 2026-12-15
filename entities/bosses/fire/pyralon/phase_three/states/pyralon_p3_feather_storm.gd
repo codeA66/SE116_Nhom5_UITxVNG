@@ -27,10 +27,7 @@ func enter(_previous: StringName) -> void:
 	_bird.velocity = Vector3.ZERO
 	if _bird.phase_three != null and not _bird.phase_three.is_in_phase_three:
 		_bird.phase_three.set_phase_three_form(true, true)
-	if _bird.has_target():
-		var dir := (_bird.target.global_position - _bird.global_position).slide(Vector3.UP)
-		if dir.length_squared() > 0.01:
-			_bird.face_instantly(dir.normalized())
+	_bird.lock_p3_gate_facing()
 
 	_bird.hurtbox.invulnerable = true
 	if _bird.consume_p3_skip_opening_coil():
@@ -51,10 +48,7 @@ func exit() -> void:
 func physics_update(delta: float) -> void:
 	_timer += delta
 	_bird.velocity = Vector3.ZERO
-	if _bird.has_target():
-		var flat := (_bird.target.global_position - _bird.global_position).slide(Vector3.UP)
-		if flat.length_squared() > 0.01:
-			_bird.face_direction(flat.normalized(), delta)
+	_bird.lock_p3_gate_facing()
 	_bird.pose.update_bones()
 	if _bird.phase_three != null:
 		_bird.phase_three.sync_aura()

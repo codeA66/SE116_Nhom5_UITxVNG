@@ -73,6 +73,47 @@ func _ready() -> void:
 	call_deferred(&"_sync_initial_music")
 
 
+## Trả về tâm mặt sàn đấu trường Pyralon trong scene hiện tại (hỗ trợ cả pyralon_arena.tscn và fire_pyralon_lab.tscn).
+func get_p3_arena_center() -> Vector3:
+	var root := _find_arena_root()
+	if root != null:
+		var arena_model := root.find_child("ArenaModel", true, false) as Node3D
+		if arena_model != null:
+			var center_probe := Vector3(arena_model.global_position.x, global_position.y, arena_model.global_position.z)
+			return field.floor_at(center_probe) if field != null else center_probe
+	var fallback := Vector3(0.0, global_position.y, 0.0)
+	return field.floor_at(fallback) if field != null else fallback
+
+
+## Trả về hướng ngang cố định nhìn thẳng ra cánh cổng phòng boss (+Z).
+func get_p3_gate_facing() -> Vector3:
+	var center := get_p3_arena_center()
+	var root := _find_arena_root()
+	if root != null:
+		var gate: Node3D = root.get_node_or_null(^"EntryGate") as Node3D
+		if gate == null:
+			gate = root.find_child("EntryGateVisual", true, false) as Node3D
+		if gate != null:
+			var dir := (gate.global_position - center).slide(Vector3.UP)
+			if dir.length_squared() > 0.01:
+				return dir.normalized()
+	return Vector3.BACK
+
+
+## Khóa hướng mặt Pyralon về phía cánh cổng phòng boss trong suốt Phase 3.
+func lock_p3_gate_facing() -> void:
+	face_instantly(get_p3_gate_facing())
+
+
+func _find_arena_root() -> Node:
+	var cur := get_parent()
+	while cur != null:
+		if cur.get_node_or_null(^"Architecture/ArenaModel") != null or cur.get_node_or_null(^"EntryGate") != null:
+			return cur
+		cur = cur.get_parent()
+	return get_parent()
+
+
 func set_air_pose(active: bool) -> void:
 	var offset := pose.displacement() if active else Vector3.ZERO
 	_body_shape.position = _body_home + global_basis.inverse() * offset
@@ -160,7 +201,9 @@ func play_move(id: StringName, viewer: Node3D) -> void:
 		if phase_three:
 			phase_three.set_phase_three_form(true, true)
 		start_boss_music(1)
-		face_instantly((viewer.global_position - global_position).slide(Vector3.UP).normalized())
+		global_position = get_p3_arena_center()
+		reset_physics_interpolation()
+		lock_p3_gate_facing()
 		state_machine.transition_to(&"PyralonP3FeatherStorm")
 		return
 	if id == P3_CYCLE:

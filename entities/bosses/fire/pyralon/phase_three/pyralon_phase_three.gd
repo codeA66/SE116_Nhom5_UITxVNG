@@ -1,11 +1,12 @@
 class_name PyralonPhaseThree
 extends Node3D
-## Điều khiển biến hình cinematic Phase 3 (Thái Dương Hỏa Thần) & preview animation Super Saiyan / Royal Guard:
-## 1. Camera zoom vào Pyralon -> chim đổi dáng đứng thẳng lên (vẫn mặc đủ giáp & quần áo).
-## 2. Chim vỗ cánh bay lên từ từ chậm rãi -> CHỈ drop vũ khí (rìu) rơi xuống sàn cháy thành tro bụi, vẫn mặc đồ bình thường.
-## 3. Chim kéo 2 tay thành chữ X trước ngực + co 2 đầu gối sát bụng (vẫn mặc đồ) -> camera zoom lại gần hơn + hơi shake nhẹ tăng dần.
-## 4. CÙNG 1 THỜI ĐIỂM: duỗi bung 2 tay 2 chân Super Saiyan + bắn năng lượng lửa vàng +
-##    đồ/giáp trên người bùng cháy thành vệt lửa đỏ vút nhanh lên trời + toàn thân biến hình lửa cháy rực + camera bị văng bật ra xa!
+## Điều khiển biến hình cinematic Phase 3 (Thái Dương Hỏa Thần):
+## 1. Camera zoom vào Pyralon tại chỗ chết Phase 2 -> chim đứng thẳng lên (vẫn mặc đủ giáp, quần áo & cầm rìu).
+## 2. Chim vỗ cánh bay lên tại chỗ cũ (CHƯA rớt rìu).
+## 3. Bùng lửa tan biến trên không tại chỗ cũ.
+## 4. Camera lướt mượt về chính giữa đấu trường trong lúc Pyralon dịch chuyển ra tâm và khóa mặt về cánh cổng (+Z).
+## 5. Tái hình thành bằng lửa ngay giữa phòng -> LÚC NÀY MỚI RỚT RÌU rơi xuống sàn cháy thành tro bụi.
+## 6. Gồng tụ lực chữ X -> duỗi bung Super Saiyan đốt cháy giáp bay lên trời + sóng năng lượng vàng + vào Phase 3!
 
 signal finished
 
@@ -18,7 +19,7 @@ const TITLE_DESCEND_KNEEL := "P3 · Hạ cánh khuỵu gối (Royal Guard)"
 
 const FLAME_SHADER := preload("res://entities/bosses/fire/pyralon/phase_three/pyralon_phase_three.gdshader")
 
-enum Stage { NONE, STAND_UP, SLOW_ASCEND, COIL_X, BURST_HOLD }
+enum Stage { NONE, STAND_UP, ASCEND_OLD, FIRE_VANISH, PAN_TO_CENTER, FIRE_REFORM, AXE_DROP_HOLD, COIL_X, BURST_HOLD }
 
 @export var base_rig: Node3D
 @export var phase_three_model: PackedScene
@@ -27,17 +28,32 @@ enum Stage { NONE, STAND_UP, SLOW_ASCEND, COIL_X, BURST_HOLD }
 @export var phase_two: PyralonPhase
 
 @export_group("Cinematic Timing")
-@export var stand_up_time: float = 0.90
-@export var slow_ascend_time: float = 3.20
-@export var gear_shed_at: float = 0.85
-@export var coil_time: float = 1.75
-@export var burst_hold_time: float = 1.85
+@export var stand_up_time: float = 0.72
+@export var ascend_old_time: float = 1.45
+@export var fire_vanish_time: float = 0.48
+@export var pan_to_center_time: float = 0.65
+@export var fire_reform_time: float = 0.52
+@export var axe_drop_hold_time: float = 0.90
+@export var slow_ascend_time: float = 2.60
+@export var gear_shed_at: float = 0.10
+@export var coil_time: float = 1.45
+@export var burst_hold_time: float = 1.65
 
 var is_in_phase_three: bool = false
 var _playing: bool = false
 var _stage: Stage = Stage.NONE
 var _stage_time: float = 0.0
 var _gear_shed_done: bool = false
+var _reform_flash_done: bool = false
+var _relocated_to_center: bool = false
+var _old_origin: Vector3 = Vector3.ZERO
+var _old_forward: Vector3 = Vector3.BACK
+var _center_origin: Vector3 = Vector3.ZERO
+var _gate_forward: Vector3 = Vector3.BACK
+var _pan_from_eye: Vector3 = Vector3.ZERO
+var _pan_from_focus: Vector3 = Vector3.ZERO
+var _pan_to_eye: Vector3 = Vector3.ZERO
+var _pan_to_focus: Vector3 = Vector3.ZERO
 var _skeleton: Skeleton3D
 var _pelvis_idx: int = -1
 var _p3_body: MeshInstance3D
@@ -139,9 +155,19 @@ func preview_transform(viewer: Player) -> void:
 	if _debris:
 		_debris.clear()
 
-	# Bắt đầu từ form Phase 2 đầy đủ giáp, vải và rìu (để thấy rớt xuống cháy thành tro bụi!).
+	# Bắt đầu từ form Phase 2 đầy đủ giáp, vải và rìu tại vị trí vừa ngã gục.
+	_gear_shed_done = false
+	_reform_flash_done = false
+	_relocated_to_center = false
+	_old_origin = _boss_origin()
+	_old_forward = _boss_forward()
+	var boss := get_parent() as Pyralon
+	_center_origin = boss.get_p3_arena_center() if boss != null else Vector3(0.0, _old_origin.y, 0.0)
+	_gate_forward = boss.get_p3_gate_facing() if boss != null else Vector3.BACK
+
 	set_phase_three_form(false)
 	if phase_two:
+		phase_two.set_fire_dissolve(0.0)
 		phase_two.show_phase_two_form(true)
 		phase_two.set_gear_hidden(false)
 	if animator:
@@ -150,12 +176,12 @@ func preview_transform(viewer: Player) -> void:
 			animator.play(&"Idle1", 0.15)
 
 	if framing:
-		framing.data.travel_time = 0.72
-		framing.data.return_time = 0.85
+		framing.data.travel_time = 0.62
+		framing.data.return_time = 0.78
 		framing.data.shot_fov = 40.0
 		framing.data.push_in_fov = 38.0
 		framing.data.look_height = 1.85
-		framing.data.shot_offset = _cam_offset(5.8, 2.2, 16.0)
+		framing.data.shot_offset = _cam_offset_for(_old_forward, 5.8, 2.2, 16.0)
 		framing.hold_indefinitely = true
 		framing.custom_hold_control = true
 		framing.unscaled_time = false
@@ -239,6 +265,23 @@ func set_cinematic_stage_preview(stage_name: StringName, t: float) -> void:
 		animator.pause()
 
 
+func get_stage_name() -> StringName:
+	match _stage:
+		Stage.STAND_UP: return &"STAND_UP"
+		Stage.ASCEND_OLD: return &"ASCEND_OLD"
+		Stage.FIRE_VANISH: return &"FIRE_VANISH"
+		Stage.PAN_TO_CENTER: return &"PAN_TO_CENTER"
+		Stage.FIRE_REFORM: return &"FIRE_REFORM"
+		Stage.AXE_DROP_HOLD: return &"AXE_DROP_HOLD"
+		Stage.COIL_X: return &"COIL_X"
+		Stage.BURST_HOLD: return &"BURST_HOLD"
+	return &"NONE"
+
+
+func has_dropped_axe() -> bool:
+	return _gear_shed_done
+
+
 func cancel_preview() -> void:
 	if not _playing and _stage == Stage.NONE and not _clip_preview_mode:
 		return
@@ -246,6 +289,8 @@ func cancel_preview() -> void:
 	_clip_preview_mode = false
 	_stage = Stage.NONE
 	_hide_temp_vfx()
+	if phase_two:
+		phase_two.set_fire_dissolve(0.0)
 	if _debris:
 		_debris.clear()
 	if animator:
@@ -318,28 +363,78 @@ func _process(delta: float) -> void:
 	match _stage:
 		Stage.STAND_UP:
 			var u := clampf(_stage_time / maxf(stand_up_time, 0.2), 0.0, 1.0)
-			_drive_camera(lerpf(5.8, 5.4, u), lerpf(2.2, 2.35, u), 16.0 - u * 4.0, lerpf(1.85, 2.05, u), 40.0, 0.0)
+			_drive_camera_at(_old_origin, _old_forward, lerpf(5.8, 5.5, u), lerpf(2.2, 2.35, u), 16.0 - u * 4.0, lerpf(1.85, 2.05, u), 40.0, 0.0)
 			if u >= 1.0:
-				_enter_slow_ascend()
+				_enter_ascend_old()
 
-		Stage.SLOW_ASCEND:
-			var u := clampf(_stage_time / maxf(slow_ascend_time, 0.5), 0.0, 1.0)
-			# Lúc bay lên CHỈ drop vũ khí (rìu) rơi xuống sàn cháy thành tro bụi; vẫn giữ nguyên giáp & quần áo trên người!
-			if not _gear_shed_done and _stage_time >= gear_shed_at:
+		Stage.ASCEND_OLD:
+			var u := clampf(_stage_time / maxf(ascend_old_time, 0.35), 0.0, 1.0)
+			var body_h := _live_body_height()
+			# Bay lên tại vị trí cũ với đầy đủ giáp & rìu (chưa làm rớt rìu ở đây).
+			_drive_camera_at(_old_origin, _old_forward, lerpf(5.5, 6.2, smoothstep(0.0, 1.0, u)), lerpf(2.35, body_h + 0.55, smoothstep(0.0, 1.0, u)), lerpf(12.0, -8.0, smoothstep(0.0, 1.0, u)), body_h + 0.20, lerpf(40.0, 42.0, u), 0.0)
+			if u >= 1.0:
+				_enter_fire_vanish()
+
+		Stage.FIRE_VANISH:
+			var u := clampf(_stage_time / maxf(fire_vanish_time, 0.15), 0.0, 1.0)
+			var body_h := _live_body_height()
+			if phase_two:
+				phase_two.set_fire_dissolve(smoothstep(0.0, 0.94, u))
+				if u >= 0.95:
+					phase_two.set_p2_meshes_visible(false)
+			_drive_camera_at(_old_origin, _old_forward, 6.2 + u * 0.4, body_h + 0.55, -8.0, body_h + 0.20, 42.0, 0.03 * sin(u * PI))
+			if u >= 1.0:
+				_enter_pan_to_center()
+
+		Stage.PAN_TO_CENTER:
+			var u := clampf(_stage_time / maxf(pan_to_center_time, 0.2), 0.0, 1.0)
+			var s := smoothstep(0.0, 1.0, u)
+			if not _relocated_to_center:
+				_relocated_to_center = true
+				var boss := get_parent() as Pyralon
+				if boss != null:
+					boss.global_position = _center_origin
+					boss.lock_p3_gate_facing()
+					boss.reset_physics_interpolation()
+			if phase_two:
+				phase_two.set_p2_meshes_visible(false)
+			if not _reform_flash_done and u >= 0.62:
+				_reform_flash_done = true
+				var boss := get_parent() as Pyralon
+				var swirl_at := _center_origin + Vector3.UP * _live_body_height()
+				if boss != null and boss.field != null:
+					boss.field.effect(PyralonFireFx.Kind.BURST, swirl_at, Vector3.ZERO, Vector2.ONE * 3.8, 0.55)
+				CombatFx.spawn_hit(swirl_at, Vector3.UP, Color("#ff761c"), 0.85)
+			_drive_pan_camera(s, 42.0)
+			if u >= 1.0:
+				_enter_fire_reform()
+
+		Stage.FIRE_REFORM:
+			var u := clampf(_stage_time / maxf(fire_reform_time, 0.15), 0.0, 1.0)
+			var body_h := _live_body_height()
+			if phase_two:
+				phase_two.set_p2_meshes_visible(true)
+				phase_two.set_axe_hidden(false)
+				phase_two.set_fire_dissolve(1.0 - smoothstep(0.0, 0.92, u))
+			_drive_camera_at(_center_origin, _gate_forward, lerpf(6.6, 5.9, u), body_h + 0.50, lerpf(14.0, 8.0, u), body_h + 0.20, 42.0, 0.025 * (1.0 - u))
+			if u >= 1.0:
+				if phase_two:
+					phase_two.set_fire_dissolve(0.0)
+				_enter_axe_drop_hold()
+
+		Stage.AXE_DROP_HOLD:
+			var u := clampf(_stage_time / maxf(axe_drop_hold_time, 0.25), 0.0, 1.0)
+			if not _gear_shed_done and _stage_time >= minf(gear_shed_at, 0.08):
 				_gear_shed_done = true
 				if _skeleton:
 					_skeleton.force_update_all_bone_transforms()
 				if phase_two:
 					phase_two.set_axe_hidden(true)
 				if _debris:
-					_debris.shed_axe(_boss_origin().y)
-				ScreenShake.add_trauma_at(0.14, _boss_origin(), 8.0, 18.0)
-
+					_debris.shed_axe(_center_origin.y)
+				ScreenShake.add_trauma_at(0.18, _center_origin, 8.0, 20.0)
 			var body_h := _live_body_height()
-			var dist := lerpf(5.6, 6.2, smoothstep(0.0, 1.0, u))
-			var cam_h := lerpf(2.35, body_h + 0.50, smoothstep(0.0, 1.0, u))
-			var angle := lerpf(12.0, -8.0, smoothstep(0.0, 1.0, u))
-			_drive_camera(dist, cam_h, angle, body_h + 0.20, lerpf(40.0, 42.0, u), 0.0)
+			_drive_camera_at(_center_origin, _gate_forward, lerpf(6.2, 7.2, u), lerpf(body_h + 0.50, body_h + 0.55, u), lerpf(8.0, -6.0, u), lerpf(body_h, body_h - 0.55, u), 44.0, 0.0)
 			if u >= 1.0:
 				_enter_coil_x()
 
@@ -347,12 +442,11 @@ func _process(delta: float) -> void:
 			var u := clampf(_stage_time / maxf(coil_time, 0.4), 0.0, 1.0)
 			var ease_u := smoothstep(0.0, 1.0, u)
 			var body_h := _live_body_height()
-			# Camera ZOOM LẠI GẦN HƠN (bắt trọn đầu + 2 tay chữ X + 2 gối co sát bụng!) + HƠI SHAKE CAMERA CHÚT!
-			var dist := lerpf(6.2, 4.75, ease_u)
-			var cam_h := lerpf(body_h + 0.50, body_h + 0.25, ease_u)
+			var dist := lerpf(6.1, 4.75, ease_u)
+			var cam_h := lerpf(body_h + 0.45, body_h + 0.25, ease_u)
 			var fov := lerpf(42.0, 34.0, ease_u)
 			var shake_amp := lerpf(0.015, 0.085, ease_u * ease_u)
-			_drive_camera(dist, cam_h, lerpf(-8.0, 0.0, ease_u), body_h + 0.25, fov, shake_amp)
+			_drive_camera_at(_center_origin, _gate_forward, dist, cam_h, lerpf(-6.0, 0.0, ease_u), body_h + 0.25, fov, shake_amp)
 			_update_coil_rings(u)
 			_light.show()
 			_light.light_energy = lerpf(0.7, 2.0, ease_u)
@@ -362,14 +456,13 @@ func _process(delta: float) -> void:
 		Stage.BURST_HOLD:
 			var u := clampf(_stage_time / maxf(burst_hold_time, 0.5), 0.0, 1.0)
 			var body_h := _live_body_height()
-			# CAMERA BỊ VĂNG BẬT RA XA (zoom out đột ngột cùng khoảnh khắc bùng lửa Super Saiyan!)
 			var kick_out := 1.0 - pow(1.0 - clampf(_stage_time / 0.28, 0.0, 1.0), 3.4)
 			var settle := smoothstep(0.28, 1.0, u)
 			var dist := lerpf(4.75, 9.60, kick_out) - settle * 0.75
 			var cam_h := lerpf(body_h + 0.25, body_h + 1.10, kick_out)
 			var fov := lerpf(34.0, 52.0, kick_out) - settle * 4.5
 			var shock_shake := (1.0 - clampf(_stage_time / 0.48, 0.0, 1.0)) * 0.24
-			_drive_camera(dist, cam_h, lerpf(0.0, 16.0, smoothstep(0.0, 1.0, u)), body_h + 0.20, fov, shock_shake)
+			_drive_camera_at(_center_origin, _gate_forward, dist, cam_h, lerpf(0.0, 16.0, smoothstep(0.0, 1.0, u)), body_h + 0.20, fov, shock_shake)
 
 			var flash := maxf(0.0, 1.0 - _stage_time / 0.36)
 			_p3_mat.set_shader_parameter(&"ignite_flash", flash * flash)
@@ -407,12 +500,64 @@ func _step_clip_preview(delta: float) -> void:
 		finished.emit()
 
 
-func _enter_slow_ascend() -> void:
-	_stage = Stage.SLOW_ASCEND
+func _enter_ascend_old() -> void:
+	_stage = Stage.ASCEND_OLD
 	_stage_time = 0.0
 	if animator:
-		animator.speed_scale = PyralonPhaseThreeRig.SLOW_ASCEND_LEN / maxf(slow_ascend_time, 0.5)
-		animator.play(PyralonPhaseThreeRig.SLOW_ASCEND, 0.14)
+		animator.speed_scale = PyralonPhaseThreeRig.SLOW_ASCEND_LEN / maxf(ascend_old_time, 0.35)
+		animator.play(PyralonPhaseThreeRig.SLOW_ASCEND, 0.12)
+
+
+func _enter_fire_vanish() -> void:
+	_stage = Stage.FIRE_VANISH
+	_stage_time = 0.0
+	if animator:
+		animator.speed_scale = 1.0
+		animator.play(PyralonPhaseThreeRig.SLOW_ASCEND, 0.0)
+		animator.seek(PyralonPhaseThreeRig.SLOW_ASCEND_LEN, true)
+		animator.pause()
+	var at := _old_origin + Vector3.UP * _live_body_height()
+	var boss := get_parent() as Pyralon
+	if boss != null and boss.field != null:
+		boss.field.effect(PyralonFireFx.Kind.BURST, at, Vector3.ZERO, Vector2.ONE * 3.6, 0.55)
+	CombatFx.spawn_hit(at, Vector3.UP, Color("#ff6216"), 0.85)
+	ScreenShake.add_trauma_at(0.28, at, 10.0, 24.0)
+
+
+func _enter_pan_to_center() -> void:
+	_stage = Stage.PAN_TO_CENTER
+	_stage_time = 0.0
+	_relocated_to_center = false
+	_reform_flash_done = false
+	var body_h := _live_body_height()
+	_pan_from_focus = _old_origin + Vector3.UP * (body_h + 0.20)
+	_pan_from_eye = _old_origin + _cam_offset_for(_old_forward, 6.6, body_h + 0.55, -8.0)
+	_pan_to_focus = _center_origin + Vector3.UP * (body_h + 0.20)
+	_pan_to_eye = _center_origin + _cam_offset_for(_gate_forward, 6.6, body_h + 0.50, 14.0)
+
+
+func _enter_fire_reform() -> void:
+	_stage = Stage.FIRE_REFORM
+	_stage_time = 0.0
+	if phase_two:
+		phase_two.set_p2_meshes_visible(true)
+		phase_two.set_axe_hidden(false)
+		phase_two.set_fire_dissolve(1.0)
+	var at := _center_origin + Vector3.UP * _live_body_height()
+	var boss := get_parent() as Pyralon
+	if boss != null and boss.field != null:
+		boss.field.effect(PyralonFireFx.Kind.SHOCK, at, Vector3.ZERO, Vector2.ONE * 4.5, 0.50)
+	ScreenShake.add_trauma_at(0.25, at, 10.0, 22.0)
+
+
+func _enter_axe_drop_hold() -> void:
+	_stage = Stage.AXE_DROP_HOLD
+	_stage_time = 0.0
+	if animator:
+		animator.speed_scale = 1.0
+		animator.play(PyralonPhaseThreeRig.SLOW_ASCEND, 0.0)
+		animator.seek(PyralonPhaseThreeRig.SLOW_ASCEND_LEN, true)
+		animator.pause()
 
 
 func _enter_coil_x() -> void:
@@ -450,6 +595,8 @@ func _on_cutscene_finished() -> void:
 	_playing = false
 	_stage = Stage.NONE
 	_hide_coil_rings()
+	if not is_inside_tree():
+		return
 	if animator:
 		animator.speed_scale = 1.0
 		if is_in_phase_three:
@@ -457,11 +604,10 @@ func _on_cutscene_finished() -> void:
 	finished.emit()
 
 
-func _drive_camera(dist: float, cam_height: float, orbit_deg: float, look_h: float, fov: float, shake_amp: float) -> void:
+func _drive_camera_at(focus: Vector3, forward_dir: Vector3, dist: float, cam_height: float, orbit_deg: float, look_h: float, fov: float, shake_amp: float) -> void:
 	if framing == null or not framing.is_processing():
 		return
-	var focus := _boss_origin()
-	var offset := _cam_offset(dist, cam_height, orbit_deg)
+	var offset := _cam_offset_for(forward_dir, dist, cam_height, orbit_deg)
 	var shake := Vector3.ZERO
 	if shake_amp > 0.0005:
 		var t := Time.get_ticks_msec() * 0.001
@@ -471,9 +617,23 @@ func _drive_camera(dist: float, cam_height: float, orbit_deg: float, look_h: flo
 	framing.camera.fov = fov
 
 
+func _drive_pan_camera(progress: float, fov: float) -> void:
+	if framing == null or not framing.is_processing():
+		return
+	var eye := _pan_from_eye.lerp(_pan_to_eye, progress)
+	var focus := _pan_from_focus.lerp(_pan_to_focus, progress)
+	framing.camera.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(focus, Vector3.UP)
+	framing.camera.fov = fov
+
+
 func _cam_offset(dist: float, height: float, orbit_deg: float) -> Vector3:
-	var forward := _boss_forward().rotated(Vector3.UP, deg_to_rad(orbit_deg))
-	return forward * dist + Vector3.UP * height
+	return _cam_offset_for(_boss_forward(), dist, height, orbit_deg)
+
+
+func _cam_offset_for(forward_dir: Vector3, dist: float, height: float, orbit_deg: float) -> Vector3:
+	var f := forward_dir.slide(Vector3.UP)
+	var forward := f.normalized() if f.length_squared() > 0.01 else Vector3.BACK
+	return forward.rotated(Vector3.UP, deg_to_rad(orbit_deg)) * dist + Vector3.UP * height
 
 
 func _live_body_height() -> float:

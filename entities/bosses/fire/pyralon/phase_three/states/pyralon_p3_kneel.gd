@@ -36,6 +36,7 @@ func enter(_previous: StringName) -> void:
 	_bird.hitbox.cancel()
 	_bird.velocity = Vector3.ZERO
 	_bird.hurtbox.invulnerable = true
+	_bird.lock_p3_gate_facing()
 	if _bird.phase_three != null and not _bird.phase_three.is_in_phase_three:
 		_bird.phase_three.set_phase_three_form(true, true)
 
@@ -58,6 +59,7 @@ func physics_update(delta: float) -> void:
 	_timer += delta
 	_bird.velocity.x = 0.0
 	_bird.velocity.z = 0.0
+	_bird.lock_p3_gate_facing()
 	_bird.pose.update_bones()
 	if _bird.phase_three != null:
 		_bird.phase_three.sync_aura()

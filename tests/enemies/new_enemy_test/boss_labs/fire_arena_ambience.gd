@@ -156,13 +156,14 @@ func _setup_pyralon() -> void:
 					sh.set_shader_parameter(&"environment_heat", 0.45)
 					mi.set_surface_override_material(s, sh)
 	var quad := _make_flame_quad(Vector2(1.35, 2.05))
-	var r_pillar := (18.58 * 0.80) / cos(PI / 8.0)
+	var r_pillar := 18.58 / cos(PI / 8.0)
 	for i: int in range(8):
 		var ang := float(i) * (PI / 4.0) - (PI / 8.0)
 		var pt := Vector3(cos(ang) * r_pillar, 4.66, -sin(ang) * r_pillar)
 		_spawn_brazier(pt, quad, 1.7, 9.5)
 	_p3_fx = PyralonP3ArenaFx.new()
 	_p3_fx.name = &"PyralonP3ArenaFx"
+	_p3_fx.position = Vector3(0.0, 0.32, 0.0)
 	add_child(_p3_fx)
 	_p3_fx.bind_arena_model(model)
 	_watch_lab_pyralon.call_deferred()

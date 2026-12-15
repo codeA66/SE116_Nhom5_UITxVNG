@@ -74,8 +74,11 @@ func _on_transform_finished() -> void:
 
 
 func _finish_transform() -> void:
-	if state_machine.current_state != self:
+	if not is_inside_tree() or not is_instance_valid(_bird) or not _bird.is_inside_tree() or state_machine.current_state != self:
 		return
+	_bird.global_position = _bird.get_p3_arena_center()
+	_bird.lock_p3_gate_facing()
+	_bird.reset_physics_interpolation()
 	if _bird.phase_three != null and not _bird.phase_three.is_in_phase_three:
 		_bird.phase_three.set_phase_three_form(true, true)
 	# Vừa nổ Super Saiyan ở cuối cutscene -> nối thẳng sang giai đoạn STORM của Đòn 1 mà không lặp lại nhịp Co X.

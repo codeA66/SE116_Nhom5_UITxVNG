@@ -94,8 +94,8 @@ extends WildEnemyData
 @export var barrage_lead_time: float = 0.0
 @export var barrage_cluster_radius: float = 0.75
 @export var barrage_track_speed: float = 7.5
-@export var spread_radius: float = 12.6
-@export var gold_spacing: float = 2.15
+@export var spread_radius: float = 15.0
+@export var gold_spacing: float = 2.3
 
 @export_group("Gold Feather Counts")
 @export_range(0, 60, 1) var slam_gold_count: int = 0
