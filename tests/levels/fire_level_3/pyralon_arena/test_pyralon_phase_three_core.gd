@@ -1,10 +1,11 @@
 extends Node
-## TDD cho Pyralon Phase 3 (Đợt 1) & Thu gọn đấu trường 0.80x (Main + Lab parity):
-## - TC1: Chết Phase 2 -> chuyển Phase 3 (15 HP), phát phase_three_changed(true), vào Move 1 (Mưa lông vàng 6s).
+## TDD cho Pyralon Phase 3 (Đợt 1 + Đợt 3A) & Đấu trường 1.0x gốc + Hiệu ứng gió lửa (Main + Lab parity):
+## - TC1: Chết Phase 2 ở vị trí bất kỳ -> đứng thẳng & bay lên ở chỗ cũ (CHƯA rớt rìu) -> tan biến lửa -> camera lướt về giữa sân ->
+##        tái hình thành bằng lửa ở giữa sân quay mặt về cổng (+Z) -> lúc này mới rớt rìu -> gồng X -> Super Saiyan -> Move 1.
 ## - TC2: Thay thế Burst cũ (cylinder + torus) bằng 1 VFX sóng năng lượng vàng (PyralonP3BurstVfx).
-## - TC3: Move 1 giữ BURST_HOLD 6s, bắn dày đặc lông vàng tự nổ sau 1s khi chạm sàn; Phase 1/2 giữ nguyên hành vi cũ.
-## - TC4: Khuỵu gối 3s (Royal Guard), chặn cứng tối đa 5 dmg mỗi lượt khuỵu -> bất tử + đẩy lùi kiểu Resonance Slam; hết 3s vẫn chuyển sang chiêu kế tiếp (không lặp); 0 HP -> PyralonTrueDeath.
-## - TC5: Đấu trường thu gọn 0.80x (~14.4m) + hiệu ứng logo cánh cháy rực & vệt lửa viền màn hình đồng nhất giữa pyralon_arena.tscn và fire_pyralon_lab.tscn.
+## - TC3: Move 1 giữ BURST_HOLD 6s, khóa hướng mặt về cổng (+Z) bất kể vị trí player, bắn dày đặc lông vàng tự nổ sau 1s khi chạm sàn; Phase 1/2 giữ nguyên hành vi cũ.
+## - TC4: Khuỵu gối 3s (Royal Guard) khóa hướng về cổng (+Z), chặn cứng tối đa 5 dmg mỗi lượt khuỵu -> bất tử + đẩy lùi kiểu Resonance Slam; hết 3s vẫn chuyển sang chiêu kế tiếp; 0 HP -> PyralonTrueDeath.
+## - TC5: Đấu trường trả chuẩn 1.0x (~18m) + hiệu ứng logo cánh cháy rực + vệt lửa & tro tàn bay kiểu Gió P2 (GPU MultiMesh Node3D) đồng nhất 100% giữa pyralon_arena.tscn và fire_pyralon_lab.tscn.
 
 const MAIN_ARENA := "res://levels/zone_2_fire/level_3/pyralon_arena/pyralon_arena.tscn"
 const LAB_ARENA := "res://tests/enemies/new_enemy_test/boss_labs/fire/fire_pyralon_lab.tscn"
@@ -87,7 +88,10 @@ func _tc1_phase_two_to_phase_three_transition() -> void:
 	if has_p3_sig:
 		boss.connect(&"phase_three_changed", func(active: bool) -> void: sig_events.append(active))
 
-	# Đưa boss vào cuối Phase 2 rồi hạ về 0 HP
+	# Đưa boss ra lệch tâm ở cuối Phase 2 rồi hạ về 0 HP để kiểm tra luồng tan lửa -> dịch chuyển giữa phòng
+	boss.global_position = Vector3(9.5, 0.32, -6.5)
+	boss.face_instantly(Vector3.LEFT)
+	boss.reset_physics_interpolation()
 	boss.phase.show_phase_two_form(true)
 	boss.set(&"_phase_two_started", true)
 	boss.health.max_health = boss.profile.phase_two_health
@@ -102,17 +106,50 @@ func _tc1_phase_two_to_phase_three_transition() -> void:
 	_check(expected_hp != null and int(expected_hp) == 15 and boss.health.max_health == 15 and boss.health.current_health == 15,
 		"TC1c: máu Phase 3 chuẩn 15 HP (max=%d, cur=%d)" % [boss.health.max_health, boss.health.current_health])
 
-	# Tua nhanh cutscene transform -> hoàn tất -> vào thẳng Move 1 (PyralonP3FeatherStorm)
+	# Quan sát từng giai đoạn biến hình: bay lên chỗ cũ chưa rớt rìu -> tan lửa -> lướt camera & tái hình thành giữa phòng -> rớt rìu -> Super Saiyan
+	var has_stage_api := boss.phase_three.has_method(&"get_stage_name") and boss.phase_three.has_method(&"has_dropped_axe")
+	var saw_ascend_old := false
+	var axe_dropped_during_old_ascend := false
+	var stayed_at_old_during_ascend := true
+	var saw_vanish := false
+	var saw_reform := false
+	var saw_axe_drop_stage := false
+	var reform_centered := false
 	var p3_t := 0.0
 	while boss.state_machine.current_state != null and boss.state_machine.current_state.name == &"PyralonP3Transform" and p3_t < 18.0:
 		await get_tree().physics_frame
 		p3_t += get_physics_process_delta_time()
+		if has_stage_api:
+			var stage_name := StringName(boss.phase_three.call(&"get_stage_name"))
+			var dropped := bool(boss.phase_three.call(&"has_dropped_axe"))
+			if stage_name == &"ASCEND_OLD":
+				saw_ascend_old = true
+				if dropped:
+					axe_dropped_during_old_ascend = true
+				if Vector2(boss.global_position.x - 9.5, boss.global_position.z + 6.5).length() > 0.75:
+					stayed_at_old_during_ascend = false
+			elif stage_name == &"FIRE_VANISH":
+				saw_vanish = true
+			elif stage_name == &"FIRE_REFORM":
+				saw_reform = true
+				if Vector2(boss.global_position.x, boss.global_position.z).length() < 0.25 and boss.get_facing_direction().dot(Vector3.BACK) > 0.95:
+					reform_centered = true
+			elif stage_name == &"AXE_DROP_HOLD":
+				saw_axe_drop_stage = true
 	await _wait_frames(3)
+
+	_check(has_stage_api and saw_ascend_old and stayed_at_old_during_ascend and not axe_dropped_during_old_ascend,
+		"TC1_seq1: bay lên tại chỗ chết cũ và CHƯA làm rớt rìu (api=%s, ascend=%s, old_pos=%s, early_axe=%s)" % [has_stage_api, saw_ascend_old, stayed_at_old_during_ascend, axe_dropped_during_old_ascend])
+	_check(saw_vanish and saw_reform and reform_centered and saw_axe_drop_stage,
+		"TC1_seq2: tan biến lửa -> tái hình thành giữa phòng hướng về cổng (+Z) -> mới rớt rìu (vanish=%s, reform=%s, center=%s, axe=%s)" % [saw_vanish, saw_reform, reform_centered, saw_axe_drop_stage])
 
 	var in_p3 := bool(boss.call(&"is_phase_three")) if boss.has_method(&"is_phase_three") else false
 	_check(has_p3_sig and sig_events.has(true) and in_p3, "TC1d: transform xong phát phase_three_changed(true) và is_phase_three() == true")
-	_check(boss.state_machine.current_state != null and boss.state_machine.current_state.name == &"PyralonP3FeatherStorm",
-		"TC1e: transform xong vào thẳng Đòn 1 PyralonP3FeatherStorm (thực tế: %s)" % [boss.state_machine.current_state.name if boss.state_machine.current_state else &"none"])
+	_check(boss.state_machine.current_state != null and boss.state_machine.current_state.name == &"PyralonP3FeatherStorm" and boss.get_facing_direction().dot(Vector3.BACK) > 0.95,
+		"TC1e: transform xong vào thẳng Đòn 1 PyralonP3FeatherStorm tại tâm & khóa hướng về cổng (+Z) (state=%s, dot=%.2f)" % [
+			boss.state_machine.current_state.name if boss.state_machine.current_state else &"none",
+			boss.get_facing_direction().dot(Vector3.BACK)
+		])
 
 
 func _tc2_single_golden_burst_vfx() -> void:
@@ -163,7 +200,11 @@ func _tc3_move1_feather_storm_and_auto_detonate() -> void:
 	_check(normal_still_hover, "TC3_ctrl: lông vàng Phase 1/2 giữ HOVER khi player xa (không tự nổ)")
 	boss.field.clear()
 
-	# Chạy Move 1 từ đầu (skip coil sau transform để test 6s storm thẳng)
+	# Chạy Move 1 từ đầu với player đứng lệch sang cạnh +X để kiểm tra khóa hướng về cổng (+Z)
+	player.global_position = Vector3(12.0, 0.32, 0.0)
+	player.reset_physics_interpolation()
+	boss.global_position = Vector3(0.0, 0.32, 0.0)
+	boss.face_instantly(Vector3.RIGHT)
 	boss.phase_three.set_phase_three_form(true, true)
 	boss.set(&"_phase_three_started", true)
 	if boss.has_method(&"mark_p3_skip_opening_coil"):
@@ -172,12 +213,12 @@ func _tc3_move1_feather_storm_and_auto_detonate() -> void:
 
 	var peak_gold := 0
 	var exploded_count := 0
-	# Đếm số lông chuyển từ dropped -> WARNING -> nổ thông qua tick
 	var seen_feathers: Dictionary[int, bool] = {}
 	var seen_warnings: Dictionary[int, bool] = {}
 	var sim_time := 0.0
 	var saw_burst_hold := false
 	var saw_air_invuln := false
+	var stayed_locked_to_gate := true
 	while sim_time < 7.8:
 		await get_tree().physics_frame
 		sim_time += get_physics_process_delta_time()
@@ -187,6 +228,8 @@ func _tc3_move1_feather_storm_and_auto_detonate() -> void:
 				saw_burst_hold = true
 			if boss.hurtbox.invulnerable:
 				saw_air_invuln = true
+			if boss.get_facing_direction().dot(Vector3.BACK) <= 0.95:
+				stayed_locked_to_gate = false
 		for ch: Node in boss.field.get_children():
 			if ch is ObjectPool:
 				for item: Node in ch.get_children():
@@ -201,6 +244,7 @@ func _tc3_move1_feather_storm_and_auto_detonate() -> void:
 
 	exploded_count = seen_warnings.size()
 	_check(saw_burst_hold and saw_air_invuln, "TC3a: Move 1 giữ pose BURST_HOLD & bất tử trên không")
+	_check(stayed_locked_to_gate, "TC3_gate: suốt Move 1 chim khóa hướng về cổng phòng boss (+Z), không xoay theo player")
 	_check(boss.field.p3_gold_dropped_count >= 24, "TC3b: Move 1 bắn dày đặc lông vàng khắp phòng (%d lượt thả, %d slot pool)" % [boss.field.p3_gold_dropped_count, seen_feathers.size()])
 	_check(exploded_count >= 12, "TC3c: lông vàng tự vào cảnh báo nổ sau ~1s dù player đứng xa (%d lông vào WARNING)" % exploded_count)
 	_check(boss.state_machine.current_state != null and boss.state_machine.current_state.name == &"PyralonP3Kneel",
@@ -226,6 +270,7 @@ func _tc4_kneel_damage_clamp_repel_and_true_death() -> void:
 	boss.health.max_health = 15
 	boss.health.current_health = 15
 	boss.global_position = Vector3(0.0, 0.32, 0.0)
+	boss.face_instantly(Vector3.RIGHT)
 	player.global_position = Vector3(0.0, 0.32, 2.5)
 	player.reset_physics_interpolation()
 	boss.state_machine.transition_to(&"PyralonP3Kneel")
@@ -236,6 +281,7 @@ func _tc4_kneel_damage_clamp_repel_and_true_death() -> void:
 		await get_tree().physics_frame
 		wait_t += get_physics_process_delta_time()
 	_check(not boss.hurtbox.invulnerable, "TC4a_open: khi khuỵu gối xong hurtbox mở nhận sát thương")
+	_check(boss.get_facing_direction().dot(Vector3.BACK) > 0.95, "TC4_gate: khi khuỵu gối Phase 3 vẫn khóa hướng về cổng (+Z)")
 
 	var hit1 := DamageInfo.new(3, DamageInfo.Type.PHYSICAL, Vector3.ZERO, player)
 	var hit2 := DamageInfo.new(4, DamageInfo.Type.PHYSICAL, Vector3.ZERO, player)
@@ -282,7 +328,7 @@ func _tc4_kneel_damage_clamp_repel_and_true_death() -> void:
 
 
 func _tc5_main_and_lab_arena_tight_and_p3_environment() -> void:
-	# Kiểm tra Lab arena
+	# Kiểm tra Lab arena (1.0x gốc ~18m)
 	var ctx := await _spawn_lab()
 	var lab := ctx.get("root") as Node3D
 	var lab_boss := ctx.get("boss") as Pyralon
@@ -290,18 +336,23 @@ func _tc5_main_and_lab_arena_tight_and_p3_environment() -> void:
 		_check(false, "TC5_lab: nạp được Lab")
 		return
 
-	_check(_check_lab_walls(lab, 0.32), "TC5a: fire_pyralon_lab 7 hướng tường bát giác (13.0..15.8 m) & hành lang nam (~20.7 m) chuẩn")
+	_check(_check_lab_walls(lab, 0.32), "TC5a: fire_pyralon_lab 7 hướng tường bát giác (16.5..19.5 m) & hành lang nam (~26 m) chuẩn 1.0x")
 	var lab_fx := _find_p3_arena_fx(lab)
-	_check(lab_fx != null, "TC5b: fire_pyralon_lab có PyralonP3ArenaFx dùng chung")
+	_check(lab_fx != null and lab_fx is Node3D and not (lab_fx is CanvasLayer),
+		"TC5b: fire_pyralon_lab dùng PyralonP3ArenaFx 3D GPU MultiMesh (không dùng CanvasLayer phủ viền màn hình)")
 	lab_boss.phase_three.set_phase_three_form(true, true)
 	await _wait_time(0.55)
 	if lab_fx != null:
-		_check(bool(lab_fx.call(&"is_active")) and float(lab_fx.call(&"get_blaze_intensity")) > 0.3 and float(lab_fx.call(&"get_screen_intensity")) > 0.3,
-			"TC5c: Lab bật logo cánh cháy & vệt lửa màn hình đồng bộ với Phase 3")
+		var streaks_on: int = int(lab_fx.call(&"get_streak_count")) if lab_fx.has_method(&"get_streak_count") else 0
+		var ash_on: int = int(lab_fx.call(&"get_ash_count")) if lab_fx.has_method(&"get_ash_count") else 0
+		_check(bool(lab_fx.call(&"is_active")) and float(lab_fx.call(&"get_blaze_intensity")) > 0.3 and streaks_on >= 16 and ash_on >= 24,
+			"TC5c: Lab bật logo cánh cháy & vệt lửa/tro bay kiểu Gió P2 (streaks=%d, ash=%d)" % [streaks_on, ash_on])
 	lab_boss.phase_three.set_phase_three_form(false)
 	await _wait_time(0.80)
 	if lab_fx != null:
-		_check(not bool(lab_fx.call(&"is_active")) and float(lab_fx.call(&"get_blaze_intensity")) < 0.05,
+		var streaks_off: int = int(lab_fx.call(&"get_streak_count")) if lab_fx.has_method(&"get_streak_count") else -1
+		var ash_off: int = int(lab_fx.call(&"get_ash_count")) if lab_fx.has_method(&"get_ash_count") else -1
+		_check(not bool(lab_fx.call(&"is_active")) and float(lab_fx.call(&"get_blaze_intensity")) < 0.05 and streaks_off == 0 and ash_off == 0,
 			"TC5d: Lab tắt hiệu ứng Phase 3 khi tắt form Phase 3")
 
 	# Kiểm tra Main level arena (pyralon_arena.tscn)
@@ -316,7 +367,8 @@ func _tc5_main_and_lab_arena_tight_and_p3_environment() -> void:
 		return
 	var main_zone := main_packed.instantiate() as Node3D
 	_host.add_child(main_zone)
-	await ZoneRoot.wait_combat_ready(main_zone)
+	while main_zone.has_method(&"is_combat_ready") and not bool(main_zone.call(&"is_combat_ready")):
+		await get_tree().process_frame
 	var main_player := main_zone.get_node_or_null(^"Player") as Player
 	await _wait_frames(3)
 	if main_player == null:
@@ -329,25 +381,24 @@ func _tc5_main_and_lab_arena_tight_and_p3_environment() -> void:
 		mp_hurt.set_invincible(9999.0)
 	main_player.teleport(inside.global_position, Vector3.FORWARD)
 	await _wait_time(0.4)
-	_check(_check_8way_walls(main_zone, 0.32, 13.0, 15.8), "TC5e: pyralon_arena chính 8 hướng tường khớp 13.0..15.8 m (~14.4 m) khi đóng cổng")
+	_check(_check_8way_walls(main_zone, 0.32, 16.5, 19.5), "TC5e: pyralon_arena chính 8 hướng tường khớp 16.5..19.5 m (~18.0 m) khi đóng cổng")
 	var fight := main_zone.get_node_or_null(^"PyralonFight") as BossFight
 	var main_boss := fight.boss as Pyralon if fight else null
 	var main_fx := _find_p3_arena_fx(main_zone)
-	_check(main_boss != null and main_fx != null, "TC5f: pyralon_arena chính có PyralonP3ArenaFx")
+	_check(main_boss != null and main_fx != null and main_fx is Node3D, "TC5f: pyralon_arena chính có PyralonP3ArenaFx 3D")
 	if main_boss != null and main_fx != null:
 		main_boss.phase_three.set_phase_three_form(true, true)
-		await _wait_time(0.25)
-		_check(bool(main_fx.call(&"is_active")) and float(main_fx.call(&"get_blaze_intensity")) > 0.3 and float(main_fx.call(&"get_screen_intensity")) > 0.3,
-			"TC5g: pyralon_arena chính bật logo cánh cháy & vệt lửa màn hình 100%% giống Lab")
+		await _wait_time(0.60)
+		var m_streaks: int = int(main_fx.call(&"get_streak_count")) if main_fx.has_method(&"get_streak_count") else 0
+		var m_ash: int = int(main_fx.call(&"get_ash_count")) if main_fx.has_method(&"get_ash_count") else 0
+		_check(bool(main_fx.call(&"is_active")) and float(main_fx.call(&"get_blaze_intensity")) > 0.3 and m_streaks >= 16 and m_ash >= 24,
+			"TC5g: pyralon_arena chính bật logo cánh cháy & vệt lửa/tro bay 100%% giống Lab (streaks=%d, ash=%d)" % [m_streaks, m_ash])
 		main_boss.phase_three.set_phase_three_form(false)
-		await _wait_time(0.2)
+		await _wait_time(0.75)
 		_check(not bool(main_fx.call(&"is_active")), "TC5h: pyralon_arena chính tắt hiệu ứng Phase 3 sạch sẽ")
 
 
 func _find_p3_arena_fx(root: Node) -> Node:
-	for ch: Node in root.find_children("*", "CanvasLayer", true, false):
-		if ch.get_script() != null and (ch.get_script() as Script).get_global_name() == &"PyralonP3ArenaFx":
-			return ch
 	for ch: Node in root.find_children("*", "Node", true, false):
 		if ch.has_method(&"get_blaze_intensity") and ch.has_method(&"get_screen_intensity"):
 			return ch
@@ -359,11 +410,11 @@ func _check_lab_walls(arena_node: Node3D, floor_y: float) -> bool:
 	for step: int in 8:
 		var ang := float(step) * PI * 0.25
 		var dir := Vector3(cos(ang), 0.0, sin(ang)).normalized()
-		var min_d := 19.5 if step == 2 else 13.0
-		var max_d := 22.0 if step == 2 else 15.8
+		var min_d := 24.5 if step == 2 else 16.5
+		var max_d := 27.5 if step == 2 else 19.5
 		for h: float in [1.15, 3.0]:
 			var from := Vector3(0.0, floor_y + h, 0.0)
-			var to := from + dir * 24.0
+			var to := from + dir * 30.0
 			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
 			if hit.is_empty():
 				return false
@@ -380,7 +431,7 @@ func _check_8way_walls(arena_node: Node3D, floor_y: float, min_d: float, max_d: 
 		var dir := Vector3(cos(ang), 0.0, sin(ang)).normalized()
 		for h: float in [1.15, 3.0]:
 			var from := Vector3(0.0, floor_y + h, 0.0)
-			var to := from + dir * 24.0
+			var to := from + dir * 30.0
 			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
 			if hit.is_empty():
 				return false
