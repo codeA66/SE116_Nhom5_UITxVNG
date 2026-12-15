@@ -24,14 +24,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/separation = 22
+alignment = 1
 
 [node name="Grid" type="GridContainer" parent="Layout"]
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_override_constants/h_separation = 28
+theme_override_constants/h_separation = 50
 theme_override_constants/v_separation = 20
-columns = 4
+columns = 2
+alignment = 1
 
 [node name="Empty" type="Label" parent="Layout"]
 visible = false

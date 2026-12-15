@@ -1,0 +1,17 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/ui/theme/ink/font/Lora.ttf" id="1_font"]
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[resource]
+default_font = ExtResource("1_font")
+default_font_size = 24
+Label/colors/font_color = Color(0.92549, 0.901961, 0.839216, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0)
+Button/styles/normal = SubResource("empty")
+Button/styles/focus = SubResource("empty")
+Button/styles/hover = SubResource("empty")
+Button/styles/pressed = SubResource("empty")
+Button/styles/hover_pressed = SubResource("empty")
+Button/styles/disabled = SubResource("empty")

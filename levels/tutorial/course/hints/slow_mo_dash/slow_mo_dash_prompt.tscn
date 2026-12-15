@@ -1,6 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/tutorial/course/hints/slow_mo_dash/slow_mo_dash_prompt.gd" id="1_prompt"]
+[ext_resource type="Theme" path="res://ui/theme/ink/ink_theme.tres" id="2_ink"]
+[ext_resource type="Script" path="res://ui/theme/ink/ink_stroke.gd" id="3_stroke"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/buttons/button_swipe_black.png" id="4_swipe"]
 
 [sub_resource type="Gradient" id="Gradient_vignette"]
 offsets = PackedFloat32Array(0.45, 1)
@@ -13,17 +16,25 @@ fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_key"]
-content_margin_left = 22.0
-content_margin_top = 6.0
-content_margin_right = 22.0
-content_margin_bottom = 8.0
-bg_color = Color(0.96, 0.93, 0.85, 1)
-border_width_bottom = 6
-border_color = Color(0.55, 0.47, 0.35, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+content_margin_left = 18.0
+content_margin_top = 4.0
+content_margin_right = 18.0
+content_margin_bottom = 7.0
+bg_color = Color(0.14902, 0.172549, 0.192157, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.968627, 0.913725, 0.803922, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+shadow_color = Color(0.06, 0.08, 0.09, 0.65)
+shadow_size = 4
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_plate"]
 
 [node name="SlowMoDashPrompt" type="CanvasLayer"]
 layer = 15
@@ -37,6 +48,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("2_ink")
 
 [node name="Vignette" type="TextureRect" parent="Root"]
 layout_mode = 1
@@ -49,41 +61,63 @@ mouse_filter = 2
 texture = SubResource("GradientTexture2D_vignette")
 expand_mode = 1
 
-[node name="Row" type="HBoxContainer" parent="Root"]
+[node name="Plate" type="PanelContainer" parent="Root"]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = -230.0
-offset_bottom = -150.0
+offset_top = -250.0
+offset_bottom = -140.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-alignment = 1
-theme_override_constants/separation = 18
+theme_override_styles/panel = SubResource("StyleBoxEmpty_plate")
 
-[node name="KeyBox" type="PanelContainer" parent="Root/Row"]
+[node name="Stroke" type="Control" parent="Root/Plate"]
+unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_stroke")
+texture = ExtResource("4_swipe")
+tint = Color(0.2, 0.19, 0.18, 0.95)
+
+[node name="Margin" type="MarginContainer" parent="Root/Plate"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 84
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 96
+theme_override_constants/margin_bottom = 24
+
+[node name="Row" type="HBoxContainer" parent="Root/Plate/Margin"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 22
+
+[node name="KeyBox" type="PanelContainer" parent="Root/Plate/Margin/Row"]
+layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_key")
 
-[node name="Key" type="Label" parent="Root/Row/KeyBox"]
+[node name="Key" type="Label" parent="Root/Plate/Margin/Row/KeyBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 0.15, 0.1, 1)
-theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.968627, 0.913725, 0.803922, 1)
+theme_override_font_sizes/font_size = 34
 text = "Shift"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Text" type="Label" parent="Root/Row"]
+[node name="Text" type="Label" parent="Root/Plate/Margin/Row"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.92, 0.6, 1)
-theme_override_colors/font_outline_color = Color(0.12, 0.07, 0.02, 1)
-theme_override_constants/outline_size = 12
-theme_override_font_sizes/font_size = 52
+theme_override_colors/font_color = Color(0.92549, 0.901961, 0.839216, 1)
+theme_override_colors/font_outline_color = Color(0.113725, 0.121569, 0.133333, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 50
 text = "Lướt né!"
 vertical_alignment = 1

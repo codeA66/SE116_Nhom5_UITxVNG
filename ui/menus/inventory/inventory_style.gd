@@ -2,6 +2,23 @@ class_name InventoryStyle
 extends Resource
 ## Thông số màn Tab (màu, cỡ chữ, cỡ ô, nhịp hiệu ứng). Chỉnh trong resources/ui/inventory_style.tres, không sửa code.
 
+@export_group("Giấy mực")
+@export var skin: UiSkin = preload("res://resources/ui/skins/ink.tres")
+@export_range(0.0, 0.3) var landscape_alpha: float = 0.065
+@export var rule_insets: Vector2 = Vector2(112, 84)
+@export var tab_size: Vector2 = Vector2(204, 62)
+@export var tab_label_gap: float = 10.0
+@export var action_size: Vector2 = Vector2(260, 52)
+@export var stamp_size: float = 25.0
+@export var charm_icon_ratio: float = 0.80
+@export var charm_focus_width: float = 2.4
+@export var charm_lift: float = 54.0
+@export var charm_tilt: float = 0.18
+@export var charm_punch: float = 0.18
+@export var charm_land_time: float = 0.28
+@export_range(0.1, 0.7) var turn_out: float = 0.32
+@export var open_lift: float = 22.0
+
 @export_group("Màu")
 ## Chữ / nét chính (ngà), chữ phụ, chữ mờ (lore), nét trang trí
 @export var ink: Color = Color(0.94, 0.93, 0.88)
@@ -24,10 +41,12 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var backdrop_desaturate: float = 0.45
 
 @export_group("Nhấn chỉ số")
+@export_range(1.0, 14.0) var mark_height: float = 6.0
+@export_range(0.0, 12.0) var mark_bleed: float = 4.0
 @export var description_colors: Dictionary[StringName, Color] = {
-	&"buff": Color("a7d8ba"),
-	&"damage": Color("f0b877"),
-	&"time": Color("e6d196"),
+	&"buff": Color.WHITE,
+	&"damage": Color.WHITE,
+	&"time": Color.WHITE,
 }
 @export_range(0.0, 2.0, 0.05) var description_embolden: float = 0.5
 
@@ -77,6 +96,26 @@ extends Resource
 
 ## Thanh cuộn bảng chi tiết (px)
 @export_range(1.0, 12.0, 0.5) var detail_scrollbar_width: float = 3.0
+
+@export_group("Nét chọn và chuyển hình")
+@export_range(0.0, 1.0) var stroke_time: float = 0.19
+@export_range(0.0, 1.0) var art_time: float = 0.26
+@export_range(0.0, 1.0) var stamp_time: float = 0.34
+@export_range(0.0, 0.5) var art_lift: float = 0.12
+@export_range(0.0, 0.5) var art_tilt: float = 0.09
+@export_range(0.0, 1.0) var stamp_punch: float = 0.42
+@export_range(0.1, 0.8) var ring_ratio: float = 0.40
+@export var selection_stroke: Vector2 = Vector2(188, 46)
+@export var item_art_size: Vector2 = Vector2(178, 118)
+@export var weapon_detail_width: float = 540.0
+@export var weapon_stamp_size: float = 36.0
+@export var weapon_stroke: Vector2 = Vector2(338, 70)
+@export_range(0.0, 1.0) var figure_rim: float = 0.34
+@export_range(0.0, 1.0) var figure_glow: float = 0.06
+@export var row_inset: float = 16.0
+@export var heading_gap: float = 14.0
+@export_range(0.1, 0.95) var icon_ratio: float = 0.62
+@export_range(0.0, 1.0) var element_swell: float = 0.36
 
 @export_group("Trang Nguyên tố, Vũ khí, Vật phẩm, Hướng dẫn")
 ## Vẽ hộp nền + viền quanh thẻ nguyên tố / ô vật phẩm (tắt = chỉ còn hình, không giống ô bùa)
@@ -176,13 +215,63 @@ extends Resource
 @export var sound_error: AudioStream
 
 
-func highlight_description(text: String) -> String:
-	# Dịch cả câu trước khi tô màu để thứ tự từ và chỉ số không bị phụ thuộc tiếng Việt.
-	var result: String = text
-	for token: StringName in description_colors:
-		result = result.replace("[%s]" % token, "[b][color=#%s]" % description_colors[token].to_html())
-		result = result.replace("[/%s]" % token, "[/color][/b]")
-	# Bỏ màu trong cấu hình vẫn phải đọc được mô tả, không lộ tag kỹ thuật.
-	for token: StringName in [&"buff", &"damage", &"time"]:
-		result = result.replace("[%s]" % token, "[b]").replace("[/%s]" % token, "[/b]")
-	return result
+## Dịch trước khi gọi. Ghi lại vị trí trong văn bản thuần ngay lúc đổi tag thành BBCode.
+func highlight_description(text: String, spans: Array[Vector2i] = []) -> String:
+	spans.clear()
+	var result: String = ""
+	var cursor: int = 0
+	var plain: int = 0
+	while cursor < text.length():
+		var start: int = text.find("[", cursor)
+		if start < 0:
+			break
+		var end: int = text.find("]", start)
+		if end < 0:
+			break
+		var token: StringName = StringName(text.substr(start + 1, end - start - 1))
+		var close: String = "[/%s]" % token
+		var stop: int = text.find(close, end + 1)
+		if stop < 0 or (not description_colors.has(token) and token not in [&"buff", &"damage", &"time"]):
+			result += text.substr(cursor, end + 1 - cursor)
+			plain += end + 1 - cursor
+			cursor = end + 1
+			continue
+		result += text.substr(cursor, start - cursor)
+		plain += start - cursor
+		# Giữ số và đơn vị trên cùng dòng, chẳng hạn 2,5 giây.
+		var phrase: String = text.substr(end + 1, stop - end - 1).replace(" ", "\u00a0")
+		var pen: Color = description_colors.get(token, skin.selected)
+		result += "[b][color=#%s]%s[/color][/b]" % [pen.to_html(), phrase]
+		spans.append(Vector2i(plain, plain + phrase.length()))
+		plain += phrase.length()
+		cursor = stop + close.length()
+	return result + text.substr(cursor)
+
+
+## Vòng chọn và dấu dưới tranh dùng chung nét bút hở, không vẽ khung hộp.
+func draw_ink_ring(canvas: Control, center: Vector2, radius: float, pen: Color) -> void:
+	if radius <= 0.0:
+		return
+	var weight: float = maxf(charm_focus_width, 0.5)
+	canvas.draw_arc(center, radius, -2.84, 2.62, 64, pen, weight, true)
+	canvas.draw_arc(center + Vector2.LEFT * weight, radius + weight, 0.40, 4.04, 48,
+		Color(pen, pen.a * 0.62), weight * 0.52, true)
+	canvas.draw_arc(center + Vector2.DOWN * weight, radius - weight, 3.14, 5.9, 44,
+		Color(pen, pen.a * 0.48), weight * 0.48, true)
+
+## Tên nhóm để hở đầu dòng, chỉ kéo nét cọ qua phần giấy trống.
+func draw_group_rule(label: Label) -> void:
+	var font: Font = label.get_theme_font(&"font")
+	var x: float = font.get_string_size(tr(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, heading_font).x + heading_gap
+	var h: float = skin.divider_extent.y
+	if x < label.size.x:
+		label.draw_texture_rect(skin.divider, Rect2(x, (label.size.y - h) * 0.5, label.size.x - x, h), false, ornament)
+
+
+## Xén ảnh theo chiều đưa bút thay vì ép ngang cả nét cọ.
+func draw_swipe(canvas: Control, center: Vector2, extent: Vector2, amount: float) -> void:
+	if amount <= 0.0 or extent.x <= 0.0 or extent.y <= 0.0:
+		return
+	var part: Vector2 = Vector2(minf(amount, 1.0), 1.0)
+	var source: Rect2 = Rect2(Vector2.ZERO, skin.swipe.get_size() * part)
+	canvas.draw_texture_rect_region(skin.swipe, Rect2(center - extent * 0.5, extent * part), source, Color(Color.WHITE, amount))

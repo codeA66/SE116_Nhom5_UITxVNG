@@ -15,7 +15,17 @@ var _tween: Tween
 var _home_duration: float = 0.0
 
 @onready var _title: Label = $Title
-@onready var _divider: OrnamentDivider = $Divider
+@onready var _divider: InkPanel = $Divider
+@onready var _seal: InkPanel = $Seal
+
+
+func _ready() -> void:
+	var face: FontVariation = FontVariation.new()
+	face.base_font = _divider.skin.base_theme.default_font
+	face.spacing_glyph = _divider.skin.title_tracking
+	_title.add_theme_font_override(&"font", face)
+	_title.add_theme_font_size_override(&"font_size", _divider.skin.logo_font_size)
+	_title.add_theme_color_override(&"font_color", _divider.skin.light)
 
 
 func set_text(value: String) -> void:
@@ -25,9 +35,14 @@ func set_text(value: String) -> void:
 func play_reveal() -> void:
 	_title.modulate.a = 0.0
 	_divider.reveal = 0.0
-	var tween := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	_seal.modulate.a = 0.0
+	_seal.pivot_offset = _seal.size * 0.5
+	_seal.scale = Vector2.ONE * _seal.skin.stamp_scale
+	var tween: Tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
 	tween.tween_property(_title, ^"modulate:a", 1.0, reveal_time)
-	tween.parallel().tween_property(_divider, ^"reveal", 1.0, reveal_time * 1.2)
+	tween.parallel().tween_property(_divider, ^"reveal", 1.0, reveal_time * _divider.skin.stroke_time_ratio)
+	tween.parallel().tween_property(_seal, ^"modulate:a", 1.0, _seal.skin.press_time).set_delay(reveal_time)
+	tween.parallel().tween_property(_seal, ^"scale", Vector2.ONE, _seal.skin.return_time).set_delay(reveal_time)
 
 
 func set_layout(layout: Layout, duration: float) -> void:

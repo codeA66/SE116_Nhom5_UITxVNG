@@ -8,9 +8,16 @@ const ACQUIRE_DATA: Resource = preload("res://resources/feedback/ability_acquire
 
 var _style: InventoryStyle
 var _ornamented: bool = false
+var _ink_layout: bool = false
+var _art_tween: Tween
+var _art_control: Control
+var _ink_title: String = ""
+var _monogram: String = ""
+var _reveal: float = 1.0
 ## Nhãn đoạn mô tả dựng sẵn, dùng lại khi đổi ô (không tạo node mới mỗi lần chọn)
 var _section_labels: Array[Label] = []
 var _highlight_labels: Array[RichTextLabel] = []
+var _marks: Dictionary[RichTextLabel, Array] = {}
 var _description_font: Font
 var _description_bold: FontVariation
 ## Khối riêng của ô đang hiện (xóa khi đổi ô)
@@ -18,7 +25,6 @@ var _spawned_blocks: Array[Control] = []
 ## Nhãn bảng chỉ số dựng sẵn (cặp tên / giá trị), dùng lại khi đổi ô
 var _stat_labels: Array[Label] = []
 var _featured_cells: Array[PanelContainer] = []
-var _featured_cell_style: StyleBoxFlat
 var _featured_plain_style: StyleBoxEmpty
 var _default_icon_size: Vector2
 ## Chấm cấp đang vẽ: (cấp, cấp tối đa); y <= 0 = ẩn
@@ -28,17 +34,19 @@ var _pip_color: Color = Color.WHITE
 
 @onready var _art_box: Control = $ArtBox
 @onready var _illustration: AbilityIllustration = $ArtBox/Illustration
+@onready var _figure_stage: SubViewport = $ArtBox/Illustration/Stage
 @onready var _art_icon: TextureRect = $ArtBox/Icon
 @onready var _title: Label = $Title
 @onready var _subtitle: Label = $Subtitle
 @onready var _pips: Control = $Pips
 @onready var _rule: ColorRect = $Rule
-@onready var _charm_rule: OrnamentDivider = $CharmRule
+@onready var _charm_rule: Control = $CharmRule
 @onready var _scroll: ScrollContainer = $Scroll
 @onready var _sections: VBoxContainer = $Scroll/Content/Sections
 
 @onready var _stats: GridContainer = $Scroll/Content/Stats
 @onready var _lore: Label = $Scroll/Content/Lore
+@onready var _hint_row: HBoxContainer = $HintRow
 @onready var _hint: Label = $HintRow/Hint
 @onready var _hint_key: KeyGlyph = $HintRow/HintKey
 @onready var _featured: HBoxContainer = $Featured
@@ -50,6 +58,17 @@ var _pip_color: Color = Color.WHITE
 @onready var _featured_stats: GridContainer = $Scroll/Content/FeaturedStats
 
 
+func _enter_tree() -> void:
+	# Tách tham số nét mực trước khi Illustration gán vật liệu lên model.
+	# Màn nhận kỹ năng dùng cùng scene, cần giữ màu và độ sáng riêng.
+	var preview: AbilityIllustration = $ArtBox/Illustration
+	preview.body_material = preview.body_material.duplicate(true) as ShaderMaterial
+	var figure: TextureRect = $ArtBox/Illustration/Figure
+	figure.material = figure.material.duplicate() as ShaderMaterial
+	var art: TextureRect = $ArtBox/Illustration/Art
+	art.material = art.material.duplicate() as ShaderMaterial
+
+
 func configure(style: InventoryStyle) -> void:
 	_style = style
 	_description_font = get_theme_font(&"font", &"Label")
@@ -59,9 +78,14 @@ func configure(style: InventoryStyle) -> void:
 	_default_icon_size = _art_icon.custom_minimum_size
 	custom_minimum_size.x = style.detail_width
 	_art_box.custom_minimum_size.y = style.detail_art_height
-	# Hình cáo cỡ vừa ô hình của bảng: chép dữ liệu bảng nhận kỹ năng, chỉ đổi cỡ
-	var data := ACQUIRE_DATA.duplicate()
+	# Tùy chỉnh trên bản sao, giữ nguyên dữ liệu nhận kỹ năng.
+	var data: Resource = ACQUIRE_DATA.duplicate()
 	data.set(&"illustration_size", style.detail_art_height)
+	data.set(&"figure_fill_color", style.skin.night)
+	data.set(&"figure_line_color", style.skin.light)
+	data.set(&"figure_rim_strength", style.figure_rim)
+	data.set(&"figure_glow_strength", style.figure_glow)
+	data.set(&"figure_halo_strength", 0.0)
 	_illustration.configure(data)
 	_title.add_theme_font_size_override(&"font_size", style.detail_title_font)
 	_title.add_theme_color_override(&"font_color", style.ink)
@@ -71,12 +95,7 @@ func configure(style: InventoryStyle) -> void:
 	_featured_subtitle.add_theme_color_override(&"font_color", style.dim)
 	_featured_value.add_theme_color_override(&"font_color", style.ink)
 	_featured_label.add_theme_color_override(&"font_color", style.dim)
-	_featured_cell_style = StyleBoxFlat.new()
 	_featured_plain_style = StyleBoxEmpty.new()
-	_featured_cell_style.draw_center = false
-	_featured_cell_style.border_color = Color(style.ornament, 0.36)
-	_featured_cell_style.border_width_left = 1
-	_featured_cell_style.content_margin_left = 12.0
 	_rule.color = Color(style.ornament, 0.43)
 	_lore.add_theme_font_size_override(&"font_size", style.lore_font)
 	_lore.add_theme_color_override(&"font_color", style.faint)
@@ -88,6 +107,10 @@ func configure(style: InventoryStyle) -> void:
 	_hint_key.fill_color = Color(0.0, 0.0, 0.0, 0.45)
 	_pips.custom_minimum_size.y = style.level_gem_size * 3.2
 	_pips.draw.connect(_draw_pips)
+	_art_box.draw.connect(_draw_medallion)
+	_featured_art.draw.connect(_draw_weapon_base)
+	_charm_rule.draw.connect(_draw_rule)
+	_hint_row.draw.connect(_draw_action)
 	_style_scrollbar()
 	show_entry(null)
 
@@ -98,16 +121,37 @@ func get_pips() -> Vector2i:
 
 
 func set_page_appearance(palette: InventoryStyle, ornamented: bool) -> void:
+	_end_reveal()
+	_ink_layout = false
+	_ink_title = ""
+	_monogram = ""
 	_style = palette
 	_ornamented = ornamented
-	_charm_rule.color = palette.ornament
+	_art_box.queue_redraw()
+	_hint_row.queue_redraw()
+	_hint_row.custom_minimum_size.y = palette.action_size.y if ornamented else 0.0
+	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_hint.add_theme_font_size_override(&"font_size", palette.body_font if ornamented else palette.lore_font)
+	_title.add_theme_font_size_override(&"font_size", palette.title_font if ornamented else palette.detail_title_font)
 	_title.add_theme_color_override(&"font_color", palette.ink)
 	_subtitle.add_theme_color_override(&"font_color", palette.dim)
 	_lore.add_theme_color_override(&"font_color", palette.faint)
 	_hint_key.text_color = palette.ink
 	_hint_key.border_color = Color(palette.dim, 0.7)
 	for label: RichTextLabel in _highlight_labels:
-		label.add_theme_color_override(&"default_color", palette.ink)
+		label.add_theme_color_override(&"default_color", palette.dim if ornamented else palette.ink)
+
+
+## Trang đăng ký bố cục dùng nét mực, không áp lên trang trợ giúp.
+func use_ink_layout() -> void:
+	_ink_layout = true
+	_title.add_theme_font_size_override(&"font_size", _style.title_font)
+	_hint_row.custom_minimum_size.y = _style.action_size.y
+	_hint.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_hint.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	_hint.add_theme_font_size_override(&"font_size", _style.body_font)
+	_hint.add_theme_color_override(&"font_color", _style.ink)
 
 
 ## Giới hạn riêng trang có nhiều chữ để vùng mô tả luôn còn chỗ cuộn.
@@ -127,8 +171,8 @@ func show_entry(entry: DetailEntry) -> void:
 	_title.tooltip_text = _title.text if _title.max_lines_visible > 0 else ""
 	_subtitle.text = "" if empty else entry.subtitle
 	_subtitle.visible = not _subtitle.text.is_empty()
-	_rule.visible = not empty and not _ornamented
-	_charm_rule.visible = not empty and _ornamented
+	_rule.visible = not empty and not (_ornamented or _ink_layout)
+	_charm_rule.visible = not empty and (_ornamented or _ink_layout)
 	var has_feature: bool = not empty and not entry.featured_stat_label.is_empty() and not entry.stats.is_empty()
 	_show_art(null if has_feature else entry)
 	_title.visible = not has_feature
@@ -148,11 +192,89 @@ func show_entry(entry: DetailEntry) -> void:
 	_hint.tooltip_text = _hint.text
 	# Ô mới: cuộn về đầu phần mô tả
 	_scroll.scroll_vertical = 0
-	_hint.get_parent().visible = not _hint.text.is_empty()
+	_hint_row.visible = not _hint.text.is_empty()
+	if _ink_layout:
+		_present_art(entry, has_feature)
+
+
+func _present_art(entry: DetailEntry, featured: bool) -> void:
+	var title: String = entry.title if entry else ""
+	_monogram = tr(title).left(1) if entry and not entry.art_texture and not entry.art_ability else ""
+	if not _monogram.is_empty():
+		_art_box.show()
+	_art_box.queue_redraw()
+	_hint_row.queue_redraw()
+	if _ink_title == title:
+		return
+	_end_reveal()
+	_ink_title = title
+	if title.is_empty() or _style.art_time <= 0.0:
+		return
+	_art_control = _featured_art if featured else _art_box
+	_apply_reveal(0.0)
+	_art_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_art_tween.tween_method(_apply_reveal, 0.0, 1.0, _style.art_time)
+
+
+func _apply_reveal(amount: float) -> void:
+	_reveal = amount
+	if _art_control:
+		_art_control.pivot_offset = _art_control.size * 0.5
+		_art_control.scale = Vector2.ONE * lerpf(1.0 - _style.art_lift, 1.0, amount)
+		_art_control.rotation = _style.art_tilt * (amount - 1.0)
+		_art_control.modulate.a = amount
+		if _illustration.visible:
+			_illustration.set_reveal(amount)
+	_charm_rule.queue_redraw()
+	_hint_row.queue_redraw()
+
+
+func _end_reveal() -> void:
+	if _art_tween:
+		_art_tween.kill()
+		_art_tween = null
+		_apply_reveal(1.0)
+	_art_control = null
+
+
+func _draw_weapon_base() -> void:
+	if _ink_layout:
+		var center: Vector2 = _featured_art.size * 0.5
+		_style.draw_ink_ring(_featured_art, center, minf(center.x, center.y), _style.ornament)
+
+
+func _draw_medallion() -> void:
+	if _ink_layout and not _illustration.visible:
+		var center: Vector2 = _art_box.size * 0.5
+		_style.draw_ink_ring(_art_box, center, _art_box.size.y * _style.ring_ratio, _style.ornament)
+		if not _monogram.is_empty():
+			var font: Font = _art_box.get_theme_default_font()
+			var font_size: int = _style.title_font * 2
+			var y: float = center.y + (font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5
+			_art_box.draw_string(font, Vector2(0, y), _monogram, HORIZONTAL_ALIGNMENT_CENTER, _art_box.size.x, font_size, _style.ink)
+	elif _ornamented and _art_icon.visible:
+		_style.draw_ink_ring(_art_box, _art_box.size * 0.5, _art_box.size.y * 0.46, _style.ornament)
+
+
+func _draw_rule() -> void:
+	if _style:
+		var texture: Texture2D = _style.skin.divider
+		var part: Vector2 = Vector2(_reveal, 1.0)
+		var dest: Rect2 = Rect2(Vector2.ZERO, _charm_rule.size * part)
+		_charm_rule.draw_texture_rect_region(texture, dest, Rect2(Vector2.ZERO, texture.get_size() * part), _style.ornament)
+
+
+func _draw_action() -> void:
+	if _ink_layout:
+		_style.draw_swipe(_hint_row, _hint_row.size * 0.5, _style.action_size.min(_hint_row.size), _reveal)
+	elif _ornamented:
+		var extent: Vector2 = _style.action_size.min(_hint_row.size)
+		_hint_row.draw_texture_rect(_style.skin.swipe, Rect2((_hint_row.size - extent) * 0.5, extent), false)
 
 
 ## Tắt vẽ hình cáo (đóng màn Tab)
 func release() -> void:
+	_end_reveal()
 	_illustration.release()
 
 
@@ -173,18 +295,17 @@ func _show_featured(entry: DetailEntry) -> void:
 		var cell: PanelContainer = PanelContainer.new()
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var starts_row: bool = _featured_cells.size() % _featured_stats.columns == 0
-		# StyleBoxEmpty / StyleBoxFlat không cùng nhánh kế thừa: ép về StyleBox để ternary cùng kiểu
-		var cell_style: StyleBox = (_featured_plain_style as StyleBox) if starts_row else (_featured_cell_style as StyleBox)
-		cell.add_theme_stylebox_override(&"panel", cell_style)
+		cell.add_theme_stylebox_override(&"panel", _featured_plain_style)
 		var column: VBoxContainer = VBoxContainer.new()
 		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.add_child(column)
 		var caption: Label = Label.new()
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		caption.add_theme_font_size_override(&"font_size", _style.heading_font)
 		caption.add_theme_color_override(&"font_color", _style.dim)
 		column.add_child(caption)
 		var value: Label = Label.new()
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		value.add_theme_font_size_override(&"font_size", _style.body_font + 4)
 		value.add_theme_color_override(&"font_color", _style.ink)
 		column.add_child(value)
@@ -205,6 +326,9 @@ func _show_art(entry: DetailEntry) -> void:
 	_illustration.visible = use_figure
 	if use_figure:
 		_illustration.setup(ability)
+		# Khung đầu có thể còn dáng cũ do xương chưa cập nhật sau khi đổi kỹ năng.
+		if not RenderingServer.frame_post_draw.is_connected(_finish_pose):
+			RenderingServer.frame_post_draw.connect(_finish_pose, CONNECT_ONE_SHOT)
 		_illustration.set_reveal(1.0)
 	else:
 		_illustration.release()
@@ -215,6 +339,12 @@ func _show_art(entry: DetailEntry) -> void:
 	_art_box.visible = use_figure or texture != null
 	if entry:
 		_art_icon.modulate = entry.accent
+
+
+func _finish_pose() -> void:
+	# Chốt dáng ở khung kế rồi chỉ chạy phần mực 2D.
+	if _figure_stage.render_target_update_mode == SubViewport.UPDATE_ALWAYS:
+		_figure_stage.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 ## Đoạn chữ dùng lại nhãn dựng sẵn; khối riêng (lộ trình nâng cấp...) được chèn đúng thứ tự giữa các đoạn.
@@ -254,8 +384,11 @@ func _show_sections(entry: DetailEntry) -> void:
 			rich_label.show()
 			_sections.move_child(rich_label, order)
 			var rich_heading: String = tr(String(section["heading"])).to_upper()
-			var rich_body: String = _style.highlight_description(tr(String(section["text"])))
-			rich_label.text = rich_body if rich_heading.is_empty() else rich_heading + "\n" + rich_body
+			var rich_body: String = _style.highlight_description(tr(String(section["text"])), _marks[rich_label])
+			if _ornamented:
+				rich_label.text = "[center]" + rich_body + "[/center]"
+			else:
+				rich_label.text = rich_body if rich_heading.is_empty() else rich_heading + "\n" + rich_body
 			continue
 		var label := _section_labels[label_index]
 		label_index += 1
@@ -264,6 +397,7 @@ func _show_sections(entry: DetailEntry) -> void:
 		var heading := String(section["heading"])
 		var body: String = tr(String(section["text"]))
 		label.text = body if heading.is_empty() else "%s\n%s" % [tr(heading).to_upper(), body]
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if _ornamented or _ink_layout else HORIZONTAL_ALIGNMENT_LEFT
 		label.add_theme_color_override(&"font_color", _style.warning if section["warning"] else _style.ink)
 	for index in range(label_index, _section_labels.size()):
 		_section_labels[index].visible = false
@@ -350,6 +484,7 @@ func _ensure_highlight_labels(count: int) -> void:
 	while _highlight_labels.size() < count:
 		var label: RichTextLabel = RichTextLabel.new()
 		label.bbcode_enabled = true
+		label.add_theme_constant_override(&"line_separation", _style.charm_section_gap)
 		label.fit_content = true
 		label.scroll_active = false
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -360,6 +495,39 @@ func _ensure_highlight_labels(count: int) -> void:
 		label.add_theme_font_override(&"bold_font", _description_bold)
 		label.add_theme_font_size_override(&"normal_font_size", _style.body_font)
 		label.add_theme_font_size_override(&"bold_font_size", _style.body_font)
-		label.add_theme_color_override(&"default_color", _style.ink)
+		label.add_theme_color_override(&"default_color", _style.dim if _ornamented else _style.ink)
 		_sections.add_child(label)
+		var spans: Array[Vector2i] = []
+		_marks[label] = spans
+		label.draw.connect(_draw_marks.bind(label))
 		_highlight_labels.append(label)
+
+
+## Dựa vào dòng thật của RichTextLabel để nét son không gạch nhầm chữ khi xuống dòng.
+func _draw_marks(label: RichTextLabel) -> void:
+	if not _ornamented or _marks[label].is_empty():
+		return
+	var plain: String = label.get_parsed_text()
+	var height: float = _style.mark_height
+	var bleed: float = _style.mark_bleed
+	for line: int in label.get_line_count():
+		var bounds: Vector2i = label.get_line_range(line)
+		var x: float = (label.size.x - label.get_line_width(line)) * 0.5
+		# Chiều cao dòng bao gồm khoảng cách tới dòng sau, nét cọ bám vào chân chữ.
+		var y: float = label.get_line_offset(line) + label.get_line_height(line) - height * 0.5 - _style.charm_section_gap * 0.75
+		var cursor: int = bounds.x
+		for span: Vector2i in _marks[label]:
+			var start: int = maxi(span.x, bounds.x)
+			var end: int = mini(span.y, bounds.y)
+			if start >= end:
+				continue
+			x += _text_width(_description_font, plain.substr(cursor, start - cursor))
+			var width: float = _text_width(_description_bold, plain.substr(start, end - start))
+			var dest: Rect2 = Rect2(x - bleed, y, width + bleed * 2.0, height)
+			label.draw_texture_rect(_style.skin.swipe, dest, false)
+			x += width
+			cursor = end
+
+
+func _text_width(font: Font, content: String) -> float:
+	return font.get_string_size(content, HORIZONTAL_ALIGNMENT_LEFT, -1, _style.body_font).x

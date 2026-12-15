@@ -1,9 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/area_title/area_title.gd" id="1_script"]
-[ext_resource type="Theme" path="res://ui/theme/menu_theme.tres" id="2_theme"]
+[ext_resource type="Theme" path="res://ui/theme/ink/ink_theme.tres" id="2_theme"]
 [ext_resource type="Shader" path="res://assets/shaders/screen/area_title_reveal.gdshader" id="3_reveal"]
-[ext_resource type="Script" path="res://ui/menus/main/widgets/ornament_divider.gd" id="4_rule"]
+[ext_resource type="Script" path="res://ui/theme/ink/ink_stroke.gd" id="4_rule"]
+[ext_resource type="FontFile" path="res://assets/ui/theme/ink/font/Lora.ttf" id="5_lora"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/ornaments/divider.png" id="6_divider"]
 
 [sub_resource type="Gradient" id="BandGradient"]
 offsets = PackedFloat32Array(0, 0.45, 1)
@@ -17,14 +19,8 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[sub_resource type="SystemFont" id="Serif"]
-font_names = PackedStringArray("Cambria", "Times New Roman", "Georgia", "Serif")
-antialiasing = 1
-hinting = 1
-subpixel_positioning = 1
-
 [sub_resource type="FontVariation" id="TitleFont"]
-base_font = SubResource("Serif")
+base_font = ExtResource("5_lora")
 spacing_glyph = 2
 
 [sub_resource type="ShaderMaterial" id="TitleReveal"]
@@ -83,6 +79,8 @@ layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 script = ExtResource("4_rule")
+texture = ExtResource("6_divider")
+from_center = true
 
 [node name="Subtitle" type="Label" parent="Root/Block"]
 layout_mode = 2

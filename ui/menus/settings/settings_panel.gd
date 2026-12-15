@@ -1,10 +1,10 @@
 class_name SettingsPanel
 extends VBoxContainer
 ## Khung Cài đặt dùng chung: hàng mục (Âm thanh / Hiển thị / Điều khiển / Ngôn ngữ) và các dòng của mục đang chọn.
-## Mọi giá trị đọc ghi qua autoload Settings, nên menu chính, menu tạm dừng và màn Tab luôn hiện giống nhau.
+## Mọi giá trị đọc ghi qua autoload Settings, nên menu chính và menu tạm dừng luôn hiện giống nhau.
 ## Thêm mục mới = thêm một hàm dựng dòng vào CATEGORIES; thêm loại dòng mới = kế thừa SettingRow.
 
-## Dòng được chọn đổi: nơi chứa hiện mô tả (màn Tab đưa sang bảng chi tiết)
+## Dòng được chọn đổi: nơi chứa hiện mô tả
 signal row_focused(title: String, description: String)
 ## Xin nơi chứa phát âm thanh (move / confirm)
 signal sound_requested(kind: StringName)
@@ -16,93 +16,64 @@ const CATEGORIES: Array[Dictionary] = [
 	{"title": "Ngôn ngữ", "build": &"_build_language"},
 ]
 
+@export_group("Trình bày")
 @export var panel_style: SettingsPanelStyle
-## Hiện dòng mô tả dưới khung (tắt khi nơi chứa có bảng chi tiết riêng như màn Tab)
 @export var show_description: bool = true
 
-var _tabs: Array[MenuItem] = []
+var _tabs: Array[InkButton] = []
 var _pages: Array[VBoxContainer] = []
+var _sheets: Array[ScrollContainer] = []
 var _current: int = 0
 var _listening: KeybindRow
-var _description: Label
 var _last_row: SettingRow
-var _tab_time: float = 0.0
-var _tab_travel: float = 0.0
-var _tab_tween: Tween
+var _turn: Tween
+var _stroke: Tween
+
+@onready var _choices: HBoxContainer = $Tabs/Choices
+@onready var _brush: TextureRect = $Tabs/Brush
+@onready var _holder: Control = $Pages
+@onready var _description: Label = $Description
 
 
 func _ready() -> void:
 	if panel_style == null:
 		panel_style = SettingsPanelStyle.new()
-	add_theme_constant_override(&"separation", 18)
-	var tab_row := HBoxContainer.new()
-	tab_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	tab_row.add_theme_constant_override(&"separation", panel_style.tab_gap)
-	add_child(tab_row)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
-	add_child(scroll)
-	var holder := VBoxContainer.new()
-	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(holder)
-	for index in CATEGORIES.size():
-		var tab := MenuItem.new()
-		tab.text = CATEGORIES[index]["title"]
-		tab.flat = true
-		tab.accent_color = panel_style.accent
-		tab.add_theme_font_size_override(&"font_size", panel_style.tab_font)
-		tab.focus_entered.connect(_show_category.bind(index))
-		tab_row.add_child(tab)
-		_tabs.append(tab)
-		var page := VBoxContainer.new()
-		page.add_theme_constant_override(&"separation", panel_style.row_gap)
-		# Chừa lề trái cho hạt thoi đánh dấu dòng
-		page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		holder.add_child(page)
-		_pages.append(page)
-		call(CATEGORIES[index]["build"], page)
-	_description = Label.new()
-	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_description.custom_minimum_size.y = panel_style.description_font * 2.6
+	theme = panel_style.skin.panel_theme(false)
+	_choices.add_theme_constant_override(&"separation", panel_style.tab_gap)
+	_brush.texture = panel_style.skin.underline
+	_brush.modulate = panel_style.accent
+	_brush.size = panel_style.marker_size
+	for index: int in CATEGORIES.size():
+		_add_category(index)
+	for index: int in _tabs.size():
+		var tab: InkButton = _tabs[index]
+		tab.focus_neighbor_left = tab.get_path_to(_tabs[maxi(0, index - 1)])
+		tab.focus_neighbor_right = tab.get_path_to(_tabs[mini(_tabs.size() - 1, index + 1)])
 	_description.add_theme_font_size_override(&"font_size", panel_style.description_font)
 	_description.add_theme_color_override(&"font_color", panel_style.dim)
 	_description.visible = show_description
-	add_child(_description)
+	_choices.sort_children.connect(_place_brush)
+	_holder.resized.connect(_fit_sheets)
+	_fit_sheets()
+	visibility_changed.connect(_reset_motion)
 	_show_category(0)
 	Settings.changed.connect(_refresh_rows.unbind(1))
 	Settings.bindings_changed.connect(_refresh_rows)
 
 
 func _input(event: InputEvent) -> void:
-	# Đang chờ phím mới: mọi phím (kể cả Enter, Tab) là phím được chọn, không để menu dùng
 	if _listening and is_visible_in_tree() and _listening.capture(event):
 		get_viewport().set_input_as_handled()
 
 
-## Đưa con trỏ vào khung (mục đầu tiên)
 func focus_default() -> void:
 	get_active_tab().grab_focus()
 
 
-func get_active_tab() -> MenuItem:
+func get_active_tab() -> InkButton:
 	return _tabs[_current]
 
 
-## Mặc định tắt để menu tạm dừng và túi đồ giữ cách đổi thẻ cũ.
-func set_tab_motion(duration: float, travel: float) -> void:
-	_tab_time = duration
-	_tab_travel = travel
-	# Hàng phím có thể gần tab Điều khiển hơn tab Ngôn ngữ khi Godot tự dò hướng.
-	for index: int in _tabs.size():
-		var tab: MenuItem = _tabs[index]
-		tab.focus_neighbor_left = tab.get_path_to(_tabs[maxi(0, index - 1)])
-		tab.focus_neighbor_right = tab.get_path_to(_tabs[mini(_tabs.size() - 1, index + 1)])
-
-
-## Esc khi đang ở khung. true = khung đã xử lý (huỷ chờ phím), nơi chứa không đóng
 func handle_cancel() -> bool:
 	if _listening:
 		_listening.stop_listening()
@@ -114,40 +85,140 @@ func is_listening() -> bool:
 	return _listening != null
 
 
+func _add_category(index: int) -> void:
+	var tab: InkButton = InkButton.new()
+	tab.skin = panel_style.skin
+	tab.text = CATEGORIES[index]["title"]
+	tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_choices.add_child(tab)
+	tab.theme = panel_style.tab_theme()
+	tab.mouse_entered.connect(_hover_tab.bind(tab))
+	tab.focus_entered.connect(_show_category.bind(index))
+	_tabs.append(tab)
+
+	# Mỗi thẻ giữ vùng cuộn riêng để danh sách phím không đẩy trang khác.
+	var sheet: ScrollContainer = ScrollContainer.new()
+	sheet.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sheet.follow_focus = true
+	panel_style.apply_scrollbar(sheet.get_v_scroll_bar())
+	_holder.add_child(sheet)
+	_sheets.append(sheet)
+	var margin: MarginContainer = MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	margin.add_theme_constant_override(&"margin_left", panel_style.row_padding)
+	margin.add_theme_constant_override(&"margin_right", panel_style.row_padding)
+	sheet.add_child(margin)
+	var page: VBoxContainer = VBoxContainer.new()
+	page.alignment = BoxContainer.ALIGNMENT_CENTER
+	page.add_theme_constant_override(&"separation", panel_style.row_gap)
+	margin.add_child(page)
+	_pages.append(page)
+	call(CATEGORIES[index]["build"], page)
+
+
+func _fit_sheets() -> void:
+	# Tách kích thước khỏi offset do tween để không cộng dồn bề rộng lúc mở.
+	for sheet: ScrollContainer in _sheets:
+		sheet.size = _holder.size
+
+
+func _hover_tab(tab: InkButton) -> void:
+	if not _listening:
+		tab.grab_focus()
+
+
 func _show_category(index: int) -> void:
-	var direction: int = signi(index - _current)
-	if index != _current:
-		sound_requested.emit(&"move")
-		if _tab_tween:
-			_tab_tween.kill()
-			_pages[_current].modulate.a = 1.0
-			_pages[_current].position.x = 0.0
+	var previous: int = _current
 	_current = index
-	for i in _pages.size():
-		_pages[i].visible = i == index
-	if direction != 0 and _tab_time > 0.0:
-		var page: VBoxContainer = _pages[index]
-		page.modulate.a = 0.12
-		_tab_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-		_tab_tween.tween_property(page, ^"modulate:a", 1.0, _tab_time)
-		_tab_tween.tween_property(page, ^"position:x", 0.0, _tab_time).from(direction * _tab_travel)
 	_description.text = ""
+	_last_row = null
 	_link_focus(index)
+	if previous == index:
+		if not _turn or not _turn.is_running():
+			_reset_motion()
+		return
+	sound_requested.emit(&"move")
+	if _turn:
+		_turn.kill()
+	if _stroke:
+		_stroke.kill()
+	var duration: float = panel_style.tab_time
+	if duration <= 0.0:
+		_reset_motion()
+		return
+	var incoming: ScrollContainer = _sheets[index]
+	var outgoing: ScrollContainer = _sheets[previous]
+	# Nếu bấm tiếp giữa nhịp tan, giữ lại tờ đang thấy rõ nhất.
+	for sheet: ScrollContainer in _sheets:
+		if sheet != incoming and sheet.visible and sheet.modulate.a > outgoing.modulate.a:
+			outgoing = sheet
+	var reversing: bool = incoming.visible and incoming.modulate.a > 0.0
+	# Chuyển quyền nhận phím ngay, kể cả khi trang cũ vẫn đang tan.
+	for sheet: ScrollContainer in _sheets:
+		sheet.visible = sheet == outgoing or sheet == incoming
+		_set_interactive(sheet, sheet == incoming)
+	var offset: float = signi(index - previous) * panel_style.tab_travel
+	var leave: float = duration * panel_style.exit_fraction * outgoing.modulate.a
+	var enter: float = duration - leave
+	if not reversing:
+		incoming.modulate.a = 0.0
+		incoming.position.x = offset
+	_turn = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_turn.tween_property(outgoing, ^"position:x", -offset, leave)
+	_turn.tween_property(outgoing, ^"modulate:a", 0.0, leave)
+	_turn.tween_callback(outgoing.hide).set_delay(leave)
+	var delay: float = 0.0 if reversing else leave * panel_style.overlap_start
+	_turn.tween_property(incoming, ^"modulate:a", 1.0, enter).set_delay(delay)
+	_turn.tween_property(incoming, ^"position:x", 0.0, duration - delay).set_delay(delay)
+	_stroke = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_stroke.tween_property(_brush, ^"position", _brush_target(), duration)
+
+
+func _set_interactive(sheet: ScrollContainer, enabled: bool) -> void:
+	sheet.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED if enabled else Control.MOUSE_BEHAVIOR_DISABLED
+	sheet.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED if enabled else Control.FOCUS_BEHAVIOR_DISABLED
+
+
+func _brush_target() -> Vector2:
+	var tab: InkButton = get_active_tab()
+	return Vector2(tab.position.x + (tab.size.x - _brush.size.x) * 0.5, _choices.size.y)
+
+
+func _place_brush() -> void:
+	if not _stroke or not _stroke.is_running():
+		_brush.position = _brush_target()
+
+
+func _reset_motion() -> void:
+	if not is_visible_in_tree() and _listening:
+		_listening.stop_listening()
+	if _turn:
+		_turn.kill()
+	if _stroke:
+		_stroke.kill()
+	for i: int in _sheets.size():
+		var sheet: ScrollContainer = _sheets[i]
+		sheet.visible = i == _current
+		sheet.position.x = 0.0
+		sheet.modulate.a = 1.0
+		_set_interactive(sheet, i == _current)
+	_place_brush()
 
 
 ## Bấm xuống từ hàng mục vào dòng đầu của mục đang chọn, bấm lên từ dòng đầu về đúng mục đó
 ## (để mặc Godot đoán theo vị trí thì có lúc nhảy thẳng xuống nút Quay lại bên dưới khung)
 func _link_focus(index: int) -> void:
-	var first := _first_focus(_pages[index])
+	var first: Control = _first_focus(_pages[index])
 	if first == null:
 		return
-	for tab in _tabs:
+	for tab: InkButton in _tabs:
 		tab.focus_neighbor_bottom = tab.get_path_to(first)
 	first.focus_neighbor_top = first.get_path_to(_tabs[index])
 
 
 func _first_focus(page: VBoxContainer) -> Control:
-	for child in page.get_children():
+	for child: Node in page.get_children():
 		if child is SettingRow:
 			return (child as SettingRow).get_focus_control()
 		if child is Control and (child as Control).focus_mode != Control.FOCUS_NONE:
@@ -156,8 +227,8 @@ func _first_focus(page: VBoxContainer) -> Control:
 
 
 func _refresh_rows() -> void:
-	for page in _pages:
-		for row in page.get_children():
+	for page: VBoxContainer in _pages:
+		for row: Node in page.get_children():
 			if row is SettingRow:
 				(row as SettingRow).refresh()
 	if is_instance_valid(_last_row) and _last_row.is_visible_in_tree():
@@ -195,14 +266,13 @@ func _build_controls(page: VBoxContainer) -> void:
 	for action: StringName in Settings.DEFAULTS.rebindable_actions:
 		if not InputMap.has_action(action):
 			continue
-		var row := KeybindRow.new(action)
+		var row: KeybindRow = KeybindRow.new(action)
 		_add_row(page, row, Settings.DEFAULTS.rebindable_actions[action], "Enter hoặc click rồi nhấn phím mới. Esc để huỷ. Phím đã dùng cho việc khác sẽ đổi chỗ cho nhau.")
 		row.listening_changed.connect(_on_listening_changed)
-	var reset := MenuItem.new()
+	var reset: InkButton = panel_style.make_value_button()
 	reset.text = "Khôi phục phím mặc định"
-	reset.flat = true
-	reset.accent_color = panel_style.accent
 	reset.add_theme_font_size_override(&"font_size", panel_style.row_font)
+	reset.focus_entered.connect(_clear_description)
 	reset.pressed.connect(_on_reset_bindings)
 	page.add_child(reset)
 
@@ -219,6 +289,11 @@ func _on_listening_changed(row: KeybindRow, listening: bool) -> void:
 		sound_requested.emit(&"confirm")
 	elif _listening == row:
 		_listening = null
+
+
+func _clear_description() -> void:
+	_last_row = null
+	_description.text = ""
 
 
 func _on_reset_bindings() -> void:

@@ -13,10 +13,14 @@ var _slots: Array[ProfileSlot] = []
 @onready var _list: VBoxContainer = $List
 @onready var _back: MenuItem = $Back
 @onready var _rest_top: float = _list.offset_top
+@onready var _paper: InkPanel = $InkPanel
+@onready var _rule: InkPanel = $Divider
 
 
 func _ready() -> void:
 	super._ready()
+	_header.add_theme_color_override(&"font_color", _paper.skin.ink)
+	_dim.color = Color(_paper.skin.night, _paper.skin.dim_amount)
 	for i in SaveManager.SLOT_COUNT:
 		var slot := SLOT_SCENE.instantiate() as ProfileSlot
 		_list.add_child(slot)
@@ -47,6 +51,8 @@ func set_interactive(enabled: bool) -> void:
 
 
 func _present_content(amount: float, travel: float) -> void:
+	_paper.modulate.a = smoothstep(0.0, 0.38, amount)
+	_rule.reveal = smoothstep(0.15, 0.78, amount)
 	_list.position.y = _rest_top + travel * (1.0 - smoothstep(0.23, 0.92, amount))
 	for i: int in _slots.size():
 		var delay: float = 0.23 + 0.3 * float(i) / maxi(1, _slots.size() - 1)

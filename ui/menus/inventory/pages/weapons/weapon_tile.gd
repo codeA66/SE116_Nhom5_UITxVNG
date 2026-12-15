@@ -8,11 +8,15 @@ var weapon: WeaponData
 var equipped: bool = false
 var group_title: String = ""
 var _damage_bonus: int = 0
+var _label: String = ""
+var _status: String = ""
+var _status_width: float = 0.0
 
 
 func _ready() -> void:
 	super()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	resized.connect(_measure)
 
 
 func setup(data: WeaponData, is_equipped: bool, title: String, damage_bonus: int = 0) -> void:
@@ -20,6 +24,7 @@ func setup(data: WeaponData, is_equipped: bool, title: String, damage_bonus: int
 	equipped = is_equipped
 	group_title = title
 	_damage_bonus = damage_bonus
+	_measure()
 	queue_redraw()
 
 
@@ -44,35 +49,57 @@ func get_detail() -> DetailEntry:
 	return entry
 
 
-func _draw_content(rect: Rect2) -> void:
-	if weapon == null:
+func _measure() -> void:
+	if not weapon or not style:
 		return
-	var active: bool = has_focus()
-	if active:
-		draw_rect(rect, Color(0.15, 0.19, 0.17, 0.93))
-	else:
-		draw_line(rect.position, Vector2(rect.end.x, rect.position.y), Color(style.tile_border, 0.38), 1.0)
-	var center_y: float = rect.get_center().y
+	_status = tr(EQUIPPED_TEXT) if equipped else ""
+	_status_width = get_theme_default_font().get_string_size(_status, HORIZONTAL_ALIGNMENT_LEFT, -1, style.key_font).x
+	var left: float = style.weapon_emblem_radius * 2.0 + style.row_inset * 2.0
+	var right: float = style.row_inset + style.heading_gap * 2.0 + _status_width + style.weapon_stamp_size
+	_label = _fit(tr(weapon.display_name), style.body_font + 2, maxf(0.0, size.x - left - right))
+
+
+func _draw_content(rect: Rect2) -> void:
+	if not weapon:
+		return
+	var y: float = rect.get_center().y
+	var inset: float = style.row_inset
+	var radius: float = maxf(0.0, minf(style.weapon_emblem_radius, y - inset * 0.5))
+	var center: Vector2 = Vector2(inset + radius, y)
 	var art: Texture2D = weapon.get_menu_art()
-	_draw_emblem(art, Vector2(39.0, center_y), minf(52.0, rect.size.y - 8.0),
-		Color.WHITE if art else style.ink, weapon.display_name)
+	var pen: Color = style.dim.lerp(style.skin.selected, selection_amount)
+	var stroke: Vector2 = style.weapon_stroke.min(rect.size)
+	style.draw_swipe(self, Vector2(stroke.x * 0.5, y), stroke, selection_amount)
+	var extent: float = radius * 2.0 * (1.0 + style.art_lift * selection_amount)
+	_draw_emblem(art, center, extent, Color.WHITE if art else style.ink, weapon.display_name)
 	var font: Font = get_theme_default_font()
-	var equipped_label: String = tr(EQUIPPED_TEXT)
-	var status_size: int = style.key_font
-	var status_width: float = font.get_string_size(equipped_label, HORIZONTAL_ALIGNMENT_LEFT, -1, status_size).x
-	var name_width: float = maxf(rect.size.x - 94.0 - (status_width + 15.0 if equipped else 0.0), 0.0)
 	var name_size: int = style.body_font + 2
-	var name_y: float = center_y + (font.get_ascent(name_size) - font.get_descent(name_size)) * 0.5
-	draw_string(font, Vector2(72.0, name_y), _fit(tr(weapon.display_name), name_size, name_width),
-		HORIZONTAL_ALIGNMENT_LEFT, name_width, name_size, style.ink)
+	var name_y: float = y + (font.get_ascent(name_size) - font.get_descent(name_size)) * 0.5
+	var left: float = center.x + radius + inset + style.heading_gap * selection_amount
+	draw_string(font, Vector2(left, name_y).round(), _label, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size, pen)
 	if equipped:
-		var status_y: float = center_y + (font.get_ascent(status_size) - font.get_descent(status_size)) * 0.5
-		draw_string(font, Vector2(rect.end.x - status_width - 17.0, status_y), equipped_label,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, status_size, style.dim)
+		var status_y: float = y + (font.get_ascent(style.key_font) - font.get_descent(style.key_font)) * 0.5
+		var x: float = rect.end.x - inset - style.weapon_stamp_size - style.heading_gap
+		draw_string(font, Vector2(x - _status_width, status_y).round(), _status, HORIZONTAL_ALIGNMENT_LEFT, -1, style.key_font, style.ink)
+		var stamp: Vector2 = Vector2.ONE * style.weapon_stamp_size * (1.0 + style.stamp_punch * _flash * _flash)
+		var at: Vector2 = Vector2(rect.end.x - inset - style.weapon_stamp_size * 0.5, y)
+		draw_texture_rect(style.skin.seal, Rect2(at - stamp * 0.5, stamp), false)
+
+
+func flash() -> void:
+	_restart_fx()
+	_fx_tween.tween_method(_set_flash, 1.0, 0.0, style.stamp_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func _draw_flash(rect: Rect2, amount: float) -> void:
+	if equipped:
+		var at: Vector2 = Vector2(rect.end.x - style.row_inset - style.weapon_stamp_size * 0.5, rect.get_center().y)
+		var radius: float = style.weapon_stamp_size * (0.5 + style.stamp_punch * (1.0 - amount))
+		style.draw_ink_ring(self, at, radius, Color(style.ink, amount))
 
 
 func _draw_brackets(_rect: Rect2, _color: Color) -> void:
-	# Màn inventory vẽ một vạch chọn ở mép hàng.
+	# Nét son chỉ hàng đang xem, con dấu chỉ vũ khí đang dùng.
 	pass
 
 

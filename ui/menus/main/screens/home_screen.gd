@@ -7,8 +7,12 @@ signal start_pressed
 signal settings_pressed
 signal quit_pressed
 
-@export_group("Nhịp xác nhận")
-@export_range(0.1, 0.8, 0.01, "suffix:s") var confirm_time: float = 0.32
+@export_group("Giao diện")
+@export var skin: UiSkin = preload("res://resources/ui/skins/ink.tres")
+
+var confirm_time: float:
+	get:
+		return skin.confirm_time
 
 var _confirming: bool = false
 var _confirmation: Tween
@@ -60,7 +64,6 @@ func set_can_continue(can_continue: bool) -> void:
 
 
 func _bind_item(item: MenuItem, action: Signal) -> void:
-	item.enable_feedback()
 	item.pressed.connect(_confirm.bind(item, action))
 
 

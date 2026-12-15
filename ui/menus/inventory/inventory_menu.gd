@@ -21,10 +21,6 @@ const FOCUS_MARK_INSET: float = 2.0
 const FOCUS_MARK_MAX_HALF_HEIGHT: float = 19.0
 const FOCUS_MARK_TILE_RATIO: float = 0.22
 const FOCUS_MARK_TIME_RATIO: float = 0.85
-const CHARM_BACKDROP_DIM: float = 0.64
-## Đổi dữ liệu khi cả hai cột vừa khuất, giữ phần lớn thời gian cho trang mới.
-const TURN_OUT: float = 0.25
-const OPEN_LIFT: float = 22.0
 
 @export var player: Player
 @export var toggle_action: StringName = &"inventory"
@@ -56,7 +52,6 @@ var _focus_tween: Tween
 var _focus_tile: MenuTile
 var _focus_scroll: ScrollContainer
 var _focus_mark_progress: float = 0.0
-var _charm_style: InventoryStyle
 var _backdrop_edge: float
 var _backdrop_reveal: float
 ## Cụm [ô phím + chữ] ở chân màn: tạo một lần, mỗi lần đổi màn chỉ đổi chữ và ẩn / hiện (không tạo node mới)
@@ -69,7 +64,6 @@ var _footer_labels: Array[Label] = []
 @onready var _header: Control = $Header
 @onready var _tabs: PageTabs = $Header/Tabs
 @onready var _page_icons: PageIconBar = $Header/Tabs/Center/PageIcons
-@onready var _header_rule: OrnamentDivider = $Header/Tabs/Center/Rule
 ## Icon ngọc + số (dùng chung bộ đếm của HUD), tự cập nhật qua signal tiền
 @onready var _currency_counter: CurrencyCounter = $Currency
 @onready var _body: PanelContainer = $Body
@@ -91,17 +85,9 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var original: InventoryStyle = InventoryStyle.new()
-	_charm_style = style.duplicate() as InventoryStyle
-	_charm_style.ink = original.ink
-	_charm_style.dim = original.dim
-	_charm_style.faint = original.faint
-	_charm_style.ornament = original.ornament
-	_charm_style.accent = original.accent
-	_charm_style.backdrop_dim = CHARM_BACKDROP_DIM
-	_charm_frame.color = _charm_style.ornament
-	_charm_frame.margin = _charm_style.frame_margin
-	_charm_frame.corner_size = _charm_style.corner_size
+	theme = style.skin.base_theme
+	_currency_counter.theme = theme
+	_charm_frame.configure(style)
 	_backdrop_edge = float(_backdrop_material.get_shader_parameter(&"edge_strength"))
 	_set_backdrop_reveal(0.0)
 	_focus_mark.draw.connect(_draw_focus_mark)
@@ -138,7 +124,7 @@ func _setup_pages_in_holder(holder: Control, target_array: Array[MenuPage]) -> v
 		if page == null:
 			continue
 		page.player = player
-		page.setup_style(_charm_style if page is CharmsPage else style)
+		page.setup_style(style)
 		page.detail_changed.connect(_detail.show_entry)
 		page.tile_focused.connect(_on_tile_focused.bind(page))
 		page.sound_requested.connect(_play_sound)
@@ -323,9 +309,10 @@ func _change_page(direction: int) -> void:
 ## Bấm icon trang: nhảy thẳng tới trang index (trượt theo chiều đi tới)
 func _go_to_page(index: int) -> void:
 	var available: Array[MenuPage] = _current_available_pages()
-	if not visible or _closing or index < 0 or index >= available.size() or index == _get_current_page_index():
+	if not visible or _closing or index < 0 or index >= available.size() or available[index] == (_pending_page if _pending_page else _current_page()):
 		return
-	_turn_to(available[index], signi(index - _get_current_page_index()))
+	var current: int = available.find(_pending_page) if _pending_page else _get_current_page_index()
+	_turn_to(available[index], signi(index - current))
 
 
 func _turn_to(target: MenuPage, direction: int) -> void:
@@ -366,9 +353,10 @@ func _reset_turn() -> void:
 
 func _set_turn(amount: float) -> void:
 	_turn_amount = amount
+	var cut: float = clampf(style.turn_out, 0.1, 0.7)
 	var travel: float = minf(style.page_slide, size.x * 0.12) * _turn_direction
-	if amount < TURN_OUT:
-		var exit: float = smoothstep(0.0, TURN_OUT, amount)
+	if amount < cut:
+		var exit: float = smoothstep(0.0, cut, amount)
 		_page_pose = _exit_start.lerp(Vector2(-travel * 0.55, 0.0), exit)
 	else:
 		if _pending_page:
@@ -381,7 +369,7 @@ func _set_turn(amount: float) -> void:
 				index = maxi(index, 0)
 				_set_current_page_index(index)
 				_show_page(available[index])
-		var enter: float = (amount - TURN_OUT) / (1.0 - TURN_OUT)
+		var enter: float = (amount - cut) / (1.0 - cut)
 		_page_pose = Vector2(travel * pow(1.0 - enter, 3.0), smoothstep(0.0, 0.75, enter))
 	_present_content()
 
@@ -409,16 +397,8 @@ func _show_page(page: MenuPage) -> void:
 
 
 func _set_page_appearance(ornamented: bool) -> void:
-	if _charm_frame.visible == ornamented:
-		return
-	_charm_frame.visible = ornamented
-	var palette: InventoryStyle = _charm_style if ornamented else style
-	_tabs.configure(palette, previous_page_action, next_page_action)
-	_page_icons.set_round_tabs(ornamented)
-	_header_rule.flourish = ornamented
-	_header_rule.diamond_size = 4.5 if ornamented else 0.0
-	_header_rule.custom_minimum_size = Vector2(260.0, 20.0) if ornamented else Vector2(104.0, 1.0)
-	_detail.set_page_appearance(palette, ornamented)
+	_charm_frame.visible = _mode == Mode.TAB
+	_detail.set_page_appearance(style, ornamented)
 	_set_backdrop_reveal(_backdrop_reveal)
 
 
@@ -440,7 +420,7 @@ func _present_menu(amount: float) -> void:
 	_set_backdrop_reveal(smoothstep(0.0, 1.0, maxf(amount, reveal)))
 	var tab: bool = _mode == Mode.TAB
 	var heading: float = smoothstep(0.10, 0.54, amount) if tab else smoothstep(0.06, 0.61, amount)
-	_header.position.y = -OPEN_LIFT * (0.32 if tab else 0.55) * (1.0 - heading)
+	_header.position.y = -style.open_lift * (0.32 if tab else 0.55) * (1.0 - heading)
 	_header.modulate.a = heading
 	_footer.modulate.a = smoothstep(0.64 if tab else 0.46, 1.0, amount)
 	_currency_counter.modulate.a = _footer.modulate.a
@@ -454,13 +434,13 @@ func _present_content() -> void:
 	if tab:
 		# Để ô chọn bắt sáng trước khi cả lưới hiện rõ.
 		content = 0.22 * smoothstep(0.06, 0.30, _open_amount) + 0.78 * smoothstep(0.30, 0.76, _open_amount)
-	_body.position = _body_origin + Vector2(_page_pose.x, (1.0 - content) * OPEN_LIFT * (0.35 if tab else 1.0))
+	_body.position = _body_origin + Vector2(_page_pose.x, (1.0 - content) * style.open_lift * (0.35 if tab else 1.0))
 	_body.modulate.a = content * _page_pose.y
 	_detail.modulate.a = smoothstep(0.40, 0.90, _open_amount) if tab else 1.0
-	_charm_frame.modulate.a = smoothstep(0.22, 0.87, _open_amount) * _page_pose.y
+	_charm_frame.modulate.a = _backdrop_reveal
 	_present_selection(content)
 	var rule: float = smoothstep(0.15, 0.86, _open_amount)
-	_tabs.set_motion(_turn_direction, _turn_amount, _page_pose.x, _page_pose.y, rule, _open_amount if tab else 1.0)
+	_tabs.set_motion(_turn_direction, _turn_amount, rule, _open_amount if tab else 1.0)
 
 
 func _present_selection(content: float) -> void:
@@ -486,9 +466,8 @@ func _present_selection(content: float) -> void:
 
 func _set_backdrop_reveal(amount: float) -> void:
 	_backdrop_reveal = amount
-	var palette: InventoryStyle = _charm_style if _charm_frame.visible else style
 	_backdrop_material.set_shader_parameter(&"veil", amount if _mode == Mode.TAB else 0.0)
-	_backdrop_material.set_shader_parameter(&"base_dim", palette.backdrop_dim * amount)
+	_backdrop_material.set_shader_parameter(&"base_dim", style.backdrop_dim * amount)
 	_backdrop_material.set_shader_parameter(&"edge_strength", _backdrop_edge * amount)
 	_backdrop_material.set_shader_parameter(&"blur_lod", style.backdrop_blur * amount)
 	_backdrop_material.set_shader_parameter(&"desaturate", style.backdrop_desaturate * amount)

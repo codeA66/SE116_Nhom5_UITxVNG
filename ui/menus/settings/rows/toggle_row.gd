@@ -4,7 +4,7 @@ extends SettingRow
 
 var key: StringName
 
-var _button: Button
+var _button: InkButton
 
 
 func _init(setting_key: StringName) -> void:
@@ -12,7 +12,7 @@ func _init(setting_key: StringName) -> void:
 
 
 func refresh() -> void:
-	var on := bool(Settings.get_value(key))
+	var on: bool = bool(Settings.get_value(key))
 	_button.text = "Bật" if on else "Tắt"
 	_button.add_theme_color_override(&"font_color", _style.ink if on else _style.dim)
 
@@ -26,3 +26,4 @@ func _build_control() -> Control:
 func _on_pressed() -> void:
 	Settings.set_value(key, not bool(Settings.get_value(key)))
 	refresh()
+	_pulse_value(_button)
