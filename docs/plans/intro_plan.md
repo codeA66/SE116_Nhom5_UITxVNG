@@ -1,12 +1,12 @@
 # Kế hoạch intro (mở đầu game)
 
-Trạng thái: **chờ nhóm duyệt** (lập 10/12/2026). Dựa trên cốt truyện `docs/plans/story_last_lantern.md` mục 4.0 và nghiên cứu
-intro của các game đoạt Game of the Year (The Game Awards 2014–2025) cùng vài game indie cùng giọng.
+Trạng thái: **chờ nhóm duyệt** (lập 10/12/2026; cập nhật đồng bộ cốt truyện ngày 14/12/2026 theo góp ý mentor: thêm hình khắc biểu tượng không chữ trên đèn và nối mạch **Intro → Hồi ức Bãi Tập → Hub**). Dựa trên cốt truyện `docs/plans/story_last_lantern.md` mục 4.0–4.0b và nghiên cứu
+intro của các game đoạt Game of the Year (The Game Awards 2014–2025) cùng vài game indie, anime/truyện cùng mô-típ.
 
 Đã chốt (10/12/2026):
 - Chọn **phương án B**: khung tranh + đoạn ngắn chơi được.
 - **Bỏ tranh 5** ("Tôi cầm đèn lên đảo"): cảnh 3D chơi được thay cho nó.
-- **Không đặt thuyền 3D** trong màn chơi. Thuyền chỉ có trong tranh 4, đúng cốt truyện: thuyền đưa chiếc đèn về, không
+- **Không đặt thuyền 3D** trong màn chơi. Thuyền chỉ có trong tranh cuối. Thuyền đưa chiếc đèn về, không
   phải đưa Foxy tới.
 
 Các chỗ ghi **[CHỐT]** là điểm chưa quyết, không tự điền.
@@ -44,48 +44,70 @@ nên không dùng các con số đó làm căn cứ.
 5. Ít chữ, mỗi khung một câu; dùng một thủ pháp giọng điệu: cảnh gần như không màu, chỉ đèn có màu ấm.
 6. Hướng dẫn nằm trong hành động; intro bỏ qua được, mỗi hồ sơ chỉ chạy một lần.
 
+**Tham khảo bổ sung theo góp ý mentor (14/12/2026):**
+- **Hồi ức giảng dạy → Tutorial:** *Ghost of Tsushima* (hồi ức tập kiếm & bắn cung cùng người chú sau này đối đầu), *Star Wars Jedi: Fallen Order* (nhớ lại kỹ năng qua buổi tập với sư phụ mất tích) — nối tiếp bài học từ *The Witcher 3*.
+- **Vật trở về kèm mật mã / manh mối không chữ:** *Naruto* (Jiraiya khắc mã lên lưng cóc Fukasaku — thông điệp vội ở phút cuối vừa dẫn hướng vừa là cú lật), *Tunic* (sổ tay/biểu tượng giải thích thế giới kiêm guide), *Outer Wilds* (dấu ấn ở tàn tích ghép dần thành sự thật).
+
 ## 2. Kịch bản phương án B
 
-| # | Cảnh | Chữ (lời đã chốt trong cốt truyện) | Ghi chú |
+| # | Cảnh | Lời dẫn trong game | Ghi chú |
 |---|---|---|---|
-| 1 | Tranh 1: đảo và 4 cung điện quanh Tâm Đảo | "Ngày xưa, đảo Foxy sáng nhờ bốn ngọn đèn nguyên tố." | Cho thấy Tâm Đảo ngay từ đầu |
-| 2 | Tranh 2: người xưa ép ngọc vào ngực, đèn cung điện tắt dần | "Rồi ánh sáng yếu dần. Người ta sợ mất nó, nên khoá cả linh hồn mình vào ngọc." | |
-| 3 | Tranh 3: cáo già cầm đèn đi xa, cáo nhỏ đứng nhìn | "Thầy tôi, Người Mang Đèn, ra đi mang ngọn lửa cuối cùng. Thầy không trở về." | |
-| 4 | Tranh 4: thuyền không người, chiếc đèn tắt trên ghế | "Chỉ chiếc đèn của thầy trở về, trên một con thuyền không người. Đèn đã tắt. Quai vẫn còn ấm." | Thuyền chỉ có ở đây |
-| 4 → chơi | Tranh 4 mờ dần thẳng vào camera trong game, không cắt cảnh cứng | | Học God of War |
-| 5 | Foxy ở bậc đá dưới chân cầu thang Hub (spawn `start` có sẵn), **chiếc đèn tắt nằm trên bậc đá**. Dòng chữ nhỏ tên nơi chốn **[CHỐT]** chữ gì | | Học Death's Door |
-| 6 | **Thao tác đầu tiên: nhặt chiếc đèn**, hiện "Quai vẫn còn ấm." | | Cao trào là một hành động |
-| 7 | Leo cầu thang; ở bậc trên cùng `IntroCutscene` có sẵn lia camera lên Tâm Đảo, rồi hiện tên khu (`AreaTitleTrigger`) | | Đi từ kín ra mở |
-| 8 | Thỏ Ngọc chào bằng lời mới (cốt truyện mục 4.1); HUD: **"Tìm người trong đền"** | | |
+| 1 | Tranh 1: đảo và 4 cung điện quanh Tâm Đảo | Ngày xưa, đảo Foxy sáng nhờ bốn ngọn đèn nguyên tố. Ánh sáng chảy về Tâm Đảo. Từ ngoài khơi, người ta nhìn ánh ấy mà tìm đường về. | Cho thấy Tâm Đảo ngay từ đầu |
+| 2 | Ngọc Hồn trong tay | Rồi ánh sáng yếu dần. Người ta sợ mất nó, nên khoá cả linh hồn mình vào ngọc. | |
+| 3 | Bàn tay khép lại | Ngọc vẫn sáng trong tay họ. Ngoài bến, chẳng còn ai thắp đèn. | |
+| 4 | Thầy soi bậc đá | Thầy tôi, Người Mang Đèn, hạ đèn soi bậc đá cho tôi. | |
+| 5 | Thầy qua cầu | Rồi thầy qua cầu, mang theo ngọn lửa cuối cùng. Tôi đứng đợi. Thầy không trở về. | |
+| 6 | Tranh 6: bến sương và chiếc thuyền mang đèn trở về | Chỉ chiếc đèn của thầy trở về, trên một con thuyền không người. Đèn đã tắt. Quai vẫn còn ấm. Tôi lần tay theo nét khắc. Tôi nhớ buổi tập cuối cùng. | Dùng lại hai lớp tranh thủy mặc `sea.webp` và `boat.webp`. Foxy kể về vết khắc. |
+| 6 → Bãi Tập | Chạm vào quai đèn còn ấm và hình khắc trên thân đồng → đánh thức ký ức buổi tập cuối cùng cùng thầy | Dẫn thẳng vào **Hồi ức: Bãi Tập Cũ (`levels/tutorial`, 6 chặng)** | Bỏ qua được; học xong hay bỏ qua đều giữ kiếm & cung |
+| Bãi Tập → chơi | Qua cổng cuối Bãi Tập, ký ức tan dần vào cảnh 3D ở chân cầu thang Hub | | Nối mượt từ hồi ức về hiện tại (học God of War / Witcher 3) |
+| 7 | Foxy trở về hiện tại ở bậc đá dưới chân cầu thang Hub (spawn `start`), sau khi đã nhận đèn ở bến. Dòng chữ nhỏ tên nơi chốn **[CHỐT]** chữ gì | | |
+| 8 | Đi lên cầu thang theo lối sẵn có. | | Nối với cảnh camera ở đầu cầu thang. |
+| 9 | Leo cầu thang; ở bậc trên cùng `IntroCutscene` có sẵn lia camera lên Tâm Đảo, rồi hiện tên khu (`AreaTitleTrigger`) | | Đi từ kín ra mở |
+| 10 | Thỏ Ngọc chào bằng lời mới (cốt truyện mục 4.1); HUD: **"Tìm người trong đền"** | | |
 | Kết | Ngọn đèn thắp ở bến (cốt truyện mục 4.7) | | Đèn mở đầu và khép lại game |
 
 - Bấm phím để qua từng khung, giữ phím để bỏ qua cả đoạn.
 - Chỉ chạy khi bắt đầu hồ sơ mới, mỗi hồ sơ một lần.
 - Tranh: gần như không màu, chỉ đèn có màu cam ấm (cập nhật đoạn phong cách chung ở cốt truyện mục 7 nếu nhóm đồng ý).
 
-## 3. Phần kỹ thuật dự kiến (chưa làm)
+### Nhịp nối giữa các trang
 
-- **Có sẵn, dùng lại:** spawn `start` ở chân cầu thang phía nam Hub, `IntroCutscene` (camera lia lên Tâm Đảo, cờ
-  `hub.intro_seen`), `AreaTitleTrigger`, gợi ý phím di chuyển / lướt sau cảnh mở đầu.
-- **Mới:**
-  - Bộ phát chuỗi khung tranh (UI), đọc dữ liệu từ Resource: mỗi khung có ảnh, chữ, thời lượng, kiểu chuyển cảnh. Thêm
-    hay đổi khung chỉ cần sửa `.tres`; dùng lại cho chuỗi kết thúc.
-  - Nối luồng: tạo save mới → chuỗi tranh → vào Hub ở `start`. Cờ intro riêng, tách khỏi `hub.intro_seen`.
-  - Vật "chiếc đèn tắt" nhặt được ở bậc đá, kèm dòng chữ.
-- Danh sách file cụ thể ghi ở bản kế hoạch triển khai, sau khi chốt các câu hỏi dưới.
+Các nhịp dưới đây nằm ở cuối trang trước hoặc đầu trang sau. Intro dùng sáu trang và thao tác sang trang hiện có.
+Hành động nối từ bàn tay người xưa khép quanh ngọc, tới cử chỉ thầy hạ đèn soi đường cho Foxy, rồi tới lời Foxy
+kể lúc chạm vào chiếc đèn trở về.
+
+| Nhịp nối | Tình tiết và dàn cảnh | Điều người chơi nhận ra |
+|---|---|---|
+| **1 → 3 → 4 → 5 — Những ngọn đèn yếu đi** | Ánh sáng ở các cung điện lịm dần. Cắt từ một điểm sáng vừa tắt sang sắc đỏ của viên Ngọc Hồn. Hai bàn tay từ từ khép quanh viên ngọc. | Người xưa làm vậy vì sợ ánh sáng cuối cùng biến mất. |
+| **2 → 3 — Thầy soi bậc đá** | Từ đôi tay khép quanh ngọc, chuyển sang bàn tay Người Mang Đèn hạ chiếc đèn soi chỗ đặt chân cho Foxy. Foxy bước qua bậc đá. Thầy nâng đèn và đi một mình qua cầu. | Foxy từng được thầy soi đường. Cử chỉ này chuẩn bị cho câu Foxy nói ở trận cuối. |
+| **5 → 6 — Foxy đợi ở bến** | Từ cảnh thầy đi khuất, chuyển sang tranh cũ với thuyền trống mang chiếc đèn về bên bến sương. | Foxy nhận ra đèn của thầy. Khoảng thời gian từ lúc thầy đi đến lúc đèn trở lại để ngỏ. |
+| **6 → Bãi Tập — Hơi ấm gọi về buổi tập** | Foxy kể về hơi ấm và những vết khắc trên đèn. Câu cuối dẫn sang hồi ức. | Foxy nhớ lại buổi tập cuối, rồi người chơi đi theo ánh đèn ở chặng đầu Bãi Tập Cũ. |
+
+Trang 6 dùng nền bến cũ và lớp thuyền với đèn nằm trong lòng thuyền. Sau Bãi Tập, Thỏ Ngọc nhận ra dấu Gió trên thân đèn và
+chỉ cổng đang mở.
+
+## 3. Tích hợp
+
+- `resources/ui/intro/opening.tres` khai báo sáu trang. Mỗi trang có một tranh, lời dẫn và chỉ báo riêng.
+- Mỗi lần bấm chuyển một tranh. Bấm ở trang cuối hoặc giữ Bỏ qua thành công sẽ khóa thao tác và giữ tranh hiện tại trong lúc tải Bãi Tập.
+- Tuyến hồ sơ mới đi từ truyện sang Bãi Tập rồi về chân cầu thang Hub ở `start`. Cờ `intro.story_seen` dành cho
+  sáu trang truyện, cờ `hub.intro_seen` dành cho cảnh camera ở Hub.
+- Tranh bổ sung dùng ImageGen. Theo yêu cầu của người dùng, đợt này chạy các test hiện có và kiểm tra luồng trong
+  Godot.
 
 ## 4. Câu hỏi cần chốt
 
-1. **[CHỐT]** Nhặt đèn bằng phím nào (kiểm Input Map; chưa có phím tương tác thì hỏi lại).
+1. ~~Nhặt đèn bằng phím nào~~: Foxy nhận đèn ở trang 6. Thao tác chơi đầu tiên diễn ra tại Bãi Tập.
 2. **[CHỐT]** Tâm Đảo có cột sáng mờ nhìn thấy từ bậc đá (học Journey), hay để tối hẳn cho hợp ý "các cung điện đang
    ngủ"?
 3. **[CHỐT]** Dòng tên nơi chốn ở cảnh 5 (ví dụ "Bậc đá Đền Tứ Linh"), hay bỏ.
-4. **[CHỐT]** Công cụ vẽ tranh AI (phải có quyền dùng thương mại, ghi vào credits); nhạc intro dùng bài nào.
-5. **[CHỐT]** Có cần unit test cho bộ phát khung tranh không.
+4. Tranh mới dùng ImageGen, ghi tên công cụ vào credits. **[CHỐT]** Nhạc intro dùng bài nào.
+5. Chạy các test hiện có và kiểm tra luồng trong Godot theo yêu cầu người dùng.
 6. ~~Sửa file cốt truyện cho khớp~~: đã bỏ tranh 5 ở mục 4.0 và prompt "Mở đầu 5" ở mục 7 của `story_last_lantern.md`
    (10/12/2026).
 
-Để sau triển lãm (phương án C): đoạn ký ức ngắn chơi được đi cạnh Người Mang Đèn, kiểu The Witcher 3 / Expedition 33.
+Ghi chú mở rộng: nếu nhóm muốn dựng phân cảnh Người Mang Đèn đi cạnh Foxy trong Bãi Tập, có thể bổ sung dựa trên
+khung sáu chặng ở mục 4.0b của `story_last_lantern.md`.
 
 ## 5. Nguồn
 
