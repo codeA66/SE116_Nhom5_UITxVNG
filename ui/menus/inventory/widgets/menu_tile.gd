@@ -24,6 +24,10 @@ var held: bool = false:
 ## Phóng ô lên khi được chọn (tắt cho hàng dài như mục hướng dẫn: phóng làm hàng lệch ra ngoài cột)
 var zoom_on_focus: bool = true
 
+## Chỉ những ô có nét chọn riêng mới cần nội suy theo con trỏ.
+var ink_selection: bool = false
+var selection_amount: float = 0.0
+
 var _focus_tween: Tween
 var _fx_tween: Tween
 ## Độ phóng hiện tại khi vẽ. Phóng trong _draw thay vì đổi scale: Container đặt lại scale của ô con mỗi lần xếp
@@ -107,10 +111,14 @@ func _draw() -> void:
 	draw_set_transform(center - center * zoom + offset, 0.0, Vector2.ONE * zoom)
 	_draw_content(rect)
 	if _flash > 0.0:
-		draw_rect(rect.grow(2.0 + 6.0 * (1.0 - _flash)), Color(style.ink, 0.55 * _flash), false, 2.0, true)
-		draw_rect(rect, Color(style.ink, 0.12 * _flash))
+		_draw_flash(rect, _flash)
 	if has_focus() or held:
 		_draw_brackets(rect, style.ink if held else style.ornament)
+
+
+func _draw_flash(rect: Rect2, amount: float) -> void:
+	draw_rect(rect.grow(2.0 + 6.0 * (1.0 - amount)), Color(style.ink, 0.55 * amount), false, 2.0, true)
+	draw_rect(rect, Color(style.ink, 0.12 * amount))
 
 
 ## Lớp con vẽ nội dung ô ở đây
@@ -158,10 +166,20 @@ func _on_focus_changed(is_focused: bool) -> void:
 		focused.emit(self)
 	if _focus_tween and _focus_tween.is_valid():
 		_focus_tween.kill()
+	if ink_selection:
+		var duration: float = style.stroke_time if is_focused else style.skin.leave_time
+		_focus_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_focus_tween.tween_method(_set_selection, selection_amount, 1.0 if is_focused else 0.0, duration)
+		return
 	var target := style.focus_scale if is_focused and style and zoom_on_focus else 1.0
 	_focus_tween = create_tween()
 	_focus_tween.tween_method(_set_zoom, _zoom, target, style.focus_time if style else 0.1) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	queue_redraw()
+
+
+func _set_selection(amount: float) -> void:
+	selection_amount = amount
 	queue_redraw()
 
 

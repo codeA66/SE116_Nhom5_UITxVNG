@@ -13,9 +13,15 @@ var _tiles: Array[ItemTile] = []
 func setup_style(menu_style: InventoryStyle) -> void:
 	super(menu_style)
 	_heading.add_theme_font_size_override(&"font_size", style.heading_font)
-	_heading.add_theme_color_override(&"font_color", style.dim)
+	_heading.add_theme_color_override(&"font_color", style.ink)
+	_heading.draw.connect(style.draw_group_rule.bind(_heading))
 	_empty.add_theme_font_size_override(&"font_size", style.body_font)
 	_empty.add_theme_color_override(&"font_color", style.faint)
+
+
+func configure_detail(panel: DetailPanel) -> void:
+	panel.use_ink_layout()
+	panel.set_art_layout(style.item_art_size, 2)
 
 
 func refresh() -> void:
@@ -25,6 +31,7 @@ func refresh() -> void:
 			owned.append(item)
 	while _tiles.size() < owned.size():
 		var tile := ItemTile.new()
+		tile.ink_selection = true
 		tile.custom_minimum_size = style.item_tile_size
 		bind_tile(tile)
 		_grid.add_child(tile)

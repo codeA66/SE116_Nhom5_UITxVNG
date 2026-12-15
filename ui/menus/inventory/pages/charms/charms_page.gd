@@ -8,6 +8,7 @@ var _spare_tiles: Array[CharmTile] = []
 var _ghost: CharmTile
 var _flight_target: CharmTile
 var _flight_tween: Tween
+var _flight_from: Rect2
 var _flight_id: int = 0
 var _status_tween: Tween
 var _tiles_dirty: bool = true
@@ -33,7 +34,6 @@ var _denial: String = ""
 @onready var _grid_margin: MarginContainer = $Layout/Collection/Scroll/Margin
 @onready var _empty: Label = $Layout/Collection/Empty
 @onready var _status: Label = $Layout/Loadout/Status
-@onready var _rule: HSeparator = $Layout/Rule
 
 
 func _ready() -> void:
@@ -55,7 +55,9 @@ func setup_style(menu_style: InventoryStyle) -> void:
 	for heading: Label in [_equipped_heading, _collection_heading, _notch_label]:
 		heading.add_theme_font_size_override(&"font_size", style.heading_font)
 		heading.add_theme_color_override(&"font_color", style.dim)
-	_equipped_heading.add_theme_color_override(&"font_color", style.ornament)
+	for heading: Label in [_equipped_heading, _collection_heading]:
+		heading.add_theme_color_override(&"font_color", style.ink)
+		heading.draw.connect(_draw_heading_rule.bind(heading))
 	for label: Label in [_empty, _status]:
 		label.add_theme_font_size_override(&"font_size", style.body_font)
 		label.add_theme_color_override(&"font_color", style.dim)
@@ -69,9 +71,6 @@ func setup_style(menu_style: InventoryStyle) -> void:
 	_grid.add_theme_constant_override(&"h_separation", style.charm_tile_gap)
 	_grid.add_theme_constant_override(&"v_separation", style.charm_tile_gap)
 	_grid.columns = maxi(style.charm_columns, 1)
-	var line: StyleBoxLine = StyleBoxLine.new()
-	line.color = Color(style.ornament, 0.28)
-	_rule.add_theme_stylebox_override(&"separator", line)
 	_ghost = CharmTile.new()
 	_ghost.setup_style(style)
 	_ghost.floating = true
@@ -81,6 +80,15 @@ func setup_style(menu_style: InventoryStyle) -> void:
 	add_child(_ghost)
 	_ghost.focus_mode = Control.FOCUS_NONE
 	_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _draw_heading_rule(label: Label) -> void:
+	var font: Font = label.get_theme_font(&"font")
+	var start: float = font.get_string_size(tr(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, style.heading_font).x + style.charm_tile_gap
+	var height: float = style.skin.divider_extent.y
+	if start < label.size.x:
+		var line: Rect2 = Rect2(start, (label.size.y - height) * 0.5, label.size.x - start, height)
+		label.draw_texture_rect(style.skin.divider, line, false, style.ornament)
 
 
 func get_body_panel_style() -> StyleBox:
@@ -326,8 +334,10 @@ func _on_tile_activated(tile: MenuTile) -> void:
 		return
 	_cancel_flight()
 	_clear_denial()
-	var from: Rect2 = selected.get_global_rect()
 	var unequipping: bool = selected.equipped
+	# Tháo ngay trên lưới vẫn phải lấy điểm xuất phát ở hàng trên, trước khi nó xếp lại.
+	var source: CharmTile = _find_tile(_equipped_tiles, charm.id) if unequipping else selected
+	var from: Rect2 = source.get_global_rect() if source else selected.get_global_rect()
 	var accepted: bool = GameState.unequip_charm(charm.id) if unequipping else GameState.equip_charm(charm.id)
 	if not accepted:
 		_deny(selected, tr(style.charm_refusal_text) % [_room, charm.notch_cost])
@@ -357,17 +367,32 @@ func _find_tile(tiles: Array[CharmTile], id: StringName) -> CharmTile:
 
 
 func _fly(charm: CharmData, from: Rect2, target: CharmTile) -> void:
-	var to: Rect2 = target.get_global_rect()
+	_flight_from = from
 	_ghost.setup(charm, CharmTile.Mode.EQUIPPED, true, true)
-	_ghost.global_position = from.position
-	_ghost.size = from.size
-	_ghost.show()
 	_flight_target = target
 	target.modulate.a = 0.0
-	_flight_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	_flight_tween.tween_property(_ghost, "global_position", to.position, style.charm_fly_time)
-	_flight_tween.tween_property(_ghost, "size", to.size, style.charm_fly_time)
-	_flight_tween.chain().tween_callback(_land)
+	_move_ghost(0.0)
+	_ghost.show()
+	_flight_tween = create_tween()
+	_flight_tween.tween_method(_move_ghost, 0.0, 1.0, maxf(style.charm_fly_time, 0.0))
+	_flight_tween.tween_callback(_land)
+
+
+func _move_ghost(progress: float) -> void:
+	# Đọc lại đích khi người chơi cuộn lưới hoặc đổi kích thước cửa sổ giữa chừng.
+	var to: Rect2 = _flight_target.get_global_rect()
+	var t: float = smoothstep(0.0, 1.0, progress)
+	var arc: float = sin(t * PI)
+	var start: Vector2 = _flight_from.get_center()
+	var end: Vector2 = to.get_center()
+	var direction: float = signf(start.y - end.y)
+	var lift: float = minf(style.charm_lift, start.distance_to(end) * 0.35)
+	var center: Vector2 = start.lerp(end, t) + Vector2(direction, -1.0) * lift * arc
+	_ghost.size = _flight_from.size.lerp(to.size, t)
+	_ghost.pivot_offset = _ghost.size * 0.5
+	_ghost.position = center - _ghost.pivot_offset
+	_ghost.scale = Vector2.ONE * (1.0 + style.charm_punch * arc)
+	_ghost.rotation = direction * arc * style.charm_tilt
 
 
 func _land() -> void:

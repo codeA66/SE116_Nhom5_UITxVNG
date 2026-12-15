@@ -1,50 +1,37 @@
-@tool
 class_name CornerFrame
 extends Control
-## Hoa văn ở 4 góc màn Tab (kiểu khung góc của Hollow Knight / Hades): chỉ trang trí góc, giữa để trống
-## cho cảnh game mờ phía sau. Mỗi góc: hai nét kẻ mờ dần, một vòng xoắn nhỏ và hạt kim cương.
+## Nền đứng yên suốt lượt đổi trang, dùng chung giấy với các màn khác.
 
-const SPIRAL_STEPS := 20
-const SPIRAL_TURNS := 0.85
-
-@export var color: Color = Color(0.86, 0.84, 0.76, 0.85):
-	set(value):
-		color = value
-		queue_redraw()
-## Lề trong so với mép (px)
-@export var margin: float = 26.0:
-	set(value):
-		margin = value
-		queue_redraw()
-## Độ dài nét kẻ mỗi góc (px)
-@export var corner_size: float = 46.0:
-	set(value):
-		corner_size = value
-		queue_redraw()
+var _style: InventoryStyle
 
 
-func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	resized.connect(queue_redraw)
+func configure(style: InventoryStyle) -> void:
+	_style = style
+	queue_redraw()
 
 
 func _draw() -> void:
-	var rect := Rect2(Vector2.ZERO, size).grow(-margin)
-	var clear := Color(color, 0.0)
-	for corner: Vector2 in [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]:
-		var sx := -1.0 if corner.x > rect.get_center().x else 1.0
-		var sy := -1.0 if corner.y > rect.get_center().y else 1.0
-		# Hai nét kẻ đi ra từ góc, mờ dần ở đầu
-		for direction: Vector2 in [Vector2(sx, 0.0), Vector2(0.0, sy)]:
-			draw_polyline_colors(PackedVector2Array([corner, corner + direction * corner_size * 2.2]), PackedColorArray([color, clear]), 1.2, true)
-		# Vòng xoắn nhỏ cuộn vào trong góc
-		var radius := corner_size * 0.22
-		var origin := corner + Vector2(sx, sy) * radius * 1.6
-		var points := PackedVector2Array()
-		for i in SPIRAL_STEPS + 1:
-			var t := float(i) / SPIRAL_STEPS
-			var angle := PI * 1.25 + t * TAU * SPIRAL_TURNS
-			points.append(origin + Vector2(cos(angle) * sx, sin(angle) * sy) * radius * (1.0 - t * 0.6))
-		draw_polyline(points, color, 1.2, true)
-		var d := 3.5
-		draw_colored_polygon(PackedVector2Array([corner + Vector2(0, -d), corner + Vector2(d, 0), corner + Vector2(0, d), corner + Vector2(-d, 0)]), color)
+	if not _style or size.x <= 0.0 or size.y <= 0.0:
+		return
+	var skin: UiSkin = _style.skin
+	var sheet: Rect2 = Rect2(Vector2.ZERO, size)
+	draw_style_box(skin.paper_box(true), sheet)
+	if skin.landscape:
+		var source: Vector2 = skin.landscape.get_size()
+		var crop: Vector2 = size / maxf(size.x / source.x, size.y / source.y)
+		draw_texture_rect_region(skin.landscape, sheet, Rect2((source - crop) * 0.5, crop),
+			Color(Color.WHITE, _style.landscape_alpha))
+	var margin: float = minf(skin.inset, size.y * skin.inset_limit)
+	var corner: float = minf(skin.corner_extent, size.y * skin.corner_limit)
+	for i: int in 4:
+		var mirror: Vector2 = Vector2(-1.0 if i % 2 else 1.0, -1.0 if i >= 2 else 1.0)
+		draw_set_transform(size * 0.5 - (size * 0.5 - Vector2.ONE * margin) * mirror, 0.0, mirror)
+		draw_texture_rect(skin.corner, Rect2(Vector2.ZERO, Vector2.ONE * corner), false, Color(skin.light, skin.frame_opacity))
+	draw_set_transform(Vector2.ZERO)
+	var extent: Vector2 = Vector2(size.x - corner * 2.0, skin.divider_extent.y)
+	for i: int in 2:
+		var y: float = _style.rule_insets.x if i == 0 else size.y - _style.rule_insets.y
+		draw_texture_rect(skin.divider, Rect2(Vector2(size.x * 0.5, y) - extent * 0.5, extent), false, _style.ornament)
+	var stamp: Vector2 = Vector2.ONE * skin.seal_extent
+	draw_set_transform(Vector2(size.x - corner - stamp.x, size.y - _style.rule_insets.y * 0.5), skin.seal_tilt)
+	draw_texture_rect(skin.seal, Rect2(-stamp * 0.5, stamp), false)

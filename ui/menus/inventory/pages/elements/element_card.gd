@@ -1,13 +1,13 @@
 class_name ElementCard
 extends MenuTile
-## Thẻ đứng của một nguyên tố đã mở: huy hiệu lớn màu nguyên tố có quầng sáng, tên kỹ năng cấp hiện tại, chấm cấp.
+## Thẻ đứng của một nguyên tố đã mở: huy hiệu mực mang màu nguyên tố, tên kỹ năng cấp hiện tại, chấm cấp.
 ## Không có hộp nền như ô bùa (bật lại bằng style.element_card_box). Chỉ để xem, không có thao tác.
 ## Chi tiết chỉ nói về cấp đang có: không lộ tên / mô tả cấp sau.
 
 ## Huy hiệu nằm ở phần trên thẻ (tỉ lệ chiều cao thẻ tính tới tâm)
-const EMBLEM_Y_RATIO := 0.36
+const EMBLEM_Y_RATIO: float = 0.36
 ## Khoảng cách giữa hai chấm cấp, tính theo cỡ chấm
-const PIP_GAP_SCALE := 2.6
+const PIP_GAP_SCALE: float = 2.6
 
 var element: ElementData
 var level: int = 0
@@ -42,22 +42,32 @@ func _draw_content(rect: Rect2) -> void:
 	if style.element_card_box:
 		draw_rect(rect, style.tile_fill)
 		draw_rect(rect, style.tile_border, false, 1.0)
-	var radius := style.element_emblem_radius
-	var center := Vector2(rect.get_center().x, rect.position.y + rect.size.y * EMBLEM_Y_RATIO)
-	var active := has_focus()
-	# Quầng sáng màu nguyên tố: đậm hơn khi đang chọn
-	draw_circle(center, radius * 1.32, Color(element.color, 0.16 if active else 0.08))
-	draw_circle(center, radius, Color(0.02, 0.025, 0.03, 0.85))
-	draw_arc(center, radius, 0.0, TAU, 64, Color(element.color, 1.0 if active else 0.75), 2.0 if active else 1.4, true)
-	_draw_emblem(element.icon, center, radius * 1.1, element.color, element.display_name)
-	_draw_level_burst(center, radius)
-	var name_y := center.y + radius * 1.32 + style.body_font + 6.0
-	_draw_centered_text(tr(element.ability.get_level_name(level)) if element.ability else tr(element.display_name),
-		Vector2(rect.get_center().x, name_y), style.body_font, style.ink if active else style.dim, rect.size.x)
-	_draw_level_pips(Vector2(rect.get_center().x, name_y + style.level_gem_size * 3.4))
+	var center: Vector2 = Vector2(rect.get_center().x, rect.size.y * EMBLEM_Y_RATIO)
+	var radius: float = _emblem_radius(rect.size)
+	var tint: Color = element.color
+	var pen: Color = style.dim.lerp(style.ink, selection_amount)
+	var ring: float = radius * lerpf(1.0, style.focus_scale, selection_amount)
+	draw_circle(center, radius, Color(style.skin.night, 0.62), true, -1.0, true)
+	style.draw_ink_ring(self, center, ring, Color(tint, lerpf(0.5, 1.0, selection_amount)))
+	_draw_emblem(element.icon, center, ring * style.icon_ratio * 2.0, tint, element.display_name)
+	var name_at: Vector2 = center + Vector2.DOWN * (radius + style.selection_stroke.y)
+	var extent: Vector2 = style.selection_stroke.min(rect.size)
+	style.draw_swipe(self, name_at, extent, selection_amount)
+	var title: String = tr(element.ability.get_level_name(level)) if element.ability else tr(element.display_name)
+	_draw_centered_text(title, name_at, style.body_font, pen, rect.size.x)
+	_draw_level_pips(name_at + Vector2.DOWN * (extent.y * 0.5 + style.heading_gap))
 
 
-## Chấm cấp: đã có = màu nguyên tố, cấp đang dùng có quầng sáng, chưa có = viên tối
+func _emblem_radius(bounds: Vector2) -> float:
+	var limit: float = minf(bounds.y * EMBLEM_Y_RATIO, bounds.x * 0.5)
+	return clampf(style.element_emblem_radius, 0.0, limit / (1.0 + style.element_swell))
+
+
+func _draw_brackets(_rect: Rect2, _color: Color) -> void:
+	# Thẻ có màu nguyên tố và nét chọn ở tên kỹ năng.
+	pass
+
+
 func _draw_level_pips(center: Vector2) -> void:
 	var gap := style.level_gem_size * PIP_GAP_SCALE
 	var start := center.x - gap * float(max_level - 1) * 0.5
@@ -66,10 +76,11 @@ func _draw_level_pips(center: Vector2) -> void:
 		LevelGem.draw_gem(self, Vector2(start + gap * index, center.y), style.level_gem_size, state, element.color, style.faint)
 
 
-## Vừa lên cấp: vòng sáng nở ra từ huy hiệu (đi kèm lớp sáng chung của MenuTile)
-func _draw_level_burst(center: Vector2, radius: float) -> void:
-	if _flash <= 0.0:
+## Một vệt mực nở khi nhận cấp mới, không che tên hay ô bên cạnh.
+func _draw_flash(rect: Rect2, amount: float) -> void:
+	if element == null:
 		return
-	var grow := (1.0 - _flash) * radius
-	draw_arc(center, radius + 4.0 + grow, 0.0, TAU, 48, Color(element.color, _flash), 2.5, true)
-	draw_circle(center, radius, Color(element.color, 0.25 * _flash))
+	var center: Vector2 = Vector2(rect.get_center().x, rect.size.y * EMBLEM_Y_RATIO)
+	var radius: float = _emblem_radius(rect.size)
+	var spread: float = style.element_swell * (1.0 - amount)
+	style.draw_ink_ring(self, center, radius * (1.0 + spread), Color(element.color, amount))

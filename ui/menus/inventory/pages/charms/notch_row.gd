@@ -2,7 +2,7 @@ class_name NotchRow
 extends Control
 ## Hiện sức chứa thật và phần dự kiến trên cùng hàng để người chơi thấy còn đeo được bao nhiêu.
 
-const GLOW_SCALE: float = 1.6
+const PULSE_SCALE: float = 1.6
 const PREVIEW_INSET: float = 0.57
 
 var used: float = 0.0
@@ -37,6 +37,7 @@ func set_capacity(used_count: int, total_count: int, animate: bool) -> void:
 		_set_used(float(used_count))
 		return
 	_fill_tween = create_tween()
+	_fill_tween.tween_interval(maxf(0.0, _style.charm_fly_time - duration))
 	_fill_tween.tween_method(_set_used, used, float(used_count), duration)
 
 
@@ -73,10 +74,12 @@ func _draw() -> void:
 		_draw_notch(center, radius, rim)
 		if fill > 0.0:
 			var light: Color = _style.charm_preview_color.lerp(_style.warning, _refusal)
-			draw_circle(center, radius * GLOW_SCALE, Color(light, 0.13 * fill), true, -1.0, true)
+			if fill < 1.0:
+				var pulse: float = sin(PI * fill)
+				_draw_notch(center, radius * lerpf(1.0, PULSE_SCALE, fill), Color(light, pulse))
 			if uses_round_notches():
 				# Ô đã dùng: hạt tròn đặc sáng (kiểu Hollow Knight)
-				draw_circle(center, radius * lerpf(0.45, 0.78, fill), Color(light, fill), true, -1.0, true)
+				draw_circle(center, radius * smoothstep(0.0, 1.0, fill), Color(light, fill), true, -1.0, true)
 			else:
 				_draw_notch(center, radius * lerpf(0.45, 0.82, fill), Color(light, fill))
 				draw_line(center - Vector2(0.0, radius * fill * 0.6), center + Vector2(0.0, radius * fill * 0.6), Color(light, fill), radius * 0.6, true)
@@ -101,7 +104,7 @@ func _draw_notch(center: Vector2, radius: float, color: Color) -> void:
 func _update_minimum_size() -> void:
 	var visible_count: int = total if total <= clampi(_style.charm_notch_display_limit, 0, 24) else 0
 	custom_minimum_size = Vector2(_style.charm_notch_step * float(visible_count),
-		_style.charm_notch_radius * 2.0 * GLOW_SCALE)
+		_style.charm_notch_radius * 2.0 * PULSE_SCALE)
 
 
 func _set_used(value: float) -> void:
