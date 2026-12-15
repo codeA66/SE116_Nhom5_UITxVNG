@@ -38,6 +38,7 @@
 [ext_resource type="Resource" path="res://resources/feedback/boss_music/fire_sabretooth_music.tres" id="music_set"]
 [ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_cracks_component.gd" id="cracks_comp"]
 [ext_resource type="Resource" path="res://resources/feedback/boss_damage_cracks/fire_sabretooth_cracks.tres" id="cracks_profile"]
+[ext_resource type="Resource" path="res://resources/ui/intro/boss_titles/fire/ignisfang.tres" id="title_res"]
 
 [sub_resource type="Resource" id="FinaleAttack"]
 resource_local_to_scene = true
@@ -93,6 +94,7 @@ rings = 2
 [node name="FireSabretooth" instance=ExtResource("base")]
 script = ExtResource("tiger")
 data = ExtResource("config")
+boss_title = ExtResource("title_res")
 ground_motion_bone = &"Hips"
 chase_state = &"TigerPhaseOneHunt"
 

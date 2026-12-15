@@ -18,6 +18,7 @@
 [ext_resource type="Resource" path="res://resources/feedback/boss_music/wind_rhino_music.tres" id="music_set"]
 [ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_cracks_component.gd" id="cracks_comp"]
 [ext_resource type="Resource" path="res://resources/feedback/boss_damage_cracks/wind_rhino_cracks.tres" id="cracks_profile"]
+[ext_resource type="Resource" path="res://resources/ui/intro/boss_titles/wind/zephyhorn.tres" id="title_res"]
 
 [sub_resource type="BoxShape3D" id="Body"]
 size = Vector3(2.3, 3.0, 4.8)
@@ -51,6 +52,7 @@ letterbox_ratio = 0.08
 [node name="Rhino" instance=ExtResource("base")]
 script = ExtResource("rhino_script")
 data = ExtResource("config")
+boss_title = ExtResource("title_res")
 chase_state = &"RhinoRestWalk"
 ground_motion_bone = &"CATRigHub001"
 
@@ -89,6 +91,7 @@ script = ExtResource("st_stunned")
 data = SubResource("IntroductionView")
 focus_target = NodePath("..")
 manual_only = true
+show_focus_boss_title = true
 
 [node name="DeathFraming" parent="." node_paths=PackedStringArray("focus_target") instance=ExtResource("cutscene")]
 data = SubResource("DeathView")

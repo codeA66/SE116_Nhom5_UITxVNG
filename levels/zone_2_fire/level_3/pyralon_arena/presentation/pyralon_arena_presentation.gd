@@ -71,6 +71,7 @@ func _ready() -> void:
 	_fight.started.connect(_on_fight_started)
 	_fight.defeated.connect(_on_defeated)
 	_intro.started.connect(_on_intro_started)
+	_intro.shot_reached.connect(_on_intro_shot_reached)
 	_intro.finished.connect(_on_intro_finished)
 	for index: int in _flames.size():
 		_set_brazier(idle_flame_power, index)
@@ -95,6 +96,11 @@ func _on_intro_started() -> void:
 		cue.tween_method(_set_brazier.bind(index), idle_flame_power, fight_flame_power, 0.55).set_delay(delay)
 		if _arena_audio != null and index < PILLAR_COUNT:
 			cue.tween_callback(_arena_audio.play_brazier_ignite.bind(_flames[index].global_position, 0.18)).set_delay(delay)
+
+
+func _on_intro_shot_reached() -> void:
+	if is_instance_valid(_pyralon) and _pyralon.boss_title != null:
+		BossTitleOverlay.present(self, _pyralon.boss_title)
 
 
 func _on_intro_finished() -> void:

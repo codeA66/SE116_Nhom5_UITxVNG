@@ -151,6 +151,7 @@ func exit() -> void:
 	if is_instance_valid(_cam):
 		_cam.cancel()
 	if was_cam_active and is_instance_valid(_jarl):
+		BossTitleOverlay.dismiss_active(self)
 		_jarl.throne_intro_camera_returned.emit()
 	if is_instance_valid(_landing_fx):
 		_landing_fx.end_sky_drop_trail()
@@ -217,6 +218,8 @@ func _ensure_camera() -> void:
 func _on_camera_arrived_at_throne() -> void:
 	if _stage != Stage.SIT_CAMERA_PAN:
 		return
+	if is_instance_valid(_jarl) and _jarl.boss_title != null:
+		BossTitleOverlay.present(self, _jarl.boss_title)
 	_timer = 0.0
 	_stage = Stage.THRONE_HOLD
 

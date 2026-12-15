@@ -29,6 +29,12 @@ signal shot_reached
 @export var trigger_signal: StringName = &"unlock_started"
 @export var manual_only: bool = false
 
+@export_group("Boss Title")
+## Nếu gán, hiện thẻ tên boss theo nguyên tố khi camera tới khung hình mục tiêu.
+@export var boss_title: BossTitleData
+## Bật ở cutscene mở màn có Focus Target là boss mang `boss_title` (tắt mặc định để cảnh chết/đổi pha không tự bật).
+@export var show_focus_boss_title: bool = false
+
 var player: Player
 ## Camera của player lúc bắt đầu (để trả lại khi xong)
 var player_camera: Camera3D
@@ -144,6 +150,8 @@ func cancel_playback() -> void:
 	hold_indefinitely = false
 	unscaled_time = false
 	custom_hold_control = false
+	if _resolve_boss_title() != null:
+		BossTitleOverlay.dismiss_active(self)
 	if is_processing():
 		state_machine.transition_to(CameraCutsceneState.DONE)
 
@@ -176,7 +184,18 @@ func end() -> void:
 
 ## State Hold gọi khi camera tới khung hình: signal phát từ chính class khai báo nó
 func notify_shot_reached() -> void:
+	var resolved_title := _resolve_boss_title()
+	if resolved_title != null:
+		BossTitleOverlay.present(self, resolved_title)
 	shot_reached.emit()
+
+
+func _resolve_boss_title() -> BossTitleData:
+	if boss_title != null:
+		return boss_title
+	if show_focus_boss_title and focus_target != null and &"boss_title" in focus_target:
+		return focus_target.get(&"boss_title") as BossTitleData
+	return null
 
 
 func _set_hud_visible(shown: bool) -> void:

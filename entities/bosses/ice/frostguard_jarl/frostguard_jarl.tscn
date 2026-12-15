@@ -41,6 +41,7 @@
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_display.gd" id="display"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/attack/wild_skill_attack.gd" id="skill_attack"]
 [ext_resource type="Resource" path="res://resources/enemies/loot/drop_large.tres" id="jade_loot_large"]
+[ext_resource type="Resource" path="res://resources/ui/intro/boss_titles/ice/bjornfrost.tres" id="title_res"]
 
 [sub_resource type="CapsuleShape3D" id="Body"]
 resource_local_to_scene = true
@@ -59,6 +60,7 @@ size = Vector3(2.25, 2.7, 3.3)
 [node name="FrostguardJarl" groups=["enemies"] instance=ExtResource("base")]
 script = ExtResource("script")
 data = ExtResource("data")
+boss_title = ExtResource("title_res")
 phase1_data = ExtResource("phase1_data")
 phase2_data = ExtResource("phase2_data")
 intro_data = ExtResource("intro_data")

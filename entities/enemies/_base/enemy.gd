@@ -11,6 +11,8 @@ signal offscreen_sleep_blockers_changed
 const ATTACK_POOL_SCOPE := &"enemy_attack_pool_scope"
 
 @export var data: EnemyData
+## Tên & biệt danh boss (`Name - The ...`) hiện kèm hiệu ứng nguyên tố khi camera zoom lúc mở màn.
+@export var boss_title: BossTitleData
 ## Phủ lên model khi bị đánh trúng
 @export var hit_flash_material: Material
 @export var hit_flash_time: float = 0.06

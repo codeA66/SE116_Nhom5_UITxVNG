@@ -29,6 +29,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/monkey_chieftain/monkey_chieftain_music.tres" id="music_set"]
 [ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_cracks_component.gd" id="cracks_comp"]
 [ext_resource type="Resource" path="res://resources/feedback/boss_damage_cracks/monkey_chieftain_cracks.tres" id="cracks_profile"]
+[ext_resource type="Resource" path="res://resources/ui/intro/boss_titles/wind/kongra.tres" id="title_res"]
 [sub_resource type="CapsuleShape3D" id="Body"]
 resource_local_to_scene = true
 radius = 0.576
@@ -44,6 +45,7 @@ height = 2.52
 [node name="MonkeyChieftain" groups=["enemies"] instance=ExtResource("base")]
 script = ExtResource("script")
 data = ExtResource("data")
+boss_title = ExtResource("title_res")
 chase_state = &"WildChase"
 attack_state = &"SkillAttack"
 [node name="CollisionShape3D" parent="." index="0"]

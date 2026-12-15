@@ -34,6 +34,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/fire_bosses/pyralon_sfx.tres" id="sfx_set"]
 [ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_cracks_component.gd" id="cracks_comp"]
 [ext_resource type="Resource" path="res://resources/feedback/boss_damage_cracks/pyralon_cracks.tres" id="cracks_profile"]
+[ext_resource type="Resource" path="res://resources/ui/intro/boss_titles/fire/pyralon.tres" id="title_res"]
 
 [sub_resource type="CapsuleShape3D" id="Body"]
 radius = 0.52
@@ -97,6 +98,7 @@ rings = 2
 script = ExtResource("actor")
 chase_state = &"PyralonAdvance"
 data = ExtResource("config")
+boss_title = ExtResource("title_res")
 ground_motion_bone = &"Root Bone"
 
 [node name="CollisionShape3D" parent="." index="0"]
