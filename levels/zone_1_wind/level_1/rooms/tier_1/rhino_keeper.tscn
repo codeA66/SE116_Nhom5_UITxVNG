@@ -1,0 +1,263 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/level_1/lighting/room_dimmer.gd" id="dim"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/floor_4m.glb" id="floor"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/wall_straight_4m.glb" id="wall"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/balustrade_4m.glb" id="rail"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/standing_lantern.glb" id="lamp"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/wind_dais_8m.glb" id="dais"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/banner_hanging.glb" id="banner"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/bench_2m.glb" id="bench"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/pillar_octagonal_4m.glb" id="column"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/lighting/palace_lamp_light.tscn" id="lamp_light"]
+[ext_resource type="PackedScene" path="res://entities/npcs/ferry_attendant/ferry_attendant.tscn" id="keeper"]
+[ext_resource type="PackedScene" path="res://objects/core/portal/vortex/warp_portal.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://objects/core/portal/teleport_pad/warp_arrival.tscn" id="arrival"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
+[ext_resource type="Resource" path="res://resources/world/npcs/wind_keeper/rhino/intro.tres" id="intro"]
+[ext_resource type="Resource" path="res://resources/world/npcs/wind_keeper/rhino/hint.tres" id="hint"]
+[ext_resource type="Resource" path="res://resources/world/npcs/wind_keeper/rhino/reminder.tres" id="reminder"]
+[ext_resource type="Resource" path="res://resources/world/npcs/wind_keeper/rhino/reward.tres" id="reward"]
+
+[sub_resource type="BoxShape3D" id="Floor"]
+size = Vector3(16, 0.24, 16)
+
+[sub_resource type="BoxShape3D" id="West"]
+size = Vector3(0.69, 4.08, 24)
+
+[sub_resource type="BoxShape3D" id="North"]
+size = Vector3(14.92, 4.08, 0.69)
+
+[sub_resource type="BoxShape3D" id="South"]
+size = Vector3(14.92, 1.12, 0.4)
+
+[sub_resource type="BoxShape3D" id="Lamp"]
+size = Vector3(0.72, 2.54, 0.72)
+
+[sub_resource type="BoxShape3D" id="Seat"]
+size = Vector3(2, 0.68, 0.6)
+
+[sub_resource type="BoxShape3D" id="Column"]
+size = Vector3(1.16, 4.19, 1.16)
+
+[node name="RhinoKeeper" type="Node3D"]
+
+[node name="Palace" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Ground" type="CollisionShape3D" parent="Palace"]
+position = Vector3(0, -0.12, 0)
+shape = SubResource("Floor")
+
+[node name="Partition" type="CollisionShape3D" parent="Palace"]
+position = Vector3(-7.65, 2.04, 0)
+shape = SubResource("West")
+
+[node name="Rear" type="CollisionShape3D" parent="Palace"]
+position = Vector3(0.18, 2.04, -7.65)
+shape = SubResource("North")
+
+[node name="Edge" type="CollisionShape3D" parent="Palace"]
+position = Vector3(0.18, 0.56, 7.8)
+shape = SubResource("South")
+
+[node name="Paving" type="Node3D" parent="Palace"]
+scale = Vector3(1, 0.75, 1)
+
+[node name="StoneTone" type="Node" parent="Palace/Paving"]
+script = ExtResource("dim")
+brightness = 0.46
+
+[node name="Tile1" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(-6, -0.32, -6)
+
+[node name="Tile2" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(-2, -0.32, -6)
+
+[node name="Tile3" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(2, -0.32, -6)
+
+[node name="Tile4" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(6, -0.32, -6)
+
+[node name="Tile5" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(-6, -0.32, -2)
+
+[node name="Tile6" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(-2, -0.32, -2)
+
+[node name="Tile7" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(2, -0.32, -2)
+
+[node name="Tile8" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(6, -0.32, -2)
+
+[node name="Tile9" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(-6, -0.32, 2)
+
+[node name="Tile10" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(-2, -0.32, 2)
+
+[node name="Tile11" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(2, -0.32, 2)
+
+[node name="Tile12" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(6, -0.32, 2)
+
+[node name="Tile13" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(-6, -0.32, 6)
+
+[node name="Tile14" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(-2, -0.32, 6)
+
+[node name="Tile15" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(2, -0.32, 6)
+
+[node name="Tile16" instance=ExtResource("floor") parent="Palace/Paving"]
+position = Vector3(6, -0.32, 6)
+
+[node name="Boundary" type="Node3D" parent="Palace"]
+
+[node name="West1" instance=ExtResource("wall") parent="Palace/Boundary"]
+position = Vector3(-7.65, 0, -10)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="West2" instance=ExtResource("wall") parent="Palace/Boundary"]
+position = Vector3(-7.65, 0, -6)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="West3" instance=ExtResource("wall") parent="Palace/Boundary"]
+position = Vector3(-7.65, 0, -2)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="West4" instance=ExtResource("wall") parent="Palace/Boundary"]
+position = Vector3(-7.65, 0, 2)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="West5" instance=ExtResource("wall") parent="Palace/Boundary"]
+position = Vector3(-7.65, 0, 6)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="West6" instance=ExtResource("wall") parent="Palace/Boundary"]
+position = Vector3(-7.65, 0, 10)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="North1" instance=ExtResource("wall") parent="Palace/Boundary"]
+position = Vector3(-5.415, 0, -7.65)
+scale = Vector3(0.9325, 1, 1)
+
+[node name="South1" instance=ExtResource("rail") parent="Palace/Boundary"]
+position = Vector3(-5.415, 0, 7.8)
+scale = Vector3(0.9325, 1, 1)
+
+[node name="North2" instance=ExtResource("wall") parent="Palace/Boundary"]
+position = Vector3(-1.685, 0, -7.65)
+scale = Vector3(0.9325, 1, 1)
+
+[node name="South2" instance=ExtResource("rail") parent="Palace/Boundary"]
+position = Vector3(-1.685, 0, 7.8)
+scale = Vector3(0.9325, 1, 1)
+
+[node name="North3" instance=ExtResource("wall") parent="Palace/Boundary"]
+position = Vector3(2.045, 0, -7.65)
+scale = Vector3(0.9325, 1, 1)
+
+[node name="South3" instance=ExtResource("rail") parent="Palace/Boundary"]
+position = Vector3(2.045, 0, 7.8)
+scale = Vector3(0.9325, 1, 1)
+
+[node name="North4" instance=ExtResource("wall") parent="Palace/Boundary"]
+position = Vector3(5.775, 0, -7.65)
+scale = Vector3(0.9325, 1, 1)
+
+[node name="South4" instance=ExtResource("rail") parent="Palace/Boundary"]
+position = Vector3(5.775, 0, 7.8)
+scale = Vector3(0.9325, 1, 1)
+
+[node name="Inlay" instance=ExtResource("dais") parent="Palace"]
+position = Vector3(0, 0.035, 0.6)
+
+[node name="LeftColumn" instance=ExtResource("column") parent="Palace"]
+position = Vector3(-5.6, 0, -6.58)
+
+[node name="LeftBase" type="CollisionShape3D" parent="Palace"]
+position = Vector3(-5.6, 2.095, -6.58)
+shape = SubResource("Column")
+
+[node name="LeftBanner" instance=ExtResource("banner") parent="Palace"]
+position = Vector3(-5.6, 1.13, -5.82)
+
+[node name="LeftLamp" instance=ExtResource("lamp") parent="Palace"]
+position = Vector3(-5.6, 0, -4.75)
+
+[node name="LeftLampBody" type="CollisionShape3D" parent="Palace"]
+position = Vector3(-5.6, 1.27, -4.75)
+shape = SubResource("Lamp")
+
+[node name="LeftLight" instance=ExtResource("lamp_light") parent="Palace"]
+position = Vector3(-5.6, 2.13, -4.75)
+
+[node name="LeftSeat" instance=ExtResource("bench") parent="Palace"]
+position = Vector3(-5.6, 0, 5.8)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="LeftSeatBody" type="CollisionShape3D" parent="Palace"]
+position = Vector3(-5.6, 0.34, 5.8)
+shape = SubResource("Seat")
+
+[node name="RightColumn" instance=ExtResource("column") parent="Palace"]
+position = Vector3(5.6, 0, -6.58)
+
+[node name="RightBase" type="CollisionShape3D" parent="Palace"]
+position = Vector3(5.6, 2.095, -6.58)
+shape = SubResource("Column")
+
+[node name="RightBanner" instance=ExtResource("banner") parent="Palace"]
+position = Vector3(5.6, 1.13, -5.82)
+
+[node name="RightLamp" instance=ExtResource("lamp") parent="Palace"]
+position = Vector3(5.6, 0, -4.75)
+
+[node name="RightLampBody" type="CollisionShape3D" parent="Palace"]
+position = Vector3(5.6, 1.27, -4.75)
+shape = SubResource("Lamp")
+
+[node name="RightLight" instance=ExtResource("lamp_light") parent="Palace"]
+position = Vector3(5.6, 2.13, -4.75)
+
+[node name="RightSeat" instance=ExtResource("bench") parent="Palace"]
+position = Vector3(5.6, 0, 5.8)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="RightSeatBody" type="CollisionShape3D" parent="Palace"]
+position = Vector3(5.6, 0.34, 5.8)
+shape = SubResource("Seat")
+
+[node name="LanternGlow" instance=ExtResource("lamp_light") parent="."]
+position = Vector3(1.7, 1.65, 1)
+omni_range = 5.5
+
+[node name="Keeper" instance=ExtResource("keeper") parent="."]
+position = Vector3(1.55, 0.08, 0)
+rotation = Vector3(0, -1.85, 0)
+display_name = "Người Giữ Đèn"
+
+[node name="Shadow" parent="Keeper" index="1"]
+position = Vector3(0, 0.065, 0)
+
+[node name="FerryFareService" parent="Keeper" index="6"]
+enabled = false
+
+[node name="Story" parent="Keeper" index="8"]
+dialogues = Array[ExtResource("dialogue")]([ExtResource("intro"), ExtResource("hint"), ExtResource("reminder"), ExtResource("reward")])
+
+[node name="Arrival" instance=ExtResource("arrival") parent="."]
+position = Vector3(-12, 0, -2)
+rotation = Vector3(0, -1.5707963, 0)
+
+[node name="Portal" instance=ExtResource("gate") parent="." node_paths=PackedStringArray("target")]
+position = Vector3(0, 0.04, -5.4)
+target = NodePath("../Arrival")
+required_flag = &"zone_1_wind.t1.rhino_portal"
+
+[editable path="Keeper"]

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_line.gd" id="line"]
+
+[sub_resource type="Resource" id="Line0"]
+script = ExtResource("line")
+text = "Khách lạ… Ngươi cũng bị cánh cửa tím kia chặn đường sao?"
+
+[sub_resource type="Resource" id="Line1"]
+script = ExtResource("line")
+text = "Chiếc chìa khóa mở nó đang nằm trong tay một con Tê Giác Gió."
+
+[sub_resource type="Resource" id="Line2"]
+script = ExtResource("line")
+text = "Đã lâu rồi chẳng còn ai dám bén mảng đến lãnh địa của nó. Ngay cả những bức tường đá cũng chẳng chịu nổi một cú húc."
+
+[sub_resource type="Resource" id="Line3"]
+script = ExtResource("line")
+text = "Nếu ngươi vẫn muốn đi tiếp, ta sẽ mở đường."
+
+[sub_resource type="Resource" id="Line4"]
+script = ExtResource("line")
+text = "Nhớ lấy… Khi nó cúi đầu, hãy tránh sang một bên."
+
+[resource]
+script = ExtResource("dialogue")
+flag_on_finish = &"zone_1_wind.t1.rhino_portal"
+lines = Array[ExtResource("line")]([SubResource("Line0"), SubResource("Line1"), SubResource("Line2"), SubResource("Line3"), SubResource("Line4")])
