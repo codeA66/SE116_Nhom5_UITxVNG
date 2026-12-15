@@ -327,12 +327,17 @@ func _clear_after_death(_enemy: Enemy) -> void:
 
 
 func _sync_initial_music() -> void:
-	if not is_inside_tree() or process_mode == Node.PROCESS_MODE_DISABLED or is_dead():
+	if not is_inside_tree() or process_mode == Node.PROCESS_MODE_DISABLED or is_dead() or is_dormant() or not has_target():
 		return
 	start_boss_music()
 
 
+func _on_target_changed(new_target: Node3D) -> void:
+	if new_target is Player and not is_dead() and not is_dormant():
+		start_boss_music()
+
+
 func _on_target_entered(body: Node3D) -> void:
 	super(body)
-	if not is_dead():
+	if not is_dead() and not is_dormant():
 		start_boss_music()
