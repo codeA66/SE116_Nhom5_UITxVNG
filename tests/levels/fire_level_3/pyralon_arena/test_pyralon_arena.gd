@@ -162,7 +162,7 @@ func _tc3_geometry_and_zfight(boss: Pyralon) -> void:
 	var spots: PackedVector3Array = boss.field.gold_spots(28)
 	var valid_spots := 0
 	for spot: Vector3 in spots:
-		if absf(spot.y - FLOOR_Y) <= 0.15 and Vector2(spot.x, spot.z).length() < 18.0:
+		if absf(spot.y - FLOOR_Y) <= 0.15 and Vector2(spot.x, spot.z).length() < 14.6:
 			valid_spots += 1
 	_check(spots.size() >= 24 and valid_spots == spots.size(), "TC3a: gold_spots sinh %d/28 điểm hợp lệ trên sàn" % valid_spots)
 
@@ -183,10 +183,10 @@ func _tc3_geometry_and_zfight(boss: Pyralon) -> void:
 				missing_dirs.append("deg=%.0f,h=%.2f:miss" % [rad_to_deg(angle), h])
 			else:
 				var dist := Vector2((hit.position as Vector3).x, (hit.position as Vector3).z).length()
-				if dist < 16.5 or dist > 19.5:
+				if dist < 13.0 or dist > 15.8:
 					wall_ok = false
 					missing_dirs.append("deg=%.0f,h=%.2f:dist=%.2f" % [rad_to_deg(angle), h, dist])
-	_check(wall_ok, "TC3b: 8 hướng tường bát giác (cao 1.15m & 3.0m) trúng va chạm ở ~18m" + ("" if wall_ok else " [%s]" % ", ".join(missing_dirs)))
+	_check(wall_ok, "TC3b: 8 hướng tường bát giác (cao 1.15m & 3.0m) trúng va chạm ở ~14.4m" + ("" if wall_ok else " [%s]" % ", ".join(missing_dirs)))
 
 	# 3c. Quét chống z-fighting trên toàn bộ GeometryInstance3D đang hiện trong Architecture
 	var zfight_pairs := _sweep_zfighting(_zone.get_node_or_null("Architecture"))
