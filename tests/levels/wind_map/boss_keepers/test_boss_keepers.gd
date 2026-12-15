@@ -4,6 +4,7 @@ extends Node
 ## UC3 Nhận thưởng. TC3 Thắng, chưa nhặt, nhặt và trở về.
 ## UC4 Save cũ chưa có cờ NPC. TC4 Phân biệt đã thắng và đã nhặt thưởng.
 ## UC5 Gọi checkpoint sau khi nói chuyện. TC5 Chưa nói chuyện -> checkpoint ẩn, chạm không lưu; hủy thoại -> vẫn ẩn; nói hết -> trồi lên nhưng chưa tự lưu; chạm vào -> lưu đúng checkpoint_id và tìm thấy SpawnPoint.
+## UC6 NPC quay mặt đúng về phía người chơi. TC6 Sau khi lại gần và nói chuyện, hướng nhìn (visual.global_basis.z) hướng thẳng về Foxy (dot > 0.95).
 
 const TIER_PATH: String = "res://levels/zone_1_wind/level_1/tiers/tier_%d.tscn"
 const WIND: AbilityData = preload("res://abilities/wind_blast/wind_blast.tres")
@@ -88,6 +89,10 @@ func _exercise(i: int, zone: ZoneRoot, room: Node3D, arena: Node3D) -> void:
 		_check(not checkpoint.visible and not checkpoint.is_summoned(), "TC5 thoát thoại không gọi checkpoint")
 	interactor.try_interact()
 	await _frames(3)
+	await _frames(20)
+	var to_player: Vector3 = (player.global_position - npc.global_position).slide(Vector3.UP).normalized()
+	var npc_facing: Vector3 = npc.visual.global_basis.z.slide(Vector3.UP).normalized()
+	_check(npc_facing.dot(to_player) > 0.95, "TC6 NPC quay mặt về phía người chơi (dot=%.2f)" % npc_facing.dot(to_player))
 	for step: int in intro.lines.size() * 2 + 2:
 		if not box.is_open():
 			break
