@@ -28,6 +28,7 @@ func _run() -> void:
 	await _tc3_frontal_hitbox_hits_front_not_behind_or_far()
 	await _tc4_lava_trail_toggle()
 	await _tc5_mid_combo_interrupt_cleanup()
+	await _tc6_trunk_energy_charge_implode_flash_and_telegraph()
 
 	if is_instance_valid(_arena):
 		_arena.queue_free()
@@ -94,8 +95,15 @@ func _tc1_data_resource_and_extreme_values() -> void:
 		and data.get(&"charge_hold_duration") != null \
 		and data.get(&"glint_lead_time") != null \
 		and data.get(&"slash_reach") != null \
-		and data.get(&"after_slash_duration") != null
-	_check(has_fields, "TC1: ElephantDashSlashData có đủ thông số chỉnh sửa")
+		and data.get(&"after_slash_duration") != null \
+		and data.get(&"initial_charge_duration") != null \
+		and data.get(&"followup_implode_duration") != null \
+		and data.get(&"implode_snap_fraction") != null \
+		and data.get(&"glint_scale") != null \
+		and data.get(&"pre_whip_flash_boost") != null \
+		and data.get(&"show_ground_telegraph") != null \
+		and data.get(&"ground_telegraph_opacity") != null
+	_check(has_fields, "TC1: ElephantDashSlashData có đủ thông số chỉnh sửa (kể cả tụ lực, chớp sáng & telegraph)")
 	if not has_fields:
 		return
 
@@ -112,10 +120,18 @@ func _tc1_data_resource_and_extreme_values() -> void:
 	extreme.set(&"dash_speed", 28.0)
 	extreme.set(&"leave_lava_trail", false)
 	extreme.set(&"slash_reach", 7.8)
+	extreme.set(&"initial_charge_duration", 0.0)
+	extreme.set(&"followup_implode_duration", 0.0)
+	extreme.set(&"show_ground_telegraph", false)
+	extreme.set(&"glint_scale", 5.5)
 	_check(int(extreme.get(&"slash_count")) == 6 \
 		and is_equal_approx(float(extreme.get(&"dash_speed")), 28.0) \
-		and bool(extreme.get(&"leave_lava_trail")) == false,
-		"TC1: hỗ trợ giá trị cực đoan (slash_count=6, dash_speed=28, leave_lava_trail=false)")
+		and bool(extreme.get(&"leave_lava_trail")) == false \
+		and is_equal_approx(float(extreme.get(&"initial_charge_duration")), 0.0) \
+		and is_equal_approx(float(extreme.get(&"followup_implode_duration")), 0.0) \
+		and bool(extreme.get(&"show_ground_telegraph")) == false \
+		and is_equal_approx(float(extreme.get(&"glint_scale")), 5.5),
+		"TC1: hỗ trợ giá trị cực đoan (slash_count=6, dash_speed=28, leave_lava_trail=false, charge=0, telegraph=false, glint_scale=5.5)")
 
 
 func _tc2_routing_dash_speed_4_slashes_and_zero_waves() -> void:
@@ -366,6 +382,124 @@ func _tc5_mid_combo_interrupt_cleanup() -> void:
 	var glint_hidden := (not elephant.coat.has_method(&"is_trunk_glint_visible")) or (not bool(elephant.coat.call(&"is_trunk_glint_visible")))
 	_check(saw_second_slash[0] and not elephant.hitbox.is_active() and restored_pos and restored_size and glint_hidden,
 		"TC5: ngắt giữa combo tắt hitbox, trả kích thước hitbox gốc và tắt hiệu ứng vòi sạch sẽ")
+
+	elephant.target = null
+	target.queue_free()
+	elephant.queue_free()
+	await _frames(2)
+
+
+func _tc6_trunk_energy_charge_implode_flash_and_telegraph() -> void:
+	var elephant := _spawn_elephant(Vector3(0.0, 0.0, -7.0))
+	await _frames(3)
+	var skill := _charge_skill(elephant)
+	var coat := elephant.coat
+	var has_api := skill != null \
+		and elephant.has_signal(&"dash_charge_ready") \
+		and coat != null \
+		and coat.has_method(&"get_trunk_charge_stage") \
+		and coat.has_method(&"get_trunk_energy_flow_dir") \
+		and coat.has_method(&"get_trunk_flash_boost") \
+		and coat.has_method(&"is_ground_telegraph_visible") \
+		and coat.has_method(&"get_active_charge_wisp_count") \
+		and coat.has_method(&"is_trunk_charge_processing")
+	_check(has_api, "TC6: WarElephant có signal dash_charge_ready & ElephantCoat có đủ API kiểm tra pha tụ lực/telegraph")
+	if not has_api:
+		elephant.queue_free()
+		await _frames(2)
+		return
+
+	var target := Node3D.new()
+	target.position = Vector3(0.0, 0.0, 7.0)
+	_arena.add_child(target)
+	elephant.target = target
+	elephant.set_phase_two_instant(true)
+
+	var cfg: Resource = ResourceLoader.load(DASH_DATA_PATH).duplicate()
+	cfg.set(&"slash_count", 2)
+	cfg.set(&"initial_charge_duration", 0.45)
+	cfg.set(&"followup_implode_duration", 0.18)
+	cfg.set(&"show_ground_telegraph", true)
+	cfg.set(&"leave_lava_trail", false)
+	elephant.set(&"dash_slash_data", cfg)
+
+	var ready_events: Array[int] = []
+	var on_ready := func(idx: int) -> void: ready_events.append(idx)
+	elephant.connect(&"dash_charge_ready", on_ready)
+
+	var saw_gathering := false
+	var saw_implode := false
+	var saw_dash_surge := false
+	var saw_pre_whip_flash := false
+
+	elephant.begin_skill(skill)
+	var t := 0.0
+	while t < 9.0 and elephant.state_machine.current_state.name == &"ElephantDashSlash":
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		var stg := int(coat.call(&"get_trunk_charge_stage"))
+		var flow := float(coat.call(&"get_trunk_energy_flow_dir"))
+		var flash := float(coat.call(&"get_trunk_flash_boost"))
+		var wisps := int(coat.call(&"get_active_charge_wisp_count"))
+		var telegraph_vis := bool(coat.call(&"is_ground_telegraph_visible"))
+		var horiz := Vector2(elephant.velocity.x, elephant.velocity.z).length()
+		if stg == 1 and wisps > 0:
+			saw_gathering = true
+		if stg == 2 and flow < -0.5:
+			saw_implode = true
+		if stg == 3 and horiz > 5.0:
+			saw_dash_surge = true
+		if stg == 4 and flash > 0.5 and coat.is_trunk_glint_visible() and telegraph_vis:
+			saw_pre_whip_flash = true
+
+	elephant.disconnect(&"dash_charge_ready", on_ready)
+	await _frames(2)
+
+	_check(saw_gathering, "TC6: có pha tụ năng lượng (GATHERING) với hạt xoáy quanh vòi trước cú lướt 1")
+	_check(saw_implode, "TC6: có pha chảy/hút ngược vào trong (IMPLODE_READY, flow_dir < -0.5) khi nạp xong")
+	_check(ready_events == [0, 1], "TC6: phát dash_charge_ready đúng nhịp cho 2 lần đánh (%s)" % str(ready_events))
+	_check(saw_dash_surge, "TC6: giữ luồng DASH_SURGE trên vòi trong khi lướt tốc độ cao")
+	_check(saw_pre_whip_flash, "TC6: có pha PRE_WHIP_FLASH chớp sáng toàn vòi + glint + dải cảnh báo mặt đất trước khi quật")
+	_check(int(coat.call(&"get_trunk_charge_stage")) == 0 \
+		and absf(float(coat.call(&"get_trunk_energy_flow_dir"))) < 0.01 \
+		and float(coat.call(&"get_trunk_flash_boost")) < 0.01 \
+		and int(coat.call(&"get_active_charge_wisp_count")) == 0 \
+		and not bool(coat.call(&"is_ground_telegraph_visible")) \
+		and not bool(coat.call(&"is_trunk_charge_processing")),
+		"TC6: sau combo reset sạch stage, flow, flash, hạt, telegraph và tắt _process")
+
+	# Trường hợp cực đoan: tắt ground telegraph & đặt initial_charge_duration = 0
+	var no_tele_cfg: Resource = ResourceLoader.load(DASH_DATA_PATH).duplicate()
+	no_tele_cfg.set(&"slash_count", 1)
+	no_tele_cfg.set(&"initial_charge_duration", 0.0)
+	no_tele_cfg.set(&"show_ground_telegraph", false)
+	no_tele_cfg.set(&"leave_lava_trail", false)
+	elephant.set(&"dash_slash_data", no_tele_cfg)
+	elephant.global_position = Vector3(0.0, 0.0, -7.0)
+	var any_tele := false
+	elephant.begin_skill(skill)
+	t = 0.0
+	while t < 6.0 and elephant.state_machine.current_state.name == &"ElephantDashSlash":
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		if bool(coat.call(&"is_ground_telegraph_visible")):
+			any_tele = true
+	await _frames(2)
+	_check(not any_tele and elephant.state_machine.current_state.name == &"Idle",
+		"TC6: show_ground_telegraph=false & initial_charge_duration=0 không hiện telegraph và hoàn thành sạch")
+
+	# Ngắt ngang giữa pha PRE_CHARGE -> dọn sạch hoàn toàn
+	elephant.set(&"dash_slash_data", cfg)
+	elephant.global_position = Vector3(0.0, 0.0, -7.0)
+	elephant.begin_skill(skill)
+	await _frames(6)
+	elephant.state_machine.transition_to(&"Idle")
+	await _frames(2)
+	_check(int(coat.call(&"get_trunk_charge_stage")) == 0 \
+		and int(coat.call(&"get_active_charge_wisp_count")) == 0 \
+		and not bool(coat.call(&"is_ground_telegraph_visible")) \
+		and not bool(coat.call(&"is_trunk_charge_processing")),
+		"TC6: ngắt ngang giữa pha tụ lực dọn sạch hạt, telegraph và tắt _process")
 
 	elephant.target = null
 	target.queue_free()
