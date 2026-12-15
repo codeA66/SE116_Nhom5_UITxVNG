@@ -259,7 +259,7 @@ size = Vector3(4.2, 0.32, 12.02)
 size = Vector3(0.42, 3, 12.1)
 
 [sub_resource type="BoxShape3D" id="Box_SouthWall"]
-size = Vector3(24, 1.53, 0.68)
+size = Vector3(24, 2, 0.68)
 
 [sub_resource type="BoxShape3D" id="Box_SouthHallWall"]
 size = Vector3(13.9, 3.78, 1.05)
@@ -271,16 +271,16 @@ size = Vector3(6, 3.78, 1.05)
 size = Vector3(0.69, 3.78, 2.13)
 
 [sub_resource type="BoxShape3D" id="Box_SouthExitWall"]
-size = Vector3(0.68, 1.53, 7.66)
+size = Vector3(0.68, 2, 7.66)
 
 [sub_resource type="BoxShape3D" id="Box_SouthEntryWall"]
-size = Vector3(0.68, 1.53, 7.66)
+size = Vector3(0.68, 2, 7.66)
 
 [sub_resource type="BoxShape3D" id="Box_SouthCornerEast"]
-size = Vector3(2.83, 1.5, 0.65)
+size = Vector3(3.6, 2, 0.85)
 
 [sub_resource type="BoxShape3D" id="Box_SouthCornerWest"]
-size = Vector3(2.83, 1.5, 0.65)
+size = Vector3(3.6, 2, 0.85)
 
 [sub_resource type="BoxShape3D" id="Box_SouthBrazier0"]
 size = Vector3(1.28, 0.68, 1.28)
@@ -295,7 +295,7 @@ size = Vector3(1.28, 0.68, 1.28)
 size = Vector3(1.28, 0.68, 1.28)
 
 [sub_resource type="BoxShape3D" id="Box_NorthWall"]
-size = Vector3(24, 1.53, 0.68)
+size = Vector3(24, 2, 0.68)
 
 [sub_resource type="BoxShape3D" id="Box_NorthHallWall"]
 size = Vector3(13.9, 3.78, 1.05)
@@ -307,16 +307,16 @@ size = Vector3(6, 3.78, 1.05)
 size = Vector3(0.69, 3.78, 2.13)
 
 [sub_resource type="BoxShape3D" id="Box_NorthExitWall"]
-size = Vector3(0.68, 1.53, 7.66)
+size = Vector3(0.68, 2, 7.66)
 
 [sub_resource type="BoxShape3D" id="Box_NorthEntryWall"]
-size = Vector3(0.68, 1.53, 7.66)
+size = Vector3(0.68, 2, 7.66)
 
 [sub_resource type="BoxShape3D" id="Box_NorthCornerEast"]
-size = Vector3(2.83, 1.5, 0.65)
+size = Vector3(3.6, 2, 0.85)
 
 [sub_resource type="BoxShape3D" id="Box_NorthCornerWest"]
-size = Vector3(2.83, 1.5, 0.65)
+size = Vector3(3.6, 2, 0.85)
 
 [sub_resource type="BoxShape3D" id="Box_NorthBrazier0"]
 size = Vector3(1.28, 0.68, 1.28)
@@ -366,7 +366,7 @@ position = Vector3(-34.05, 1.8, 0)
 shape = SubResource("Box_EntryWall")
 
 [node name="SouthWall" type="CollisionShape3D" parent="Collision"]
-position = Vector3(0, 1.07, 14)
+position = Vector3(0, 1.32, 14)
 shape = SubResource("Box_SouthWall")
 
 [node name="SouthHallWall" type="CollisionShape3D" parent="Collision"]
@@ -382,21 +382,21 @@ position = Vector3(-27.99, 2.01, 5.28)
 shape = SubResource("Box_SouthHallShoulder")
 
 [node name="SouthExitWall" type="CollisionShape3D" parent="Collision"]
-position = Vector3(14, 1.07, 8.18)
+position = Vector3(14, 1.32, 8.18)
 shape = SubResource("Box_SouthExitWall")
 
 [node name="SouthEntryWall" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-14, 1.07, 8.18)
+position = Vector3(-14, 1.32, 8.18)
 shape = SubResource("Box_SouthEntryWall")
 
 [node name="SouthCornerEast" type="CollisionShape3D" parent="Collision"]
-position = Vector3(13, 1.05, 13)
-rotation = Vector3(0, -0.785398, 0)
+position = Vector3(13, 1.32, 13)
+rotation = Vector3(0, 0.785398, 0)
 shape = SubResource("Box_SouthCornerEast")
 
 [node name="SouthCornerWest" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-13, 1.05, 13)
-rotation = Vector3(0, 0.785398, 0)
+position = Vector3(-13, 1.32, 13)
+rotation = Vector3(0, -0.785398, 0)
 shape = SubResource("Box_SouthCornerWest")
 
 [node name="SouthBrazier0" type="CollisionShape3D" parent="Collision"]
@@ -416,7 +416,7 @@ position = Vector3(-18, 0.66, 3.25)
 shape = SubResource("Box_SouthBrazier3")
 
 [node name="NorthWall" type="CollisionShape3D" parent="Collision"]
-position = Vector3(0, 1.07, -14)
+position = Vector3(0, 1.32, -14)
 shape = SubResource("Box_NorthWall")
 
 [node name="NorthHallWall" type="CollisionShape3D" parent="Collision"]
@@ -432,21 +432,21 @@ position = Vector3(-27.99, 2.01, -5.28)
 shape = SubResource("Box_NorthHallShoulder")
 
 [node name="NorthExitWall" type="CollisionShape3D" parent="Collision"]
-position = Vector3(14, 1.07, -8.18)
+position = Vector3(14, 1.32, -8.18)
 shape = SubResource("Box_NorthExitWall")
 
 [node name="NorthEntryWall" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-14, 1.07, -8.18)
+position = Vector3(-14, 1.32, -8.18)
 shape = SubResource("Box_NorthEntryWall")
 
 [node name="NorthCornerEast" type="CollisionShape3D" parent="Collision"]
-position = Vector3(13, 1.05, -13)
-rotation = Vector3(0, 0.785398, 0)
+position = Vector3(13, 1.32, -13)
+rotation = Vector3(0, -0.785398, 0)
 shape = SubResource("Box_NorthCornerEast")
 
 [node name="NorthCornerWest" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-13, 1.05, -13)
-rotation = Vector3(0, -0.785398, 0)
+position = Vector3(-13, 1.32, -13)
+rotation = Vector3(0, 0.785398, 0)
 shape = SubResource("Box_NorthCornerWest")
 
 [node name="NorthBrazier0" type="CollisionShape3D" parent="Collision"]
