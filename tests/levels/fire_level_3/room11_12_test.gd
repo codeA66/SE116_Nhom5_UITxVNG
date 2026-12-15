@@ -42,11 +42,11 @@ func _run() -> void:
 	_check(cage.alive_count() == 1, "vào phòng 11: lồng sinh quái (%d)" % cage.alive_count())
 	await _capture("room11_cage.png")
 	# 2. Phá lồng + hạ quái
-	(cage.get_node("HealthComponent") as HealthComponent).take_damage(999)
+	(cage.get_node("HealthComponent") as HealthComponent).take_damage(999999)
 	await _frames(5)
 	for e: Node in cage.get_node("Enemies").get_children():
 		if e is Enemy and not (e as Enemy).is_dead():
-			(e as Enemy).health.take_damage(9999)
+			(e as Enemy).health.take_damage(999999)
 	await _frames(30)
 	_check(cage.is_cleared and reveal.get_child_count() == 1, "phá lồng + hạ quái: rương hiện")
 	var chest: AbilityChest = reveal.get_node("Room11Chest") as AbilityChest
@@ -89,7 +89,7 @@ func _run() -> void:
 	await _capture("room12_pulley_guards.png")
 	for e: Node in guards.get_node("Enemies").get_children():
 		if e is Enemy and not (e as Enemy).is_dead():
-			(e as Enemy).health.take_damage(9999)
+			(e as Enemy).health.take_damage(999999)
 	await _frames(60)
 	var h2: float = rescue.cage_height()
 	await _seconds(1.0)
@@ -140,7 +140,7 @@ func _run() -> void:
 	await _capture("room13_fight.png")
 	for e: Node in fight.get_node("Enemies").get_children():
 		if e is Enemy and not (e as Enemy).is_dead():
-			(e as Enemy).health.take_damage(9999)
+			(e as Enemy).health.take_damage(999999)
 	await _frames(120)
 	_check(GameState.has_flag(&"level_3.room13_encounter") and gate.is_open, "hạ hết quái phòng 13: lưu cờ, cổng nam Hub mở")
 	await _walk_from(Vector3(122, 4.4, 56), Vector3(122, 4, 66))

@@ -149,7 +149,7 @@ func _test_enemy_hit_and_block() -> void:
 	await _frames(3)
 	ScreenShake.trauma = 0.0
 	var hits_before := CombatFx.get_hit_pool().get_active_count()
-	enemy.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(5.0, 0.0, 0.0), null))
+	enemy.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(5.0, 0.0, 0.0), null))
 	_check(is_equal_approx(ScreenShake.trauma, 0.18), "quái trúng đòn: trauma 0.18 (= %.3f)" % ScreenShake.trauma)
 	_check(CombatFx.get_hit_pool().get_active_count() == hits_before + 1, "quái trúng đòn: có 1 tia lửa")
 	# Co dẹt: Visual đổi tỉ lệ ngay sau vài frame
@@ -159,7 +159,7 @@ func _test_enemy_hit_and_block() -> void:
 	ScreenShake.trauma = 0.0
 	hits_before = CombatFx.get_hit_pool().get_active_count()
 	# Quái đối diện +Z, đòn từ phía +Z đẩy về -Z: bị khiên đỡ
-	bearer.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, -5.0), null))
+	bearer.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, -5.0), null))
 	_check(is_equal_approx(ScreenShake.trauma, 0.1), "khiên đỡ đòn: trauma nhỏ 0.1 (= %.3f)" % ScreenShake.trauma)
 	_check(CombatFx.get_hit_pool().get_active_count() == hits_before + 1, "khiên đỡ đòn: có tia lửa kim loại")
 	_check(bearer.health.current_health == bearer.health.max_health, "khiên đỡ đòn: không mất máu")
@@ -187,9 +187,9 @@ func _test_blood() -> void:
 	add_child(player)
 	await _frames(3)
 	var sprays_before := spray_pool.get_active_count()
-	(player.get_node("HurtboxComponent") as HurtboxComponent).receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, 3.0), null))
+	(player.get_node("HurtboxComponent") as HurtboxComponent).receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, 3.0), null))
 	_check(spray_pool.get_active_count() == sprays_before, "player bị đánh: KHÔNG bắn máu")
-	enemy.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(5.0, 0.0, 0.0), null))
+	enemy.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(5.0, 0.0, 0.0), null))
 	_check(spray_pool.get_active_count() == sprays_before + 1, "quái bị chém: bắn máu")
 	await _real_wait(1.6)
 	var count := stains.get_active_count()
@@ -199,7 +199,7 @@ func _test_blood() -> void:
 	for i in 12:
 		enemy.hurtbox.set_invincible(0.0)
 		enemy.health.heal_full()
-		enemy.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(5.0, 0.0, 0.0), null))
+		enemy.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(5.0, 0.0, 0.0), null))
 		await _real_wait(0.1)
 	await _real_wait(0.5)
 	_check(stains.get_active_count() <= stains.get_capacity(), "tối đa %d vết: đang có %d, tái dùng vết cũ nhất" % [stains.get_capacity(), stains.get_active_count()])
@@ -210,7 +210,7 @@ func _test_blood() -> void:
 	stains.hold_time = 0.2
 	stains.fade_time = 0.2
 	stains.clear()
-	enemy.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(5.0, 0.0, 0.0), null))
+	enemy.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(5.0, 0.0, 0.0), null))
 	await _real_wait(2.4)
 	_check(stains.get_active_count() == 0 and not stains.is_processing(), "vết mờ hết rồi tắt process")
 	stains.hold_time = hold
@@ -220,7 +220,7 @@ func _test_blood() -> void:
 	enemy.hurtbox.set_invincible(0.0)
 	enemy.health.heal_full()
 	enemy.health.take_damage(enemy.health.current_health - 1)
-	enemy.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(5.0, 0.0, 0.0), null))
+	enemy.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(5.0, 0.0, 0.0), null))
 	await _real_wait(1.2)
 	count = stains.get_active_count()
 	_check(count >= 8, "đòn kết liễu + vũng: %d vết (>= 8)" % count)
@@ -323,7 +323,7 @@ func _test_extreme() -> void:
 	victim.position = Vector3(34.0, 0.0, 30.0)
 	zone.add_child(victim)
 	await _frames(3)
-	victim.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(5.0, 0.0, 0.0), null))
+	victim.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(5.0, 0.0, 0.0), null))
 	victim.health.take_damage(victim.health.current_health)
 	await _real_wait(0.1)
 	zone.queue_free()
@@ -436,7 +436,7 @@ func _test_slash_and_vignette() -> void:
 	var vignette := player.get_node("HUD/HurtVignette") as HurtVignette
 	_check(not vignette.visible, "chưa bị đánh: viền đỏ ẩn")
 	var shader_material := vignette.material as ShaderMaterial
-	(player.get_node("HurtboxComponent") as HurtboxComponent).receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, 3.0), null))
+	(player.get_node("HurtboxComponent") as HurtboxComponent).receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, 3.0), null))
 	_check(vignette.visible, "bị đánh: viền đỏ hiện")
 	await _real_wait(vignette.attack_time + 0.1)
 	var strength: float = shader_material.get_shader_parameter(&"strength")
@@ -515,10 +515,10 @@ func _capture_all() -> void:
 	await _shoot_at([3, 8, 14], "game_slash")
 	player.get_node("Model/Hitbox").deactivate()
 	await _frames(30)
-	enemy.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, 5.0), player))
+	enemy.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, 5.0), player))
 	await _shoot_at([2, 6, 12], "game_hit")
 	await _frames(30)
-	(player.get_node("HurtboxComponent") as HurtboxComponent).receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, -3.0), enemy))
+	(player.get_node("HurtboxComponent") as HurtboxComponent).receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, -3.0), enemy))
 	await _shoot_at([4, 12, 24], "game_hurt")
 	await _frames(40)
 	enemy.health.take_damage(enemy.health.max_health)
@@ -580,7 +580,7 @@ func _capture_all2() -> void:
 	var enemy := ENEMY_SCENE.instantiate() as Enemy
 	enemy.position = Vector3(0.0, 0.0, 1.8)
 	add_child(enemy)
-	enemy.health.max_health = 50
+	enemy.health.max_health = 5000
 	enemy.health.heal_full()
 	await _frames(20)
 	var hitbox := player.get_node("Model/Hitbox") as HitboxComponent
@@ -607,18 +607,18 @@ func _capture_all2() -> void:
 	var player_cam := player.get_node("CameraRig/Camera3D") as Camera3D
 	player_cam.make_current()
 	hitbox.activate(SLASH_1)
-	enemy.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, 9.0), player))
+	enemy.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, 9.0), player))
 	HitStop.stop(0.07)
 	await _shoot_at([1, 3, 8, 14, 26], "game_hit")
 	hitbox.deactivate()
 	await _frames(60)
 	var hurtbox := player.get_node("HurtboxComponent") as HurtboxComponent
-	hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, -3.0), null))
+	hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, -3.0), null))
 	await _shoot_at([4, 16], "game_hurt")
 	await _frames(40)
 	enemy.health.take_damage(enemy.health.current_health - 1)
 	enemy.hurtbox.set_invincible(0.0)
-	enemy.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, 9.0), player))
+	enemy.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(0.0, 0.0, 9.0), player))
 	await _shoot_at([3, 10, 22, 45, 90], "game_kill")
 	cam.queue_free()
 

@@ -60,7 +60,7 @@ func _run() -> void:
 	_check(not gates[0].is_open and not gates[1].is_open and not gates[2].is_open, "chưa hạ quái: cổng vẫn đóng")
 	# 4. Hạ hết quái
 	for e: Node in enemies:
-		(e as Enemy).health.take_damage(9999)
+		(e as Enemy).health.take_damage(999999)
 	await _frames(150)
 	_check(not encounter.is_running() and GameState.has_flag(encounter.persistent_id), "hạ hết quái: trận xong, lưu cờ")
 	_check(gates[0].is_open and gates[1].is_open and gates[2].is_open, "cả ba cổng mở")

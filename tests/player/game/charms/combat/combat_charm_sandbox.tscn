@@ -147,7 +147,7 @@ position = Vector3(-4, 0, -4)
 position = Vector3(0, 0, -6)
 
 [node name="HealthComponent" parent="DummyBow" index="2"]
-max_health = 100
+max_health = 10000
 
 [node name="DummySkill" parent="." instance=ExtResource("dummy")]
 position = Vector3(4, 0, -4)

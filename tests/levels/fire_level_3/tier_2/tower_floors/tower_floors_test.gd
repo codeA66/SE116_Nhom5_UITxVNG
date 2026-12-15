@@ -110,7 +110,7 @@ func _t_floor_4() -> void:
 	_check(enc.is_running() and out.is_empty(), "T4: 4 Đầu Lửa bay lượn 8 s vẫn trong phòng 20 m (ra ngoài: %s)" % str(out))
 	for e: Node in enc.get_node(^"Enemies").get_children():
 		if e is Enemy and not (e as Enemy).is_dead():
-			(e as Enemy).health.take_damage(9999)
+			(e as Enemy).health.take_damage(999999)
 	await _frames(40)
 	_check(_pad(4).is_active(), "T4: hạ 4 Đầu Lửa thì đĩa lên T5 mở")
 
@@ -353,7 +353,7 @@ func _enemies(c: SpawnerCage) -> Array[Node]:
 
 func _kill_all(c: SpawnerCage) -> void:
 	for e: Node in _enemies(c):
-		(e as Enemy).health.take_damage(9999)
+		(e as Enemy).health.take_damage(999999)
 
 
 func _press(action: StringName) -> void:

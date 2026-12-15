@@ -4,7 +4,7 @@ extends Resource
 
 @export_group("Health")
 ## Máu tối đa ở Phase 1 trước khi chuyển sang Phase 2 (Cyclone Surge).
-@export_range(1, 500, 1) var phase1_max_health: int = 40
+@export_range(1, 50000, 1) var phase1_max_health: int = 4000
 
 @export_group("AI & Cooldown")
 ## Thời gian đi bộ cực chậm tiếp cận Player sau mỗi đòn (s).
@@ -31,7 +31,7 @@ extends Resource
 @export_range(0.3, 2.5, 0.05) var portal_orb_flight_time: float = 0.95
 ## Độ vồng cao thêm ở đỉnh quỹ đạo parabol (m).
 @export_range(1.0, 9.0, 0.2) var portal_orb_arc_height: float = 4.6
-@export_range(1, 5, 1) var portal_orb_damage: int = 1
+@export_range(1, 500, 1) var portal_orb_damage: int = 100
 ## Bán kính vòng cảnh báo trắng rỗng lõi và vùng nổ sát thương khi orb chạm đất (m).
 @export_range(0.8, 5.0, 0.1) var portal_orb_blast_radius: float = 2.0
 @export_range(0.0, 20.0, 0.5) var portal_orb_knockback: float = 7.0
@@ -54,7 +54,7 @@ extends Resource
 @export_range(0.6, 4.0, 0.05) var tornado_radius: float = 1.38
 @export_range(2.5, 12.0, 0.2) var tornado_height: float = 6.6
 @export_range(1.5, 8.0, 0.2) var tornado_min_spacing: float = 2.95
-@export_range(1, 5, 1) var tornado_damage: int = 1
+@export_range(1, 500, 1) var tornado_damage: int = 100
 @export_range(0.2, 2.0, 0.05) var tornado_contact_tick: float = 0.65
 @export_range(0.0, 5.0, 0.1) var tornado_pull_radius: float = 2.6
 @export_range(0.0, 8.0, 0.2) var tornado_pull_speed: float = 2.2
@@ -77,7 +77,7 @@ extends Resource
 ## Tốc độ lan của vành sóng gió nón (m/s).
 @export_range(6.0, 40.0, 0.5) var bite_cone_wave_speed: float = 21.0
 @export_range(0.8, 5.0, 0.1) var bite_cone_band_thickness: float = 2.2
-@export_range(1, 5, 1) var bite_cone_damage: int = 1
+@export_range(1, 500, 1) var bite_cone_damage: int = 100
 @export_range(0.0, 20.0, 0.5) var bite_cone_knockback: float = 9.0
 ## Thời gian vết gió hằn trên sàn tồn tại và làm chậm Player (s).
 @export_range(0.5, 6.0, 0.1) var bite_cone_scar_duration: float = 2.4
@@ -99,7 +99,7 @@ extends Resource
 @export_range(0.8, 2.2, 0.05) var beam_height_scale: float = 1.25
 @export_range(2.0, 24.0, 0.2) var beam_length: float = 6.5
 @export_range(8.0, 55.0, 0.5) var beam_max_distance: float = 44.0
-@export_range(1, 5, 1) var beam_damage: int = 1
+@export_range(1, 500, 1) var beam_damage: int = 100
 @export_range(2, 12, 1) var split_orb_count: int = 8
 ## Khoảng trễ giữa đợt 4 orb đầu và đợt 4 orb sau bung ra từ tường (s).
 @export_range(0.0, 2.0, 0.05) var split_orb_wave_delay: float = 0.45
@@ -113,7 +113,7 @@ extends Resource
 @export_range(0.0, 6.0, 0.05) var split_orb_spiral_amp: float = 3.25
 @export_range(1.0, 12.0, 0.2) var split_orb_spiral_freq: float = 4.2
 @export_range(0.15, 1.2, 0.02) var split_orb_radius: float = 0.28
-@export_range(1, 5, 1) var split_orb_damage: int = 1
+@export_range(1, 500, 1) var split_orb_damage: int = 100
 
 @export_group("Attack 3 - Edge Retreat & Wing Wind Bolt")
 ## Bán kính mục tiêu từ tâm sân rồng sẽ lùi ra trước khi quét cánh bắn tia gió (m).
@@ -127,14 +127,14 @@ extends Resource
 @export_range(10.0, 65.0, 1.0) var wing_bolt_speed: float = 32.0
 @export_range(0.2, 1.5, 0.02) var wing_bolt_radius: float = 0.36
 @export_range(4.0, 18.0, 0.5) var wing_bolt_length: float = 10.5
-@export_range(1, 5, 1) var wing_bolt_damage: int = 1
+@export_range(1, 500, 1) var wing_bolt_damage: int = 100
 ## Bán kính vụ nổ gió lớn khi tia chạm tường lan can (m).
 @export_range(2.0, 10.0, 0.2) var wing_wall_blast_radius: float = 5.0
-@export_range(1, 5, 1) var wing_wall_blast_damage: int = 1
+@export_range(1, 500, 1) var wing_wall_blast_damage: int = 100
 @export_range(0.0, 22.0, 0.5) var wing_wall_blast_knockback: float = 11.0
 ## Số lưỡi gió lớn lướt mặt đất dội ngược từ tâm vụ nổ tường (0 = đã tắt).
 @export_range(0, 7, 1) var wing_rebound_blade_count: int = 0
 @export_range(10.0, 60.0, 2.0) var wing_rebound_spread_deg: float = 28.0
 @export_range(6.0, 30.0, 0.5) var wing_rebound_speed: float = 15.5
 @export_range(8.0, 55.0, 0.5) var wing_rebound_range: float = 44.0
-@export_range(1, 5, 1) var wing_rebound_damage: int = 1
+@export_range(1, 500, 1) var wing_rebound_damage: int = 100

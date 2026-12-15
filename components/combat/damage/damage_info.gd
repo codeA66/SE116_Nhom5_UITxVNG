@@ -6,6 +6,10 @@ extends RefCounted
 ## Loại sát thương. Thêm nguyên tố mới (gió, lửa, băng...) chỉ cần thêm một giá trị ở đây
 enum Type { PHYSICAL, FIRE, WIND, ICE }
 
+## Một đòn chuẩn. Máu quái và mọi sát thương tính theo thang này (quái 300 máu = 3 đòn) để cộng phần trăm
+## (nâng cấp +25%) vẫn ra số nguyên. Máu cáo không theo thang: mỗi đòn luôn mất 1 ô (fixed_damage_per_hit)
+const BASE_HIT: int = 100
+
 var amount: int
 var type: Type
 var knockback: Vector3
@@ -24,7 +28,7 @@ var ignores_invincibility: bool = false
 var staggers: bool = true
 
 
-func _init(p_amount: int = 1, p_type: Type = Type.PHYSICAL, p_knockback: Vector3 = Vector3.ZERO, p_source: Node = null) -> void:
+func _init(p_amount: int = BASE_HIT, p_type: Type = Type.PHYSICAL, p_knockback: Vector3 = Vector3.ZERO, p_source: Node = null) -> void:
 	amount = p_amount
 	type = p_type
 	knockback = p_knockback

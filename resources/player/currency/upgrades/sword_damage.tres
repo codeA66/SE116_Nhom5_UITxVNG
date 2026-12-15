@@ -7,12 +7,13 @@
 [sub_resource type="Resource" id="SwordEffect"]
 script = ExtResource("2_effect")
 stat = &"sword_damage_bonus"
+amount_per_level = 25
 
 [resource]
 script = ExtResource("1_data")
 id = &"sword_damage"
 display_name = "Luyện Kiếm"
-description = "+1 sát thương mỗi cấp cho đòn combo kiếm."
+description = "+25% sát thương gốc mỗi cấp cho đòn combo kiếm."
 flavor = "Đưa kiếm đây. Lửa lò của ta mài sắc hơn mọi hòn đá mài."
 icon = ExtResource("3_icon")
 display_order = 20

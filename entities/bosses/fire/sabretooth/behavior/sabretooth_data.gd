@@ -32,14 +32,14 @@ extends WildEnemyData
 @export var pounce_landing_gap: float = 2.7
 
 @export_group("Phase Two")
-@export var phase_two_health: int = 25
+@export var phase_two_health: int = 2500
 @export var beam_charge_time: float = 3.0
 @export var beam_lock_time: float = 1.0
 @export var beam_duration: float = 8.0
 @export var beam_range: float = 100.0
 @export var beam_radius: float = 0.95
 @export var beam_tick: float = 0.75
-@export var beam_damage: int = 1
+@export var beam_damage: int = 100
 @export var beam_tracking_start_ratio: float = 0.75
 @export var beam_tracking_max_ratio: float = 1.25
 @export var beam_reverse_pause: float = 0.20
@@ -63,7 +63,7 @@ extends WildEnemyData
 @export var dive_duration: float = 0.62
 @export var finale_warning_time: float = 1.0
 @export var finale_radius: float = 10.0
-@export var finale_damage: int = 1
+@export var finale_damage: int = 100
 @export var finale_fade_time: float = 2.0
 @export_range(1, 10, 1) var blitz_count: int = 5
 @export var blitz_warn_time: float = 0.70
@@ -71,7 +71,7 @@ extends WildEnemyData
 @export var blitz_gap_time: float = 0.28
 @export var blitz_lane_length: float = 18.0
 @export var blitz_lane_radius: float = 1.65
-@export var blitz_damage: int = 1
+@export var blitz_damage: int = 100
 @export var reform_duration: float = 1.50
 @export var phase_two_skill_gap: float = 2.0
 @export var phase_two_rest_speed: float = 2.6
@@ -88,17 +88,17 @@ extends WildEnemyData
 @export var fang_snap_wind_push: float = 19.0
 @export var fang_snap_scale: float = 1.85
 @export var fang_snap_range: float = 48.0
-@export var fang_snap_damage: int = 2
+@export var fang_snap_damage: int = 200
 @export var fang_snap_wall_stain_time: float = 8.0
 @export_range(1, 5, 1) var cross_claw_repeats: int = 2
 @export var cross_claw_warn_time: float = 0.70
 @export var cross_claw_pause_time: float = 0.45
 @export var cross_claw_length: float = 7.6
 @export var cross_claw_width: float = 4.2
-@export var cross_claw_swipe_damage: int = 2
+@export var cross_claw_swipe_damage: int = 200
 @export var cross_claw_fissure_duration: float = 30.0
 @export var cross_claw_erupt_interval: float = 5.0
-@export var cross_claw_erupt_damage: int = 1
+@export var cross_claw_erupt_damage: int = 100
 
 @export_group("Hunting")
 @export var stalk_speed: float = 1.8

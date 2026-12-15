@@ -183,7 +183,7 @@ func _test_action_timing(boss: Node3D, player: AnimationPlayer) -> void:
 	add_child(floor_body)
 	floor_body.position.y = -0.1
 	var health: HealthComponent = HealthComponent.new()
-	health.max_health = 20
+	health.max_health = 2000
 	add_child(health)
 	var target: HurtboxComponent = HurtboxComponent.new()
 	target.health = health

@@ -333,7 +333,7 @@ func _t_dodges() -> void:
 
 
 func _hurt(enemy: Enemy, source: Node3D, direction: Vector3 = Vector3.BACK) -> void:
-	enemy.hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, direction * 5.0, source))
+	enemy.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, direction * 5.0, source))
 
 
 func _t_counter_and_cancel() -> void:

@@ -10,7 +10,7 @@ enum XRiftFireMode {
 
 @export_group("Phase 1 Loop")
 ## Thanh máu riêng của Phase 1 (tụt về 0 sẽ kích hoạt biến hình Phase 2 và nạp thanh máu mới như Boss Rồng).
-@export_range(1, 500, 1) var phase1_max_health: int = 40
+@export_range(1, 50000, 1) var phase1_max_health: int = 4000
 ## Thời gian chạy áp sát bằng Running_A giữa các đòn (s).
 @export_range(0.1, 6.0, 0.05) var advance_duration: float = 2.0
 ## Tốc độ chạy áp sát ở pha nghỉ (m/s).
@@ -43,7 +43,7 @@ enum XRiftFireMode {
 @export_range(1.0, 10.0, 0.1) var slash_width: float = 3.6
 @export_range(0.5, 5.0, 0.1) var slash_height: float = 1.8
 @export_range(4.0, 60.0, 0.5) var slash_max_distance: float = 42.0
-@export_range(1, 10, 1) var slash_damage: int = 1
+@export_range(1, 1000, 1) var slash_damage: int = 100
 @export_range(0.0, 24.0, 0.5) var slash_knockback: float = 8.0
 ## Độ trễ sau khi arc chạm tường rồi băng nhọn mới trồi lên đồng loạt (s).
 @export_range(0.05, 2.0, 0.05) var rift_eruption_delay: float = 0.5
@@ -51,7 +51,7 @@ enum XRiftFireMode {
 @export_range(0.5, 4.0, 0.1) var rift_spike_height_min: float = 1.6
 @export_range(1.0, 6.0, 0.1) var rift_spike_height_max: float = 3.4
 @export_range(0.5, 3.0, 0.05) var rift_spike_spacing: float = 1.15
-@export_range(1, 10, 1) var rift_spike_damage: int = 1
+@export_range(1, 1000, 1) var rift_spike_damage: int = 100
 @export_range(0.0, 24.0, 0.5) var rift_spike_knockback: float = 9.0
 
 @export_group("1H Stab - Dagger Throw & Recall")
@@ -67,8 +67,8 @@ enum XRiftFireMode {
 @export_range(0.2, 3.0, 0.05) var dagger_hit_radius: float = 0.85
 ## Thời gian dao cắm tường và tay/dao lóe sáng trước khi bay ngược về (s).
 @export_range(0.05, 2.0, 0.05) var dagger_wall_hold_time: float = 0.5
-@export_range(1, 10, 1) var dagger_damage: int = 1
-@export_range(1, 10, 1) var dagger_return_damage: int = 1
+@export_range(1, 1000, 1) var dagger_damage: int = 100
+@export_range(1, 1000, 1) var dagger_return_damage: int = 100
 @export_range(0.0, 24.0, 0.5) var dagger_knockback: float = 7.5
 ## Nhịp extend giựt tay và thân trên về sau khi bắt được dao tốc độ cao (s).
 @export_range(0.1, 1.0, 0.02) var stab_catch_recoil_duration: float = 0.35
@@ -99,7 +99,7 @@ enum XRiftFireMode {
 @export_range(1.5, 8.0, 0.1) var axe_wave_height: float = 4.2
 @export_range(0.0, 60.0, 1.0) var axe_wave_tilt_deg: float = 28.0
 @export_range(4.0, 60.0, 0.5) var axe_wave_max_distance: float = 42.0
-@export_range(1, 10, 1) var axe_wave_damage: int = 1
+@export_range(1, 1000, 1) var axe_wave_damage: int = 100
 @export_range(0.0, 24.0, 0.5) var axe_wave_knockback: float = 9.5
 ## Giữ tương thích resource cũ (.tres); không còn chờ sóng bay chạm tường ở bản chém trời trực tiếp.
 @export_range(0.05, 2.0, 0.05) var cleave_delay_after_wall: float = 0.5
@@ -112,7 +112,7 @@ enum XRiftFireMode {
 @export_range(3.0, 22.0, 0.5) var cleave_length: float = 11.5
 @export_range(1.0, 6.0, 0.1) var cleave_width: float = 2.6
 @export_range(0.08, 1.0, 0.02) var cleave_sweep_duration: float = 0.30
-@export_range(1, 10, 1) var cleave_damage: int = 2
+@export_range(1, 1000, 1) var cleave_damage: int = 200
 @export_range(0.0, 24.0, 0.5) var cleave_knockback: float = 11.0
 ## Cường độ rung màn hình khi vệt chém trời giáng xuống (0..1).
 @export_range(0.0, 1.0, 0.02) var cleave_screen_shake: float = 0.72
@@ -140,7 +140,7 @@ enum XRiftFireMode {
 ## Chiều cao cột băng mọc ở đuôi (cao hơn Player) làm vật cản không gây sát thương.
 @export_range(1.2, 6.0, 0.1) var fissure_pillar_height: float = 3.2
 @export_range(0.3, 2.0, 0.05) var fissure_pillar_radius: float = 0.72
-@export_range(1, 10, 1) var fissure_damage: int = 1
+@export_range(1, 1000, 1) var fissure_damage: int = 100
 @export_range(1.0, 5.0, 0.1) var impale_lift_height: float = 2.6
 @export_range(0.05, 0.6, 0.02) var impale_lift_time: float = 0.16
 ## Độ trễ trước khi toàn bộ băng đồng loạt tan vỡ và thả Player xuống đất sau khi bị đâm xuyên (s).
@@ -174,7 +174,7 @@ enum XRiftFireMode {
 @export_range(6.0, 50.0, 0.5) var block_shard_speed: float = 22.0
 @export_range(8.0, 50.0, 0.5) var block_shard_range: float = 34.0
 @export_range(0.15, 1.5, 0.02) var block_shard_radius: float = 0.48
-@export_range(1, 10, 1) var block_shard_damage: int = 1
+@export_range(1, 1000, 1) var block_shard_damage: int = 100
 @export_range(0.0, 20.0, 0.5) var block_shard_knockback: float = 7.0
 ## Đứng im hở thân sau khi bị Lửa phá lần 1 (s).
 @export_range(0.4, 5.0, 0.1) var block_fire_stagger_duration: float = 2.0
@@ -194,7 +194,7 @@ enum XRiftFireMode {
 @export_range(1.2, 6.0, 0.1) var shield_charge_width: float = 2.8
 ## Quãng đường tối đa phòng sân không có tường bao quanh (trên arena 36x38 luôn chạm tường trước mức này).
 @export_range(8.0, 90.0, 1.0) var shield_charge_max_distance: float = 58.0
-@export_range(1, 10, 1) var shield_charge_damage: int = 1
+@export_range(1, 1000, 1) var shield_charge_damage: int = 100
 @export_range(2.0, 36.0, 0.5) var shield_charge_knockback: float = 18.0
 ## Tốc độ bật lùi nhẹ khi húc chạm tường trong khi vẫn giữ khiên (m/s).
 @export_range(1.0, 16.0, 0.2) var shield_charge_wall_bounce_speed: float = 5.5
@@ -235,7 +235,7 @@ enum XRiftFireMode {
 @export_range(8.0, 80.0, 1.0) var xr_bolt_range: float = 44.0
 ## Bán kính va chạm của mỗi tia băng (m).
 @export_range(0.18, 1.4, 0.02) var xr_bolt_radius: float = 0.45
-@export_range(1, 10, 1) var xr_bolt_damage: int = 1
+@export_range(1, 1000, 1) var xr_bolt_damage: int = 100
 @export_range(0.0, 20.0, 0.5) var xr_bolt_knockback: float = 6.5
 ## Thời gian vết nứt xoay tròn 1 vòng 360 độ về mặt visual sau khi hết thời gian bắn (s).
 @export_range(0.15, 2.0, 0.02) var xr_spin_duration: float = 0.55
@@ -249,11 +249,11 @@ enum XRiftFireMode {
 @export_range(10.0, 100.0, 1.0) var xr_dash_max_distance: float = 56.0
 ## Bán kính va chạm trực diện trên đường lao tốc độ cao (m).
 @export_range(0.5, 4.0, 0.05) var xr_dash_hit_radius: float = 1.45
-@export_range(1, 10, 1) var xr_dash_damage: int = 2
+@export_range(1, 1000, 1) var xr_dash_damage: int = 200
 @export_range(0.0, 32.0, 0.5) var xr_dash_knockback: float = 14.0
 ## Bán kính vụ nổ băng AOE lớn khi vết nứt đập vào tường (m).
 @export_range(1.5, 16.0, 0.25) var xr_explosion_aoe_radius: float = 6.2
-@export_range(1, 10, 1) var xr_explosion_damage: int = 2
+@export_range(1, 1000, 1) var xr_explosion_damage: int = 200
 @export_range(0.0, 36.0, 0.5) var xr_explosion_knockback: float = 18.0
 ## Cường độ rung màn hình khi vết nứt đập tường nổ lớn (0..1).
 @export_range(0.0, 1.0, 0.02) var xr_explosion_screen_shake: float = 0.78

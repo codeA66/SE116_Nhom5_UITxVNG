@@ -71,7 +71,7 @@ func _tc1_falling_icicle(s_icicle: PackedScene) -> void:
 	var icicle: Node3D = s_icicle.instantiate() as Node3D
 	icicle.set(&"warn_duration", 0.15)
 	icicle.set(&"impact_radius", 2.0)
-	icicle.set(&"impact_damage", 2)
+	icicle.set(&"impact_damage", 200)
 	icicle.set(&"listen_radius", 12.0)
 	icicle.set(&"tremor_cooldown", 0.45)
 	icicle.position = Vector3(0.0, 0.0, -6.0)
@@ -82,8 +82,8 @@ func _tc1_falling_icicle(s_icicle: PackedScene) -> void:
 		return
 	_check(int(icicle.get(&"trigger_mode")) == 0, "TC1: mặc định FallingIcicle dùng chế độ TREMOR (0)")
 
-	var near_target := _make_dummy_target(Vector3(1.2, 0.0, -6.0), 5)
-	var far_target := _make_dummy_target(Vector3(4.5, 0.0, -6.0), 5)
+	var near_target := _make_dummy_target(Vector3(1.2, 0.0, -6.0), 500)
+	var far_target := _make_dummy_target(Vector3(4.5, 0.0, -6.0), 500)
 	_lv.add_child(near_target)
 	_lv.add_child(far_target)
 
@@ -110,8 +110,8 @@ func _tc1_falling_icicle(s_icicle: PackedScene) -> void:
 	var near_hp: HealthComponent = near_target.get_node("HealthComponent") as HealthComponent
 	var far_hp: HealthComponent = far_target.get_node("HealthComponent") as HealthComponent
 	_check(not impacts.is_empty(), "TC1: FallingIcicle rơi sau WARN và phát signal impacted")
-	_check(near_hp.current_health == 3, "TC1: mục tiêu trong bán kính (1.2 m) mất 2 máu (còn %d)" % near_hp.current_health)
-	_check(far_hp.current_health == 5, "TC1: mục tiêu ngoài bán kính (4.5 m) không mất máu (còn %d)" % far_hp.current_health)
+	_check(near_hp.current_health == 300, "TC1: mục tiêu trong bán kính (1.2 m) mất 200 máu (còn %d)" % near_hp.current_health)
+	_check(far_hp.current_health == 500, "TC1: mục tiêu ngoài bán kính (4.5 m) không mất máu (còn %d)" % far_hp.current_health)
 
 	# Rung chấn lại ngay trong cooldown -> bỏ qua
 	TremorBus.emit_tremor(Vector3(1.0, 0.0, -6.0), 12.0, 1.0, null)

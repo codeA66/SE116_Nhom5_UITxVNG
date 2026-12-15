@@ -12,7 +12,7 @@ extends Resource
 @export_range(0.1, 10.0, 0.05, "or_greater") var aim_time: float = 3.0
 
 @export_group("Vụ nổ")
-@export_range(0, 30, 1, "or_greater") var damage: int = 4
+@export_range(0, 3000, 1, "or_greater") var damage: int = 400
 @export_range(0.1, 12.0, 0.1, "or_greater", "suffix:m") var radius: float = 4.0
 @export_range(0.0, 1.0, 0.01) var flight_time: float = 0.18
 @export_range(0.0, 2.0, 0.1) var floor_probe_above: float = 1.3

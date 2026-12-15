@@ -10,7 +10,7 @@ const TremorBus := preload("res://objects/ice_hazards/_base/ice_tremor_bus.gd")
 
 @export_group("Pillar")
 @export_range(1, 20) var max_hits: int = 3
-@export_range(0, 10) var shatter_damage: int = 2
+@export_range(0, 1000) var shatter_damage: int = 200
 @export_range(0.5, 12.0, 0.1) var shatter_radius: float = 3.5
 @export_range(0.0, 20.0, 0.5) var shatter_knockback: float = 6.0
 ## 0 = vỡ vĩnh viễn; > 0 = tự mọc lại sau bấy nhiêu giây

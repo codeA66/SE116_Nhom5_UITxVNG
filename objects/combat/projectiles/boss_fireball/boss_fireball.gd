@@ -10,7 +10,7 @@ signal hit_boss(boss: Character)
 @export var speed: float = 9.0
 @export var reflected_speed: float = 18.0
 @export var lifetime: float = 6.0
-@export var damage: int = 1
+@export var damage: int = 100
 @export var knockback: float = 6.0
 
 var _launch_damage: int = 0

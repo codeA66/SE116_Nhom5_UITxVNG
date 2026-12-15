@@ -54,7 +54,7 @@ func _run() -> void:
 	var c0: SpawnerCage = cages[0]
 	_kill_all(cages)
 	await _attack(c0, Vector3(0, 0, 3.0), 6)
-	_check(c0.is_shielded() and (c0.get_node("HealthComponent") as HealthComponent).current_health == 10, "còn rào: chém lồng không mất máu")
+	_check(c0.is_shielded() and (c0.get_node("HealthComponent") as HealthComponent).current_health == 1000, "còn rào: chém lồng không mất máu")
 	await _walk_from(c0.global_position + Vector3(0, 0.1, 4.0), c0.global_position)
 	_check(_player.global_position.z > c0.global_position.z + 2.2, "không đi xuyên rào được (z = %.2f)" % _player.global_position.z)
 	# 4. Đốt rào rồi chém từng lồng
@@ -126,7 +126,7 @@ func _enemies(c: SpawnerCage) -> Array[Node]:
 func _kill_all(cages: Array[SpawnerCage]) -> void:
 	for c: SpawnerCage in cages:
 		for e: Node in _enemies(c):
-			(e as Enemy).health.take_damage(9999)
+			(e as Enemy).health.take_damage(999999)
 
 
 func _press(action: StringName) -> void:

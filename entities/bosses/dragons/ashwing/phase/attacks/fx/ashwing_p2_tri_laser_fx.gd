@@ -29,7 +29,7 @@ class LaserSlot:
 	var speed: float = 34.0
 	var radius: float = 0.34
 	var length: float = 11.2
-	var damage: int = 1
+	var damage: int = DamageInfo.BASE_HIT
 	var wall_dist: float = 16.0
 	var wall_pos: Vector3 = Vector3.ZERO
 	var wall_normal: Vector3 = Vector3.FORWARD

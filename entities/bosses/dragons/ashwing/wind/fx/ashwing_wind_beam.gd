@@ -27,7 +27,7 @@ class HomingOrb:
 	var age: float = 0.0
 	var duration: float = 6.0
 	var speed: float = 7.5
-	var hit_damage: int = 1
+	var hit_damage: int = DamageInfo.BASE_HIT
 	var retarget_interval: float = 0.10
 	var turn_rate_deg: float = 105.0
 	var expire_blast_radius: float = 0.0
@@ -109,7 +109,7 @@ var _beam_hold_elapsed: float = 0.0
 var _cur_beam_radius: float = 1.75
 var _cur_beam_height_scale: float = 1.25
 var _cur_beam_hold_dur: float = 2.0
-var _cur_beam_damage: int = 1
+var _cur_beam_damage: int = 100
 var _cur_split_count: int = 8
 var _cur_split_speed: float = 7.5
 var _cur_split_duration: float = 6.0
@@ -802,7 +802,7 @@ func _spawn_orb_wave(origin: Vector3, base_inward_dir: Vector3, count: int, wave
 		orb.age = 0.0
 		orb.duration = _cur_split_duration
 		orb.speed = _cur_split_speed
-		orb.hit_damage = _cur_beam_damage if _cur_is_phase2 else 1
+		orb.hit_damage = _cur_beam_damage if _cur_is_phase2 else DamageInfo.BASE_HIT
 		orb.retarget_interval = _cur_split_retarget
 		orb.turn_rate_deg = _cur_split_turn_deg
 		orb.expire_blast_radius = _cur_split_expire_blast_radius if _cur_is_phase2 else 0.0

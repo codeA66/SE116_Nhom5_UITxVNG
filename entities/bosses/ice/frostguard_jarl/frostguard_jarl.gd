@@ -426,7 +426,7 @@ func activate_phase_two_form() -> void:
 			vfx.configure_phase2_visuals(phase2_data)
 		vfx.set_phase2_ice_armor(true)
 	if health != null:
-		var p2_hp := maxi(phase2_data.phase2_max_health, 1) if phase2_data != null else 60
+		var p2_hp := maxi(phase2_data.phase2_max_health, 1) if phase2_data != null else 60 * DamageInfo.BASE_HIT
 		health.max_health = p2_hp
 		health.heal_full()
 
@@ -725,7 +725,7 @@ func _on_jarl_state_changed(_from: StringName, to: StringName) -> void:
 func _on_hurt(info: DamageInfo, damage_taken: int) -> void:
 	if _phase_two_transforming:
 		return
-	if _preview_phase2_blink and health != null and health.current_health <= 5:
+	if _preview_phase2_blink and health != null and health.current_health <= 5 * DamageInfo.BASE_HIT:
 		health.heal_full()
 	if _phase_two_active and vfx != null:
 		vfx.trigger_phase2_halo_hit_tremor()

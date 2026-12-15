@@ -5,7 +5,7 @@ extends Resource
 
 @export_group("Phase 2 Health")
 ## Thanh máu riêng của Phase 2 sau khi cạn thanh máu Phase 1 và hoàn tất chớp nổ biến hình giáp băng.
-@export_range(1, 500, 1) var phase2_max_health: int = 60
+@export_range(1, 50000, 1) var phase2_max_health: int = 6000
 
 @export_group("Phase 2 Transform Cutscene")
 ## Tốc độ phát clip Simulation/Flexing (gốc 4.30s) trong lúc camera xoay 360 độ quanh gấu.
@@ -111,7 +111,7 @@ extends Resource
 ## Nửa bề rộng hành lang đe dọa quanh thân gấu để xác định mũi tên đang nhắm trúng gấu (m).
 @export_range(0.6, 4.0, 0.05) var arrow_threat_half_width: float = 1.65
 ## Tổng sát thương đánh thường / chiêu thức trong 3s nghỉ đủ kích hoạt Dodge_Backwards (mặc định vừa đủ 3).
-@export_range(1, 30, 1) var damage_dodge_threshold: int = 3
+@export_range(1, 3000, 1) var damage_dodge_threshold: int = 300
 ## Quãng trượt ngang khi dùng Dodge_Left / Dodge_Right (m).
 @export_range(1.0, 8.0, 0.1) var dodge_side_distance: float = 3.3
 ## Quãng trượt lùi khi dùng Dodge_Backwards (m).
@@ -179,7 +179,7 @@ extends Resource
 ## Bề rộng rãnh khe nứt cong trên mặt sàn dọc theo quỹ đạo lưỡi dao (m).
 @export_range(1.4, 6.0, 0.1) var arc_rift_width: float = 3.2
 ## Sát thương đòn quét melee của đại đao.
-@export_range(1, 20, 1) var arc_slash_damage: int = 2
+@export_range(1, 2000, 1) var arc_slash_damage: int = 200
 ## Lực đẩy lùi khi trúng đòn quét melee của đại đao.
 @export_range(0.0, 25.0, 0.5) var arc_slash_knockback: float = 11.5
 ## Độ trễ ngắn trước khi làn sóng mũi băng bắt đầu mọc tuần tự từ Trái -> Phải (s).
@@ -193,7 +193,7 @@ extends Resource
 ## Chiều cao tối đa của mũi băng mọc dọc rãnh cong (m).
 @export_range(1.0, 5.5, 0.05) var arc_spike_height_max: float = 3.25
 ## Sát thương khi trúng sóng mũi băng mọc lên dọc rãnh cong.
-@export_range(1, 20, 1) var arc_spike_damage: int = 1
+@export_range(1, 2000, 1) var arc_spike_damage: int = 100
 ## Lực đẩy lùi khi trúng sóng mũi băng.
 @export_range(0.0, 20.0, 0.5) var arc_spike_knockback: float = 9.0
 ## Cường độ rung màn hình lúc vung chém đại đao cực nhanh (0..1).
@@ -221,7 +221,7 @@ extends Resource
 ## Bề rộng đường cảnh báo & hitbox chém song dao chữ X dọc đường lao (m).
 @export_range(1.4, 6.0, 0.1) var dual_dash_width: float = 2.9
 ## Sát thương khi trúng đòn lao chém song dao chữ X (mỗi mục tiêu trúng tối đa 1 lần).
-@export_range(1, 20, 1) var dual_dash_damage: int = 2
+@export_range(1, 2000, 1) var dual_dash_damage: int = 200
 ## Lực đẩy lùi khi trúng đòn lao chém song dao chữ X.
 @export_range(0.0, 25.0, 0.5) var dual_dash_knockback: float = 10.5
 ## Số lượng tượng Dư Ảnh Pha Lê Băng thả dọc đường lao (tối đa 3 theo pool).
@@ -235,7 +235,7 @@ extends Resource
 ## Bán kính vùng sát thương ngay khoảnh khắc chữ X rạch bùng mở vết nứt trực tiếp tại chỗ Player (m).
 @export_range(1.0, 8.0, 0.1) var dual_xrift_rip_radius: float = 2.85
 ## Sát thương ngay khoảnh khắc chữ X rạch bùng mở vết nứt.
-@export_range(1, 20, 1) var dual_xrift_rip_damage: int = 2
+@export_range(1, 2000, 1) var dual_xrift_rip_damage: int = 200
 ## Lực đẩy khi trúng nhát rạch bùng mở vết nứt chữ X.
 @export_range(0.0, 25.0, 0.5) var dual_xrift_rip_knockback: float = 10.0
 ## Kích thước cực đại của Vết Nứt Chữ X Phase 2 (mở rộng tối đa tới 8.0x).
@@ -249,11 +249,11 @@ extends Resource
 ## Bán kính hitbox đường bay của X-Rift Cực Đại (m).
 @export_range(0.8, 7.0, 0.1) var dual_xrift_dash_hit_radius: float = 2.6
 ## Sát thương khi bị X-Rift Cực Đại đâm trúng trên đường bay.
-@export_range(1, 20, 1) var dual_xrift_dash_damage: int = 2
+@export_range(1, 2000, 1) var dual_xrift_dash_damage: int = 200
 ## Bán kính vụ nổ băng AOE cực lớn khi X-Rift Cực Đại đập vào tường (m).
 @export_range(2.0, 14.0, 0.2) var dual_xrift_explosion_radius: float = 7.2
 ## Sát thương vụ nổ tường AOE của X-Rift Cực Đại.
-@export_range(1, 20, 1) var dual_xrift_explosion_damage: int = 2
+@export_range(1, 2000, 1) var dual_xrift_explosion_damage: int = 200
 ## Cường độ rung màn hình lúc lao chém chữ X & bùng nổ chém chữ X (0..1).
 @export_range(0.0, 1.0, 0.02) var dual_dash_screen_shake: float = 0.42
 ## Thời gian khựng hình cực ngắn đúng khoảnh khắc dấu X bùng nổ chém không gian (s).
@@ -283,7 +283,7 @@ extends Resource
 ## Bề rộng đường cảnh báo & hitbox lao bổ rìu chéo xuống (m).
 @export_range(1.5, 6.5, 0.1) var dash_cleave_dash_width: float = 3.2
 ## Sát thương khi trúng pha lao bổ rìu chéo xuống (mỗi mục tiêu tối đa 1 hit).
-@export_range(1, 20, 1) var dash_cleave_dash_damage: int = 2
+@export_range(1, 2000, 1) var dash_cleave_dash_damage: int = 200
 ## Lực hất ngang khi trúng đường lao bổ rìu.
 @export_range(0.0, 25.0, 0.5) var dash_cleave_dash_knockback: float = 11.0
 ## Số tượng Dư Ảnh Pha Lê Băng thả dọc đường lao bổ rìu (tối đa 3 theo pool).
@@ -303,7 +303,7 @@ extends Resource
 ## Thời gian lưỡi Chém Trời Giáng quét dọc hết chiều dài mở rộng (s).
 @export_range(0.10, 1.00, 0.02) var dash_cleave_sky_sweep_duration: float = 0.34
 ## Sát thương khi trúng lưỡi Chém Trời Giáng Mở Rộng Phase 2.
-@export_range(1, 20, 1) var dash_cleave_sky_damage: int = 2
+@export_range(1, 2000, 1) var dash_cleave_sky_damage: int = 200
 ## Lực đẩy lùi khi trúng Chém Trời Giáng Mở Rộng.
 @export_range(0.0, 28.0, 0.5) var dash_cleave_sky_knockback: float = 12.5
 ## Cường độ rung màn hình lúc lao bổ rìu & lưỡi chém trời chạm sàn (0..1).
@@ -335,13 +335,13 @@ extends Resource
 ## Bán kính hitbox dao bay xuyên Player (m).
 @export_range(0.3, 3.0, 0.05) var swap_dagger_hit_radius: float = 0.90
 ## Sát thương khi trúng dao băng bay xuyên qua.
-@export_range(1, 20, 1) var swap_dagger_damage: int = 1
+@export_range(1, 2000, 1) var swap_dagger_damage: int = 100
 ## Lực đẩy khi trúng dao băng bay.
 @export_range(0.0, 24.0, 0.5) var swap_dagger_knockback: float = 8.0
 ## Bán kính cụm mũi băng mọc ra gây sát thương tại điểm dao găm vào tường (m).
 @export_range(0.6, 5.0, 0.1) var swap_wall_spike_radius: float = 1.95
 ## Sát thương cụm mũi băng tại điểm dao găm tường.
-@export_range(1, 20, 1) var swap_wall_spike_damage: int = 1
+@export_range(1, 2000, 1) var swap_wall_spike_damage: int = 100
 ## Tốc độ bay của sóng chém ngang 1H Arc (không tạo rift sàn, m/s).
 @export_range(10.0, 80.0, 1.0) var swap_arc_speed: float = 28.0
 ## Bề rộng sóng chém ngang 1H Arc (m).
@@ -349,7 +349,7 @@ extends Resource
 ## Tầm bay tối đa của sóng chém ngang 1H Arc (m).
 @export_range(6.0, 65.0, 0.5) var swap_arc_max_distance: float = 42.0
 ## Sát thương sóng chém ngang 1H Arc.
-@export_range(1, 20, 1) var swap_arc_damage: int = 1
+@export_range(1, 2000, 1) var swap_arc_damage: int = 100
 ## Lực đẩy lùi khi trúng sóng chém ngang 1H Arc.
 @export_range(0.0, 24.0, 0.5) var swap_arc_knockback: float = 8.5
 ## Cường độ rung màn hình nhẹ mỗi nhịp hoán đổi & chém sóng (0..1).
@@ -379,7 +379,7 @@ extends Resource
 ## Bán kính sát thương đơn điểm & vụ nổ băng khi mũi Đại Kiếm Trời Giáng cắm xuống sàn (m).
 @export_range(1.0, 8.0, 0.1) var seal_sword_impact_radius: float = 3.10
 ## Sát thương khi bị Đại Kiếm Trời Giáng cắm trúng (theo chuẩn HurtboxComponent Player = 1 máu).
-@export_range(1, 20, 1) var seal_sword_damage: int = 1
+@export_range(1, 2000, 1) var seal_sword_damage: int = 100
 ## Lực hất văng khi trúng cú cắm Đại Kiếm Trời Giáng.
 @export_range(0.0, 28.0, 0.5) var seal_sword_knockback: float = 13.5
 ## Thời gian khựng hình HitStop khoảnh khắc Đại Kiếm cắm xuống mặt đất (s).
@@ -415,7 +415,7 @@ extends Resource
 ## Bề rộng khe vực băng chính chẻ đôi mặt đất & hitbox đường thẳng (m).
 @export_range(1.6, 8.5, 0.1) var slam_split_width: float = 4.2
 ## Sát thương khi trúng đường bổ Đại Rìu & khe vực chính chẻ đôi mặt đất.
-@export_range(1, 20, 1) var slam_split_damage: int = 1
+@export_range(1, 2000, 1) var slam_split_damage: int = 100
 ## Lực hất văng ngang khi trúng đường bổ chẻ đôi mặt đất.
 @export_range(0.0, 28.0, 0.5) var slam_split_knockback: float = 13.5
 ## Thời gian khựng hình HitStop đúng khoảnh khắc Đại Rìu chẻ toạc mặt sàn (s).
@@ -437,7 +437,7 @@ extends Resource
 ## Bề rộng rãnh & hitbox đầu mũi của từng vệt nứt băng đuổi (m).
 @export_range(0.8, 4.5, 0.1) var slam_fissure_width: float = 1.95
 ## Sát thương khi bị 1 vệt nứt băng đuổi đâm xuyên Impaled.
-@export_range(1, 20, 1) var slam_fissure_damage: int = 1
+@export_range(1, 2000, 1) var slam_fissure_damage: int = 100
 ## Chiều cao nhấc Player lên ngọn băng khi bị 1 vệt nứt đâm xuyên (m).
 @export_range(1.0, 5.0, 0.1) var slam_impale_lift_height: float = 2.65
 ## Thời gian mọc ngọn băng nhấc Player lên đỉnh (s).

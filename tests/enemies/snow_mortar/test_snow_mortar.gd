@@ -177,7 +177,7 @@ func _t_damage_and_slow() -> void:
 			break
 		await get_tree().physics_frame
 	await _frames(2)
-	var dmg: int = mob.data.attack.damage
+	var dmg: int = (_player.get_node(^"HurtboxComponent") as HurtboxComponent).fixed_damage_per_hit
 	_check(landed[0] and _player.health.current_health == hp0 - dmg, "hit: mất %d máu (%d -> %d)" % [dmg, hp0, _player.health.current_health])
 	var factor: float = data.get(&"slow_factor")
 	_check(is_equal_approx(_player.move_speed_scale, factor), "slow: chậm còn %.2f (đang %.2f)" % [factor, _player.move_speed_scale])

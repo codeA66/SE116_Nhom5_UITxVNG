@@ -116,7 +116,7 @@ func _on_sword_prepared(hurtbox: HurtboxComponent, info: DamageInfo) -> void:
 	if extra_damage == 0:
 		return
 	# Tính vào cùng nhát kiếm để i-frame, khiên và các ngưỡng máu boss xử lý một lần.
-	info.amount += extra_damage
+	info.amount += extra_damage * DamageInfo.BASE_HIT
 	var observer: Callable = _on_sword_hurt.bind(info, target_id, extra_damage * mark.arrows_per_damage, hurtbox)
 	_sword_observers[info] = observer
 	hurtbox.hurt.connect(observer)

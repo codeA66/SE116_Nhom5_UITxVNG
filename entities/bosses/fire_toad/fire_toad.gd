@@ -245,7 +245,7 @@ func shoot_fan(count: int, spread_degrees: float, lead: float) -> void:
 
 ## Quả cầu lửa bị phản (BossFireball gọi theo tên)
 func on_fireball_hit(_fireball: Node) -> void:
-	var info := DamageInfo.new(1, DamageInfo.Type.FIRE, Vector3.ZERO, null)
+	var info := DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.FIRE, Vector3.ZERO, null)
 	hurtbox.receive_hit(info)
 
 

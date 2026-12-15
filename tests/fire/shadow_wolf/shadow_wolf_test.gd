@@ -250,7 +250,7 @@ func _t_fire() -> void:
 	for i: int in range(50):
 		await get_tree().physics_frame
 		fled = fled or w.state_machine.current_state.name == &"WolfFlee"
-	_check(hit and lost == 1, "phun lửa thật: mất %d máu (không sợ lửa: x1,0)" % lost)
+	_check(hit and lost == DamageInfo.BASE_HIT, "phun lửa thật: mất %d máu (không sợ lửa: x1,0)" % lost)
 	_check(not fled, "trúng lửa: không bỏ chạy")
 	_cleanup()
 

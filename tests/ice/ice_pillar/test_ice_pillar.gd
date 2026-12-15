@@ -55,14 +55,14 @@ func _run() -> void:
 func _tc1_to_tc4_permanent_pillar(pillar_scene: PackedScene) -> void:
 	var pillar: StaticBody3D = pillar_scene.instantiate() as StaticBody3D
 	pillar.set(&"max_hits", 3)
-	pillar.set(&"shatter_damage", 2)
+	pillar.set(&"shatter_damage", 200)
 	pillar.set(&"shatter_radius", 3.5)
 	pillar.set(&"respawn_delay", 0.0)
 	pillar.position = Vector3(0.0, 0.0, -6.0)
 	_lv.add_child(pillar)
 
-	var near_target := _make_dummy_target(Vector3(2.0, 0.0, -6.0), 5)
-	var far_target := _make_dummy_target(Vector3(5.0, 0.0, -6.0), 5)
+	var near_target := _make_dummy_target(Vector3(2.0, 0.0, -6.0), 500)
+	var far_target := _make_dummy_target(Vector3(5.0, 0.0, -6.0), 500)
 	_lv.add_child(near_target)
 	_lv.add_child(far_target)
 	await _f(4)
@@ -88,8 +88,8 @@ func _tc1_to_tc4_permanent_pillar(pillar_scene: PackedScene) -> void:
 
 	var near_hp: HealthComponent = near_target.get_node("HealthComponent") as HealthComponent
 	var far_hp: HealthComponent = far_target.get_node("HealthComponent") as HealthComponent
-	_check(near_hp.current_health == 3, "TC3: mục tiêu trong bán kính (2.0 m < 3.5 m) mất đúng 2 máu (còn %d)" % near_hp.current_health)
-	_check(far_hp.current_health == 5, "TC3: mục tiêu ngoài bán kính (5.0 m > 3.5 m) không mất máu (còn %d)" % far_hp.current_health)
+	_check(near_hp.current_health == 300, "TC3: mục tiêu trong bán kính (2.0 m < 3.5 m) mất đúng 200 máu (còn %d)" % near_hp.current_health)
+	_check(far_hp.current_health == 500, "TC3: mục tiêu ngoài bán kính (5.0 m > 3.5 m) không mất máu (còn %d)" % far_hp.current_health)
 
 	await _wait(0.35)
 	_check(bool(pillar.call(&"is_intact")) == false, "TC4: respawn_delay = 0.0 không tự hồi")
@@ -103,7 +103,7 @@ func _tc1_to_tc4_permanent_pillar(pillar_scene: PackedScene) -> void:
 func _tc5_respawn_extreme(pillar_scene: PackedScene) -> void:
 	var pillar: StaticBody3D = pillar_scene.instantiate() as StaticBody3D
 	pillar.set(&"max_hits", 1)
-	pillar.set(&"shatter_damage", 1)
+	pillar.set(&"shatter_damage", 100)
 	pillar.set(&"respawn_delay", 0.2)
 	pillar.position = Vector3(0.0, 0.0, -10.0)
 	_lv.add_child(pillar)

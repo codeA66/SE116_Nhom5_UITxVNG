@@ -25,8 +25,8 @@ extends WeaponData
 ## Tỉ lệ tốc độ tên so với projectile_speed khi thả lúc vừa bắt đầu kéo; kéo đầy = 1
 @export_range(0.0, 1.0, 0.01) var min_speed_ratio: float = 0.4
 ## Sát thương khi thả lúc vừa bắt đầu kéo và khi kéo đầy; ở giữa nội suy rồi làm tròn
-@export_range(0, 100, 1, "or_greater") var min_damage: int = 1
-@export_range(0, 100, 1, "or_greater") var full_damage: int = 2
+@export_range(0, 10000, 1, "or_greater") var min_damage: int = 100
+@export_range(0, 10000, 1, "or_greater") var full_damage: int = 200
 
 
 ## Độ kéo 0..1 -> tốc độ tên (m/s)

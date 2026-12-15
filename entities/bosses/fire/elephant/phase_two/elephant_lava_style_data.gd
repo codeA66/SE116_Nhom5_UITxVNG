@@ -15,7 +15,7 @@ extends Resource
 @export_range(0.1, 1.0, 0.02) var ground_slow: float = 0.5
 ## Thời gian đứng tích tụ trên dung nham trước khi gây sát thương cháy.
 @export_range(0.1, 10.0, 0.05) var burn_interval: float = 1.0
-@export_range(1, 10, 1) var burn_damage: int = 1
+@export_range(1, 1000, 1) var burn_damage: int = 100
 
 @export_group("Eruption & Jets")
 ## Số tia dung nham bắn lên từ mỗi vũng / vệt khi kích hoạt hoặc tự phun.
@@ -29,7 +29,7 @@ extends Resource
 ## Trần số tia bay cùng lúc trên sân để bảo vệ hiệu năng WebGL2 / mobile.
 @export_range(6, 120, 1) var max_active_drops: int = 72
 @export_range(0.25, 3.0, 0.05) var drop_radius: float = 0.65
-@export_range(1, 10, 1) var drop_damage: int = 1
+@export_range(1, 1000, 1) var drop_damage: int = 100
 @export_range(0.2, 4.0, 0.05) var rain_warning: float = 1.05
 @export var eruption_distance: Vector2 = Vector2(2.85, 5.25)
 @export_range(0.6, 8.0, 0.05) var eruption_height: float = 2.5

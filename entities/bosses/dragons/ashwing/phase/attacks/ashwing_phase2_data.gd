@@ -4,7 +4,7 @@ extends Resource
 
 @export_group("Health & Death")
 ## Máu tối đa khi bước vào Phase 2.
-@export_range(1, 500, 1) var phase2_max_health: int = 60
+@export_range(1, 50000, 1) var phase2_max_health: int = 6000
 ## Thời điểm trong clip roar (giây) để đóng băng tư thế đang gầm và bắt đầu hóa đá.
 @export_range(0.2, 1.8, 0.05) var p2_death_roar_freeze_time: float = 1.00
 ## Thời gian hiệu ứng hóa đá lan từ dưới chân lên toàn cơ thể (giây).
@@ -46,12 +46,12 @@ extends Resource
 @export_range(0.0, 10.0, 0.1) var p2_tornado_stage2_pull_speed: float = 3.4
 @export_range(2.5, 14.0, 0.1) var p2_tornado_stage3_pull_radius: float = 6.2
 @export_range(0.0, 12.0, 0.1) var p2_tornado_stage3_pull_speed: float = 4.4
-@export_range(1, 5, 1) var p2_tornado_damage: int = 1
+@export_range(1, 500, 1) var p2_tornado_damage: int = 100
 @export_range(0.2, 2.0, 0.05) var p2_tornado_contact_tick: float = 0.65
 @export_range(0, 12, 1) var p2_tornado_blade_count: int = 0
 ## Tốc độ bắn 8 lưỡi gió (> tốc độ chạy 6.0 m/s của Player để buộc né/dash).
 @export_range(7.0, 32.0, 0.5) var p2_tornado_blade_speed: float = 16.5
-@export_range(1, 5, 1) var p2_tornado_blade_damage: int = 1
+@export_range(1, 500, 1) var p2_tornado_blade_damage: int = 100
 @export_range(0.5, 2.0, 0.05) var p2_tornado_blade_scale: float = 1.05
 
 @export_group("P2-2 - 3-Burst Tracking Beam & 10 Ribbon Orbs")
@@ -68,7 +68,7 @@ extends Resource
 @export_range(0.4, 3.0, 0.05) var p2_beam_followup_anticipation_speed: float = 1.35
 ## Khoảng trễ khóa mục tiêu ở đợt 2 và đợt 3 (s).
 @export_range(0.05, 0.8, 0.02) var p2_beam_followup_lock_hold: float = 0.16
-@export_range(1, 5, 1) var p2_beam_damage: int = 1
+@export_range(1, 500, 1) var p2_beam_damage: int = 100
 @export_range(4, 12, 1) var p2_split_orb_count: int = 10
 @export_range(0.0, 2.0, 0.05) var p2_split_orb_wave_delay: float = 0.40
 ## Tốc độ bay của orb Phase 2 (nhanh hơn 1.0 m/s so với mức 8.0 ở .tres Phase 1).
@@ -76,10 +76,10 @@ extends Resource
 @export_range(0.5, 12.0, 0.1) var p2_split_orb_duration: float = 7.5
 @export_range(0.02, 1.0, 0.02) var p2_split_orb_retarget_interval: float = 0.10
 @export_range(40.0, 360.0, 5.0) var p2_split_orb_turn_rate_deg: float = 120.0
-@export_range(1, 5, 1) var p2_split_orb_damage: int = 1
+@export_range(1, 500, 1) var p2_split_orb_damage: int = 100
 ## Bán kính vụ nổ nhỏ khi orb Phase 2 hết thời gian tồn tại (m).
 @export_range(0.0, 4.5, 0.1) var p2_split_orb_expire_blast_radius: float = 1.8
-@export_range(0, 5, 1) var p2_split_orb_expire_damage: int = 1
+@export_range(0, 500, 1) var p2_split_orb_expire_damage: int = 100
 
 @export_group("P2-3 - Sky Portal 1.2x, Hex Prison & Sky Pillar")
 ## Hệ số phóng to bán kính cảnh báo & nổ orb cổng trời Phase 2 (1.2x).
@@ -87,7 +87,7 @@ extends Resource
 @export_range(0.5, 12.0, 0.2) var p2_portal_rain_duration: float = 5.0
 @export_range(0.05, 0.6, 0.01) var p2_portal_orb_interval: float = 0.15
 @export_range(0.2, 2.5, 0.05) var p2_portal_orb_flight_time: float = 0.90
-@export_range(1, 5, 1) var p2_portal_orb_damage: int = 1
+@export_range(1, 500, 1) var p2_portal_orb_damage: int = 100
 ## Số orb ngẫu nhiên sống sót sau khi rơi đất để tạo lồng giam lục giác đều.
 @export_range(3, 6, 1) var p2_prison_orb_count: int = 6
 @export_range(0.15, 2.0, 0.05) var p2_prison_approach_duration: float = 0.45
@@ -103,7 +103,7 @@ extends Resource
 @export_range(8.0, 40.0, 0.5) var p2_prison_pillar_height: float = 24.0
 @export_range(0.2, 2.0, 0.05) var p2_prison_pillar_active_duration: float = 0.65
 @export_range(0.15, 1.5, 0.05) var p2_prison_pillar_shrink_duration: float = 0.45
-@export_range(1, 5, 1) var p2_prison_pillar_damage: int = 1
+@export_range(1, 500, 1) var p2_prison_pillar_damage: int = 100
 
 @export_group("P2-4 - Bouncing Wing Laser (3 Wall Hits)")
 ## Tổng số lần tia laser gió chạm tường (3 lần chạm tường -> 2 lần nảy nhắm lại Player).
@@ -115,9 +115,9 @@ extends Resource
 @export_range(12.0, 65.0, 1.0) var p2_tri_laser_speed: float = 34.0
 @export_range(0.18, 1.0, 0.02) var p2_tri_laser_radius: float = 0.34
 @export_range(4.0, 18.0, 0.5) var p2_tri_laser_length: float = 11.2
-@export_range(1, 5, 1) var p2_tri_laser_damage: int = 1
+@export_range(1, 500, 1) var p2_tri_laser_damage: int = 100
 @export_range(2.0, 9.0, 0.2) var p2_tri_laser_wall_blast_radius: float = 4.6
-@export_range(1, 5, 1) var p2_tri_laser_wall_blast_damage: int = 1
+@export_range(1, 500, 1) var p2_tri_laser_wall_blast_damage: int = 100
 @export_range(8.0, 45.0, 1.0) var p2_tri_laser_rebound_spread_deg: float = 22.0
 
 @export_group("P2-5 - Wind Mist & 4 Spirit Weapons")
@@ -130,7 +130,7 @@ extends Resource
 ## Thời gian từ lúc hiện vòng cảnh báo khoét lỗ sương đến khi thần khí trồi lên (s).
 @export_range(0.1, 1.5, 0.05) var p2_spirit_warning_time: float = 0.5
 @export_range(1.0, 4.5, 0.1) var p2_spirit_emerge_radius: float = 2.2
-@export_range(1, 5, 1) var p2_spirit_emerge_damage: int = 1
+@export_range(1, 500, 1) var p2_spirit_emerge_damage: int = 100
 ## Độ lệch giữa các lượt trong một đợt (s).
 @export_range(0.15, 2.5, 0.05) var p2_spirit_skill_interval: float = 1.0
 @export_range(1, 12, 1) var p2_spirit_round_count: int = 7
@@ -163,7 +163,7 @@ extends Resource
 @export_range(0.10, 0.95, 0.01) var p2_spirit_bow_recover: float = 0.45
 @export_range(0.6, 3.0, 0.05) var p2_spirit_arrow_scale: float = 1.45
 @export_range(8.0, 40.0, 0.5) var p2_spirit_arrow_speed: float = 21.0
-@export_range(1, 5, 1) var p2_spirit_weapon_damage: int = 1
+@export_range(1, 500, 1) var p2_spirit_weapon_damage: int = 100
 ## Thời điểm khóa hướng track theo Player trong pha windup (0.0 = khóa từ đầu, 0.6 = bám tới 60% windup, 1.0 = bám tới sát lúc bắn).
 @export_range(0.0, 1.0, 0.05) var p2_spirit_track_lock_ratio: float = 0.60
 ## Tốc độ xoay/di chuyển điểm nhắm của thần khí khi đang track Player (rad/s).
@@ -182,7 +182,7 @@ extends Resource
 @export_range(0.15, 3.0, 0.05) var p2_tail_warning_duration: float = 1.0
 @export_range(0.3, 6.0, 0.1) var p2_tail_dome_duration: float = 3.0
 @export_range(2.0, 8.0, 0.1) var p2_tail_dome_radius: float = 4.6
-@export_range(1, 5, 1) var p2_tail_dome_damage: int = 1
+@export_range(1, 500, 1) var p2_tail_dome_damage: int = 100
 @export_range(0.2, 2.0, 0.05) var p2_tail_dome_hit_tick: float = 0.55
 @export_range(4.0, 22.0, 0.5) var p2_tail_dome_knockback: float = 13.0
 @export_range(1, 6, 1) var p2_tail_first_cast_shots: int = 4

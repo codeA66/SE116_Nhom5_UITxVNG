@@ -164,48 +164,48 @@ func _load_charm(path: String, name_part: String, notches: int) -> CharmData:
 func _tc2_not_worn() -> void:
 	await _hurt(true)
 	await _wait(0.5)
-	_check(await _slash_loss("Dummy1") == 1, "TC2 không đeo Phẫn Nộ: bị đánh rồi chém vẫn mất 1")
+	_check(await _slash_loss("Dummy1") == DamageInfo.BASE_HIT, "TC2 không đeo Phẫn Nộ: bị đánh rồi chém vẫn mất 1")
 
 
 func _tc3_to_tc11_wrath() -> void:
 	_check(GameState.equip_charm(_wrath.id), "TC3 đeo Phẫn Nộ")
 	await _f(2)
-	_check(await _slash_loss("Dummy1") == 1, "TC3 chưa bị đánh: chém mất 1")
+	_check(await _slash_loss("Dummy1") == DamageInfo.BASE_HIT, "TC3 chưa bị đánh: chém mất 1")
 
 	await _hurt(true)
 	await _wait(0.5)
-	_check(await _slash_loss("Dummy1") == 2, "TC4 bị đánh (khựng) rồi chém: mất 2")
+	_check(await _slash_loss("Dummy1") == 2 * DamageInfo.BASE_HIT, "TC4 bị đánh (khựng) rồi chém: mất 2")
 	await _wait(BUFF_TIME)
 
 	var bow_plain: int = await _bow_loss("Dummy2")
 	_check(bow_plain > 0, "TC5 chuẩn bị: cung không buff thực sự trúng mục tiêu")
 	await _hurt(false)
 	var bow_buffed: int = await _bow_loss("Dummy2")
-	_check(bow_buffed == bow_plain + 1, "TC5 cung được +1: %d -> %d" % [bow_plain, bow_buffed])
+	_check(bow_buffed == bow_plain + DamageInfo.BASE_HIT, "TC5 cung được +1: %d -> %d" % [bow_plain, bow_buffed])
 	await _wait(BUFF_TIME)
 
 	await _hurt(false)
 	await _wait(BUFF_CHECK_BEFORE - SLASH_LEAD)
-	_check(await _slash_loss("Dummy1") == 2, "TC6 chém lúc ~2,15 s sau khi bị đánh: vẫn mất 2")
+	_check(await _slash_loss("Dummy1") == 2 * DamageInfo.BASE_HIT, "TC6 chém lúc ~2,15 s sau khi bị đánh: vẫn mất 2")
 	await _hurt(false)
 	await _wait(BUFF_CHECK_AFTER - SLASH_LEAD)
-	_check(await _slash_loss("Dummy1") == 1, "TC6 chém lúc ~2,85 s sau khi bị đánh: hết hiệu lực, mất 1")
+	_check(await _slash_loss("Dummy1") == DamageInfo.BASE_HIT, "TC6 chém lúc ~2,85 s sau khi bị đánh: hết hiệu lực, mất 1")
 
 	await _hurt(false)
 	await _wait(1.0)
 	await _hurt(false)
 	await _wait(BUFF_CHECK_BEFORE - SLASH_LEAD)
-	_check(await _slash_loss("Dummy1") == 2, "TC7 chém ~2,15 s sau lần bị đánh cuối: vẫn mất 2 (tính lại giờ)")
+	_check(await _slash_loss("Dummy1") == 2 * DamageInfo.BASE_HIT, "TC7 chém ~2,15 s sau lần bị đánh cuối: vẫn mất 2 (tính lại giờ)")
 	await _wait(BUFF_TIME)
 	await _hurt(false)
 	await _wait(1.0)
 	await _hurt(false)
 	await _wait(BUFF_CHECK_AFTER - SLASH_LEAD)
-	_check(await _slash_loss("Dummy1") == 1, "TC7 chém ~2,85 s sau lần bị đánh cuối: mất 1")
+	_check(await _slash_loss("Dummy1") == DamageInfo.BASE_HIT, "TC7 chém ~2,85 s sau lần bị đánh cuối: mất 1")
 	for i in 3:
 		await _hurt(false)
 		await _f(2)
-	_check(await _slash_loss("Dummy1") == 2, "TC7 bị đánh 3 lần liền rồi chém: mất 2 (không cộng dồn)")
+	_check(await _slash_loss("Dummy1") == 2 * DamageInfo.BASE_HIT, "TC7 bị đánh 3 lần liền rồi chém: mất 2 (không cộng dồn)")
 	await _wait(BUFF_TIME)
 
 	var plain := await _skill_loss("Dummy3")
@@ -220,7 +220,7 @@ func _tc3_to_tc11_wrath() -> void:
 	await _hurt(false)
 	GameState.unequip_charm(_wrath.id)
 	await _f(2)
-	_check(await _slash_loss("Dummy1") == 1, "TC9 tháo bùa giữa lúc hiệu lực: mất ngay, chém mất 1")
+	_check(await _slash_loss("Dummy1") == DamageInfo.BASE_HIT, "TC9 tháo bùa giữa lúc hiệu lực: mất ngay, chém mất 1")
 
 	GameState.equip_charm(_wrath.id)
 	await _f(2)
@@ -229,16 +229,16 @@ func _tc3_to_tc11_wrath() -> void:
 	_close()
 	await _open()
 	_check(_p.find_children("*", "", true, false).size() == nodes_before, "TC10 dựng lại scene: không sót node của buff")
-	_check(await _slash_loss("Dummy1") == 1, "TC10 dựng lại scene giữa lúc hiệu lực: chém mất 1")
+	_check(await _slash_loss("Dummy1") == DamageInfo.BASE_HIT, "TC10 dựng lại scene giữa lúc hiệu lực: chém mất 1")
 
 	# Đòn bị chặn: bật bất tử dài rồi đánh bằng đòn thường (không xuyên bất tử)
 	var hurtbox := _p.get_node("HurtboxComponent") as HurtboxComponent
 	var hp := _p.health.current_health
 	hurtbox.set_invincible(3.0)
-	hurtbox.receive_hit(DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3.ZERO, null))
+	hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3.ZERO, null))
 	await _f(2)
 	_check(_p.health.current_health == hp, "TC11 chuẩn bị: đòn bị bất tử chặn, không mất máu")
-	_check(await _slash_loss("Dummy1") == 1, "TC11 đòn bị chặn không kích hoạt Phẫn Nộ: chém mất 1")
+	_check(await _slash_loss("Dummy1") == DamageInfo.BASE_HIT, "TC11 đòn bị chặn không kích hoạt Phẫn Nộ: chém mất 1")
 	await _wait(3.0)
 	GameState.unequip_charm(_wrath.id)
 
@@ -303,7 +303,7 @@ func _tc15_tc16_keen_eye() -> void:
 	_check(twin_damage == plain_damage * 2, "TC15 hai mũi cùng trúng: %d, mong đợi %d" % [twin_damage, plain_damage * 2])
 	GameState.equip_charm(_wrath.id)
 	await _hurt(false)
-	_check(await _bow_loss("Dummy2") == (plain_damage + 1) * 2, "TC15 Phẫn Nộ: cả hai mũi gốc đều được +1")
+	_check(await _bow_loss("Dummy2") == (plain_damage + DamageInfo.BASE_HIT) * 2, "TC15 Phẫn Nộ: cả hai mũi gốc đều được +1")
 	GameState.unequip_charm(_wrath.id)
 	await _probe_volley(full_hold)
 	_check(pool.get_total_created() == prepared, "TC15 pool dùng lại, không tạo thêm tên trong các lượt bắn")
@@ -519,7 +519,7 @@ func _skill_loss(target: String) -> int:
 
 ## Player nhận 1 sát thương thật (xuyên bất tử để không phụ thuộc i-frame của lần trước); hồi máu để không chết
 func _hurt(staggers: bool) -> void:
-	var info := DamageInfo.new(1, DamageInfo.Type.PHYSICAL, Vector3.ZERO, null)
+	var info := DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3.ZERO, null)
 	info.ignores_invincibility = true
 	info.staggers = staggers
 	var hp := _p.health.current_health
@@ -570,7 +570,7 @@ func _stand_before(target: String, dist: float) -> void:
 
 func _refill(target: String) -> void:
 	var h := _lv.get_node(target).get_node("HealthComponent") as HealthComponent
-	h.set_max_health(99, true)
+	h.set_max_health(9900, true)
 	h.heal_full()
 
 

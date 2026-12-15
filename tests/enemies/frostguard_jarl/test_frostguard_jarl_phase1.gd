@@ -509,7 +509,7 @@ func _t_uc6_shield_and_elements() -> void:
 	await _frames(15)
 	var p_dist_before: float = t.player.global_position.distance_to(t.boss.global_position)
 	var hp0: int = t.boss.health.current_health
-	var melee_hit := DamageInfo.new(2, DamageInfo.Type.PHYSICAL, Vector3.FORWARD * 4.0, t.player)
+	var melee_hit := DamageInfo.new(2 * DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3.FORWARD * 4.0, t.player)
 	melee_hit.attack = ATTACK_1_DATA
 	t.hurtbox.receive_hit(melee_hit)
 	await _frames(18) # > 0.2s flare
@@ -519,7 +519,7 @@ func _t_uc6_shield_and_elements() -> void:
 		"UC6 Đánh thường bật lùi Player (%.2f -> %.2f), 0 dmg, bắn %d tia" % [p_dist_before, p_dist_after, shards.size()])
 
 	# Spam ngay đòn thứ 2 trong cooldown -> không nổ thêm đợt 10 tia nữa
-	t.hurtbox.receive_hit(DamageInfo.new(2, DamageInfo.Type.PHYSICAL, Vector3.FORWARD * 4.0, t.player))
+	t.hurtbox.receive_hit(DamageInfo.new(2 * DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3.FORWARD * 4.0, t.player))
 	await _frames(16)
 	var shards_spam := t.arena.find_children("JarlIceFanShard*", "", true, false)
 	_check(shards_spam.size() <= 10, "UC6 Chống spam ngăn bắn chồng thêm 10 tia liên tục")
@@ -544,7 +544,7 @@ func _t_uc6_shield_and_elements() -> void:
 
 	# 4. Vô hiệu hóa hệ Băng & hệ Gió (WindTornado, WindBlast, WindVortex) -> 0 dmg, 0 tia
 	t.player.teleport(Vector3(0.0, 0.0, -5.0), Vector3.BACK)
-	var ice_hit := DamageInfo.new(3, int((DamageInfo.Type as Dictionary).get("ICE", 99)), Vector3.FORWARD * 3.0, t.player)
+	var ice_hit := DamageInfo.new(3 * DamageInfo.BASE_HIT, int((DamageInfo.Type as Dictionary).get("ICE", 99)), Vector3.FORWARD * 3.0, t.player)
 	t.hurtbox.receive_hit(ice_hit)
 	var tornado: Node3D = WIND_TORNADO_SCENE.instantiate() as Node3D
 	t.arena.add_child(tornado)
@@ -566,14 +566,14 @@ func _t_uc6_shield_and_elements() -> void:
 	await _until(func() -> bool: return t.arena.find_children("JarlIceFanShard*", "", true, false).is_empty(), 3.0)
 
 	# 6. Lửa phá khiên lần 1 -> mở tay khiên đứng im 2s (ăn damage, bỏ qua DoT cũ) -> dựng lại 10s -> phá lần 2 choáng 1.2s
-	var fire_hit1 := DamageInfo.new(1, DamageInfo.Type.FIRE, Vector3.FORWARD, t.player)
+	var fire_hit1 := DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.FIRE, Vector3.FORWARD, t.player)
 	t.hurtbox.receive_hit(fire_hit1)
 	await _frames(4)
 	_check(not bool(t.boss.call(&"is_shield_blocking")) and (t.vfx.get("_shield_left") as Node3D).visible,
 		"UC6 Lửa phá khiên lần 1: không còn chặn nhưng vẫn cầm khiên bên tay trái")
 	var hp_open := t.boss.health.current_health
-	t.hurtbox.receive_hit(DamageInfo.new(3, DamageInfo.Type.PHYSICAL, Vector3.FORWARD * 2.0, t.player))
-	_check(t.boss.health.current_health == hp_open - 3, "UC6 Trong 2s hở tay khiên gấu nhận đủ sát thương thường")
+	t.hurtbox.receive_hit(DamageInfo.new(3 * DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3.FORWARD * 2.0, t.player))
+	_check(t.boss.health.current_health == hp_open - 3 * DamageInfo.BASE_HIT, "UC6 Trong 2s hở tay khiên gấu nhận đủ sát thương thường")
 
 	# Chờ hết 2s -> dựng lại khiên (10s)
 	var reblocked := await _until(func() -> bool:
@@ -581,7 +581,7 @@ func _t_uc6_shield_and_elements() -> void:
 	_check(reblocked, "UC6 Hết 2s gấu dựng lại khiên thêm 10s")
 
 	# Tick DoT cháy cũ (staggers=false) KHÔNG được phá khiên lần 2
-	var stale_dot := DamageInfo.new(1, DamageInfo.Type.FIRE, Vector3.ZERO, t.player)
+	var stale_dot := DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.FIRE, Vector3.ZERO, t.player)
 	stale_dot.staggers = false
 	t.hurtbox.receive_hit(stale_dot)
 	await _frames(4)
@@ -625,7 +625,7 @@ func _t_uc7_extremes_and_death() -> void:
 		return t.player.has_method(&"is_impaled") and bool(t.player.call(&"is_impaled")), 4.0)
 	_check(impaled, "UC7 Impale kích hoạt với thông số cực đoan")
 	# Giết boss ngay giữa lúc Player đang bị Impaled!
-	t.boss.health.take_damage(9999)
+	t.boss.health.take_damage(999999)
 	await _frames(8)
 	_check(t.boss.is_dead() and not bool(t.player.call(&"is_impaled")) and t.player.controls_enabled,
 		"UC7 Boss chết giữa chừng lập tức giải phóng Player khỏi Impaled & mở điều khiển")
@@ -641,7 +641,7 @@ func _t_uc7_extremes_and_death() -> void:
 	_start_boss_state(t2, &"Jarl1HStab")
 	var dagger_spawned := await _until(func() -> bool:
 		return t2.arena.find_child("JarlThrownDagger*", true, false) != null, 2.5)
-	t2.boss.health.take_damage(9999)
+	t2.boss.health.take_damage(999999)
 	await _frames(8)
 	_check(dagger_spawned and t2.boss.is_dead() and t2.arena.find_child("JarlThrownDagger*", true, false) == null,
 		"UC7 Boss chết giữa lúc dao 1H_stab đang bay tự dọn dao sạch sẽ")
