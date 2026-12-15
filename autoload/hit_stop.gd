@@ -45,10 +45,16 @@ func begin_cinematic(cinematic: Node, time_scale: float) -> void:
 	_request_id += 1
 	_cinematic = cinematic
 	Engine.time_scale = time_scale
-	cinematic.tree_exiting.connect(end_cinematic.bind(cinematic), CONNECT_ONE_SHOT)
+	# Cùng một node có thể bắt đầu cảnh chậm nhiều lần (gợi ý lướt né ở Bãi Tập): nối một lần thôi
+	var on_exit: Callable = end_cinematic.bind(cinematic)
+	if not cinematic.tree_exiting.is_connected(on_exit):
+		cinematic.tree_exiting.connect(on_exit, CONNECT_ONE_SHOT)
 
 
 func end_cinematic(cinematic: Node) -> void:
+	# Kết thúc chủ động thì gỡ nối tree_exiting (ONE_SHOT chỉ tự gỡ khi tín hiệu thật sự phát)
+	if is_instance_valid(cinematic) and cinematic.tree_exiting.is_connected(end_cinematic.bind(cinematic)):
+		cinematic.tree_exiting.disconnect(end_cinematic.bind(cinematic))
 	if _cinematic != cinematic:
 		return
 	_cinematic = null
