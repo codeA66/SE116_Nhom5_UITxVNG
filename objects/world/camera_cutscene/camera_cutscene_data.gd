@@ -2,6 +2,8 @@ class_name CameraCutsceneData
 extends Resource
 ## Nhịp và khung hình của một đoạn cắt cảnh camera. Chỉnh trong .tres, không cần sửa code.
 
+enum WallAvoidanceMode { AUTO_ACTOR, ALWAYS, NEVER }
+
 @export_group("Timing")
 ## Camera trượt từ góc của player tới khung hình (s)
 @export_range(0.1, 10.0, 0.05) var travel_time: float = 1.8
@@ -25,3 +27,9 @@ extends Resource
 ## Chiều cao mỗi viền đen so với chiều cao màn hình
 @export_range(0.0, 0.3, 0.005) var letterbox_ratio: float = 0.11
 @export_range(0.05, 3.0, 0.05) var letterbox_time: float = 0.6
+
+@export_group("Wall Avoidance")
+## AUTO_ACTOR tự bật cho boss/nhân vật (CharacterBody3D) và giữ nguyên góc cố định cho cửa/cổng tĩnh.
+@export var wall_avoidance: WallAvoidanceMode = WallAvoidanceMode.AUTO_ACTOR
+@export_range(1.2, 6.0, 0.1) var wall_min_distance: float = 2.6
+@export_range(0.25, 1.5, 0.05) var wall_margin: float = 0.65

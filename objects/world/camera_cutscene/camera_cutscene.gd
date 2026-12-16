@@ -52,6 +52,10 @@ var hold_indefinitely: bool = false
 var custom_hold_control: bool = false
 
 var _waiting_player: Player
+var _resolved_shot_offset: Vector3 = Vector3.ZERO
+var _has_resolved_shot: bool = false
+var _wall_exclude_rids: Array[RID] = []
+var _wall_ray: PhysicsRayQueryParameters3D
 
 @onready var state_machine: StateMachine = $StateMachine
 @onready var camera: Camera3D = $CutCamera
@@ -130,9 +134,23 @@ func get_look_point() -> Vector3:
 
 ## Transform camera tại khung hình, xoay quanh mục tiêu orbit_degrees theo trục đứng
 func get_shot_transform(orbit_degrees: float) -> Transform3D:
-	var offset := data.shot_offset.rotated(Vector3.UP, deg_to_rad(orbit_degrees))
-	var eye := _focus_position() + offset
-	return Transform3D(Basis.IDENTITY, eye).looking_at(get_look_point(), Vector3.UP)
+	var base_offset := _resolved_shot_offset if _has_resolved_shot else data.shot_offset
+	var offset := base_offset.rotated(Vector3.UP, deg_to_rad(orbit_degrees))
+	var focus := _focus_position()
+	var look := focus + Vector3.UP * data.look_height
+	var eye := focus + offset
+	if _has_resolved_shot and _should_avoid_walls() and not custom_hold_control:
+		eye = CutsceneCameraWallGuard.clamp_eye_to_walls(
+			get_world_3d(),
+			focus,
+			eye,
+			look,
+			_wall_exclude_rids,
+			data.wall_min_distance,
+			data.wall_margin,
+			_wall_ray
+		)
+	return Transform3D(Basis.IDENTITY, eye).looking_at(look, Vector3.UP)
 
 
 ## 0 = không có viền, 1 = viền đủ letterbox_ratio
@@ -151,6 +169,25 @@ func begin(body_player: Player) -> void:
 	_set_hud_visible(false)
 	camera.global_transform = player_camera.global_transform
 	camera.fov = player_camera.fov
+	_has_resolved_shot = false
+	_wall_exclude_rids.clear()
+	if _should_avoid_walls() and not custom_hold_control:
+		_wall_exclude_rids = CutsceneCameraWallGuard.collect_exclude_rids(focus_target)
+		if _wall_ray == null:
+			_wall_ray = CutsceneCameraWallGuard.make_ray(_wall_exclude_rids)
+		else:
+			_wall_ray.exclude = _wall_exclude_rids
+		_resolved_shot_offset = CutsceneCameraWallGuard.resolve_clear_shot_offset(
+			get_world_3d(),
+			_focus_position(),
+			data.shot_offset,
+			data.look_height,
+			data.hold_orbit_degrees,
+			_wall_exclude_rids,
+			data.wall_min_distance,
+			data.wall_margin
+		)
+		_has_resolved_shot = true
 	camera.make_current()
 	set_process(true)
 	started.emit()
@@ -203,6 +240,8 @@ func end() -> void:
 	hold_indefinitely = false
 	unscaled_time = false
 	custom_hold_control = false
+	_has_resolved_shot = false
+	_wall_exclude_rids.clear()
 	set_process(false)
 	set_letterbox(0.0)
 	if is_instance_valid(player_camera):
@@ -232,6 +271,18 @@ func _resolve_boss_title() -> BossTitleData:
 	if show_focus_boss_title and focus_target != null and &"boss_title" in focus_target:
 		return focus_target.get(&"boss_title") as BossTitleData
 	return null
+
+
+func _should_avoid_walls() -> bool:
+	if Engine.is_editor_hint() or data == null or focus_target == null:
+		return false
+	match data.wall_avoidance:
+		CameraCutsceneData.WallAvoidanceMode.ALWAYS:
+			return true
+		CameraCutsceneData.WallAvoidanceMode.NEVER:
+			return false
+		_:
+			return focus_target is CharacterBody3D
 
 
 func _set_hud_visible(shown: bool) -> void:

@@ -53,6 +53,8 @@ var _start_fov: float = 45.0
 var _hero_xform: Transform3D = Transform3D.IDENTITY
 var _hero_fov: float = 48.0
 var _ray := PhysicsRayQueryParameters3D.new()
+var _orbit_cam_state: Dictionary = {}
+var _wall_exclude: Array[RID] = []
 
 
 func _ready() -> void:
@@ -126,6 +128,9 @@ func start_for(
 	_post_orbit_duration = clampf(0.62 / speed_scale, 0.20, 0.95)
 	_active = true
 	_elapsed = 0.0
+	_orbit_cam_state.clear()
+	_wall_exclude = CutsceneCameraWallGuard.collect_exclude_rids(_boss)
+	_ray = CutsceneCameraWallGuard.make_ray(_wall_exclude)
 
 	var fwd := Vector3.BACK
 	if is_instance_valid(_boss):
@@ -134,6 +139,22 @@ func start_for(
 			var raw := model_node.global_basis.z.slide(Vector3.UP)
 			if raw.length_squared() > 0.001:
 				fwd = raw.normalized()
+	var half_pre := _pre_arc_deg * 0.5
+	if is_instance_valid(_boss):
+		var yaw_fix := CutsceneCameraWallGuard.find_clear_orbit_angle_offset(
+			get_world_3d(),
+			_boss.global_position,
+			fwd,
+			-half_pre,
+			half_pre,
+			_data.closeup_distance,
+			_data.closeup_height,
+			_data.look_height,
+			_wall_exclude,
+			0.70
+		)
+		if absf(yaw_fix) > 0.1:
+			fwd = fwd.rotated(Vector3.UP, deg_to_rad(yaw_fix)).normalized()
 	_front = fwd
 	_right = Vector3.UP.cross(_front).normalized()
 
@@ -239,7 +260,7 @@ func update_at(clip_time: float, delta: float) -> void:
 	var target_h := lerpf(_data.closeup_height, orbit_h, post_ease_dist)
 	var target_fov := lerpf(_data.closeup_fov - 1.5 * pre_creep, _data.orbit_fov, post_ease_dist) + _fov_kick
 
-	var desired_xform := _compute_safe_orbit_xform(cur_angle_deg, target_dist, target_h)
+	var desired_xform := _compute_safe_orbit_xform(cur_angle_deg, target_dist, target_h, delta)
 	if t < approach:
 		var e := _smootherstep(approach_u)
 		_camera.global_transform = _start_xform.interpolate_with(desired_xform, e)
@@ -301,7 +322,7 @@ func _process(delta: float) -> void:
 				var rear_weight := pow(maxf(0.0, sin(deg_to_rad(norm_angle * 0.5))), 2.0)
 				var cur_dist := _data.orbit_distance + _data.orbit_rear_extra_distance * rear_weight
 				var cur_h := lerpf(_data.orbit_height_front, _data.orbit_height_rear, rear_weight)
-				_hero_xform = _compute_safe_orbit_xform(cur_angle, cur_dist, cur_h)
+				_hero_xform = _compute_safe_orbit_xform(cur_angle, cur_dist, cur_h, delta)
 				_camera.global_transform = _hero_xform
 				_camera.fov = lerpf(_camera.fov, _data.orbit_fov, 1.0 - exp(-6.0 * delta))
 			if u_p >= 1.0:
@@ -314,7 +335,7 @@ func _process(delta: float) -> void:
 				var u_h := clampf(_elapsed / hold, 0.0, 1.0)
 				# Khẽ đẩy gần tinh tế trong lúc giữ dáng Hero ở góc chính diện cho khung hình sống động.
 				var hero_dist := lerpf(_data.orbit_distance, _data.orbit_distance - 0.45, _smootherstep(u_h))
-				_hero_xform = _compute_safe_orbit_xform(_data.orbit_degrees, hero_dist, _data.orbit_height_front)
+				_hero_xform = _compute_safe_orbit_xform(_data.orbit_degrees, hero_dist, _data.orbit_height_front, delta)
 				_camera.global_transform = _hero_xform
 				_camera.fov = lerpf(_camera.fov, _data.orbit_fov - 1.5, 1.0 - exp(-5.0 * delta))
 			if _elapsed >= hold:
@@ -355,25 +376,25 @@ func _complete_return() -> void:
 	returned_to_player.emit()
 
 
-func _compute_safe_orbit_xform(angle_deg: float, distance: float, height: float) -> Transform3D:
+func _compute_safe_orbit_xform(angle_deg: float, distance: float, height: float, delta: float = 0.016) -> Transform3D:
 	var boss_origin := _boss.global_position
 	var look_pos := boss_origin + Vector3.UP * _data.look_height
 	var rad := deg_to_rad(angle_deg)
 	var orbit_dir := (_front * cos(rad) + _right * sin(rad)).normalized()
 	var desired_eye := boss_origin + orbit_dir * maxf(distance, 2.8) + Vector3.UP * height
-
-	# Tránh camera xuyên ra ngoài tường đấu trường nếu Jarl biến hình sát rìa tường.
-	if get_world_3d() != null:
-		var space := get_world_3d().direct_space_state
-		_ray.from = look_pos
-		_ray.to = desired_eye + orbit_dir * 0.45
-		var hit := space.intersect_ray(_ray)
-		if not hit.is_empty():
-			var hit_p: Vector3 = hit["position"]
-			var safe_d := maxf(look_pos.distance_to(hit_p) - 0.65, 3.2)
-			desired_eye = look_pos + (desired_eye - look_pos).normalized() * safe_d
-
-	return Transform3D(Basis.IDENTITY, desired_eye).looking_at(look_pos, Vector3.UP)
+	var safe_eye := CutsceneCameraWallGuard.clamp_orbit_eye_smoothed(
+		get_world_3d(),
+		boss_origin,
+		desired_eye,
+		look_pos,
+		_orbit_cam_state,
+		delta,
+		_wall_exclude,
+		2.8,
+		0.70,
+		_ray
+	)
+	return Transform3D(Basis.IDENTITY, safe_eye).looking_at(look_pos, Vector3.UP)
 
 
 func _build_letterbox() -> void:

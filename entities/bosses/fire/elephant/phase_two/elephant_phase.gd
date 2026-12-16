@@ -49,6 +49,10 @@ var _caldera_embers: CPUParticles3D
 var _shock_ring: MeshInstance3D
 var _shock_mat: StandardMaterial3D
 var _shock_age: float = -1.0
+var _orbit_angle_offset_deg: float = 0.0
+var _orbit_cam_state: Dictionary = {}
+var _wall_ray: PhysicsRayQueryParameters3D
+var _wall_exclude: Array[RID] = []
 
 
 func _ready() -> void:
@@ -105,16 +109,52 @@ func preview(viewer: Player) -> void:
 	_transformed = false
 	_was_in_phase_two = is_in_phase_two
 	_set_form(false)
+	if elephant != null:
+		# Phát tiếng phun trào biến hình ngay khoảnh khắc máu Phase 1 về 0 / bắt đầu chuyển pha.
+		elephant.play_phase_sfx(&"p2_transform_eruption", &"stomp_impact", 2.0, 0.0)
+		elephant.start_boss_music(1)
 	if animator and animator.has_animation(WarElephant.INTRO_FINISH):
 		animator.speed_scale = 1.0
 		animator.play(WarElephant.INTRO_FINISH, PREVIEW_BLEND)
 	if framing:
+		_orbit_cam_state.clear()
+		var boss_pos := _boss_origin()
+		_wall_exclude = CutsceneCameraWallGuard.collect_exclude_rids(get_parent())
+		if _wall_ray == null:
+			_wall_ray = CutsceneCameraWallGuard.make_ray(_wall_exclude)
+		else:
+			_wall_ray.exclude = _wall_exclude
+		_orbit_angle_offset_deg = CutsceneCameraWallGuard.find_clear_orbit_angle_offset(
+			get_world_3d(),
+			boss_pos,
+			_boss_forward(),
+			start_orbit_degrees,
+			start_orbit_degrees + 24.0,
+			camera_distance_start,
+			1.65,
+			1.35,
+			_wall_exclude,
+			0.70
+		)
+		var desired_start_eye := boss_pos + _camera_offset_for(0.0)
+		var safe_start_eye := CutsceneCameraWallGuard.clamp_orbit_eye_smoothed(
+			get_world_3d(),
+			boss_pos,
+			desired_start_eye,
+			boss_pos + Vector3.UP * 1.35,
+			_orbit_cam_state,
+			0.016,
+			_wall_exclude,
+			2.8,
+			0.70,
+			_wall_ray
+		)
 		framing.data.travel_time = 0.80
 		framing.data.return_time = 0.85
 		framing.data.shot_fov = 40.0
 		framing.data.push_in_fov = 38.0
 		framing.data.look_height = 1.35
-		framing.data.shot_offset = _camera_offset_for(0.0)
+		framing.data.shot_offset = safe_start_eye - boss_pos
 		framing.hold_indefinitely = true
 		framing.custom_hold_control = true
 		framing.unscaled_time = false
@@ -157,6 +197,9 @@ func set_stage_preview(legs: float, trunk: float, head: float, back: float, volc
 func cancel_preview() -> void:
 	if not _playing:
 		return
+	var elephant := get_parent() as WarElephant
+	if elephant != null:
+		elephant.stop_sfx(&"p2_transform_eruption")
 	_staging = false
 	_shock_age = -1.0
 	if _shock_ring:
@@ -212,14 +255,14 @@ func _process(delta: float) -> void:
 		_trigger_shock_ring()
 		var elephant := get_parent() as WarElephant
 		if elephant != null:
-			elephant.play_phase_sfx(&"p2_transform_eruption", &"stomp_impact", 2.0, -0.08)
+			elephant.play_phase_sfx(&"p2_stomp_impact_mega", &"stomp_impact", 1.5, -0.06)
 		ScreenShake.add_trauma_at(0.52, global_position, 12.0, 28.0)
 
 	_caldera_embers.emitting = s_volcano > 0.20
 	var flare := sin(clampf((p - 0.58) / 0.36, 0.0, 1.0) * PI) * 1.45 if p >= 0.58 else 0.0
 	_light.light_energy = 0.55 + p * 0.95 + flare
 
-	_drive_orbit_camera(p, s_volcano)
+	_drive_orbit_camera(p, s_volcano, delta)
 
 	if p >= 1.0:
 		_staging = false
@@ -255,19 +298,32 @@ func _start_sequence() -> void:
 	set_process(true)
 
 
-func _drive_orbit_camera(p: float, volcano_progress: float) -> void:
+func _drive_orbit_camera(p: float, volcano_progress: float, delta: float) -> void:
 	if framing == null or not framing.is_processing():
 		return
 	var focus := _boss_origin()
 	var offset := _camera_offset_for(p)
 	var look_h := lerpf(1.30, 2.75, smoothstep(0.0, 0.78, p))
 	look_h = lerpf(look_h, 2.35, smoothstep(0.84, 1.0, p))
+	var look_point := focus + Vector3.UP * look_h
+	var safe_eye := CutsceneCameraWallGuard.clamp_orbit_eye_smoothed(
+		get_world_3d(),
+		focus,
+		focus + offset,
+		look_point,
+		_orbit_cam_state,
+		delta,
+		_wall_exclude,
+		2.8,
+		0.70,
+		_wall_ray
+	)
 	var shake := Vector3.ZERO
 	if volcano_progress > 0.02 and volcano_progress < 0.98:
 		var amp := sin(volcano_progress * PI) * 0.075
 		shake = Vector3(sin(_stage_time * 43.0), cos(_stage_time * 51.0) * 0.7, sin(_stage_time * 37.0)) * amp
-	var eye := focus + offset + shake
-	framing.camera.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(focus + Vector3.UP * look_h + shake * 0.4, Vector3.UP)
+	var eye := safe_eye + shake
+	framing.camera.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(look_point + shake * 0.4, Vector3.UP)
 	var fov := lerpf(40.0, 35.0, smoothstep(0.0, 0.55, p))
 	fov = lerpf(fov, 42.0, smoothstep(0.76, 0.96, p))
 	framing.camera.fov = fov
@@ -275,7 +331,7 @@ func _drive_orbit_camera(p: float, volcano_progress: float) -> void:
 
 func _camera_offset_for(p: float) -> Vector3:
 	var forward := _boss_forward()
-	var angle_rad := deg_to_rad(start_orbit_degrees + orbit_total_degrees * smoothstep(0.0, 0.94, p))
+	var angle_rad := deg_to_rad(start_orbit_degrees + _orbit_angle_offset_deg + orbit_total_degrees * smoothstep(0.0, 0.94, p))
 	var dir_xz := forward.rotated(Vector3.UP, angle_rad)
 	var dist := lerpf(camera_distance_start, camera_distance_peak, smoothstep(0.0, 0.55, p))
 	dist = lerpf(dist, camera_distance_end, smoothstep(0.68, 0.95, p))

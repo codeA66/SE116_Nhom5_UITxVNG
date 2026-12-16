@@ -70,6 +70,10 @@ var _clip_preview_mode: bool = false
 var _clip_preview_timer: float = 0.0
 var _clip_preview_hold: float = 0.0
 var _clip_preview_id: StringName = &""
+var _old_view_forward: Vector3 = Vector3.BACK
+var _orbit_cam_state: Dictionary = {}
+var _wall_ray: PhysicsRayQueryParameters3D
+var _wall_exclude: Array[RID] = []
 
 @onready var _damage_cracks: BossDamageCracksComponent = get_parent().get_node_or_null(^"BossDamageCracks") as BossDamageCracksComponent
 
@@ -165,6 +169,25 @@ func preview_transform(viewer: Player) -> void:
 	_relocated_to_center = false
 	_old_origin = _boss_origin()
 	_old_forward = _boss_forward()
+	_orbit_cam_state.clear()
+	_wall_exclude = CutsceneCameraWallGuard.collect_exclude_rids(get_parent())
+	if _wall_ray == null:
+		_wall_ray = CutsceneCameraWallGuard.make_ray(_wall_exclude)
+	else:
+		_wall_ray.exclude = _wall_exclude
+	var yaw_fix := CutsceneCameraWallGuard.find_clear_orbit_angle_offset(
+		get_world_3d(),
+		_old_origin,
+		_old_forward,
+		16.0,
+		-8.0,
+		6.2,
+		2.35,
+		1.85,
+		_wall_exclude,
+		0.70
+	)
+	_old_view_forward = _old_forward.rotated(Vector3.UP, deg_to_rad(yaw_fix))
 	var boss := get_parent() as Pyralon
 	_center_origin = boss.get_p3_arena_center() if boss != null else Vector3(0.0, _old_origin.y, 0.0)
 	_gate_forward = boss.get_p3_gate_facing() if boss != null else Vector3.BACK
@@ -180,12 +203,25 @@ func preview_transform(viewer: Player) -> void:
 			animator.play(&"Idle1", 0.15)
 
 	if framing:
+		var start_offset := _cam_offset_for(_old_view_forward, 5.8, 2.2, 16.0)
+		var safe_start_eye := CutsceneCameraWallGuard.clamp_orbit_eye_smoothed(
+			get_world_3d(),
+			_old_origin,
+			_old_origin + start_offset,
+			_old_origin + Vector3.UP * 1.85,
+			_orbit_cam_state,
+			0.016,
+			_wall_exclude,
+			2.8,
+			0.70,
+			_wall_ray
+		)
 		framing.data.travel_time = 0.62
 		framing.data.return_time = 0.78
 		framing.data.shot_fov = 40.0
 		framing.data.push_in_fov = 38.0
 		framing.data.look_height = 1.85
-		framing.data.shot_offset = _cam_offset_for(_old_forward, 5.8, 2.2, 16.0)
+		framing.data.shot_offset = safe_start_eye - _old_origin
 		framing.hold_indefinitely = true
 		framing.custom_hold_control = true
 		framing.unscaled_time = false
@@ -376,7 +412,7 @@ func _process(delta: float) -> void:
 	match _stage:
 		Stage.STAND_UP:
 			var u := clampf(_stage_time / maxf(stand_up_time, 0.2), 0.0, 1.0)
-			_drive_camera_at(_old_origin, _old_forward, lerpf(5.8, 5.5, u), lerpf(2.2, 2.35, u), 16.0 - u * 4.0, lerpf(1.85, 2.05, u), 40.0, 0.0)
+			_drive_camera_at(_old_origin, _old_view_forward, lerpf(5.8, 5.5, u), lerpf(2.2, 2.35, u), 16.0 - u * 4.0, lerpf(1.85, 2.05, u), 40.0, 0.0, delta)
 			if u >= 1.0:
 				_enter_ascend_old()
 
@@ -384,7 +420,7 @@ func _process(delta: float) -> void:
 			var u := clampf(_stage_time / maxf(ascend_old_time, 0.35), 0.0, 1.0)
 			var body_h := _live_body_height()
 			# Bay lên tại vị trí cũ với đầy đủ giáp & rìu (chưa làm rớt rìu ở đây).
-			_drive_camera_at(_old_origin, _old_forward, lerpf(5.5, 6.2, smoothstep(0.0, 1.0, u)), lerpf(2.35, body_h + 0.55, smoothstep(0.0, 1.0, u)), lerpf(12.0, -8.0, smoothstep(0.0, 1.0, u)), body_h + 0.20, lerpf(40.0, 42.0, u), 0.0)
+			_drive_camera_at(_old_origin, _old_view_forward, lerpf(5.5, 6.2, smoothstep(0.0, 1.0, u)), lerpf(2.35, body_h + 0.55, smoothstep(0.0, 1.0, u)), lerpf(12.0, -8.0, smoothstep(0.0, 1.0, u)), body_h + 0.20, lerpf(40.0, 42.0, u), 0.0, delta)
 			if u >= 1.0:
 				_enter_fire_vanish()
 
@@ -395,7 +431,7 @@ func _process(delta: float) -> void:
 				phase_two.set_fire_dissolve(smoothstep(0.0, 0.94, u))
 				if u >= 0.95:
 					phase_two.set_p2_meshes_visible(false)
-			_drive_camera_at(_old_origin, _old_forward, 6.2 + u * 0.4, body_h + 0.55, -8.0, body_h + 0.20, 42.0, 0.03 * sin(u * PI))
+			_drive_camera_at(_old_origin, _old_view_forward, 6.2 + u * 0.4, body_h + 0.55, -8.0, body_h + 0.20, 42.0, 0.03 * sin(u * PI), delta)
 			if u >= 1.0:
 				_enter_pan_to_center()
 
@@ -429,7 +465,7 @@ func _process(delta: float) -> void:
 				phase_two.set_p2_meshes_visible(true)
 				phase_two.set_axe_hidden(false)
 				phase_two.set_fire_dissolve(1.0 - smoothstep(0.0, 0.92, u))
-			_drive_camera_at(_center_origin, _gate_forward, lerpf(6.6, 5.9, u), body_h + 0.50, lerpf(14.0, 8.0, u), body_h + 0.20, 42.0, 0.025 * (1.0 - u))
+			_drive_camera_at(_center_origin, _gate_forward, lerpf(6.6, 5.9, u), body_h + 0.50, lerpf(14.0, 8.0, u), body_h + 0.20, 42.0, 0.025 * (1.0 - u), delta)
 			if u >= 1.0:
 				if phase_two:
 					phase_two.set_fire_dissolve(0.0)
@@ -450,7 +486,7 @@ func _process(delta: float) -> void:
 					boss.play_sfx_at(&"p3_gear_shed_burn", _center_origin, 0.0, 1.0, 0.0, false)
 				ScreenShake.add_trauma_at(0.18, _center_origin, 8.0, 20.0)
 			var body_h := _live_body_height()
-			_drive_camera_at(_center_origin, _gate_forward, lerpf(6.2, 7.2, u), lerpf(body_h + 0.50, body_h + 0.55, u), lerpf(8.0, -6.0, u), lerpf(body_h, body_h - 0.55, u), 44.0, 0.0)
+			_drive_camera_at(_center_origin, _gate_forward, lerpf(6.2, 7.2, u), lerpf(body_h + 0.50, body_h + 0.55, u), lerpf(8.0, -6.0, u), lerpf(body_h, body_h - 0.55, u), 44.0, 0.0, delta)
 			if u >= 1.0:
 				_enter_coil_x()
 
@@ -462,7 +498,7 @@ func _process(delta: float) -> void:
 			var cam_h := lerpf(body_h + 0.45, body_h + 0.25, ease_u)
 			var fov := lerpf(42.0, 34.0, ease_u)
 			var shake_amp := lerpf(0.015, 0.085, ease_u * ease_u)
-			_drive_camera_at(_center_origin, _gate_forward, dist, cam_h, lerpf(-6.0, 0.0, ease_u), body_h + 0.25, fov, shake_amp)
+			_drive_camera_at(_center_origin, _gate_forward, dist, cam_h, lerpf(-6.0, 0.0, ease_u), body_h + 0.25, fov, shake_amp, delta)
 			_update_coil_rings(u)
 			_light.show()
 			_light.light_energy = lerpf(0.7, 2.0, ease_u)
@@ -478,7 +514,7 @@ func _process(delta: float) -> void:
 			var cam_h := lerpf(body_h + 0.25, body_h + 1.10, kick_out)
 			var fov := lerpf(34.0, 52.0, kick_out) - settle * 4.5
 			var shock_shake := (1.0 - clampf(_stage_time / 0.48, 0.0, 1.0)) * 0.24
-			_drive_camera_at(_center_origin, _gate_forward, dist, cam_h, lerpf(0.0, 16.0, smoothstep(0.0, 1.0, u)), body_h + 0.20, fov, shock_shake)
+			_drive_camera_at(_center_origin, _gate_forward, dist, cam_h, lerpf(0.0, 16.0, smoothstep(0.0, 1.0, u)), body_h + 0.20, fov, shock_shake, delta)
 
 			var flash := maxf(0.0, 1.0 - _stage_time / 0.36)
 			_p3_mat.set_shader_parameter(&"ignite_flash", flash * flash)
@@ -547,14 +583,36 @@ func _enter_pan_to_center() -> void:
 	_reform_flash_done = false
 	var body_h := _live_body_height()
 	_pan_from_focus = _old_origin + Vector3.UP * (body_h + 0.20)
-	_pan_from_eye = _old_origin + _cam_offset_for(_old_forward, 6.6, body_h + 0.55, -8.0)
+	if framing != null and framing.is_processing():
+		_pan_from_eye = framing.camera.global_position
+	else:
+		_pan_from_eye = CutsceneCameraWallGuard.clamp_eye_to_walls(
+			get_world_3d(),
+			_old_origin,
+			_old_origin + _cam_offset_for(_old_view_forward, 6.6, body_h + 0.55, -8.0),
+			_pan_from_focus,
+			_wall_exclude,
+			2.8,
+			0.70,
+			_wall_ray
+		)
 	_pan_to_focus = _center_origin + Vector3.UP * (body_h + 0.20)
-	_pan_to_eye = _center_origin + _cam_offset_for(_gate_forward, 6.6, body_h + 0.50, 14.0)
+	_pan_to_eye = CutsceneCameraWallGuard.clamp_eye_to_walls(
+		get_world_3d(),
+		_center_origin,
+		_center_origin + _cam_offset_for(_gate_forward, 6.6, body_h + 0.50, 14.0),
+		_pan_to_focus,
+		_wall_exclude,
+		2.8,
+		0.70,
+		_wall_ray
+	)
 
 
 func _enter_fire_reform() -> void:
 	_stage = Stage.FIRE_REFORM
 	_stage_time = 0.0
+	_orbit_cam_state.clear()
 	if phase_two:
 		phase_two.set_p2_meshes_visible(true)
 		phase_two.set_axe_hidden(false)
@@ -627,24 +685,49 @@ func _on_cutscene_finished() -> void:
 	finished.emit()
 
 
-func _drive_camera_at(focus: Vector3, forward_dir: Vector3, dist: float, cam_height: float, orbit_deg: float, look_h: float, fov: float, shake_amp: float) -> void:
+func _drive_camera_at(focus: Vector3, forward_dir: Vector3, dist: float, cam_height: float, orbit_deg: float, look_h: float, fov: float, shake_amp: float, delta: float = 0.016) -> void:
 	if framing == null or not framing.is_processing():
 		return
 	var offset := _cam_offset_for(forward_dir, dist, cam_height, orbit_deg)
+	var look_point := focus + Vector3.UP * look_h
+	var safe_eye := CutsceneCameraWallGuard.clamp_orbit_eye_smoothed(
+		get_world_3d(),
+		focus,
+		focus + offset,
+		look_point,
+		_orbit_cam_state,
+		delta,
+		_wall_exclude,
+		2.8,
+		0.70,
+		_wall_ray
+	)
 	var shake := Vector3.ZERO
 	if shake_amp > 0.0005:
 		var t := Time.get_ticks_msec() * 0.001
 		shake = Vector3(sin(t * 59.0), cos(t * 67.0) * 0.85, sin(t * 47.0)) * shake_amp
-	var eye := focus + offset + shake
-	framing.camera.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(focus + Vector3.UP * look_h + shake * 0.35, Vector3.UP)
+	var eye := safe_eye + shake
+	framing.camera.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(look_point + shake * 0.35, Vector3.UP)
 	framing.camera.fov = fov
 
 
 func _drive_pan_camera(progress: float, fov: float) -> void:
 	if framing == null or not framing.is_processing():
 		return
-	var eye := _pan_from_eye.lerp(_pan_to_eye, progress)
 	var focus := _pan_from_focus.lerp(_pan_to_focus, progress)
+	var eye := _pan_from_eye.lerp(_pan_to_eye, progress)
+	var boss := get_parent() as Node3D
+	var clamp_origin := boss.get_global_transform_interpolated().origin if boss != null else (focus - Vector3.UP * 2.0)
+	eye = CutsceneCameraWallGuard.clamp_eye_to_walls(
+		get_world_3d(),
+		clamp_origin,
+		eye,
+		focus,
+		_wall_exclude,
+		2.8,
+		0.70,
+		_wall_ray
+	)
 	framing.camera.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(focus, Vector3.UP)
 	framing.camera.fov = fov
 

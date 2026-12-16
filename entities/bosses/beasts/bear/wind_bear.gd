@@ -98,32 +98,17 @@ func resolve_viewer_player() -> Player:
 func compute_clear_camera_offset(base_offset: Vector3, look_height: float) -> Vector3:
 	var forward := forward_flat()
 	var right := Vector3.UP.cross(forward).normalized()
-	var look_origin := global_position + Vector3.UP * look_height
-	var space := get_world_3d().direct_space_state if is_inside_tree() else null
-
-	var best_offset := right * base_offset.x + Vector3.UP * base_offset.y + forward * base_offset.z
-	if space == null:
-		return best_offset
-
-	var candidates: Array[Vector3] = [
-		right * base_offset.x + Vector3.UP * base_offset.y + forward * base_offset.z,
-		-right * base_offset.x + Vector3.UP * base_offset.y + forward * base_offset.z,
-		Vector3.UP * (base_offset.y + 1.2) + forward * base_offset.z,
-	]
-	var best_clearance := -1.0
-	for cand: Vector3 in candidates:
-		var query := PhysicsRayQueryParameters3D.create(look_origin, global_position + cand, 1)
-		query.exclude = [get_rid()]
-		var hit := space.intersect_ray(query)
-		if hit.is_empty():
-			return cand
-		var hit_dist := look_origin.distance_to(hit["position"])
-		if hit_dist > best_clearance:
-			best_clearance = hit_dist
-			var dir := (global_position + cand - look_origin).normalized()
-			var safe_pos := look_origin + dir * maxf(hit_dist - 0.65, 2.4)
-			best_offset = safe_pos - global_position
-	return best_offset
+	var desired := right * base_offset.x + Vector3.UP * base_offset.y + forward * base_offset.z
+	return CutsceneCameraWallGuard.resolve_clear_shot_offset(
+		get_world_3d() if is_inside_tree() else null,
+		global_position,
+		desired,
+		look_height,
+		7.0,
+		[get_rid()],
+		2.4,
+		0.65
+	)
 
 
 func get_lab_moves() -> Array[Dictionary]:
