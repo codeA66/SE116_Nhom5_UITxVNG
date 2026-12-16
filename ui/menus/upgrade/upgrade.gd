@@ -38,6 +38,14 @@ const RING_POINTS: int = 48
 ## Giao dịch bị GameState từ chối giữa chừng (số dư đổi, đang lưu...)
 @export_multiline var failed_line: String = "Lò chưa nhận. Thử lại một lần nữa."
 
+@export_group("Âm thanh")
+@export var sound_open: AudioStream = preload("res://assets/audio/sfx/system/ui_overlay/ui_inventory_open.ogg")
+@export var sound_close: AudioStream = preload("res://assets/audio/sfx/system/ui_overlay/ui_inventory_close.ogg")
+@export var sound_hover: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_hover.ogg")
+@export var sound_select: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_tab_switch.ogg")
+@export var sound_hold_start: AudioStream = preload("res://assets/audio/sfx/system/ui_settings/ui_choose_option.ogg")
+@export var sound_refusal: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_error_locked.ogg")
+
 var _skin: UiSkin
 var _left_origin: float
 var _right_origin: float
@@ -59,6 +67,8 @@ var _hold_progress: float = 0.0
 var _footer_prefixes: Array[Label] = []
 var _footer_keys: Array[KeyGlyph] = []
 var _footer_labels: Array[Label] = []
+var _ui_sfx: AudioStreamPlayer
+var _suppress_select_sfx: bool = false
 
 @onready var _frame: Control = $Frame
 @onready var _list: InkPanel = $Frame/List
@@ -92,15 +102,25 @@ var _footer_labels: Array[Label] = []
 
 func _ready() -> void:
 	_apply_style()
+	_ui_sfx = AudioStreamPlayer.new()
+	_ui_sfx.name = "UiSfx"
+	_ui_sfx.bus = &"SFX"
+	_ui_sfx.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_ui_sfx)
 	for data: UpgradeData in GameState.get_upgrades():
 		var row: UpgradeRow = ROW.instantiate() as UpgradeRow
 		_rows_box.add_child(row)
 		row.setup(data, style)
 		row.selected.connect(_select)
+		row.mouse_entered.connect(_on_row_hover.bind(row))
 		_rows.append(row)
 	_close.pressed.connect(close)
+	_close.mouse_entered.connect(_on_button_hover)
 	_buy.button_down.connect(_begin_hold)
 	_buy.button_up.connect(_end_hold)
+	_buy.mouse_entered.connect(func() -> void:
+		if visible and not _buy.disabled:
+			_play_ui_sfx(sound_hover))
 	_hold_ring.draw.connect(_draw_hold_ring)
 	GameState.currency_changed.connect(_on_currency_changed)
 	GameState.upgrade_changed.connect(_on_upgrade_changed)
@@ -178,14 +198,18 @@ func open(player: Player, allow_locked_controls: bool = false) -> bool:
 		_selected = _rows[0].data
 	_refresh_hints()
 	_refresh()
+	_suppress_select_sfx = true
 	_focus_selected()
+	_suppress_select_sfx = false
 	_open_paper()
+	_play_ui_sfx(sound_open)
 	return true
 
 
 func close() -> void:
 	if not visible:
 		return
+	_play_ui_sfx(sound_close)
 	hide()
 	_stop_motion()
 	set_process_input(false)
@@ -287,6 +311,7 @@ func _set_drift(distance: float) -> void:
 
 
 func _play_refusal() -> void:
+	_play_ui_sfx(sound_refusal)
 	_flavor.hide()
 	_status.show()
 	if _refusal:
@@ -316,6 +341,7 @@ func _begin_hold() -> void:
 	_status.hide()
 	_flavor.visible = not _flavor.text.is_empty()
 	_holding = true
+	_play_ui_sfx(sound_hold_start)
 	set_process(true)
 
 
@@ -541,6 +567,8 @@ func _key_label(action: StringName) -> String:
 func _select(data: UpgradeData) -> void:
 	if data == _selected:
 		return
+	if visible and not _suppress_select_sfx:
+		_play_ui_sfx(sound_select)
 	_cancel_hold()
 	_clear_purchase_feedback()
 	_selected = data
@@ -634,3 +662,20 @@ func _on_currency_changed(id: StringName, _total: int) -> void:
 func _on_upgrade_changed(_data: UpgradeData, _level: int) -> void:
 	# Đợi GameState nhả khoá giao dịch trước khi cập nhật nút mua.
 	_refresh.call_deferred()
+
+
+func _on_row_hover(row: UpgradeRow) -> void:
+	if visible and is_instance_valid(row) and row.data != _selected:
+		_play_ui_sfx(sound_hover)
+
+
+func _on_button_hover() -> void:
+	if visible:
+		_play_ui_sfx(sound_hover)
+
+
+func _play_ui_sfx(stream: AudioStream) -> void:
+	if _ui_sfx == null or stream == null:
+		return
+	_ui_sfx.stream = stream
+	_ui_sfx.play()

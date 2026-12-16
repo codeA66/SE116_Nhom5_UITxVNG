@@ -320,6 +320,8 @@ func _step_rift_wait(delta: float) -> void:
 func _begin_eruption() -> void:
 	_phase = Phase.ERUPTING
 	_timer = 0.0
+	if is_instance_valid(_boss) and _boss is FrostguardJarl:
+		(_boss as FrostguardJarl).play_sfx_at(&"ice_spikes_erupt", _origin + _dir * (_traveled * 0.5), 0.0, 0.0, 0.0, true)
 	if is_instance_valid(_charge_mist):
 		_charge_mist.emitting = false
 	_rift_mat.set_shader_parameter(&"warning_progress", 1.0)

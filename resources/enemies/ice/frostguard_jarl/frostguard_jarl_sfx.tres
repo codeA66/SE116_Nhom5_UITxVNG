@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="ActionSfxSet" format=3]
+
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/core/footstep_heavy.ogg" id="2_footstep"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/core/weapon_conjure.ogg" id="3_conjure"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/core/weapon_shatter.ogg" id="4_shatter"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/core/death_collapse.ogg" id="5_death"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/throne/throne_stand.ogg" id="6_throne_stand"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/throne/throne_leap.ogg" id="7_throne_leap"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/throne/throne_impact.ogg" id="8_throne_impact"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/daggers/slash_1h_wave.ogg" id="9_slash_1h"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/daggers/ice_spikes_erupt.ogg" id="10_spikes_erupt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/daggers/dagger_throw.ogg" id="11_dagger_throw"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/daggers/dagger_recall.ogg" id="12_dagger_recall"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/daggers/dual_x_slash.ogg" id="13_dual_x"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/daggers/xrift_bolt_fire.ogg" id="14_xrift_bolt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/axe/sky_cleave_2h.ogg" id="15_sky_cleave"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/axe/slam_2h_impact.ogg" id="16_slam_2h"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/axe/fissure_crawl.ogg" id="17_fissure"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/shield/shield_block_hit.ogg" id="18_shield_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/shield/shield_counter_fan.ogg" id="19_shield_fan"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/shield/shield_charge.ogg" id="20_shield_charge"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/shield/shield_fire_break.ogg" id="21_shield_break"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/phase_2/transform/p2_flex_charge.ogg" id="22_p2_flex"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/phase_2/transform/p2_transform_burst.ogg" id="23_p2_burst"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/phase_2/transform/p2_blink_shatter.ogg" id="24_p2_shatter"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ice/frostguard_jarl/phase_2/transform/p2_blink_reform.ogg" id="25_p2_reform"]
+
+[resource]
+script = ExtResource("1_set")
+streams = Dictionary[StringName, AudioStream]({
+&"dagger_recall": ExtResource("12_dagger_recall"),
+&"dagger_throw": ExtResource("11_dagger_throw"),
+&"death_collapse": ExtResource("5_death"),
+&"dual_x_slash": ExtResource("13_dual_x"),
+&"fissure_crawl": ExtResource("17_fissure"),
+&"footstep_heavy": ExtResource("2_footstep"),
+&"ice_spikes_erupt": ExtResource("10_spikes_erupt"),
+&"p2_blink_reform": ExtResource("25_p2_reform"),
+&"p2_blink_shatter": ExtResource("24_p2_shatter"),
+&"p2_flex_charge": ExtResource("22_p2_flex"),
+&"p2_transform_burst": ExtResource("23_p2_burst"),
+&"shield_block_hit": ExtResource("18_shield_hit"),
+&"shield_charge": ExtResource("20_shield_charge"),
+&"shield_counter_fan": ExtResource("19_shield_fan"),
+&"shield_fire_break": ExtResource("21_shield_break"),
+&"sky_cleave_2h": ExtResource("15_sky_cleave"),
+&"slam_2h_impact": ExtResource("16_slam_2h"),
+&"slash_1h_wave": ExtResource("9_slash_1h"),
+&"throne_impact": ExtResource("8_throne_impact"),
+&"throne_leap": ExtResource("7_throne_leap"),
+&"throne_stand": ExtResource("6_throne_stand"),
+&"weapon_conjure": ExtResource("3_conjure"),
+&"weapon_shatter": ExtResource("4_shatter"),
+&"xrift_bolt_fire": ExtResource("14_xrift_bolt")
+})
+volume_db = 2.0
+event_volumes_db = Dictionary[StringName, float]({
+&"dagger_recall": 0.5,
+&"dagger_throw": 0.5,
+&"death_collapse": 1.5,
+&"dual_x_slash": 1.0,
+&"fissure_crawl": -2.0,
+&"footstep_heavy": -3.5,
+&"ice_spikes_erupt": 1.0,
+&"p2_blink_reform": 1.0,
+&"p2_blink_shatter": 0.5,
+&"p2_flex_charge": 0.5,
+&"p2_transform_burst": 2.5,
+&"shield_block_hit": 0.5,
+&"shield_charge": 0.5,
+&"shield_counter_fan": 1.5,
+&"shield_fire_break": 1.0,
+&"sky_cleave_2h": 2.0,
+&"slam_2h_impact": 2.0,
+&"slash_1h_wave": 0.5,
+&"throne_impact": 2.0,
+&"throne_leap": 0.5,
+&"throne_stand": 1.0,
+&"weapon_conjure": -1.0,
+&"weapon_shatter": 0.5,
+&"xrift_bolt_fire": -2.0
+})
+pitch_variation = 0.05

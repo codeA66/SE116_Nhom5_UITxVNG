@@ -2,6 +2,10 @@ class_name FrostguardJarlVfx
 extends Node3D
 ## Quản lý shader băng phép, 4 thế vũ khí băng gắn socket tay và pose xương tùy biến cho Frostguard Jarl.
 
+signal body_dissolve_changed(active: bool)
+signal weapon_conjured(mode: WeaponMode)
+signal weapon_shattered(mode: WeaponMode)
+
 enum WeaponMode {
 	NONE,
 	ICE_DAGGER_1H,
@@ -382,6 +386,7 @@ func set_body_dissolve(progress: float, boss_origin_y: float) -> void:
 		_dissolve_active = true
 		_dissolve_saved_mats.clear()
 		_apply_dissolve_to_all_meshes()
+		body_dissolve_changed.emit(true)
 	for mat: ShaderMaterial in [_dissolve_armor_mat, _dissolve_fur_mat, _dissolve_tabard_mat, _dissolve_eye_mat]:
 		if mat != null:
 			mat.set_shader_parameter(&"dissolve_progress", p)
@@ -397,6 +402,7 @@ func clear_body_dissolve() -> void:
 		if is_instance_valid(mi):
 			mi.material_override = _dissolve_saved_mats[mi]
 	_dissolve_saved_mats.clear()
+	body_dissolve_changed.emit(false)
 
 
 ## Chụp tức thời tư thế hiện tại thành tượng dư ảnh pha lê băng bằng Object Pool (< 0.03ms CPU, không stall GPU).
@@ -725,6 +731,8 @@ func set_weapon_mode(mode: WeaponMode, animate_conjure: bool = false, custom_dur
 ## Kết tinh vũ khí từ các mảnh băng xoáy tụ trong tay khi gồng anticipation.
 func begin_conjure(mode: WeaponMode, duration: float, ice_fx: JarlIceFx = null, shard_count: int = 16) -> void:
 	set_weapon_mode(mode, true, duration)
+	if mode != WeaponMode.NONE:
+		weapon_conjured.emit(mode)
 	if ice_fx == null:
 		return
 	if mode == WeaponMode.ICE_SHIELD:
@@ -754,7 +762,10 @@ func shatter_weapon(ice_fx: JarlIceFx = null, shard_count: int = 16, spread_spee
 	elif _current_mode == WeaponMode.ICE_AXE and _axe_right != null and _axe_right.visible:
 		burst_positions.append(_axe_right.global_position)
 
+	var shattered_mode := _current_mode
 	set_weapon_mode(WeaponMode.NONE, false)
+	if not burst_positions.is_empty() and shattered_mode != WeaponMode.NONE:
+		weapon_shattered.emit(shattered_mode)
 	if ice_fx != null:
 		for pos: Vector3 in burst_positions:
 			ice_fx.spawn_shatter_burst(pos, shard_count, spread_speed, 1.0)

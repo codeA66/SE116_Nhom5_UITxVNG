@@ -99,6 +99,8 @@ func enter(_previous: StringName) -> void:
 
 func exit() -> void:
 	_abort_charge_visuals()
+	if is_instance_valid(_jarl):
+		_jarl.stop_sfx(&"shield_charge")
 	if _anim != null:
 		_anim.speed_scale = 1.0
 	if is_instance_valid(_jarl) and _jarl.vfx != null:
@@ -163,11 +165,13 @@ func on_blocked_physical(info: DamageInfo) -> void:
 			away = _jarl.get_facing_direction()
 		ForcedImpulse.push(shooter, away.normalized() * d.block_melee_knockback)
 	if _phase == Phase.BLOCKING:
+		_jarl.play_sfx_at(&"shield_block_hit", _jarl.vfx.get_shield_world_pos(), 0.0, 0.0, 0.08, true)
 		_jarl.play_action(CLIP_HIT, 1.0, 0.04)
 		_hit_react_left = _anim.get_animation(CLIP_HIT).length if _anim.has_animation(CLIP_HIT) else 0.55
 		_queue_counter_volley(d)
 	else:
 		# Đang gồng hoặc đang lao Húc Khiên: vẫn chặn hoàn toàn 0 sát thương & nhá sóng chặn, không ngắt cú lao.
+		_jarl.play_sfx_at(&"shield_block_hit", _jarl.vfx.get_shield_world_pos(), 0.0, 0.0, 0.08, true)
 		_jarl.ice_fx.spawn_shockwave_ring(_jarl.vfx.get_shield_world_pos(), 0.25, 1.4, 0.22)
 
 
@@ -176,6 +180,7 @@ func on_arrow_blocked(hit_pos: Vector3) -> void:
 	if not _is_shield_protected_phase():
 		return
 	var d := _jarl.phase1_data
+	_jarl.play_sfx_at(&"shield_block_hit", hit_pos, 0.0, 0.0, 0.08, true)
 	_jarl.ice_fx.spawn_shockwave_ring(hit_pos, 0.2, 1.2, 0.25)
 	if _phase == Phase.BLOCKING:
 		_jarl.play_action(CLIP_HIT, 1.0, 0.04)
@@ -187,6 +192,7 @@ func on_arrow_blocked(hit_pos: Vector3) -> void:
 func on_element_nullified(pos: Vector3) -> void:
 	if not _is_shield_protected_phase():
 		return
+	_jarl.play_sfx_at(&"shield_block_hit", pos, -2.5, 0.12, 0.08, true)
 	_jarl.ice_fx.spawn_wind_ice_dissipate(pos)
 
 
@@ -197,6 +203,8 @@ func on_fire_break() -> void:
 	if not _is_shield_protected_phase():
 		return
 	var d := _jarl.phase1_data
+	_jarl.stop_sfx(&"shield_charge")
+	_jarl.play_sfx_at(&"shield_fire_break", _jarl.vfx.get_shield_world_pos(), 0.0, 0.0, 0.0, false)
 	_pending_volley_left = -1.0
 	_attack_fired = false
 	_abort_charge_visuals()
@@ -348,6 +356,7 @@ func _queue_counter_volley(d: FrostguardJarlPhase1Data) -> void:
 
 func _fire_10_shards(d: FrostguardJarlPhase1Data) -> void:
 	var origin := _jarl.global_position + _jarl.get_facing_direction() * 1.45 + Vector3.UP * 1.35
+	_jarl.play_sfx_at(&"shield_counter_fan", origin, 0.0, 0.0, 0.0, true)
 	_jarl.ice_fx.spawn_shard_fan(
 		_jarl, origin, _jarl.get_facing_direction(),
 		d.block_shard_count, d.block_shard_fan_angle_deg,
@@ -432,6 +441,7 @@ func _begin_charge_dash(d: FrostguardJarlPhase1Data) -> void:
 	_jarl.face_instantly(_charge_dir)
 	_jarl.play_action(CLIP_RUN, 1.0, 0.12)
 	_anim.speed_scale = 1.75
+	_jarl.play_sfx(&"shield_charge", 0.0, 0.0, 0.0, false)
 	_jarl.vfx.set_weapon_glow_boost(2.6)
 	_charge_fx.set_charge_ram_active(true, _jarl.global_position, _charge_dir, d.shield_charge_width)
 	var host: Node = _jarl.get_parent() if _jarl.get_parent() != null else self
@@ -496,6 +506,8 @@ func _begin_charge_wall_bounce(hit_pos: Vector3, hit_normal: Vector3, d: Frostgu
 	_jarl.velocity.z = _bounce_vel.z
 
 	_anim.speed_scale = 1.0
+	_jarl.stop_sfx(&"shield_charge")
+	_jarl.play_sfx_at(&"slam_2h_impact", hit_pos, -2.0, 0.12, 0.0, true)
 	_jarl.play_action(CLIP_HIT, 1.0, 0.04)
 	_charge_fx.spawn_wall_crash(_jarl.ice_fx, hit_pos, bounce_dir, d.shatter_shard_count, d.shatter_spread_speed, d.shield_charge_screen_shake)
 

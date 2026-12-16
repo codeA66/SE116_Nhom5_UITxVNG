@@ -489,6 +489,8 @@ func _step_dash(delta: float) -> void:
 
 func _trigger_wall_explosion(impact_pos: Vector3, wall_normal: Vector3) -> void:
 	_exploded_at_wall = true
+	if is_instance_valid(_boss) and _boss is FrostguardJarl:
+		(_boss as FrostguardJarl).play_sfx_at(&"throne_impact", impact_pos, -1.5, 0.08, 0.0, true)
 	var out_n := wall_normal.normalized() if wall_normal.length_squared() > 0.001 else -_dash_dir
 	var aoe_r := _explosion_radius_override if _explosion_radius_override > 0.0 else maxf(_data.xr_explosion_aoe_radius, 1.2)
 	var exp_dmg := _explosion_damage_override if _explosion_damage_override > 0 else _data.xr_explosion_damage
@@ -592,6 +594,8 @@ func _fire_ice_barrage_step() -> void:
 		base_dir = base_dir.normalized()
 
 	var muzzle := _rift_pos + _facing_dir * 0.32
+	if is_instance_valid(_boss) and _boss is FrostguardJarl:
+		(_boss as FrostguardJarl).play_sfx_at(&"xrift_bolt_fire", muzzle, 0.0, 0.0, 0.08, true)
 	if _data.xr_fire_mode == FrostguardJarlPhase1Data.XRiftFireMode.BURST_VOLLEY:
 		var count := maxi(_data.xr_volley_count, 1)
 		var half_rad := deg_to_rad(clampf(_data.xr_volley_spread_deg, 0.0, 140.0)) * 0.5

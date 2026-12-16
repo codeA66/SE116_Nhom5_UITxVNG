@@ -96,6 +96,7 @@ func _throw_dagger() -> void:
 	_jarl.vfx.set_right_dagger_in_hand_visible(false)
 
 	var origin := _jarl.vfx.get_right_hand_world_pos()
+	_jarl.play_sfx_at(&"dagger_throw", origin, 0.0, 0.0, 0.0, true)
 	var dir := _jarl.get_facing_direction()
 	if _jarl.has_target():
 		var aim := (_jarl.target.global_position - origin).slide(Vector3.UP)

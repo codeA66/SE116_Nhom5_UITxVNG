@@ -74,6 +74,7 @@ func enter(_previous: StringName) -> void:
 		anim.play(DEATH_CLIP, 0.14)
 		_clip_len = maxf(clip.length, 0.8)
 
+	_jarl.play_sfx(&"death_collapse", 0.0, 0.0, 0.0, false)
 	HitStop.begin_cinematic(self, DEATH_TIME_SCALE)
 	_start_death_zoom()
 

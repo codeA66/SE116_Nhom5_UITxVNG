@@ -45,6 +45,12 @@
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/attack/wild_skill_attack.gd" id="skill_attack"]
 [ext_resource type="Resource" path="res://resources/enemies/loot/drop_large.tres" id="jade_loot_large"]
 [ext_resource type="Resource" path="res://resources/ui/intro/boss_titles/ice/bjornfrost.tres" id="title_res"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/boss_music/boss_music_component.gd" id="boss_music_script"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/ice/frostguard_jarl_music.tres" id="boss_music_set"]
+[ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_cracks_component.gd" id="cracks_comp"]
+[ext_resource type="Resource" path="res://resources/feedback/boss_damage_cracks/frostguard_jarl_cracks.tres" id="cracks_profile"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="action_sfx_script"]
+[ext_resource type="Resource" path="res://resources/enemies/ice/frostguard_jarl/frostguard_jarl_sfx.tres" id="jarl_sfx_set"]
 
 [sub_resource type="CapsuleShape3D" id="Body"]
 resource_local_to_scene = true
@@ -205,3 +211,19 @@ once_id = &"frostguard_jarl.loot"
 data = SubResource("DeathView")
 focus_target = NodePath("..")
 manual_only = true
+
+[node name="BossMusicComponent" type="Node" parent="."]
+script = ExtResource("boss_music_script")
+music_set = ExtResource("boss_music_set")
+
+[node name="BossDamageCracks" type="Node" parent="."]
+script = ExtResource("cracks_comp")
+profile = ExtResource("cracks_profile")
+
+[node name="ActionSfx" type="Node3D" parent="."]
+script = ExtResource("action_sfx_script")
+sfx = ExtResource("jarl_sfx_set")
+voices = 8
+unit_size = 28.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0

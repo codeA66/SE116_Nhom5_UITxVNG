@@ -67,6 +67,7 @@ func _launch_slash() -> void:
 	var d := _jarl.phase1_data
 	_anim.speed_scale = d.slash_strike_speed
 	_jarl.vfx.set_weapon_glow_boost(0.4)
+	_jarl.play_sfx(&"slash_1h_wave", 0.0, 0.0, 0.0, true)
 	_jarl.ice_fx.spawn_swing_smear(_jarl, 0.24, 3.25, 2.45)
 	var dir := _jarl.get_facing_direction()
 	var origin := _jarl.global_position + dir * 1.4

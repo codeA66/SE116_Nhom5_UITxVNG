@@ -79,4 +79,5 @@ func _rip_open_x_rift() -> void:
 
 	var dir := _jarl.get_facing_direction()
 	var spawn_pos := _jarl.global_position + dir * maxf(d.xr_spawn_forward_offset, 1.0) + Vector3.UP * maxf(d.xr_hover_height, 0.9)
+	_jarl.play_sfx_at(&"dual_x_slash", spawn_pos, 0.0, 0.0, 0.0, true)
 	_jarl.ice_fx.spawn_x_rift(_jarl, d, spawn_pos, dir)

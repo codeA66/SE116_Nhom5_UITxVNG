@@ -283,6 +283,7 @@ func _enter_shatter_dissolve() -> void:
 		_anim.pause()
 	# Gỡ hit-flash overlay nếu vừa dính nhát đánh thứ 3 để shader tan vỡ hiển thị sạch 100%, không chồng dư ảnh lên thân đang vỡ.
 	_jarl.clear_hit_flash_overlay()
+	_jarl.play_sfx_at(&"p2_blink_shatter", _vanish_origin_pos, 0.0, 0.0, 0.0, true)
 	if _jarl.vfx != null:
 		_jarl.vfx.set_body_dissolve(0.01, _jarl.global_position.y)
 
@@ -374,6 +375,7 @@ func _tick_seal_telegraph() -> void:
 
 func _enter_reform_crystallize() -> void:
 	_jarl.face_target_instantly()
+	_jarl.play_sfx_at(&"p2_blink_reform", _blink_target_pos, 0.0, 0.0, 0.0, true)
 	# Nếu đã có đòn tấn công Phase 2 kế tiếp (chiến đấu thật hoặc test Menu O chiêu Phase 2):
 	# bàn giao NGAY LẬP TỨC sang state tấn công để animation windup + kết tinh vũ khí chạy SONG SONG mượt tuyệt đối trong lúc thân gấu tái kết tinh từ ấn cổ tự!
 	var next_st := _next_attack_state
