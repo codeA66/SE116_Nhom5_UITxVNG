@@ -4,6 +4,8 @@ extends Node
 ## Chạy: godot --headless --path . res://tests/levels/zone_3_ice/test_walkthrough.tscn
 
 const TIER_3: String = "res://levels/zone_3_ice/tier_3/tier_3.tscn"
+const BOSS_ARENA: String = "res://levels/zone_3_ice/boss_arenas/frostguard_jarl_arena/frostguard_jarl_arena.tscn"
+const HUB_SCENE: String = "res://levels/temple_center/hub/hub.tscn"
 
 var _fails: int = 0
 
@@ -19,6 +21,7 @@ func _ready() -> void:
 func _run() -> void:
 	GameState.replace_progress(PlayerProgress.new())
 	await _walk_tier_3()
+	await _check_boss_arena()
 	print("RESULT fails=%d" % _fails)
 	get_tree().quit(0 if _fails == 0 else 1)
 
@@ -48,9 +51,29 @@ func _walk_tier_3() -> void:
 	_check(gate.is_open, "T3: sau EncounterKey cổng GateTier3Exit mở ra")
 	_check(not (await _is_blocked_north(p, gate.global_position + Vector3(0.0, 0.1, 1.5))), "T3: đi xuyên qua cổng đã mở tới PortalTier3Exit không bị kẹt")
 
+	await _touch_checkpoint(p, zone, "CheckpointBossGate", &"zone_3_ice.t3.cp_boss_gate", "T3")
+
 	var portal: Portal = zone.get_node("PortalTier3Exit") as Portal
-	_check(portal != null and portal.target_zone == "", "T3: PortalTier3Exit sẵn sàng chờ nối phòng boss")
+	_check(portal != null and portal.target_zone == BOSS_ARENA and portal.target_portal_id == &"jarl_arena_entry", "T3: PortalTier3Exit nối sang phòng boss Frostguard Jarl")
 	await _unload_tier(zone)
+
+
+func _check_boss_arena() -> void:
+	GameState.replace_progress(PlayerProgress.new())
+	var arena: Node3D = await _load_tier(BOSS_ARENA)
+	if arena == null:
+		return
+	var p: Player = arena.get_node_or_null("Player") as Player
+	_check(p != null and p.global_position.y >= -0.05 and p.global_position.y < 0.5, "BossArena: player xuất hiện đúng mặt sàn (y=%.2f)" % (p.global_position.y if p else -99.0))
+	var fight: BossFight = arena.get_node_or_null("BossFight") as BossFight
+	_check(fight != null and fight.persistent_id == &"zone.ice.cleared" and fight.skip_offer == null, "BossArena: BossFight gắn cờ zone.ice.cleared và không có BossSkipOffer")
+	var return_reveal: FlagReveal = arena.get_node_or_null("ReturnPortal") as FlagReveal
+	_check(return_reveal != null and not return_reveal.is_revealed(), "BossArena: cổng về Hub ẩn trước khi hạ boss")
+	GameState.set_flag(&"zone.ice.cleared")
+	await _f(2)
+	var return_portal: Portal = return_reveal.get_node_or_null("Portal") as Portal if return_reveal != null else null
+	_check(return_reveal != null and return_reveal.is_revealed() and return_portal != null and return_portal.target_zone == HUB_SCENE and return_portal.target_portal_id == &"ice_gate", "BossArena: hạ boss hiện ReturnPortal về Hub (ice_gate)")
+	await _unload_tier(arena)
 
 
 func _load_tier(path: String) -> Node3D:
