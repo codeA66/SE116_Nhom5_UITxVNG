@@ -649,6 +649,16 @@ func _on_footer_input(event: InputEvent, index: int) -> void:
 
 func _play_sound(kind: StringName) -> void:
 	var stream: AudioStream = style.get(&"sound_%s" % kind) if style else null
+	if stream == null and style != null and (kind == &"charm_equip" or kind == &"charm_unequip"):
+		stream = style.sound_confirm
 	if stream:
 		_sound.stream = stream
+		if kind == &"move":
+			_sound.pitch_scale = randf_range(0.94, 1.06)
+		elif kind == &"page":
+			_sound.pitch_scale = randf_range(0.95, 1.05)
+		elif kind in [&"confirm", &"charm_equip", &"charm_unequip"]:
+			_sound.pitch_scale = randf_range(0.96, 1.04)
+		else:
+			_sound.pitch_scale = 1.0
 		_sound.play()

@@ -458,4 +458,8 @@ func _play(player: AudioStreamPlayer, stream: AudioStream) -> void:
 	if stream == null:
 		return
 	player.stream = stream
+	if player == _blip:
+		player.pitch_scale = randf_range(0.90, 1.10)
+	else:
+		player.pitch_scale = 1.0
 	player.play()

@@ -64,6 +64,12 @@ func play_sfx(kind: Sfx) -> void:
 	var player: AudioStreamPlayer = _sfx.get(kind)
 	# Chưa có file âm thanh thì bỏ qua (chỗ cắm sẵn trong scene)
 	if player and player.stream:
+		if kind == Sfx.MOVE:
+			player.pitch_scale = randf_range(0.94, 1.06)
+		elif kind == Sfx.CONFIRM:
+			player.pitch_scale = randf_range(0.96, 1.04)
+		else:
+			player.pitch_scale = 1.0
 		player.play()
 
 

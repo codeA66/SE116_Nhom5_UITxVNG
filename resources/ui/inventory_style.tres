@@ -1,6 +1,15 @@
 [gd_resource type="Resource" script_class="InventoryStyle" format=3 uid="uid://4c6vph8v1605"]
 
 [ext_resource type="Script" uid="uid://cv3800f8odval" path="res://ui/menus/inventory/inventory_style.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/ui/skins/ink.tres" id="2_kahc1"]
+[ext_resource type="AudioStream" uid="uid://bot0wtmpk1qgk" path="res://assets/audio/sfx/system/ui_overlay/ui_inventory_open.ogg" id="3_open"]
+[ext_resource type="AudioStream" uid="uid://ch11axp1ff4hq" path="res://assets/audio/sfx/system/ui_overlay/ui_inventory_close.ogg" id="4_close"]
+[ext_resource type="AudioStream" uid="uid://ckdkuttncokhj" path="res://assets/audio/sfx/system/ui_core/ui_hover.ogg" id="5_move"]
+[ext_resource type="AudioStream" uid="uid://cyuuxlniro11t" path="res://assets/audio/sfx/system/ui_core/ui_click_confirm.ogg" id="6_confirm"]
+[ext_resource type="AudioStream" uid="uid://bdxa3y3kc04ps" path="res://assets/audio/sfx/system/ui_core/ui_tab_switch.ogg" id="7_page"]
+[ext_resource type="AudioStream" uid="uid://t4u7fl1b4gbm" path="res://assets/audio/sfx/system/ui_core/ui_error_locked.ogg" id="8_error"]
+[ext_resource type="AudioStream" uid="uid://bl16lgxngyh5" path="res://assets/audio/sfx/system/progression/charm_equip.ogg" id="9_equip"]
+[ext_resource type="AudioStream" uid="uid://fqkw6iwx1rx" path="res://assets/audio/sfx/system/progression/charm_unequip.ogg" id="10_unequip"]
 
 [sub_resource type="StyleBoxFlat" id="CharmPanel"]
 content_margin_left = 30.0
@@ -29,42 +38,39 @@ faint = Color(0.67451, 0.66275, 0.61961, 1)
 ornament = Color(0.9, 0.87, 0.78, 0.56)
 backdrop_dim = 0.68
 accent = Color(0.92549, 0.90196, 0.83922, 1)
-item_tile_size = Vector2(112, 112)
+backdrop_blur = 1.55
+backdrop_desaturate = 0.39
+description_embolden = 0.78
+tab_font = 24
+heading_font = 18
+key_font = 16
 element_card_size = Vector2(188, 232)
+charm_tile_size = Vector2(78, 78)
+equipped_tile_size = Vector2(96, 96)
+charm_columns = 7
+stroke_time = 0.2
+art_time = 0.28
+stamp_time = 0.36
 element_emblem_radius = 59.0
+item_count_font = 18
 weapon_tile_size = Vector2(250, 90)
 weapon_emblem_radius = 33.0
 weapon_tile_gap = 8
 weapon_group_gap = 28
-item_count_font = 18
-stroke_time = 0.2
-art_time = 0.28
-stamp_time = 0.36
-tab_font = 24
-heading_font = 18
-key_font = 16
+open_time = 0.36
+page_slide = 76.0
+page_time = 0.28
+charm_fly_time = 0.38
+charm_panel = SubResource("CharmPanel")
 charm_detail_width = 430.0
 charm_art_size = Vector2(154, 132)
 charm_section_gap = 8
 charm_tile_gap = 11
-charm_empty_width = 96.0
-charm_socket_edge = Color(0.51765, 0.49804, 0.45098, 1)
-charm_socket_fill = Color(0, 0, 0, 0.15)
-charm_preview_color = Color(0.97255, 0.9451, 0.86275, 1)
-description_embolden = 0.78
-charm_fly_time = 0.38
-backdrop_blur = 1.55
-backdrop_desaturate = 0.39
-charm_tile_size = Vector2(78, 78)
-equipped_tile_size = Vector2(96, 96)
-charm_columns = 7
-open_time = 0.36
-close_time = 0.16
-page_slide = 76.0
-page_time = 0.28
-charm_panel = SubResource("CharmPanel")
-charm_notch_radius = 7.0
 charm_notch_step = 26.0
+charm_socket_fill = Color(0, 0, 0, 0.15)
+charm_socket_edge = Color(0.51765, 0.49804, 0.45098, 1)
+charm_preview_color = Color(0.97255, 0.9451, 0.86275, 1)
+charm_empty_width = 96.0
 charm_capacity_text = "Ô KHẮC  %d / %d"
 charm_collection_text = "BỘ SƯU TẬP  %d / %d"
 charm_empty_slot_text = "Ô trống"
@@ -78,3 +84,11 @@ charm_refusal_text = "Không đủ ô khắc (còn %d, cần %d)."
 charm_equip_text = "%s  Đeo bùa"
 charm_remove_text = "%s  Tháo bùa"
 charm_equipped_text = "Đang đeo"
+sound_open = ExtResource("3_open")
+sound_close = ExtResource("4_close")
+sound_move = ExtResource("5_move")
+sound_confirm = ExtResource("6_confirm")
+sound_page = ExtResource("7_page")
+sound_error = ExtResource("8_error")
+sound_charm_equip = ExtResource("9_equip")
+sound_charm_unequip = ExtResource("10_unequip")

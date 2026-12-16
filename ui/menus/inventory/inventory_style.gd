@@ -213,6 +213,8 @@ extends Resource
 @export var sound_confirm: AudioStream
 @export var sound_page: AudioStream
 @export var sound_error: AudioStream
+@export var sound_charm_equip: AudioStream
+@export var sound_charm_unequip: AudioStream
 
 
 ## Dịch trước khi gọi. Ghi lại vị trí trong văn bản thuần ngay lúc đổi tag thành BBCode.

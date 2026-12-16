@@ -9,6 +9,12 @@ signal opened
 signal closed
 
 const MAIN_MENU: String = "res://ui/menus/main/main_menu.tscn"
+const SFX_OPEN: AudioStream = preload("res://assets/audio/sfx/system/ui_overlay/ui_pause_open.ogg")
+const SFX_CLOSE: AudioStream = preload("res://assets/audio/sfx/system/ui_overlay/ui_pause_close.ogg")
+const SFX_HOVER: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_hover.ogg")
+const SFX_CONFIRM: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_click_confirm.ogg")
+const SFX_BACK: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_cancel_back.ogg")
+const SFX_TAB: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_tab_switch.ogg")
 
 @export_group("Điều khiển")
 @export var pause_action: StringName = &"pause"
@@ -26,6 +32,7 @@ var _selection: Tween
 var _skin: UiSkin
 var _views: Dictionary[StringName, Control] = {}
 var _current_view: StringName = &""
+var _suppress_focus_until_ms: int = 0
 
 @onready var _root: Control = $Root
 @onready var _dim: ColorRect = $Root/Dim
@@ -51,6 +58,7 @@ var _current_view: StringName = &""
 @onready var _no: InkButton = $Root/Views/Confirm/Box/Buttons/No
 @onready var _yes: InkButton = $Root/Views/Confirm/Box/Buttons/Yes
 @onready var _actions: Array[InkButton] = [_resume, _settings, _tutorials, _to_title, _quit]
+@onready var _sound: AudioStreamPlayer = get_node_or_null(^"Sound") as AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -75,9 +83,15 @@ func _ready() -> void:
 	_tutorials.pressed.connect(_open_tutorials)
 	_to_title.pressed.connect(_select.bind(_to_title, _ask.bind("Về menu chính?", _go_to_title)))
 	_quit.pressed.connect(_select.bind(_quit, _ask.bind("Thoát game?", _quit_game)))
-	_settings_back.pressed.connect(_show_view.bind(&"list"))
-	_no.pressed.connect(_show_view.bind(&"list"))
+	_settings_back.pressed.connect(_on_back_pressed)
+	_no.pressed.connect(_on_back_pressed)
 	_yes.pressed.connect(_on_confirm)
+	for btn: InkButton in _actions:
+		btn.focus_entered.connect(_on_button_focused)
+	for btn: InkButton in [_settings_back, _no, _yes]:
+		btn.focus_entered.connect(_on_button_focused)
+	if _panel != null:
+		_panel.sound_requested.connect(_on_settings_sound)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -103,6 +117,7 @@ func open() -> void:
 	_root.visible = true
 	_current_view = &""
 	_animate(1.0)
+	_play_ui(SFX_OPEN)
 	_show_view(&"list")
 	opened.emit()
 
@@ -118,6 +133,7 @@ func close() -> void:
 	_root.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	get_tree().paused = false
 	_animate(0.0)
+	_play_ui(SFX_CLOSE)
 	closed.emit()
 
 
@@ -135,12 +151,14 @@ func _go_back() -> void:
 	if _current_view == &"list":
 		close()
 	else:
+		_play_ui(SFX_BACK)
 		_show_view(&"list")
 
 
 func _show_view(view: StringName) -> void:
 	if not is_open:
 		return
+	_suppress_focus_until_ms = Time.get_ticks_msec() + 80
 	_stop_motion()
 	var previous: StringName = _current_view
 	_current_view = view
@@ -182,6 +200,7 @@ func _ask(question: String, action: Callable) -> void:
 
 func _on_confirm() -> void:
 	if is_open and _current_view == &"confirm" and _confirm_action.is_valid():
+		_play_ui(SFX_CONFIRM, 0.04)
 		_confirm_action.call()
 
 
@@ -198,10 +217,33 @@ func _quit_game() -> void:
 func _open_tutorials() -> void:
 	if not is_open:
 		return
+	_play_ui(SFX_CONFIRM, 0.04)
 	var inventory: InventoryMenu = get_tree().get_first_node_in_group(InventoryMenu.GROUP) as InventoryMenu
 	close()
 	if inventory:
 		inventory.open_to_page_type(TutorialsPage)
+
+
+func _on_back_pressed() -> void:
+	_play_ui(SFX_BACK)
+	_show_view(&"list")
+
+
+func _on_button_focused() -> void:
+	if is_open and Time.get_ticks_msec() >= _suppress_focus_until_ms:
+		_play_ui(SFX_HOVER, 0.06)
+
+
+func _on_settings_sound(kind: StringName) -> void:
+	if not is_open:
+		return
+	match kind:
+		&"move":
+			_play_ui(SFX_HOVER, 0.06)
+		&"page":
+			_play_ui(SFX_TAB, 0.05)
+		&"confirm":
+			_play_ui(SFX_CONFIRM, 0.04)
 
 
 func _mark_exit() -> void:
@@ -235,6 +277,7 @@ func _resume_now() -> void:
 func _select(selected: InkButton, action: Callable) -> void:
 	if not is_open or _selection or _current_view != &"list":
 		return
+	_play_ui(SFX_CONFIRM, 0.04)
 	if _entrance:
 		_entrance.kill()
 	_list.modulate.a = 1.0
@@ -261,3 +304,11 @@ func _animate(target: float) -> void:
 	if target <= 0.0:
 		_tween.tween_property(_views[_current_view], ^"position:y", slide, fade_time)
 		_tween.chain().tween_callback(_root.hide)
+
+
+func _play_ui(stream: AudioStream, pitch_jitter: float = 0.0) -> void:
+	if _sound == null or stream == null:
+		return
+	_sound.stream = stream
+	_sound.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter) if pitch_jitter > 0.0 else 1.0
+	_sound.play()

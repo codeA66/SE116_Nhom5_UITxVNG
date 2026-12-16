@@ -23,7 +23,7 @@ enum Element { WIND = 0, FIRE = 1, ICE = 2 }
 @export_range(0.3, 2.5, 0.05) var dissolve_duration: float = 1.05
 
 @export_group("Audio")
-@export var reveal_sound: AudioStream
+@export var reveal_sound: AudioStream = preload("res://assets/audio/sfx/system/ui_overlay/ui_boss_title_reveal.ogg")
 
 
 func get_full_title() -> String:

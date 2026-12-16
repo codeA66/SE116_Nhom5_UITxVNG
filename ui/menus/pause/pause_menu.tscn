@@ -324,3 +324,7 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 26
 text = "Có"
 script = ExtResource("ink_button")
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+bus = &"SFX"
