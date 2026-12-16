@@ -424,8 +424,8 @@ extends Resource
 @export_range(0.0, 1.0, 0.02) var slam_screen_shake: float = 0.90
 ## Thời gian gấu giữ dáng cắm Đại Rìu trên sàn trước khi nổ vỡ đại rìu & đứng dậy (s).
 @export_range(0.20, 2.50, 0.05) var slam_end_hold: float = 0.78
-## Tổng số vệt nứt băng đuổi sinh ra luân phiên 2 bên Trái / Phải từ khe chẻ chính (mặc định 6).
-@export_range(0, 12, 1) var slam_fissure_count: int = 6
+## Số vệt nứt băng đuổi (đã tắt về 0 — đòn Đại Rìu chỉ giữ rãnh nứt chính & băng trồi trực tiếp từ rãnh).
+@export_range(0, 12, 1) var slam_fissure_count: int = 0
 ## Khoảng thời gian giữa mỗi lần phóng vệt nứt luân phiên Trái / Phải (mặc định 0.50s).
 @export_range(0.10, 1.50, 0.02) var slam_fissure_spawn_interval: float = 0.50
 ## Chu kỳ rời rạc để mỗi vệt nứt bẻ hướng về Player 1 lần (mặc định 1.00s, giữa các nhịp chạy ngoằn ngoèo ngẫu nhiên).

@@ -48,7 +48,7 @@ extends Resource
 @export_range(0.5, 2.5, 0.05) var wave_growth_scale: float = 1.0
 @export_range(0.5, 2.0, 0.05) var wave_sweep_windup_mult: float = 1.0
 @export_range(0.2, 4.0, 0.05) var wave_start_radius: float = 1.0
-@export_range(1, 10, 1) var wave_damage: int = 1
+@export_range(1, 1000, 1) var wave_damage: int = 100
 ## Khoảng dừng giữa sóng 1 và sóng 2 trong đòn quật vòi (giây; 0 = nối liền như Phase 1).
 @export_range(0.0, 2.5, 0.02) var wave_between_delay: float = 0.0
 

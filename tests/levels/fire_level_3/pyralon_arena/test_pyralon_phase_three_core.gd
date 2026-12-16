@@ -4,7 +4,7 @@ extends Node
 ##        tái hình thành bằng lửa ở giữa sân quay mặt về cổng (+Z) -> lúc này mới rớt rìu -> gồng X -> Super Saiyan -> Move 1.
 ## - TC2: Thay thế Burst cũ (cylinder + torus) bằng 1 VFX sóng năng lượng vàng (PyralonP3BurstVfx).
 ## - TC3: Move 1 giữ BURST_HOLD 6s, khóa hướng mặt về cổng (+Z) bất kể vị trí player, bắn dày đặc lông vàng tự nổ sau 1s khi chạm sàn; Phase 1/2 giữ nguyên hành vi cũ.
-## - TC4: Khuỵu gối 3s (Royal Guard) khóa hướng về cổng (+Z), chặn cứng tối đa 5 dmg mỗi lượt khuỵu -> bất tử + đẩy lùi kiểu Resonance Slam; hết 3s vẫn chuyển sang chiêu kế tiếp; 0 HP -> PyralonTrueDeath.
+## - TC4: Khuỵu gối 3s (Royal Guard) khóa hướng về cổng (+Z), chặn cứng tối đa 500 dmg mỗi lượt khuỵu -> bất tử + đẩy lùi kiểu Resonance Slam; hết 3s vẫn chuyển sang chiêu kế tiếp; 0 HP -> PyralonTrueDeath.
 ## - TC5: Đấu trường trả chuẩn 1.0x (~18m) + hiệu ứng logo cánh cháy rực + vệt lửa & tro tàn bay kiểu Gió P2 (GPU MultiMesh Node3D) đồng nhất 100% giữa pyralon_arena.tscn và fire_pyralon_lab.tscn.
 
 const MAIN_ARENA := "res://levels/zone_2_fire/level_3/pyralon_arena/pyralon_arena.tscn"
@@ -95,16 +95,16 @@ func _tc1_phase_two_to_phase_three_transition() -> void:
 	boss.phase.show_phase_two_form(true)
 	boss.set(&"_phase_two_started", true)
 	boss.health.max_health = boss.profile.phase_two_health
-	boss.health.current_health = 1
-	boss.health.take_damage(5)
+	boss.health.current_health = 100
+	boss.health.take_damage(500)
 	await _wait_frames(3)
 
 	_check(not boss.encounter_complete, "TC1a: hết máu Phase 2 không đánh dấu chết hẳn encounter_complete")
 	_check(boss.state_machine.current_state != null and boss.state_machine.current_state.name == &"PyralonP3Transform",
 		"TC1b: hết máu Phase 2 chuyển vào state PyralonP3Transform (thực tế: %s)" % [boss.state_machine.current_state.name if boss.state_machine.current_state else &"none"])
 	var expected_hp: Variant = boss.profile.get(&"phase_three_health")
-	_check(expected_hp != null and int(expected_hp) == 15 and boss.health.max_health == 15 and boss.health.current_health == 15,
-		"TC1c: máu Phase 3 chuẩn 15 HP (max=%d, cur=%d)" % [boss.health.max_health, boss.health.current_health])
+	_check(expected_hp != null and int(expected_hp) == 1500 and boss.health.max_health == 1500 and boss.health.current_health == 1500,
+		"TC1c: máu Phase 3 chuẩn 1500 HP (max=%d, cur=%d)" % [boss.health.max_health, boss.health.current_health])
 
 	# Quan sát từng giai đoạn biến hình: bay lên chỗ cũ chưa rớt rìu -> tan lửa -> lướt camera & tái hình thành giữa phòng -> rớt rìu -> Super Saiyan
 	var has_stage_api := boss.phase_three.has_method(&"get_stage_name") and boss.phase_three.has_method(&"has_dropped_axe")
@@ -262,13 +262,13 @@ func _tc4_kneel_damage_clamp_repel_and_true_death() -> void:
 		_check(false, "TC4a: Pyralon có state PyralonP3Kneel")
 		return
 
-	# 4a: Test chặn cứng tối đa 5 dmg mỗi lượt khuỵu + bất tử ngay + đẩy lùi kiểu ResonanceSlam
+	# 4a: Test chặn cứng tối đa 500 dmg mỗi lượt khuỵu + bất tử ngay + đẩy lùi kiểu ResonanceSlam
 	boss.phase.show_phase_two_form(true)
 	boss.set(&"_phase_two_started", true)
 	boss.phase_three.set_phase_three_form(true, true)
 	boss.set(&"_phase_three_started", true)
-	boss.health.max_health = 15
-	boss.health.current_health = 15
+	boss.health.max_health = 1500
+	boss.health.current_health = 1500
 	boss.global_position = Vector3(0.0, 0.32, 0.0)
 	boss.face_instantly(Vector3.RIGHT)
 	player.global_position = Vector3(0.0, 0.32, 2.5)
@@ -283,44 +283,44 @@ func _tc4_kneel_damage_clamp_repel_and_true_death() -> void:
 	_check(not boss.hurtbox.invulnerable, "TC4a_open: khi khuỵu gối xong hurtbox mở nhận sát thương")
 	_check(boss.get_facing_direction().dot(Vector3.BACK) > 0.95, "TC4_gate: khi khuỵu gối Phase 3 vẫn khóa hướng về cổng (+Z)")
 
-	var hit1 := DamageInfo.new(3, DamageInfo.Type.PHYSICAL, Vector3.ZERO, player)
-	var hit2 := DamageInfo.new(4, DamageInfo.Type.PHYSICAL, Vector3.ZERO, player)
-	var hit3 := DamageInfo.new(5, DamageInfo.Type.PHYSICAL, Vector3.ZERO, player)
+	var hit1 := DamageInfo.new(300, DamageInfo.Type.PHYSICAL, Vector3.ZERO, player)
+	var hit2 := DamageInfo.new(400, DamageInfo.Type.PHYSICAL, Vector3.ZERO, player)
+	var hit3 := DamageInfo.new(500, DamageInfo.Type.PHYSICAL, Vector3.ZERO, player)
 	boss.hurtbox.receive_hit(hit1)
 	boss.hurtbox.receive_hit(hit2)
 	var accepted3 := boss.hurtbox.receive_hit(hit3)
 
-	_check(boss.health.current_health == 10, "TC4b: chặn cứng tối đa 5 dmg/lượt khuỵu (15 -> %d, không bị trừ thành 8)" % boss.health.current_health)
-	_check(boss.hurtbox.invulnerable and not accepted3, "TC4c: đạt mốc 5 dmg bật bất tử ngay và từ chối đòn tiếp theo")
+	_check(boss.health.current_health == 1000, "TC4b: chặn cứng tối đa 500 dmg/lượt khuỵu (1500 -> %d, không bị trừ thành 800)" % boss.health.current_health)
+	_check(boss.hurtbox.invulnerable and not accepted3, "TC4c: đạt mốc 500 dmg bật bất tử ngay và từ chối đòn tiếp theo")
 	_check(player.wind_receiver != null and player.wind_receiver._push_velocity.length() > 5.0,
 		"TC4d: kích sóng đẩy lùi Resonance Slam đẩy player ra xa")
 
-	# 4b: Test hết 3s không đủ 5 dmg -> vẫn sang chiêu kế tiếp (KHÔNG lặp lại chiêu cũ)
+	# 4b: Test hết 3s không đủ 500 dmg -> vẫn sang chiêu kế tiếp (KHÔNG lặp lại chiêu cũ)
 	boss.set(&"p3_move_states", [&"PyralonP3FeatherStorm", &"PyralonP3FeatherStorm", &"PyralonP3FeatherStorm"] as Array[StringName])
 	boss.set(&"_p3_move_index", 0)
-	boss.health.current_health = 10
+	boss.health.current_health = 1000
 	boss.state_machine.transition_to(&"PyralonP3Kneel")
 	wait_t = 0.0
 	while boss.hurtbox.invulnerable and wait_t < 4.5:
 		await get_tree().physics_frame
 		wait_t += get_physics_process_delta_time()
-	boss.hurtbox.receive_hit(DamageInfo.new(2, DamageInfo.Type.PHYSICAL, Vector3.ZERO, player))
-	_check(boss.health.current_health == 8, "TC4e: gây 2 dmg (10 -> %d)" % boss.health.current_health)
+	boss.hurtbox.receive_hit(DamageInfo.new(200, DamageInfo.Type.PHYSICAL, Vector3.ZERO, player))
+	_check(boss.health.current_health == 800, "TC4e: gây 200 dmg (1000 -> %d)" % boss.health.current_health)
 	var timeout_wait := 0.0
 	while boss.state_machine.current_state != null and boss.state_machine.current_state.name == &"PyralonP3Kneel" and timeout_wait < 4.2:
 		await get_tree().physics_frame
 		timeout_wait += get_physics_process_delta_time()
 	var next_idx := int(boss.call(&"get_p3_move_index")) if boss.has_method(&"get_p3_move_index") else -1
-	_check(boss.health.current_health == 8 and next_idx == 1, "TC4f: hết 3s tự kết thúc khuỵu và tiến sang chiêu kế tiếp index=1 (thực tế: %d)" % next_idx)
+	_check(boss.health.current_health == 800 and next_idx == 1, "TC4f: hết 3s tự kết thúc khuỵu và tiến sang chiêu kế tiếp index=1 (thực tế: %d)" % next_idx)
 
-	# 4c: Test máu <= 5 khi khuỵu đánh chết hẳn -> vào PyralonTrueDeath, không đẩy lùi
-	boss.health.current_health = 4
+	# 4c: Test máu <= 500 khi khuỵu đánh chết hẳn -> vào PyralonTrueDeath, không đẩy lùi
+	boss.health.current_health = 400
 	boss.state_machine.transition_to(&"PyralonP3Kneel")
 	wait_t = 0.0
 	while boss.hurtbox.invulnerable and wait_t < 4.5:
 		await get_tree().physics_frame
 		wait_t += get_physics_process_delta_time()
-	boss.hurtbox.receive_hit(DamageInfo.new(5, DamageInfo.Type.PHYSICAL, Vector3.ZERO, player))
+	boss.hurtbox.receive_hit(DamageInfo.new(500, DamageInfo.Type.PHYSICAL, Vector3.ZERO, player))
 	await _wait_frames(3)
 	_check(boss.health.current_health == 0, "TC4g: đòn kết liễu đưa máu về 0")
 	_check(boss.state_machine.current_state != null and boss.state_machine.current_state.name == &"PyralonTrueDeath",

@@ -56,7 +56,7 @@ var _target: Node3D
 var _arena_center: Vector3 = Vector3.ZERO
 var _floor_y: float = 0.32
 var _outer_apothem: float = 17.2
-var _contact_damage: int = 1
+var _contact_damage: int = 100
 var _perimeter_knockback: float = 14.0
 var _hit_radius: float = 0.34
 var _age: float = 0.0

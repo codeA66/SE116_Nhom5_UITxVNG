@@ -40,12 +40,12 @@ func enter(_previous: StringName) -> void:
 		visual.position = Vector3.ZERO
 	_bird.model.show()
 	_bird.stop_boss_music(2.2)
-	_bird.play_sfx(&"true_death_collapse", 0.0, 1.0, 0.0, false)
+	_dying_from_p3 = _bird.phase_three != null and _bird.phase_three.is_in_phase_three
+	_bird.play_sfx(&"p3_true_death_extinguish" if _dying_from_p3 else &"true_death_collapse", 0.0, 1.0, 0.0, false)
 	var anim := _bird.animation_player()
 	anim.speed_scale = 1.0
 	anim.play(PyralonRig.COLLAPSE, 0.14)
 	_clip_len = maxf(anim.get_animation(PyralonRig.COLLAPSE).length, 1.0)
-	_dying_from_p3 = _bird.phase_three != null and _bird.phase_three.is_in_phase_three
 	if _dying_from_p3:
 		_bird.notify_phase_three_changed(false)
 	elif _bird.phase and _bird.phase.is_in_phase_two:
@@ -56,6 +56,7 @@ func enter(_previous: StringName) -> void:
 
 func exit() -> void:
 	_bird.stop_sfx(&"true_death_collapse")
+	_bird.stop_sfx(&"p3_true_death_extinguish")
 	HitStop.end_cinematic(self)
 	if _death_framing and _death_framing.is_processing():
 		_death_framing.cancel_playback()
@@ -81,10 +82,14 @@ func physics_update(delta: float) -> void:
 		if _timer >= _clip_len or not anim.is_playing():
 			_stage = Stage.SETTLE_HOLD
 			_timer = 0.0
-			if _bird.phase_three:
-				_bird.phase_three.set_phase_three_form(false)
-			if _bird.phase:
-				_bird.phase.show_phase_two_form(false)
+			if _dying_from_p3:
+				if _bird.phase_three:
+					_bird.phase_three.set_death_extinguish_progress(1.0)
+			else:
+				if _bird.phase_three:
+					_bird.phase_three.set_phase_three_form(false)
+				if _bird.phase:
+					_bird.phase.show_phase_two_form(false)
 			anim.seek(_clip_len, true)
 			anim.pause()
 			_bird.pose.update_bones()
@@ -118,7 +123,7 @@ func _finish_settled() -> void:
 	HitStop.end_cinematic(self)
 	if _death_framing and _death_framing.is_processing():
 		_death_framing.release_hold()
-	if _bird.phase:
+	if not _dying_from_p3 and _bird.phase:
 		_bird.phase.show_phase_two_form(false)
 	var anim := _bird.animation_player()
 	anim.seek(_clip_len, true)

@@ -121,8 +121,8 @@ extends WildEnemyData
 @export var feather_damage: int = 100
 
 @export_group("Phase Three")
-@export var phase_three_health: int = 15
-@export var phase_three_kneel_damage_cap: int = 5
+@export var phase_three_health: int = 1500
+@export var phase_three_kneel_damage_cap: int = 500
 @export var phase_three_kneel_duration: float = 3.0
 @export var phase_three_repel_radius: float = 42.0
 @export var phase_three_repel_push_speed: float = 19.0
@@ -158,7 +158,7 @@ extends WildEnemyData
 @export var p3_grid_launch_speed: float = 52.0
 @export_range(1, 8, 1) var p3_grid_badminton_waves: int = 4
 @export var p3_grid_badminton_interval: float = 1.65
-@export var p3_grid_feather_damage: int = 1
+@export var p3_grid_feather_damage: int = 100
 @export var p3_grid_perimeter_knockback: float = 14.0
 
 @export_group("Phase Three Solar Swoop")
@@ -169,7 +169,7 @@ extends WildEnemyData
 @export_range(0.1, 0.9, 0.05) var p3_swoop_track_ratio: float = 0.55
 @export var p3_swoop_dive_time: float = 0.34
 @export var p3_swoop_impact_radius: float = 3.6
-@export var p3_swoop_damage: int = 1
+@export var p3_swoop_damage: int = 100
 @export_range(0, 20, 1) var p3_swoop_gold_count: int = 5
 @export_range(1, 8, 1) var p3_swoop_dash_count: int = 4
 @export var p3_swoop_dash_warn_time: float = 0.58
@@ -180,5 +180,5 @@ extends WildEnemyData
 @export var p3_swoop_dash_min_dist: float = 9.0
 @export var p3_swoop_dash_max_dist: float = 18.0
 @export_range(0, 16, 1) var p3_swoop_dash_gold_count: int = 4
-@export var p3_swoop_dash_damage: int = 1
+@export var p3_swoop_dash_damage: int = 100
 @export var p3_swoop_return_time: float = 0.72

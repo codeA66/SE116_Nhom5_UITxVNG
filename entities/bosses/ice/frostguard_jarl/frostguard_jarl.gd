@@ -31,6 +31,7 @@ const MOVE_P2_2H_DASH_SKY_CLEAVE := &"jarl_p2_2h_dash_sky_cleave"
 const MOVE_P2_1H_BLINK_DAGGER_CHAOS := &"jarl_p2_1h_blink_dagger_chaos"
 const MOVE_P2_GLACIAL_SEAL := &"jarl_p2_glacial_seal"
 const MOVE_P2_2H_GIANT_SLAM := &"jarl_p2_2h_giant_slam"
+const MOVE_TRUE_DEATH := &"jarl_true_death"
 
 const PHASE2_ATTACK_STATES: Array[StringName] = [
 	&"JarlP2GiantArcSlash",
@@ -43,7 +44,7 @@ const PHASE2_ATTACK_STATES: Array[StringName] = [
 
 const NON_ATTACK_STATES: Array[StringName] = [
 	&"Idle", &"Patrol", &"Chase", &"JarlPhase1Advance", &"JarlPhase2Advance", &"JarlPhase2Blink",
-	&"Hurt", &"Dead", &"Blown", &"JarlThroneIntro", &"JarlPhase2Transform",
+	&"Hurt", &"Dead", &"Blown", &"JarlThroneIntro", &"JarlPhase2Transform", &"JarlTrueDeath",
 ]
 
 const STATE_BY_GROUP := {
@@ -80,6 +81,7 @@ var _throne_facing: Vector3 = Vector3.BACK
 var _intro_viewer: Node3D
 var _phase_two_active: bool = false
 var _phase_two_transforming: bool = false
+var _true_death_emitted: bool = false
 var _death_fx: DeathEffectComponent
 var _loot_drop: LootDropComponent
 
@@ -92,6 +94,7 @@ var _loot_drop: LootDropComponent
 @onready var _phase2_transform_state: JarlPhase2Transform = get_node_or_null(^"StateMachine/JarlPhase2Transform") as JarlPhase2Transform
 @onready var _phase2_advance_state: JarlPhase2Advance = get_node_or_null(^"StateMachine/JarlPhase2Advance") as JarlPhase2Advance
 @onready var _phase2_blink_state: JarlPhase2Blink = get_node_or_null(^"StateMachine/JarlPhase2Blink") as JarlPhase2Blink
+@onready var _true_death_state: JarlTrueDeath = get_node_or_null(^"StateMachine/JarlTrueDeath") as JarlTrueDeath
 
 
 func _ready() -> void:
@@ -559,6 +562,7 @@ func get_lab_moves() -> Array[Dictionary]:
 		{&"id": MOVE_P2_1H_BLINK_DAGGER_CHAOS, &"title": "Phase 2: 1H Ném Dao Hỗn Loạn x5"},
 		{&"id": MOVE_P2_GLACIAL_SEAL, &"title": "Phase 2: Phong Ấn Băng & Đại Kiếm"},
 		{&"id": MOVE_P2_2H_GIANT_SLAM, &"title": "Phase 2: 2H Đại Rìu Chẻ Đôi Mặt Đất"},
+		{&"id": MOVE_TRUE_DEATH, &"title": "Outro: Chết & Zoom Camera"},
 	]
 
 
@@ -627,6 +631,17 @@ func play_lab_move(move_id: StringName, viewer: Node3D) -> bool:
 		return _start_phase2_lab_move_via_blink(&"JarlP2GlacialSeal", viewer)
 	if move_id == MOVE_P2_2H_GIANT_SLAM:
 		return _start_phase2_lab_move_via_blink(&"JarlP2GiantSlam", viewer)
+	if move_id == MOVE_TRUE_DEATH:
+		if _true_death_state == null:
+			return false
+		stop_lab_move()
+		_preview_active = true
+		_preview_saved_target = target
+		_preview_saved_invulnerable = hurtbox.invulnerable if hurtbox != null else false
+		target = viewer
+		set_physics_process(true)
+		state_machine.transition_to(&"JarlTrueDeath")
+		return true
 	var target_state := &""
 	match move_id:
 		MOVE_1H_SLASH:
@@ -693,6 +708,11 @@ func stop_lab_move() -> void:
 	_preview_active = false
 	_preview_phase2_blink = false
 	_phase_two_transforming = false
+	external_forces_enabled = true
+	var body_col := get_node_or_null(^"CollisionShape3D") as CollisionShape3D
+	if body_col != null:
+		body_col.disabled = false
+	set_physics_process(true)
 	if _preview_saved_target != null:
 		target = _preview_saved_target
 		_preview_saved_target = null
@@ -714,6 +734,10 @@ func stop_lab_move() -> void:
 		vfx.clear_bone_pose_overrides()
 		vfx.clear_bone_pose_offsets()
 		vfx.set_weapon_mode(FrostguardJarlVfx.WeaponMode.NONE, false)
+		var halo := vfx.get_phase2_halo_mesh()
+		if is_instance_valid(halo):
+			halo.visible = _phase_two_active
+		vfx.set_phase2_ambient_fx_visible(_phase_two_active)
 
 
 func _on_jarl_state_changed(_from: StringName, to: StringName) -> void:
@@ -755,11 +779,45 @@ func _on_died() -> void:
 		var aura_fx := vfx.get_phase2_aura_fx()
 		if is_instance_valid(aura_fx):
 			aura_fx.set_active(false)
+	if _true_death_state != null and state_machine != null:
+		state_machine.transition_to(&"JarlTrueDeath")
+		return
 	if _death_fx != null:
 		_death_fx._on_died()
 	if _loot_drop != null:
 		_loot_drop._on_died()
 	super()
+
+
+## JarlTrueDeath gọi sau khi kết thúc animation General/Death_A và nhả camera, giữ nguyên xác trên sàn.
+func finish_true_death_rewards() -> void:
+	if _preview_active:
+		_preview_active = false
+		external_forces_enabled = true
+		var body_col := get_node_or_null(^"CollisionShape3D") as CollisionShape3D
+		if body_col != null:
+			body_col.disabled = false
+		target = _preview_saved_target
+		_preview_saved_target = null
+		if hurtbox != null:
+			hurtbox.invulnerable = _preview_saved_invulnerable
+			hurtbox.monitorable = true
+		if vfx != null:
+			var halo := vfx.get_phase2_halo_mesh()
+			if is_instance_valid(halo):
+				halo.visible = _phase_two_active
+			vfx.set_phase2_ambient_fx_visible(_phase_two_active)
+		set_physics_process(true)
+		if state_machine != null:
+			state_machine.transition_to(&"Idle")
+		preview_finished.emit()
+		return
+	if _true_death_emitted:
+		return
+	_true_death_emitted = true
+	if _loot_drop != null:
+		_loot_drop._on_died()
+	died.emit(self)
 
 
 func _find_active_player() -> Node3D:

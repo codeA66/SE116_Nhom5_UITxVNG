@@ -145,7 +145,7 @@ func _recompute_from_health() -> void:
 	var loss_ratio: float = clampf(1.0 - hp_ratio, 0.0, 1.0)
 
 	var style := _current_style()
-	var start_loss: float = style.start_loss_ratio if style != null else 0.15
+	var start_loss: float = style.start_loss_ratio if style != null else 0.20
 	var crit_hp: float = style.critical_hp_ratio if style != null else 0.25
 	var pulse_str: float = style.pulse_strength if style != null else 0.45
 	var min_p: float = clampf(style.min_crack_progress, 0.0, 1.0) if style != null else 0.0
@@ -167,7 +167,9 @@ func _recompute_from_health() -> void:
 		_crack_progress = 0.0
 	else:
 		var raw_t: float = clampf((loss_ratio - start_loss) / maxf(1.0 - start_loss, 0.001), 0.0, 1.0)
-		_crack_progress = lerpf(min_p, max_p, raw_t)
+		var exponent: float = maxf(style.progression_exponent if style != null else 2.6, 0.25)
+		var curved_t: float = pow(raw_t, exponent)
+		_crack_progress = lerpf(min_p, max_p, curved_t)
 
 	if _crack_progress > 0.001 and not health.is_dead() and hp_ratio <= crit_hp:
 		var crit_t: float = 1.0 - clampf(hp_ratio / maxf(crit_hp, 0.001), 0.0, 1.0)

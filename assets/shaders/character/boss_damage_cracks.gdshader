@@ -28,7 +28,8 @@ varying float vertex_alpha;
 
 vec2 eval_crack(vec3 sample_rgb, float progress, float width_mul) {
 	float growth = sample_rgb.b;
-	float reveal_edge = mix(0.22, 1.04, pow(clamp(progress, 0.0, 1.0), 0.80));
+	float p = clamp(progress, 0.0, 1.0);
+	float reveal_edge = mix(0.06, 1.04, p);
 	float reveal = smoothstep(growth - 0.032, growth + 0.016, reveal_edge);
 	float core_thresh = clamp(0.54 - 0.22 * width_mul, 0.14, 0.70);
 	float core = smoothstep(core_thresh, 0.88, sample_rgb.r) * reveal;
@@ -99,8 +100,9 @@ void fragment() {
 	}
 
 	float core_white_mix = (scorch_darkness > 0.4) ? mix(0.84, 0.52, scorch_darkness) : 0.84;
-	vec3 halo_rgb = crack_color.rgb * (glow_strength * halo_intensity * pulse_wave);
-	vec3 core_rgb = mix(crack_color.rgb, crack_core_color.rgb, core_white_mix) * (glow_strength * core_intensity * pulse_wave);
+	float intensity_scale = mix(0.68, 1.15, smoothstep(0.12, 0.85, crack_progress));
+	vec3 halo_rgb = crack_color.rgb * (glow_strength * halo_intensity * pulse_wave * intensity_scale);
+	vec3 core_rgb = mix(crack_color.rgb, crack_core_color.rgb, core_white_mix) * (glow_strength * core_intensity * pulse_wave * intensity_scale);
 	vec3 final_rgb = halo_rgb;
 	if (rim_mask > 0.01) {
 		vec3 rim_rgb = mix(vec3(0.06, 0.02, 0.03), crack_color.rgb * 0.22, 0.45);

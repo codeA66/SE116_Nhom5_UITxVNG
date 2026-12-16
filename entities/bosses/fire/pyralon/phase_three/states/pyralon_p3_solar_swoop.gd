@@ -4,8 +4,8 @@ extends EnemyState
 ## 1) Bay lên góc cao đối diện đấu trường (giữ trên không mượt, không teleport) rồi nghiêng người cảnh báo
 ##    kèm tia đường chéo + vòng tròn lửa tại vị trí player (bám nhẹ nửa đầu rồi khóa hướng nửa cuối);
 ## 2) Lao chéo xuống nổ vòng tròn gây sát thương & rải lông vàng dọc đường bay (tự nổ sau 1.0s);
-## 3) Thực hiện 4 đợt lướt ngang mặt đất khóa hướng như Gấu Bắc Cực (mở đường băng cảnh báo -> lướt xuyên thân
-##    với vệt lửa cánh & dư ảnh -> rải lông vàng tự nổ sau 1.0s trên đường bay) -> bay về tâm -> PyralonP3Kneel.
+## 3) Thực hiện các đợt lướt ngang mặt đất khóa hướng như Gấu Bắc Cực (mở đường băng cảnh báo -> lướt xuyên thân
+##    với vệt lửa cánh & dư ảnh -> rải lông vàng tự nổ sau 1.0s trên đường bay) -> khuỵu ngay tại vị trí hiện tại -> PyralonP3Kneel.
 
 enum Stage {
 	IDLE,
@@ -16,7 +16,6 @@ enum Stage {
 	DASH_WARN,
 	DASH_GLIDE,
 	DASH_RECOVER,
-	RETURN_CENTER,
 }
 
 const WALL_LAYER_MASK: int = 1
@@ -124,7 +123,6 @@ func get_stage_name() -> StringName:
 		Stage.DASH_WARN: return &"DASH_WARN"
 		Stage.DASH_GLIDE: return &"DASH_GLIDE"
 		Stage.DASH_RECOVER: return &"DASH_RECOVER"
-		Stage.RETURN_CENTER: return &"RETURN_CENTER"
 	return &"IDLE"
 
 
@@ -163,9 +161,11 @@ func physics_update(delta: float) -> void:
 				if _dash_index < maxi(1, cfg.p3_swoop_dash_count):
 					_begin_dash_warn(cfg)
 				else:
-					_begin_return_center(cfg)
-		Stage.RETURN_CENTER:
-			_step_return_center(cfg)
+					_bird.global_position = _bird.field.floor_at(_bird.global_position)
+					if _visual != null:
+						_visual.position = Vector3.ZERO
+					_bird.set_air_pose(false)
+					_finish_move()
 
 
 func _begin_ascend_sky() -> void:
@@ -401,32 +401,6 @@ func _enter_dash_recover() -> void:
 	if _animator != null:
 		_animator.speed_scale = 1.0
 		_animator.play(PyralonPhaseThreeRig.IDLE_UPRIGHT, 0.10)
-
-
-func _begin_return_center(cfg: PyralonData) -> void:
-	_restore_player_body_collision()
-	_stage = Stage.RETURN_CENTER
-	_timer = 0.0
-	_start_origin = _bird.field.floor_at(_bird.global_position)
-	var dur := maxf(cfg.p3_swoop_return_time, 0.25)
-	if _animator != null:
-		_animator.speed_scale = PyralonPhaseThreeRig.SLOW_ASCEND_LEN / dur
-		_animator.play(PyralonPhaseThreeRig.SLOW_ASCEND, 0.14)
-	_bird.play_sfx(&"wing_beat_heavy", -1.0, 1.0)
-
-
-func _step_return_center(cfg: PyralonData) -> void:
-	var dur := maxf(cfg.p3_swoop_return_time, 0.25)
-	var u := clampf(_timer / dur, 0.0, 1.0)
-	_bird.velocity = Vector3.ZERO
-	_bird.global_position = _start_origin.lerp(_arena_center, smoothstep(0.0, 1.0, u))
-	_bird.set_air_pose(_bird.pose.displacement().y > 0.14 or u >= 0.25)
-	_bird.lock_p3_gate_facing()
-	if u >= 1.0:
-		_bird.global_position = _arena_center
-		_bird.lock_p3_gate_facing()
-		_bird.reset_physics_interpolation()
-		_finish_move()
 
 
 func _finish_move() -> void:

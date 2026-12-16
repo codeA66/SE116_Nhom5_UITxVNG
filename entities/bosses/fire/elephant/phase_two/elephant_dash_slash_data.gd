@@ -29,7 +29,7 @@ extends Resource
 @export_range(0.8, 3.5, 0.05) var slash_anim_speed: float = 1.85
 
 @export_group("After-Slash Hitbox & VFX")
-@export_range(1, 5, 1) var slash_damage: int = 1
+@export_range(1, 1000, 1) var slash_damage: int = 100
 @export_range(0.0, 20.0, 0.5) var slash_knockback: float = 8.0
 @export_range(2.5, 10.0, 0.1) var slash_reach: float = 5.4
 @export_range(90.0, 220.0, 5.0) var slash_arc_degrees: float = 165.0

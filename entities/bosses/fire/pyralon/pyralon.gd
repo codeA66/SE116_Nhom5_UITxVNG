@@ -217,7 +217,7 @@ func play_move(id: StringName, viewer: Node3D) -> void:
 			phase_three.set_phase_three_form(false)
 		if phase:
 			phase.show_phase_two_form(true)
-		health.max_health = maxi(1, profile.phase_three_health) if profile else 15
+		health.max_health = maxi(1, profile.phase_three_health) if profile else 1500
 		health.heal_full()
 		start_boss_music(1)
 		face_instantly((viewer.global_position - global_position).slide(Vector3.UP).normalized())
@@ -471,7 +471,7 @@ func _on_died() -> void:
 		_p3_skip_opening_coil = false
 		rear_check_pending = false
 		field.clear()
-		health.max_health = maxi(1, profile.phase_three_health) if profile else 15
+		health.max_health = maxi(1, profile.phase_three_health) if profile else 1500
 		health.heal_full()
 		state_machine.transition_to(&"PyralonP3Transform")
 		return

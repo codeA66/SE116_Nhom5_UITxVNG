@@ -18,6 +18,7 @@ var _damage_budget: int = 0
 var _modifier_registered: bool = false
 var _hurt_connected: bool = false
 var _damage_modifier: Callable
+var _from_ground: bool = false
 
 
 func _ready() -> void:
@@ -27,23 +28,31 @@ func _ready() -> void:
 	_damage_modifier = Callable(self, "_clamp_kneel_damage")
 
 
-func enter(_previous: StringName) -> void:
+func enter(previous: StringName) -> void:
 	_bird = enemy as Pyralon
 	_animator = _bird.animation_player()
 	_stage = Stage.DESCEND
 	_timer = 0.0
 	_damage_budget = 0
+	_from_ground = (previous == &"PyralonP3SolarSwoop")
 	_bird.hitbox.cancel()
 	_bird.velocity = Vector3.ZERO
 	_bird.hurtbox.invulnerable = true
-	_bird.lock_p3_gate_facing()
 	if _bird.phase_three != null and not _bird.phase_three.is_in_phase_three:
 		_bird.phase_three.set_phase_three_form(true, true)
 
-	var speed := maxf(_bird.profile.phase_three_kneel_descend_speed, 0.5)
-	_animator.speed_scale = speed
-	_animator.play(PyralonPhaseThreeRig.DESCEND_KNEEL, 0.10)
-	_bird.play_sfx(&"wing_beat_heavy", -1.5, 0.92)
+	if _from_ground:
+		_bird.set_air_pose(false)
+		_bird.global_position = _bird.field.floor_at(_bird.global_position)
+		_animator.speed_scale = 1.0
+		_animator.play(PyralonPhaseThreeRig.GROUND_KNEEL, 0.10)
+		_bird.play_sfx(&"p3_kneel_descend", 0.0, 1.0, 0.0, false)
+	else:
+		_bird.lock_p3_gate_facing()
+		var speed := maxf(_bird.profile.phase_three_kneel_descend_speed, 0.5)
+		_animator.speed_scale = speed
+		_animator.play(PyralonPhaseThreeRig.DESCEND_KNEEL, 0.10)
+		_bird.play_sfx(&"p3_kneel_descend", 0.0, 1.0, 0.0, false)
 
 
 func exit() -> void:
@@ -59,26 +68,34 @@ func physics_update(delta: float) -> void:
 	_timer += delta
 	_bird.velocity.x = 0.0
 	_bird.velocity.z = 0.0
-	_bird.lock_p3_gate_facing()
+	if not _from_ground:
+		_bird.lock_p3_gate_facing()
 	_bird.pose.update_bones()
 	if _bird.phase_three != null:
 		_bird.phase_three.sync_aura()
 
 	match _stage:
 		Stage.DESCEND:
-			var speed := maxf(_bird.profile.phase_three_kneel_descend_speed, 0.5)
-			var clip_dur := PyralonPhaseThreeRig.DESCEND_KNEEL_LEN / speed
-			var progress := clampf(_timer / maxf(clip_dur, 0.25), 0.0, 1.0)
-			if progress < 0.54:
-				_bird.velocity.y = 0.0
-				_bird.set_air_pose(true)
-				_bird.hurtbox.invulnerable = true
-			else:
+			if _from_ground:
 				_bird.apply_gravity(delta)
 				_bird.set_air_pose(false)
 				_bird.hurtbox.invulnerable = true
-			if progress >= KNEEL_OPEN_PROGRESS:
-				_enter_kneeling()
+				if _timer >= PyralonPhaseThreeRig.GROUND_KNEEL_LEN * 0.85:
+					_enter_kneeling()
+			else:
+				var speed := maxf(_bird.profile.phase_three_kneel_descend_speed, 0.5)
+				var clip_dur := PyralonPhaseThreeRig.DESCEND_KNEEL_LEN / speed
+				var progress := clampf(_timer / maxf(clip_dur, 0.25), 0.0, 1.0)
+				if progress < 0.54:
+					_bird.velocity.y = 0.0
+					_bird.set_air_pose(true)
+					_bird.hurtbox.invulnerable = true
+				else:
+					_bird.apply_gravity(delta)
+					_bird.set_air_pose(false)
+					_bird.hurtbox.invulnerable = true
+				if progress >= KNEEL_OPEN_PROGRESS:
+					_enter_kneeling()
 		Stage.KNEELING:
 			_bird.apply_gravity(delta)
 			if _timer >= maxf(_bird.profile.phase_three_kneel_duration, 0.4):
@@ -146,7 +163,7 @@ func _enter_repel_exit() -> void:
 
 	var cfg := _bird.profile
 	var boss_floor := _bird.field.floor_at(_bird.global_position)
-	_bird.play_sfx_at(&"resonance_slam_wave", boss_floor, 0.0, 1.0, 0.0, false)
+	_bird.play_sfx_at(&"p3_threshold_repel", boss_floor, 0.5, 1.0, 0.0, false)
 	_bird.field.command_pulse(boss_floor)
 	_bird.field.effect(PyralonFireFx.Kind.RESONANCE_WAVE, boss_floor, Vector3.ZERO, Vector2.ONE * minf(cfg.phase_three_repel_radius, 28.0), 0.72)
 	_bird.field.push_target_outward(boss_floor, cfg.phase_three_repel_radius, cfg.phase_three_repel_push_speed)

@@ -20,19 +20,21 @@ func _ready() -> void:
 	_animator = _bird.animation_player()
 
 
-func enter(_previous: StringName) -> void:
+func enter(previous: StringName) -> void:
 	_bird = enemy as Pyralon
 	_animator = _bird.animation_player()
 	_bird.hitbox.cancel()
 	_bird.velocity = Vector3.ZERO
 	if _bird.phase_three != null and not _bird.phase_three.is_in_phase_three:
 		_bird.phase_three.set_phase_three_form(true, true)
-	_bird.lock_p3_gate_facing()
 
 	_bird.hurtbox.invulnerable = true
 	if _bird.consume_p3_skip_opening_coil():
+		_bird.lock_p3_gate_facing()
 		_enter_storm()
 	else:
+		if previous != &"PyralonP3Kneel":
+			_bird.lock_p3_gate_facing()
 		_enter_ascend()
 
 
@@ -48,7 +50,10 @@ func exit() -> void:
 func physics_update(delta: float) -> void:
 	_timer += delta
 	_bird.velocity = Vector3.ZERO
-	_bird.lock_p3_gate_facing()
+	if _stage == Stage.ASCEND:
+		_bird.face_direction(_bird.get_p3_gate_facing(), delta)
+	else:
+		_bird.lock_p3_gate_facing()
 	_bird.pose.update_bones()
 	if _bird.phase_three != null:
 		_bird.phase_three.sync_aura()
@@ -60,6 +65,7 @@ func physics_update(delta: float) -> void:
 			_bird.set_air_pose(_bird.pose.displacement().y > 0.14 or _timer >= dur * 0.25)
 			_bird.hurtbox.invulnerable = true
 			if _timer >= dur:
+				_bird.lock_p3_gate_facing()
 				_enter_coil()
 		Stage.COIL:
 			var dur := maxf(cfg.phase_three_recast_coil_time, 0.30)
@@ -96,6 +102,7 @@ func _enter_coil() -> void:
 	var dur := maxf(_bird.profile.phase_three_recast_coil_time, 0.30)
 	_animator.speed_scale = PyralonPhaseThreeRig.COIL_X_LEN / dur
 	_animator.play(PyralonPhaseThreeRig.COIL_X, 0.10)
+	_bird.play_sfx(&"p3_coil_charge", 0.0, 1.0, 0.0, false)
 
 
 func _enter_burst_open() -> void:
@@ -106,7 +113,8 @@ func _enter_burst_open() -> void:
 		_bird.phase_three.play_golden_burst_vfx()
 	_animator.speed_scale = 1.0
 	_animator.play(PyralonPhaseThreeRig.BURST_SPREAD, 0.06)
-	_bird.play_sfx_at(&"resonance_slam_wave", _bird.global_position, -1.5, 1.15, 0.0, false)
+	_bird.stop_sfx(&"p3_coil_charge")
+	_bird.play_sfx_at(&"p3_solar_burst", _bird.global_position, 0.0, 1.0, 0.0, false)
 	ScreenShake.add_trauma_at(0.45, _bird.global_position, 10.0, 24.0)
 
 
@@ -147,7 +155,7 @@ func _fire_gold_volley() -> void:
 	for i: int in spots.size():
 		var wing_origin := _bird.pose.wing_point((_volley_index + i) % 2, false)
 		_bird.field.drop_gold_auto(wing_origin, spots[i], auto_delay, drop_dur)
-	_bird.play_sfx_at(&"feather_throw", _bird.global_position, -3.5, 1.08, 0.11)
+	_bird.play_sfx_at(&"p3_gold_rain_launch", _bird.global_position, -1.5, 1.0, 0.12)
 	_volley_index += 1
 
 

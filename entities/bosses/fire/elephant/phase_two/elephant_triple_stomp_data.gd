@@ -11,7 +11,7 @@ extends Resource
 
 @export_group("Stomp 1 — Normal")
 @export_range(1.0, 24.0, 0.1) var stomp_1_radius: float = 5.2
-@export_range(1, 10, 1) var stomp_1_damage: int = 1
+@export_range(1, 1000, 1) var stomp_1_damage: int = 100
 @export_range(0.0, 1.0, 0.01) var stomp_1_start_frame: float = 0.0
 @export_range(0.0, 0.5, 0.01) var stomp_1_blend: float = 0.20
 @export_range(0.1, 5.0, 0.05) var stomp_1_raise_speed: float = 1.0
@@ -25,7 +25,7 @@ extends Resource
 
 @export_group("Stomp 2 — Fast")
 @export_range(1.0, 24.0, 0.1) var stomp_2_radius: float = 8.4
-@export_range(1, 10, 1) var stomp_2_damage: int = 1
+@export_range(1, 1000, 1) var stomp_2_damage: int = 100
 @export_range(0.0, 1.0, 0.01) var stomp_2_start_frame: float = 0.14
 @export_range(0.0, 0.5, 0.01) var stomp_2_blend: float = 0.12
 @export_range(0.1, 5.0, 0.05) var stomp_2_raise_speed: float = 1.65
@@ -39,7 +39,7 @@ extends Resource
 
 @export_group("Stomp 3 — Heavy Mega")
 @export_range(1.0, 24.0, 0.1) var stomp_3_radius: float = 12.8
-@export_range(1, 10, 1) var stomp_3_damage: int = 1
+@export_range(1, 1000, 1) var stomp_3_damage: int = 100
 @export_range(0.0, 1.0, 0.01) var stomp_3_start_frame: float = 0.10
 @export_range(0.0, 0.5, 0.01) var stomp_3_blend: float = 0.16
 @export_range(0.1, 5.0, 0.05) var stomp_3_raise_speed: float = 0.48

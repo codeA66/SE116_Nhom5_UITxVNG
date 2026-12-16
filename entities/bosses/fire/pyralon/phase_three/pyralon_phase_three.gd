@@ -119,9 +119,11 @@ func set_phase_three_form(active: bool, ignited: bool = true) -> void:
 			phase_two.set_hidden_for_phase_three(true)
 		if _p3_body:
 			_p3_body.show()
-		_p3_mat.set_shader_parameter(&"burn_state", 1.0 if ignited else 0.0)
-		_p3_mat.set_shader_parameter(&"ignite_flash", 0.0)
-		_p3_mat.set_shader_parameter(&"flame_intensity", 1.0)
+		if _p3_mat != null:
+			_p3_mat.set_shader_parameter(&"burn_state", 1.0 if ignited else 0.0)
+			_p3_mat.set_shader_parameter(&"ignite_flash", 0.0)
+			_p3_mat.set_shader_parameter(&"flame_intensity", 1.0)
+			_p3_mat.set_shader_parameter(&"extinguish_t", 0.0)
 		_light.visible = ignited
 		_light.light_energy = 1.45 if ignited else 0.75
 		_aura_embers.emitting = ignited
@@ -130,6 +132,8 @@ func set_phase_three_form(active: bool, ignited: bool = true) -> void:
 	else:
 		if _p3_body:
 			_p3_body.hide()
+		if _p3_mat != null:
+			_p3_mat.set_shader_parameter(&"extinguish_t", 0.0)
 		if phase_two:
 			phase_two.set_hidden_for_phase_three(false)
 			phase_two.set_gear_hidden(false)
@@ -319,17 +323,26 @@ func sync_aura() -> void:
 
 
 func set_death_extinguish_progress(t: float) -> void:
-	var fade := clampf(1.0 - t, 0.0, 1.0)
+	# Giữ nguyên cơ thể Phase 3 (không đồ), tắt dần toàn bộ ngọn lửa về tro nguội.
+	var u := clampf(t, 0.0, 1.0)
+	var fade := 1.0 - u
+	if phase_two:
+		phase_two.set_hidden_for_phase_three(true)
+	if _p3_body:
+		_p3_body.show()
 	if _p3_mat != null:
 		_p3_mat.set_shader_parameter(&"burn_state", fade)
-		_p3_mat.set_shader_parameter(&"flame_intensity", lerpf(0.05, 1.0, fade))
+		_p3_mat.set_shader_parameter(&"flame_intensity", fade)
+		_p3_mat.set_shader_parameter(&"extinguish_t", u)
 		_p3_mat.set_shader_parameter(&"ignite_flash", 0.0)
 	if _light != null:
 		_light.light_energy = 1.45 * fade
 		if fade <= 0.05:
 			_light.hide()
-	if _aura_embers != null and t > 0.25:
+	if _aura_embers != null and u > 0.18:
 		_aura_embers.emitting = false
+	if u >= 0.999:
+		is_in_phase_three = false
 
 
 func _on_shot_reached() -> void:
@@ -432,6 +445,9 @@ func _process(delta: float) -> void:
 					phase_two.set_axe_hidden(true)
 				if _debris:
 					_debris.shed_axe(_center_origin.y)
+				var boss := get_parent() as Pyralon
+				if boss != null:
+					boss.play_sfx_at(&"p3_gear_shed_burn", _center_origin, 0.0, 1.0, 0.0, false)
 				ScreenShake.add_trauma_at(0.18, _center_origin, 8.0, 20.0)
 			var body_h := _live_body_height()
 			_drive_camera_at(_center_origin, _gate_forward, lerpf(6.2, 7.2, u), lerpf(body_h + 0.50, body_h + 0.55, u), lerpf(8.0, -6.0, u), lerpf(body_h, body_h - 0.55, u), 44.0, 0.0)
@@ -563,6 +579,9 @@ func _enter_axe_drop_hold() -> void:
 func _enter_coil_x() -> void:
 	_stage = Stage.COIL_X
 	_stage_time = 0.0
+	var boss := get_parent() as Pyralon
+	if boss != null:
+		boss.play_sfx(&"p3_coil_charge", 0.0, 1.0, 0.0, false)
 	if animator:
 		animator.speed_scale = PyralonPhaseThreeRig.COIL_X_LEN / maxf(coil_time, 0.4)
 		animator.play(PyralonPhaseThreeRig.COIL_X, 0.14)
@@ -574,6 +593,10 @@ func _enter_burst_super_saiyan() -> void:
 	_stage = Stage.BURST_HOLD
 	_stage_time = 0.0
 	_hide_coil_rings()
+	var boss := get_parent() as Pyralon
+	if boss != null:
+		boss.stop_sfx(&"p3_coil_charge")
+		boss.play_sfx_at(&"p3_solar_burst", _center_origin, 0.5, 1.0, 0.0, false)
 	if _skeleton:
 		_skeleton.force_update_all_bone_transforms()
 	var body_center := _boss_origin() + Vector3.UP * _live_body_height()

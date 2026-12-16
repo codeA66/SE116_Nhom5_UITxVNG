@@ -1,35 +1,12 @@
-[gd_resource type="Resource" script_class="ElephantDashSlashData" format=3]
+[gd_resource type="Resource" script_class="ElephantDashSlashData" format=3 uid="uid://bldhlxx1uknhy"]
 
-[ext_resource type="Script" path="res://entities/bosses/fire/elephant/phase_two/elephant_dash_slash_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://utiauchg4oik" path="res://entities/bosses/fire/elephant/phase_two/elephant_dash_slash_data.gd" id="1_data"]
 
 [resource]
 script = ExtResource("1_data")
-slash_count = 4
-between_slash_pause = 0.14
-end_recovery_time = 0.34
-dash_speed = 16.5
-dash_accel = 58.0
-dash_brake_decel = 42.0
-max_dash_time = 0.72
-min_dash_time = 0.14
-slash_trigger_distance = 4.3
-dash_anim_speed = 1.65
-leave_lava_trail = true
-trail_spacing = 0.9
-charge_hold_duration = 0.36
-glint_lead_time = 0.13
-even_hold_frame = 0.62
-odd_hold_frame = 1.02
-even_whip_end_frame = 0.94
-odd_whip_end_frame = 1.35
-slash_anim_speed = 1.85
-slash_damage = 1
-slash_knockback = 8.0
-slash_reach = 5.4
-slash_arc_degrees = 165.0
-slash_tilt_degrees = 11.0
-slash_hitbox_size = Vector3(6.4, 2.3, 4.9)
-slash_hitbox_offset = Vector3(0.0, 1.15, 2.85)
-slash_active_duration = 0.16
-after_slash_duration = 0.42
-screen_shake = 0.28
+trail_spacing = 1.5
+charge_hold_duration = 0.55
+slash_hitbox_size = Vector3(8, 4, 6)
+slash_active_duration = 0.2
+after_slash_duration = 0.59
+screen_shake = 0.5

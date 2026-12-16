@@ -1,46 +1,10 @@
-[gd_resource type="Resource" script_class="ElephantTripleStompData" format=3]
+[gd_resource type="Resource" script_class="ElephantTripleStompData" format=3 uid="uid://cyewb0cmmvx5g"]
 
-[ext_resource type="Script" path="res://entities/bosses/fire/elephant/phase_two/elephant_triple_stomp_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://knknaf50nt2c" path="res://entities/bosses/fire/elephant/phase_two/elephant_triple_stomp_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
-windup_start_frame = 0.72
-windup_end_frame = 1.18
-impact_frame = 1.33
-active_duration = 0.22
-stomp_1_radius = 5.2
-stomp_1_damage = 1
-stomp_1_start_frame = 0.0
-stomp_1_blend = 0.2
-stomp_1_raise_speed = 1.0
-stomp_1_hold_speed = 0.65
-stomp_1_slam_speed = 1.15
-stomp_1_recovery_speed = 1.15
-stomp_1_end_frame = 1.54
-stomp_1_trigger_pools = false
-stomp_1_vfx_intensity = 1.0
-stomp_1_screen_shake = 0.22
-stomp_2_radius = 8.4
-stomp_2_damage = 1
-stomp_2_start_frame = 0.14
-stomp_2_blend = 0.12
-stomp_2_raise_speed = 1.65
-stomp_2_hold_speed = 1.45
-stomp_2_slam_speed = 1.85
-stomp_2_recovery_speed = 1.2
-stomp_2_end_frame = 1.52
-stomp_2_trigger_pools = false
-stomp_2_vfx_intensity = 1.3
-stomp_2_screen_shake = 0.34
-stomp_3_radius = 12.8
-stomp_3_damage = 1
-stomp_3_start_frame = 0.1
-stomp_3_blend = 0.16
-stomp_3_raise_speed = 0.48
-stomp_3_hold_speed = 0.46
-stomp_3_slam_speed = 2.6
-stomp_3_recovery_speed = 0.75
-stomp_3_end_frame = 1.71
-stomp_3_trigger_pools = true
-stomp_3_vfx_intensity = 1.8
-stomp_3_screen_shake = 0.62
+stomp_1_radius = 10.0
+stomp_2_radius = 15.0
+stomp_3_radius = 20.2
+stomp_3_screen_shake = 0.82

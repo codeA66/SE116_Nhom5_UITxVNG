@@ -1,48 +1,8 @@
-[gd_resource type="Resource" script_class="ElephantLavaStyleData" format=3]
+[gd_resource type="Resource" script_class="ElephantLavaStyleData" format=3 uid="uid://c2ad2vmm2o53j"]
 
-[ext_resource type="Script" path="res://entities/bosses/fire/elephant/phase_two/elephant_lava_style_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://bv2rtblqs4evr" path="res://entities/bosses/fire/elephant/phase_two/elephant_lava_style_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
-pool_radius = 1.575
-trail_radius = 1.125
-trail_spacing = 0.94
-pool_lifetime = 15.0
-trail_lifetime = 15.0
-rain_pools_persist_until_next_rain = true
-ground_slow = 0.5
-burn_interval = 1.0
-burn_damage = 100
-eruption_count = 3
-trail_can_erupt = false
-auto_erupt_interval = 0.0
-auto_erupt_stagger_max = 0.0
-max_active_drops = 72
-drop_radius = 0.65
-drop_damage = 100
-rain_warning = 1.05
-eruption_distance = Vector2(2.85, 5.25)
-eruption_height = 2.5
-eruption_flight_time = 0.86
-eruption_stagger = 0.09
-wave_speed = 4.6
-wave_acceleration = 0.0
-wave_range = 13.0
-wave_width = 1.28
-wave_half_angle_degrees = 46.0
-wave_height_scale = 1.0
-wave_second_speed_mult = 1.0
-wave_second_angle_mult = 1.0
-wave_growth_scale = 1.0
-wave_sweep_windup_mult = 1.0
-wave_start_radius = 1.0
-wave_damage = 1
-molten_mode = 0.0
-crust_color = Color(0.32, 0.125, 0.085, 1)
-lava_base_color = Color(1, 0.24, 0.018, 1)
-lava_mid_color = Color(1, 0.55, 0.08, 1)
-lava_core_color = Color(1, 0.86, 0.35, 1)
-flow_speed = 0.75
-bubble_intensity = 0.0
-tail_width_scale = 1.0
-splash_height_scale = 1.0
+ground_slow = 0.7999999999999999
+burn_interval = 1.7000000000000002

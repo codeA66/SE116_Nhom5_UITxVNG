@@ -1,15 +1,13 @@
 extends EnemyState
 ## Trạng thái chết của Vân Hùng Linh Thủ:
-## 1) Zoom camera cận cảnh và chạy animation `Bear_Death` (ngược từ đứng -> gục xuống do clip gốc ngược chiều)
+## 1) Zoom camera cận cảnh và chạy animation `wind_bear/Collapse` (đổ sụp tự nhiên xuống sàn)
 ## 2) Trả camera về player và báo kết thúc trận (`died` -> rơi ấn/mở cổng như gấu cũ)
 ## 3) Giữ xác ngắn rồi tan biến thành tia sáng gió xanh-trắng.
 
 enum Phase { PLAYING_DEAD, CORPSE_SOLID, DISSOLVING }
 
-const DEAD_ANIM := &"Bear_Death"
-## Clip Bear_Death trong glb từ 6.375 (đứng thẳng) lăn gục xuống ~3.60 (nằm gục hẳn trên sàn).
-const COLLAPSE_STOP_CLIP_TIME: float = 3.60
-const COLLAPSE_SPEED: float = -1.85
+const DEAD_ANIM := WindBearDeathRig.COLLAPSE_CLIP
+const COLLAPSE_SPEED: float = 1.0
 const CORPSE_SOLID_TIME: float = 1.6
 const CORPSE_DISSOLVE_TIME: float = 1.4
 const STREAK_TAIL_BUFFER: float = 0.45
@@ -18,6 +16,7 @@ var _bear: WindBear
 var _anim: AnimationPlayer
 var _phase: Phase = Phase.PLAYING_DEAD
 var _timer: float = 0.0
+var _clip_len: float = WindBearDeathRig.COLLAPSE_LEN
 var _saved_body_layer: int = 0
 var _saved_hurt_layer: int = 0
 var _death_zoom_started: bool = false
@@ -47,10 +46,13 @@ func enter(_previous: StringName) -> void:
 	_bear.external_forces_enabled = false
 	_bear.velocity = Vector3.ZERO
 
+	_clip_len = WindBearDeathRig.COLLAPSE_LEN
 	if _anim != null and _anim.has_animation(DEAD_ANIM):
-		var clip_len := _anim.get_animation(DEAD_ANIM).length
-		_anim.play(DEAD_ANIM, 0.08, COLLAPSE_SPEED, true)
-		_anim.seek(maxf(clip_len - 0.01, 0.0), true)
+		var clip := _anim.get_animation(DEAD_ANIM)
+		clip.loop_mode = Animation.LOOP_NONE
+		_clip_len = maxf(clip.length, 0.5)
+		_anim.play(DEAD_ANIM, 0.08, COLLAPSE_SPEED, false)
+		_anim.seek(0.0, true)
 
 	_bear.play_sfx(&"death_fall")
 	HitStop.begin_cinematic(self, clampf(_bear.true_death_time_scale, 0.15, 1.0))
@@ -90,11 +92,11 @@ func physics_update(delta: float) -> void:
 
 	match _phase:
 		Phase.PLAYING_DEAD:
-			var cur_pos := _anim.current_animation_position if _anim != null and _anim.current_animation == DEAD_ANIM else 0.0
 			if _anim == null or not _anim.has_animation(DEAD_ANIM):
 				if _timer >= 1.2:
 					_begin_corpse_solid()
-			elif cur_pos <= COLLAPSE_STOP_CLIP_TIME or not _anim.is_playing() or _timer >= 2.6:
+			elif _timer >= _clip_len + 0.05 or not _anim.is_playing():
+				_anim.seek(_clip_len, true)
 				_anim.pause()
 				_begin_corpse_solid()
 

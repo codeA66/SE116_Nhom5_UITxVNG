@@ -41,6 +41,7 @@ func _ready() -> void:
 			&"Bear_Buff", &"Bear_Jump", &"Bear_Jump_Notransform", &"Bear_GetHitFromFront", &"Bear_Death"]:
 		if _anim.has_animation(clip):
 			_anim.get_animation(clip).loop_mode = Animation.LOOP_NONE
+	WindBearDeathRig.install(_rig, _anim)
 	if introduction != null and introduction.data != null:
 		intro_base_offset = introduction.data.shot_offset
 	if death_framing != null and death_framing.data != null:

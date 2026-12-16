@@ -16,6 +16,7 @@ const BURST_SPREAD := &"pyralon/P3_SuperSaiyanBurst"
 const BURST_HOLD := &"pyralon/P3_BurstHold"
 const FULL_SUPER_SAIYAN := &"pyralon/P3_FullSuperSaiyan"
 const DESCEND_KNEEL := &"pyralon/P3_DescendKneel"
+const GROUND_KNEEL := &"pyralon/P3_GroundKneel"
 const SWOOP_TILT := &"pyralon/P3_SwoopTilt"
 const DASH_WINDUP := &"pyralon/P3_DashWindup"
 const DASH_GLIDE := &"pyralon/P3_DashGlide"
@@ -28,6 +29,7 @@ const BURST_SPREAD_LEN: float = 1.15
 const BURST_HOLD_LEN: float = 1.20
 const FULL_SUPER_SAIYAN_LEN: float = 6.20
 const DESCEND_KNEEL_LEN: float = 4.30
+const GROUND_KNEEL_LEN: float = 0.65
 const SWOOP_TILT_LEN: float = 0.70
 const DASH_WINDUP_LEN: float = 0.60
 const DASH_GLIDE_LEN: float = 0.50
@@ -121,6 +123,9 @@ func build_into(rig: PyralonRig, skeleton: Skeleton3D, library: AnimationLibrary
 
 	library.add_animation(&"P3_DescendKneel", _rig._bake(DESCEND_KNEEL_LEN, func(t: float) -> Array[Transform3D]:
 		return _descend_kneel_pose(upright, t), 45.0))
+
+	library.add_animation(&"P3_GroundKneel", _rig._bake(GROUND_KNEEL_LEN, func(t: float) -> Array[Transform3D]:
+		return _ground_kneel_pose(upright, t), 45.0))
 
 	var swoop_tilt := _rig._bake(SWOOP_TILT_LEN, func(t: float) -> Array[Transform3D]:
 		return _swoop_tilt_pose(t), 45.0)
@@ -437,6 +442,15 @@ func _descend_kneel_pose(upright: Array[Transform3D], t: float) -> Array[Transfo
 	var touch_pose := _descend_touchdown_pose(upright)
 	var kneel_pose := _royal_guard_kneel_target(breath)
 	var blended := _rig._blend(touch_pose, kneel_pose, kneel_u)
+	_clamp_floor(blended, 0.05)
+	return blended
+
+
+func _ground_kneel_pose(upright: Array[Transform3D], t: float) -> Array[Transform3D]:
+	var u := smoothstep(0.0, 0.82, t)
+	var breath := sin(clampf((t - 0.82) / 0.18, 0.0, 1.0) * PI) * 0.015 if t >= 0.82 else 0.0
+	var kneel_pose := _royal_guard_kneel_target(breath)
+	var blended := _rig._blend(upright, kneel_pose, u)
 	_clamp_floor(blended, 0.05)
 	return blended
 
