@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/shadow_wolf.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"shadow_wolf"
+display_name = "Sói Bóng Đêm"
+category = 0
+story = "Sói sống trong khói lò, lông đen như muội than. Chỉ thấy rõ nó vào lúc nó đã ở ngay trước mặt."
+fox_note = "Đốm đỏ trong khói là mắt nó. Không phải than."
+model_scene = "res://entities/enemies/volcano/shadow_wolf/shadow_wolf.tscn"
+portrait = ExtResource("bestiary_portrait")

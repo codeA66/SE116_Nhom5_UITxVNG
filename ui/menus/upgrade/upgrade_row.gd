@@ -17,6 +17,8 @@ var _stroke_tween: Tween
 var _down: bool = false
 var _active: bool = false
 var _stroke: float = 0.0
+## Nhịp viền chỉ dẫn 0..1; âm = không vẽ
+var _guide: float = -1.0
 
 @onready var _icon: TextureRect = %Icon
 @onready var _title: Label = %UpgradeName
@@ -49,6 +51,8 @@ func _draw() -> void:
 			tint *= 1.0 + skin.press_brighten
 		draw_texture_rect_region(skin.swipe, Rect2(stroke.position, stroke.size * extent),
 			Rect2(Vector2.ZERO, skin.swipe.get_size() * extent), tint)
+	if _guide >= 0.0:
+		_style.draw_guide(self, Rect2(Vector2.ZERO, size).grow(-_style.guide_width), _guide)
 	if get_index() > 0:
 		var line: Vector2 = Vector2(size.x, skin.edge_height)
 		draw_texture_rect(skin.edge, Rect2(Vector2.UP * line.y * 0.5, line), false,
@@ -86,6 +90,17 @@ func refresh(active: bool) -> void:
 	_stroke_tween = create_tween()
 	_stroke_tween.tween_method(_set_stroke, _stroke, 1.0 if active else 0.0, duration) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## Nhịp viền chỉ dẫn (0..1), âm để tắt
+func set_guide(pulse: float) -> void:
+	_guide = pulse
+	queue_redraw()
+
+
+## Món tạm chưa luyện được: mờ đi nhưng vẫn chọn xem được
+func set_locked(locked: bool) -> void:
+	modulate.a = _style.locked_opacity if locked else 1.0
 
 
 func play_purchase_feedback(duration: float) -> void:

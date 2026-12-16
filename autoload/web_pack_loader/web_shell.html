@@ -505,8 +505,11 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 			throw lastError || new Error(statusText('Không tải được ', 'Could not download ') + pack.name);
 		}
 
-		// Cầu nối với WebPackLoader (GDScript): game đọc manifestJson, gán onProgress/onReady/onError rồi gọi request
+		// Cầu nối với WebPackLoader (GDScript): game đọc manifestJson, gán onProgress/onDownloaded/onError rồi gọi request.
+		// Tải xong chỉ giữ dữ liệu ở đây; game gọi mount lúc màn tối (chuyển khu) mới chép vào hệ thống file ảo:
+		// chép cả gói (Gió ~78 MB) chạy trên luồng chính, làm lúc đang chơi thì khựng một khung
 		const zoneLoads = {};
+		const zoneBuffers = {};
 		const foxyPacks = {
 			manifestJson: JSON.stringify(FOXY_PACKS || { zones: {}, prefetch: [] }),
 			setLocale: function (value) {
@@ -519,7 +522,7 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 				}
 			},
 			onProgress: null,
-			onReady: null,
+			onDownloaded: null,
 			onError: null,
 			request: function (id) {
 				const zone = FOXY_PACKS && FOXY_PACKS.zones[id];
@@ -537,15 +540,28 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 					}
 				};
 				loadPack(pack, report).then((buffer) => {
-					const path = ZONE_DIR + zone.file;
-					engine.copyToFS(path, buffer);
+					zoneBuffers[id] = buffer;
 					notify('onProgress', id, pack.total, pack.total);
-					notify('onReady', id, path);
+					notify('onDownloaded', id);
 				}).catch((err) => {
 					// Cho phép game xin tải lại
 					delete zoneLoads[id];
 					notify('onError', id, (err && err.message) || String(err));
 				});
+			},
+			// Chép gói đã tải vào hệ thống file ảo, trả đường dẫn cho load_resource_pack; rỗng = chưa tải xong
+			mount: function (id) {
+				const zone = FOXY_PACKS && FOXY_PACKS.zones[id];
+				const buffer = zoneBuffers[id];
+				if (!zone || !buffer) {
+					return '';
+				}
+				const path = ZONE_DIR + zone.file;
+				engine.copyToFS(path, buffer);
+				// Bản trong hệ thống file ảo là bản duy nhất cần giữ. Bỏ cả dấu đang tải: game nạp lỗi thì xin tải lại được
+				delete zoneBuffers[id];
+				delete zoneLoads[id];
+				return path;
 			},
 		};
 		function notify(name, ...args) {

@@ -46,6 +46,7 @@
 [ext_resource type="Resource" path="res://resources/tutorials/data/tut_jade_spirit.tres" id="93_spirit"]
 [ext_resource type="Resource" path="res://resources/tutorials/data/tut_soul_jade.tres" id="94_jade"]
 [ext_resource type="Resource" path="res://resources/player/currency/soul_jade.tres" id="95_currency"]
+[ext_resource type="Resource" path="res://resources/player/currency/upgrades/max_health.tres" id="99_upgrade"]
 [ext_resource type="Script" uid="uid://j74iydu2a0vu" path="res://resources/tutorials/tutorial_data.gd" id="98_tutdata"]
 [ext_resource type="Resource" path="res://levels/tutorial/course/hints/hud_explainer/jade_ready.tres" id="97_jadeready"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/menu_intro/intro_tutorial_theme.ogg" id="99_intro_music"]
@@ -1386,6 +1387,7 @@ summon = NodePath("../SpiritSummon")
 encounter = NodePath("../Encounter")
 tutorial = ExtResource("93_spirit")
 currency = ExtResource("95_currency")
+required_upgrade = ExtResource("99_upgrade")
 
 [node name="Encounter" parent="Stage6" instance=ExtResource("27_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -76.5)
@@ -1506,7 +1508,7 @@ done_signal = &"cleared"
 
 [node name="FirstUpgrade" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
 script = ExtResource("36_r")
-text = "Gọi Thỏ Ngọc để nâng cấp"
+text = "Gọi Thỏ Ngọc luyện Tôi Thể Đan"
 marker_height = 3.4
 done_source = NodePath("../../Stage6/SpiritLesson")
 done_signal = &"upgraded"

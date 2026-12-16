@@ -23,7 +23,16 @@ func _ready() -> void:
 	GameState.weapon_changed.connect(_on_weapon)
 	GameState.fusion_changed.connect(_refresh_element)
 	GameState.progress_replaced.connect(_refresh_element)
+	TouchControls.mode_changed.connect(_on_touch_mode_changed)
+	_cluster.visible = not TouchControls.is_touch_mode()
 	apply_style.call_deferred()
+
+
+func _on_touch_mode_changed(touch: bool) -> void:
+	_cluster.visible = not touch
+	_layout()
+
+
 ## Một resource dùng cho cả cụm; cập nhật theo sự kiện, không chạy layout trong process.
 func apply_style() -> void:
 	if not is_inside_tree(): return
@@ -60,12 +69,16 @@ func _layout() -> void:
 	currency_offset.y = maxf(currency_offset.y, health_offset.y + _health_bar.get_combined_minimum_size().y + gap)
 	var currency_size: Vector2 = currency_counter.get_combined_minimum_size() if is_instance_valid(currency_counter) else Vector2.ZERO
 	skills_offset.y = maxf(skills_offset.y, currency_offset.y + currency_size.y + gap)
-	var height: float = maxf(energy_offset.y + energy_size.y, skills_offset.y + _cluster.size.y)
+	var height: float = maxf(energy_offset.y + energy_size.y, currency_offset.y + currency_size.y)
+	if _cluster.visible:
+		height = maxf(height, skills_offset.y + _cluster.size.y)
 	var status_offset: Vector2 = Vector2(energy_offset.x, height + gap)
 	var status_size: Vector2 = _status_row.get_combined_minimum_size()
 	if _status_row.visible:
 		height = status_offset.y + status_size.y
-	var width: float = maxf(energy_offset.x + energy_size.x, skills_offset.x + _cluster.size.x)
+	var width: float = maxf(energy_offset.x + energy_size.x, health_offset.x + _health_bar.get_combined_minimum_size().x)
+	if _cluster.visible:
+		width = maxf(width, skills_offset.x + _cluster.size.x)
 	width = maxf(width,currency_offset.x + currency_size.x)
 	width = maxf(width, status_offset.x + status_size.x)
 	factor = minf(factor,maxf((viewport.y-position.y-maxf(style.safe_bottom_margin,0))/maxf(height,1),0.1))

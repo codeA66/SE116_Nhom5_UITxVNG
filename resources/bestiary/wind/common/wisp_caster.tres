@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/wisp_caster.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"wisp_caster"
+display_name = "Pháp sư Hồn Trôi"
+category = 0
+story = "Các học giả của cung điện đọc gió như đọc sách. Họ là những người đầu tiên khoá hồn vào ngọc vì sợ quên chữ, và họ đã đúng: họ không quên chữ nào, chỉ quên mất mình là ai. Hồn họ trôi lơ lửng, đọc mãi một câu thần chú không có đoạn kết."
+fox_note = "Đừng đứng nghe hết câu."
+model_scene = "res://entities/enemies/palace/wisp_caster/wisp_caster.tscn"
+portrait = ExtResource("bestiary_portrait")

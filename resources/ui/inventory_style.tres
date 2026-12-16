@@ -10,6 +10,58 @@
 [ext_resource type="AudioStream" uid="uid://t4u7fl1b4gbm" path="res://assets/audio/sfx/system/ui_core/ui_error_locked.ogg" id="8_error"]
 [ext_resource type="AudioStream" uid="uid://bl16lgxngyh5" path="res://assets/audio/sfx/system/progression/charm_equip.ogg" id="9_equip"]
 [ext_resource type="AudioStream" uid="uid://fqkw6iwx1rx" path="res://assets/audio/sfx/system/progression/charm_unequip.ogg" id="10_unequip"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/inventory/elements.webp" id="elements"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/inventory/weapons.webp" id="weapons"]
+
+[sub_resource type="AtlasTexture" id="icon_wind"]
+atlas = ExtResource("elements")
+region = Rect2(8, 92, 404, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="art_wind"]
+atlas = ExtResource("elements")
+region = Rect2(430, 15, 1090, 470)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="icon_fire"]
+atlas = ExtResource("elements")
+region = Rect2(8, 554, 406, 424)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="art_fire"]
+atlas = ExtResource("elements")
+region = Rect2(430, 540, 1090, 452)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="icon_sword"]
+atlas = ExtResource("weapons")
+region = Rect2(70, 110, 194, 220)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="art_sword"]
+atlas = ExtResource("weapons")
+region = Rect2(323, 0, 918, 430)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="icon_fire_sword"]
+atlas = ExtResource("weapons")
+region = Rect2(62, 518, 202, 225)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="art_fire_sword"]
+atlas = ExtResource("weapons")
+region = Rect2(330, 432, 911, 371)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="icon_bow"]
+atlas = ExtResource("weapons")
+region = Rect2(72, 893, 180, 245)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="art_bow"]
+atlas = ExtResource("weapons")
+region = Rect2(322, 806, 919, 427)
+filter_clip = true
 
 [sub_resource type="StyleBoxFlat" id="CharmPanel"]
 content_margin_left = 30.0
@@ -44,19 +96,33 @@ description_embolden = 0.78
 tab_font = 24
 heading_font = 18
 key_font = 16
-element_card_size = Vector2(188, 232)
+folio_icon = Dictionary[StringName, Texture2D]({
+&"wind": SubResource("icon_wind"),
+&"fire": SubResource("icon_fire"),
+&"sword": SubResource("icon_sword"),
+&"fire_sword": SubResource("icon_fire_sword"),
+&"bow": SubResource("icon_bow")
+})
+folio_art = Dictionary[StringName, Texture2D]({
+&"wind": SubResource("art_wind"),
+&"fire": SubResource("art_fire"),
+&"sword": SubResource("art_sword"),
+&"fire_sword": SubResource("art_fire_sword"),
+&"bow": SubResource("art_bow")
+})
+element_card_size = Vector2(280, 170)
 charm_tile_size = Vector2(78, 78)
 equipped_tile_size = Vector2(96, 96)
 charm_columns = 7
 stroke_time = 0.2
 art_time = 0.28
 stamp_time = 0.36
-element_emblem_radius = 59.0
+element_emblem_radius = 74.0
 item_count_font = 18
-weapon_tile_size = Vector2(250, 90)
-weapon_emblem_radius = 33.0
+weapon_tile_size = Vector2(250, 106)
+weapon_emblem_radius = 47.0
 weapon_tile_gap = 8
-weapon_group_gap = 28
+weapon_group_gap = 34
 open_time = 0.36
 page_slide = 76.0
 page_time = 0.28

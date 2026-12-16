@@ -190,7 +190,8 @@ func get_dialogue_box() -> DialogueBox:
 
 ## Quay model dần về phía điểm; trả true khi đã quay xong
 func turn_toward(point: Vector3, delta: float) -> bool:
-	var offset := point - global_position
+	# Đổi sang hệ tọa độ cục bộ để visual quay đúng kể cả khi node Npc được đặt xoay góc
+	var offset := to_local(point)
 	if Vector2(offset.x, offset.z).is_zero_approx():
 		return true
 	var target_angle := atan2(offset.x, offset.z)

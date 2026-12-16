@@ -18,4 +18,8 @@ dialogues = Array[ExtResource("dialogue")]([ExtResource("intro"), ExtResource("h
 [node name="Portal" parent="." index="4"]
 required_flag = &"zone_1_wind.t2.bear_portal"
 
+[node name="Checkpoint" parent="." index="5"]
+checkpoint_id = &"zone_1_wind.t2.bear_keeper"
+required_flag = &"zone_1_wind.t2.bear_portal"
+
 [editable path="Keeper"]

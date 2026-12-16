@@ -1,10 +1,10 @@
 extends Node
-## Unit test nâng cấp màn Tab giai đoạn 3 (trang Nguyên tố, Vũ khí, Vật phẩm, Hướng dẫn, bảng chi tiết).
+## Unit test nâng cấp màn Tab giai đoạn 3 (trang Nguyên tố, Vũ khí, Hướng dẫn, bảng chi tiết).
 ## Viết TRƯỚC khi code: chưa có code thì FAIL, code xong phải PASS hết.
 ## Chạy có cửa sổ (đo điểm ảnh), APPDATA riêng; không ghi save thật. Kết quả: PASS / FAIL từng dòng, cuối "RESULT fails=N".
 ##
 ## ===== USE CASE =====
-## UC1 Màn Tab có 4 trang theo thứ tự Bùa, Vật phẩm, Nguyên tố, Vũ khí.
+## UC1 Màn Tab có 4 trang theo thứ tự Bùa, Quái, Nguyên tố, Vũ khí.
 ## UC2 Trang Nguyên tố chỉ hiện nguyên tố đã mở khóa, thẻ không có hộp nền như bùa, không còn ô ghép vũ khí.
 ## UC3 Chi tiết nguyên tố: tên + mô tả ngắn của CẤP ĐANG CÓ, chấm cấp; không lộ tên / mô tả cấp sau, không có nút
 ##     nâng cấp hay ghép vũ khí (Enter / phím phụ trên thẻ không làm gì).
@@ -15,13 +15,13 @@ extends Node
 ##     đang cầm nhóm khác thì giữ nguyên tay. Vũ khí cũ vẫn còn trong danh sách.
 ## UC7 Chi tiết vũ khí có chỉ số và dòng hướng dẫn một dòng có ô phím ngay trong bảng.
 ## UC8 Lưu / đọc giữ danh sách vũ khí đã có; save cũ không có trường mới vẫn đọc được.
-## UC9 Vật phẩm: ô không có hộp nền; không có gì thì hiện dòng trống.
+## UC9 (bỏ: trang Vật phẩm đã thay bằng Sổ Quái Vật, xem test_bestiary)
 ## UC10 Hướng dẫn: gom theo phân loại có tiêu đề; mục đang chọn có vạch vàng bên trái, mục khác không có nền xám.
 ## UC11 Bảng chi tiết có thanh cuộn mỏng.
 ## UC12 Cực đoan: 7 kiếm, tên rất dài, không có vũ khí nào -> không lỗi, ô không đè lên bảng chi tiết.
 ##
 ## ===== TEST CASE =====
-## TC1 (UC1) Tên các trang Tab đang hiện = [Bùa, Vật phẩm, Nguyên tố, Vũ khí].
+## TC1 (UC1) Tên các trang Tab đang hiện = [Bùa, Quái, Nguyên tố, Vũ khí].
 ## TC2 (UC2) Chỉ có Gió: 1 thẻ; trang không còn WeaponSocket; điểm ảnh trong mép thẻ ~ điểm ảnh nền ngoài thẻ.
 ## TC3 (UC3) Chi tiết Gió cấp 1: có "Thổi gió" + "Đẩy lùi kẻ địch"; không có "Lốc xoáy", "Chữ tạm", "LỘ TRÌNH", "ghép",
 ##     "Enter"; chấm cấp (1, 3).
@@ -35,7 +35,7 @@ extends Node
 ## TC9 (UC6) Đang cầm cung, trang bị lại kiếm gốc: ô kiếm đổi, tay vẫn cung, weapon_changed không phát.
 ## TC10 (UC7) Chi tiết vũ khí chưa trang bị có "SÁT THƯƠNG" và ô phím Enter hiện; vũ khí đang trang bị không có ô phím.
 ## TC11 (UC8) weapons = [cung], danh sách = [kiếm] -> to_dict / from_dict giữ kiếm trong danh sách; dict cũ -> rỗng.
-## TC12 (UC9) Ô vật phẩm: điểm ảnh trong mép ~ nền; bỏ hết vật phẩm -> dòng trống hiện.
+## TC12 (UC9) bỏ cùng trang Vật phẩm.
 ## TC13 (UC10) Mở 2 phân loại: số tiêu đề = 2, thẻ cùng loại liền nhau; thẻ đang chọn: điểm ảnh mép trái gần màu accent;
 ##     thẻ khác: mép trái ~ nền.
 ## TC14 (UC11) Thanh cuộn dọc bảng chi tiết rộng <= style.detail_scrollbar_width + 1.
@@ -98,7 +98,6 @@ func _run() -> void:
 	await _tc9_equip_other_slot()
 	await _tc10_weapon_detail()
 	_tc11_save()
-	await _tc12_items()
 	await _tc13_tutorials()
 	_tc14_scrollbar()
 	await _tc15_extreme()
@@ -124,7 +123,7 @@ func _tc1_order() -> void:
 	for page: MenuPage in _menu._tab_pages:
 		if page.is_available():
 			titles.append(page.page_title)
-	_check(titles == PackedStringArray(["Bùa", "Vật phẩm", "Nguyên tố", "Vũ khí"]), "TC1 thứ tự trang (%s)" % ", ".join(titles))
+	_check(titles == PackedStringArray(["Bùa", "Quái", "Nguyên tố", "Vũ khí"]), "TC1 thứ tự trang (%s)" % ", ".join(titles))
 
 
 func _elements() -> ElementsPage:
@@ -283,26 +282,6 @@ func _tc11_save() -> void:
 	_check(copy.get_weapon_in_slot(WeaponData.Slot.SWORD) == null, "TC11 kiếm không tự thành đang trang bị")
 	var old := SaveManager.from_dict({"version": 6, "weapon": BOW, "weapons": [BOW]})
 	_check(old.weapon_collection.is_empty() and old.weapon == _bow, "TC11 save cũ đọc được, danh sách rỗng")
-
-
-func _tc12_items() -> void:
-	await _go_to(ItemsPage)
-	var page := _menu.get_current_page() as ItemsPage
-	_check(page != null and not page._tiles.is_empty(), "TC12 trang Vật phẩm có ô")
-	if page == null or page._tiles.is_empty():
-		return
-	page._tiles[0].grab_focus()
-	await _frames(3)
-	_check(await _no_box(page._tiles[0]), "TC12 ô vật phẩm không có hộp nền")
-	await _shot("p3_items")
-	var keep := GameState.progress.items.duplicate()
-	GameState.progress.items.clear()
-	GameState.progress_changed.emit()
-	await _frames(3)
-	_check(page._empty.is_visible_in_tree(), "TC12 hết vật phẩm -> dòng trống hiện")
-	GameState.progress.items.merge(keep)
-	GameState.progress_changed.emit()
-	await _frames(2)
 
 
 func _tc13_tutorials() -> void:

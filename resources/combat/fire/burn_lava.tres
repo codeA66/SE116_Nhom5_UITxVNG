@@ -1,9 +1,8 @@
-[gd_resource type="Resource" script_class="BurnData" format=3]
+[gd_resource type="Resource" script_class="BurnData" format=3 uid="uid://cuu5uf8nb6ubb"]
 
-[ext_resource type="Script" path="res://components/elements/fire/burnable/burn_data.gd" id="1_burn"]
+[ext_resource type="Script" uid="uid://45xatd2kg388" path="res://components/elements/fire/burnable/burn_data.gd" id="1_burn"]
 
 [resource]
 script = ExtResource("1_burn")
 duration = 1.0
 tick_interval = 0.5
-tick_damage = 100

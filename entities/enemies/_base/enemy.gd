@@ -82,6 +82,9 @@ func _ready() -> void:
 	sensor.target_entered.connect(_on_target_entered)
 	hurtbox.hurt.connect(_on_hurt)
 	health.died.connect(_on_died)
+	# Nghe chính signal died (không nghe máu về 0): boss nhiều phase chỉ phát died khi chết thật
+	if not data.bestiary_id.is_empty():
+		died.connect(_record_bestiary_kill, CONNECT_ONE_SHOT)
 	if outline_material:
 		_set_overlay(null)
 
@@ -330,6 +333,11 @@ func _on_wind_pushed(_impulse: Vector3) -> void:
 	if is_dead() or is_frozen() or not data.stagger_on_wind or is_zero_approx(data.wind_multiplier):
 		return
 	state_machine.transition_to(EnemyState.BLOWN)
+
+
+## Ghi vào Sổ Quái Vật. Nối một lần: đường chết phụ phát died lần nữa cũng không tính thêm
+func _record_bestiary_kill(_enemy: Enemy) -> void:
+	GameState.record_kill(data.bestiary_id)
 
 
 func _on_died() -> void:

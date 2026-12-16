@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/slime_mother.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"slime_mother"
+display_name = "Slime Mẹ"
+category = 1
+story = "Đống xỉ lớn nhất hồ, gom nhặt mọi mảnh vụn rơi quanh mình. Đánh vào là văng ra con; càng đánh, nhà càng đông."
+fox_note = "Đánh nhanh. Đừng đánh lai rai."
+model_scene = "res://entities/enemies/volcano/lava_slime/mother/slime_mother.tscn"
+portrait = ExtResource("bestiary_portrait")

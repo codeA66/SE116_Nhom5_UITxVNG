@@ -1,16 +1,14 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://b0q2cwbsu7t6r"]
 
-[ext_resource type="Script" path="res://entities/enemies/_base/enemy_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://24r6f6xqu20q" path="res://entities/enemies/_base/enemy_data.gd" id="1_data"]
 [ext_resource type="Resource" path="res://resources/enemies/ice_penguin/ice_penguin_movement.tres" id="2_move"]
-[ext_resource type="Resource" path="res://resources/enemies/ice_penguin/ice_penguin_slide_attack.tres" id="3_attack"]
+[ext_resource type="Resource" uid="uid://jaxnrrkcobx8" path="res://resources/enemies/ice_penguin/ice_penguin_slide_attack.tres" id="3_attack"]
 
 [resource]
 script = ExtResource("1_data")
 display_name = "Chim cánh cụt băng"
-max_health = 300
 movement = ExtResource("2_move")
 detect_range = 8.0
-lose_range = 11.0
 attack = ExtResource("3_attack")
 attack_range = 6.0
 hitbox_reach = 0.9

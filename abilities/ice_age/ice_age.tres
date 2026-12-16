@@ -1,13 +1,13 @@
-[gd_resource type="Resource" script_class="IceAgeData" format=3]
+[gd_resource type="Resource" script_class="IceAgeData" format=3 uid="uid://dfm1scws2jyns"]
 
-[ext_resource type="Script" path="res://abilities/ice_age/ice_age_data.gd" id="1_data"]
-[ext_resource type="Script" path="res://entities/_base/data/attack_data.gd" id="2_attack"]
-[ext_resource type="Texture2D" path="res://ui/hud/icons/ice.svg" id="3_icon"]
+[ext_resource type="Script" uid="uid://l3eaep05lbfo" path="res://abilities/ice_age/ice_age_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://bco0nr7ogmwo" path="res://entities/_base/data/attack_data.gd" id="2_attack"]
+[ext_resource type="Texture2D" uid="uid://cgsiqivumds72" path="res://ui/hud/icons/ice.svg" id="3_icon"]
+[ext_resource type="Script" uid="uid://cqf3owa675hcj" path="res://resources/player/items/_base/skill_upgrade_data.gd" id="4_x317a"]
 
 [sub_resource type="Resource" id="IceAttack"]
 script = ExtResource("2_attack")
 knockback = 0.0
-hitstop = 0.05
 
 [resource]
 script = ExtResource("1_data")

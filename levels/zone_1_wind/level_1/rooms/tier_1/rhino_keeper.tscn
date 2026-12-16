@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://entities/npcs/ferry_attendant/ferry_attendant.tscn" id="keeper"]
 [ext_resource type="PackedScene" path="res://objects/core/portal/vortex/warp_portal.tscn" id="gate"]
 [ext_resource type="PackedScene" path="res://objects/core/portal/teleport_pad/warp_arrival.tscn" id="arrival"]
+[ext_resource type="PackedScene" path="res://objects/core/checkpoint/checkpoint.tscn" id="checkpoint"]
 [ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
 [ext_resource type="Resource" path="res://resources/world/npcs/wind_keeper/rhino/intro.tres" id="intro"]
 [ext_resource type="Resource" path="res://resources/world/npcs/wind_keeper/rhino/hint.tres" id="hint"]
@@ -242,7 +243,7 @@ omni_range = 5.5
 
 [node name="Keeper" instance=ExtResource("keeper") parent="."]
 position = Vector3(1.55, 0.08, 0)
-rotation = Vector3(0, -1.85, 0)
+rotation = Vector3(0, 1.35, 0)
 display_name = "Người Giữ Đèn"
 
 [node name="Shadow" parent="Keeper" index="1"]
@@ -262,5 +263,12 @@ rotation = Vector3(0, -1.5707963, 0)
 position = Vector3(0, 0.04, -5.4)
 target = NodePath("../Arrival")
 required_flag = &"zone_1_wind.t1.rhino_portal"
+
+[node name="Checkpoint" instance=ExtResource("checkpoint") parent="."]
+position = Vector3(-4.8, 0, 0.6)
+checkpoint_id = &"zone_1_wind.t1.rhino_keeper"
+required_flag = &"zone_1_wind.t1.rhino_portal"
+
+[connection signal="summoned" from="Checkpoint" to="Keeper/LanternVfx" method="play" binds=[&"LanternFlash"]]
 
 [editable path="Keeper"]

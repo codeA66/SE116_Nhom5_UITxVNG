@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/war_elephant.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"war_elephant"
+display_name = "Voi chiến"
+category = 3
+story = "Con voi kéo quặng từ lòng núi lên lò. Khi lò tắt, nó nằm xuống giữa hồ dung nham và ngủ, chờ tiếng búa gọi dậy. Bước chân nào đến gần, nó cũng tưởng là tiếng búa."
+fox_note = "Lần sau nhớ đi nhẹ chân hơn."
+model_scene = "res://entities/bosses/fire/war_elephant.tscn"
+portrait = ExtResource("bestiary_portrait")

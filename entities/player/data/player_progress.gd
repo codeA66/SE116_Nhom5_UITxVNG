@@ -29,6 +29,10 @@ extends Resource
 @export var charm_notches: int = -1
 ## Danh sách bài hướng dẫn đã mở khóa (theo TutorialData.id, giữ đúng thứ tự nhận)
 @export var unlocked_tutorials: Array[StringName] = []
+## Sổ Quái Vật: BestiaryEntryData.id -> số lần hạ (không có khóa = chưa hạ)
+@export var bestiary_kills: Dictionary[StringName, int] = {}
+## Trang sổ đã mở xem (tắt chấm "mới" trên ô)
+@export var bestiary_seen: Array[StringName] = []
 ## Độ khó chọn lúc tạo hồ sơ (DifficultyData.id), không đổi được. Rỗng = độ khó mặc định (save cũ)
 @export var difficulty_id: StringName
 
@@ -58,6 +62,8 @@ func snapshot() -> PlayerProgress:
 	copy.equipped_charms = equipped_charms.duplicate()
 	copy.charm_notches = charm_notches
 	copy.unlocked_tutorials = unlocked_tutorials.duplicate()
+	copy.bestiary_kills = bestiary_kills.duplicate()
+	copy.bestiary_seen = bestiary_seen.duplicate()
 	copy.difficulty_id = difficulty_id
 	copy.checkpoint_zone = checkpoint_zone
 	copy.checkpoint_spawn_id = checkpoint_spawn_id

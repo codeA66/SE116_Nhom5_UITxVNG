@@ -109,7 +109,13 @@ extends Resource
 @export var item_art_size: Vector2 = Vector2(178, 118)
 @export var weapon_detail_width: float = 540.0
 @export var weapon_stamp_size: float = 36.0
-@export var weapon_stroke: Vector2 = Vector2(338, 70)
+@export var folio_icon: Dictionary[StringName, Texture2D] = {}
+@export var folio_art: Dictionary[StringName, Texture2D] = {}
+@export var folio_name_font: int = 29
+@export var folio_wash: Color = Color("e4aa68")
+@export var folio_pointer: Color = Color("e05134")
+@export var folio_colors: Dictionary[StringName, Color] = {&"wind": Color("89d6af"), &"fire": Color("ff9145")}
+@export var folio_height: Vector2 = Vector2(228, 264)
 @export_range(0.0, 1.0) var figure_rim: float = 0.34
 @export_range(0.0, 1.0) var figure_glow: float = 0.06
 @export var row_inset: float = 16.0
@@ -277,3 +283,31 @@ func draw_swipe(canvas: Control, center: Vector2, extent: Vector2, amount: float
 	var part: Vector2 = Vector2(minf(amount, 1.0), 1.0)
 	var source: Rect2 = Rect2(Vector2.ZERO, skin.swipe.get_size() * part)
 	canvas.draw_texture_rect_region(skin.swipe, Rect2(center - extent * 0.5, extent * part), source, Color(Color.WHITE, amount))
+
+
+## Dùng cùng nét cọ ở hai danh sách. Chỉ vẽ phần đã lướt qua khi con trỏ đổi hàng.
+func draw_folio_focus(canvas: Control, rect: Rect2, left: float, tint: Color, amount: float) -> void:
+	if amount <= 0.0:
+		return
+	var y: float = rect.get_center().y
+	var width: float = (rect.size.x - row_inset) * amount
+	var height: float = rect.size.y * 0.86
+	var source: Rect2 = Rect2(Vector2.ZERO, skin.swipe.get_size() * Vector2(amount, 1.0))
+	# Khử màu đỏ gốc của nét son để giữ đúng màu mực từng nguyên tố.
+	var wash: Color = Color(tint, 0.115 * amount) / Color(0.55, 0.17, 0.14, 1.0)
+	canvas.draw_texture_rect_region(skin.swipe, Rect2(row_inset, y - height * 0.5, width, height), source, wash)
+	var pen: Color = Color(folio_pointer, amount)
+	var tip: Vector2 = Vector2(row_inset * amount, y)
+	var tail: Vector2 = tip - Vector2(row_inset * 0.9, 0)
+	canvas.draw_colored_polygon(PackedVector2Array([tail - Vector2.DOWN * row_inset * 0.65, tip,
+		tail + Vector2.DOWN * row_inset * 0.65, tail + Vector2.RIGHT * row_inset * 0.32]), pen)
+	var length: float = minf(selection_stroke.x * 0.73, rect.size.x - left)
+	if length > 0.0:
+		canvas.draw_texture_rect_region(skin.swipe, Rect2(left, y + folio_name_font * 0.7, length * amount, mark_height), source, Color(1.45, 1.3, 1.2, amount))
+
+
+func draw_folio_icon(canvas: Control, texture: Texture2D, center: Vector2, extent: float, amount: float) -> void:
+	var bounds: Vector2 = texture.get_size()
+	var box: Vector2 = bounds * extent / maxf(maxf(bounds.x, bounds.y), 1.0)
+	var strength: float = lerpf(0.84, 1.0, amount)
+	canvas.draw_texture_rect(texture, Rect2(center - box * 0.5, box), false, Color(strength, strength, strength))

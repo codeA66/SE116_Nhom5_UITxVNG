@@ -65,14 +65,19 @@ atlas = ExtResource("4")
 region = Rect2(264, 0, 88, 88)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="SwordArt"]
-atlas = ExtResource("4")
-region = Rect2(0, 0, 88, 88)
-filter_clip = true
-
 [sub_resource type="AtlasTexture" id="IceArt"]
 atlas = ExtResource("4")
 region = Rect2(352, 0, 88, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="LockedArt"]
+atlas = ExtResource("4")
+region = Rect2(440, 0, 88, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="SwordArt"]
+atlas = ExtResource("4")
+region = Rect2(0, 0, 88, 88)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="WindArt"]
@@ -99,6 +104,7 @@ texture_overrides = Dictionary[StringName, Texture2D]({
 &"bow": SubResource("BowArt"),
 &"flame_breath": SubResource("FireArt"),
 &"ice_age": SubResource("IceArt"),
+&"locked": SubResource("LockedArt"),
 &"sword": SubResource("SwordArt"),
 &"wind_blast": SubResource("WindArt")
 })
@@ -131,7 +137,7 @@ skill_anchors = Dictionary[StringName, Vector2]({
 &"sword": Vector2(0, 0),
 &"wind_blast": Vector2(2, 0)
 })
-skill_icon_scale = 1.04
+skill_icon_scale = 1.0
 skill_icon_colors = Dictionary[StringName, Color]({
 &"bow": Color(0.94, 0.91, 0.8, 1),
 &"flame_breath": Color(1, 0.7, 0.47, 1),
@@ -140,7 +146,8 @@ skill_icon_colors = Dictionary[StringName, Color]({
 &"wind_blast": Color(0.67, 0.88, 0.84, 1)
 })
 skill_input_tiles = true
-skill_fill = Color(0.145, 0.192, 0.22, 1)
+skill_fill = Color(0.105, 0.095, 0.09, 0.96)
+skill_tile_border = Color(0.36, 0.32, 0.27, 0.65)
 skill_selected_fill = Color(0.12, 0.16, 0.15, 0.92)
 skill_badge_anchor = Vector2(0, 1.36)
 skill_badge_height = 18.0

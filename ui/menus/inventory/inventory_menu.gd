@@ -76,7 +76,10 @@ var _footer_labels: Array[Label] = []
 @onready var _help_page_holder: Control = $Body/Columns/Pages/HelpPages
 @onready var _focus_mark: Control = $Body/Columns/Pages/FocusMark
 @onready var _detail: DetailPanel = $Body/Columns/Detail
+@onready var _action_row: HBoxContainer = $Body/Columns/Detail/HintRow
 @onready var _footer: HBoxContainer = $Footer
+@onready var _footer_top: float = _footer.offset_top
+@onready var _footer_bottom: float = _footer.offset_bottom
 @onready var _sound: AudioStreamPlayer = $Sound
 
 
@@ -101,7 +104,8 @@ func _ready() -> void:
 	_footer.add_theme_constant_override(&"separation", style.footer_gap)
 	_refresh_footer()
 	# Chạm màn / dùng lại bàn phím lúc túi đang mở: đổi chân màn giữa gợi ý phím và gợi ý chạm (có nút Đóng)
-	TouchControls.mode_changed.connect(_refresh_footer.unbind(1))
+	TouchControls.mode_changed.connect(_on_input_mode)
+	_action_row.gui_input.connect(_on_touch_action)
 	
 	_setup_pages_in_holder(_tab_page_holder, _tab_pages)
 	_setup_pages_in_holder(_help_page_holder, _help_pages)
@@ -125,7 +129,7 @@ func _setup_pages_in_holder(holder: Control, target_array: Array[MenuPage]) -> v
 			continue
 		page.player = player
 		page.setup_style(style)
-		page.detail_changed.connect(_detail.show_entry)
+		page.detail_changed.connect(_show_detail)
 		page.tile_focused.connect(_on_tile_focused.bind(page))
 		page.sound_requested.connect(_play_sound)
 		page.hide()
@@ -574,29 +578,69 @@ func _notification(what: int) -> void:
 		_refresh_if_open.call_deferred()
 
 
+func _on_input_mode(_touch: bool) -> void:
+	_refresh_footer()
+	if visible and not _closing:
+		var tile: MenuTile = get_viewport().gui_get_focus_owner() as MenuTile
+		if tile and _page_holder.is_ancestor_of(tile):
+			_show_detail(tile.get_detail())
+
+
+func _show_detail(entry: DetailEntry) -> void:
+	var touch: bool = TouchControls.is_touch_mode()
+	var actionable: bool = touch and entry != null and not entry.hint.is_empty() and _mode == Mode.TAB
+	_action_row.mouse_filter = Control.MOUSE_FILTER_STOP if actionable else Control.MOUSE_FILTER_IGNORE
+	if actionable:
+		# Bùa ghi phím ngay trong dòng, trang vũ khí có ô phím riêng.
+		entry.hint = entry.hint.trim_prefix(PageTabs.key_name(&"ui_accept")).strip_edges()
+		entry.hint_key = ""
+	_detail.show_entry(entry)
+
+
+func _on_touch_action(event: InputEvent) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if not click or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if _closing or _pending_page or not TouchControls.is_touch_mode():
+		return
+	var hit_size: Vector2 = style.action_size.min(_action_row.size)
+	if not Rect2((_action_row.size - hit_size) * 0.5, hit_size).has_point(click.position):
+		return
+	var tile: MenuTile = get_viewport().gui_get_focus_owner() as MenuTile
+	if tile and _page_holder.is_ancestor_of(tile) and tile.is_visible_in_tree():
+		accept_event()
+		tile.activated.emit(tile)
+
+
 func _refresh_footer() -> void:
 	var touch := TouchControls.is_touch_mode()
+	var inset: float = (style.rule_insets.y - style.tab_size.y) * 0.5
 	var entries: Array[PackedStringArray] = _touch_footer_entries() if touch else _key_footer_entries()
 	while _footer_keys.size() < entries.size():
 		_add_footer_entry()
 	for i in _footer_keys.size():
 		var used := i < entries.size()
-		var group := _footer_keys[i].get_parent() as Control
+		var group := _footer_keys[i].get_parent() as HBoxContainer
 		group.visible = used
 		# Cảm ứng: mục đầu là nút Đóng chạm được (game đang dừng nên nút trên màn không bấm được)
 		group.mouse_filter = Control.MOUSE_FILTER_STOP if touch and i == 0 else Control.MOUSE_FILTER_IGNORE
 		if used:
-			var icon: Texture2D = TouchControls.get_action_icon(toggle_action) if touch and i == 0 else null
-			_footer_keys[i].icon = icon
 			_footer_keys[i].text = entries[i][0]
-			_footer_keys[i].visible = icon != null or not entries[i][0].is_empty()
+			_footer_keys[i].visible = not entries[i][0].is_empty()
 			_footer_labels[i].text = entries[i][1]
+			if i == 0:
+				group.custom_minimum_size = style.tab_size if touch else Vector2.ZERO
+				group.alignment = BoxContainer.ALIGNMENT_CENTER
+				_footer_labels[i].add_theme_font_size_override(&"font_size", style.tab_font if touch else style.key_font)
+				_footer_labels[i].add_theme_color_override(&"font_color", style.ink if touch else style.dim)
+				group.queue_redraw()
+	_footer.offset_bottom = -inset if touch else _footer_bottom
+	_footer.offset_top = -inset - style.tab_size.y if touch else _footer_top
 
 
 ## Gợi ý chạm: [chữ trong ô phím, chữ sau]; mục đầu luôn là nút Đóng
 func _touch_footer_entries() -> Array[PackedStringArray]:
-	# Bố cục thiếu nút Túi đồ thì ô nút Đóng ghi chữ X
-	var entries: Array[PackedStringArray] = [PackedStringArray(["X", tr("Đóng")])]
+	var entries: Array[PackedStringArray] = [PackedStringArray(["", "×  " + tr("Đóng")])]
 	entries.append(PackedStringArray(["", tr("Chạm biểu tượng trang: Đổi trang")]))
 	entries.append(PackedStringArray(["", tr("Chạm ô: Chọn")]))
 	return entries
@@ -634,9 +678,16 @@ func _add_footer_entry() -> void:
 	group.add_child(key)
 	group.add_child(label)
 	group.gui_input.connect(_on_footer_input.bind(_footer_keys.size()))
+	if _footer_keys.is_empty():
+		group.draw.connect(_draw_close.bind(group))
 	_footer.add_child(group)
 	_footer_keys.append(key)
 	_footer_labels.append(label)
+
+
+func _draw_close(group: Control) -> void:
+	if TouchControls.is_touch_mode():
+		group.draw_texture_rect(style.skin.swipe, Rect2(Vector2.ZERO, group.size), false)
 
 
 ## Chỉ mục nút Đóng (index 0) nhận chạm, và chỉ khi chơi cảm ứng (mouse_filter đặt ở _refresh_footer)

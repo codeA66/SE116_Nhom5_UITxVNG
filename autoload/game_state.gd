@@ -36,6 +36,12 @@ signal tutorial_unlocked(tutorial: TutorialData)
 signal tutorials_changed
 ## Phần thưởng tiến trình vừa có hiệu lực (cờ của nó vừa bật). Không phát khi nạp save
 signal reward_granted(reward: RewardData)
+## Banner HUD có dòng tiêu đề riêng (trang sổ mới...). Banner "Nhận được" vẫn đi qua item_received
+signal notice_announced(header: String, display_name: String, icon: Texture2D)
+## Số lần hạ hoặc trang đã xem của Sổ Quái Vật vừa đổi
+signal bestiary_changed
+## Vừa hạ một loài lần đầu: sổ có trang mới
+signal bestiary_entry_discovered(entry: BestiaryEntryData)
 
 const UPGRADE_CURRENCY: StringName = &"soul_jade"
 
@@ -44,6 +50,7 @@ var _new_game: NewGameData = load("res://resources/player/new_game.tres")
 var _fusions: FusionTable = load("res://resources/combat/fusion/fusion_table.tres")
 var _items: ItemCatalog = load("res://resources/player/items/catalog.tres")
 var _tutorials: TutorialCatalog = load("res://resources/tutorials/catalog.tres")
+var _bestiary: BestiaryCatalog = load("res://resources/bestiary/catalog.tres")
 var _reward_catalog: RewardCatalog = load("res://resources/player/currency/rewards/reward_catalog.tres")
 
 var NEW_GAME: NewGameData:
@@ -58,6 +65,9 @@ var ITEMS: ItemCatalog:
 var TUTORIALS: TutorialCatalog:
 	get:
 		return _tutorials
+var BESTIARY: BestiaryCatalog:
+	get:
+		return _bestiary
 var progress: PlayerProgress = PlayerProgress.new()
 
 var _player_health: int = -1
@@ -390,6 +400,23 @@ func buy_upgrade(upgrade: UpgradeData) -> bool:
 	return purchased
 
 
+## Tặng nâng cấp, không tốn Ngọc Hồn (bỏ qua Bãi Tập...). Không mất khi chết vì ghi luôn vào bản chụp checkpoint,
+## vẫn chỉ ghi file khi chạm checkpoint. Đã ở cấp đó hoặc cao hơn thì không đổi
+func grant_upgrade_level(upgrade: UpgradeData, level: int) -> void:
+	if upgrade == null or upgrade.id.is_empty():
+		return
+	var target: int = clampi(level, 0, upgrade.get_max_level())
+	var current: int = get_upgrade_level(upgrade)
+	if current >= target:
+		return
+	progress.upgrade_levels[upgrade.id] = target
+	_committed.upgrade_levels[upgrade.id] = target
+	upgrade_changed.emit(upgrade, target)
+	if upgrade.effect.get_notch_bonus(target) != upgrade.effect.get_notch_bonus(current):
+		charms_changed.emit()
+	progress_changed.emit()
+
+
 ## Số đang có của một vật phẩm (theo số lượng, hoặc theo cờ với chìa khóa)
 func get_item_count(item: ItemData) -> int:
 	return item.count_in(progress) if item else 0
@@ -454,6 +481,11 @@ func owns_charm(id: StringName) -> bool:
 ## Báo cho HUD hiện banner "Nhận được"
 func announce_item(display_name: String, icon: Texture2D) -> void:
 	item_received.emit(display_name, icon)
+
+
+## Banner cùng kiểu "Nhận được" nhưng dòng tiêu đề khác
+func announce_notice(header: String, display_name: String, icon: Texture2D) -> void:
+	notice_announced.emit(header, display_name, icon)
 
 
 func add_charm(charm: CharmData) -> void:
@@ -567,6 +599,39 @@ func unlock_tutorial(tutorial_or_id: Variant, popup: bool = true) -> bool:
 	return true
 
 
+## Quái có trang sổ vừa chết thật (Enemy gọi). Không đi theo checkpoint: chết vẫn giữ, lưu cùng lần lưu kế tiếp
+func record_kill(id: StringName) -> void:
+	if id.is_empty():
+		return
+	var count: int = progress.bestiary_kills.get(id, 0) + 1
+	progress.bestiary_kills[id] = count
+	bestiary_changed.emit()
+	if count > 1:
+		return
+	var entry := _bestiary.get_entry(id)
+	if entry == null:
+		push_warning("GameState: EnemyData.bestiary_id '%s' không có trong Sổ Quái Vật" % id)
+		return
+	bestiary_entry_discovered.emit(entry)
+	announce_notice(_bestiary.discovery_header, entry.display_name, entry.portrait)
+
+
+func get_kill_count(id: StringName) -> int:
+	return progress.bestiary_kills.get(id, 0)
+
+
+func is_bestiary_seen(id: StringName) -> bool:
+	return progress.bestiary_seen.has(id)
+
+
+## Người chơi đã mở xem trang này: tắt chấm "mới"
+func mark_bestiary_seen(id: StringName) -> void:
+	if id.is_empty() or progress.bestiary_seen.has(id):
+		return
+	progress.bestiary_seen.append(id)
+	bestiary_changed.emit()
+
+
 func has_flag(id: StringName) -> bool:
 	return progress.flags.has(id)
 
@@ -616,7 +681,12 @@ func discard_pending_flags() -> void:
 ## Chết: mọi thứ về bản chụp ở lần chạm checkpoint gần nhất. SceneManager gọi lúc màn đã tối, trước khi tải lại khu
 func restore_checkpoint() -> void:
 	var old_tutorials := progress.unlocked_tutorials.duplicate()
+	# Sổ Quái Vật là kiến thức như hướng dẫn: chết không mất (số lần hạ chỉ tăng nên giữ nguyên bản đang có)
+	var old_kills := progress.bestiary_kills
+	var old_seen := progress.bestiary_seen
 	progress = _committed.snapshot()
+	progress.bestiary_kills = old_kills
+	progress.bestiary_seen = old_seen
 	for tut_id: StringName in old_tutorials:
 		if not progress.unlocked_tutorials.has(tut_id):
 			progress.unlocked_tutorials.append(tut_id)
@@ -624,6 +694,7 @@ func restore_checkpoint() -> void:
 	reset_player_health()
 	progress_replaced.emit()
 	tutorials_changed.emit()
+	bestiary_changed.emit()
 
 
 ## Thay toàn bộ tiến trình. Không phát progress_changed để không ghi đè file save ngay khi vừa đọc
@@ -644,6 +715,7 @@ func replace_progress(new_progress: PlayerProgress) -> void:
 	reset_player_health()
 	progress_replaced.emit()
 	tutorials_changed.emit()
+	bestiary_changed.emit()
 
 
 func has_checkpoint() -> bool:

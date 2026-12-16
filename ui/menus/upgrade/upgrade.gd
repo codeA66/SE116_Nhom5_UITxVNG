@@ -37,6 +37,12 @@ const RING_POINTS: int = 48
 @export_multiline var maxed_line: String = "Thứ này ta đã luyện đến tận cùng rồi."
 ## Giao dịch bị GameState từ chối giữa chừng (số dư đổi, đang lưu...)
 @export_multiline var failed_line: String = "Lò chưa nhận. Thử lại một lần nữa."
+## Chọn món khác khi đang phải luyện required_upgrade; {upgrade} = tên món phải luyện
+@export_multiline var required_line: String = "Luyện {upgrade} trước đã."
+
+## Món phải luyện trước (bài học ở Bãi Tập): được chọn sẵn, viền sáng, các món khác tạm khoá tới khi có cấp 1.
+## null = chọn tự do. Đặt trước khi gọi open()
+var required_upgrade: UpgradeData
 
 @export_group("Âm thanh")
 @export var sound_open: AudioStream = preload("res://assets/audio/sfx/system/ui_overlay/ui_inventory_open.ogg")
@@ -52,6 +58,8 @@ var _right_origin: float
 var _entrance: Tween
 var _turn: Tween
 var _refusal: Tween
+var _guide: Tween
+var _guide_pulse: float = -1.0
 var _player: Player
 var _mouse_mode: Input.MouseMode
 var _controls_were_enabled: bool = true
@@ -194,7 +202,9 @@ func open(player: Player, allow_locked_controls: bool = false) -> bool:
 	show()
 	set_process_input(true)
 	_status.hide()
-	if _selected == null and not _rows.is_empty():
+	if _is_guiding():
+		_selected = required_upgrade
+	elif _selected == null and not _rows.is_empty():
 		_selected = _rows[0].data
 	_refresh_hints()
 	_refresh()
@@ -203,6 +213,7 @@ func open(player: Player, allow_locked_controls: bool = false) -> bool:
 	_suppress_select_sfx = false
 	_open_paper()
 	_play_ui_sfx(sound_open)
+	_update_guide()
 	return true
 
 
@@ -212,6 +223,7 @@ func close() -> void:
 	_play_ui_sfx(sound_close)
 	hide()
 	_stop_motion()
+	_stop_guide()
 	set_process_input(false)
 	_cancel_hold()
 	_status.hide()
@@ -225,7 +237,7 @@ func purchase_selected() -> bool:
 	var data: UpgradeData = _selected
 	if not visible or data == null:
 		return false
-	if not GameState.can_buy_upgrade(data):
+	if _is_locked(data) or not GameState.can_buy_upgrade(data):
 		_show_refusal(data)
 		return false
 	var cost: int = GameState.get_next_cost(data)
@@ -242,6 +254,7 @@ func purchase_selected() -> bool:
 	_refresh()
 	_play_purchase_feedback(cost, PackedStringArray([before, after]))
 	_refresh_detail()
+	_update_guide()
 	if _purchase_sound.stream:
 		_purchase_sound.play()
 	purchased.emit(data, new_level)
@@ -270,6 +283,7 @@ func _apply_style() -> void:
 	_landscape.draw.connect(_draw_band.bind(_landscape, 0.0))
 	_heading.draw.connect(_draw_band.bind(_heading, 1.0))
 	_content.draw.connect(_draw_charge)
+	_content.draw.connect(_draw_buy_guide)
 	# Cùng một vệt son cho cả phím và chuột, giữ đường viền từ theme.
 	_buy.add_theme_stylebox_override(&"pressed", _buy.get_theme_stylebox(&"normal"))
 
@@ -335,7 +349,7 @@ func _stop_motion() -> void:
 func _begin_hold() -> void:
 	if not visible or _selected == null or _holding:
 		return
-	if not GameState.can_buy_upgrade(_selected):
+	if _is_locked(_selected) or not GameState.can_buy_upgrade(_selected):
 		_show_refusal(_selected)
 		return
 	_status.hide()
@@ -360,13 +374,56 @@ func _cancel_hold() -> void:
 
 func _show_refusal(data: UpgradeData) -> void:
 	var cost: int = GameState.get_next_cost(data)
-	if cost < 0:
+	if _is_locked(data):
+		_status.text = tr(required_line).format({"upgrade": tr(required_upgrade.display_name)})
+	elif cost < 0:
 		_status.text = data.maxed_flavor if not data.maxed_flavor.is_empty() else maxed_line
 	else:
 		var missing: int = cost - GameState.get_currency(GameState.UPGRADE_CURRENCY)
 		# Đủ tiền mà vẫn bị từ chối = GameState đang khoá một giao dịch khác
 		_status.text = tr(shortage_line).format({"missing": missing}) if missing > 0 else failed_line
 	_play_refusal()
+
+
+func _is_guiding() -> bool:
+	return required_upgrade != null and GameState.get_upgrade_level(required_upgrade) == 0
+
+
+func _is_locked(data: UpgradeData) -> bool:
+	return _is_guiding() and data != required_upgrade
+
+
+func _update_guide() -> void:
+	_stop_guide()
+	if not _is_guiding():
+		return
+	for row: UpgradeRow in _rows:
+		row.set_locked(_is_locked(row.data))
+	_guide = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	_guide.tween_method(_set_guide_pulse, 0.0, 1.0, style.guide_period * 0.5)
+	_guide.tween_method(_set_guide_pulse, 1.0, 0.0, style.guide_period * 0.5)
+
+
+func _stop_guide() -> void:
+	if _guide:
+		_guide.kill()
+		_guide = null
+	_set_guide_pulse(-1.0)
+	for row: UpgradeRow in _rows:
+		row.set_locked(false)
+
+
+func _set_guide_pulse(pulse: float) -> void:
+	_guide_pulse = pulse
+	for row: UpgradeRow in _rows:
+		if row.data == required_upgrade:
+			row.set_guide(pulse)
+	_content.queue_redraw()
+
+
+func _draw_buy_guide() -> void:
+	if _guide_pulse >= 0.0 and _selected == required_upgrade:
+		style.draw_guide(_content, Rect2(_buy.position, _buy.size), _guide_pulse)
 
 
 func _draw_charge() -> void:
@@ -584,6 +641,8 @@ func _select(data: UpgradeData) -> void:
 		_turn.tween_property(item, ^"modulate:a", 1.0, style.turn_time).from(style.turn_opacity)
 	_detail_icon.pivot_offset = _detail_icon.size * 0.5
 	_turn.tween_property(_detail_icon, ^"scale", Vector2.ONE, style.turn_time).from(_skin.press_scale)
+	if _is_locked(data):
+		_show_refusal(data)
 
 
 func _refresh_detail() -> void:

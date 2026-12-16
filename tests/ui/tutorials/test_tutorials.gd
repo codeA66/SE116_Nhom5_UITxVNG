@@ -142,7 +142,7 @@ func _test_new_tutorials_and_skill_acquire() -> void:
 
 
 func _test_category_hierarchy_and_navigation() -> void:
-	print("\nTest 7: Màn Tab (Bùa, Vật phẩm, Nguyên tố; Z / C) và Sổ tay riêng (H)")
+	print("\nTest 7: Màn Tab (Bùa, Quái, Nguyên tố, Vũ khí; Z / C) và Sổ tay riêng (H)")
 	var menu: InventoryMenu = MENU_SCENE.instantiate()
 	add_child(menu)
 	await get_tree().process_frame
@@ -155,7 +155,7 @@ func _test_category_hierarchy_and_navigation() -> void:
 	_assert(menu._currency_counter.visible, "Tiền Soul Jade hiển thị ở màn Tab")
 	var tab_pages := menu._tab_pages
 	_assert(tab_pages.size() == 4, "Màn Tab có đúng 4 trang")
-	_assert(tab_pages.size() == 4 and tab_pages[0] is CharmsPage and tab_pages[1] is ItemsPage and tab_pages[2] is ElementsPage 		and tab_pages[3] is WeaponsPage, "Thứ tự trang: Bùa, Vật phẩm, Nguyên tố, Vũ khí")
+	_assert(tab_pages.size() == 4 and tab_pages[0] is CharmsPage and tab_pages[1] is BestiaryPage and tab_pages[2] is ElementsPage 		and tab_pages[3] is WeaponsPage, "Thứ tự trang: Bùa, Quái, Nguyên tố, Vũ khí")
 	for p: MenuPage in tab_pages:
 		_assert(not (p is TutorialsPage), "Sổ tay KHÔNG nằm trong vòng trang Tab")
 
