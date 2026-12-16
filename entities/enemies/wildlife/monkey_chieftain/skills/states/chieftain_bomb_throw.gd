@@ -80,7 +80,7 @@ func physics_update(delta: float) -> void:
 		_emitter.summon_in_hand()
 		var chieftain := enemy as MonkeyChieftain
 		if chieftain != null:
-			chieftain.play_sfx(&"chest_beat_roar", 0.0, 1.25, 0.2)
+			chieftain.play_sfx(&"bomb_monkey_summon", 0.0, 1.0, 0.2)
 
 	if not _indicator_shown and _elapsed >= _indicator_at:
 		_indicator_shown = true
@@ -93,7 +93,7 @@ func physics_update(delta: float) -> void:
 		_emitter.release_at(_locked_target, _skill)
 		var chieftain := enemy as MonkeyChieftain
 		if chieftain != null:
-			chieftain.play_sfx(&"boulder_throw", 0.0, 1.15)
+			chieftain.play_sfx(&"bomb_monkey_throw", 0.0, 1.0)
 
 	if _elapsed >= _duration:
 		_completed = true

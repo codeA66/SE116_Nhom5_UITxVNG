@@ -283,6 +283,7 @@ func _step_summon_overhead(cfg: PyralonData) -> void:
 func _begin_coil_x(cfg: PyralonData) -> void:
 	_stage = Stage.COIL_X
 	_timer = 0.0
+	_bird.play_sfx(&"p3_coil_charge", 0.0, 1.0, 0.0, false)
 	if _animator != null:
 		var dur := maxf(cfg.p3_grid_coil_time, 0.30)
 		_animator.speed_scale = PyralonPhaseThreeRig.COIL_X_LEN / dur
@@ -301,6 +302,7 @@ func _step_coil_x(cfg: PyralonData) -> void:
 func _begin_burst_spread(cfg: PyralonData) -> void:
 	_stage = Stage.BURST_SPREAD
 	_timer = 0.0
+	_bird.stop_sfx(&"p3_coil_charge")
 	if _bird.phase_three != null:
 		_bird.phase_three.hide_coil_rings()
 		_bird.phase_three.play_golden_burst_vfx()
@@ -308,7 +310,7 @@ func _begin_burst_spread(cfg: PyralonData) -> void:
 		var dur := maxf(cfg.p3_grid_burst_time, 0.25)
 		_animator.speed_scale = PyralonPhaseThreeRig.BURST_SPREAD_LEN / dur
 		_animator.play(PyralonPhaseThreeRig.BURST_SPREAD, 0.06)
-	_bird.play_sfx_at(&"resonance_slam_wave", _arena_center, -1.5, 1.12, 0.0, false)
+	_bird.play_sfx_at(&"p3_solar_burst", _arena_center, 0.0, 1.0, 0.0, false)
 	ScreenShake.add_trauma_at(0.42, _arena_center, 10.0, 24.0)
 
 
@@ -354,8 +356,10 @@ func _step_pair_drop(delta: float, cfg: PyralonData) -> void:
 			# Vì T_b = -T_a trên bát giác đối xứng, tăng slot s ở cả edge_a và edge_b đồng thời quét theo 2 chiều ngược nhau!
 			var fa := _feathers[edge_a * count + _drop_step]
 			var fb := _feathers[edge_b * count + _drop_step]
-			fa.begin_perimeter_drop(get_edge_slot_position(edge_a, _drop_step), 0.20)
+			var slot_a := get_edge_slot_position(edge_a, _drop_step)
+			fa.begin_perimeter_drop(slot_a, 0.20)
 			fb.begin_perimeter_drop(get_edge_slot_position(edge_b, _drop_step), 0.20)
+			_bird.play_sfx_at(&"p3_crimson_sky_slam", slot_a, -2.5, 1.0, 0.06, true)
 			_drop_step += 1
 			_drop_stagger_t += maxf(cfg.p3_grid_pair_drop_stagger, 0.02)
 		if _drop_step >= count:

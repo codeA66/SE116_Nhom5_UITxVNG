@@ -8,18 +8,21 @@ const FIRE_STREAK_SHADER := preload("res://entities/bosses/fire/pyralon/phase_th
 const EMBER_ASH_SHADER := preload("res://entities/bosses/fire/pyralon/phase_three/vfx/pyralon_p3_ember_ash.gdshader")
 const WING_INLAY_SHADER := preload("res://levels/zone_2_fire/level_3/pyralon_arena/presentation/pyralon_wing_inlay.gdshader")
 const WING_MASK: Texture2D = preload("res://assets/models/map_fire/fire_kit/pyralon_arena/textures/pyralon_wing_mask.png")
+const ARENA_FIRE_LOOP_SFX: AudioStream = preload("res://assets/audio/sfx/bosses/pyralon/phase_3/swoop_end/p3_arena_fire_loop.ogg")
 
 const MAX_STREAKS: int = 40
 const ACTIVE_STREAKS: int = 36
 const MAX_ASH: int = 64
 const ACTIVE_ASH: int = 56
 const WIND_DIR := Vector3(0.95, 0.08, 0.28)
+const FIRE_LOOP_DB: float = -10.5
 
 var _streaks: MultiMeshInstance3D
 var _ash: MultiMeshInstance3D
 var _streak_mat: ShaderMaterial
 var _ash_mat: ShaderMaterial
 var _wing_mat: ShaderMaterial
+var _fire_loop: AudioStreamPlayer
 var _active: bool = false
 var _blaze_value: float = 0.0
 var _storm_value: float = 0.0
@@ -31,6 +34,16 @@ func _ready() -> void:
 	set_process(false)
 	set_physics_process(false)
 	_build_wind_fire_meshes()
+	_fire_loop = AudioStreamPlayer.new()
+	_fire_loop.bus = &"SFX"
+	_fire_loop.stream = ARENA_FIRE_LOOP_SFX
+	_fire_loop.volume_db = -40.0
+	add_child(_fire_loop)
+
+
+func _exit_tree() -> void:
+	if _fire_loop != null and _fire_loop.playing:
+		_fire_loop.stop()
 
 
 func _build_wind_fire_meshes() -> void:
@@ -151,3 +164,10 @@ func _apply_progress(value: float) -> void:
 	if _ash != null and _ash.multimesh != null:
 		_ash.multimesh.visible_instance_count = a_count
 		_ash.visible = a_count > 0
+	if _fire_loop != null and _fire_loop.stream != null:
+		if on:
+			_fire_loop.volume_db = lerpf(-34.0, FIRE_LOOP_DB, _storm_value)
+			if not _fire_loop.playing:
+				_fire_loop.play()
+		elif _fire_loop.playing:
+			_fire_loop.stop()
