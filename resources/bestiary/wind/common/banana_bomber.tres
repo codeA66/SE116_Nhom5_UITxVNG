@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/banana_bomber.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"banana_bomber"
+display_name = "Banana Bomber"
+category = 0
+story = "Có con khỉ để chuối phơi nắng quá lâu và phát hiện nó nổ được. Cả bầy gọi đó là phát minh vĩ đại nhất lịch sử loài khỉ. Không con nào thắc mắc vì sao chuối của người làm vườn chưa từng nổ."
+fox_note = "Lửa và khỉ. Ai đã để hai thứ này gặp nhau?"
+model_scene = "res://entities/enemies/wildlife/variants/banana_bomber/banana_bomber.tscn"
+portrait = ExtResource("bestiary_portrait")

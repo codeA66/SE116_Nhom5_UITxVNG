@@ -22,7 +22,7 @@ func setup_style(menu_style: InventoryStyle) -> void:
 
 
 func configure_detail(panel: DetailPanel) -> void:
-	panel.use_ink_layout()
+	panel.use_folio_layout()
 
 
 func get_custom_detail_width() -> float:

@@ -1,6 +1,6 @@
 class_name LevelGem
 extends Control
-## Chấm cấp dùng chung cho thẻ và bảng chi tiết, không tạo hình đa giác mỗi lần vẽ.
+## Ngọc cấp dùng chung cho thẻ và bảng chi tiết.
 
 ## Không đặt tên "State": trùng class State của state machine
 enum GemState { LOCKED, OWNED, CURRENT }
@@ -35,10 +35,12 @@ func _draw() -> void:
 ## Vẽ một viên ngọc lên canvas bất kỳ (thẻ nguyên tố dùng trực tiếp, không cần tạo node)
 
 static func draw_gem(canvas: CanvasItem, center: Vector2, half_height: float, gem_state: GemState, gem_color: Color, faint: Color) -> void:
-	var radius: float = maxf(half_height * 0.72, 0.5)
+	var up: Vector2 = Vector2.UP * half_height
+	var right: Vector2 = Vector2.RIGHT * half_height * 0.9
 	if gem_state == GemState.LOCKED:
-		canvas.draw_arc(center, radius, 0.0, TAU, 24, Color(faint, 0.72), 1.0, true)
+		canvas.draw_polyline(PackedVector2Array([center + up, center + right, center - up, center - right, center + up]), faint, 1.2, true)
 		return
-	canvas.draw_circle(center, radius, gem_color, true, -1.0, true)
-	if gem_state == GemState.CURRENT:
-		canvas.draw_arc(center, half_height, -PI * 0.92, PI * 0.84, 24, gem_color, 1.0, true)
+	canvas.draw_colored_polygon(PackedVector2Array([center + up, center + right, center - up, center - right]), gem_color.darkened(0.24))
+	canvas.draw_colored_polygon(PackedVector2Array([center + up, center + right, center, center - right]), gem_color)
+	var gleam: float = 0.82 if gem_state == GemState.CURRENT else 0.5
+	canvas.draw_colored_polygon(PackedVector2Array([center + up, center, center - right]), gem_color.lightened(gleam))

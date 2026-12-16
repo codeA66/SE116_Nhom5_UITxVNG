@@ -6,11 +6,11 @@ extends Node
 ## UC1  Tab mở màn, trang Nguyên tố, con trỏ ở thẻ đầu; bảng chi tiết ghi tên, cấp 1, chấm cấp; không lộ cấp sau.
 ## (UC2-UC4 ghép nguyên tố vào vũ khí: đã bỏ khỏi màn Tab ở giai đoạn 3, xem test_inventory_pages)
 ## UC5  Enter trên thẻ nguyên tố không "cầm" gì: Esc đóng màn ngay.
-## UC6  Z / C đổi trang (4 trang): Vật phẩm hiện chìa khóa (theo cờ) và Ấn Gió x2.
+## UC6  Z / C đổi trang (4 trang): Bùa, Quái (Sổ Quái Vật, thay trang Vật phẩm cũ), Nguyên tố, Vũ khí.
 ## UC7  Bùa: có bùa thì trang Bùa hiện; ngoài khu đổi bùa không đeo được; trong khu: đeo bùa 1 ô được, bùa 3 ô báo thiếu; tháo được.
 ## UC8  NPC nâng cấp: đủ Ấn Gió -> lên cấp 2, vật phẩm bị trừ, tên thành "Lốc xoáy", chấm cấp đổi; thiếu thì không đổi.
 ## UC9  Lưu / đọc: vật phẩm, cấp kỹ năng, bùa, bùa đang đeo, số ô khắc giữ nguyên qua to_dict / from_dict.
-## UC10 Cực đoan: chưa có nguyên tố nào (không có thẻ), 12 loại vật phẩm, tên vật phẩm rất dài -> không lỗi, vẫn chọn được.
+## UC10 Cực đoan: chưa có nguyên tố nào (không có thẻ), 30 bùa tên rất dài -> không lỗi, vẫn chọn được.
 
 const MENU := "res://ui/menus/inventory/inventory_menu.tscn"
 const WIND := "res://abilities/wind_blast/wind_blast.tres"
@@ -95,7 +95,7 @@ func _focused() -> Control:
 	return get_viewport().gui_get_focus_owner()
 
 
-## Bấm E (trang sau) tới khi tới trang kiểu page_type; thứ tự trang Tab: Bùa, Vật phẩm, Nguyên tố (vòng tròn)
+## Bấm E (trang sau) tới khi tới trang kiểu page_type; thứ tự trang Tab: Bùa, Quái, Nguyên tố, Vũ khí (vòng tròn)
 func _go_to(page_type: Variant) -> void:
 	for _i: int in range(4):
 		if is_instance_of(_menu.get_current_page(), page_type):
@@ -135,16 +135,10 @@ func _uc6_pages() -> void:
 	for page: MenuPage in _menu._available_pages():
 		titles.append(page.page_title)
 	_check(titles.has("Bùa"), "UC6: trang Bùa luôn hiện kể cả chưa có bùa (%s)" % ", ".join(titles))
-	_check(titles.size() == 4, "UC6: màn Tab có 4 trang Bùa, Vật phẩm, Nguyên tố, Vũ khí (%s)" % ", ".join(titles))
-	await _go_to(ItemsPage)
-	_check(_menu.get_current_page() is ItemsPage, "UC6: E -> trang Vật phẩm")
-	var tiles := (_menu.get_current_page() as ItemsPage)._tiles
-	var names := PackedStringArray()
-	for tile: ItemTile in tiles:
-		names.append("%s x%d" % [tile.item.display_name, tile.count])
-	_check(names.has("Ấn Gió x2") and names.has("Chìa Khóa Gió x1"), "UC6: có Ấn Gió x2 và chìa khóa (%s)" % ", ".join(names))
-	_check(_detail_text().contains("Đang có"), "UC6: chi tiết vật phẩm ghi số lượng ('%s')" % _detail_text().left(100))
-	await _shot("items")
+	_check(titles.size() == 4, "UC6: màn Tab có 4 trang Bùa, Quái, Nguyên tố, Vũ khí (%s)" % ", ".join(titles))
+	await _go_to(BestiaryPage)
+	_check(_menu.get_current_page() is BestiaryPage, "UC6: E -> trang Quái")
+	await _shot("bestiary")
 	await _action(&"menu_prev_page")
 	await _wait(0.3)
 	_check(_menu.get_current_page() is CharmsPage, "UC6: Q -> lùi về Bùa")
@@ -288,25 +282,12 @@ func _uc9_save() -> void:
 func _uc10_extreme() -> void:
 	var bare := PlayerProgress.new()
 	GameState.replace_progress(bare)
-	var extras: Array[ItemData] = []
-	for index in 12:
-		var item := ItemData.new()
-		item.id = StringName("test_item_%d" % index)
-		item.display_name = "Vật phẩm thử có cái tên rất rất dài số %d để xem chữ có tràn không" % index
-		item.description = "Mô tả."
-		GameState.ITEMS.items.append(item)
-		extras.append(item)
-		GameState.add_item(item, index + 1)
 	_menu.close()
 	await _wait(0.3)
 	await _key(KEY_TAB)
 	await _wait(0.3)
 	var cards := _elements()._cards
 	_check(cards.is_empty(), "UC10: chưa có nguyên tố -> không có thẻ")
-	await _go_to(ItemsPage)
-	var page := _menu.get_current_page() as ItemsPage
-	_check(page != null and page._tiles.size() == 12, "UC10: 12 loại vật phẩm hiện đủ")
-	await _shot("items_many")
 	# Bùa cực đoan: 30 bùa, 12 ô khắc, đeo kín, tên rất dài
 	var original_catalog: Array[CharmData] = GameState.ITEMS.charms.duplicate()
 	GameState.ITEMS.charms.clear()
@@ -346,8 +327,6 @@ func _uc10_extreme() -> void:
 	GameState.progress.charms.clear()
 	GameState.progress.equipped_charms.clear()
 	GameState.charms_changed.emit()
-	for item: ItemData in extras:
-		GameState.ITEMS.items.erase(item)
 	_menu.close()
 	await _wait(0.3)
 

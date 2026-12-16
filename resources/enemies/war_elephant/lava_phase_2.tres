@@ -1,25 +1,21 @@
-[gd_resource type="Resource" script_class="ElephantLavaStyleData" format=3]
+[gd_resource type="Resource" script_class="ElephantLavaStyleData" format=3 uid="uid://6fjgnie1a6hs"]
 
-[ext_resource type="Script" path="res://entities/bosses/fire/elephant/phase_two/elephant_lava_style_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://bv2rtblqs4evr" path="res://entities/bosses/fire/elephant/phase_two/elephant_lava_style_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 pool_radius = 1.72
 trail_radius = 1.28
 trail_spacing = 0.9
-pool_lifetime = 15.0
 trail_lifetime = 11.0
-rain_pools_persist_until_next_rain = true
 ground_slow = 0.42
 burn_interval = 0.72
-burn_damage = 100
 eruption_count = 5
 trail_can_erupt = true
 auto_erupt_interval = 3.0
 auto_erupt_stagger_max = 3.0
 max_active_drops = 60
 drop_radius = 0.7
-drop_damage = 100
 rain_warning = 0.95
 eruption_distance = Vector2(3, 6.2)
 eruption_height = 3.25

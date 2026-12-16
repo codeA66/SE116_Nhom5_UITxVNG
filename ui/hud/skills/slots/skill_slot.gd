@@ -46,6 +46,7 @@ var _top_gem: PackedVector2Array = PackedVector2Array()
 var _sweep: PackedVector2Array = PackedVector2Array()
 var _glyph: Resource
 var _texture: Texture2D
+var _locked_texture: Texture2D
 var _accent: Color
 ## Ready của con không đọc bất kỳ onready nào của Player.
 func _ready() -> void:
@@ -115,6 +116,7 @@ func apply_style() -> void:
 	pivot_offset = size*0.5
 	_glyph = style.glyphs.get(glyph_id)
 	_texture = icon if icon != null else style.texture_overrides.get(glyph_id)
+	_locked_texture = style.texture_overrides.get(&"locked")
 	_accent = style.skill_icon_colors.get(glyph_id,style.ivory)
 	_badge_style.bg_color = style.ink
 	_badge_style.border_color = Color(style.gold,0.65)
@@ -267,8 +269,16 @@ func _binding_label(event: InputEvent) -> String:
 	return event.as_text()
 ## Tất cả dữ liệu đường bao/glyph đã có; nền tối giúp nét ngà không lẫn sàn sáng.
 func _draw() -> void:
-	if not _available or style == null or _points.size()<3: return
+	if style == null or _points.size()<3: return
 	var center: Vector2 = get_center()
+	# Ô khóa chỉ có hình tĩnh, không hiện phím hay vòng hồi chiêu.
+	if not _available:
+		if style.skill_input_tiles and _locked_texture != null:
+			draw_colored_polygon(_points, style.skill_fill)
+			draw_polyline(_outline, style.skill_tile_border, style.stroke_width(), true)
+			var half_size: Vector2 = Vector2.ONE * radius * style.skill_icon_scale
+			draw_texture_rect(_locked_texture, Rect2(center - half_size, half_size * 2.0), false)
+		return
 	if style.skill_input_tiles:
 		_draw_input_tile(center)
 		return

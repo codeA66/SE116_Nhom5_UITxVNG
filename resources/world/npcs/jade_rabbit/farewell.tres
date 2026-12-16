@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="Dialogue" format=3]
+[gd_resource type="Resource" script_class="Dialogue" format=3 uid="uid://c1fivu8e17ttx"]
 
-[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
-[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_line.gd" id="line"]
+[ext_resource type="Script" uid="uid://dxmughdmcrllh" path="res://entities/npcs/_base/dialogue/dialogue_condition.gd" id="1_vg0v5"]
+[ext_resource type="Script" uid="uid://bwy2dqnugxoun" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
+[ext_resource type="Script" uid="uid://crfm2u46umajv" path="res://entities/npcs/_base/dialogue/dialogue_line.gd" id="line"]
 
 [sub_resource type="Resource" id="L0"]
 script = ExtResource("line")

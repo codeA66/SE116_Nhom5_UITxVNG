@@ -26,6 +26,8 @@ var _selection: Tween
 var _skin: UiSkin
 var _views: Dictionary[StringName, Control] = {}
 var _current_view: StringName = &""
+var _touch_skin: UiSkin
+var _touch_backing: StyleBoxTexture
 
 @onready var _root: Control = $Root
 @onready var _dim: ColorRect = $Root/Dim
@@ -51,6 +53,12 @@ var _current_view: StringName = &""
 @onready var _no: InkButton = $Root/Views/Confirm/Box/Buttons/No
 @onready var _yes: InkButton = $Root/Views/Confirm/Box/Buttons/Yes
 @onready var _actions: Array[InkButton] = [_resume, _settings, _tutorials, _to_title, _quit]
+@onready var _items: VBoxContainer = $Root/Views/List/Items
+@onready var _desktop_action_size: Vector2 = _resume.custom_minimum_size
+@onready var _desktop_dialog_size: Vector2 = _no.custom_minimum_size
+@onready var _desktop_paper_size: Vector2 = _paper.size
+@onready var _desktop_items_size: Vector2 = _items.size
+@onready var _desktop_back_size: Vector2 = _settings_back.size
 
 
 func _ready() -> void:
@@ -78,6 +86,44 @@ func _ready() -> void:
 	_settings_back.pressed.connect(_show_view.bind(&"list"))
 	_no.pressed.connect(_show_view.bind(&"list"))
 	_yes.pressed.connect(_on_confirm)
+	TouchControls.mode_changed.connect(_apply_touch_mode)
+	if TouchControls.is_touch_mode():
+		_apply_touch_mode(true)
+
+
+func _apply_touch_mode(touch: bool) -> void:
+	# Tách bảng màu để nút màn chính không đổi khi người chơi chạm màn hình.
+	if touch and _touch_skin == null:
+		_touch_skin = _skin.duplicate(false) as UiSkin
+		_touch_skin.muted = _skin.ink
+		_touch_skin.swipe_offset = Vector2.ZERO
+		_touch_skin.swipe_min_ratio = Vector2.ONE
+		_touch_skin.swipe_max_ratio = Vector2.ONE
+		_touch_backing = StyleBoxTexture.new()
+		_touch_backing.texture = _skin.hover_swipe
+		# Đổi nét mực đen sang màu giấy, giữ nguyên rìa khô và độ trong.
+		_touch_backing.modulate_color = _skin.paper / _skin.ink * (1.0 + _skin.press_brighten)
+	var extent: Vector2 = _desktop_action_size
+	if touch:
+		extent = (_skin.action_backing + Vector2(_skin.lantern_size.x, 0)).clamp(_desktop_action_size, _skin.option_max)
+	for button: InkButton in _actions:
+		button.skin = _touch_skin if touch else _skin
+		button.custom_minimum_size = extent
+		button.flat = not touch
+		if touch:
+			button.add_theme_stylebox_override(&"normal", _touch_backing)
+		else:
+			button.remove_theme_stylebox_override(&"normal")
+		button.queue_redraw()
+	var extra: Vector2 = extent - _desktop_action_size
+	_paper.size = _desktop_paper_size + Vector2(extra.x, extra.y * _actions.size())
+	_paper.position = (_list.size - _paper.size) * 0.5
+	_items.size = _desktop_items_size + Vector2(extra.x, extra.y * _actions.size())
+	_items.position = (_list.size - _items.size) * 0.5
+	for button: InkButton in [_no, _yes]:
+		button.custom_minimum_size = _desktop_dialog_size + extra
+	_settings_back.size = _desktop_back_size + extra
+	_settings_back.position.x = (_settings_view.size.x - _settings_back.size.x) * 0.5
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -95,6 +141,7 @@ func open() -> void:
 	if is_open:
 		return
 	is_open = true
+	TouchControls.push_menu(self)
 	get_tree().paused = true
 	_root.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
 	_root.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
@@ -111,6 +158,7 @@ func close() -> void:
 	if not is_open:
 		return
 	is_open = false
+	TouchControls.pop_menu(self)
 	_stop_motion()
 	get_viewport().gui_release_focus()
 	# Menu còn hiện trong nhịp mờ cuối nhưng người chơi đã được điều khiển.

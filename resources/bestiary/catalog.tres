@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BestiaryCatalog" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_region.gd" id="2_region"]
+[ext_resource type="Resource" path="res://resources/bestiary/wind/wind.tres" id="r0"]
+[ext_resource type="Resource" path="res://resources/bestiary/fire/fire.tres" id="r1"]
+
+[resource]
+script = ExtResource("1_catalog")
+regions = Array[ExtResource("2_region")]([ExtResource("r0"), ExtResource("r1")])

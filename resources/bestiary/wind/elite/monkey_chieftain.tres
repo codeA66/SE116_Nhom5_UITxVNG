@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/monkey_chieftain.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"monkey_chieftain"
+display_name = "Monkey Chieftain"
+category = 1
+story = "Nó là con khỉ duy nhất từng được người làm vườn thưởng một chiếc vòng ngọc. Khi ngọc mờ đi, nó tin chiếc vòng là vương miện và cả khu vườn là vương quốc của mình. Nó ngồi trên ngai bằng thùng chuối và chưa từng tự hái một quả nào."
+fox_note = "Vương miện hơi rộng. Chắc là của người khác."
+model_scene = "res://entities/enemies/wildlife/monkey_chieftain/monkey_chieftain.tscn"
+portrait = ExtResource("bestiary_portrait")

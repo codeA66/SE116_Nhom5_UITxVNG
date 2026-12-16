@@ -1,18 +1,18 @@
-[gd_resource type="Resource" script_class="ActionSfxSet" format=3]
+[gd_resource type="Resource" script_class="ActionSfxSet" format=3 uid="uid://dyan6le0r6fxv"]
 
-[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_gio_01.wav" id="2_sword_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_gio_02.wav" id="3_sword_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_gio_03.wav" id="4_sword_3"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_lua_01.wav" id="5_fire_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_lua_02.wav" id="6_fire_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_lua_03.wav" id="7_fire_3"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_01.wav" id="8_step_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_02.wav" id="9_step_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_03.wav" id="10_step_3"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_04.wav" id="11_step_4"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/foxy_chem_trung.wav" id="12_hit"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/foxy_bi_danh.wav" id="13_hurt"]
+[ext_resource type="Script" uid="uid://icsv26kxpalm" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+[ext_resource type="AudioStream" uid="uid://c2q4jbyx8ckdd" path="res://assets/audio/sfx/kiem_gio_01.wav" id="2_sword_1"]
+[ext_resource type="AudioStream" uid="uid://c1uci85qmackl" path="res://assets/audio/sfx/kiem_gio_02.wav" id="3_sword_2"]
+[ext_resource type="AudioStream" uid="uid://ciki0oladxs43" path="res://assets/audio/sfx/kiem_gio_03.wav" id="4_sword_3"]
+[ext_resource type="AudioStream" uid="uid://oor2drt77jw6" path="res://assets/audio/sfx/kiem_lua_01.wav" id="5_fire_1"]
+[ext_resource type="AudioStream" uid="uid://cct1qdci762cs" path="res://assets/audio/sfx/kiem_lua_02.wav" id="6_fire_2"]
+[ext_resource type="AudioStream" uid="uid://d0y4k153f7v3c" path="res://assets/audio/sfx/kiem_lua_03.wav" id="7_fire_3"]
+[ext_resource type="AudioStream" uid="uid://cfxcyqarwr3m8" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_01.wav" id="8_step_1"]
+[ext_resource type="AudioStream" uid="uid://sx3yy27r7phl" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_02.wav" id="9_step_2"]
+[ext_resource type="AudioStream" uid="uid://b35613lm0jbf0" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_03.wav" id="10_step_3"]
+[ext_resource type="AudioStream" uid="uid://d0uxuprl3a0rr" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_04.wav" id="11_step_4"]
+[ext_resource type="AudioStream" uid="uid://dcpw7yj737mna" path="res://assets/audio/sfx/foxy_chem_trung.wav" id="12_hit"]
+[ext_resource type="AudioStream" uid="uid://ct7hlbfc5vqd" path="res://assets/audio/sfx/foxy_bi_danh.wav" id="13_hurt"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_footsteps"]
 streams_count = 4
@@ -24,20 +24,20 @@ stream_3/stream = ExtResource("11_step_4")
 [resource]
 script = ExtResource("1_set")
 streams = Dictionary[StringName, AudioStream]({
-&"swing": null,
-&"sword_swing_1": ExtResource("2_sword_1"),
-&"sword_swing_2": ExtResource("3_sword_2"),
-&"sword_swing_3": ExtResource("4_sword_3"),
+&"death": null,
 &"fire_swing_1": ExtResource("5_fire_1"),
 &"fire_swing_2": ExtResource("6_fire_2"),
 &"fire_swing_3": ExtResource("7_fire_3"),
-&"hit": ExtResource("12_hit"),
-&"roll": null,
 &"footstep": SubResource("AudioStreamRandomizer_footsteps"),
+&"hit": ExtResource("12_hit"),
 &"hurt": ExtResource("13_hurt"),
-&"death": null,
 &"land": null,
-&"pickup": null
+&"pickup": null,
+&"roll": null,
+&"swing": null,
+&"sword_swing_1": ExtResource("2_sword_1"),
+&"sword_swing_2": ExtResource("3_sword_2"),
+&"sword_swing_3": ExtResource("4_sword_3")
 })
 melee_swing_events = Dictionary[StringName, PackedStringArray]({
 &"": PackedStringArray("sword_swing_1", "sword_swing_2", "sword_swing_3"),

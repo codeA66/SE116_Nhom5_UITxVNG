@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/pyralon.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"pyralon"
+display_name = "Pyralon"
+category = 3
+story = "Chim lửa cầm rìu, xưa kia hộ tống những người mang lửa băng qua núi. Nó vẫn bay đúng con đường cũ, vẫn chờ một ngọn đèn đi qua để dẫn lối. Người ta nói lần cuối nó dẫn đường, ngọn đèn đã không đến được nơi cần đến."
+fox_note = "Nó biết giả chết. Đừng quay lưng."
+model_scene = "res://entities/bosses/fire/pyralon.tscn"
+portrait = ExtResource("bestiary_portrait")

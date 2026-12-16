@@ -1,12 +1,11 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://dbbmrkudic0ju"]
 
-[ext_resource type="Script" path="res://entities/enemies/_base/enemy_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://24r6f6xqu20q" path="res://entities/enemies/_base/enemy_data.gd" id="1_data"]
 [ext_resource type="Resource" path="res://resources/enemies/base/base_enemy_movement.tres" id="2_move"]
-[ext_resource type="Resource" path="res://resources/enemies/base/base_enemy_attack.tres" id="3_attack"]
+[ext_resource type="Resource" uid="uid://slgam30y8nux" path="res://resources/enemies/base/base_enemy_attack.tres" id="3_attack"]
 
 [resource]
 script = ExtResource("1_data")
 display_name = "Quái mẫu"
-max_health = 300
 movement = ExtResource("2_move")
 attack = ExtResource("3_attack")

@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/menus/inventory/pages/bestiary/bestiary_page.gd" id="1_page"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/pages/page_bestiary.svg" id="page_icon_tex"]
+
+[node name="BestiaryPage" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_page")
+page_title = "Quái"
+page_icon = ExtResource("page_icon_tex")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="Layout"]
+layout_mode = 2
+text = "SỔ QUÁI VẬT"
+mouse_filter = 2
+
+[node name="Total" type="Label" parent="Layout"]
+layout_mode = 2
+mouse_filter = 2
+auto_translate_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Layout/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Empty" type="Label" parent="Layout"]
+layout_mode = 2
+text = "Chưa ghi chép con quái nào. Hạ quái để mở trang."
+horizontal_alignment = 1
+autowrap_mode = 3

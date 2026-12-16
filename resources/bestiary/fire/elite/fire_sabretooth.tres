@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/fire_sabretooth.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"fire_sabretooth"
+display_name = "Hổ răng kiếm"
+category = 3
+story = "Thú săn của người giữ núi. Khi nó gục xuống, ngọn lửa trong viên ngọc của nó không chịu tắt mà mọc thành ba chiếc đuôi. Nó chỉ chết một lần, còn ngọn lửa thì chưa."
+fox_note = "Lần hạ đầu tiên chỉ là khởi động."
+model_scene = "res://entities/bosses/fire/fire_sabretooth.tscn"
+portrait = ExtResource("bestiary_portrait")

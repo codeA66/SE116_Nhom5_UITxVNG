@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="AttackData" format=3]
+[gd_resource type="Resource" script_class="AttackData" format=3 uid="uid://c3036isabquv1"]
 
-[ext_resource type="Script" path="res://entities/_base/data/attack_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://bco0nr7ogmwo" path="res://entities/_base/data/attack_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 animation = &"Bow_Shoot"
-damage = 100
 knockback = 2.5
 hitstop = 0.03
 active_start = 0.24

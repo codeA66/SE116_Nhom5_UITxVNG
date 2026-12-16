@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/enemy_1.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"enemy_1"
+display_name = "Liềm gió tha hoá"
+category = 0
+story = "Ngày trước họ gặt lúa trên những thửa ruộng mây quanh Cung Điện Gió. Khi đèn Gió lụi, họ vẫn ra đồng đúng giờ, vẫn vung liềm, chỉ là không còn nhớ lúa trông thế nào. Giờ thứ gì đi ngang qua cũng là lúa."
+fox_note = "Chăm chỉ tới mức đáng sợ."
+model_scene = "res://entities/enemies/palace/enemy_1/enemy_1.tscn"
+portrait = ExtResource("bestiary_portrait")

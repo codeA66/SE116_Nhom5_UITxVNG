@@ -10,6 +10,8 @@ var accent: Color = Color.WHITE
 ## Hình: kỹ năng có hình cáo dựng từ model (ưu tiên), không thì ảnh / biểu tượng
 var art_ability: AbilityData
 var art_texture: Texture2D
+## Tranh ngang thay cho hình mặc định nếu có trong bộ tranh của trang.
+var painting: Texture2D
 ## Các phần theo thứ tự hiện: đoạn chữ {heading, text, warning} hoặc khối giao diện riêng {block} (lộ trình nâng cấp...).
 ## Bảng chi tiết nhận quyền sở hữu khối và tự xóa khi đổi ô
 var sections: Array[Dictionary] = []
@@ -24,8 +26,8 @@ var level: int = 0
 var max_level: int = 0
 ## Bảng chỉ số hai cột {label, value} (vũ khí...), nằm sau các đoạn mô tả
 var stats: Array[Dictionary] = []
-## Khi có nhãn, dòng chỉ số đầu lên khối chỉ số chính, các dòng còn lại chia thành ô.
-var featured_stat_label: String = ""
+## Hiển thị các chỉ số thành cột có trọng lượng bằng nhau.
+var column_stats: bool = false
 
 
 ## Chèn một khối giao diện vào đúng chỗ hiện tại trong thứ tự các phần

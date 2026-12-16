@@ -4,12 +4,16 @@ extends VBoxContainer
 ## Phần mô tả nằm trong vùng cuộn: nội dung dài không đẩy giãn cả màn.
 ## Hình kỹ năng dùng lại hình cáo nét trắng của bảng nhận kỹ năng (AbilityIllustration). Chỉ vẽ lại khi đổi ô đang chọn.
 
+## Giới hạn tranh để phần chữ và chỉ số vẫn vừa trên khung 720p.
+const WEAPON_HEIGHT_LIMIT: float = 240.0
+const ELEMENT_HEIGHT_LIMIT: float = 290.0
 const ACQUIRE_DATA: Resource = preload("res://resources/feedback/ability_acquire/ability_acquire_default.tres")
 
 var _style: InventoryStyle
 var _ornamented: bool = false
 var _ink_layout: bool = false
 var _art_tween: Tween
+var _height_tween: Tween
 var _art_control: Control
 var _ink_title: String = ""
 var _monogram: String = ""
@@ -49,12 +53,8 @@ var _pip_color: Color = Color.WHITE
 @onready var _hint_row: HBoxContainer = $HintRow
 @onready var _hint: Label = $HintRow/Hint
 @onready var _hint_key: KeyGlyph = $HintRow/HintKey
-@onready var _featured: HBoxContainer = $Featured
-@onready var _featured_art: TextureRect = $Featured/Art
-@onready var _featured_title: Label = $Featured/Overview/Title
-@onready var _featured_subtitle: Label = $Featured/Overview/Subtitle
-@onready var _featured_value: Label = $Featured/Overview/Value
-@onready var _featured_label: Label = $Featured/Overview/Caption
+@onready var _painting: TextureRect = $Painting
+@onready var _stat_rule: Control = $Scroll/Content/StatRule
 @onready var _featured_stats: GridContainer = $Scroll/Content/FeaturedStats
 
 
@@ -91,10 +91,6 @@ func configure(style: InventoryStyle) -> void:
 	_title.add_theme_color_override(&"font_color", style.ink)
 	_subtitle.add_theme_font_size_override(&"font_size", style.heading_font)
 	_subtitle.add_theme_color_override(&"font_color", style.dim)
-	_featured_title.add_theme_font_size_override(&"font_size", style.detail_title_font)
-	_featured_subtitle.add_theme_color_override(&"font_color", style.dim)
-	_featured_value.add_theme_color_override(&"font_color", style.ink)
-	_featured_label.add_theme_color_override(&"font_color", style.dim)
 	_featured_plain_style = StyleBoxEmpty.new()
 	_rule.color = Color(style.ornament, 0.43)
 	_lore.add_theme_font_size_override(&"font_size", style.lore_font)
@@ -108,16 +104,16 @@ func configure(style: InventoryStyle) -> void:
 	_pips.custom_minimum_size.y = style.level_gem_size * 3.2
 	_pips.draw.connect(_draw_pips)
 	_art_box.draw.connect(_draw_medallion)
-	_featured_art.draw.connect(_draw_weapon_base)
-	_charm_rule.draw.connect(_draw_rule)
+	_stat_rule.draw.connect(_draw_rule.bind(_stat_rule))
+	_charm_rule.draw.connect(_draw_rule.bind(_charm_rule))
 	_hint_row.draw.connect(_draw_action)
 	_style_scrollbar()
 	show_entry(null)
 
 
-## Cấp đang hiện ở hàng chấm: (cấp, cấp tối đa); (0, 0) = không hiện
+## Cấp đang hiển thị ở hàng ngọc của mục được chọn.
 func get_pips() -> Vector2i:
-	return _pip_values if _pips.visible else Vector2i.ZERO
+	return _pip_values
 
 
 func set_page_appearance(palette: InventoryStyle, ornamented: bool) -> void:
@@ -154,6 +150,13 @@ func use_ink_layout() -> void:
 	_hint.add_theme_color_override(&"font_color", _style.ink)
 
 
+func use_folio_layout() -> void:
+	use_ink_layout()
+	_title.max_lines_visible = 1
+	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_title.mouse_filter = Control.MOUSE_FILTER_PASS
+
+
 ## Giới hạn riêng trang có nhiều chữ để vùng mô tả luôn còn chỗ cuộn.
 func set_art_layout(art_size: Vector2, title_lines: int) -> void:
 	var compact: bool = art_size != Vector2.ZERO
@@ -173,11 +176,29 @@ func show_entry(entry: DetailEntry) -> void:
 	_subtitle.visible = not _subtitle.text.is_empty()
 	_rule.visible = not empty and not (_ornamented or _ink_layout)
 	_charm_rule.visible = not empty and (_ornamented or _ink_layout)
-	var has_feature: bool = not empty and not entry.featured_stat_label.is_empty() and not entry.stats.is_empty()
-	_show_art(null if has_feature else entry)
-	_title.visible = not has_feature
+	var has_feature: bool = not empty and entry.column_stats and not entry.stats.is_empty()
+	var same_art: bool = not empty and _painting.visible and _painting.texture == entry.painting
+	_painting.texture = entry.painting if entry else null
+	_painting.visible = _painting.texture != null
+	if _painting.visible:
+		var target: float = _style.folio_height.x if has_feature else _style.folio_height.y
+		var limit: float = WEAPON_HEIGHT_LIMIT if has_feature else ELEMENT_HEIGHT_LIMIT
+		var inset: float = _style.action_size.y if has_feature and not entry.hint.is_empty() else 0.0
+		var height: float = maxf(_default_icon_size.y, minf(target, limit) - inset)
+		if same_art and height > _painting.custom_minimum_size.y and _style.art_time > 0.0:
+			# Khi trang bị xong, tranh mở xuống phần trống vừa nhường lại bởi nút xác nhận.
+			if not _height_tween or not _height_tween.is_running():
+				_height_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+				_height_tween.tween_property(_painting, "custom_minimum_size:y", height, _style.art_time)
+		else:
+			if _height_tween:
+				_height_tween.kill()
+				_height_tween = null
+			_painting.custom_minimum_size.y = height
+		_subtitle.add_theme_color_override(&"font_color", _style.dim if has_feature else entry.accent.lerp(_style.ink, 0.32))
+	_show_art(null if _painting.visible else entry)
 	if has_feature:
-		_subtitle.hide()
+		_charm_rule.hide()
 	_show_featured(entry if has_feature else null)
 	_show_sections(entry)
 	_show_pips(entry)
@@ -194,10 +215,10 @@ func show_entry(entry: DetailEntry) -> void:
 	_scroll.scroll_vertical = 0
 	_hint_row.visible = not _hint.text.is_empty()
 	if _ink_layout:
-		_present_art(entry, has_feature)
+		_present_art(entry)
 
 
-func _present_art(entry: DetailEntry, featured: bool) -> void:
+func _present_art(entry: DetailEntry) -> void:
 	var title: String = entry.title if entry else ""
 	_monogram = tr(title).left(1) if entry and not entry.art_texture and not entry.art_ability else ""
 	if not _monogram.is_empty():
@@ -210,7 +231,7 @@ func _present_art(entry: DetailEntry, featured: bool) -> void:
 	_ink_title = title
 	if title.is_empty() or _style.art_time <= 0.0:
 		return
-	_art_control = _featured_art if featured else _art_box
+	_art_control = _painting if _painting.visible else _art_box
 	_apply_reveal(0.0)
 	_art_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_art_tween.tween_method(_apply_reveal, 0.0, 1.0, _style.art_time)
@@ -226,21 +247,19 @@ func _apply_reveal(amount: float) -> void:
 		if _illustration.visible:
 			_illustration.set_reveal(amount)
 	_charm_rule.queue_redraw()
+	_stat_rule.queue_redraw()
 	_hint_row.queue_redraw()
 
 
 func _end_reveal() -> void:
+	if _height_tween:
+		_height_tween.kill()
+		_height_tween = null
 	if _art_tween:
 		_art_tween.kill()
 		_art_tween = null
 		_apply_reveal(1.0)
 	_art_control = null
-
-
-func _draw_weapon_base() -> void:
-	if _ink_layout:
-		var center: Vector2 = _featured_art.size * 0.5
-		_style.draw_ink_ring(_featured_art, center, minf(center.x, center.y), _style.ornament)
 
 
 func _draw_medallion() -> void:
@@ -256,12 +275,13 @@ func _draw_medallion() -> void:
 		_style.draw_ink_ring(_art_box, _art_box.size * 0.5, _art_box.size.y * 0.46, _style.ornament)
 
 
-func _draw_rule() -> void:
+func _draw_rule(rule: Control) -> void:
 	if _style:
 		var texture: Texture2D = _style.skin.divider
 		var part: Vector2 = Vector2(_reveal, 1.0)
-		var dest: Rect2 = Rect2(Vector2.ZERO, _charm_rule.size * part)
-		_charm_rule.draw_texture_rect_region(texture, dest, Rect2(Vector2.ZERO, texture.get_size() * part), _style.ornament)
+		var inset: float = rule.size.x * 0.08 if rule == _stat_rule or _painting.visible else 0.0
+		var dest: Rect2 = Rect2(Vector2(inset, 0), (rule.size - Vector2(2.0 * inset, 0)) * part)
+		rule.draw_texture_rect_region(texture, dest, Rect2(Vector2.ZERO, texture.get_size() * part), _style.ornament)
 
 
 func _draw_action() -> void:
@@ -279,18 +299,12 @@ func release() -> void:
 
 
 func _show_featured(entry: DetailEntry) -> void:
-	_featured.visible = entry != null
-	_featured_stats.visible = entry != null and entry.stats.size() > 1
+	_featured_stats.visible = entry != null
+	_stat_rule.visible = entry != null
 	if entry == null:
-		_featured_art.texture = null
 		return
-	_featured_art.texture = entry.art_texture
-	_featured_art.visible = entry.art_texture != null
-	_featured_title.text = entry.title
-	_featured_subtitle.text = entry.subtitle
-	_featured_value.text = str(entry.stats[0]["value"])
-	_featured_label.text = entry.featured_stat_label
-	var count: int = entry.stats.size() - 1
+	var count: int = entry.stats.size()
+	_featured_stats.columns = mini(count, 5)
 	while _featured_cells.size() < count:
 		var cell: PanelContainer = PanelContainer.new()
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -300,13 +314,13 @@ func _show_featured(entry: DetailEntry) -> void:
 		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.add_child(column)
 		var caption: Label = Label.new()
+		caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		caption.add_theme_font_size_override(&"font_size", _style.heading_font)
 		caption.add_theme_color_override(&"font_color", _style.dim)
 		column.add_child(caption)
 		var value: Label = Label.new()
+		value.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		value.add_theme_font_size_override(&"font_size", _style.body_font + 4)
 		value.add_theme_color_override(&"font_color", _style.ink)
 		column.add_child(value)
 		_featured_stats.add_child(cell)
@@ -316,8 +330,18 @@ func _show_featured(entry: DetailEntry) -> void:
 		cell.visible = index < count
 		if cell.visible:
 			var column: VBoxContainer = cell.get_child(0) as VBoxContainer
-			(column.get_child(0) as Label).text = tr(str(entry.stats[index + 1]["label"]))
-			(column.get_child(1) as Label).text = tr(str(entry.stats[index + 1]["value"]))
+			var caption: Label = column.get_child(0) as Label
+			var value: Label = column.get_child(1) as Label
+			caption.text = tr(str(entry.stats[index]["label"]))
+			value.text = tr(str(entry.stats[index]["value"]))
+			caption.tooltip_text = caption.text
+			value.tooltip_text = value.text
+			caption.add_theme_font_size_override(&"font_size", _style.key_font if count > 3 else _style.heading_font)
+			value.add_theme_font_size_override(&"font_size", _style.body_font if count > 3 else _style.folio_name_font)
+			# Cột dài có thể mượn khoảng trống của cột ngắn khi đổi ngôn ngữ.
+			var font: Font = caption.get_theme_font(&"font")
+			var width: float = font.get_string_size(caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, caption.get_theme_font_size(&"font_size")).x
+			caption.custom_minimum_size.x = minf(ceilf(width), _style.weapon_detail_width / maxi(count - 1, 1))
 
 
 func _show_art(entry: DetailEntry) -> void:
@@ -409,7 +433,8 @@ func _show_sections(entry: DetailEntry) -> void:
 func _show_pips(entry: DetailEntry) -> void:
 	_pip_values = Vector2i(entry.level, entry.max_level) if entry else Vector2i.ZERO
 	_pip_color = entry.accent if entry else Color.WHITE
-	_pips.visible = _pip_values.y > 0
+	# Tranh ngang đã có hàng ngọc bên trái, tránh lặp cùng thông tin.
+	_pips.visible = _pip_values.y > 0 and not _painting.visible
 	_pips.queue_redraw()
 
 

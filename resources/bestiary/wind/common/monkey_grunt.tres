@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/monkey_grunt.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"monkey_grunt"
+display_name = "Monkey Grunt"
+category = 0
+story = "Bầy khỉ ở Vườn Khỉ vốn được nuôi để hái trái dâng đền. Khi người làm vườn bỏ đi, chúng tự lập quân đội, tự phong cấp bậc và tuyên bố chuối là quốc khố."
+fox_note = "Cấp bậc tính bằng số vỏ chuối đeo trên cổ."
+model_scene = "res://entities/enemies/wildlife/monkey_grunt/monkey_grunt.tscn"
+portrait = ExtResource("bestiary_portrait")

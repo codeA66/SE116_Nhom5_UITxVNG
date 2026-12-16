@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/roof_banana_grunt.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"roof_banana_grunt"
+display_name = "Roof Banana Grunt"
+category = 0
+story = "Lính canh trên mái, tin rằng ai đứng cao hơn thì luôn đúng hơn. Chúng ném chuối xuống mọi kẻ đứng thấp, kể cả khỉ phe mình."
+fox_note = "Trên mái có tầm nhìn đẹp. Và rất nhiều vỏ chuối."
+model_scene = "res://entities/enemies/wildlife/variants/roof_banana_grunt/roof_banana_grunt.tscn"
+portrait = ExtResource("bestiary_portrait")

@@ -11,7 +11,7 @@
 [ext_resource type="Script" path="res://components/feedback/loot_beam/ability_acquire/ui/panel/key_glyph.gd" id="6_key"]
 [ext_resource type="PackedScene" path="res://ui/menus/inventory/widgets/detail_panel.tscn" id="8_detail"]
 [ext_resource type="PackedScene" path="res://ui/menus/inventory/pages/elements/elements_page.tscn" id="9_elements"]
-[ext_resource type="PackedScene" path="res://ui/menus/inventory/pages/items/items_page.tscn" id="10_items"]
+[ext_resource type="PackedScene" path="res://ui/menus/inventory/pages/bestiary/bestiary_page.tscn" id="10_bestiary"]
 [ext_resource type="PackedScene" path="res://ui/menus/inventory/pages/charms/charms_page.tscn" id="11_charms"]
 [ext_resource type="PackedScene" path="res://ui/menus/inventory/pages/tutorials/tutorials_page.tscn" id="12_tutorials"]
 [ext_resource type="PackedScene" path="res://ui/menus/inventory/pages/weapons/weapons_page.tscn" id="14_weapons"]
@@ -161,7 +161,7 @@ mouse_filter = 2
 [node name="CharmsPage" parent="Body/Columns/Pages/TabPages" instance=ExtResource("11_charms")]
 layout_mode = 1
 
-[node name="ItemsPage" parent="Body/Columns/Pages/TabPages" instance=ExtResource("10_items")]
+[node name="BestiaryPage" parent="Body/Columns/Pages/TabPages" instance=ExtResource("10_bestiary")]
 layout_mode = 1
 
 [node name="ElementsPage" parent="Body/Columns/Pages/TabPages" instance=ExtResource("9_elements")]
