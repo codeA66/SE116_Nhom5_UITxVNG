@@ -198,6 +198,29 @@ func set_hidden_for_phase_three(hidden: bool) -> void:
 		_set_form(is_in_phase_two)
 
 
+## Điều khiển hiệu ứng tan biến / tái hình thành bằng lửa của thân Phase 2 khi chuyển sang Phase 3.
+func set_fire_dissolve(amount: float) -> void:
+	var d := clampf(amount, 0.0, 1.0)
+	if _p2_mat != null:
+		_p2_mat.set_shader_parameter(&"fire_dissolve", d)
+	if _light != null and is_in_phase_two:
+		_light.visible = d < 0.98
+		_light.light_energy = 0.82 * (1.0 - d) + sin(d * PI) * 1.15
+	if _embers != null and is_in_phase_two:
+		_embers.emitting = d < 0.90
+
+
+func set_p2_meshes_visible(visible_flag: bool) -> void:
+	for mesh: MeshInstance3D in _p2_meshes:
+		mesh.visible = visible_flag
+	if not visible_flag:
+		_light.hide()
+		_embers.emitting = false
+	elif is_in_phase_two:
+		_light.show()
+		_embers.emitting = true
+
+
 func is_reverting() -> bool:
 	return _reverting
 
@@ -266,6 +289,8 @@ func cancel_preview() -> void:
 	_defer_transform = false
 	set_process(false)
 	animator.speed_scale = 1.0
+	if _p2_mat:
+		_p2_mat.set_shader_parameter(&"fire_dissolve", 0.0)
 	_set_form(is_in_phase_two or _was_in_phase_two)
 	_transformed = false
 	if framing.is_processing():
@@ -323,6 +348,7 @@ func _set_form(phase_two: bool) -> void:
 	_p2_mat.set_shader_parameter(&"transitioning", false)
 	_p2_mat.set_shader_parameter(&"reverting", false)
 	_p2_mat.set_shader_parameter(&"revert_progress", 0.0)
+	_p2_mat.set_shader_parameter(&"fire_dissolve", 0.0)
 	var val := 1.0 if phase_two else 0.0
 	_apply_stages(val, val, val, val, -0.3)
 	_light.visible = phase_two

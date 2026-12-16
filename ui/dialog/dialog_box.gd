@@ -16,6 +16,11 @@ signal closed
 ## Trả điều khiển cho player chậm chừng này sau khi đóng: phím interact vừa đóng không bị nhân vật dùng tiếp
 ## để tương tác lại (mở lại hộp thoại ngay)
 @export_range(0.0, 1.0, 0.05) var release_delay: float = 0.15
+@export_group("Âm thanh")
+@export var sound_open: AudioStream = preload("res://assets/audio/sfx/system/ui_overlay/ui_inventory_open.ogg")
+@export var sound_hover: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_hover.ogg")
+@export var sound_confirm: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_click_confirm.ogg")
+@export var sound_cancel: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_cancel_back.ogg")
 
 var is_open: bool = false
 var is_question: bool = false
@@ -23,6 +28,8 @@ var is_question: bool = false
 var _player: Player
 var _choice: int = 0
 var _open_time: float = 0.0
+var _sfx: AudioStreamPlayer
+var _suppress_focus_sfx: bool = false
 
 @onready var _panel: Control = $Panel
 @onready var _label: Label = $Panel/Margin/VBox/Text
@@ -35,6 +42,11 @@ var _open_time: float = 0.0
 func _ready() -> void:
 	_panel.hide()
 	set_process_unhandled_input(false)
+	_sfx = AudioStreamPlayer.new()
+	_sfx.name = "UiSfx"
+	_sfx.bus = &"SFX"
+	_sfx.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_sfx)
 	_yes.text = yes_text
 	_no.text = no_text
 	_yes.pressed.connect(_finish.bind(true))
@@ -68,7 +80,10 @@ func _open(text: String, question: bool, player: Player) -> void:
 	_open_time = Time.get_ticks_msec() / 1000.0
 	if is_instance_valid(_player):
 		_player.set_controls_enabled(false)
+	_suppress_focus_sfx = true
 	_select(0)
+	_suppress_focus_sfx = false
+	_play_sfx(sound_open)
 	set_process_unhandled_input(true)
 
 
@@ -87,6 +102,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _select(index: int) -> void:
+	if is_open and is_question and not _suppress_focus_sfx and index != _choice:
+		_play_sfx(sound_hover)
 	_choice = index
 	if not is_question:
 		return
@@ -97,6 +114,7 @@ func _finish(accepted: bool) -> void:
 	if not is_open:
 		return
 	var question: bool = is_question
+	_play_sfx(sound_confirm if (accepted or not question) else sound_cancel)
 	is_open = false
 	set_process_unhandled_input(false)
 	_panel.hide()
@@ -109,3 +127,10 @@ func _finish(accepted: bool) -> void:
 	if question:
 		answered.emit(accepted)
 	closed.emit()
+
+
+func _play_sfx(stream: AudioStream) -> void:
+	if _sfx == null or stream == null:
+		return
+	_sfx.stream = stream
+	_sfx.play()

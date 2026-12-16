@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="BossDamageCrackProfile" format=3]
+[gd_resource type="Resource" script_class="BossDamageCrackProfile" format=3 uid="uid://dax7y05oqmpnd"]
 
-[ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_crack_profile.gd" id="profile"]
-[ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_crack_phase_style.gd" id="style"]
+[ext_resource type="Script" uid="uid://beskh1gyev7ns" path="res://components/feedback/boss_damage_cracks/boss_damage_crack_profile.gd" id="profile"]
+[ext_resource type="Script" uid="uid://dgfbhkdc7uow2" path="res://components/feedback/boss_damage_cracks/boss_damage_crack_phase_style.gd" id="style"]
 
 [sub_resource type="Resource" id="P1"]
 script = ExtResource("style")
@@ -12,13 +12,8 @@ core_intensity = 1.7
 halo_intensity = 1.2
 crack_scale = 1.12
 crack_width = 1.18
-start_loss_ratio = 0.12
-critical_hp_ratio = 0.25
-pulse_speed = 5.5
-pulse_strength = 0.45
 scorch_darkness = 0.22
 
 [resource]
 script = ExtResource("profile")
-mapping_mode = 0
 phase_styles = Array[ExtResource("style")]([SubResource("P1")])

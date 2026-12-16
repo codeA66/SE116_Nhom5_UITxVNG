@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://ui/theme/ink/ink_button.gd" id="3_button"]
 [ext_resource type="PackedScene" path="res://objects/core/pickups/currency/hud/currency_counter.tscn" id="4_currency"]
 [ext_resource type="Resource" path="res://resources/player/currency/soul_jade.tres" id="5_jade"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/progression/upgrade_forge_success.ogg" id="6_purchase_sfx"]
 
 [node name="Upgrade" type="CanvasLayer"]
 process_mode = 3
@@ -389,4 +390,5 @@ currency = ExtResource("5_jade")
 
 [node name="PurchaseSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
+stream = ExtResource("6_purchase_sfx")
 bus = &"SFX"

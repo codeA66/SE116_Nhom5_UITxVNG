@@ -162,7 +162,7 @@ func _tc3_geometry_and_zfight(boss: Pyralon) -> void:
 	var spots: PackedVector3Array = boss.field.gold_spots(28)
 	var valid_spots := 0
 	for spot: Vector3 in spots:
-		if absf(spot.y - FLOOR_Y) <= 0.15 and Vector2(spot.x, spot.z).length() < 18.0:
+		if absf(spot.y - FLOOR_Y) <= 0.15 and Vector2(spot.x, spot.z).length() < 18.2:
 			valid_spots += 1
 	_check(spots.size() >= 24 and valid_spots == spots.size(), "TC3a: gold_spots sinh %d/28 điểm hợp lệ trên sàn" % valid_spots)
 

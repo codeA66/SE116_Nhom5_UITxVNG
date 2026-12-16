@@ -151,6 +151,7 @@ func exit() -> void:
 	if is_instance_valid(_cam):
 		_cam.cancel()
 	if was_cam_active and is_instance_valid(_jarl):
+		BossTitleOverlay.dismiss_active(self)
 		_jarl.throne_intro_camera_returned.emit()
 	if is_instance_valid(_landing_fx):
 		_landing_fx.end_sky_drop_trail()
@@ -217,6 +218,8 @@ func _ensure_camera() -> void:
 func _on_camera_arrived_at_throne() -> void:
 	if _stage != Stage.SIT_CAMERA_PAN:
 		return
+	if is_instance_valid(_jarl) and _jarl.boss_title != null:
+		BossTitleOverlay.present(self, _jarl.boss_title)
 	_timer = 0.0
 	_stage = Stage.THRONE_HOLD
 
@@ -235,6 +238,8 @@ func _begin_stand_up() -> void:
 	_timer = 0.0
 	var speed := maxf(_data.stand_up_speed, 0.15)
 	_clip_len = _play_throne_clip(CLIP_STAND_UP, speed, 0.12) / speed
+	if is_instance_valid(_jarl):
+		_jarl.play_sfx_at(&"throne_stand", _throne_seat, 0.0, 0.0, 0.0, false)
 	if is_instance_valid(_cam):
 		_cam.set_throne_dolly_back(0.65)
 
@@ -265,6 +270,7 @@ func _step_coil_and_launch(delta: float) -> void:
 	var clip_t := _timer * speed
 	if not _takeoff_triggered and clip_t >= _data.leap_takeoff_clip_time:
 		_takeoff_triggered = true
+		_jarl.play_sfx_at(&"throne_leap", _throne_stand, 0.0, 0.0, 0.0, false)
 		var host: Node = _jarl.get_parent() if _jarl.get_parent() != null else _jarl
 		JarlIntroLandingFx.spawn_throne_leap_burst(host, _throne_stand, _jarl.ice_fx)
 		if _data.leap_screen_shake > 0.01:
@@ -346,6 +352,7 @@ func _on_crater_touchdown() -> void:
 	_jarl.reset_physics_interpolation()
 
 	_play_throne_clip(CLIP_IMPACT_CROUCH, 1.0, 0.0)
+	_jarl.play_sfx_at(&"throne_impact", _landing_pos, 0.0, 0.0, 0.0, false)
 	if is_instance_valid(_landing_fx):
 		_landing_fx.trigger_landing_impact(
 			_landing_pos,

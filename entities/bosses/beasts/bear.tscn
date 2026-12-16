@@ -19,6 +19,7 @@
 [ext_resource type="Resource" path="res://resources/feedback/boss_music/wind_bear_music.tres" id="music_set"]
 [ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_cracks_component.gd" id="cracks_comp"]
 [ext_resource type="Resource" path="res://resources/feedback/boss_damage_cracks/wind_bear_cracks.tres" id="cracks_profile"]
+[ext_resource type="Resource" path="res://resources/ui/intro/boss_titles/wind/fujinclaw.tres" id="title_res"]
 
 [sub_resource type="BoxShape3D" id="Body"]
 size = Vector3(2.8, 3.2, 5.0)
@@ -52,6 +53,7 @@ letterbox_ratio = 0.08
 [node name="Bear" instance=ExtResource("base")]
 script = ExtResource("bear_script")
 data = ExtResource("config")
+boss_title = ExtResource("title_res")
 ground_motion_bone = &"Root_M"
 
 [node name="CollisionShape3D" parent="." index="0"]
@@ -95,6 +97,7 @@ script = ExtResource("st_wake")
 data = SubResource("IntroductionView")
 focus_target = NodePath("..")
 manual_only = true
+show_focus_boss_title = true
 
 [node name="DeathFraming" parent="." node_paths=PackedStringArray("focus_target") instance=ExtResource("cutscene")]
 data = SubResource("DeathView")

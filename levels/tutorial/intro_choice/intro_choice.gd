@@ -15,9 +15,16 @@ const STARTED_FLAG: StringName = &"tutorial.started"
 ## Giây phải giữ nút "Bỏ qua"
 @export var skip_hold_time: float = 1.0
 @export var skin: UiSkin = preload("res://resources/ui/skins/ink_night.tres")
+@export_group("Âm thanh")
+@export var sound_open: AudioStream = preload("res://assets/audio/sfx/system/ui_overlay/ui_inventory_open.ogg")
+@export var sound_hover: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_hover.ogg")
+@export var sound_confirm: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_click_confirm.ogg")
+@export var sound_hold_start: AudioStream = preload("res://assets/audio/sfx/system/ui_settings/ui_choose_option.ogg")
 
 var _paused_by_me: bool = false
 var _skip_held: float = -1.0
+var _sfx: AudioStreamPlayer
+var _suppress_focus_sfx: bool = false
 
 @onready var _root: Control = $Root
 @onready var _learn: Button = %LearnButton
@@ -31,9 +38,18 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	set_process(false)
+	_sfx = AudioStreamPlayer.new()
+	_sfx.name = "UiSfx"
+	_sfx.bus = &"SFX"
+	_sfx.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_sfx)
 	_learn.pressed.connect(_on_learn)
+	_learn.mouse_entered.connect(_on_button_hover)
+	_learn.focus_entered.connect(_on_button_hover)
 	_skip.button_down.connect(_on_skip_down)
 	_skip.button_up.connect(_on_skip_up)
+	_skip.mouse_entered.connect(_on_button_hover)
+	_skip.focus_entered.connect(_on_button_hover)
 	_skip_progress.head = 0.0
 	_root.theme = skin.panel_theme(true)
 	(%Title as Label).add_theme_color_override(&"font_color", skin.light)
@@ -88,7 +104,10 @@ func _open() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_root.modulate.a = 0.0
 	show()
+	_suppress_focus_sfx = true
 	_learn.grab_focus()
+	_suppress_focus_sfx = false
+	_play_sfx(sound_open)
 	_panel.scale = Vector2(1.0, skin.press_scale.y)
 	_rule.head = 0.0
 	var tween := create_tween().set_parallel()
@@ -107,12 +126,14 @@ func _close() -> void:
 
 
 func _on_learn() -> void:
+	_play_sfx(sound_confirm)
 	GameState.set_flag(STARTED_FLAG)
 	_close()
 	chose_learn.emit()
 
 
 func _on_skip_down() -> void:
+	_play_sfx(sound_hold_start)
 	_skip_held = 0.0
 	set_process(true)
 
@@ -124,5 +145,18 @@ func _on_skip_up() -> void:
 
 
 func _on_skip() -> void:
+	_play_sfx(sound_confirm)
 	_close()
 	TutorialExit.finish(true)
+
+
+func _on_button_hover() -> void:
+	if visible and not _suppress_focus_sfx:
+		_play_sfx(sound_hover)
+
+
+func _play_sfx(stream: AudioStream) -> void:
+	if _sfx == null or stream == null:
+		return
+	_sfx.stream = stream
+	_sfx.play()

@@ -41,6 +41,10 @@ signal closed
 @export var touch_fill_color: Color = Color(0.13, 0.12, 0.11, 0.95)
 @export var touch_ring_color: Color = Color(0.86, 0.74, 0.48, 1.0)
 @export var touch_ring_width: int = 3
+@export_group("Âm thanh")
+@export var sound_open: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_tab_switch.ogg")
+@export var sound_open_volume_db: float = -3.0
+@export var sound_open_pitch: float = 0.88
 
 var _player: Player
 var _shown: int = 0
@@ -51,6 +55,7 @@ var _armed: bool = false
 var _key_style: StyleBox
 var _touch_style: StyleBoxFlat
 var _touch_icon: TextureRect
+var _sfx: AudioStreamPlayer
 
 @onready var _root: Control = $Root
 @onready var _key: Label = %Key
@@ -63,6 +68,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	set_process(false)
+	_sfx = AudioStreamPlayer.new()
+	_sfx.name = "UiSfx"
+	_sfx.bus = &"SFX"
+	_sfx.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_sfx)
 	_text.text = prompt_text
 	_setup_touch_key()
 	var zone := _find_zone()
@@ -111,6 +121,7 @@ func _trigger(threat: Node3D) -> void:
 	_root.modulate.a = 0.0
 	_stroke.head = 0.0
 	show()
+	_play_open_sfx()
 	var tween := create_tween().set_ignore_time_scale().set_parallel()
 	tween.tween_property(_root, ^"modulate:a", 1.0, fade_time)
 	tween.tween_property(_stroke, ^"head", 1.0, sweep_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -204,3 +215,12 @@ func _signal_arg_count(source: Object, signal_name: StringName) -> int:
 		if info["name"] == signal_name:
 			return (info["args"] as Array).size()
 	return 0
+
+
+func _play_open_sfx() -> void:
+	if _sfx == null or sound_open == null:
+		return
+	_sfx.stream = sound_open
+	_sfx.volume_db = sound_open_volume_db
+	_sfx.pitch_scale = sound_open_pitch
+	_sfx.play()

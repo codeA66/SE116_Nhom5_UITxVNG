@@ -1,6 +1,12 @@
 [gd_resource type="Resource" script_class="DialogueStyle" format=3]
 
 [ext_resource type="Script" path="res://ui/dialogue/dialogue_style.gd" id="style"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_overlay/ui_inventory_open.ogg" id="2_open"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_cancel_back.ogg" id="3_close"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_dialog_blip.ogg" id="4_blip"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_tab_switch.ogg" id="5_advance"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_hover.ogg" id="6_choice_move"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_click_confirm.ogg" id="7_choice_confirm"]
 
 [resource]
 script = ExtResource("style")
@@ -9,3 +15,9 @@ punctuation_pause = 0.2
 open_time = 0.3
 close_time = 0.22
 bottom_margin = 48.0
+sound_open = ExtResource("2_open")
+sound_close = ExtResource("3_close")
+sound_blip = ExtResource("4_blip")
+sound_advance = ExtResource("5_advance")
+sound_choice_move = ExtResource("6_choice_move")
+sound_choice_confirm = ExtResource("7_choice_confirm")

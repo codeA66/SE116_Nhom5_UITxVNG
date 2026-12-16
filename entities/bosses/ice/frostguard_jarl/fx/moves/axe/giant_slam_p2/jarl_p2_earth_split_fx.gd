@@ -1,21 +1,18 @@
 class_name JarlP2EarthSplitFx
 extends Node3D
-## Tổ hợp VFX & điều phối cho Đòn #6 Phase 2 — Đại Rìu Cực Đại Chẻ Đôi Mặt Đất & 6 Vệt Nứt Truy Đuổi Luân Phiên:
+## Tổ hợp VFX & điều phối cho Đòn #6 Phase 2 — Đại Rìu Cực Đại Chẻ Đôi Mặt Đất:
 ## 1) Vết chém dọc stylized 2 tầng cực đại giáng thẳng từ trên cao + Ấn hoa băng 8 cánh Bắc Âu + sóng âm;
 ## 2) Khe vực băng sâu thẳm rạch toạc chẻ đôi đấu trường từ chân gấu đến hết chiều dài slam_split_length (dừng sát tường)
-##    + 2 hàng vách tinh thể băng nghiêng bung dọc 2 mép khe + hitbox đường thẳng gây tối đa 1 hit;
-## 3) Phóng luân phiên 6 vệt nứt băng đuổi (1-Trái, 2-Phải, ..., 6-Phải, cách nhau 0.50s) chạy ngoằn ngoèo và chỉ bẻ hướng mỗi 1.0s;
-## 4) Phương án 2.B: Ngay khi 1 vệt nứt đâm xuyên Player (Impaled) -> lập tức NGỪNG sinh các vệt còn lại và DỪNG + XÓA toàn bộ vệt nứt khác!
+##    + 2 hàng vách tinh thể băng nghiêng bung dọc 2 mép khe + hitbox đường thẳng gây tối đa 1 hit (không sinh 6 vệt đuổi lan ra).
 
 signal finished
 
 const SPLIT_SHADER := preload("res://entities/bosses/ice/frostguard_jarl/fx/moves/axe/giant_slam_p2/jarl_p2_earth_split.gdshader")
-const WANDERING_FISSURE_SCRIPT := preload("res://entities/bosses/ice/frostguard_jarl/fx/moves/axe/giant_slam_p2/jarl_p2_wandering_fissure.gd")
 
 const RIP_DURATION: float = 0.18
 const VERT_SLASH_DURATION: float = 0.36
 const SEAL_DURATION: float = 0.44
-const FIRST_FISSURE_DELAY: float = 0.16
+const SPLIT_HOLD_DURATION: float = 1.15
 const CLOSE_DURATION: float = 0.72
 
 var _boss: Enemy
@@ -34,14 +31,6 @@ var _close_elapsed: float = 0.0
 
 var _main_hit_player: bool = false
 var _checked_dist: float = 0.0
-var _impale_aborted: bool = false
-
-var _target_fissure_count: int = 6
-var _fissures_spawned: int = 0
-var _next_fissure_time: float = FIRST_FISSURE_DELAY
-var _spawned_sides: PackedInt32Array = PackedInt32Array()
-var _total_reaim_count: int = 0
-var _active_fissures: Array[WANDERING_FISSURE_SCRIPT] = []
 
 var _chasm_mesh: MeshInstance3D
 var _chasm_mat: ShaderMaterial
@@ -68,7 +57,7 @@ func _ready() -> void:
 	set_physics_process(false)
 
 
-## Khởi chạy cú chẻ đôi mặt đất + chuỗi 6 vệt nứt đuổi luân phiên 2 bên Trái / Phải.
+## Khởi chạy cú chẻ đôi mặt đất & đẩy trồi hai hàng tinh thể băng dọc mép rãnh.
 func launch(
 	boss: Enemy,
 	fx: JarlIceFx,
@@ -91,7 +80,6 @@ func launch(
 	_right = Vector3(-_forward.z, 0.0, _forward.x).normalized()
 	_origin = Vector3(boss_floor_pos.x, _floor_y, boss_floor_pos.z) + _forward * 1.15
 	_split_width = maxf(_data.slam_split_width, 1.6)
-	_target_fissure_count = maxi(_data.slam_fissure_count, 0)
 
 	_ray.collision_mask = JarlIceFx.LAYER_WORLD
 	_ray.collide_with_areas = false
@@ -107,12 +95,6 @@ func launch(
 	_close_elapsed = 0.0
 	_main_hit_player = false
 	_checked_dist = 0.0
-	_impale_aborted = false
-	_fissures_spawned = 0
-	_next_fissure_time = FIRST_FISSURE_DELAY
-	_spawned_sides.clear()
-	_total_reaim_count = 0
-	_active_fissures.clear()
 
 	_build_earth_split_visuals(impact_floor_pos)
 
@@ -138,38 +120,26 @@ func did_main_split_hit_player() -> bool:
 
 
 func get_fissures_spawned_count() -> int:
-	return _fissures_spawned
+	return 0
 
 
 func get_spawned_fissure_sides() -> PackedInt32Array:
-	return _spawned_sides.duplicate()
+	return PackedInt32Array()
 
 
 func get_total_reaim_count() -> int:
-	return _total_reaim_count
+	return 0
 
 
 func get_active_fissures() -> Array:
-	var out: Array = []
-	for f: WANDERING_FISSURE_SCRIPT in _active_fissures:
-		if is_instance_valid(f):
-			out.append(f)
-	return out
+	return []
 
 
 func get_non_impaling_active_count() -> int:
-	var count := 0
-	for f: WANDERING_FISSURE_SCRIPT in _active_fissures:
-		if is_instance_valid(f) and f.is_actively_chasing():
-			count += 1
-	return count
+	return 0
 
 
 func force_cancel() -> void:
-	for f: WANDERING_FISSURE_SCRIPT in _active_fissures.duplicate():
-		if is_instance_valid(f):
-			f.force_cancel()
-	_active_fissures.clear()
 	set_physics_process(false)
 	finished.emit()
 	queue_free()
@@ -181,7 +151,6 @@ func on_boss_died() -> void:
 
 func _physics_process(delta: float) -> void:
 	_elapsed += delta
-	_prune_freed_fissures()
 
 	# 1. Mở toạc khe vực băng chính dọc đường bổ rìu & quét hitbox đường thẳng (tối đa 1 hit).
 	var rip_u := clampf(_elapsed / RIP_DURATION, 0.0, 1.0)
@@ -211,14 +180,8 @@ func _physics_process(delta: float) -> void:
 	# 3. Vết chém dọc 2 tầng & Ấn hoa băng 8 cánh lóe mạnh rồi tan gọn sau pha đập.
 	_tick_vertical_slash_and_seal()
 
-	# 4. Phóng luân phiên 6 vệt nứt băng đuổi (1-Trái, 2-Phải, ...) nếu chưa bị ngắt bởi Impale!
-	if not _impale_aborted and _fissures_spawned < _target_fissure_count and _elapsed >= _next_fissure_time:
-		_spawn_next_alternating_fissure()
-		_next_fissure_time = _elapsed + maxf(_data.slam_fissure_spawn_interval, 0.08)
-
-	# 5. Bắt đầu khép khe vực chính khi toàn bộ vệt nứt đã sinh & kết thúc (hoặc ngay sau pha impale kết thúc).
-	var all_fissures_done := (_impale_aborted or _fissures_spawned >= _target_fissure_count) and _active_fissures.is_empty()
-	if not _closing and all_fissures_done and _elapsed >= 0.85:
+	# 4. Giữ khe rạch và hàng băng trồi từ rãnh đủ lâu rồi khép lại gọn gàng.
+	if not _closing and _elapsed >= SPLIT_HOLD_DURATION:
 		_closing = true
 		_close_elapsed = 0.0
 
@@ -234,58 +197,6 @@ func _physics_process(delta: float) -> void:
 			set_physics_process(false)
 			finished.emit()
 			queue_free()
-
-
-func _spawn_next_alternating_fissure() -> void:
-	# Luân phiên chuẩn: chỉ số chẵn (0, 2, 4) = bên TRÁI (-1); chỉ số lẻ (1, 3, 5) = bên PHẢI (+1)!
-	var side: int = -1 if (_fissures_spawned % 2 == 0) else 1
-	var frac := clampf(0.14 + float(_fissures_spawned) * 0.11, 0.14, 0.72)
-	var bank_dist := minf(_split_len * frac, maxf(_split_len - 2.0, 1.5))
-	var lateral := _right * (float(side) * maxf(_split_width * 0.56, 1.45))
-	var spawn_pos := _origin + _forward * bank_dist + lateral
-	spawn_pos = _clamp_point_inside_arena(spawn_pos)
-
-	# Góc xuất phát xòe ra 2 bên khe chẻ ~42° (trái / phải) để 6 vệt tỏa ra rõ ràng rồi mới uốn lượn về Player!
-	var out_ang := deg_to_rad(float(side) * _rng.randf_range(34.0, 50.0))
-	var init_dir := _forward.rotated(Vector3.UP, -out_ang).normalized()
-
-	var fissure: WANDERING_FISSURE_SCRIPT = WANDERING_FISSURE_SCRIPT.new()
-	fissure.name = StringName("JarlP2WanderingFissure_%d" % _fissures_spawned)
-	var host: Node = get_parent() if get_parent() != null else self
-	host.add_child(fissure)
-	fissure.impaled_player.connect(_on_fissure_impaled, CONNECT_ONE_SHOT)
-	fissure.reaimed.connect(_on_fissure_reaimed)
-	fissure.finished.connect(_on_fissure_finished, CONNECT_ONE_SHOT)
-	fissure.launch(_boss, _fx, _data, spawn_pos, init_dir)
-
-	_active_fissures.append(fissure)
-	_spawned_sides.append(side)
-	_fissures_spawned += 1
-
-	if is_instance_valid(_fx):
-		_fx.spawn_shatter_burst(spawn_pos + Vector3.UP * 0.45, 7, 5.8, 0.78)
-
-
-## Phương án 2.B: Khi 1 vệt nứt đã đâm xuyên Player -> NGỪNG sinh các vệt còn lại & DỪNG BIẾN MẤT ngay toàn bộ vệt khác!
-func _on_fissure_impaled(catcher: Node, _player: Player) -> void:
-	_impale_aborted = true
-	for f: WANDERING_FISSURE_SCRIPT in _active_fissures.duplicate():
-		if is_instance_valid(f) and f != catcher:
-			f.halt_and_vanish()
-
-
-func _on_fissure_reaimed(_fissure: Node) -> void:
-	_total_reaim_count += 1
-
-
-func _on_fissure_finished(fissure: Node) -> void:
-	_active_fissures.erase(fissure)
-
-
-func _prune_freed_fissures() -> void:
-	for i: int in range(_active_fissures.size() - 1, -1, -1):
-		if not is_instance_valid(_active_fissures[i]):
-			_active_fissures.remove_at(i)
 
 
 func _sweep_main_split_damage(from_d: float, to_d: float) -> void:
@@ -510,20 +421,6 @@ func _measure_split_length(max_len: float) -> float:
 		return max_len
 	var dist := Vector2(hit["position"].x - _origin.x, hit["position"].z - _origin.z).length()
 	return clampf(dist - 0.65, 3.0, max_len)
-
-
-func _clamp_point_inside_arena(pt: Vector3) -> Vector3:
-	if get_world_3d() == null:
-		return pt
-	var space := get_world_3d().direct_space_state
-	_ray.from = _origin + Vector3.UP * 1.1
-	_ray.to = Vector3(pt.x, _floor_y + 1.1, pt.z)
-	var hit := space.intersect_ray(_ray)
-	if hit.is_empty():
-		return pt
-	var wp: Vector3 = hit["position"]
-	var wn := Vector3(hit["normal"].x, 0.0, hit["normal"].z).normalized()
-	return Vector3(wp.x, _floor_y, wp.z) + wn * 0.9
 
 
 static func _smoothstep(edge0: float, edge1: float, x: float) -> float:

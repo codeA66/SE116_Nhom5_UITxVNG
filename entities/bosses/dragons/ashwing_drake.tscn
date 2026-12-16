@@ -36,6 +36,7 @@
 [ext_resource type="Resource" path="res://resources/feedback/boss_music/ashwing_music.tres" id="music_set"]
 [ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_cracks_component.gd" id="cracks_comp"]
 [ext_resource type="Resource" path="res://resources/feedback/boss_damage_cracks/ashwing_drake_cracks.tres" id="cracks_profile"]
+[ext_resource type="Resource" path="res://resources/ui/intro/boss_titles/wind/azure_tempest.tres" id="title_res"]
 
 [sub_resource type="CylinderShape3D" id="CompactBase"]
 radius = 0.8
@@ -53,6 +54,7 @@ phase1_data = ExtResource("phase1_res")
 phase2_data = ExtResource("phase2_res")
 chase_state = &"AshwingPhase1Advance"
 data = ExtResource("config")
+boss_title = ExtResource("title_res")
 ground_motion_bone = &"root"
 
 [node name="CollisionShape3D" parent="." index="0"]

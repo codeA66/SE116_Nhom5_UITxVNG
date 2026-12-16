@@ -16,6 +16,7 @@ uniform float stage_wings : hint_range(0.0, 1.0) = 1.0;
 uniform float light_sweep : hint_range(-0.3, 1.6) = -0.3;
 uniform bool reverting = false;
 uniform float revert_progress : hint_range(0.0, 1.0) = 0.0;
+uniform float fire_dissolve : hint_range(0.0, 1.0) = 0.0;
 uniform bool hide_gear = false;
 
 varying vec4 v_col;
@@ -116,6 +117,13 @@ void fragment() {
 		float rev_diff = rev_cut - part_rank;
 		if (rev_diff < 0.0) { discard; }
 		burn_edge = max(burn_edge, 1.0 - smoothstep(0.0, 0.20, rev_diff));
+	}
+	if (fire_dissolve > 0.001) {
+		// Tan biến và tái hình thành toàn thân theo ngọn lửa hỗn loạn (chết Phase 2 -> tái tạo giữa sân Phase 3).
+		float fd_cut = (1.0 - fire_dissolve) * 1.24 - 0.12;
+		float fd_diff = fd_cut - n_burn;
+		if (fd_diff < 0.0) { discard; }
+		burn_edge = max(burn_edge, 1.0 - smoothstep(0.0, 0.26, fd_diff));
 	}
 
 	vec3 obsidian = vec3(0.08, 0.075, 0.09);

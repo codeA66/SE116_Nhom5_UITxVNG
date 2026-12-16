@@ -56,6 +56,7 @@ var _lifetime: float
 var _deadline: float
 var _warning_duration: float = 0.50
 var _domino_delay: float = 0.0
+var _auto_detonate_delay: float = -1.0
 var _drop_time: float
 var _tumble: float
 var _queued: bool
@@ -114,6 +115,7 @@ func _ready() -> void:
 func pool_released() -> void:
 	mode = Mode.OFF
 	_target = null
+	_auto_detonate_delay = -1.0
 	_trail.visible = false
 	_halo.visible = false
 	_ring.visible = false
@@ -133,6 +135,7 @@ func setup(field: PyralonField, target: Node3D, at: Vector3, gold: bool, crimson
 	_lifetime = 0.0
 	_tumble = 0.0
 	_queued = false
+	_auto_detonate_delay = -1.0
 	_pending_wall_relaunch = false
 	_pending_ground_uproot = false
 	_uproot_delay = 0.0
@@ -252,13 +255,14 @@ func begin_ground_uproot(delay: float, lift_height: float, lift_time: float, spe
 	set_physics_process(true)
 
 
-func drop(at: Vector3, landing: Vector3) -> void:
+func drop(at: Vector3, landing: Vector3, auto_detonate_delay: float = -1.0, drop_time_override: float = -1.0) -> void:
 	mode = Mode.DROP
 	_origin = at
 	_goal = landing
+	_auto_detonate_delay = auto_detonate_delay
 	_floor_y = landing.y - _data.gold_hover_height
 	_last_floor_sample = landing
-	_drop_time = clampf(_origin.distance_to(_goal) / 13.0, 0.40, 1.35)
+	_drop_time = drop_time_override if drop_time_override > 0.05 else clampf(_origin.distance_to(_goal) / 13.0, 0.40, 1.35)
 	_sync_floor_markers()
 	_set_wind_enabled(true)
 	set_physics_process(true)
@@ -462,7 +466,11 @@ func _step_drop(delta: float) -> void:
 		_floor_y = _field.floor_at(_base).y
 		_last_floor_sample = _base
 		_base.y = _floor_y + _data.gold_hover_height
-		mode = Mode.QUEUED if _queued else Mode.HOVER
+		if _auto_detonate_delay >= 0.0:
+			# Lông vàng Phase 3 tự kích nổ sau khi chạm sàn (giữ nguyên độ trễ cấu hình được).
+			_enter_warning(_auto_detonate_delay, false)
+		else:
+			mode = Mode.QUEUED if _queued else Mode.HOVER
 
 
 func _step_gold(delta: float) -> void:
@@ -599,6 +607,11 @@ func _orient(direction: Vector3) -> void:
 	var up := Vector3.RIGHT if absf(direction.normalized().dot(Vector3.UP)) > 0.95 else Vector3.UP
 	_visual.global_basis = Basis.looking_at(direction, up, true) * _visual.scale.x
 	_visual.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+
+
+static func get_crimson_mesh() -> ArrayMesh:
+	_ensure_shared_assets()
+	return _crimson_mesh
 
 
 static func _ensure_shared_assets() -> void:

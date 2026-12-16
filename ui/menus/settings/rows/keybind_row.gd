@@ -77,3 +77,4 @@ func _finish(event: InputEvent) -> void:
 	Settings.rebind(action, event)
 	stop_listening()
 	_pulse_value(_button)
+	activated.emit(self)

@@ -11,6 +11,8 @@ signal offscreen_sleep_blockers_changed
 const ATTACK_POOL_SCOPE := &"enemy_attack_pool_scope"
 
 @export var data: EnemyData
+## Tên & biệt danh boss (`Name - The ...`) hiện kèm hiệu ứng nguyên tố khi camera zoom lúc mở màn.
+@export var boss_title: BossTitleData
 ## Phủ lên model khi bị đánh trúng
 @export var hit_flash_material: Material
 @export var hit_flash_time: float = 0.06
@@ -43,6 +45,7 @@ var target: Node3D:
 		if next_player:
 			next_player.targetability_changed.connect(_on_targetability_changed)
 		offscreen_sleep_blockers_changed.emit()
+		_on_target_changed(target)
 ## Đòn gần nhất trúng quái, state Hurt đọc để đẩy lùi
 var last_hit: DamageInfo
 ## Số giây đóng băng còn lại, state Frozen đọc và đếm lùi
@@ -53,6 +56,7 @@ var _flash_tween: Tween
 var _area_speed_factors: Dictionary[Node, float] = {}
 var _area_speed_factor: float = 1.0
 var _persistent_overlay_hook: Callable = Callable()
+var _dormant: bool = false
 
 @onready var hitbox: HitboxComponent = $Model/Hitbox
 @onready var health: HealthComponent = $HealthComponent
@@ -258,7 +262,16 @@ func get_model_aabb() -> AABB:
 
 
 func set_dormant(dormant: bool) -> void:
+	_dormant = dormant
 	sensor.set_deferred(&"monitoring", not dormant)
+
+
+func is_dormant() -> bool:
+	return _dormant
+
+
+func _on_target_changed(_new_target: Node3D) -> void:
+	pass
 
 
 ## Đòn đã phóng sống theo phạm vi giao tranh, dù quái tạo đòn đã chết.

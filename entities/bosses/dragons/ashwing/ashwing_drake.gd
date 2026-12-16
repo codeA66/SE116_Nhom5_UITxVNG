@@ -477,14 +477,19 @@ func _on_drake_died(_enemy: Enemy) -> void:
 
 
 func _sync_initial_music() -> void:
-	if not is_inside_tree() or process_mode == Node.PROCESS_MODE_DISABLED or is_dead() or _petrified:
+	if not is_inside_tree() or process_mode == Node.PROCESS_MODE_DISABLED or is_dead() or _petrified or is_dormant() or not has_target():
 		return
 	start_boss_music(1 if is_phase_two() else 0)
 
 
+func _on_target_changed(new_target: Node3D) -> void:
+	if new_target is Player and not is_dead() and not _petrified and not encounter_complete and not is_dormant():
+		start_boss_music(1 if is_phase_two() else 0)
+
+
 func _on_target_entered(body: Node3D) -> void:
 	super(body)
-	if not is_dead() and not _petrified and not encounter_complete:
+	if not is_dead() and not _petrified and not encounter_complete and not is_dormant():
 		start_boss_music(1 if is_phase_two() else 0)
 
 

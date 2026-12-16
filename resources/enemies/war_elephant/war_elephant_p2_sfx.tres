@@ -1,20 +1,25 @@
-[gd_resource type="Resource" script_class="ActionSfxSet" format=3]
+[gd_resource type="Resource" script_class="ActionSfxSet" format=3 uid="uid://b6qhaujtg63j4"]
 
-[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+[ext_resource type="Script" uid="uid://icsv26kxpalm" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+[ext_resource type="AudioStream" uid="uid://2bpixgy7aig0" path="res://assets/audio/sfx/bosses/war_elephant/phase_2/p2_fast_wave_slash.ogg" id="2_fast_wave"]
+[ext_resource type="AudioStream" uid="uid://ca8uu8330k48c" path="res://assets/audio/sfx/bosses/war_elephant/phase_2/p2_lava_after_slash.ogg" id="3_after_slash"]
+[ext_resource type="AudioStream" uid="uid://cwkfmh5w3gqnl" path="res://assets/audio/sfx/bosses/war_elephant/phase_2/p2_stomp_impact_mega.ogg" id="4_stomp_mega"]
+[ext_resource type="AudioStream" uid="uid://8n188alhyrbs" path="res://assets/audio/sfx/bosses/war_elephant/phase_2/p2_transform_eruption.ogg" id="5_eruption"]
+[ext_resource type="AudioStream" uid="uid://cynrcrrih7o2m" path="res://assets/audio/sfx/bosses/war_elephant/phase_2/p2_trunk_charge_flash.ogg" id="6_flash"]
 
 [resource]
 script = ExtResource("1_set")
 streams = Dictionary[StringName, AudioStream]({
 &"p2_dash_burst": null,
-&"p2_fast_wave_slash": null,
+&"p2_fast_wave_slash": ExtResource("2_fast_wave"),
 &"p2_fast_wave_travel": null,
-&"p2_lava_after_slash": null,
+&"p2_lava_after_slash": ExtResource("3_after_slash"),
 &"p2_lava_auto_erupt": null,
 &"p2_lava_pool_boil": null,
 &"p2_stomp_charge_heavy": null,
-&"p2_stomp_impact_mega": null,
-&"p2_transform_eruption": null,
-&"p2_trunk_charge_flash": null,
+&"p2_stomp_impact_mega": ExtResource("4_stomp_mega"),
+&"p2_transform_eruption": ExtResource("5_eruption"),
+&"p2_trunk_charge_flash": ExtResource("6_flash"),
 &"p2_trunk_energy_charge": null
 })
 volume_db = 2.0

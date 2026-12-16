@@ -27,3 +27,4 @@ func _on_pressed() -> void:
 	Settings.set_value(key, not bool(Settings.get_value(key)))
 	refresh()
 	_pulse_value(_button)
+	activated.emit(self)

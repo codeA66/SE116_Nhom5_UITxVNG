@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/area_title/boss_title/boss_title_overlay.gd" id="1_script"]
+[ext_resource type="Theme" path="res://ui/theme/menu_theme.tres" id="2_theme"]
+[ext_resource type="Shader" path="res://ui/area_title/boss_title/boss_title_elemental.gdshader" id="3_shader"]
+[ext_resource type="Script" path="res://ui/menus/main/widgets/ornament_divider.gd" id="4_rule"]
+[ext_resource type="Script" path="res://ui/area_title/boss_title/boss_title_particles.gd" id="5_particles"]
+
+[sub_resource type="Gradient" id="BandGradient"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.015, 0.02, 0.03, 0.74, 0.015, 0.02, 0.03, 0.48, 0.015, 0.02, 0.03, 0)
+
+[sub_resource type="GradientTexture2D" id="BandTexture"]
+gradient = SubResource("BandGradient")
+width = 256
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="SystemFont" id="Serif"]
+font_names = PackedStringArray("Cambria", "Times New Roman", "Georgia", "Serif")
+antialiasing = 1
+hinting = 1
+subpixel_positioning = 1
+
+[sub_resource type="FontVariation" id="TitleFont"]
+base_font = SubResource("Serif")
+spacing_glyph = 4
+
+[sub_resource type="ShaderMaterial" id="ElementalMat"]
+shader = ExtResource("3_shader")
+shader_parameter/element_kind = 0
+shader_parameter/reveal = 1.0
+shader_parameter/dissolve = 0.0
+shader_parameter/clock = 0.0
+shader_parameter/title_rect = Vector4(0.15, 0.7, 0.7, 0.12)
+shader_parameter/accent_color = Color(0.26, 0.92, 0.8, 1)
+shader_parameter/core_color = Color(0.9, 1, 0.96, 1)
+shader_parameter/ash_color = Color(0.18, 0.14, 0.14, 1)
+
+[node name="BossTitleOverlay" type="CanvasLayer"]
+layer = 32
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Band" type="TextureRect" parent="Root"]
+layout_mode = 1
+anchor_top = 0.77
+anchor_right = 1.0
+anchor_bottom = 0.77
+offset_top = -72.0
+offset_bottom = 72.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("BandTexture")
+expand_mode = 1
+
+[node name="Block" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchor_top = 0.77
+anchor_right = 1.0
+anchor_bottom = 0.77
+offset_top = -48.0
+offset_bottom = 48.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Title" type="Label" parent="Root/Block"]
+material = SubResource("ElementalMat")
+layout_mode = 2
+theme_override_fonts/font = SubResource("TitleFont")
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+
+[node name="Rule" type="Control" parent="Root/Block"]
+custom_minimum_size = Vector2(640, 22)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("4_rule")
+diamond_size = 5.0
+flourish = true
+flourish_size = 8.5
+
+[node name="Particles" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_particles")
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"

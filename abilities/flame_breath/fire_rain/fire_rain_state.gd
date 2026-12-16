@@ -119,6 +119,7 @@ func _release() -> void:
 	if not toward.is_zero_approx():
 		player.face_instantly(toward.normalized())
 	player.play_action(_data.animation, _data.anim_speed)
+	player.play_action_sfx(&"fire_rain", 0.0, 0.0, 0.0, false)
 	# Gọi mưa ngay lúc thả: mốc rơi do first_impact_delay lo, bị đánh giữa động tác cũng không mất chiêu đã trả
 	var fire_rain := _pool.acquire() as FireRain
 	fire_rain.launch(player, _data, _start, _direction)

@@ -6,6 +6,10 @@ signal broken
 signal respawned
 
 const FLIGHT_FRACTION: float = 0.78
+const BREAK_VARIANTS: Array[AudioStream] = [
+	preload("res://assets/audio/sfx/system/world/interactables/barrel_energy_break_01.ogg"),
+	preload("res://assets/audio/sfx/system/world/interactables/barrel_energy_break_02.ogg"),
+]
 
 @export var data: BreakableData
 @export var flash_material: Material
@@ -189,7 +193,10 @@ func _play_break() -> void:
 	_reset_hit()
 	_visual.hide()
 	_break_dust.restart()
+	if _break_sound.stream == null or BREAK_VARIANTS.has(_break_sound.stream):
+		_break_sound.stream = BREAK_VARIANTS[randi() % BREAK_VARIANTS.size()]
 	if _break_sound.stream:
+		_break_sound.pitch_scale = randf_range(0.93, 1.07)
 		_break_sound.play()
 	if not data:
 		_debris.hide()

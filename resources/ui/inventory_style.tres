@@ -2,7 +2,14 @@
 
 [ext_resource type="Script" uid="uid://cv3800f8odval" path="res://ui/menus/inventory/inventory_style.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/ui/skins/ink.tres" id="2_kahc1"]
-
+[ext_resource type="AudioStream" uid="uid://bot0wtmpk1qgk" path="res://assets/audio/sfx/system/ui_overlay/ui_inventory_open.ogg" id="3_open"]
+[ext_resource type="AudioStream" uid="uid://ch11axp1ff4hq" path="res://assets/audio/sfx/system/ui_overlay/ui_inventory_close.ogg" id="4_close"]
+[ext_resource type="AudioStream" uid="uid://ckdkuttncokhj" path="res://assets/audio/sfx/system/ui_core/ui_hover.ogg" id="5_move"]
+[ext_resource type="AudioStream" uid="uid://cyuuxlniro11t" path="res://assets/audio/sfx/system/ui_core/ui_click_confirm.ogg" id="6_confirm"]
+[ext_resource type="AudioStream" uid="uid://bdxa3y3kc04ps" path="res://assets/audio/sfx/system/ui_core/ui_tab_switch.ogg" id="7_page"]
+[ext_resource type="AudioStream" uid="uid://t4u7fl1b4gbm" path="res://assets/audio/sfx/system/ui_core/ui_error_locked.ogg" id="8_error"]
+[ext_resource type="AudioStream" uid="uid://bl16lgxngyh5" path="res://assets/audio/sfx/system/progression/charm_equip.ogg" id="9_equip"]
+[ext_resource type="AudioStream" uid="uid://fqkw6iwx1rx" path="res://assets/audio/sfx/system/progression/charm_unequip.ogg" id="10_unequip"]
 [ext_resource type="Texture2D" path="res://assets/ui/theme/ink/inventory/elements.webp" id="elements"]
 [ext_resource type="Texture2D" path="res://assets/ui/theme/ink/inventory/weapons.webp" id="weapons"]
 
@@ -143,3 +150,11 @@ charm_refusal_text = "Không đủ ô khắc (còn %d, cần %d)."
 charm_equip_text = "%s  Đeo bùa"
 charm_remove_text = "%s  Tháo bùa"
 charm_equipped_text = "Đang đeo"
+sound_open = ExtResource("3_open")
+sound_close = ExtResource("4_close")
+sound_move = ExtResource("5_move")
+sound_confirm = ExtResource("6_confirm")
+sound_page = ExtResource("7_page")
+sound_error = ExtResource("8_error")
+sound_charm_equip = ExtResource("9_equip")
+sound_charm_unequip = ExtResource("10_unequip")

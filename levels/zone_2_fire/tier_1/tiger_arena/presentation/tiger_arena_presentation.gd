@@ -138,6 +138,8 @@ func _on_intro_started() -> void:
 func _on_shot_reached() -> void:
 	if not is_instance_valid(_tiger):
 		return
+	if _tiger.boss_title != null:
+		BossTitleOverlay.present(self, _tiger.boss_title)
 	_animator = _tiger.animation_player()
 	_animator_mode = _animator.process_mode
 	# Cho rig chạy riêng để hitbox và các state săn vẫn ngủ trước khi trả điều khiển.

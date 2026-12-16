@@ -6,12 +6,14 @@ extends WildEnemy
 @export var battlecry_cooldown: float = 20.0
 @export var display_minimum_gap: float = 6.0
 @export var skill_rotation: Array[StringName] = [&"leap_claw", &"boulder_throw", &"bomb_monkey_throw"]
+@export_range(0.5, 8.0, 0.1) var footstep_stride_distance: float = 2.4
 
 var _battlecry_left: float = 0.0
 var _display_gap_left: float = 0.0
 var _rotation_index: int = 0
 var _display_elapsed: float = 0.0
 var _buff_applied: bool = false
+var _footstep_distance: float = 0.0
 @onready var peel_boost: ChieftainPeelBoost = $PeelResponse
 @onready var pathfinder: ChieftainPathfinder = $Pathfinder
 @onready var sfx: ActionSfxComponent = get_node_or_null(^"ActionSfxComponent") as ActionSfxComponent
@@ -81,6 +83,16 @@ func _is_committed_to_attack() -> bool:
 func move_toward_direction(direction: Vector3, delta: float) -> void:
 	var chasing: bool = state_machine.current_state != null and state_machine.current_state.name in [chase_state,&"Watch"]
 	super(pathfinder.steer(direction) if chasing else direction,delta)
+	if direction.is_zero_approx() or not is_on_floor() or is_dead() or _is_committed_to_attack():
+		_footstep_distance = 0.0
+		return
+	var horiz_speed: float = Vector3(velocity.x, 0.0, velocity.z).length()
+	if horiz_speed < 0.4:
+		return
+	_footstep_distance += horiz_speed * delta
+	if _footstep_distance >= footstep_stride_distance:
+		_footstep_distance = 0.0
+		play_sfx(&"footstep_heavy", 0.0, 1.0, 0.24)
 
 func complete_introduction() -> void:
 	# Vừa diễn vỗ ngực trước trận: không lặp ngay một lần nữa khi AI bắt đầu đánh.
@@ -170,6 +182,7 @@ func _on_chieftain_damaged(_amount: int) -> void:
 
 
 func _on_chieftain_died(_enemy: Enemy) -> void:
+	_footstep_distance = 0.0
 	if _bomb_emitter != null:
 		_bomb_emitter.cancel_active()
 	stop_boss_music()

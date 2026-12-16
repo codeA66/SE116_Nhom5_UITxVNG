@@ -28,6 +28,13 @@
 [ext_resource type="Script" path="res://ui/theme/ink/ink_panel.gd" id="23_paper"]
 [ext_resource type="Script" path="res://ui/theme/ink/ink_button.gd" id="24_button"]
 [ext_resource type="Theme" path="res://ui/theme/ink/ink_theme.tres" id="25_ink"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_hover.ogg" id="26_sfx_move"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_click_confirm.ogg" id="27_sfx_confirm"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_cancel_back.ogg" id="28_sfx_back"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_error_locked.ogg" id="29_sfx_delete"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_settings/ui_choose_option.ogg" id="30_sfx_option"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_tab_switch.ogg" id="31_sfx_tab"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/menu_intro/main_menu_theme.ogg" id="32_music_main"]
 
 [sub_resource type="ShaderMaterial" id="Vignette"]
 shader = ExtResource("6_vignette")
@@ -631,16 +638,29 @@ script = ExtResource("22_s_difficulty")
 [node name="Audio" type="Node" parent="."]
 
 [node name="Music" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("32_music_main")
 bus = &"Music"
 
 [node name="Move" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("26_sfx_move")
 bus = &"SFX"
 
 [node name="Confirm" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("27_sfx_confirm")
 bus = &"SFX"
 
 [node name="Back" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("28_sfx_back")
 bus = &"SFX"
 
 [node name="Delete" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("29_sfx_delete")
+bus = &"SFX"
+
+[node name="Option" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("30_sfx_option")
+bus = &"SFX"
+
+[node name="Tab" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("31_sfx_tab")
 bus = &"SFX"

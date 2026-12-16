@@ -312,6 +312,8 @@ func _begin_cleave_sweep() -> void:
 	is_warning_active = false
 	if is_instance_valid(_warn_root):
 		_warn_root.visible = false
+	if is_instance_valid(_boss) and _boss is FrostguardJarl:
+		(_boss as FrostguardJarl).play_sfx_at(&"sky_cleave_2h", warning_center, 0.0, 0.0, 0.0, true)
 
 	var half_len := _cleave_length_val * 0.5
 	var start_pt := warning_center - _strip_dir * half_len

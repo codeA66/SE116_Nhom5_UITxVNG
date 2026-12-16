@@ -13,6 +13,8 @@ extends Pickup
 
 ## Vật liệu phủ lên model chìa (chìa màu khác dùng chung model chìa đỏ); để trống = giữ màu model
 @export var model_material: Material
+## Tên sự kiện âm thanh phát qua Player khi nhặt chìa
+@export var pickup_sfx_action: StringName = &"pickup_charm"
 
 
 func _build_visual(visual_root: Node3D) -> void:
@@ -32,5 +34,7 @@ func _can_be_picked_by(interactor: Node3D) -> bool:
 	return interactor is Player
 
 
-func _give_to(_interactor: Node3D) -> void:
+func _give_to(interactor: Node3D) -> void:
 	GameState.set_flag(key_id)
+	if interactor is Player and not pickup_sfx_action.is_empty():
+		(interactor as Player).play_action_sfx(pickup_sfx_action, 0.0, 0.0, 0.0, false)

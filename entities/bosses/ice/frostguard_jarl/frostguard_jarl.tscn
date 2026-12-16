@@ -37,10 +37,20 @@
 [ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase2/attacks/jarl_p2_blink_dagger_chaos.gd" id="s_p2_blink_dagger"]
 [ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase2/attacks/jarl_p2_glacial_seal.gd" id="s_p2_glacial_seal"]
 [ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/phase2/attacks/jarl_p2_giant_slam.gd" id="s_p2_giant_slam"]
+[ext_resource type="Script" path="res://entities/bosses/ice/frostguard_jarl/states/death/jarl_true_death.gd" id="s_true_death"]
+[ext_resource type="PackedScene" path="res://objects/world/camera_cutscene/camera_cutscene.tscn" id="cutscene"]
+[ext_resource type="Script" path="res://objects/world/camera_cutscene/camera_cutscene_data.gd" id="cutscene_data"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_watch.gd" id="watch"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_display.gd" id="display"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/attack/wild_skill_attack.gd" id="skill_attack"]
 [ext_resource type="Resource" path="res://resources/enemies/loot/drop_large.tres" id="jade_loot_large"]
+[ext_resource type="Resource" path="res://resources/ui/intro/boss_titles/ice/bjornfrost.tres" id="title_res"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/boss_music/boss_music_component.gd" id="boss_music_script"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/ice/frostguard_jarl_music.tres" id="boss_music_set"]
+[ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_cracks_component.gd" id="cracks_comp"]
+[ext_resource type="Resource" path="res://resources/feedback/boss_damage_cracks/frostguard_jarl_cracks.tres" id="cracks_profile"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="action_sfx_script"]
+[ext_resource type="Resource" path="res://resources/enemies/ice/frostguard_jarl/frostguard_jarl_sfx.tres" id="jarl_sfx_set"]
 
 [sub_resource type="CapsuleShape3D" id="Body"]
 resource_local_to_scene = true
@@ -56,9 +66,23 @@ height = 4.125
 resource_local_to_scene = true
 size = Vector3(2.25, 2.7, 3.3)
 
+[sub_resource type="Resource" id="DeathView"]
+resource_local_to_scene = true
+script = ExtResource("cutscene_data")
+travel_time = 0.52
+hold_time = 0.45
+return_time = 0.78
+shot_offset = Vector3(3.6, 2.7, 5.2)
+look_height = 0.95
+shot_fov = 36.0
+push_in_fov = 31.0
+hold_orbit_degrees = -14.0
+letterbox_ratio = 0.085
+
 [node name="FrostguardJarl" groups=["enemies"] instance=ExtResource("base")]
 script = ExtResource("script")
 data = ExtResource("data")
+boss_title = ExtResource("title_res")
 phase1_data = ExtResource("phase1_data")
 phase2_data = ExtResource("phase2_data")
 intro_data = ExtResource("intro_data")
@@ -158,6 +182,9 @@ script = ExtResource("s_p2_glacial_seal")
 [node name="JarlP2GiantSlam" type="Node" parent="StateMachine"]
 script = ExtResource("s_p2_giant_slam")
 
+[node name="JarlTrueDeath" type="Node" parent="StateMachine"]
+script = ExtResource("s_true_death")
+
 [node name="Watch" type="Node" parent="StateMachine"]
 script = ExtResource("watch")
 
@@ -179,3 +206,24 @@ script = ExtResource("ice_fx_script")
 [node name="LootDropComponent" parent="."]
 drop_table = ExtResource("jade_loot_large")
 once_id = &"frostguard_jarl.loot"
+
+[node name="DeathFraming" parent="." node_paths=PackedStringArray("focus_target") instance=ExtResource("cutscene")]
+data = SubResource("DeathView")
+focus_target = NodePath("..")
+manual_only = true
+
+[node name="BossMusicComponent" type="Node" parent="."]
+script = ExtResource("boss_music_script")
+music_set = ExtResource("boss_music_set")
+
+[node name="BossDamageCracks" type="Node" parent="."]
+script = ExtResource("cracks_comp")
+profile = ExtResource("cracks_profile")
+
+[node name="ActionSfx" type="Node3D" parent="."]
+script = ExtResource("action_sfx_script")
+sfx = ExtResource("jarl_sfx_set")
+voices = 8
+unit_size = 28.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0

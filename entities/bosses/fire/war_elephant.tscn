@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://entities/bosses/fire/elephant/vfx/elephant_coat.gd" id="coat"]
 [ext_resource type="Script" path="res://entities/bosses/fire/elephant/phase_two/elephant_phase.gd" id="phase"]
 [ext_resource type="Script" path="res://entities/bosses/fire/elephant/phase_two/states/elephant_transformation.gd" id="transform_state"]
+[ext_resource type="Script" path="res://entities/bosses/fire/elephant/phase_two/states/elephant_triple_stomp.gd" id="triple_stomp_state"]
+[ext_resource type="Script" path="res://entities/bosses/fire/elephant/phase_two/states/elephant_dash_slash.gd" id="dash_slash_state"]
 [ext_resource type="PackedScene" path="res://assets/models/bosses/fire/war_elephant_phase_two.glb" id="phase_two_model"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_display.gd" id="display"]
 [ext_resource type="PackedScene" path="res://objects/world/camera_cutscene/camera_cutscene.tscn" id="cutscene"]
@@ -20,6 +22,7 @@
 [ext_resource type="Resource" path="res://resources/feedback/boss_music/war_elephant_music.tres" id="music_set"]
 [ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_cracks_component.gd" id="cracks_comp"]
 [ext_resource type="Resource" path="res://resources/feedback/boss_damage_cracks/war_elephant_cracks.tres" id="cracks_profile"]
+[ext_resource type="Resource" path="res://resources/ui/intro/boss_titles/fire/magmatusk.tres" id="title_res"]
 
 [sub_resource type="BoxShape3D" id="Body"]
 size = Vector3(2.15, 2.4, 3.25)
@@ -63,6 +66,7 @@ letterbox_ratio = 0.095
 [node name="WarElephant" instance=ExtResource("base")]
 script = ExtResource("elephant")
 data = ExtResource("config")
+boss_title = ExtResource("title_res")
 ground_motion_bone = &"spine1_hiResSpine1"
 
 [node name="CollisionShape3D" parent="." index="0"]
@@ -88,6 +92,12 @@ script = ExtResource("attack")
 [node name="ElephantTransformation" type="Node" parent="StateMachine"]
 script = ExtResource("transform_state")
 
+[node name="ElephantTripleStomp" type="Node" parent="StateMachine"]
+script = ExtResource("triple_stomp_state")
+
+[node name="ElephantDashSlash" type="Node" parent="StateMachine"]
+script = ExtResource("dash_slash_state")
+
 [node name="Display" type="Node" parent="StateMachine"]
 script = ExtResource("display")
 
@@ -101,6 +111,7 @@ script = ExtResource("coat")
 data = SubResource("IntroductionView")
 focus_target = NodePath("..")
 manual_only = true
+show_focus_boss_title = true
 
 [node name="DeathFraming" parent="." node_paths=PackedStringArray("focus_target") instance=ExtResource("cutscene")]
 data = SubResource("DeathView")

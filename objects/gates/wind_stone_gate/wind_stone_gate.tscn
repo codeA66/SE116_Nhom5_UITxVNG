@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://objects/gates/stone_gate/stone_gate.tscn" id="1_gate"]
 [ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/gridmap/wind_stone_gate/wind_stone_gate_slab.glb" id="2_slab"]
 [ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/gridmap/wind_stone_gate/wind_stone_gate_posts.glb" id="3_posts"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/portals_shrines/gate_stone_open.ogg" id="4_open_sfx"]
 
 [sub_resource type="BoxShape3D" id="PostShape"]
 size = Vector3(0.72, 4.4, 0.72)
@@ -124,3 +125,8 @@ draw_pass_1 = SubResource("DustQuad")
 
 [node name="OpenSound" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+stream = ExtResource("4_open_sfx")
+unit_size = 28.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0
+bus = &"SFX"

@@ -80,6 +80,8 @@ func _introduce_leader() -> void:
 	leader.process_mode = Node.PROCESS_MODE_INHERIT
 	leader.face_instantly((_player.global_position-leader.global_position).normalized())
 	leader.state_machine.transition_to(&"Introduction")
+	if leader.boss_title != null:
+		BossTitleOverlay.present(self, leader.boss_title)
 
 func _fight() -> void:
 	for layer: CanvasLayer in _hidden_layers:

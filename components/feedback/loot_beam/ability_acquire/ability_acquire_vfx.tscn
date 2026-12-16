@@ -30,7 +30,12 @@ initial_state = NodePath("Lift")
 [node name="Reveal" parent="StateMachine" instance=ExtResource("9")]
 [node name="Audio" type="Node" parent="."]
 [node name="Descend" type="AudioStreamPlayer" parent="Audio"]
+bus = &"SFX"
 [node name="Gather" type="AudioStreamPlayer" parent="Audio"]
+bus = &"SFX"
 [node name="Burst" type="AudioStreamPlayer" parent="Audio"]
+bus = &"SFX"
 [node name="Panel" type="AudioStreamPlayer" parent="Audio"]
+bus = &"SFX"
 [node name="IconLand" type="AudioStreamPlayer" parent="Audio"]
+bus = &"SFX"

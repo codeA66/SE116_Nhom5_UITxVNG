@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/enemies/new_enemy_test/real_play/verify/test_real_play_io_menu.gd" id="1"]
+
+[node name="TestRealPlayIoMenuHost" type="Node"]
+
+[node name="Runner" type="Node" parent="."]
+script = ExtResource("1")

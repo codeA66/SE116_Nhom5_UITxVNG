@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://abilities/wind_tornado/wind_tornado.gd" id="1_tornado"]
 [ext_resource type="PackedScene" path="res://assets/vfx/wind/tornado/wind_tornado_vfx.tscn" id="2_visual"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/skills/foxy_wind_tornado_loop.ogg" id="3_sound"]
 
 [sub_resource type="SphereShape3D" id="TornadoShape"]
 radius = 3.5
@@ -15,6 +16,13 @@ script = ExtResource("1_tornado")
 shape = SubResource("TornadoShape")
 
 [node name="WindTornadoVfx" parent="." instance=ExtResource("2_visual")]
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_sound")
+unit_size = 26.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0
+bus = &"SFX"
 
 [connection signal="launched" from="." to="WindTornadoVfx" method="play"]
 [connection signal="burst" from="." to="WindTornadoVfx" method="collapse"]

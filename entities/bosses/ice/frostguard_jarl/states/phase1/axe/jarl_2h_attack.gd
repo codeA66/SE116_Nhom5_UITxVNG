@@ -96,6 +96,7 @@ func _swing_and_summon_warning() -> void:
 	var d := _jarl.phase1_data
 	_anim.speed_scale = d.axe_attack_strike_speed
 	_jarl.vfx.set_weapon_glow_boost(1.4)
+	_jarl.play_sfx(&"slash_1h_wave", -2.0, -0.18, 0.0, true)
 	JarlCleaveAftermath.spawn_2h_swing_smear(_jarl, 0.28)
 	var host: Node = _jarl.get_parent() if _jarl.get_parent() != null else _jarl
 	JarlSlashAftermath.spawn_flash_light(host, _jarl.vfx.get_axe_head_world_pos(), 4.2, 9.0, 0.22)

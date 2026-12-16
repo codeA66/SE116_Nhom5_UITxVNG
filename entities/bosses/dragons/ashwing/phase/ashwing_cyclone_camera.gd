@@ -35,6 +35,11 @@ var _start_xform: Transform3D
 var _start_fov: float = 40.0
 var _hero_xform: Transform3D
 var _hero_fov: float = 42.0
+var _start_angle_offset_deg: float = 0.0
+var _orbit_cam_state: Dictionary = {}
+var _wall_ray: PhysicsRayQueryParameters3D
+var _wall_exclude: Array[RID] = []
+var _last_clip_time: float = 0.0
 
 
 func setup(owner_boss: AshwingDrake, data: AshwingCycloneData) -> void:
@@ -76,10 +81,29 @@ func start_for(viewer: Player, clip_length: float) -> bool:
 	_clip_len = maxf(clip_length, _data.burst_time + 0.2)
 	_burst_shaken = false
 	cumulative_orbit_deg = 0.0
+	_orbit_cam_state.clear()
+	_last_clip_time = 0.0
 
 	var forward := _boss.model.global_basis.z.slide(Vector3.UP)
 	_front = forward.normalized() if forward.length() > 0.05 else Vector3.BACK
 	_right = Vector3.UP.cross(_front).normalized()
+	_wall_exclude = CutsceneCameraWallGuard.collect_exclude_rids(_boss)
+	if _wall_ray == null:
+		_wall_ray = CutsceneCameraWallGuard.make_ray(_wall_exclude)
+	else:
+		_wall_ray.exclude = _wall_exclude
+	_start_angle_offset_deg = CutsceneCameraWallGuard.find_clear_orbit_angle_offset(
+		get_world_3d(),
+		_boss.global_position,
+		_front,
+		_data.start_angle_deg,
+		_data.start_angle_deg + 15.0,
+		_data.closeup_distance,
+		_data.closeup_height,
+		3.45,
+		_wall_exclude,
+		0.75
+	)
 
 	_player.set_controls_enabled(false)
 	_set_hud_visible(false)
@@ -100,12 +124,14 @@ func update_at(clip_time: float) -> void:
 	if _state != CamPhase.CUTSCENE or not is_instance_valid(_boss):
 		return
 	var t := clampf(clip_time, 0.0, _clip_len)
+	var step_delta := clampf(t - _last_clip_time, 0.008, 0.05)
+	_last_clip_time = t
 	if t < _data.burst_time:
 		var approach_u := clampf(t / maxf(_data.approach_time, 0.05), 0.0, 1.0)
 		var ease_u := approach_u * approach_u * (3.0 - 2.0 * approach_u)
 		var creep_u := clampf((t - _data.approach_time) / maxf(_data.burst_time - _data.approach_time, 0.05), 0.0, 1.0)
 		var target_dist := lerpf(_data.closeup_distance, _data.closeup_distance - 0.55, creep_u)
-		var target_xform := _compute_orbit_xform(0.0, target_dist, _data.closeup_height, Vector3(0.0, 3.45, 0.72))
+		var target_xform := _compute_orbit_xform(0.0, target_dist, _data.closeup_height, Vector3(0.0, 3.45, 0.72), step_delta)
 		_camera.global_transform = _start_xform.interpolate_with(target_xform, ease_u)
 		_camera.fov = lerpf(_start_fov, _data.closeup_fov - 1.5 * creep_u, ease_u)
 		_set_letterbox(smoothstep(0.0, 0.35, approach_u))
@@ -134,7 +160,7 @@ func update_at(clip_time: float) -> void:
 	var fov_peak := lerpf(_data.closeup_fov, _data.burst_fov, pull_ease)
 	var fov := lerpf(fov_peak, _data.hero_fov, smoothstep(0.65, 1.0, orbit_u))
 
-	_hero_xform = _compute_orbit_xform(cumulative_orbit_deg, dist, height, look_local)
+	_hero_xform = _compute_orbit_xform(cumulative_orbit_deg, dist, height, look_local, step_delta)
 	_hero_fov = fov
 	_camera.global_transform = _hero_xform
 	_camera.fov = fov
@@ -196,14 +222,26 @@ func _complete() -> void:
 	finished.emit()
 
 
-func _compute_orbit_xform(orbit_deg: float, distance: float, height: float, look_local: Vector3) -> Transform3D:
+func _compute_orbit_xform(orbit_deg: float, distance: float, height: float, look_local: Vector3, delta: float = 0.016) -> Transform3D:
 	var boss_pos := _boss.get_global_transform_interpolated().origin
-	var theta := deg_to_rad(_data.start_angle_deg + orbit_deg)
+	var theta := deg_to_rad(_data.start_angle_deg + _start_angle_offset_deg + orbit_deg)
 	var dir_radial := (_front * cos(theta) + _right * sin(theta)).normalized()
-	var eye := boss_pos + dir_radial * distance + Vector3.UP * height
-	eye.y = maxf(eye.y, boss_pos.y + 1.55)
+	var desired_eye := boss_pos + dir_radial * distance + Vector3.UP * height
+	desired_eye.y = maxf(desired_eye.y, boss_pos.y + 1.55)
 	var look_point := boss_pos + _right * look_local.x + Vector3.UP * look_local.y + _front * look_local.z
-	return Transform3D(Basis.IDENTITY, eye).looking_at(look_point, Vector3.UP)
+	var safe_eye := CutsceneCameraWallGuard.clamp_orbit_eye_smoothed(
+		get_world_3d(),
+		boss_pos,
+		desired_eye,
+		look_point,
+		_orbit_cam_state,
+		delta,
+		_wall_exclude,
+		3.4,
+		0.75,
+		_wall_ray
+	)
+	return Transform3D(Basis.IDENTITY, safe_eye).looking_at(look_point, Vector3.UP)
 
 
 func _build_letterbox() -> void:

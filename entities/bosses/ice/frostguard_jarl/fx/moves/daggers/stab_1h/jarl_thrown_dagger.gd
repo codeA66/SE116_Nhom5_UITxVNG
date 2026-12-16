@@ -251,6 +251,8 @@ func _enter_stuck() -> void:
 	_slipstream.visible = false
 	_trail_particles.emitting = false
 	_ensure_trail_root()
+	if is_instance_valid(_boss) and _boss is FrostguardJarl:
+		(_boss as FrostguardJarl).play_sfx_at(&"weapon_shatter", global_position, -3.0, 0.14, 0.0, true)
 
 	var host := get_parent() if get_parent() != null else self
 	JarlSlashAftermath.spawn_wall_ice_splash(host, global_position - Vector3.UP * 0.45, _wall_normal, 2.2, _fx)
@@ -277,6 +279,8 @@ func _begin_returning() -> void:
 	_slipstream.visible = true
 	_slip_mat.set_shader_parameter(&"intensity", 2.45)
 	_trail_particles.emitting = true
+	if is_instance_valid(_boss) and _boss is FrostguardJarl:
+		(_boss as FrostguardJarl).play_sfx_at(&"dagger_recall", global_position, 0.0, 0.0, 0.0, false)
 
 	_return_origin = Vector3(global_position.x, 0.0, global_position.z)
 	var hand_pos := _get_hand_target()

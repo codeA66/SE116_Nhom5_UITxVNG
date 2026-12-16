@@ -110,9 +110,12 @@ func enter(_previous: StringName) -> void:
 			_burst_fx.begin_charge(_jarl.global_position, _data)
 
 	_cam.start_for(_viewer, _jarl, _clip_len, burst_t, _data)
+	_jarl.play_sfx(&"p2_flex_charge", 0.0, 0.0, 0.0, false)
 
 
 func exit() -> void:
+	if is_instance_valid(_jarl):
+		_jarl.stop_sfx(&"p2_flex_charge")
 	var was_cam_active := is_instance_valid(_cam) and _cam.is_active()
 	_stage = Stage.IDLE
 	if is_instance_valid(_cam):
@@ -183,6 +186,8 @@ func physics_update(delta: float) -> void:
 
 func _fire_instant_transform_burst() -> void:
 	_burst_triggered = true
+	_jarl.stop_sfx(&"p2_flex_charge")
+	_jarl.play_sfx(&"p2_transform_burst", 0.0, 0.0, 0.0, false)
 	# 1. Mở lại ánh sáng + chuyển ngay khí quyển đấu trường sang Lam Cobalt & bão tuyết xéo Phase 2!
 	_jarl.set_arena_charge_dim(0.0)
 	_jarl.set_arena_phase2_ambience(true, _data.arena_frost_transition_sec)

@@ -250,6 +250,7 @@ func _enter_reform_crystallize() -> void:
 	_phase = Phase.REFORM_CRYSTALLIZE
 	_phase_elapsed = 0.0
 	_jarl.face_target_instantly()
+	_jarl.play_sfx_at(&"p2_blink_reform", _reform_pos, 0.0, 0.0, 0.0, true)
 	if _jarl.vfx != null:
 		_jarl.vfx.set_lock_hips_xz(false)
 		_jarl.vfx.set_body_dissolve(1.0, _jarl.global_position.y)

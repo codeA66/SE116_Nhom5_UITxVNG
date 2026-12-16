@@ -17,6 +17,7 @@ var _damage_accumulated: int = 0
 var _rolled_arrows: Dictionary[int, bool] = {}
 var _rng := RandomNumberGenerator.new()
 var _triggered_blink: bool = false
+var _step_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -31,6 +32,7 @@ func enter(_previous: StringName) -> void:
 	_damage_accumulated = 0
 	_rolled_arrows.clear()
 	_triggered_blink = false
+	_step_timer = 0.14
 	if _jarl != null and _jarl.movement != null:
 		_saved_max_speed = _jarl.movement.max_speed
 	if _jarl != null and _jarl.vfx != null:
@@ -114,9 +116,14 @@ func physics_update(delta: float) -> void:
 	if dist > stop_dist:
 		_jarl.move_toward_direction(dir, delta)
 		_jarl.play_anim(&"Run")
+		_step_timer -= delta
+		if _step_timer <= 0.0:
+			_step_timer = 0.34
+			_jarl.play_sfx(&"footstep_heavy", 0.0, 0.04, 0.22, true)
 	else:
 		_jarl.move_toward_direction(Vector3.ZERO, delta)
 		_jarl.play_anim(&"Idle")
+		_step_timer = 0.12
 
 	_timer -= delta
 	if _timer <= 0.0:

@@ -119,3 +119,66 @@ extends WildEnemyData
 @export var gold_chase_speed: float = 6.4
 @export var command_interval: float = 0.68
 @export var feather_damage: int = 100
+
+@export_group("Phase Three")
+@export var phase_three_health: int = 1500
+@export var phase_three_kneel_damage_cap: int = 500
+@export var phase_three_kneel_duration: float = 3.0
+@export var phase_three_repel_radius: float = 42.0
+@export var phase_three_repel_push_speed: float = 19.0
+@export var phase_three_storm_duration: float = 6.0
+@export var phase_three_storm_volley_interval: float = 0.22
+@export var phase_three_storm_feathers_per_volley: int = 3
+@export var phase_three_storm_gold_spacing: float = 1.45
+@export var phase_three_gold_auto_detonate_delay: float = 1.0
+@export var phase_three_gold_drop_time: float = 0.42
+@export var phase_three_recast_ascend_time: float = 1.25
+@export var phase_three_recast_coil_time: float = 0.95
+@export var phase_three_kneel_descend_speed: float = 1.55
+
+@export_group("Phase Three Crimson Grid")
+@export var p3_grid_outer_apothem: float = 17.2
+@export var p3_grid_inner_wall_apothem: float = 10.2
+@export var p3_grid_inner_wall_height: float = 1.65
+@export_range(4, 12, 2) var p3_grid_feathers_per_edge: int = 8
+@export var p3_grid_feather_spacing: float = 1.92
+@export var p3_grid_feather_hit_radius: float = 0.34
+@export var p3_grid_ascend_time: float = 1.45
+@export var p3_grid_coil_time: float = 0.90
+@export var p3_grid_burst_time: float = 0.55
+@export var p3_grid_chain_speed: float = 82.0
+@export var p3_grid_pull_speed: float = 32.0
+@export var p3_grid_materialize_time: float = 0.75
+@export var p3_grid_sky_rise_time: float = 0.45
+@export var p3_grid_pair_drop_stagger: float = 0.055
+@export var p3_grid_pair_pause: float = 0.14
+@export var p3_grid_uproot_time: float = 0.42
+@export var p3_grid_single_edge_interval: float = 1.40
+@export var p3_grid_laser_warn_time: float = 0.50
+@export var p3_grid_launch_speed: float = 52.0
+@export_range(1, 8, 1) var p3_grid_badminton_waves: int = 4
+@export var p3_grid_badminton_interval: float = 1.65
+@export var p3_grid_feather_damage: int = 100
+@export var p3_grid_perimeter_knockback: float = 14.0
+
+@export_group("Phase Three Solar Swoop")
+@export var p3_swoop_ascend_time: float = 1.05
+@export var p3_swoop_aerial_height: float = 4.6
+@export var p3_swoop_perch_radius: float = 8.8
+@export var p3_swoop_warn_time: float = 0.88
+@export_range(0.1, 0.9, 0.05) var p3_swoop_track_ratio: float = 0.55
+@export var p3_swoop_dive_time: float = 0.34
+@export var p3_swoop_impact_radius: float = 3.6
+@export var p3_swoop_damage: int = 100
+@export_range(0, 20, 1) var p3_swoop_gold_count: int = 5
+@export_range(1, 8, 1) var p3_swoop_dash_count: int = 4
+@export var p3_swoop_dash_warn_time: float = 0.58
+@export_range(0.1, 0.9, 0.05) var p3_swoop_dash_track_ratio: float = 0.56
+@export var p3_swoop_dash_duration: float = 0.28
+@export var p3_swoop_dash_recover_time: float = 0.22
+@export var p3_swoop_dash_width: float = 2.4
+@export var p3_swoop_dash_min_dist: float = 9.0
+@export var p3_swoop_dash_max_dist: float = 18.0
+@export_range(0, 16, 1) var p3_swoop_dash_gold_count: int = 4
+@export var p3_swoop_dash_damage: int = 100
+@export var p3_swoop_return_time: float = 0.72

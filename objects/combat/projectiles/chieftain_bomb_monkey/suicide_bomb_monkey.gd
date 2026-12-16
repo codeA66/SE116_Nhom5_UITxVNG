@@ -181,6 +181,8 @@ func _detonate() -> void:
 		if fx != null:
 			fx.call(&"play", blast_pos, _radius)
 	CombatFx.spawn_death(blast_pos + Vector3.UP * 0.35, Color(1.0, 0.52, 0.12), _radius * 0.72)
+	if is_instance_valid(_owner_actor) and _owner_actor.has_method(&"play_sfx_at"):
+		_owner_actor.call(&"play_sfx_at", &"bomb_monkey_explode", blast_pos)
 	ScreenShake.add_trauma_at(0.45, blast_pos, 10.0, 26.0)
 	_apply_aoe_damage(blast_pos)
 	_release_to_pool()

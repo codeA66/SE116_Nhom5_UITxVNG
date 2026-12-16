@@ -26,6 +26,7 @@ var _wall_query: PhysicsRayQueryParameters3D
 @onready var _area: Area3D = $Area
 @onready var _shape: CollisionShape3D = $Area/Shape
 @onready var _visual: WindTornadoVfx = $WindTornadoVfx
+@onready var _sound: AudioStreamPlayer3D = get_node_or_null(^"Sound") as AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -61,6 +62,8 @@ func launch(user: Node, data: WindTornadoData, start: Vector3, direction: Vector
 	_area.set_deferred(&"monitoring", true)
 	_alive = true
 	reset_physics_interpolation()
+	if _sound != null and _sound.stream != null:
+		_sound.play()
 	launched.emit(data)
 	set_physics_process(true)
 
@@ -72,6 +75,8 @@ func pool_released() -> void:
 	_touched.clear()
 	_user = null
 	if is_node_ready():
+		if _sound != null and _sound.playing:
+			_sound.stop()
 		_area.set_deferred(&"monitoring", false)
 		_visual.pool_released()
 	set_physics_process(false)
@@ -135,6 +140,8 @@ func _affect_receivers(delta: float) -> void:
 func _explode() -> void:
 	_alive = false
 	_linger_left = _data.linger
+	if _sound != null and _sound.playing:
+		_sound.stop()
 	var center := global_position
 	for receiver in _receivers:
 		if not is_instance_valid(receiver):

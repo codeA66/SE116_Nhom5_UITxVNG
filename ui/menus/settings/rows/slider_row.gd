@@ -6,6 +6,7 @@ var key: StringName
 
 var _slider: HSlider
 var _value: Label
+var _last_sound_ms: int = 0
 
 
 func _init(setting_key: StringName) -> void:
@@ -53,3 +54,7 @@ func _on_value_changed(value: float) -> void:
 	_value.text = "%d%%" % int(value)
 	Settings.set_value(key, value / 100.0)
 	_pulse_value(_value)
+	var now: int = Time.get_ticks_msec()
+	if now - _last_sound_ms >= 70:
+		_last_sound_ms = now
+		activated.emit(self)

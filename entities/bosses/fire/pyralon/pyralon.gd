@@ -2,6 +2,7 @@ class_name Pyralon
 extends PreviewFireBoss
 
 signal preview_finished
+signal phase_three_changed(active: bool)
 
 const SLAM := &"axe_slam"
 const SLAM_P2 := &"axe_slam_p2"
@@ -11,6 +12,10 @@ const BARRAGE_P2 := &"wing_barrage_p2"
 const COMMAND := &"axe_command"
 const SKY_DIVE := &"sky_dive"
 const RESONANCE_SLAM := &"resonance_slam"
+const P3_FEATHER_STORM := &"p3_feather_storm"
+const P3_CRIMSON_GRID := &"p3_crimson_grid"
+const P3_SOLAR_SWOOP := &"p3_solar_swoop"
+const P3_CYCLE := &"p3_full_cycle"
 const CYCLE := &"pyralon_cycle"
 const CYCLE_P2 := &"pyralon_p2_combo"
 const MOVE_TITLES := {
@@ -23,13 +28,22 @@ const MOVE_TITLES := {
 	SLAM_P2: "P2 · Bổ rìu lông đỏ & Cổng Xích",
 	BARRAGE_P2: "P2 · Mưa lông đỏ 5s & Bứng lông bắn lại",
 	CYCLE_P2: "P2 · Combo Sky Dive -> Resonance",
+	P3_FEATHER_STORM: "P3 · Đòn 1: Mưa lông vàng 6s",
+	P3_CRIMSON_GRID: "P3 · Đòn 2: Lưới lông đỏ bát giác",
+	P3_SOLAR_SWOOP: "P3 · Đòn 3: Lao chéo & 4 đợt lướt lửa",
+	P3_CYCLE: "P3 · Vòng lặp đầy đủ Phase 3",
 	CYCLE: "Chạy cả chuỗi chiêu",
 }
+
+@export var p3_move_states: Array[StringName] = [&"PyralonP3FeatherStorm", &"PyralonP3CrimsonGrid", &"PyralonP3SolarSwoop"]
 
 var profile: PyralonData
 var rear_check_pending: bool = false
 var encounter_complete: bool = false
 var _phase_two_started: bool = false
+var _phase_three_started: bool = false
+var _p3_move_index: int = 0
+var _p3_skip_opening_coil: bool = false
 var _next_move := SLAM
 var _preview := &""
 var _airborne := false
@@ -61,6 +75,47 @@ func _ready() -> void:
 	phase.transform_duration = profile.transform_duration
 	died.connect(_clear_after_death)
 	call_deferred(&"_sync_initial_music")
+
+
+## Trả về tâm mặt sàn đấu trường Pyralon trong scene hiện tại (hỗ trợ cả pyralon_arena.tscn và fire_pyralon_lab.tscn).
+func get_p3_arena_center() -> Vector3:
+	var root := _find_arena_root()
+	if root != null:
+		var arena_model := root.find_child("ArenaModel", true, false) as Node3D
+		if arena_model != null:
+			var center_probe := Vector3(arena_model.global_position.x, global_position.y, arena_model.global_position.z)
+			return field.floor_at(center_probe) if field != null else center_probe
+	var fallback := Vector3(0.0, global_position.y, 0.0)
+	return field.floor_at(fallback) if field != null else fallback
+
+
+## Trả về hướng ngang cố định nhìn thẳng ra cánh cổng phòng boss (+Z).
+func get_p3_gate_facing() -> Vector3:
+	var center := get_p3_arena_center()
+	var root := _find_arena_root()
+	if root != null:
+		var gate: Node3D = root.get_node_or_null(^"EntryGate") as Node3D
+		if gate == null:
+			gate = root.find_child("EntryGateVisual", true, false) as Node3D
+		if gate != null:
+			var dir := (gate.global_position - center).slide(Vector3.UP)
+			if dir.length_squared() > 0.01:
+				return dir.normalized()
+	return Vector3.BACK
+
+
+## Khóa hướng mặt Pyralon về phía cánh cổng phòng boss trong suốt Phase 3.
+func lock_p3_gate_facing() -> void:
+	face_instantly(get_p3_gate_facing())
+
+
+func _find_arena_root() -> Node:
+	var cur := get_parent()
+	while cur != null:
+		if cur.get_node_or_null(^"Architecture/ArenaModel") != null or cur.get_node_or_null(^"EntryGate") != null:
+			return cur
+		cur = cur.get_parent()
+	return get_parent()
 
 
 func set_air_pose(active: bool) -> void:
@@ -95,12 +150,80 @@ func is_phase_two() -> bool:
 	return phase != null and phase.is_in_phase_two
 
 
+func is_phase_three() -> bool:
+	return phase_three != null and phase_three.is_in_phase_three
+
+
+func notify_phase_three_changed(active: bool) -> void:
+	phase_three_changed.emit(active)
+
+
+func get_active_preview_id() -> StringName:
+	return _preview
+
+
+func end_move_preview() -> void:
+	_end_preview()
+
+
+func get_p3_move_index() -> int:
+	return _p3_move_index
+
+
+func get_current_p3_move_state() -> StringName:
+	if p3_move_states.is_empty():
+		return &"PyralonP3FeatherStorm"
+	return p3_move_states[posmod(_p3_move_index, p3_move_states.size())]
+
+
+func launch_next_p3_move() -> void:
+	if not p3_move_states.is_empty():
+		_p3_move_index = (_p3_move_index + 1) % p3_move_states.size()
+	var next_state := get_current_p3_move_state()
+	state_machine.transition_to(next_state if state_machine.has_state(next_state) else &"PyralonP3FeatherStorm")
+
+
+func mark_p3_skip_opening_coil(skip: bool) -> void:
+	_p3_skip_opening_coil = skip
+
+
+func consume_p3_skip_opening_coil() -> bool:
+	var skip := _p3_skip_opening_coil
+	_p3_skip_opening_coil = false
+	return skip
+
+
 func play_move(id: StringName, viewer: Node3D) -> void:
 	restore_preview()
 	_preview = id
 	target = viewer
-	_next_move = SKY_DIVE if id == CYCLE_P2 else SLAM
 	set_physics_process(true)
+	if id == P3_FEATHER_STORM:
+		_enter_p3_move_preview(&"PyralonP3FeatherStorm")
+		return
+	if id == P3_CRIMSON_GRID:
+		_enter_p3_move_preview(&"PyralonP3CrimsonGrid")
+		return
+	if id == P3_SOLAR_SWOOP:
+		_enter_p3_move_preview(&"PyralonP3SolarSwoop")
+		return
+	if id == P3_CYCLE:
+		_preview = &""
+		_phase_two_started = true
+		_phase_three_started = true
+		_p3_move_index = 0
+		_p3_skip_opening_coil = false
+		if phase_three:
+			phase_three.set_phase_three_form(false)
+		if phase:
+			phase.show_phase_two_form(true)
+		health.max_health = maxi(1, profile.phase_three_health) if profile else 1500
+		health.heal_full()
+		start_boss_music(2)
+		face_instantly((viewer.global_position - global_position).slide(Vector3.UP).normalized())
+		state_machine.transition_to(&"PyralonP3Transform")
+		return
+	_next_move = SKY_DIVE if id == CYCLE_P2 else SLAM
 	var is_p2_move := id in [SKY_DIVE, RESONANCE_SLAM, SLAM_P2, BARRAGE_P2, CYCLE_P2]
 	if is_p2_move and phase:
 		phase.show_phase_two_form(true)
@@ -128,6 +251,19 @@ func play_move(id: StringName, viewer: Node3D) -> void:
 	begin_skill(_get_move(first_id))
 
 
+func _enter_p3_move_preview(state_name: StringName) -> void:
+	_phase_two_started = true
+	_phase_three_started = true
+	_p3_skip_opening_coil = false
+	if phase_three:
+		phase_three.set_phase_three_form(true, true)
+	start_boss_music(2)
+	global_position = get_p3_arena_center()
+	reset_physics_interpolation()
+	lock_p3_gate_facing()
+	state_machine.transition_to(state_name)
+
+
 func is_previewing() -> bool:
 	return not _preview.is_empty()
 
@@ -136,6 +272,9 @@ func reset_combat() -> void:
 	var was_previewing := is_previewing()
 	_preview = &""
 	_next_move = SLAM
+	_phase_three_started = false
+	_p3_move_index = 0
+	_p3_skip_opening_coil = false
 	rear_check_pending = false
 	if phase:
 		phase.cancel_preview()
@@ -148,6 +287,7 @@ func reset_combat() -> void:
 	pending_skill = null
 	for skill: EnemySkillData in wildlife.skills:
 		_cooldowns[skill.skill_id] = 0.0
+	_cleanup_p3_grid()
 	field.clear()
 	if sfx != null:
 		sfx.stop_all()
@@ -157,7 +297,7 @@ func reset_combat() -> void:
 func start_boss_music(phase_index: int = -1, fade_override: float = -1.0) -> bool:
 	if boss_music == null:
 		return false
-	var target_phase := phase_index if phase_index >= 0 else (1 if is_phase_two() else 0)
+	var target_phase := phase_index if phase_index >= 0 else (2 if is_phase_three() else (1 if is_phase_two() else 0))
 	return boss_music.play_phase(target_phase, fade_override)
 
 
@@ -203,11 +343,19 @@ func restore_preview() -> void:
 	if not encounter_complete:
 		return
 	encounter_complete = false
+	_phase_three_started = phase_three != null and phase_three.is_in_phase_three
+	_p3_move_index = 0
+	_p3_skip_opening_coil = false
 	_phase_two_started = phase != null and phase.is_in_phase_two
 	set_dormant(false)
 	hurtbox.invulnerable = false
 	model.show()
-	health.max_health = profile.phase_two_health if (phase and phase.is_in_phase_two) else profile.max_health
+	if _phase_three_started:
+		health.max_health = profile.phase_three_health
+	elif phase and phase.is_in_phase_two:
+		health.max_health = profile.phase_two_health
+	else:
+		health.max_health = profile.max_health
 	health.heal_full()
 	external_forces_enabled = true
 	set_physics_process(true)
@@ -308,7 +456,7 @@ func _end_preview() -> void:
 
 
 func _on_died() -> void:
-	if not _phase_two_started and phase and not phase.is_in_phase_two:
+	if not _phase_two_started and not _phase_three_started and phase and not phase.is_in_phase_two:
 		_phase_two_started = true
 		_next_move = SKY_DIVE
 		rear_check_pending = false
@@ -317,22 +465,46 @@ func _on_died() -> void:
 		health.heal_full()
 		state_machine.transition_to(&"PyralonTransformation")
 		return
+	if not _phase_three_started and state_machine.has_state(&"PyralonP3Transform"):
+		_phase_three_started = true
+		_p3_move_index = 0
+		_p3_skip_opening_coil = false
+		rear_check_pending = false
+		field.clear()
+		health.max_health = maxi(1, profile.phase_three_health) if profile else 1500
+		health.heal_full()
+		state_machine.transition_to(&"PyralonP3Transform")
+		return
 	state_machine.transition_to(&"PyralonTrueDeath")
 
 
 func _clear_after_death(_enemy: Enemy) -> void:
+	_cleanup_p3_grid()
 	field.clear()
 	if sfx != null:
 		sfx.stop_all()
 
 
+func _cleanup_p3_grid() -> void:
+	if state_machine != null:
+		for st_name: String in ["PyralonP3CrimsonGrid", "PyralonP3SolarSwoop"]:
+			var st_node := state_machine.get_node_or_null(NodePath(st_name))
+			if st_node != null and st_node.has_method(&"cleanup_immediate"):
+				st_node.call(&"cleanup_immediate")
+
+
 func _sync_initial_music() -> void:
-	if not is_inside_tree() or process_mode == Node.PROCESS_MODE_DISABLED or is_dead():
+	if not is_inside_tree() or process_mode == Node.PROCESS_MODE_DISABLED or is_dead() or is_dormant() or not has_target():
 		return
 	start_boss_music()
 
 
+func _on_target_changed(new_target: Node3D) -> void:
+	if new_target is Player and not is_dead() and not is_dormant():
+		start_boss_music()
+
+
 func _on_target_entered(body: Node3D) -> void:
 	super(body)
-	if not is_dead():
+	if not is_dead() and not is_dormant():
 		start_boss_music()

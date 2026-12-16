@@ -43,3 +43,4 @@ func _step(direction: int) -> void:
 	Settings.set_value(key, keys[posmod(index + direction, keys.size())])
 	refresh()
 	_pulse_value(_button)
+	activated.emit(self)

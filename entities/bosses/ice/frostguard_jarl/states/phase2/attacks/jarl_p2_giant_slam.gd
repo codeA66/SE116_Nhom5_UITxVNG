@@ -6,10 +6,8 @@ extends EnemyState
 ## 2) Đạt Max Size -> giữ im 0.50s (MAX_HOLD) đầy áp lực rồi vào CONDENSE (0.22s): KHÓA CỨNG hướng bổ, hút tụ năng lượng
 ##    vào đầu lưỡi Đại Rìu bừng sáng chói;
 ## 3) FAST_SLAM (0.16s): giáng thẳng Đại Rìu cực đại từ trên cao chẻ toạc mặt đất tạo khe vực băng sâu dài dọc đấu trường
-##    + 2 hàng vách tinh thể băng + vết chém dọc 2 tầng + Ấn hoa băng 8 cánh + HitStop & rung màn hình;
-## 4) Từ 2 bờ khe vực chính phóng lần lượt 6 vệt nứt băng đuổi luân phiên Trái/Phải (cách nhau 0.50s), chạy ngoằn ngoèo
-##    và chỉ bẻ hướng về Player mỗi 1.0s; nếu 1 vệt đâm xuyên Impaled -> lập tức dừng sinh & xóa toàn bộ vệt khác (phương án 2.B);
-## 5) SLAM_HOLD (0.78s): giữ dáng cắm Đại Rìu -> rạn sáng nổ vỡ Đại Rìu cực đại -> RECOVER đứng thẳng người dậy mượt.
+##    + 2 hàng vách tinh thể băng trồi trực tiếp từ rãnh + vết chém dọc 2 tầng + Ấn hoa băng 8 cánh + HitStop & rung màn hình;
+## 4) SLAM_HOLD (0.78s): giữ dáng cắm Đại Rìu -> rạn sáng nổ vỡ Đại Rìu cực đại -> RECOVER đứng thẳng người dậy mượt.
 
 const EARTH_SPLIT_FX_SCRIPT := preload("res://entities/bosses/ice/frostguard_jarl/fx/moves/axe/giant_slam_p2/jarl_p2_earth_split_fx.gd")
 const CONDENSE_FX_SCRIPT := preload("res://entities/bosses/ice/frostguard_jarl/fx/moves/phase2/aura/jarl_phase2_weapon_condense_fx.gd")
@@ -124,7 +122,7 @@ func exit() -> void:
 		_jarl.vfx.set_axe_scale_mult(1.0)
 		_jarl.vfx.set_weapon_glow_boost(0.0)
 		_jarl.vfx.set_weapon_crack(0.0, 0.0)
-	# Không hủy _earth_split_fx ở exit() bình thường để 6 vệt nứt chạy nốt sau khi Gấu đứng dậy;
+	# Không hủy _earth_split_fx ở exit() bình thường để rãnh băng & tinh thể băng trồi từ rãnh khép lại trọn vẹn sau khi gấu đứng dậy;
 	# khi stop_lab_move() hoặc Boss chết, ice_fx.cancel_all() sẽ tự dọn sạch _earth_split_fx.
 
 

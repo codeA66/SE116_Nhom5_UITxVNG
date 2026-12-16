@@ -25,6 +25,7 @@ const BURST_PROPERTIES: Array[StringName] = [&"radial_accel_min", &"radial_accel
 @export var camera_rig: CameraRig
 ## Ẩn khi bắt đầu tan (vũ khí gắn ngoài model như cung)
 @export var hide_on_dissolve: Array[Node3D] = []
+@export var game_over_sting: AudioStream = preload("res://assets/audio/sfx/system/ui_overlay/ui_game_over_sting.ogg")
 
 var _playing: bool = false
 var _reviving: bool = false
@@ -37,6 +38,7 @@ var _axis: Vector3 = Vector3.UP
 var _length: float = 1.0
 var _skeleton: Skeleton3D
 var _burst_settings: Dictionary[StringName, Variant] = {}
+var _sting_player: AudioStreamPlayer
 
 @onready var _screen: CanvasLayer = $Screen
 @onready var _grey: ColorRect = $Screen/Grey
@@ -48,6 +50,11 @@ func _ready() -> void:
 	set_process(false)
 	_screen.visible = false
 	_particles.emitting = false
+	_sting_player = AudioStreamPlayer.new()
+	_sting_player.bus = &"SFX"
+	_sting_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	_sting_player.volume_db = -1.5
+	add_child(_sting_player)
 	for property in BURST_PROPERTIES:
 		_burst_settings[property] = _particles.get(property)
 	if data:
@@ -74,6 +81,9 @@ func play() -> void:
 	_reviving = false
 	_finished = false
 	_set_gather_particles(false)
+	if _sting_player != null and game_over_sting != null:
+		_sting_player.stream = game_over_sting
+		_sting_player.play()
 	HitStop.slow_motion(data.slow_time, data.slow_scale)
 	if camera_rig:
 		camera_rig.zoom_to(_zoom_ratio(), data.zoom_time)
@@ -95,6 +105,8 @@ func play_revive(anchor: Node3D) -> void:
 		revive_finished.emit()
 		return
 	_kill_tween()
+	if _sting_player != null and _sting_player.playing:
+		_sting_player.stop()
 	_playing = false
 	_reviving = true
 	_finished = false
@@ -127,6 +139,8 @@ func reset() -> void:
 		# Hồi sinh khi đang chậm thời gian: chạy lại bình thường ngay, không chờ hết slow-mo
 		HitStop.cancel()
 	_kill_tween()
+	if _sting_player != null and _sting_player.playing:
+		_sting_player.stop()
 	_playing = false
 	_reviving = false
 	_finished = false

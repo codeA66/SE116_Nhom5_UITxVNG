@@ -139,6 +139,11 @@ func _resolve_active_window() -> void:
 
 
 func _apply_movement(delta: float) -> void:
+	if player.root_locked():
+		# Đang bị xích trói chân -> cho phép đánh tại chỗ nhưng tuyệt đối không rướng người về trước.
+		player.velocity.x = 0.0
+		player.velocity.z = 0.0
+		return
 	if _recoil_start >= 0.0:
 		var recoil_t := (_elapsed - _recoil_start) / maxf(_attack.self_recoil_time, 0.001)
 		_set_horizontal_velocity(-_lunge_direction * _attack.self_recoil_speed * maxf(1.0 - recoil_t, 0.0))

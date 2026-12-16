@@ -51,6 +51,7 @@ var _ray := PhysicsRayQueryParameters3D.new()
 var _box := BoxShape3D.new()
 var _shape_query := PhysicsShapeQueryParameters3D.new()
 var _rng := RandomNumberGenerator.new()
+var _crawl_sfx_timer: float = 0.0
 
 
 func launch(
@@ -109,10 +110,12 @@ func launch(
 
 
 func _exit_tree() -> void:
+	_stop_crawl_sfx()
 	_release_player_if_held()
 
 
 func force_cancel() -> void:
+	_stop_crawl_sfx()
 	if _phase == Phase.DONE:
 		return
 	_phase = Phase.DONE
@@ -122,6 +125,7 @@ func force_cancel() -> void:
 
 
 func on_boss_died() -> void:
+	_stop_crawl_sfx()
 	force_cancel()
 
 
@@ -176,6 +180,9 @@ func _init_shared_visuals() -> void:
 
 
 func _spawn_slam_impact_fx() -> void:
+	if is_instance_valid(_boss) and _boss is FrostguardJarl:
+		(_boss as FrostguardJarl).play_sfx_at(&"slam_2h_impact", _tip_pos, 0.0, 0.0, 0.0, true)
+	_crawl_sfx_timer = 0.05
 	# Vòng vảy băng hố đập rìu trồi bật ngay tại điểm đầu lưỡi rìu cắm sàn.
 	_crater_crust = MeshInstance3D.new()
 	_crater_crust.mesh = JarlSlamMeshes.get_slam_crater_crust_mesh()
@@ -219,6 +226,11 @@ func _step_chasing(delta: float) -> void:
 	var dur := maxf(_data.fissure_duration, 0.2)
 	var time_left := dur - _elapsed
 	_update_crack_preview(time_left)
+	_crawl_sfx_timer -= delta
+	if _crawl_sfx_timer <= 0.0:
+		_crawl_sfx_timer = 1.75
+		if is_instance_valid(_boss) and _boss is FrostguardJarl:
+			(_boss as FrostguardJarl).play_sfx_at(&"fissure_crawl", _tip_pos, 0.0, 0.0, 0.4, true)
 
 	if is_instance_valid(_boss) and _boss.has_target():
 		var to_p := (_boss.target.global_position - _tip_pos).slide(Vector3.UP)
@@ -355,6 +367,9 @@ func _try_impale_player_swept(from_pos: Vector3, to_pos: Vector3, width: float, 
 
 
 func _trigger_impale(player: Player, anchor: Vector3) -> void:
+	_stop_crawl_sfx()
+	if is_instance_valid(_boss) and _boss is FrostguardJarl:
+		(_boss as FrostguardJarl).play_sfx_at(&"ice_spikes_erupt", anchor, 0.5, 0.0, 0.0, true)
 	# Mở rộng rãnh băng nối khít tới đúng chân Player để đường nứt không bị đứt khúc.
 	if _path_points.is_empty() or _path_points[_path_points.size() - 1].distance_to(anchor) > 0.15:
 		if not _path_points.is_empty():
@@ -430,6 +445,9 @@ func _rebuild_ribbon() -> void:
 
 
 func _shatter_all() -> void:
+	_stop_crawl_sfx()
+	if is_instance_valid(_boss) and _boss is FrostguardJarl:
+		(_boss as FrostguardJarl).play_sfx_at(&"weapon_shatter", _tip_pos, -1.5, 0.0, 0.06, true)
 	var was_impale := (_phase == Phase.IMPALE_HOLD) or is_instance_valid(_impale_spire)
 	_phase = Phase.DONE
 	_release_player_if_held()
@@ -497,6 +515,11 @@ func _release_player_if_held() -> void:
 	if is_instance_valid(_impaled_player):
 		_impaled_player.release_impale()
 		_impaled_player = null
+
+
+func _stop_crawl_sfx() -> void:
+	if is_instance_valid(_boss) and _boss is FrostguardJarl:
+		(_boss as FrostguardJarl).stop_sfx(&"fissure_crawl")
 
 
 func _add_screen_shake(amount: float) -> void:

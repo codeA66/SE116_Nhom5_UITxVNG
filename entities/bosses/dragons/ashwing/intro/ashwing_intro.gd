@@ -140,6 +140,7 @@ func play_for(viewer: Player) -> void:
 
 
 func cancel_playback() -> void:
+	BossTitleOverlay.dismiss_active(self)
 	if _phase == Phase.IDLE:
 		return
 	_phase = Phase.IDLE
@@ -249,6 +250,8 @@ func _process_descend() -> void:
 		_animator.speed_scale = 1.0
 		if _animator.has_animation(&"idle"):
 			_animator.play(&"idle", 0.15)
+		if is_instance_valid(_boss) and _boss.boss_title != null:
+			BossTitleOverlay.present(self, _boss.boss_title)
 		_phase = Phase.PRE_ROAR_PAUSE
 		_phase_time = 0.0
 

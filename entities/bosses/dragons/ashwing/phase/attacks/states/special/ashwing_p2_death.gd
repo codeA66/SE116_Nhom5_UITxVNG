@@ -206,7 +206,18 @@ func _start_zoom_camera() -> void:
 	fwd = fwd.normalized() if fwd.length_squared() > 0.01 else Vector3.BACK
 	var right := Vector3.UP.cross(fwd).normalized()
 	var focus := _drake.global_position + Vector3.UP * 2.85
-	var eye := _drake.global_position + fwd * dist + right * side + Vector3.UP * height
+	var desired_offset := fwd * dist + right * side + Vector3.UP * height
+	var safe_offset := CutsceneCameraWallGuard.resolve_clear_shot_offset(
+		_drake.get_world_3d(),
+		_drake.global_position,
+		desired_offset,
+		2.85,
+		0.0,
+		CutsceneCameraWallGuard.collect_exclude_rids(_drake),
+		3.5,
+		0.75
+	)
+	var eye := _drake.global_position + safe_offset
 	_cam_start_xf = _player_cam.global_transform
 	_cam_start_fov = _player_cam.fov
 	_cam_zoom_xf = Transform3D(Basis.IDENTITY, eye).looking_at(focus, Vector3.UP)

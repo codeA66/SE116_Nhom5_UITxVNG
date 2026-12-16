@@ -188,6 +188,7 @@ var _saved_anim_speed_scale: float = 1.0
 ## Chỗ đặt cung khi nhắm (cầm ngang trước ngực), xoay theo model
 @onready var _bow_hold: Node3D = $Model/BowHold
 @onready var _bow_volley_timer: Timer = $BowVolleyTimer
+@onready var action_sfx: ActionSfxComponent = get_node_or_null(^"ActionSfx") as ActionSfxComponent
 
 
 func _enter_tree() -> void:
@@ -722,10 +723,31 @@ func _release_combat_lock(source: Node) -> void:
 		source.tree_exiting.disconnect(release)
 
 
+## Phát âm thanh hành động của player qua ActionSfxComponent (nếu có).
+func play_action_sfx(event: StringName, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0, randomize_pitch: bool = true) -> bool:
+	if action_sfx == null:
+		return false
+	return action_sfx.play(event, volume_offset_db, pitch_offset, min_interval, randomize_pitch)
+
+
+## Phát âm thanh hành động tại vị trí 3D cụ thể (tên trúng mục tiêu...).
+func play_action_sfx_at(event: StringName, world_pos: Vector3, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0, randomize_pitch: bool = true) -> bool:
+	if action_sfx == null:
+		return false
+	return action_sfx.play_at(event, world_pos, volume_offset_db, pitch_offset, min_interval, randomize_pitch)
+
+
+## Dừng một âm thanh hành động đang phát (kéo dây cung, phun lửa...).
+func stop_action_sfx(event: StringName) -> void:
+	if action_sfx != null:
+		action_sfx.stop(event)
+
+
 ## Gọi từ vật phẩm khi được tương tác: chuyển sang state nhặt, vũ khí gắn vào tay trong lúc nhặt
 func pick_up_weapon(data: WeaponData) -> void:
 	# Lưu quyền sở hữu ngay khi nhặt, kể cả khi animation bị ngắt.
 	GameState.add_weapon(data)
+	play_action_sfx(&"pickup_weapon", 0.0, 0.0, 0.0, false)
 	pending_weapon = data
 	state_machine.transition_to(PlayerState.PICK_UP)
 
@@ -995,6 +1017,7 @@ func shoot_arrow(weapon: WeaponData, attack: AttackData, direction: Vector3, spe
 ## Buff nguyên tố của cung (hố hút...) chạy khi tên trúng. Tên dùng pool nên nối một lần cho mỗi mũi
 ## và giữ fusion theo đúng vũ khí đã bắn, kể cả đang chọn kiếm hoặc đổi trang bị giữa đường bay.
 func _on_arrow_impacted(hit_position: Vector3, direction: Vector3, arrow: ArrowProjectile) -> void:
+	play_action_sfx_at(&"bow_hit", hit_position, 0.0, 0.0, 0.03, true)
 	var fusion: FusionData = _projectile_fusions.get(arrow)
 	if fusion == null:
 		return
@@ -1346,6 +1369,8 @@ func _launch_projectile(weapon: WeaponData, attack: AttackData, direction: Vecto
 	var origin := Vector3(global_position.x, spawn.y, global_position.z)
 	var shot_speed := weapon.projectile_speed if speed < 0.0 else speed
 	arrow.launch(attack, shot_speed, weapon.projectile_lifetime, direction, self, origin, damage)
+	if weapon.slot == WeaponData.Slot.BOW:
+		play_action_sfx(&"bow_release", 0.0, 0.0, 0.04, true)
 	# Đạn phụ không nhân đôi sự kiện dùng cung; bùa có thể áp hiệu ứng cho cả loạt tên.
 	if primary:
 		combat_action_committed.emit(element.id if fusion and element else &"", &"")

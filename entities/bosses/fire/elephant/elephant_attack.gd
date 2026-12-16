@@ -20,6 +20,9 @@ var _hit_center: Vector3
 var _hit_size: Vector3
 var _sweep_aim: Vector3
 var _windup_sfx_idx: int = -1
+var _sweep_wave_count: int = 0
+var _sweep_pause_left: float = 0.0
+var _sweep_pause_done: bool = false
 
 
 func enter(_previous: StringName) -> void:
@@ -32,6 +35,9 @@ func enter(_previous: StringName) -> void:
 	_complete = false
 	_cast = false
 	_windup_sfx_idx = -1
+	_sweep_wave_count = 0
+	_sweep_pause_left = 0.0
+	_sweep_pause_done = false
 	_trail_at = _elephant.global_position
 	_elephant.face_instantly(_elephant.direction_to_target())
 	_sweep_aim = _elephant.global_position + _elephant.get_facing_direction()
@@ -39,10 +45,13 @@ func enter(_previous: StringName) -> void:
 	var hit := _elephant.attack_collision
 	_hit_center = hit.position
 	_hit_size = (hit.shape as BoxShape3D).size
+	var is_p2 := _elephant.is_in_phase_two()
 	_elephant.coat.set_coating(_skill.kind in [ElephantSkill.Kind.SWEEP, ElephantSkill.Kind.CHARGE],
 		_skill.kind in [ElephantSkill.Kind.STOMP, ElephantSkill.Kind.CHARGE],
 		_skill.kind == ElephantSkill.Kind.SWEEP)
-	_elephant.coat.set_trunk_glow(_skill.kind == ElephantSkill.Kind.RAIN)
+	_elephant.coat.set_trunk_glow(_skill.kind == ElephantSkill.Kind.RAIN or (is_p2 and _skill.kind == ElephantSkill.Kind.SWEEP))
+	if is_p2 and _skill.kind == ElephantSkill.Kind.SWEEP and _elephant.phase != null:
+		_elephant.phase.set_charge_glow(0.35)
 	var running_in := _skill.kind == ElephantSkill.Kind.CHARGE and _skill.run_lead_time > 0.0
 	if running_in:
 		_start_clip(_elephant.wildlife.run_animation)
@@ -73,6 +82,10 @@ func exit() -> void:
 	(hit.shape as BoxShape3D).size = _hit_size
 	_elephant.coat.set_coating(false, false)
 	_elephant.coat.set_trunk_glow(false)
+	if _elephant.phase != null:
+		_elephant.phase.set_charge_glow(0.0)
+	_sweep_pause_left = 0.0
+	_sweep_pause_done = false
 	_elephant.lava.cancel_stomp()
 	_elephant.complete_skill(_skill, _complete)
 
@@ -90,14 +103,27 @@ func physics_update(delta: float) -> void:
 	var speed := 1.0
 	var frame := _animation.current_animation_position
 	if _skill.kind == ElephantSkill.Kind.SWEEP:
+		if _sweep_wave_count >= 1 and frame >= _skill.active_end and not _sweep_pause_done:
+			_sweep_pause_done = true
+			var pause := _elephant.lava.get_active_style().wave_between_delay if _elephant.lava != null else 0.0
+			_sweep_pause_left = maxf(pause, 0.0)
+		if _sweep_pause_left > 0.0:
+			_sweep_pause_left = maxf(_sweep_pause_left - delta, 0.0)
+			_track_sweep(frame, delta)
+			return
 		_track_sweep(frame, delta)
 	for w_idx: int in _skill.windups.size():
 		var window: Vector2 = _skill.windups[w_idx]
 		if frame >= window.x and frame < window.y:
 			speed = _skill.windup_speed
-			if _skill.kind == ElephantSkill.Kind.SWEEP and _windup_sfx_idx != w_idx:
-				_windup_sfx_idx = w_idx
-				_elephant.play_sfx(&"trunk_windup", 0.0, 0.08 if w_idx > 0 else 0.0)
+			if _skill.kind == ElephantSkill.Kind.SWEEP:
+				var style := _elephant.lava.get_active_style()
+				speed *= clampf(style.wave_sweep_windup_mult, 0.25, 2.5)
+				if _elephant.is_in_phase_two() and _elephant.phase != null:
+					_elephant.phase.set_charge_glow(0.55)
+				if _windup_sfx_idx != w_idx:
+					_windup_sfx_idx = w_idx
+					_elephant.play_sfx(&"trunk_windup", 0.0, 0.08 if w_idx > 0 else 0.0)
 			break
 	_animation.advance(delta * speed)
 	if _skill.kind == ElephantSkill.Kind.RAIN:
@@ -169,14 +195,26 @@ func _strike(frame: float) -> void:
 			var heading := (_sweep_aim - origin).slide(Vector3.UP).normalized()
 			if heading.dot(forward) <= 0.0:
 				heading = forward
-			_elephant.play_sfx_at(&"lava_wave_slash", origin)
-			_elephant.play_sfx_at(&"lava_wave_travel", origin)
-			_elephant.lava.send_wave(origin, heading)
+			var wave_idx := _sweep_wave_count
+			_sweep_wave_count += 1
+			var style := _elephant.lava.get_active_style()
+			var launched_speed := style.wave_speed * (style.wave_second_speed_mult if wave_idx > 0 else 1.0)
+			var launched_angle := clampf(style.wave_half_angle_degrees * (style.wave_second_angle_mult if wave_idx > 0 else 1.0), 15.0, 82.0)
+			if _elephant.is_in_phase_two():
+				_elephant.play_phase_sfx_at(&"p2_fast_wave_slash", &"lava_wave_slash", origin, 1.5, 0.14 if wave_idx > 0 else 0.06)
+				_elephant.play_phase_sfx_at(&"p2_fast_wave_travel", &"lava_wave_travel", origin, 0.5, 0.12 if wave_idx > 0 else 0.05)
+				ScreenShake.add_trauma(0.16 if wave_idx == 0 else 0.24)
+			else:
+				_elephant.play_sfx_at(&"lava_wave_slash", origin)
+				_elephant.play_sfx_at(&"lava_wave_travel", origin)
+			_elephant.lava.send_wave(origin, heading, wave_idx)
+			_elephant.wave_launched.emit(wave_idx, launched_speed, style.wave_range, launched_angle)
 		ElephantSkill.Kind.STOMP:
 			_elephant.stop_sfx(&"stomp_charge")
 			_elephant.play_sfx_at(&"stomp_impact", _elephant.global_position)
 			_elephant.lava.erupt_all(_elephant.global_position, _skill)
 			ScreenShake.add_trauma(0.18)
+			_elephant.stomp_impacted.emit(0, _skill.effect_radius, true)
 		ElephantSkill.Kind.CHARGE:
 			_elephant.play_sfx(&"charge_gore", 0.0, 0.0, 0.25)
 

@@ -10,6 +10,9 @@ extends Node3D
 signal warped(body: Node3D)
 signal activated
 
+const OPEN_SFX: AudioStream = preload("res://assets/audio/sfx/system/world/portals_shrines/portal_rift_open.ogg")
+const ENTER_SFX: AudioStream = preload("res://assets/audio/sfx/system/world/portals_shrines/portal_rift_enter.ogg")
+
 @export var target: WarpPortal
 ## Cờ cần có để cổng hoạt động. Trống = luôn bật
 @export var required_flag: StringName
@@ -19,6 +22,7 @@ signal activated
 @export var visual: Node3D
 
 var is_open: bool = false
+var _sfx: AudioStreamPlayer3D
 
 @onready var _trigger: Area3D = $Trigger
 @onready var _arrival: Marker3D = $Arrival
@@ -26,6 +30,13 @@ var is_open: bool = false
 
 
 func _ready() -> void:
+	_sfx = AudioStreamPlayer3D.new()
+	_sfx.name = &"PortalSfx"
+	_sfx.bus = &"SFX"
+	_sfx.unit_size = 26.0
+	_sfx.attenuation_filter_cutoff_hz = 20500.0
+	_sfx.attenuation_filter_db = 0.0
+	add_child(_sfx)
 	_trigger.body_entered.connect(_on_body_entered)
 	if _flags_met():
 		_open(true)
@@ -61,12 +72,20 @@ func _open(instant: bool) -> void:
 	is_open = true
 	_set_visual(true, instant)
 	if not instant:
+		if _sfx != null:
+			_sfx.stream = OPEN_SFX
+			_sfx.pitch_scale = 1.0
+			_sfx.play()
 		activated.emit()
 
 
 func _on_body_entered(body: Node3D) -> void:
 	if not is_open or target == null or not body is Player or SceneManager.is_busy():
 		return
+	if _sfx != null:
+		_sfx.stream = ENTER_SFX
+		_sfx.pitch_scale = randf_range(0.96, 1.04)
+		_sfx.play()
 	var arrival: Marker3D = target.get_arrival()
 	# Quay mặt ra khỏi cổng đích (trục +Z của cổng đích)
 	SceneManager.warp_player(body as Player, arrival.global_position, target.global_basis.z)

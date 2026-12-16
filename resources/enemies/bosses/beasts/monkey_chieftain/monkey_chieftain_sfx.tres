@@ -1,26 +1,34 @@
-[gd_resource type="Resource" script_class="ActionSfxSet" format=3]
+[gd_resource type="Resource" script_class="ActionSfxSet" format=3 uid="uid://cbnkgomlrya5w"]
 
-[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/core/chest_beat_roar.ogg" id="2_chest"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/core/battlecry_buff.ogg" id="3_buff"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/core/peel_boost.ogg" id="4_peel"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/core/hurt_grunt.ogg" id="5_hurt"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/core/death_collapse.ogg" id="6_death"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/leap_charge_jump.ogg" id="7_leap"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/earth_slam.ogg" id="8_slam"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/boulder_throw.ogg" id="9_throw"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/boulder_impact.ogg" id="10_boulder_hit"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/shard_impact.ogg" id="11_shard_hit"]
+[ext_resource type="Script" uid="uid://icsv26kxpalm" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+[ext_resource type="AudioStream" uid="uid://7jvnfo65lu0y" path="res://assets/audio/sfx/enemies/monkey_chieftain/core/chest_beat_roar.ogg" id="2_chest"]
+[ext_resource type="AudioStream" uid="uid://db5ws4ytwstgq" path="res://assets/audio/sfx/enemies/monkey_chieftain/core/battlecry_buff.ogg" id="3_buff"]
+[ext_resource type="AudioStream" uid="uid://d1frndrmgga84" path="res://assets/audio/sfx/enemies/monkey_chieftain/core/peel_boost.ogg" id="4_peel"]
+[ext_resource type="AudioStream" uid="uid://1unl25v3jvkq" path="res://assets/audio/sfx/enemies/monkey_chieftain/core/hurt_grunt.ogg" id="5_hurt"]
+[ext_resource type="AudioStream" uid="uid://bnvem0jlgq66m" path="res://assets/audio/sfx/enemies/monkey_chieftain/core/death_collapse.ogg" id="6_death"]
+[ext_resource type="AudioStream" uid="uid://cagjckdgp64eu" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/leap_charge_jump.ogg" id="7_leap"]
+[ext_resource type="AudioStream" uid="uid://e6lylanuslwu" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/earth_slam.ogg" id="8_slam"]
+[ext_resource type="AudioStream" uid="uid://ca26685e7ssg3" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/boulder_throw.ogg" id="9_throw"]
+[ext_resource type="AudioStream" uid="uid://dhngqh6b4kjgs" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/boulder_impact.ogg" id="10_boulder_hit"]
+[ext_resource type="AudioStream" uid="uid://btp1txcy502u7" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/shard_impact.ogg" id="11_shard_hit"]
+[ext_resource type="AudioStream" uid="uid://ei5kcvv4udwy" path="res://assets/audio/sfx/enemies/monkey_chieftain/bomb_move/bomb_monkey_summon.ogg" id="12_bomb_summon"]
+[ext_resource type="AudioStream" uid="uid://mqabokvkwlr6" path="res://assets/audio/sfx/enemies/monkey_chieftain/bomb_move/bomb_monkey_throw.ogg" id="13_bomb_throw"]
+[ext_resource type="AudioStream" uid="uid://beihgi40jr06j" path="res://assets/audio/sfx/enemies/monkey_chieftain/bomb_move/bomb_monkey_explode.ogg" id="14_bomb_explode"]
+[ext_resource type="AudioStream" uid="uid://dcekhv615dgvy" path="res://assets/audio/sfx/enemies/monkey_chieftain/bomb_move/footstep_heavy.ogg" id="15_step"]
 
 [resource]
 script = ExtResource("1_set")
 streams = Dictionary[StringName, AudioStream]({
 &"battlecry_buff": ExtResource("3_buff"),
+&"bomb_monkey_explode": ExtResource("14_bomb_explode"),
+&"bomb_monkey_summon": ExtResource("12_bomb_summon"),
+&"bomb_monkey_throw": ExtResource("13_bomb_throw"),
 &"boulder_impact": ExtResource("10_boulder_hit"),
 &"boulder_throw": ExtResource("9_throw"),
 &"chest_beat_roar": ExtResource("2_chest"),
 &"death_collapse": ExtResource("6_death"),
 &"earth_slam": ExtResource("8_slam"),
+&"footstep_heavy": ExtResource("15_step"),
 &"hurt_grunt": ExtResource("5_hurt"),
 &"leap_charge_jump": ExtResource("7_leap"),
 &"peel_boost": ExtResource("4_peel"),
@@ -29,11 +37,15 @@ streams = Dictionary[StringName, AudioStream]({
 volume_db = 1.5
 event_volumes_db = Dictionary[StringName, float]({
 &"battlecry_buff": 0.0,
+&"bomb_monkey_explode": 2.0,
+&"bomb_monkey_summon": -1.0,
+&"bomb_monkey_throw": 0.5,
 &"boulder_impact": 1.5,
 &"boulder_throw": 0.0,
 &"chest_beat_roar": 1.0,
 &"death_collapse": 1.0,
 &"earth_slam": 2.0,
+&"footstep_heavy": -4.5,
 &"hurt_grunt": -5.5,
 &"leap_charge_jump": -0.5,
 &"peel_boost": -1.5,

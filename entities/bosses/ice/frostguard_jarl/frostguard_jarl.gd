@@ -31,6 +31,7 @@ const MOVE_P2_2H_DASH_SKY_CLEAVE := &"jarl_p2_2h_dash_sky_cleave"
 const MOVE_P2_1H_BLINK_DAGGER_CHAOS := &"jarl_p2_1h_blink_dagger_chaos"
 const MOVE_P2_GLACIAL_SEAL := &"jarl_p2_glacial_seal"
 const MOVE_P2_2H_GIANT_SLAM := &"jarl_p2_2h_giant_slam"
+const MOVE_TRUE_DEATH := &"jarl_true_death"
 
 const PHASE2_ATTACK_STATES: Array[StringName] = [
 	&"JarlP2GiantArcSlash",
@@ -43,7 +44,7 @@ const PHASE2_ATTACK_STATES: Array[StringName] = [
 
 const NON_ATTACK_STATES: Array[StringName] = [
 	&"Idle", &"Patrol", &"Chase", &"JarlPhase1Advance", &"JarlPhase2Advance", &"JarlPhase2Blink",
-	&"Hurt", &"Dead", &"Blown", &"JarlThroneIntro", &"JarlPhase2Transform",
+	&"Hurt", &"Dead", &"Blown", &"JarlThroneIntro", &"JarlPhase2Transform", &"JarlTrueDeath",
 ]
 
 const STATE_BY_GROUP := {
@@ -80,6 +81,8 @@ var _throne_facing: Vector3 = Vector3.BACK
 var _intro_viewer: Node3D
 var _phase_two_active: bool = false
 var _phase_two_transforming: bool = false
+var _cracks_dissolve_hidden: bool = false
+var _true_death_emitted: bool = false
 var _death_fx: DeathEffectComponent
 var _loot_drop: LootDropComponent
 
@@ -92,6 +95,10 @@ var _loot_drop: LootDropComponent
 @onready var _phase2_transform_state: JarlPhase2Transform = get_node_or_null(^"StateMachine/JarlPhase2Transform") as JarlPhase2Transform
 @onready var _phase2_advance_state: JarlPhase2Advance = get_node_or_null(^"StateMachine/JarlPhase2Advance") as JarlPhase2Advance
 @onready var _phase2_blink_state: JarlPhase2Blink = get_node_or_null(^"StateMachine/JarlPhase2Blink") as JarlPhase2Blink
+@onready var _true_death_state: JarlTrueDeath = get_node_or_null(^"StateMachine/JarlTrueDeath") as JarlTrueDeath
+@onready var boss_music: BossMusicComponent = get_node_or_null(^"BossMusicComponent") as BossMusicComponent
+@onready var damage_cracks: BossDamageCracksComponent = get_node_or_null(^"BossDamageCracks") as BossDamageCracksComponent
+@onready var sfx: ActionSfxComponent = get_node_or_null(^"ActionSfx") as ActionSfxComponent
 
 
 func _ready() -> void:
@@ -120,12 +127,74 @@ func _ready() -> void:
 		if phase2_data != null:
 			vfx.configure_phase2_visuals(phase2_data)
 		vfx.set_weapon_mode(preview_weapon, false)
+		if not vfx.body_dissolve_changed.is_connected(_on_body_dissolve_changed):
+			vfx.body_dissolve_changed.connect(_on_body_dissolve_changed)
+		if not vfx.weapon_conjured.is_connected(_on_weapon_conjured):
+			vfx.weapon_conjured.connect(_on_weapon_conjured)
+		if not vfx.weapon_shattered.is_connected(_on_weapon_shattered):
+			vfx.weapon_shattered.connect(_on_weapon_shattered)
 	if hurtbox != null:
 		hurtbox.add_hit_interceptor(_on_hurtbox_intercepted)
 	if _burnable != null and not _burnable.ignited.is_connected(_on_burnable_ignited):
 		_burnable.ignited.connect(_on_burnable_ignited)
 	if state_machine != null and not state_machine.state_changed.is_connected(_on_jarl_state_changed):
 		state_machine.state_changed.connect(_on_jarl_state_changed)
+	if sensor != null and not sensor.target_entered.is_connected(_on_jarl_target_entered):
+		sensor.target_entered.connect(_on_jarl_target_entered)
+	call_deferred(&"_sync_initial_music")
+
+
+func start_boss_music(phase_index: int = -1, fade_override: float = -1.0) -> bool:
+	if boss_music == null:
+		return false
+	var target_phase := phase_index if phase_index >= 0 else (1 if (_phase_two_active or _phase_two_transforming) else 0)
+	return boss_music.play_phase(target_phase, fade_override)
+
+
+func stop_boss_music(fade_override: float = -1.0) -> void:
+	if boss_music != null:
+		boss_music.stop_music(fade_override)
+
+
+func play_sfx(event_name: StringName, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0, randomize_pitch: bool = true) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play(event_name, volume_offset_db, pitch_offset, min_interval, randomize_pitch)
+
+
+func play_sfx_at(event_name: StringName, world_pos: Vector3, volume_offset_db: float = 0.0, pitch_offset: float = 0.0, min_interval: float = 0.0, randomize_pitch: bool = true) -> bool:
+	if sfx == null:
+		return false
+	return sfx.play_at(event_name, world_pos, volume_offset_db, pitch_offset, min_interval, randomize_pitch)
+
+
+func stop_sfx(event_name: StringName) -> void:
+	if sfx != null:
+		sfx.stop(event_name)
+
+
+func stop_all_sfx() -> void:
+	if sfx != null:
+		sfx.stop_all()
+
+
+func _on_weapon_conjured(_mode: FrostguardJarlVfx.WeaponMode) -> void:
+	play_sfx(&"weapon_conjure", 0.0, 0.0, 0.08, true)
+
+
+func _on_weapon_shattered(_mode: FrostguardJarlVfx.WeaponMode) -> void:
+	play_sfx(&"weapon_shatter", 0.0, 0.0, 0.06, true)
+
+
+func _sync_initial_music() -> void:
+	if not is_inside_tree() or process_mode == Node.PROCESS_MODE_DISABLED or is_dead() or is_dormant() or not has_target():
+		return
+	start_boss_music()
+
+
+func _on_jarl_target_entered(_body: Node3D) -> void:
+	if not is_dead() and not is_dormant():
+		start_boss_music()
 
 
 func is_dead() -> bool:
@@ -364,6 +433,7 @@ func begin_throne_intro(viewer: Node3D, start_combat_after: bool = true) -> bool
 	set_dormant(false)
 	set_physics_process(true)
 	_throne_intro_state.configure_intro(viewer, _throne_seat_pos, _throne_stand_pos, _throne_facing, start_combat_after)
+	start_boss_music(0)
 	state_machine.transition_to(&"JarlThroneIntro")
 	throne_intro_started.emit()
 	return true
@@ -405,6 +475,7 @@ func begin_phase2_transform(viewer: Node3D, start_combat_after: bool = true) -> 
 		return false
 	stop_lab_move()
 	_phase_two_transforming = true
+	_sync_cracks_suppressed()
 	_intro_viewer = viewer
 	if is_instance_valid(viewer):
 		target = viewer
@@ -413,6 +484,7 @@ func begin_phase2_transform(viewer: Node3D, start_combat_after: bool = true) -> 
 	if vfx != null and phase2_data != null:
 		vfx.configure_phase2_visuals(phase2_data)
 	_phase2_transform_state.configure_transform(viewer, start_combat_after)
+	start_boss_music(1)
 	state_machine.transition_to(&"JarlPhase2Transform")
 	phase2_transform_started.emit()
 	return true
@@ -429,11 +501,17 @@ func activate_phase_two_form() -> void:
 		var p2_hp := maxi(phase2_data.phase2_max_health, 1) if phase2_data != null else 60 * DamageInfo.BASE_HIT
 		health.max_health = p2_hp
 		health.heal_full()
+	if damage_cracks != null:
+		damage_cracks.set_phase_index(1, true)
+		_sync_cracks_suppressed()
+	if boss_music != null and boss_music.is_playing_music():
+		start_boss_music(1)
 
 
 ## JarlPhase2Transform gọi khi camera 360° đã lướt trả về Player xong.
 func finish_phase2_transform(start_combat: bool) -> void:
 	_phase_two_transforming = false
+	_sync_cracks_suppressed()
 	var viewer_ref := _intro_viewer
 	_intro_viewer = null
 	if _preview_active:
@@ -464,6 +542,7 @@ func finish_phase2_transform(start_combat: bool) -> void:
 
 ## Đưa boss về nguyên trạng giáp, thanh máu & khí quyển đấu trường Phase 1 (hữu ích khi test lại từ đầu).
 func reset_to_phase_one() -> void:
+	stop_all_sfx()
 	_phase_two_active = false
 	_phase_two_transforming = false
 	if vfx != null:
@@ -474,6 +553,11 @@ func reset_to_phase_one() -> void:
 		health.heal_full()
 	var restore_sec := phase2_data.arena_calm_restore_sec if phase2_data != null else 1.2
 	set_arena_phase2_ambience(false, restore_sec)
+	if damage_cracks != null:
+		damage_cracks.set_phase_index(0, true)
+		_sync_cracks_suppressed()
+	if boss_music != null and boss_music.is_playing_music():
+		start_boss_music(0)
 
 
 ## Đồng bộ khí quyển đấu trường (Lam Cobalt + bão tuyết xéo) qua group dùng chung — hoạt động tự động ở cả Lab và phòng boss thật.
@@ -559,6 +643,7 @@ func get_lab_moves() -> Array[Dictionary]:
 		{&"id": MOVE_P2_1H_BLINK_DAGGER_CHAOS, &"title": "Phase 2: 1H Ném Dao Hỗn Loạn x5"},
 		{&"id": MOVE_P2_GLACIAL_SEAL, &"title": "Phase 2: Phong Ấn Băng & Đại Kiếm"},
 		{&"id": MOVE_P2_2H_GIANT_SLAM, &"title": "Phase 2: 2H Đại Rìu Chẻ Đôi Mặt Đất"},
+		{&"id": MOVE_TRUE_DEATH, &"title": "Outro: Chết & Zoom Camera"},
 	]
 
 
@@ -627,6 +712,17 @@ func play_lab_move(move_id: StringName, viewer: Node3D) -> bool:
 		return _start_phase2_lab_move_via_blink(&"JarlP2GlacialSeal", viewer)
 	if move_id == MOVE_P2_2H_GIANT_SLAM:
 		return _start_phase2_lab_move_via_blink(&"JarlP2GiantSlam", viewer)
+	if move_id == MOVE_TRUE_DEATH:
+		if _true_death_state == null:
+			return false
+		stop_lab_move()
+		_preview_active = true
+		_preview_saved_target = target
+		_preview_saved_invulnerable = hurtbox.invulnerable if hurtbox != null else false
+		target = viewer
+		set_physics_process(true)
+		state_machine.transition_to(&"JarlTrueDeath")
+		return true
 	var target_state := &""
 	match move_id:
 		MOVE_1H_SLASH:
@@ -674,6 +770,7 @@ func _start_phase2_lab_move_via_blink(target_state: StringName, viewer: Node3D) 
 	target = viewer
 	face_target_instantly()
 	set_physics_process(true)
+	start_boss_music(1)
 	var rad_band := get_phase2_blink_radius_for_state(target_state)
 	_phase2_blink_state.configure_blink(
 		JarlPhase2Blink.DodgeKind.BACKWARD,
@@ -688,11 +785,19 @@ func _start_phase2_lab_move_via_blink(target_state: StringName, viewer: Node3D) 
 
 
 func stop_lab_move() -> void:
+	stop_all_sfx()
 	var was_preview := _preview_active
 	var was_transforming := _phase_two_transforming
 	_preview_active = false
 	_preview_phase2_blink = false
 	_phase_two_transforming = false
+	_cracks_dissolve_hidden = false
+	_sync_cracks_suppressed()
+	external_forces_enabled = true
+	var body_col := get_node_or_null(^"CollisionShape3D") as CollisionShape3D
+	if body_col != null:
+		body_col.disabled = false
+	set_physics_process(true)
 	if _preview_saved_target != null:
 		target = _preview_saved_target
 		_preview_saved_target = null
@@ -714,12 +819,31 @@ func stop_lab_move() -> void:
 		vfx.clear_bone_pose_overrides()
 		vfx.clear_bone_pose_offsets()
 		vfx.set_weapon_mode(FrostguardJarlVfx.WeaponMode.NONE, false)
+		var halo := vfx.get_phase2_halo_mesh()
+		if is_instance_valid(halo):
+			halo.visible = _phase_two_active
+		vfx.set_phase2_ambient_fx_visible(_phase_two_active)
 
 
 func _on_jarl_state_changed(_from: StringName, to: StringName) -> void:
+	if not is_dead() and not is_dormant():
+		if to == &"JarlPhase1Advance":
+			start_boss_music(0)
+		elif to == &"JarlPhase2Advance":
+			start_boss_music(1)
 	# Reactive Halo: mỗi khi Jarl vào bất kỳ state tấn công nào ở Phase 2 (kể cả moveset mở rộng sau này), vòng hào quang bừng sáng & tăng tốc xoay.
 	if _phase_two_active and vfx != null and not NON_ATTACK_STATES.has(to):
 		vfx.pulse_phase2_halo_attack()
+
+
+func _on_body_dissolve_changed(active: bool) -> void:
+	_cracks_dissolve_hidden = active
+	_sync_cracks_suppressed()
+
+
+func _sync_cracks_suppressed() -> void:
+	if damage_cracks != null:
+		damage_cracks.set_suppressed(_phase_two_transforming or _cracks_dissolve_hidden)
 
 
 func _on_hurt(info: DamageInfo, damage_taken: int) -> void:
@@ -748,6 +872,7 @@ func _on_died() -> void:
 		begin_phase2_transform(viewer, true)
 		return
 	# Chết thật ở Phase 2 -> dịu bầu trời, mặt sàn và bão tuyết trở về trạng thái êm dịu Phase 1.
+	stop_boss_music(2.0)
 	var restore_sec := phase2_data.arena_calm_restore_sec if phase2_data != null else 1.6
 	set_arena_phase2_ambience(false, restore_sec)
 	if vfx != null:
@@ -755,11 +880,45 @@ func _on_died() -> void:
 		var aura_fx := vfx.get_phase2_aura_fx()
 		if is_instance_valid(aura_fx):
 			aura_fx.set_active(false)
+	if _true_death_state != null and state_machine != null:
+		state_machine.transition_to(&"JarlTrueDeath")
+		return
 	if _death_fx != null:
 		_death_fx._on_died()
 	if _loot_drop != null:
 		_loot_drop._on_died()
 	super()
+
+
+## JarlTrueDeath gọi sau khi kết thúc animation General/Death_A và nhả camera, giữ nguyên xác trên sàn.
+func finish_true_death_rewards() -> void:
+	if _preview_active:
+		_preview_active = false
+		external_forces_enabled = true
+		var body_col := get_node_or_null(^"CollisionShape3D") as CollisionShape3D
+		if body_col != null:
+			body_col.disabled = false
+		target = _preview_saved_target
+		_preview_saved_target = null
+		if hurtbox != null:
+			hurtbox.invulnerable = _preview_saved_invulnerable
+			hurtbox.monitorable = true
+		if vfx != null:
+			var halo := vfx.get_phase2_halo_mesh()
+			if is_instance_valid(halo):
+				halo.visible = _phase_two_active
+			vfx.set_phase2_ambient_fx_visible(_phase_two_active)
+		set_physics_process(true)
+		if state_machine != null:
+			state_machine.transition_to(&"Idle")
+		preview_finished.emit()
+		return
+	if _true_death_emitted:
+		return
+	_true_death_emitted = true
+	if _loot_drop != null:
+		_loot_drop._on_died()
+	died.emit(self)
 
 
 func _find_active_player() -> Node3D:

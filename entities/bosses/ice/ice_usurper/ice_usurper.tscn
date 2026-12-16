@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://entities/bosses/ice/ice_usurper/ice_usurper_vfx.gd" id="vfx"]
 [ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_cracks_component.gd" id="cracks_comp"]
 [ext_resource type="Resource" path="res://resources/feedback/boss_damage_cracks/ice_usurper_cracks.tres" id="cracks_profile"]
+[ext_resource type="Resource" path="res://resources/ui/intro/boss_titles/ice/glacieron.tres" id="title_res"]
 
 [sub_resource type="BoxShape3D" id="Body"]
 size = Vector3(4.2, 3.8, 7.2)
@@ -14,6 +15,7 @@ size = Vector3(4.2, 3.8, 7.2)
 [node name="IceUsurper" instance=ExtResource("base")]
 script = ExtResource("script")
 data = ExtResource("config")
+boss_title = ExtResource("title_res")
 ground_motion_bone = &"Root"
 
 [node name="CollisionShape3D" parent="." index="0"]

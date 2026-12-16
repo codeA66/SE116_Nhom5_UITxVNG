@@ -3,7 +3,9 @@ extends WindReceiverComponent
 
 func push(impulse: Vector3) -> void:
 	if enabled:
-		(get_parent() as PyralonFeather).on_blast(impulse)
+		var parent := get_parent()
+		if parent != null and parent.has_method(&"on_blast"):
+			parent.call(&"on_blast", impulse)
 
 
 func push_from_blast(impulse: Vector3, origin: Vector3, half_width: float) -> void:

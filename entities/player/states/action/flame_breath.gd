@@ -30,6 +30,7 @@ func enter(_previous: StringName) -> void:
 
 
 func exit() -> void:
+	player.stop_action_sfx(&"flame_breath")
 	if _hitbox.is_active():
 		_hitbox.deactivate()
 
@@ -42,9 +43,11 @@ func physics_update(delta: float) -> void:
 	var active_end := _data.active_start + _data.active_time
 	if not _fired and _elapsed >= _data.active_start:
 		_hitbox.activate(_data.attack, _data.active_time)
+		player.play_action_sfx(&"flame_breath", 0.0, 0.0, 0.0, true)
 		_fired = true
 	elif _fired and _elapsed >= active_end and _hitbox.is_active():
 		_hitbox.deactivate()
+		player.stop_action_sfx(&"flame_breath")
 
 	# Phun xong thì được hủy phần thu tay bằng dash
 	if _elapsed >= active_end and player.can_dash():

@@ -3,6 +3,11 @@ extends PreviewFireBoss
 
 @warning_ignore("unused_signal")
 signal corpse_settled
+signal stomp_impacted(step_index: int, radius: float, triggers_pools: bool)
+signal wave_launched(wave_index: int, speed: float, max_range: float, half_angle_deg: float)
+signal dash_charge_ready(slash_index: int)
+signal dash_glint_flashed(slash_index: int)
+signal dash_slash_executed(slash_index: int, origin: Vector3, heading: Vector3)
 
 const SLEEP := &"sleep"
 const WAKE := &"wakeup"
@@ -26,6 +31,8 @@ const WAKE_STRETCH: float = 0.8
 @export var auto_phase_two: bool = true
 @export var phase_two_health: int = 3600
 @export var phase_two_sfx: ActionSfxSet = preload("res://resources/enemies/war_elephant/war_elephant_p2_sfx.tres")
+@export var triple_stomp_data: ElephantTripleStompData = preload("res://resources/enemies/war_elephant/triple_stomp_phase_2.tres")
+@export var dash_slash_data: ElephantDashSlashData = preload("res://resources/enemies/war_elephant/dash_slash_phase_2.tres")
 
 var _introduced: bool
 var _intro_stage: int
@@ -59,10 +66,14 @@ func _ready() -> void:
 	introduction.finished.connect(_finish_introduction)
 	_anim.animation_finished.connect(_on_intro_clip_finished)
 	body_collision.shape = body_collision.shape.duplicate()
+	if attack_collision != null and attack_collision.shape != null:
+		attack_collision.shape = attack_collision.shape.duplicate()
 	if hurtbox != null:
 		hurtbox.hurt.connect(_on_hurt_sfx)
 	if phase != null and phase.has_signal(&"phase_changed"):
 		phase.phase_changed.connect(_on_phase_changed)
+	if state_machine != null:
+		state_machine.state_changed.connect(_on_state_changed)
 	call_deferred(&"_sync_initial_music")
 
 
@@ -73,7 +84,7 @@ func resists_knockback() -> bool:
 func can_sleep_offscreen() -> bool:
 	if _intro_stage > 0:
 		return false
-	if state_machine != null and state_machine.current_state != null and state_machine.current_state.name == &"ElephantTransformation":
+	if state_machine != null and state_machine.current_state != null and state_machine.current_state.name in [&"ElephantTransformation", &"ElephantTripleStomp", &"ElephantDashSlash", &"SkillAttack"]:
 		return false
 	if phase != null and phase.is_playing():
 		return false
@@ -96,6 +107,35 @@ func choose_skill() -> EnemySkillData:
 		return null
 	var next := wildlife.skills[_skill_index]
 	return next if skill_ready(next) else null
+
+
+func is_in_phase_two() -> bool:
+	return phase != null and phase.is_in_phase_two
+
+
+func get_triple_stomp_data() -> ElephantTripleStompData:
+	if triple_stomp_data != null:
+		return triple_stomp_data
+	return ElephantTripleStompData.new()
+
+
+func get_dash_slash_data() -> ElephantDashSlashData:
+	if dash_slash_data != null:
+		return dash_slash_data
+	return ElephantDashSlashData.new()
+
+
+func begin_skill(skill: EnemySkillData) -> void:
+	var es := skill as ElephantSkill
+	if es != null and es.kind == ElephantSkill.Kind.STOMP and is_in_phase_two() and state_machine.has_state(&"ElephantTripleStomp"):
+		pending_skill = skill
+		state_machine.transition_to(&"ElephantTripleStomp")
+		return
+	if es != null and es.kind == ElephantSkill.Kind.CHARGE and is_in_phase_two() and state_machine.has_state(&"ElephantDashSlash"):
+		pending_skill = skill
+		state_machine.transition_to(&"ElephantDashSlash")
+		return
+	super(skill)
 
 
 func begin_preview_skill(skill: EnemySkillData) -> void:
@@ -161,12 +201,15 @@ func set_phase_two_instant(enabled: bool) -> void:
 		var target_hp := phase_two_health if enabled else wildlife.max_health
 		health.set_max_health(target_hp, false)
 		health.heal_full()
+	if boss_music != null and boss_music.is_playing_music():
+		start_boss_music(1 if enabled else 0)
 
 
-func start_boss_music(fade_override: float = -1.0) -> bool:
+func start_boss_music(phase_index: int = -1, fade_override: float = -1.0) -> bool:
 	if boss_music == null:
 		return false
-	return boss_music.play_phase(0, fade_override)
+	var target_phase := phase_index if phase_index >= 0 else (1 if is_in_phase_two() else 0)
+	return boss_music.play_phase(target_phase, fade_override)
 
 
 func stop_boss_music(fade_override: float = -1.0) -> void:
@@ -178,11 +221,14 @@ func complete_skill(skill: EnemySkillData, completed: bool, cooldown_started: bo
 	if _preview_skill:
 		_preview_skill = false
 		skill_finished.emit(skill, completed)
-		pending_skill = null
+		if pending_skill == skill:
+			pending_skill = null
 		return
 	if completed and skill == wildlife.skills[_skill_index]:
 		_skill_index = (_skill_index + 1) % wildlife.skills.size()
+	var queued := pending_skill if pending_skill != skill else null
 	super(skill, completed, cooldown_started)
+	pending_skill = queued
 
 
 func play_anim(clip: StringName) -> void:
@@ -319,14 +365,19 @@ func _prepare_charge_windup() -> void:
 
 
 func _sync_initial_music() -> void:
-	if not is_inside_tree() or process_mode == Node.PROCESS_MODE_DISABLED or is_dead():
+	if not is_inside_tree() or process_mode == Node.PROCESS_MODE_DISABLED or is_dead() or is_dormant() or not has_target():
 		return
 	start_boss_music()
 
 
+func _on_target_changed(new_target: Node3D) -> void:
+	if new_target is Player and not is_dead() and not is_dormant():
+		start_boss_music()
+
+
 func _on_target_entered(body: Node3D) -> void:
 	super(body)
-	if not is_dead():
+	if not is_dead() and not is_dormant():
 		start_boss_music()
 
 
@@ -338,6 +389,11 @@ func _on_hurt_sfx(_info: DamageInfo, damage: int) -> void:
 func _on_phase_changed(phase_two: bool) -> void:
 	if phase_two:
 		_phase_two_started = true
+		start_boss_music(1)
+
+
+func _on_state_changed(_from: StringName, _to: StringName) -> void:
+	offscreen_sleep_blockers_changed.emit()
 
 
 func _play_phase_sfx_internal(

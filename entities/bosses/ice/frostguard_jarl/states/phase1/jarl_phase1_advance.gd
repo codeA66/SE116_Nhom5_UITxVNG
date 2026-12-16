@@ -5,12 +5,14 @@ extends EnemyState
 var _jarl: FrostguardJarl
 var _timer: float = 2.0
 var _saved_max_speed: float = 0.0
+var _step_timer: float = 0.0
 
 
 func enter(_previous: StringName) -> void:
 	_jarl = enemy as FrostguardJarl
 	var d := _jarl.phase1_data if _jarl != null else null
 	_timer = d.advance_duration if d != null else 2.0
+	_step_timer = 0.18
 	if _jarl != null and _jarl.movement != null:
 		_saved_max_speed = _jarl.movement.max_speed
 	if _jarl != null and _jarl.vfx != null:
@@ -53,9 +55,14 @@ func physics_update(delta: float) -> void:
 	if dist > stop_dist:
 		_jarl.move_toward_direction(dir, delta)
 		_jarl.play_anim(&"Run")
+		_step_timer -= delta
+		if _step_timer <= 0.0:
+			_step_timer = 0.42
+			_jarl.play_sfx(&"footstep_heavy", 0.0, 0.0, 0.25, true)
 	else:
 		_jarl.move_toward_direction(Vector3.ZERO, delta)
 		_jarl.play_anim(&"Idle")
+		_step_timer = 0.14
 
 	_timer -= delta
 	if _timer <= 0.0:

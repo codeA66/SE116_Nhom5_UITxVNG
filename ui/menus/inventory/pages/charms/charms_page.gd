@@ -342,7 +342,7 @@ func _on_tile_activated(tile: MenuTile) -> void:
 	if not accepted:
 		_deny(selected, tr(style.charm_refusal_text) % [_room, charm.notch_cost])
 		return
-	sound_requested.emit(&"confirm")
+	sound_requested.emit(&"charm_unequip" if unequipping else &"charm_equip")
 	var ticket: int = _flight_id
 	# Chờ Container sắp ô đích để bóng bùa đáp đúng vị trí.
 	await get_tree().process_frame

@@ -375,6 +375,16 @@ func _make_layer(mesh_data: Mesh, kind_id: int) -> MeshInstance3D:
 	return node
 
 
+static func get_shared_meshes(field_owner: Node3D) -> Dictionary:
+	_ensure_shared_meshes()
+	var _unused := field_owner
+	return {
+		"portal": _portal_geo,
+		"chain": _chain_geo,
+		"bind": _bind_geo,
+	}
+
+
 static func _ensure_shared_meshes() -> void:
 	if _slash_geo != null:
 		return

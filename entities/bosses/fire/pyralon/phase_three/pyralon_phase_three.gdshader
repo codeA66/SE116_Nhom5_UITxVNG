@@ -9,6 +9,7 @@ render_mode diffuse_burley, specular_disabled, cull_disabled;
 uniform float burn_state : hint_range(0.0, 1.0) = 1.0;
 uniform float ignite_flash : hint_range(0.0, 1.0) = 0.0;
 uniform float flame_intensity : hint_range(0.0, 2.5) = 1.0;
+uniform float extinguish_t : hint_range(0.0, 1.0) = 0.0;
 
 varying vec4 v_col;
 varying vec2 v_uv;
@@ -34,17 +35,18 @@ void vertex() {
 	int part = int(floor(vy * 0.5 + 0.001));
 	float fx_t = clamp(vy - float(part) * 2.0, 0.0, 1.0);
 
+	float alive_v = 1.0 - extinguish_t;
 	if (part == 7 && fx_t > 0.12) {
 		float tip = fx_t * fx_t;
-		VERTEX.x += sin(TIME * 11.0 + VERTEX.z * 14.0) * 0.028 * tip;
-		VERTEX.y += cos(TIME * 9.5 + VERTEX.x * 16.0) * 0.024 * tip;
+		VERTEX.x += sin(TIME * 11.0 + VERTEX.z * 14.0) * 0.028 * tip * alive_v;
+		VERTEX.y += cos(TIME * 9.5 + VERTEX.x * 16.0) * 0.024 * tip * alive_v;
 	} else if (part == 8 && fx_t > 0.35) {
 		float tip = smoothstep(0.35, 1.0, fx_t);
 		float flutter = sin(TIME * 9.2 + VERTEX.x * 5.2 + VERTEX.z * 6.2);
-		VERTEX.y += flutter * 0.040 * tip;
-		VERTEX.z += cos(TIME * 7.5 + VERTEX.y * 5.0) * 0.026 * tip;
+		VERTEX.y += flutter * 0.040 * tip * alive_v;
+		VERTEX.z += cos(TIME * 7.5 + VERTEX.y * 5.0) * 0.026 * tip * alive_v;
 	} else if ((part == 2 || part == 5) && burn_state > 0.1) {
-		float shimmer = sin(TIME * 11.0 + VERTEX.y * 8.0 + VERTEX.x * 6.0) * 0.004 * burn_state;
+		float shimmer = sin(TIME * 11.0 + VERTEX.y * 8.0 + VERTEX.x * 6.0) * 0.004 * burn_state * alive_v;
 		VERTEX += NORMAL * shimmer;
 	}
 	v_local = VERTEX;
@@ -71,33 +73,34 @@ void fragment() {
 	float ndotv = abs(dot(normalize(NORMAL), normalize(VIEW)));
 	float rim = pow(1.0 - ndotv, 2.2);
 
+	float alive_fire = 1.0 - extinguish_t;
 	vec3 albedo = obsidian;
 	vec3 emission = vec3(0.0);
 
 	if (part == 6) {
-		// Mắt đại bàng trắng tinh chói gắt & mỏ vàng cam sắc nét!
+		// Mắt đại bàng trắng tinh chói gắt & mỏ vàng cam sắc nét; khi chết nguội dần thành tro tối.
 		if (fx_t > 0.7) {
-			albedo = vec3(1.0, 0.99, 0.95);
-			emission = vec3(1.0, 0.96, 0.82) * 2.15;
+			albedo = mix(vec3(1.0, 0.99, 0.95), vec3(0.14, 0.13, 0.14), extinguish_t);
+			emission = vec3(1.0, 0.96, 0.82) * 2.15 * alive_fire;
 		} else {
-			albedo = vec3(0.96, 0.56, 0.09);
-			emission = vec3(1.0, 0.48, 0.06) * mix(0.32, 0.95, burn_state);
+			albedo = mix(vec3(0.96, 0.56, 0.09), vec3(0.16, 0.12, 0.10), extinguish_t);
+			emission = vec3(1.0, 0.48, 0.06) * mix(0.32, 0.95, burn_state) * alive_fire;
 		}
 	} else if (part == 7) {
-		// Vương miện mào lửa trên đỉnh đầu: đỏ cam -> vàng -> chóp trắng chói!
+		// Vương miện mào lửa trên đỉnh đầu: đỏ cam -> vàng -> chóp trắng chói; khi chết tắt lửa về tro đen.
 		float h = clamp(fx_t + (flame_n - 0.5) * 0.24, 0.0, 1.0);
 		vec3 cr = mix(ember_red, hot_orange, smoothstep(0.05, 0.48, h));
 		cr = mix(cr, gold_flame, smoothstep(0.45, 0.84, h));
 		cr = mix(cr, white_hot, smoothstep(0.84, 1.0, h));
-		albedo = cr * 0.36;
-		emission = cr * (1.05 + h * 0.65) * pulse;
+		albedo = mix(cr * 0.36, obsidian * 0.85, extinguish_t);
+		emission = cr * (1.05 + h * 0.65) * pulse * alive_fire;
 	} else if (part == 8) {
 		// Đôi cánh: khi burn_state=0 giữ đúng kiểu Phase 2 (gốc đen tro -> mũi cháy rực);
-		// khi burn_state=1 toàn bộ cánh bùng cháy đỏ cam -> vàng -> chóp lông trắng rực!
+		// khi burn_state=1 toàn bộ cánh bùng cháy đỏ cam -> vàng -> chóp lông trắng rực; khi extinguish_t=1 tắt hoàn toàn.
 		float p2_wf = clamp(fx_t + (flame_n - 0.5) * 0.18, 0.0, 1.0);
 		float p2_ign = smoothstep(0.24, 0.44, p2_wf);
 		float wf = mix(p2_wf, clamp(0.18 + fx_t * 0.82 + (flame_n - 0.5) * 0.22 + rim * 0.18, 0.0, 1.0), burn_state);
-		float ign = mix(p2_ign, 1.0, burn_state);
+		float ign = mix(p2_ign, 1.0, burn_state) * alive_fire;
 		vec3 fc = mix(ember_red, hot_orange, smoothstep(0.14, 0.52, wf));
 		fc = mix(fc, gold_flame, smoothstep(0.50, 0.84, wf));
 		fc = mix(fc, white_hot, smoothstep(0.84, 1.0, wf));
@@ -105,9 +108,7 @@ void fragment() {
 		emission = fc * ign * (0.86 + smoothstep(0.58, 1.0, wf) * 0.72) * pulse;
 	} else {
 		// Toàn bộ cơ thể trần (ngực, lưng, vai, tay, chân) & lông đầu/cổ:
-		// Khi burn_state = 0: thân tro đen obsidian (vừa lột giáp, chỉ viền rim nóng nhẹ).
-		// Khi burn_state = 1: rực lửa cháy đều như phần mũi cánh Phase 2 — lõi đỏ-cam rực rỡ thấy rõ cơ bắp,
-		// dải lửa vàng cam cuộn bốc hướng lên trên & viền rim cháy sáng vàng trắng!
+		// Khi extinguish_t = 1: thân nguội hẳn về tro obsidian không phát sáng.
 		float licks = sin(v_local.y * 5.8 - TIME * 7.8 + n1 * 6.0) * 0.5 + 0.5;
 		float heat = clamp(0.14 + fx_t * 0.34 + flame_n * 0.32 + licks * 0.18 + rim * 0.40, 0.0, 1.0);
 		vec3 fc = mix(deep_ember, ember_red, smoothstep(0.05, 0.34, heat));
@@ -118,7 +119,8 @@ void fragment() {
 		vec3 p3_albedo = fc * mix(0.28, 0.42, rim);
 		vec3 p3_emit = fc * (0.68 + smoothstep(0.42, 1.0, heat) * 0.52 + rim * 0.48) * pulse;
 		albedo = mix(obsidian + vec3(0.03, 0.015, 0.01) * rim, p3_albedo, burn_state);
-		emission = mix(ember_red * rim * 0.28, p3_emit, burn_state);
+		albedo = mix(albedo, obsidian, extinguish_t);
+		emission = mix(ember_red * rim * 0.28, p3_emit, burn_state) * alive_fire;
 	}
 
 	if (ignite_flash > 0.001) {
@@ -127,6 +129,6 @@ void fragment() {
 	}
 
 	ALBEDO = albedo;
-	EMISSION = emission * flame_intensity;
+	EMISSION = emission * flame_intensity * alive_fire;
 	ROUGHNESS = 0.84;
 }

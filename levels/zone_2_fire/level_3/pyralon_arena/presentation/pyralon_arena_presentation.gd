@@ -9,6 +9,7 @@ const FURNACE_AMBIENCE_STREAM: AudioStream = preload("res://assets/audio/ambienc
 const WING_SWEEP_STREAM: AudioStream = preload("res://assets/audio/ambience/pyralon_arena/pyralon_floor_wing_sweep.ogg")
 
 const PILLAR_COUNT := 8
+const ARENA_SCALE := 1.0
 const WALL_TORCH_FACES: Array[int] = [1, 2, 3, 5]
 const ENVIRONMENT_SURFACES: Dictionary[StringName, int] = {
 	&"MoltenRock": 0,
@@ -44,6 +45,7 @@ var _environment_tween: Tween
 var _lighting_tween: Tween
 var _wing_material: ShaderMaterial
 var _wing_tween: Tween
+var _p3_fx: PyralonP3ArenaFx
 var _phase_surge_started: bool = false
 var _arena_audio: FireArenaAudio
 
@@ -60,6 +62,14 @@ func _ready() -> void:
 	_build_vfx()
 	_setup_environment()
 	_setup_wing_inlay()
+	_p3_fx = PyralonP3ArenaFx.new()
+	_p3_fx.name = &"PyralonP3ArenaFx"
+	_p3_fx.position = Vector3(0.0, 0.32, 0.0)
+	add_child(_p3_fx)
+	if _wing_material != null:
+		_p3_fx.bind_wing_material(_wing_material)
+	else:
+		_wing_material = _p3_fx.bind_arena_model(_model)
 	_arena_audio = FireArenaAudio.new()
 	_arena_audio.name = &"FireArenaAudio"
 	_arena_audio.include_lava_cascade = true
@@ -71,6 +81,7 @@ func _ready() -> void:
 	_fight.started.connect(_on_fight_started)
 	_fight.defeated.connect(_on_defeated)
 	_intro.started.connect(_on_intro_started)
+	_intro.shot_reached.connect(_on_intro_shot_reached)
 	_intro.finished.connect(_on_intro_finished)
 	for index: int in _flames.size():
 		_set_brazier(idle_flame_power, index)
@@ -97,6 +108,11 @@ func _on_intro_started() -> void:
 			cue.tween_callback(_arena_audio.play_brazier_ignite.bind(_flames[index].global_position, 0.18)).set_delay(delay)
 
 
+func _on_intro_shot_reached() -> void:
+	if is_instance_valid(_pyralon) and _pyralon.boss_title != null:
+		BossTitleOverlay.present(self, _pyralon.boss_title)
+
+
 func _on_intro_finished() -> void:
 	_set_torch_power(fight_flame_power)
 
@@ -112,7 +128,21 @@ func _on_fight_started(boss: Node3D) -> void:
 			pyralon.phase.finished.connect(_on_phase_changed.bind(pyralon), CONNECT_ONE_SHOT)
 		if pyralon.state_machine:
 			pyralon.state_machine.state_changed.connect(_on_boss_state_changed)
+		if pyralon.has_signal(&"phase_three_changed") and not pyralon.is_connected(&"phase_three_changed", _on_phase_three_changed):
+			pyralon.connect(&"phase_three_changed", _on_phase_three_changed)
 	_set_torch_power(fight_flame_power)
+
+
+func _on_phase_three_changed(active: bool) -> void:
+	if _p3_fx != null:
+		_p3_fx.set_active(active, false)
+	if active:
+		_start_phase_surge()
+		_tween_environment_heat(phase_two_environment_heat)
+		for index: int in _flames.size():
+			_set_brazier(phase_two_flame_power * 1.18, index)
+		if _ash_rain != null:
+			_ash_rain.emitting = true
 
 
 func _on_phase_changed(pyralon: Pyralon) -> void:
@@ -151,6 +181,8 @@ func _on_defeated() -> void:
 
 
 func _set_cool_room() -> void:
+	if _p3_fx != null:
+		_p3_fx.set_active(false, false)
 	if _arena_audio != null:
 		_arena_audio.set_heat_level(-1.0, 1.5)
 	if _wing_tween:
@@ -209,7 +241,7 @@ func _build_vfx() -> void:
 	spark_mesh.material = spark_material
 
 	# 8 chậu đuốc trên đỉnh trụ góc
-	var r_pillar := 18.58 / cos(PI / 8.0)
+	var r_pillar := (18.58 * ARENA_SCALE) / cos(PI / 8.0)
 	for m: int in PILLAR_COUNT:
 		var ang := float(m) * (PI / 4.0) - (PI / 8.0)
 		var point := Vector3(r_pillar * cos(ang), 4.66, -r_pillar * sin(ang))
@@ -222,9 +254,9 @@ func _build_vfx() -> void:
 		var ny := sin(ang)
 		var tx := -ny
 		var ty := nx
-		for s_off: float in [-3.2, 3.2]:
-			var bx := 17.44 * nx + tx * s_off
-			var by := 17.44 * ny + ty * s_off
+		for s_off: float in [-3.2 * ARENA_SCALE, 3.2 * ARENA_SCALE]:
+			var bx := 17.44 * ARENA_SCALE * nx + tx * s_off
+			var by := 17.44 * ARENA_SCALE * ny + ty * s_off
 			var point := Vector3(bx, 3.42, -by)
 			_add_torch_flame(point, wall_mesh, spark_mesh, 0.85, 0.65, 7.5, 6)
 
