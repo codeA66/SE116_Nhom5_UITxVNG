@@ -16,6 +16,7 @@ extends MenuPage
 var _tiles: Array[BestiaryTile] = []
 ## Khối dựng sẵn cho từng khu (tiêu đề + lưới), dùng lại khi refresh
 var _blocks: Array[VBoxContainer] = []
+var _preview_active: bool = false
 
 @onready var _scroll: ScrollContainer = $Layout/Scroll
 @onready var _list: VBoxContainer = $Layout/Scroll/List
@@ -45,13 +46,14 @@ func configure_detail(panel: DetailPanel) -> void:
 
 
 func refresh() -> void:
+	_preview_active = OS.is_debug_build() and Dev.is_bestiary_preview_active()
 	var regions: Array[BestiaryRegion] = []
 	var recorded := 0
 	var total := 0
 	for region: BestiaryRegion in GameState.BESTIARY.regions:
 		if region == null:
 			continue
-		var found := _count_recorded(region)
+		var found := _count_visible_entries(region)
 		recorded += found
 		total += region.entries.size()
 		if found > 0:
@@ -68,10 +70,10 @@ func refresh() -> void:
 		detail_changed.emit(_last_focus.get_detail())
 
 
-func _count_recorded(region: BestiaryRegion) -> int:
+func _count_visible_entries(region: BestiaryRegion) -> int:
 	var found := 0
 	for entry: BestiaryEntryData in region.entries:
-		if entry and GameState.get_kill_count(entry.id) > 0:
+		if entry and (_preview_active or GameState.get_kill_count(entry.id) > 0):
 			found += 1
 	return found
 
@@ -83,7 +85,7 @@ func _fill_block(block: VBoxContainer, region: BestiaryRegion) -> void:
 	var grid := block.get_child(1) as GridContainer
 	title.text = "%s  ·  %s" % [tr(region.display_name), tr(region.subtitle)] if not region.subtitle.is_empty() else tr(region.display_name)
 	title.queue_redraw()
-	count.text = "%d / %d" % [_count_recorded(region), region.entries.size()]
+	count.text = "%d / %d" % [_count_visible_entries(region), region.entries.size()]
 	grid.columns = columns
 	var entries: Array[BestiaryEntryData] = []
 	for entry: BestiaryEntryData in region.entries:
@@ -103,7 +105,7 @@ func _fill_block(block: VBoxContainer, region: BestiaryRegion) -> void:
 	for index in entries.size():
 		var tile := grid.get_child(index) as BestiaryTile
 		var entry := entries[index]
-		tile.setup(entry, region, GameState.get_kill_count(entry.id), not GameState.is_bestiary_seen(entry.id))
+		tile.setup(entry, region, GameState.get_kill_count(entry.id), not GameState.is_bestiary_seen(entry.id), _preview_active)
 		_tiles.append(tile)
 
 
@@ -143,6 +145,6 @@ func _block_at(index: int) -> VBoxContainer:
 
 func _on_bestiary_tile_focused(tile: MenuTile) -> void:
 	var bestiary_tile := tile as BestiaryTile
-	if bestiary_tile and bestiary_tile.kills > 0:
+	if bestiary_tile and bestiary_tile.kills > 0 and not _preview_active:
 		bestiary_tile.mark_seen()
 		GameState.mark_bestiary_seen(bestiary_tile.entry.id)
