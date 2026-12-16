@@ -17,6 +17,7 @@ var _lengths: PackedFloat32Array = PackedFloat32Array()
 var _arrival: float = 1.0
 var _reveal: float = 1.0
 var _direction: int = 0
+var _touch: bool = false
 
 
 func _ready() -> void:
@@ -24,6 +25,14 @@ func _ready() -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	gui_input.connect(_on_gui_input)
 	mouse_exited.connect(_clear_pointer)
+	TouchControls.mode_changed.connect(_set_touch_mode)
+	_set_touch_mode(TouchControls.is_touch_mode())
+
+
+func _set_touch_mode(touch: bool) -> void:
+	_touch = touch
+	_clear_pointer()
+	_update_size()
 
 
 func configure(style: InventoryStyle) -> void:
@@ -60,13 +69,15 @@ func _update_size() -> void:
 		return
 	var font: Font = get_theme_default_font()
 	_width = _style.tab_size.x
+	if _touch:
+		_width = maxf(_width, _style.action_size.x - _style.page_icon_gap * 2.0)
 	_labels.resize(_titles.size())
 	_lengths.resize(_titles.size())
 	for i: int in _titles.size():
 		_labels[i] = tr(_titles[i])
 		_lengths[i] = font.get_string_size(_labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1, _style.tab_font).x
 		_width = maxf(_width, _lengths[i] + _style.page_icon_size + _style.tab_label_gap * 3.0)
-	custom_minimum_size = Vector2(_icons.size() * _width, _style.tab_size.y)
+	custom_minimum_size = Vector2(_icons.size() * _width, _style.tab_size.y + (_style.tab_label_gap if _touch else 0.0))
 
 
 func _icon_rect(index: int) -> Rect2:
@@ -99,9 +110,9 @@ func _draw() -> void:
 			var width: float = stroke.x * lerpf(0.48, 1.0, t)
 			var x: float = -width * 0.5 - _direction * (stroke.x - width) * 0.5
 			draw_texture_rect(skin.swipe, Rect2(x, -stroke.y * 0.5, width, stroke.y), false, Color(Color.WHITE, appear))
-		elif i == _hovered:
+		elif i == _hovered or _touch:
 			draw_texture_rect(skin.hover_swipe, Rect2(-stroke * 0.5, stroke), false, Color(Color.WHITE, appear))
-		var tint: Color = skin.selected if active or i == _hovered or i == _pressed else _style.dim
+		var tint: Color = skin.selected if active or i == _hovered or i == _pressed else (skin.light if _touch else _style.dim)
 		tint.a *= appear
 		var x_text: float = -_lengths[i] * 0.5
 		if _icons[i]:
@@ -116,7 +127,7 @@ func _on_gui_input(event: InputEvent) -> void:
 	if _style == null:
 		return
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
-	if motion:
+	if motion and not _touch:
 		var hovered: int = _page_at(motion.position)
 		if hovered != _hovered:
 			_hovered = hovered

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/lava_slime.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"lava_slime"
+display_name = "Slime Dung Nham"
+category = 0
+story = "Xỉ rèn bị đổ bỏ quanh Hồ Dung Nham. Bỏ lâu không ai dọn, xỉ tự bò đi tìm đường về lò."
+fox_note = "Nó chỉ muốn về nhà. Nhà của nó là cái lò."
+model_scene = "res://entities/enemies/volcano/lava_slime/lava_slime.tscn"
+portrait = ExtResource("bestiary_portrait")

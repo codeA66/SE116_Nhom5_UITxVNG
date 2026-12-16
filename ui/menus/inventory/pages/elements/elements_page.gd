@@ -8,18 +8,27 @@ var _cards: Array[ElementCard] = []
 ## Cấp kỹ năng lần cuối người chơi thấy trên màn Tab: lên cấp từ lần trước thì thẻ lóe sáng một lần
 var _seen_levels: Dictionary[StringName, int] = {}
 
-@onready var _card_grid: GridContainer = $Layout/Grid
+@onready var _card_grid: GridContainer = $Layout/Scroll/Grid
+@onready var _heading: Label = $Layout/Heading
+@onready var _scroll: ScrollContainer = $Layout/Scroll
 @onready var _empty: Label = $Layout/Empty
 
 
 func setup_style(menu_style: InventoryStyle) -> void:
 	super(menu_style)
+	_heading.add_theme_font_size_override(&"font_size", style.heading_font)
+	_heading.add_theme_color_override(&"font_color", style.ink)
+	_heading.draw.connect(style.draw_group_rule.bind(_heading))
 	_empty.add_theme_font_size_override(&"font_size", style.body_font)
 	_empty.add_theme_color_override(&"font_color", style.faint)
 
 
 func configure_detail(panel: DetailPanel) -> void:
-	panel.use_ink_layout()
+	panel.use_folio_layout()
+
+
+func get_custom_detail_width() -> float:
+	return style.weapon_detail_width
 
 
 func refresh() -> void:
@@ -27,6 +36,9 @@ func refresh() -> void:
 	while _cards.size() < owned.size():
 		var card := ElementCard.new()
 		card.ink_selection = true
+		card.zoom_on_focus = false
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		card.custom_minimum_size = style.element_card_size
 		bind_tile(card)
 		_card_grid.add_child(card)
@@ -38,6 +50,9 @@ func refresh() -> void:
 	for index in owned.size():
 		_cards[index].setup(owned[index])
 		_flash_if_leveled(_cards[index])
+	_heading.text = tr("Đã thức tỉnh").to_upper()
+	_heading.visible = not owned.is_empty()
+	_scroll.visible = not owned.is_empty()
 	_empty.visible = owned.is_empty()
 	if is_instance_valid(_last_focus) and _last_focus.has_focus():
 		detail_changed.emit(_last_focus.get_detail())

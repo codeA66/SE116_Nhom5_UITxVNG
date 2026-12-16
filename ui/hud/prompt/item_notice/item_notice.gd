@@ -2,6 +2,7 @@ class_name ItemNotice
 extends Control
 ## Banner "Nhận được" ở trên màn hình khi người chơi nhặt / nhận một vật (bùa, sau này vật phẩm khác).
 ## Nghe GameState.item_received, nên vật mới chỉ cần gọi GameState.announce_item(), không sửa file này.
+## Banner cần dòng tiêu đề khác (trang Sổ Quái Vật mới...) gọi GameState.announce_notice().
 ## Hiệu ứng mực: một vệt bút quét từ trái sang làm nền, chữ hiện sau, con dấu son đóng xuống cuối dòng;
 ## lúc ẩn vệt bút rút về phía đầu bút như nhấc bút lên.
 ## Nhận vật mới lúc banner đang hiện thì thay ngay (hoặc xếp hàng nếu tắt replace_current). Hiệu năng: không có _process, chỉ chạy tween khi đang hiện.
@@ -66,6 +67,7 @@ func _ready() -> void:
 	_panel.modulate.a = 0.0
 	_panel.visible = false
 	GameState.item_received.connect(_on_item_received)
+	GameState.notice_announced.connect(_enqueue)
 
 
 func is_showing() -> bool:
@@ -78,7 +80,11 @@ func get_current_name() -> String:
 
 
 func _on_item_received(display_name: String, icon: Texture2D) -> void:
-	var entry: Dictionary = {"name": display_name, "icon": icon}
+	_enqueue(header_text, display_name, icon)
+
+
+func _enqueue(header: String, display_name: String, icon: Texture2D) -> void:
+	var entry: Dictionary = {"header": header, "name": display_name, "icon": icon}
 	if _busy and replace_current:
 		_queue.clear()
 		_play(entry)
@@ -100,6 +106,7 @@ func _show_next() -> void:
 ## Hiện một vật từ đầu (vệt bút quét vào, chữ hiện, đóng dấu, đứng yên, bút rút đi); đang hiện vật khác thì cắt ngang
 func _play(entry: Dictionary) -> void:
 	_busy = true
+	_header.text = entry.header
 	_name.text = entry.name
 	_icon.texture = entry.icon
 	_icon.visible = entry.icon != null

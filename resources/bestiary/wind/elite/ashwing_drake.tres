@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/ashwing_drake.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"ashwing_drake"
+display_name = "Rồng Ashwing"
+category = 3
+story = "Con rồng giữ ngọn đèn Gió. Khi lửa trong đèn yếu dần, nó nuốt cả cơn bão để che cho đèn khỏi tắt, và cơn bão ở lại trong nó từ đó. Khi bị hạ, nó hoá đá, và đá vẫn ấm như còn giữ điều gì bên trong."
+fox_note = "Nó không đánh để thắng. Nó đánh để không ai tới gần cái đèn."
+model_scene = "res://entities/bosses/dragons/ashwing_drake.tscn"
+portrait = ExtResource("bestiary_portrait")

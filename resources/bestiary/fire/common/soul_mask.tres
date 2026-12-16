@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/soul_mask.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"soul_mask"
+display_name = "Đầu Lửa"
+category = 0
+story = "Chiếc mặt nạ thợ cả đeo trong lễ nhóm lò đầu năm. Người đeo khoá hồn vào viên ngọc trên trán mặt nạ; người đã mất từ lâu, mặt nạ vẫn bay quanh lò, vẫn thổi lửa."
+fox_note = "Không có ai sau mặt nạ. Mình đã kiểm tra."
+model_scene = "res://entities/enemies/volcano/soul_mask/soul_mask.tscn"
+portrait = ExtResource("bestiary_portrait")

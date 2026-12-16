@@ -20,7 +20,7 @@ const LEGACY_PATH := "user://savegame.json"
 const PHYSICS_DRAIN := preload("res://ui/transition/scene_physics_drain.gd")
 const ZONE_REGISTRY_PATH := "res://resources/world/zones/zone_registry.tres"
 ## Tăng khi đổi định dạng file, kèm xử lý chuyển đổi trong from_dict
-const SAVE_VERSION := 8
+const SAVE_VERSION := 9
 ## Chạy scene trong thư mục này (test, sandbox) thì tự dùng TEST_STORAGE_DIR, không bao giờ đụng save thật
 const TEST_SCENE_PREFIX := "res://tests/"
 const TEST_STORAGE_DIR := "user://test_runs/"
@@ -210,6 +210,9 @@ func to_dict(progress: PlayerProgress) -> Dictionary:
 		"tutorials": _serialize_ids(progress.unlocked_tutorials),
 		# Từ version 8: độ khó của hồ sơ (thiếu khoá = save cũ, chơi độ khó mặc định)
 		"difficulty": String(progress.difficulty_id),
+		# Từ version 9: Sổ Quái Vật (id loài -> số lần hạ) và trang đã xem
+		"bestiary": _serialize_counts(progress.bestiary_kills),
+		"bestiary_seen": _serialize_ids(progress.bestiary_seen),
 	}
 
 
@@ -279,6 +282,9 @@ func from_dict(data: Dictionary) -> PlayerProgress:
 	_read_ids(data.get("tutorials", []), progress.unlocked_tutorials)
 	for tut: StringName in progress.unlocked_tutorials:
 		progress.flags[StringName("tut_" + String(tut))] = true
+	# Save trước version 9 chưa có sổ: để trống
+	_read_counts(data.get("bestiary", {}), progress.bestiary_kills)
+	_read_ids(data.get("bestiary_seen", []), progress.bestiary_seen)
 	var notches: Variant = data.get("charm_notches", -1)
 	if notches is int or notches is float:
 		progress.charm_notches = maxi(int(notches), -1)

@@ -1,21 +1,18 @@
 class_name ElementCard
 extends MenuTile
-## Thẻ đứng của một nguyên tố đã mở: huy hiệu mực mang màu nguyên tố, tên kỹ năng cấp hiện tại, chấm cấp.
-## Không có hộp nền như ô bùa (bật lại bằng style.element_card_box). Chỉ để xem, không có thao tác.
-## Chi tiết chỉ nói về cấp đang có: không lộ tên / mô tả cấp sau.
+## Một dòng trên trang Nguyên tố. Chỉ tiết lộ kỹ năng ở cấp hiện tại.
 
-## Huy hiệu nằm ở phần trên thẻ (tỉ lệ chiều cao thẻ tính tới tâm)
-const EMBLEM_Y_RATIO: float = 0.36
-## Khoảng cách giữa hai chấm cấp, tính theo cỡ chấm
-const PIP_GAP_SCALE: float = 2.6
+const PIP_GAP_SCALE: float = 3.4
 
 var element: ElementData
 var level: int = 0
 var max_level: int = 1
+var _tint: Color
 
 
 func setup(data: ElementData) -> void:
 	element = data
+	_tint = style.folio_colors.get(data.id, data.color)
 	var ability := data.ability
 	level = GameState.get_ability_level(ability) if ability else 0
 	max_level = ability.get_max_level() if ability else 1
@@ -25,9 +22,14 @@ func setup(data: ElementData) -> void:
 func get_detail() -> DetailEntry:
 	var entry := DetailEntry.new()
 	var ability := element.ability
-	entry.title = ability.get_level_name(level)
+	var name_at_level: String = ability.get_level_name(level)
+	entry.title = tr(name_at_level)
+	# Tên ghép tự động có hậu tố La Mã, chỉ phần tên gốc có trong từ điển.
+	if entry.title == name_at_level and name_at_level.begins_with(ability.display_name + " "):
+		entry.title = tr(ability.display_name) + name_at_level.trim_prefix(ability.display_name)
 	entry.subtitle = tr("Nguyên tố %s  ·  Cấp %d") % [tr(element.display_name), level]
-	entry.accent = element.color
+	entry.accent = _tint
+	entry.painting = style.folio_art.get(element.id)
 	entry.art_ability = ability
 	entry.art_texture = element.icon
 	entry.level = level
@@ -37,50 +39,50 @@ func get_detail() -> DetailEntry:
 
 
 func _draw_content(rect: Rect2) -> void:
-	if element == null:
+	if not element:
 		return
 	if style.element_card_box:
 		draw_rect(rect, style.tile_fill)
 		draw_rect(rect, style.tile_border, false, 1.0)
-	var center: Vector2 = Vector2(rect.get_center().x, rect.size.y * EMBLEM_Y_RATIO)
-	var radius: float = _emblem_radius(rect.size)
-	var tint: Color = element.color
-	var pen: Color = style.dim.lerp(style.ink, selection_amount)
-	var ring: float = radius * lerpf(1.0, style.focus_scale, selection_amount)
-	draw_circle(center, radius, Color(style.skin.night, 0.62), true, -1.0, true)
-	style.draw_ink_ring(self, center, ring, Color(tint, lerpf(0.5, 1.0, selection_amount)))
-	_draw_emblem(element.icon, center, ring * style.icon_ratio * 2.0, tint, element.display_name)
-	var name_at: Vector2 = center + Vector2.DOWN * (radius + style.selection_stroke.y)
-	var extent: Vector2 = style.selection_stroke.min(rect.size)
-	style.draw_swipe(self, name_at, extent, selection_amount)
-	var title: String = tr(element.ability.get_level_name(level)) if element.ability else tr(element.display_name)
-	_draw_centered_text(title, name_at, style.body_font, pen, rect.size.x)
-	_draw_level_pips(name_at + Vector2.DOWN * (extent.y * 0.5 + style.heading_gap))
+	var radius: float = _radius()
+	var center: Vector2 = Vector2(style.row_inset * 2.0 + radius, rect.get_center().y)
+	var left: float = center.x + radius + style.row_inset + selection_amount * style.heading_gap
+	style.draw_folio_focus(self, rect, left, _tint, selection_amount)
+	var extent: float = radius * 2.0 * lerpf(1.0, style.focus_scale, selection_amount)
+	if style.folio_icon.has(element.id):
+		style.draw_folio_icon(self, style.folio_icon[element.id], center, extent, selection_amount)
+	else:
+		_draw_emblem(element.icon, center, extent * style.icon_ratio, _tint, element.display_name)
+	var font: Font = get_theme_default_font()
+	var h: int = style.folio_name_font
+	var baseline: float = center.y + (font.get_ascent(h) - font.get_descent(h)) * 0.5
+	var level_width: float = minf(size.x * 0.35, style.selection_stroke.x)
+	var x: float = size.x - level_width * 0.5
+	var available: float = x - level_width * 0.5 - left
+	if available > 0.0:
+		draw_string(font, Vector2(left, baseline).round(), tr(element.display_name),
+			HORIZONTAL_ALIGNMENT_LEFT, available, h, style.dim.lerp(style.ink, selection_amount))
+	_draw_centered_text(tr("Cấp %d / %d") % [level, max_level], Vector2(x, center.y - style.heading_gap),
+		style.heading_font, style.ink, level_width)
+	var gap: float = minf(style.level_gem_size * PIP_GAP_SCALE, level_width / maxi(max_level, 1))
+	for index: int in max_level:
+		var state: LevelGem.GemState = LevelGem.GemState.LOCKED
+		if index < level:
+			state = LevelGem.GemState.CURRENT if index == level - 1 else LevelGem.GemState.OWNED
+		var at: Vector2 = Vector2(x + gap * (index - (max_level - 1) * 0.5), center.y + style.heading_gap)
+		LevelGem.draw_gem(self, at, minf(style.level_gem_size, gap * 0.4), state, _tint, style.faint)
 
 
-func _emblem_radius(bounds: Vector2) -> float:
-	var limit: float = minf(bounds.y * EMBLEM_Y_RATIO, bounds.x * 0.5)
-	return clampf(style.element_emblem_radius, 0.0, limit / (1.0 + style.element_swell))
+func _radius() -> float:
+	return clampf(style.element_emblem_radius, 0.0, minf(size.y * 0.45, size.x * 0.16))
 
 
 func _draw_brackets(_rect: Rect2, _color: Color) -> void:
-	# Thẻ có màu nguyên tố và nét chọn ở tên kỹ năng.
+	# Con trỏ nằm ngay trên vệt mực.
 	pass
 
 
-func _draw_level_pips(center: Vector2) -> void:
-	var gap := style.level_gem_size * PIP_GAP_SCALE
-	var start := center.x - gap * float(max_level - 1) * 0.5
-	for index in max_level:
-		var state := LevelGem.GemState.CURRENT if index == level - 1 else (LevelGem.GemState.OWNED if index < level else LevelGem.GemState.LOCKED)
-		LevelGem.draw_gem(self, Vector2(start + gap * index, center.y), style.level_gem_size, state, element.color, style.faint)
-
-
-## Một vệt mực nở khi nhận cấp mới, không che tên hay ô bên cạnh.
 func _draw_flash(rect: Rect2, amount: float) -> void:
-	if element == null:
-		return
-	var center: Vector2 = Vector2(rect.get_center().x, rect.size.y * EMBLEM_Y_RATIO)
-	var radius: float = _emblem_radius(rect.size)
-	var spread: float = style.element_swell * (1.0 - amount)
-	style.draw_ink_ring(self, center, radius * (1.0 + spread), Color(element.color, amount))
+	var radius: float = _radius()
+	var center: Vector2 = Vector2(style.row_inset * 2.0 + radius, rect.get_center().y)
+	style.draw_ink_ring(self, center, radius * (1.0 + style.element_swell * (1.0 - amount)), Color(_tint, amount))

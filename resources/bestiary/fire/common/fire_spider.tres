@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/fire_spider.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"fire_spider"
+display_name = "Nhện Lửa"
+category = 0
+story = "Nhện làm tổ trong khe dung nham, dệt tơ từ những sợi kim loại chảy ra từ lò rèn. Tơ còn nóng thì dính, nguội rồi thì cứa."
+fox_note = "Đẹp. Nếu nhìn từ xa."
+model_scene = "res://entities/enemies/volcano/fire_spider/fire_spider.tscn"
+portrait = ExtResource("bestiary_portrait")
