@@ -58,8 +58,10 @@ func _can_be_picked_by(interactor: Node3D) -> bool:
 	return interactor is Player
 
 
-func _give_to(_interactor: Node3D) -> void:
+func _give_to(interactor: Node3D) -> void:
 	GameState.add_charm(charm)
 	GameState.announce_item(charm.display_name, charm.icon)
+	if interactor is Player:
+		(interactor as Player).play_action_sfx(&"pickup_charm", 0.0, 0.0, 0.0, false)
 	if tutorial:
 		GameState.unlock_tutorial(tutorial)

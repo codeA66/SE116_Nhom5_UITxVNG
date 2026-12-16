@@ -52,6 +52,7 @@ func _ready() -> void:
 	if pickup_sound:
 		_sound = AudioStreamPlayer.new()
 		_sound.stream = pickup_sound
+		_sound.bus = &"SFX"
 		add_child(_sound)
 
 
@@ -135,6 +136,7 @@ func _on_collected(pickup: CurrencyPickup, pool: ObjectPool) -> void:
 		pickup_collected.emit(kind, pickup.value)
 		_play_collect_vfx(kind)
 	if _sound:
+		_sound.pitch_scale = randf_range(0.91, 1.09)
 		_sound.play()
 	pool.release(pickup)
 

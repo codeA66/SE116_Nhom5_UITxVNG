@@ -17,6 +17,7 @@ var _already_pushed: Array[WindReceiverComponent] = []
 
 @onready var _shape: CollisionShape3D = $CollisionShape3D
 @onready var _magma_selector: WindBlastTargetSelector = $MagmaSelector
+@onready var _sound: AudioStreamPlayer3D = get_node_or_null(^"Sound") as AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -44,6 +45,9 @@ func activate(data: WindBlastData) -> void:
 	box.size = Vector3(data.width, data.height, data.reach)
 	_shape.position.z = data.reach * 0.5
 	set_deferred(&"monitoring", true)
+	if _sound != null and _sound.stream != null:
+		_sound.pitch_scale = randf_range(0.95, 1.05)
+		_sound.play()
 	blast_started.emit(data)
 
 

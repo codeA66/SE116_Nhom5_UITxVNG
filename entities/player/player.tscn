@@ -79,6 +79,7 @@
 [ext_resource type="Script" path="res://components/feedback/player_juice/hit_flash/hit_flash_component.gd" id="hit_flash"]
 [ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="action_sfx"]
 [ext_resource type="Resource" path="res://resources/feedback/action_sfx/player_action_sfx.tres" id="action_sfx_set"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/pickups/soul_jade_pickup.ogg" id="jade_pickup_sfx"]
 [ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/shader_warmup_requirement.gd" id="swr_req"]
 [ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/conditions/shader_warmup_condition.gd" id="swr_cond"]
 [ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/conditions/ability_warmup_condition.gd" id="swr_ability"]
@@ -177,6 +178,7 @@ energy = NodePath("../EnergyComponent")
 script = ExtResource("53_jadecollector")
 prewarm_currencies = Array[ExtResource("56_souljade_type")]([ExtResource("56_souljade")])
 target = NodePath("..")
+pickup_sound = ExtResource("jade_pickup_sfx")
 
 [node name="FireBowVfx" parent="." node_paths=PackedStringArray("player") instance=ExtResource("50_firebow")]
 player = NodePath("..")
@@ -491,3 +493,4 @@ conditions = Array[ExtResource("swr_cond")]([SubResource("swr_c_skystrike")])
 [connection signal="footstep_contact" from="." to="ActionSfx" method="play_footstep"]
 [connection signal="melee_combo_swing" from="." to="ActionSfx" method="play_melee_combo_swing"]
 [connection signal="damaged" from="HealthComponent" to="ActionSfx" method="play_hurt"]
+[connection signal="restored" from="RestoreComponent" to="ActionSfx" method="play_restored"]

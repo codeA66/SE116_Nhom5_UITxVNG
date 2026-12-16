@@ -94,15 +94,20 @@ func play_melee_combo_swing(element_id: StringName, combo_index: int) -> void:
 		return
 	var events: PackedStringArray = sfx.melee_swing_events[element_id]
 	if combo_index >= 0 and combo_index < events.size():
-		play(StringName(events[combo_index]), 0.0, 0.0, 0.0, false)
+		play(StringName(events[combo_index]), 0.0, 0.0, 0.0, true)
 
 
 func play_footstep() -> void:
-	play(&"footstep", 0.0, 0.0, 0.0, false)
+	play(&"footstep", 0.0, 0.0, 0.0, true)
 
 
 func play_hurt(_damage: int) -> void:
-	play(&"hurt", 0.0, 0.0, 0.0, false)
+	play(&"hurt", 0.0, 0.0, 0.0, true)
+
+
+## Hồi máu / năng lượng xong (Checkpoint)
+func play_restored() -> void:
+	play(&"heal_restore", 0.0, 0.0, 0.15, true)
 
 
 ## Nối thẳng với signal tiếp đất có kèm tốc độ (player: hard_landed)

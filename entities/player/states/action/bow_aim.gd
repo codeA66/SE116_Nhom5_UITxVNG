@@ -21,9 +21,11 @@ func enter(_previous: StringName) -> void:
 		aim = player.get_facing_direction()
 	player.turn_bow_toward(aim, -1.0, 0.0)
 	player.begin_bow_aim()
+	player.play_action_sfx(&"bow_draw", 0.0, 0.0, 0.0, true)
 
 
 func exit() -> void:
+	player.stop_action_sfx(&"bow_draw")
 	player.bow_projectile_fired.disconnect(_on_bow_volley_projectile)
 	# Thôi đứng nghiêng: quay mặt về hướng vừa nhắm
 	player.face_instantly(player.get_bow_aim_direction())
@@ -84,6 +86,7 @@ func _turn_toward_aim(delta: float) -> void:
 
 
 func _shoot() -> void:
+	player.stop_action_sfx(&"bow_draw")
 	# Bắn theo hướng cung đang chĩa để mũi tên khớp với hình trên màn hình
 	player.shoot_bow(_draw)
 	player.release_bow()

@@ -1,18 +1,32 @@
-[gd_resource type="Resource" script_class="ActionSfxSet" format=3]
+[gd_resource type="Resource" script_class="ActionSfxSet" format=3 uid="uid://dyan6le0r6fxv"]
 
-[ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_gio_01.wav" id="2_sword_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_gio_02.wav" id="3_sword_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_gio_03.wav" id="4_sword_3"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_lua_01.wav" id="5_fire_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_lua_02.wav" id="6_fire_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/kiem_lua_03.wav" id="7_fire_3"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_01.wav" id="8_step_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_02.wav" id="9_step_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_03.wav" id="10_step_3"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/foxy_buoc_chan_04.wav" id="11_step_4"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/foxy_chem_trung.wav" id="12_hit"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/foxy_bi_danh.wav" id="13_hurt"]
+[ext_resource type="Script" uid="uid://icsv26kxpalm" path="res://components/feedback/player_juice/action_sfx/action_sfx_set.gd" id="1_set"]
+[ext_resource type="AudioStream" uid="uid://c6dyp5can8c7v" path="res://assets/audio/sfx/player/combat/foxy_sword_swing_01.ogg" id="2_sword_1"]
+[ext_resource type="AudioStream" uid="uid://bdw3jxjp6cw08" path="res://assets/audio/sfx/player/combat/foxy_sword_swing_02.ogg" id="3_sword_2"]
+[ext_resource type="AudioStream" uid="uid://g214jifh0086" path="res://assets/audio/sfx/player/combat/foxy_sword_swing_03.ogg" id="4_sword_3"]
+[ext_resource type="AudioStream" uid="uid://oor2drt77jw6" path="res://assets/audio/sfx/kiem_lua_01.wav" id="5_fire_1"]
+[ext_resource type="AudioStream" uid="uid://cct1qdci762cs" path="res://assets/audio/sfx/kiem_lua_02.wav" id="6_fire_2"]
+[ext_resource type="AudioStream" uid="uid://d0y4k153f7v3c" path="res://assets/audio/sfx/kiem_lua_03.wav" id="7_fire_3"]
+[ext_resource type="AudioStream" uid="uid://cfp4xytmrpsbf" path="res://assets/audio/sfx/player/movement/foxy_step_01.ogg" id="8_step_1"]
+[ext_resource type="AudioStream" uid="uid://bybv823aobwcp" path="res://assets/audio/sfx/player/movement/foxy_step_02.ogg" id="9_step_2"]
+[ext_resource type="AudioStream" uid="uid://1m0ipe32mbwy" path="res://assets/audio/sfx/player/movement/foxy_step_03.ogg" id="10_step_3"]
+[ext_resource type="AudioStream" uid="uid://bcv6c3uv1fju2" path="res://assets/audio/sfx/player/movement/foxy_step_04.ogg" id="11_step_4"]
+[ext_resource type="AudioStream" uid="uid://cr43sg15j580f" path="res://assets/audio/sfx/player/combat/foxy_sword_hit_01.ogg" id="12_hit_1"]
+[ext_resource type="AudioStream" uid="uid://bhei4jasnpvjf" path="res://assets/audio/sfx/player/combat/foxy_sword_hit_02.ogg" id="13_hit_2"]
+[ext_resource type="AudioStream" uid="uid://ck0og246gsuci" path="res://assets/audio/sfx/player/combat/foxy_sword_hit_03.ogg" id="14_hit_3"]
+[ext_resource type="AudioStream" uid="uid://m37i45amt5xh" path="res://assets/audio/sfx/player/status/foxy_hurt_01.ogg" id="15_hurt_1"]
+[ext_resource type="AudioStream" uid="uid://c4vl8fyupibub" path="res://assets/audio/sfx/player/status/foxy_hurt_02.ogg" id="16_hurt_2"]
+[ext_resource type="AudioStream" uid="uid://b3dfydr0svyxr" path="res://assets/audio/sfx/player/movement/foxy_dash.ogg" id="17_dash"]
+[ext_resource type="AudioStream" uid="uid://debynphjj30og" path="res://assets/audio/sfx/player/movement/foxy_land_soft.ogg" id="18_land"]
+[ext_resource type="AudioStream" uid="uid://qlkok0d60lxg" path="res://assets/audio/sfx/player/status/foxy_death.ogg" id="19_death"]
+[ext_resource type="AudioStream" uid="uid://c4n5i63kvd45l" path="res://assets/audio/sfx/player/bow/foxy_bow_draw.ogg" id="20_bow_draw"]
+[ext_resource type="AudioStream" uid="uid://1b684dwx0eis" path="res://assets/audio/sfx/player/bow/foxy_bow_release.ogg" id="21_bow_release"]
+[ext_resource type="AudioStream" uid="uid://diwqsm3dgtp7" path="res://assets/audio/sfx/player/bow/foxy_bow_hit.ogg" id="22_bow_hit"]
+[ext_resource type="AudioStream" uid="uid://bh5cxw1xgacvi" path="res://assets/audio/sfx/player/skills/foxy_flame_breath_loop.ogg" id="23_flame"]
+[ext_resource type="AudioStream" uid="uid://blud0lxcsyfhm" path="res://assets/audio/sfx/player/skills/foxy_fire_rain_cast.ogg" id="24_fire_rain"]
+[ext_resource type="AudioStream" uid="uid://d0m4cdu6sj1b" path="res://assets/audio/sfx/system/pickups/charm_pickup_chime.ogg" id="25_pickup_charm"]
+[ext_resource type="AudioStream" uid="uid://cqtf3ii13k41s" path="res://assets/audio/sfx/system/pickups/weapon_pickup_fanfare.ogg" id="26_pickup_weapon"]
+[ext_resource type="AudioStream" uid="uid://ck6jkbyih4x0v" path="res://assets/audio/sfx/system/pickups/player_heal_restore.ogg" id="27_heal_restore"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_footsteps"]
 streams_count = 4
@@ -21,25 +35,64 @@ stream_1/stream = ExtResource("9_step_2")
 stream_2/stream = ExtResource("10_step_3")
 stream_3/stream = ExtResource("11_step_4")
 
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_hit"]
+streams_count = 3
+stream_0/stream = ExtResource("12_hit_1")
+stream_1/stream = ExtResource("13_hit_2")
+stream_2/stream = ExtResource("14_hit_3")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_hurt"]
+streams_count = 2
+stream_0/stream = ExtResource("15_hurt_1")
+stream_1/stream = ExtResource("16_hurt_2")
+
 [resource]
 script = ExtResource("1_set")
 streams = Dictionary[StringName, AudioStream]({
-&"swing": null,
-&"sword_swing_1": ExtResource("2_sword_1"),
-&"sword_swing_2": ExtResource("3_sword_2"),
-&"sword_swing_3": ExtResource("4_sword_3"),
+&"bow_draw": ExtResource("20_bow_draw"),
+&"bow_hit": ExtResource("22_bow_hit"),
+&"bow_release": ExtResource("21_bow_release"),
+&"death": ExtResource("19_death"),
+&"fire_rain": ExtResource("24_fire_rain"),
 &"fire_swing_1": ExtResource("5_fire_1"),
 &"fire_swing_2": ExtResource("6_fire_2"),
 &"fire_swing_3": ExtResource("7_fire_3"),
-&"hit": ExtResource("12_hit"),
-&"roll": null,
+&"flame_breath": ExtResource("23_flame"),
 &"footstep": SubResource("AudioStreamRandomizer_footsteps"),
-&"hurt": ExtResource("13_hurt"),
-&"death": null,
-&"land": null,
-&"pickup": null
+&"heal_restore": ExtResource("27_heal_restore"),
+&"hit": SubResource("AudioStreamRandomizer_hit"),
+&"hurt": SubResource("AudioStreamRandomizer_hurt"),
+&"land": ExtResource("18_land"),
+&"pickup": null,
+&"pickup_charm": ExtResource("25_pickup_charm"),
+&"pickup_weapon": ExtResource("26_pickup_weapon"),
+&"roll": ExtResource("17_dash"),
+&"swing": null,
+&"sword_swing_1": ExtResource("2_sword_1"),
+&"sword_swing_2": ExtResource("3_sword_2"),
+&"sword_swing_3": ExtResource("4_sword_3")
 })
 melee_swing_events = Dictionary[StringName, PackedStringArray]({
 &"": PackedStringArray("sword_swing_1", "sword_swing_2", "sword_swing_3"),
 &"fire": PackedStringArray("fire_swing_1", "fire_swing_2", "fire_swing_3")
 })
+event_volumes_db = Dictionary[StringName, float]({
+&"bow_draw": -3.0,
+&"bow_hit": 0.0,
+&"bow_release": -0.5,
+&"death": 0.0,
+&"fire_rain": 0.0,
+&"flame_breath": -1.5,
+&"footstep": -6.0,
+&"heal_restore": -1.0,
+&"hit": 0.5,
+&"hurt": 0.0,
+&"land": -3.0,
+&"pickup_charm": 0.0,
+&"pickup_weapon": 0.0,
+&"roll": -1.5,
+&"sword_swing_1": -1.5,
+&"sword_swing_2": -1.5,
+&"sword_swing_3": -1.0
+})
+pitch_variation = 0.06
