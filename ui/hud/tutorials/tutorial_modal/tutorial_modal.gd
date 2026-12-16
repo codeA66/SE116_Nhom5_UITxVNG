@@ -11,6 +11,10 @@ signal modal_closed(tutorial: TutorialData)
 @export var confirm_actions: Array[StringName] = [&"ui_accept", &"interact"]
 @export_range(0.0, 1.0, 0.01) var fade_duration: float = 0.18
 @export var skin: UiSkin = preload("res://resources/ui/skins/ink_night.tres")
+@export_group("Âm thanh")
+@export var sound_open: AudioStream = preload("res://assets/audio/sfx/system/ui_overlay/ui_inventory_open.ogg")
+@export var sound_hover: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_hover.ogg")
+@export var sound_confirm: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_click_confirm.ogg")
 
 var _queue: Array[TutorialData] = []
 var _current: TutorialData
@@ -18,6 +22,7 @@ var _paused_by_me: bool = false
 var _closing: bool = false
 var _mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _tween: Tween
+var _sfx: AudioStreamPlayer
 
 @onready var _root: Control = $Root
 @onready var _title: Label = %Title
@@ -32,7 +37,15 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	set_process_unhandled_input(false)
+	_sfx = AudioStreamPlayer.new()
+	_sfx.name = "UiSfx"
+	_sfx.bus = &"SFX"
+	_sfx.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_sfx)
 	_ok.pressed.connect(close)
+	_ok.mouse_entered.connect(func() -> void:
+		if visible and not _closing:
+			_play_sfx(sound_hover))
 	_root.theme = skin.panel_theme(true)
 	_title.add_theme_color_override(&"font_color", skin.light)
 	_body.add_theme_color_override(&"font_color", skin.light)
@@ -66,6 +79,7 @@ func close() -> void:
 	if _current == null or _closing:
 		return
 	_closing = true
+	_play_sfx(sound_confirm)
 	var finished := _current
 	set_process_unhandled_input(false)
 	_ok.release_focus()
@@ -98,6 +112,7 @@ func _show_next() -> void:
 	_root.modulate.a = 0.0
 	show()
 	_ok.grab_focus()
+	_play_sfx(sound_open)
 	set_process_unhandled_input(true)
 	if _tween:
 		_tween.kill()
@@ -119,3 +134,10 @@ func _resume() -> void:
 	_paused_by_me = false
 	Input.mouse_mode = _mouse_mode
 	get_tree().paused = false
+
+
+func _play_sfx(stream: AudioStream) -> void:
+	if _sfx == null or stream == null:
+		return
+	_sfx.stream = stream
+	_sfx.play()

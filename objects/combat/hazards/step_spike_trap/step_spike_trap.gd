@@ -52,6 +52,7 @@ enum Phase { IDLE, WARNING, ACTIVE, COOLDOWN }
 
 ## Gai thụt hẳn vẫn chừa chóp ló lên mặt ô để người chơi nhận ra bẫy
 const RETRACTED_SCALE := 0.08
+const SPIKE_SFX: AudioStream = preload("res://assets/audio/sfx/system/world/hazards/spike_trap_trigger.ogg")
 
 var _phase: Phase = Phase.IDLE
 var _timer: float = 0.0
@@ -59,6 +60,7 @@ var _inside: Array[HurtboxComponent] = []
 var _hit_this_round: Array[HurtboxComponent] = []
 var _plate_mat: StandardMaterial3D
 var _tween: Tween
+var _spike_sfx: AudioStreamPlayer3D
 
 @onready var _plate: MeshInstance3D = $Plate
 @onready var _spikes: MultiMeshInstance3D = $Spikes
@@ -70,6 +72,15 @@ func _ready() -> void:
 	set_physics_process(false)
 	if Engine.is_editor_hint():
 		return
+	_spike_sfx = AudioStreamPlayer3D.new()
+	_spike_sfx.name = &"SpikeSound"
+	_spike_sfx.stream = SPIKE_SFX
+	_spike_sfx.bus = &"SFX"
+	_spike_sfx.unit_size = 22.0
+	_spike_sfx.max_distance = 32.0
+	_spike_sfx.attenuation_filter_cutoff_hz = 20500.0
+	_spike_sfx.attenuation_filter_db = 0.0
+	add_child(_spike_sfx)
 	monitorable = false
 	area_entered.connect(_on_area_entered)
 	area_exited.connect(_on_area_exited)
@@ -126,6 +137,9 @@ func _raise() -> void:
 	_hit_this_round.clear()
 	_set_glow(active_color, warning_energy)
 	_set_spikes_up(true)
+	if _spike_sfx != null:
+		_spike_sfx.pitch_scale = randf_range(0.95, 1.06)
+		_spike_sfx.play()
 	spikes_raised.emit()
 	for hurtbox in _inside.duplicate():
 		_hit(hurtbox)

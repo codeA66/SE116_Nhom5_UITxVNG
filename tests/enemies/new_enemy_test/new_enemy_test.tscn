@@ -351,6 +351,8 @@ lethal_flash_color = Color(1, 0.12, 0.1, 0.65)
 lethal_flash_time = 0.4
 soft_lock_range = 4.0
 soft_lock_angle = 60.0
+touch_lock_range = 6.0
+touch_lock_angle = 180.0
 arrow_pool_size = 4
 combat_weapons = Array[ExtResource("6_y8xkj")]([ExtResource("7_0kcie")])
 bow_stance_degrees = 90.0
@@ -359,21 +361,25 @@ bow_volley_limit = 8
 
 [node name="ArmoredPolarBear" parent="." unique_id=843727499 instance=ExtResource("bear")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.766106, 0.05, -12.31006)
+boss_title = null
 hit_flash_time = 0.06
 outline_material = null
 
 [node name="Werewolf" parent="." unique_id=843591914 instance=ExtResource("wolf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.05, -16.433819)
+boss_title = null
 hit_flash_time = 0.06
 outline_material = null
 
 [node name="PolarBearCub" parent="." unique_id=1851422277 instance=ExtResource("bear_cub")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.445822, 0.05, 6)
+boss_title = null
 hit_flash_time = 0.06
 outline_material = null
 
 [node name="WerewolfCub" parent="." unique_id=380689946 instance=ExtResource("wolf_cub")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.11119, 0.05, -10.736923)
+boss_title = null
 hit_flash_time = 0.06
 outline_material = null
 
@@ -388,16 +394,20 @@ battlecry_radius = 8.0
 battlecry_duration = 10.0
 battlecry_cooldown = 20.0
 display_minimum_gap = 6.0
+skill_rotation = Array[StringName]([&"leap_claw", &"boulder_throw", &"bomb_monkey_throw"])
+footstep_stride_distance = 2.4
 hit_flash_time = 0.06
 outline_material = null
 
 [node name="Grunt4" parent="MonkeySquad" unique_id=1666908142 instance=ExtResource("grunt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.72939, 0.05, 8.012437)
+boss_title = null
 hit_flash_time = 0.06
 outline_material = null
 
 [node name="Grunt2" parent="MonkeySquad" unique_id=1197726246 instance=ExtResource("grunt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 0.05, -4)
+boss_title = null
 hit_flash_time = 0.06
 outline_material = null
 
@@ -430,6 +440,7 @@ speed_multiplier = 2.0
 wind_detonation_delay = 0.08
 blast_radius = 3.2
 blast_push = 9.0
+boss_title = null
 hit_flash_time = 0.06
 outline_material = null
 

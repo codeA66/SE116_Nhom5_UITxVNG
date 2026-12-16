@@ -219,7 +219,7 @@ func play_move(id: StringName, viewer: Node3D) -> void:
 			phase.show_phase_two_form(true)
 		health.max_health = maxi(1, profile.phase_three_health) if profile else 1500
 		health.heal_full()
-		start_boss_music(1)
+		start_boss_music(2)
 		face_instantly((viewer.global_position - global_position).slide(Vector3.UP).normalized())
 		state_machine.transition_to(&"PyralonP3Transform")
 		return
@@ -257,7 +257,7 @@ func _enter_p3_move_preview(state_name: StringName) -> void:
 	_p3_skip_opening_coil = false
 	if phase_three:
 		phase_three.set_phase_three_form(true, true)
-	start_boss_music(1)
+	start_boss_music(2)
 	global_position = get_p3_arena_center()
 	reset_physics_interpolation()
 	lock_p3_gate_facing()
@@ -297,7 +297,7 @@ func reset_combat() -> void:
 func start_boss_music(phase_index: int = -1, fade_override: float = -1.0) -> bool:
 	if boss_music == null:
 		return false
-	var target_phase := phase_index if phase_index >= 0 else (1 if is_phase_two() else 0)
+	var target_phase := phase_index if phase_index >= 0 else (2 if is_phase_three() else (1 if is_phase_two() else 0))
 	return boss_music.play_phase(target_phase, fade_override)
 
 

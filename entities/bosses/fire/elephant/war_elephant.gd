@@ -201,12 +201,15 @@ func set_phase_two_instant(enabled: bool) -> void:
 		var target_hp := phase_two_health if enabled else wildlife.max_health
 		health.set_max_health(target_hp, false)
 		health.heal_full()
+	if boss_music != null and boss_music.is_playing_music():
+		start_boss_music(1 if enabled else 0)
 
 
-func start_boss_music(fade_override: float = -1.0) -> bool:
+func start_boss_music(phase_index: int = -1, fade_override: float = -1.0) -> bool:
 	if boss_music == null:
 		return false
-	return boss_music.play_phase(0, fade_override)
+	var target_phase := phase_index if phase_index >= 0 else (1 if is_in_phase_two() else 0)
+	return boss_music.play_phase(target_phase, fade_override)
 
 
 func stop_boss_music(fade_override: float = -1.0) -> void:
@@ -386,6 +389,7 @@ func _on_hurt_sfx(_info: DamageInfo, damage: int) -> void:
 func _on_phase_changed(phase_two: bool) -> void:
 	if phase_two:
 		_phase_two_started = true
+		start_boss_music(1)
 
 
 func _on_state_changed(_from: StringName, _to: StringName) -> void:

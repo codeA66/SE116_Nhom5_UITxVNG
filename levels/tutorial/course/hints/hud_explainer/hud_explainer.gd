@@ -33,6 +33,11 @@ signal finished
 @export var pointer_size: Vector2 = Vector2(56.0, 18.0)
 ## Giây vệt chỉ và nét kẻ dưới tiêu đề quét hết mỗi bài
 @export_range(0.05, 2.0, 0.01) var stroke_time: float = 0.28
+@export_group("Âm thanh")
+@export var sound_open: AudioStream = preload("res://assets/audio/sfx/system/ui_overlay/ui_inventory_open.ogg")
+@export var sound_hover: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_hover.ogg")
+@export var sound_step: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_tab_switch.ogg")
+@export var sound_confirm: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_click_confirm.ogg")
 
 var _player: Player
 var _index: int = -1
@@ -42,6 +47,7 @@ var _pulse: Tween
 var _strokes: Tween
 var _zoom: Tween
 var _opened_at: int = 0
+var _sfx: AudioStreamPlayer
 
 @onready var _root: Control = $Root
 @onready var _dims: Array[ColorRect] = [$Root/DimTop, $Root/DimBottom, $Root/DimLeft, $Root/DimRight]
@@ -57,10 +63,18 @@ var _opened_at: int = 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
+	_sfx = AudioStreamPlayer.new()
+	_sfx.name = "UiSfx"
+	_sfx.bus = &"SFX"
+	_sfx.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_sfx)
 	_root.theme = skin.panel_theme(true)
 	_title.add_theme_color_override(&"font_color", skin.light)
 	_body.add_theme_color_override(&"font_color", skin.light)
 	_ok.pressed.connect(_confirm_from_input)
+	_ok.mouse_entered.connect(func() -> void:
+		if visible:
+			_play_sfx(sound_hover))
 	var zone := _find_zone()
 	if zone:
 		zone.player_spawned.connect(func(player: Player) -> void: _player = player)
@@ -90,6 +104,7 @@ func start() -> void:
 	create_tween().tween_property(_root, ^"modulate:a", 1.0, fade_time)
 	_index = -1
 	_opened_at = Time.get_ticks_msec()
+	_play_sfx(sound_open)
 	_next()
 
 
@@ -112,6 +127,7 @@ func get_ok_button() -> Button:
 ## Bấm "Đã hiểu": sang bài sau, hết bài thì đóng
 func confirm() -> void:
 	if is_open():
+		_play_sfx(sound_step if _index + 1 < steps.size() else sound_confirm)
 		_next()
 
 
@@ -212,3 +228,10 @@ func _find_zone() -> ZoneRoot:
 	while node != null and not node is ZoneRoot:
 		node = node.get_parent()
 	return node as ZoneRoot
+
+
+func _play_sfx(stream: AudioStream) -> void:
+	if _sfx == null or stream == null:
+		return
+	_sfx.stream = stream
+	_sfx.play()

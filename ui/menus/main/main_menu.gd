@@ -4,7 +4,7 @@ extends Node
 ## (StateMachine/Title, Home, Profiles, ConfirmDelete, Settings, Difficulty). Thêm màn mới = thêm MenuScreen + MenuState,
 ## không sửa các màn cũ. Script này chỉ giữ tham chiếu dùng chung, âm thanh và việc vào game.
 
-enum Sfx { MOVE, CONFIRM, BACK, DELETE }
+enum Sfx { MOVE, CONFIRM, BACK, DELETE, OPTION, TAB }
 
 const STORY_INTRO_FLAG: StringName = &"intro.story_seen"
 const STORY_INTRO_REQUIRED_FLAG: StringName = &"intro.story_required"
@@ -41,6 +41,8 @@ func _ready() -> void:
 		Sfx.CONFIRM: $Audio/Confirm,
 		Sfx.BACK: $Audio/Back,
 		Sfx.DELETE: $Audio/Delete,
+		Sfx.OPTION: $Audio/Option,
+		Sfx.TAB: $Audio/Tab,
 	}
 	logo.set_text(data.title_text)
 	title_screen.setup(data)
@@ -66,7 +68,7 @@ func play_sfx(kind: Sfx) -> void:
 	if player and player.stream:
 		if kind == Sfx.MOVE:
 			player.pitch_scale = randf_range(0.94, 1.06)
-		elif kind == Sfx.CONFIRM:
+		elif kind == Sfx.CONFIRM or kind == Sfx.OPTION or kind == Sfx.TAB:
 			player.pitch_scale = randf_range(0.96, 1.04)
 		else:
 			player.pitch_scale = 1.0

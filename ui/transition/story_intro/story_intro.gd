@@ -10,6 +10,7 @@ const RING_TRACK: Color = Color("#595962")
 const RING_FILL: Color = Color("#f3cb8a")
 
 @export var data: StoryIntroData
+@export var intro_music: AudioStream = preload("res://assets/audio/music/menu_intro/intro_tutorial_theme.ogg")
 
 var _page_index: int = 0
 var _changing_page: bool = false
@@ -99,6 +100,8 @@ func play() -> bool:
 	_caption.text = data.pages[0].caption
 	show()
 	grab_focus()
+	if intro_music != null and SceneManager != null and SceneManager.has_method(&"play_zone_music_track"):
+		SceneManager.play_zone_music_track(intro_music, 1.0)
 	_open_first_page()
 	return true
 

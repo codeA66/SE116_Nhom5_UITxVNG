@@ -33,6 +33,7 @@ func enter(_previous: StringName) -> void:
 	_bird.velocity = Vector3.ZERO
 	_bird.set_air_pose(false)
 	_bird.hurtbox.invulnerable = true
+	_bird.start_boss_music(2)
 	_bird.global_position = _bird.field.floor_at(_bird.global_position)
 	_bird.reset_physics_interpolation()
 

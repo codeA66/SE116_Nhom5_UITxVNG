@@ -12,6 +12,8 @@ signal height_changed
 ## Vừa đủ nguồn, đang chờ wait_source báo mới chìm (camera cắt cảnh nghe signal này để bay tới)
 signal unlock_started
 
+const DEFAULT_OPEN_SFX: AudioStream = preload("res://assets/audio/sfx/system/world/portals_shrines/gate_stone_open.ogg")
+
 @export var sources: Array[Node] = []:
 	set(value):
 		sources = value
@@ -70,6 +72,17 @@ var _status_materials: Array[StandardMaterial3D] = []
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+	if open_sound == null:
+		open_sound = AudioStreamPlayer3D.new()
+		open_sound.name = &"OpenSound"
+		open_sound.bus = &"SFX"
+		open_sound.unit_size = 28.0
+		open_sound.attenuation_filter_cutoff_hz = 20500.0
+		open_sound.attenuation_filter_db = 0.0
+		open_sound.stream = DEFAULT_OPEN_SFX
+		add_child(open_sound)
+	elif open_sound.stream == null:
+		open_sound.stream = DEFAULT_OPEN_SFX
 	_closed_position = _visual.position
 	_closed_collision_y = _collision.position.y
 	if pressure_mode:

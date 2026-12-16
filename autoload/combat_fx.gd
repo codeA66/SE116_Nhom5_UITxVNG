@@ -19,6 +19,7 @@ const MIN_BLOOD_FLOOR_NORMAL_Y: float = 0.6
 @export var death_burst_scene: PackedScene = preload("res://assets/vfx/combat/death_burst/death_burst.tscn")
 @export var death_burst_pool_size: int = 3
 @export var max_active_deaths: int = 3
+@export var death_poof_sfx: AudioStream = preload("res://assets/audio/sfx/enemies/wildlife/enemy_death_poof.ogg")
 
 @export_group("Arrow Impact")
 @export var arrow_impact_scene: PackedScene = preload("res://assets/vfx/combat/arrow_impact/arrow_impact.tscn")
@@ -41,6 +42,8 @@ var _arrow_impact_scene_pools: Dictionary[PackedScene, ObjectPool] = {}
 var _stains: BloodStains
 var _hit_frame: int = -1
 var _hits_this_frame: int = 0
+var _death_sfx_pool: Array[AudioStreamPlayer3D] = []
+var _death_sfx_next: int = 0
 
 
 func _ready() -> void:
@@ -52,6 +55,17 @@ func _ready() -> void:
 	_stains.name = &"BloodStains"
 	_stains.max_stains = max_blood_stains
 	add_child(_stains)
+	for i: int in 4:
+		var player := AudioStreamPlayer3D.new()
+		player.name = &"DeathSfx_%d" % i
+		player.bus = &"SFX"
+		player.unit_size = 24.0
+		player.max_distance = 40.0
+		player.attenuation_filter_cutoff_hz = 20500.0
+		player.attenuation_filter_db = 0.0
+		player.top_level = true
+		add_child(player)
+		_death_sfx_pool.append(player)
 	# Tia trúng, nổ chết, máu chỉ xuất hiện khi có quái để đánh: khu không có quái (Hub) bỏ qua khi warmup.
 	# Hiệu ứng tên cắm tường thì giữ vì bắn vào tường ở đâu cũng có
 	var requirement := ShaderWarmupRequirement.new()
@@ -81,6 +95,13 @@ func spawn_hit(position: Vector3, direction: Vector3, color: Color = Color(1.0, 
 func spawn_death(position: Vector3, color: Color = Color(1.0, 0.5, 0.2), effect_scale: float = 1.0) -> void:
 	var fx := _acquire_capped(_death_pool, max_active_deaths) as DeathBurst
 	fx.play(position, color, effect_scale)
+	if death_poof_sfx != null and not _death_sfx_pool.is_empty():
+		var player := _death_sfx_pool[_death_sfx_next]
+		_death_sfx_next = (_death_sfx_next + 1) % _death_sfx_pool.size()
+		player.global_position = position
+		player.stream = death_poof_sfx
+		player.pitch_scale = randf_range(0.92, 1.08)
+		player.play()
 
 
 ## Phun máu hình nón theo direction; floor_y: độ cao mặt sàn (để máu rơi xuống đó và để vết)

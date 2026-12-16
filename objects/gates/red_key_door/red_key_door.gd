@@ -34,6 +34,12 @@ const KEY_LAY_BASIS := Basis(Vector3.RIGHT, PI * 0.5) * Basis(Vector3.UP, PI * 0
 ## Mốc (phần thời gian cắm) bắt đầu vặn
 @export_range(0.0, 1.0, 0.05) var key_twist_start: float = 0.6
 
+@export_group("Âm thanh")
+@export var sound_deny: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_error_locked.ogg")
+@export var sound_insert: AudioStream = preload("res://assets/audio/sfx/system/world/interactables/pressure_plate_press.ogg")
+@export var sound_dissolve: AudioStream = preload("res://assets/audio/sfx/system/world/portals_shrines/portal_rift_open.ogg")
+@export var sound_volume_db: float = 0.0
+
 
 var is_open: bool = false
 var _dissolve: ShaderMaterial
@@ -46,6 +52,8 @@ var _deny_tween: Tween
 # Người vừa bấm tương tác: hộp thoại cần biết để khóa điều khiển người đó lúc đang đọc
 var _last_interactor: Player
 var _dialog: DialogBox
+var _sfx: AudioStreamPlayer3D
+var _dissolve_sfx: AudioStreamPlayer3D
 
 @onready var state_machine: StateMachine = $StateMachine
 @onready var interaction: InteractableComponent = $InteractableComponent
@@ -55,6 +63,8 @@ var _dialog: DialogBox
 @onready var lock_light: OmniLight3D = $LockLight
 
 func _ready() -> void:
+	_sfx = _make_sfx_player("DoorSfx")
+	_dissolve_sfx = _make_sfx_player("DissolveSfx")
 	_prepare_barrier()
 	if dissolve_material:
 		_dissolve = dissolve_material.duplicate() as ShaderMaterial
@@ -76,6 +86,7 @@ func was_opened() -> bool:
 	return not persistent_id.is_empty() and GameState.has_flag(persistent_id)
 
 func deny() -> void:
+	_play_player(_sfx, sound_deny)
 	denied.emit()
 	if not locked_text.is_empty():
 		_get_dialog().say(locked_text, _last_interactor)
@@ -97,6 +108,7 @@ func begin_insert() -> void:
 	key_visual.visible = true
 	key_visual.position = key_start_position
 	key_visual.basis = KEY_LAY_BASIS
+	_play_player(_sfx, sound_insert)
 	unlock_started.emit()
 
 func update_insert(progress: float) -> void:
@@ -109,6 +121,7 @@ func update_insert(progress: float) -> void:
 
 func begin_dissolve() -> void:
 	key_visual.visible = false
+	_play_player(_dissolve_sfx, sound_dissolve)
 	var motes: GPUParticles3D = get_node_or_null("DissolveMotes") as GPUParticles3D
 	if motes:
 		motes.restart()
@@ -171,3 +184,24 @@ func _on_interacted(interactor: Node3D) -> void:
 	if interactor is Player:
 		_last_interactor = interactor as Player
 		(state_machine.current_state as RedKeyDoorState).interact()
+
+
+func _make_sfx_player(node_name: String) -> AudioStreamPlayer3D:
+	var player := AudioStreamPlayer3D.new()
+	player.name = node_name
+	player.bus = &"SFX"
+	player.unit_size = 26.0
+	player.attenuation_filter_cutoff_hz = 20500.0
+	player.attenuation_filter_db = 0.0
+	player.volume_db = sound_volume_db
+	player.position = Vector3(0.0, 1.5, 0.0)
+	add_child(player)
+	return player
+
+
+func _play_player(player: AudioStreamPlayer3D, stream: AudioStream) -> void:
+	if player == null or stream == null:
+		return
+	player.stream = stream
+	player.volume_db = sound_volume_db
+	player.play()

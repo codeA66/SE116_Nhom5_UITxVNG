@@ -71,12 +71,12 @@ extends Resource
 
 @export_group("Âm thanh")
 ## Để trống = chưa có file
-@export var sound_open: AudioStream
-@export var sound_close: AudioStream
+@export var sound_open: AudioStream = preload("res://assets/audio/sfx/system/ui_overlay/ui_inventory_open.ogg")
+@export var sound_close: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_cancel_back.ogg")
 ## Tiếng lách cách khi chữ hiện
-@export var sound_blip: AudioStream
+@export var sound_blip: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_dialog_blip.ogg")
 ## Cứ bấy nhiêu chữ thì kêu một lần (không kêu mỗi chữ cho đỡ ồn)
 @export_range(1, 20, 1) var blip_interval: int = 3
-@export var sound_advance: AudioStream
-@export var sound_choice_move: AudioStream
-@export var sound_choice_confirm: AudioStream
+@export var sound_advance: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_tab_switch.ogg")
+@export var sound_choice_move: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_hover.ogg")
+@export var sound_choice_confirm: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_click_confirm.ogg")

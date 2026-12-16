@@ -15,6 +15,7 @@ const SFX_HOVER: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui
 const SFX_CONFIRM: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_click_confirm.ogg")
 const SFX_BACK: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_cancel_back.ogg")
 const SFX_TAB: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_tab_switch.ogg")
+const SFX_OPTION: AudioStream = preload("res://assets/audio/sfx/system/ui_settings/ui_choose_option.ogg")
 
 @export_group("Điều khiển")
 @export var pause_action: StringName = &"pause"
@@ -83,7 +84,7 @@ func _ready() -> void:
 	_tutorials.pressed.connect(_open_tutorials)
 	_to_title.pressed.connect(_select.bind(_to_title, _ask.bind("Về menu chính?", _go_to_title)))
 	_quit.pressed.connect(_select.bind(_quit, _ask.bind("Thoát game?", _quit_game)))
-	_settings_back.pressed.connect(_on_back_pressed)
+	_settings_back.pressed.connect(_on_settings_back_pressed)
 	_no.pressed.connect(_on_back_pressed)
 	_yes.pressed.connect(_on_confirm)
 	for btn: InkButton in _actions:
@@ -147,11 +148,12 @@ func _can_open() -> bool:
 ## Esc: ở màn con thì về danh sách, ở danh sách thì tiếp tục chơi. Đang chờ phím mới thì chỉ huỷ chờ
 func _go_back() -> void:
 	if _current_view == &"settings" and _panel.handle_cancel():
+		_play_ui(SFX_OPTION, 0.04)
 		return
 	if _current_view == &"list":
 		close()
 	else:
-		_play_ui(SFX_BACK)
+		_play_ui(SFX_OPTION if _current_view == &"settings" else SFX_BACK, 0.04 if _current_view == &"settings" else 0.0)
 		_show_view(&"list")
 
 
@@ -229,6 +231,11 @@ func _on_back_pressed() -> void:
 	_show_view(&"list")
 
 
+func _on_settings_back_pressed() -> void:
+	_play_ui(SFX_OPTION, 0.04)
+	_show_view(&"list")
+
+
 func _on_button_focused() -> void:
 	if is_open and Time.get_ticks_msec() >= _suppress_focus_until_ms:
 		_play_ui(SFX_HOVER, 0.06)
@@ -242,6 +249,8 @@ func _on_settings_sound(kind: StringName) -> void:
 			_play_ui(SFX_HOVER, 0.06)
 		&"page":
 			_play_ui(SFX_TAB, 0.05)
+		&"option":
+			_play_ui(SFX_OPTION, 0.04)
 		&"confirm":
 			_play_ui(SFX_CONFIRM, 0.04)
 

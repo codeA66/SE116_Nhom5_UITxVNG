@@ -24,6 +24,7 @@ var _player_inside: bool = false
 @onready var _trigger: Area3D = $Trigger
 @onready var _spawn: SpawnPoint = $Spawn
 @onready var _visual: ShrineVisual = visual if visual else get_node_or_null(^"WindShrineVisual") as ShrineVisual
+@onready var _activate_sound: AudioStreamPlayer3D = get_node_or_null(^"ActivateSound") as AudioStreamPlayer3D
 
 
 ## Nghe GameState chỉ khi đang ở trong cây (vào lại cây thì nối lại)
@@ -76,15 +77,25 @@ func is_active() -> bool:
 func play_revive() -> void:
 	if _visual:
 		_visual.play_revive()
+	_play_activate_sound()
 
 
 func _on_body_entered(body: Node3D) -> void:
 	if body is Player:
+		var was_active: bool = is_active()
 		if not _player_inside:
 			_player_inside = true
 			GameState.enter_charm_station()
 		GameState.set_checkpoint(_zone_path(), checkpoint_id)
+		if not was_active:
+			_play_activate_sound()
 		_restore(body)
+
+
+func _play_activate_sound() -> void:
+	if _activate_sound != null and _activate_sound.stream != null:
+		_activate_sound.pitch_scale = randf_range(0.97, 1.03)
+		_activate_sound.play()
 
 
 func _on_body_exited(body: Node3D) -> void:

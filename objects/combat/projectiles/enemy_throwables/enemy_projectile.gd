@@ -6,6 +6,7 @@ signal released_peel(projectile: EnemyProjectile)
 signal struck_player(projectile: EnemyProjectile)
 
 enum Phase { INACTIVE, FLIGHT, FALL, PEEL, BURST }
+const BANANA_REFLECT_SFX: AudioStream = preload("res://assets/audio/sfx/enemies/wildlife/banana_parry_reflect.ogg")
 @export var leaves_peel: bool = false
 @export var peel_lifetime: float = 15.0
 @export var tumble_speed: float = 14.0
@@ -29,6 +30,7 @@ var _reflected: bool = false
 var _return_target: WeakRef
 var _wind: BananaWindReceiver
 var _default_peel_lifetime: float
+var _reflect_sfx: AudioStreamPlayer3D
 @onready var visual: Node3D = $Visual
 @onready var peel_visual: Node3D = $PeelVisual
 @onready var _cast: ShapeCast3D = $Sweep
@@ -53,6 +55,14 @@ func _ready() -> void:
 		drop_collision.position = Vector3(0.0, -wind_catch_drop_height * 0.42, 0.0)
 		_wind.add_child(drop_collision)
 		add_child(_wind)
+		_reflect_sfx = AudioStreamPlayer3D.new()
+		_reflect_sfx.name = &"ReflectSound"
+		_reflect_sfx.stream = BANANA_REFLECT_SFX
+		_reflect_sfx.bus = &"SFX"
+		_reflect_sfx.unit_size = 26.0
+		_reflect_sfx.attenuation_filter_cutoff_hz = 20500.0
+		_reflect_sfx.attenuation_filter_db = 0.0
+		add_child(_reflect_sfx)
 	_peel_area.body_entered.connect(_stepped)
 	pool_released()
 
@@ -110,6 +120,9 @@ func reflect(_impulse: Vector3) -> void:
 	else:
 		_velocity = -_velocity * reflect_speed_multiplier
 	_wind.enabled = false; _wind.set_deferred(&"monitorable", false)
+	if _reflect_sfx != null:
+		_reflect_sfx.pitch_scale = randf_range(0.95, 1.06)
+		_reflect_sfx.play()
 	_burst.play(Color("8beaff"))
 
 func ignore_collision(body: CollisionObject3D) -> void:

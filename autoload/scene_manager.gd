@@ -138,7 +138,8 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 	if illustrated and not pack_pending and not prefetched:
 		request_error = ResourceLoader.load_threaded_request(zone_path, "PackedScene")
 	if illustrated:
-		_zone_music.suspend_for_loading()
+		if story == null:
+			_zone_music.suspend_for_loading()
 		await _loading_screen.present(zone_path, fade_duration, story, prefetch_done)
 	else:
 		await _fade.fade_out(fade_duration)
@@ -275,6 +276,12 @@ func acquire_boss_music(owner_id: int, fade_sec: float = 0.6) -> void:
 func release_boss_music(owner_id: int, fade_sec: float = 1.0) -> void:
 	if _zone_music != null:
 		_zone_music.release_boss_music(owner_id, fade_sec)
+
+
+## Phát một bản nhạc nền chung (dùng cho StoryIntro nối mượt sang Tutorial / Đền Trung Tâm).
+func play_zone_music_track(track: AudioStream, fade_sec: float = -1.0) -> void:
+	if _zone_music != null:
+		_zone_music.follow_track(track, fade_duration if fade_sec < 0.0 else fade_sec)
 
 
 ## Hồi sinh tại checkpoint gần nhất (kể cả khi đang ở khu khác); chưa có checkpoint thì về khu đầu game

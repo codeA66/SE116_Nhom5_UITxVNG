@@ -18,6 +18,9 @@ shape = SubResource("BoxShape3D_area")
 [node name="Sound" type="AudioStreamPlayer3D" parent="."]
 position = Vector3(0, 0.9, 0)
 stream = ExtResource("4_sound")
+unit_size = 26.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0
 bus = &"SFX"
 [node name="WindBlastVfx" parent="." instance=ExtResource("2_vfx")]
 [node name="MagmaSelector" parent="." node_paths=PackedStringArray("blast", "volume") instance=ExtResource("3_selector")]

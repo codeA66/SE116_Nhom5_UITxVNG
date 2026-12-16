@@ -138,7 +138,7 @@ func _show_category(index: int) -> void:
 		if not _turn or not _turn.is_running():
 			_reset_motion()
 		return
-	sound_requested.emit(&"move")
+	sound_requested.emit(&"page")
 	if _turn:
 		_turn.kill()
 	if _stroke:
@@ -240,6 +240,11 @@ func _add_row(page: VBoxContainer, row: SettingRow, row_title: String, row_descr
 	page.add_child(row)
 	row.setup(row_title, row_description, panel_style)
 	row.focused.connect(_on_row_focused)
+	row.activated.connect(_on_row_activated)
+
+
+func _on_row_activated(_row: SettingRow) -> void:
+	sound_requested.emit(&"option")
 
 
 func _on_row_focused(row: SettingRow) -> void:
@@ -286,7 +291,7 @@ func _on_listening_changed(row: KeybindRow, listening: bool) -> void:
 		if _listening and _listening != row:
 			_listening.stop_listening()
 		_listening = row
-		sound_requested.emit(&"confirm")
+		sound_requested.emit(&"option")
 	elif _listening == row:
 		_listening = null
 
@@ -300,4 +305,4 @@ func _on_reset_bindings() -> void:
 	if _listening:
 		_listening.stop_listening()
 	Settings.reset_bindings()
-	sound_requested.emit(&"confirm")
+	sound_requested.emit(&"option")

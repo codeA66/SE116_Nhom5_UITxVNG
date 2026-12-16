@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://objects/core/spawn_point/spawn_point.gd" id="2_spawn"]
 
 [ext_resource type="PackedScene" path="res://objects/core/checkpoint/wind_shrine_visual.tscn" id="3_visual"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/portals_shrines/checkpoint_activate.ogg" id="10_activate_sfx"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_trigger"]
 radius = 1.4
@@ -27,3 +28,11 @@ shape = SubResource("SphereShape3D_trigger")
 script = ExtResource("2_spawn")
 
 [node name="SpiritSummon" parent="." instance=ExtResource("9_summon")]
+
+[node name="ActivateSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+stream = ExtResource("10_activate_sfx")
+unit_size = 26.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0
+bus = &"SFX"

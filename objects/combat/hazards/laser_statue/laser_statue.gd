@@ -25,6 +25,7 @@ enum BeamMode { OFF, AIM, LOCK, FIRE }
 const DAMAGE_HEIGHT: float = 2.0
 ## Đường cảnh báo / vệt cháy nằm sát trên mặt đất (tránh z-fighting)
 const GROUND_OFFSET: float = 0.03
+const FIRE_SFX: AudioStream = preload("res://assets/audio/sfx/system/world/hazards/laser_statue_fire.ogg")
 
 @export var data: LaserStatueData
 ## Cờ GameState lưu tượng đã vỡ (vào lại map không hồi); trống = mỗi lần vào map đều còn
@@ -57,6 +58,7 @@ var _damage_box: BoxShape3D
 var _trail_tween: Tween
 var _flash_meshes: Array[GeometryInstance3D] = []
 var _flash_tween: Tween
+var _fire_sfx: AudioStreamPlayer3D
 
 @onready var state_machine: StateMachine = $StateMachine
 @onready var _eye: Marker3D = $Eye
@@ -115,6 +117,16 @@ func _ready() -> void:
 		_flash_meshes.append(node as GeometryInstance3D)
 	hurtbox.hurt.connect(_on_hurt)
 	health.died.connect(_on_died)
+	_fire_sfx = AudioStreamPlayer3D.new()
+	_fire_sfx.name = &"FireSound"
+	_fire_sfx.stream = FIRE_SFX
+	_fire_sfx.bus = &"SFX"
+	_fire_sfx.unit_size = 24.0
+	_fire_sfx.max_distance = 40.0
+	_fire_sfx.attenuation_filter_cutoff_hz = 20500.0
+	_fire_sfx.attenuation_filter_db = 0.0
+	add_child(_fire_sfx)
+	fired.connect(_on_fired_sfx)
 	set_physics_process(false)
 	if not persistent_id.is_empty() and GameState.has_flag(persistent_id):
 		# Đã vỡ từ trước: vào thẳng trạng thái vỡ. Hoãn tới sau khi FSM vào state đầu (FSM chờ owner.ready)
@@ -123,6 +135,12 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	state_machine.physics_update(delta)
+
+
+func _on_fired_sfx(_from: Vector3, _to: Vector3) -> void:
+	if _fire_sfx != null:
+		_fire_sfx.pitch_scale = randf_range(0.95, 1.05)
+		_fire_sfx.play()
 
 
 # ---------- Mục tiêu ----------

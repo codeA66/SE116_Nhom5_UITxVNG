@@ -450,6 +450,9 @@ state_events = Dictionary[StringName, StringName]({
 &"Dash": &"roll",
 &"Dead": &"death"
 })
+unit_size = 28.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0
 
 [node name="ShaderWarmupRequirements" type="Node" parent="."]
 

@@ -1,6 +1,7 @@
 class_name GardenSwitch
 extends StaticBody3D
 signal activated
+const PRESS_SFX: AudioStream = preload("res://assets/audio/sfx/system/world/interactables/pressure_plate_press.ogg")
 @export var interaction: InteractableComponent
 @export var glow: MeshInstance3D
 @export var appearance_halo: MeshInstance3D
@@ -10,9 +11,18 @@ var _light: OmniLight3D
 var _meshes: Array[Node3D] = []
 var _scales: Array[Vector3] = []
 var _pop_tween: Tween
+var _sfx: AudioStreamPlayer3D
 var active: bool = false
 
 func _ready() -> void:
+	_sfx = AudioStreamPlayer3D.new()
+	_sfx.name = &"PressSound"
+	_sfx.stream = PRESS_SFX
+	_sfx.bus = &"SFX"
+	_sfx.unit_size = 24.0
+	_sfx.attenuation_filter_cutoff_hz = 20500.0
+	_sfx.attenuation_filter_db = 0.0
+	add_child(_sfx)
 	for child: Node in get_children():
 		if child is MeshInstance3D:
 			_meshes.append(child as Node3D); _scales.append((child as Node3D).scale)
@@ -43,4 +53,7 @@ func _press(_actor: Node3D) -> void:
 	material.albedo_color = active_color; material.emission_enabled = true; material.emission = active_color
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.emission_energy_multiplier = 0.3; _light.show()
+	if _sfx != null:
+		_sfx.pitch_scale = randf_range(0.95, 1.05)
+		_sfx.play()
 	GardenCombatEffects.pulse(get_parent(),global_position+Vector3.UP*0.1,0.8,active_color); activated.emit()

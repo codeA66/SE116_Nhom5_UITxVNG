@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://components/combat/health/health_component.gd" id="2_health"]
 [ext_resource type="Script" path="res://components/combat/hurtbox/hurtbox_component.gd" id="3_hurtbox"]
 [ext_resource type="Script" path="res://components/elements/wind/wind_receiver/wind_receiver_component.gd" id="4_receiver"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/interactables/barrel_energy_break_01.ogg" id="5_break_sfx"]
 
 [sub_resource type="StandardMaterial3D" id="FlashMat"]
 transparency = 1
@@ -192,10 +193,20 @@ process_material = SubResource("HitDustProcess")
 draw_pass_1 = SubResource("DustMesh")
 
 [node name="HitSound" type="AudioStreamPlayer3D" parent="."]
+unit_size = 24.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0
 bus = &"SFX"
 
 [node name="BreakSound" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("5_break_sfx")
+unit_size = 24.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0
 bus = &"SFX"
 
 [node name="RebuildSound" type="AudioStreamPlayer3D" parent="."]
+unit_size = 24.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0
 bus = &"SFX"

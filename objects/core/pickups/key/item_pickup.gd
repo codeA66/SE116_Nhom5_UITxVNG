@@ -14,6 +14,8 @@ extends Pickup
 @export var tutorial: TutorialData
 ## Cỡ biểu tượng vật phẩm lơ lửng (m)
 @export var icon_size: float = 0.7
+## Tên sự kiện âm thanh phát qua Player khi nhặt vật phẩm
+@export var pickup_sfx_action: StringName = &"pickup_charm"
 
 
 func _build_visual(visual_root: Node3D) -> void:
@@ -41,7 +43,9 @@ func _can_be_picked_by(interactor: Node3D) -> bool:
 	return interactor is Player
 
 
-func _give_to(_interactor: Node3D) -> void:
+func _give_to(interactor: Node3D) -> void:
 	GameState.add_item(item, amount)
+	if interactor is Player and not pickup_sfx_action.is_empty():
+		(interactor as Player).play_action_sfx(pickup_sfx_action, 0.0, 0.0, 0.0, false)
 	if tutorial:
 		GameState.unlock_tutorial(tutorial)

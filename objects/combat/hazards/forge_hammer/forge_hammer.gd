@@ -10,6 +10,8 @@ signal raised
 
 enum Phase { REST, WARNING, SLAM, HOLD, RISE }
 
+const SLAM_SFX: AudioStream = preload("res://assets/audio/sfx/system/world/hazards/forge_hammer_slam.ogg")
+
 @export_group("Nhịp")
 ## Trễ trước lượt đầu (giây): lệch pha giữa các búa
 @export_range(0.0, 10.0, 0.05) var start_delay: float = 0.0
@@ -44,6 +46,7 @@ enum Phase { REST, WARNING, SLAM, HOLD, RISE }
 var phase: Phase = Phase.REST
 
 var _tween: Tween
+var _slam_sfx: AudioStreamPlayer3D
 
 @onready var _timer: Timer = $PhaseTimer
 @onready var _indicator: AoeCircleIndicator = $Indicator
@@ -56,6 +59,15 @@ var _tween: Tween
 
 func _ready() -> void:
 	_apply_shape()
+	_slam_sfx = AudioStreamPlayer3D.new()
+	_slam_sfx.name = &"SlamSound"
+	_slam_sfx.stream = SLAM_SFX
+	_slam_sfx.bus = &"SFX"
+	_slam_sfx.unit_size = 18.0
+	_slam_sfx.max_distance = 34.0
+	_slam_sfx.attenuation_filter_cutoff_hz = 20500.0
+	_slam_sfx.attenuation_filter_db = 0.0
+	add_child(_slam_sfx)
 	_damage_area.damage = damage
 	_damage_area.knockback = knockback
 	_damage_shape.disabled = true
@@ -109,6 +121,9 @@ func _enter(next: Phase) -> void:
 			_rect_indicator.hide_indicator()
 			# set_deferred: đổi shape trong callback vật lý phải hoãn tới cuối frame
 			_damage_shape.set_deferred(&"disabled", false)
+			if _slam_sfx != null:
+				_slam_sfx.pitch_scale = randf_range(0.94, 1.06)
+				_slam_sfx.play()
 			ScreenShake.add_trauma_at(shake_trauma, global_position, shake_full_radius, shake_max_radius)
 			slammed.emit()
 			get_tree().create_timer(impact_time, false, true).timeout.connect(_end_impact)

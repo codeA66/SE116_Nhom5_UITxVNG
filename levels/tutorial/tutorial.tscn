@@ -48,6 +48,7 @@
 [ext_resource type="Resource" path="res://resources/player/currency/soul_jade.tres" id="95_currency"]
 [ext_resource type="Script" uid="uid://j74iydu2a0vu" path="res://resources/tutorials/tutorial_data.gd" id="98_tutdata"]
 [ext_resource type="Resource" path="res://levels/tutorial/course/hints/hud_explainer/jade_ready.tres" id="97_jadeready"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/menu_intro/intro_tutorial_theme.ogg" id="99_intro_music"]
 
 [sub_resource type="StandardMaterial3D" id="s1"]
 albedo_color = Color(0.2, 0.25, 0.17, 1)
@@ -215,6 +216,7 @@ size = Vector3(2.4, 3, 1.2)
 
 [node name="Tutorial" type="Node3D"]
 script = ExtResource("2_r")
+background_music = ExtResource("99_intro_music")
 
 [node name="Lighting" parent="." instance=ExtResource("3_r")]
 

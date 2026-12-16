@@ -7,6 +7,8 @@ extends Area3D
 signal activated
 signal deactivated
 
+const PRESS_SFX: AudioStream = preload("res://assets/audio/sfx/system/world/interactables/pressure_plate_press.ogg")
+
 ## Đá cách tâm ổ (theo phương ngang) không quá bấy nhiêu mét thì bị bắt
 @export_range(0.05, 2.0, 0.05) var catch_radius: float = 0.35
 @export var lit_color: Color = Color(0.45, 0.95, 1.0)
@@ -25,11 +27,20 @@ var _occupants: Array[Node3D] = []
 var _settled_stones: Array[WindBoulder] = []
 var _pressure_material: StandardMaterial3D
 var _flash: Tween
+var _sfx: AudioStreamPlayer3D
 
 @onready var _glow: MeshInstance3D = $Glow
 
 
 func _ready() -> void:
+	_sfx = AudioStreamPlayer3D.new()
+	_sfx.name = &"PressSound"
+	_sfx.stream = PRESS_SFX
+	_sfx.bus = &"SFX"
+	_sfx.unit_size = 24.0
+	_sfx.attenuation_filter_cutoff_hz = 20500.0
+	_sfx.attenuation_filter_db = 0.0
+	add_child(_sfx)
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	_glow.visible = false
@@ -73,6 +84,7 @@ func _catch(boulder: WindBoulder) -> void:
 	set_physics_process(false)
 	set_deferred(&"monitoring", false)
 	_glow.visible = true
+	_play_press_sfx()
 	activated.emit()
 
 
@@ -133,9 +145,16 @@ func _refresh_pressure() -> void:
 	_active = pressed
 	_show_pressure(pressed)
 	if pressed:
+		_play_press_sfx()
 		activated.emit()
 	else:
 		deactivated.emit()
+
+
+func _play_press_sfx() -> void:
+	if _sfx != null:
+		_sfx.pitch_scale = randf_range(0.95, 1.05)
+		_sfx.play()
 
 
 func _settle_pressure_stone(boulder: WindBoulder, feet: Vector3) -> void:

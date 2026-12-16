@@ -1,11 +1,24 @@
-[gd_resource type="Resource" script_class="DialogueStyle" format=3]
+[gd_resource type="Resource" script_class="DialogueStyle" format=3 uid="uid://lippahouhxua"]
 
-[ext_resource type="Script" path="res://ui/dialogue/dialogue_style.gd" id="style"]
+[ext_resource type="Resource" path="res://resources/ui/skins/ink_night.tres" id="2_yr55q"]
+[ext_resource type="Script" uid="uid://bfmknib33fmyc" path="res://ui/dialogue/dialogue_style.gd" id="style"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_overlay/ui_inventory_open.ogg" id="3_open"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_cancel_back.ogg" id="4_close"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_dialog_blip.ogg" id="5_blip"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_tab_switch.ogg" id="6_advance"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_hover.ogg" id="7_choice_move"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_click_confirm.ogg" id="8_choice_confirm"]
 
 [resource]
 script = ExtResource("style")
+bottom_margin = 48.0
 chars_per_second = 35.0
 punctuation_pause = 0.2
 open_time = 0.3
 close_time = 0.22
-bottom_margin = 48.0
+sound_open = ExtResource("3_open")
+sound_close = ExtResource("4_close")
+sound_blip = ExtResource("5_blip")
+sound_advance = ExtResource("6_advance")
+sound_choice_move = ExtResource("7_choice_move")
+sound_choice_confirm = ExtResource("8_choice_confirm")

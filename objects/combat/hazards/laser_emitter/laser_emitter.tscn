@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://components/combat/damage_area/damage_area.gd" id="3_damage"]
 [ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/laser_statue/laser_statue.glb" id="4_statue"]
 [ext_resource type="PackedScene" path="res://assets/vfx/shared/laser/laser_vfx.tscn" id="5_vfx"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/hazards/laser_statue_fire.ogg" id="6_laser_sfx"]
 
 [sub_resource type="Resource" id="DefaultTiming"]
 script = ExtResource("2_timing")
@@ -53,6 +54,11 @@ shape = SubResource("DamageShape")
 one_shot = true
 
 [node name="OnSound" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("6_laser_sfx")
+unit_size = 22.0
+max_distance = 36.0
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = 0.0
 bus = &"SFX"
 
 [connection signal="vfx_phase_changed" from="." to="Muzzle/LaserVfx" method="apply_phase"]
