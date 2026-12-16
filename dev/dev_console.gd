@@ -18,6 +18,7 @@ var cheats: Array[DevCheat] = []
 
 var _menu: DevMenu
 var _paused_by_menu: bool = false
+var _bestiary_preview_active: bool = false
 
 
 func _ready() -> void:
@@ -30,6 +31,12 @@ func _ready() -> void:
 	add_child(_menu)
 	_menu.setup(self)
 	SceneManager.zone_ready.connect(_on_zone_ready)
+
+
+func _input(event: InputEvent) -> void:
+	# Nhường phím Tab cho túi đồ sau khi đóng bảng Dev và bỏ tạm dừng.
+	if _paused_by_menu and event.is_action_pressed(&"inventory"):
+		close_menu()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -45,6 +52,7 @@ func open_menu() -> void:
 	# Menu tạm dừng (Esc) đang mở thì không chồng bảng dev lên
 	if get_tree().paused:
 		return
+	_bestiary_preview_active = true
 	get_tree().paused = true
 	_paused_by_menu = true
 	_menu.open()
@@ -55,6 +63,11 @@ func close_menu() -> void:
 	if _paused_by_menu:
 		_paused_by_menu = false
 		get_tree().paused = false
+
+
+## Chỉ cho giao diện xem truyện trong phiên debug, không đổi tiến trình.
+func is_bestiary_preview_active() -> bool:
+	return _bestiary_preview_active
 
 
 func set_enabled(cheat: DevCheat, on: bool) -> void:

@@ -19,11 +19,14 @@ var region: BestiaryRegion
 var kills: int = 0
 var is_new: bool = false
 
+var _revealed: bool = false
 
-func setup(data: BestiaryEntryData, owner_region: BestiaryRegion, kill_count: int, unseen: bool) -> void:
+
+func setup(data: BestiaryEntryData, owner_region: BestiaryRegion, kill_count: int, unseen: bool, preview: bool) -> void:
 	entry = data
 	region = owner_region
 	kills = kill_count
+	_revealed = preview or kills > 0
 	is_new = unseen and kill_count > 0
 	queue_redraw()
 
@@ -41,7 +44,7 @@ func get_detail() -> DetailEntry:
 	var place: String = tr(region.display_name) if region else ""
 	detail.subtitle = "%s  ·  %s" % [tr(entry.get_category_name()), place] if not place.is_empty() else tr(entry.get_category_name())
 	detail.art_texture = entry.portrait
-	if kills <= 0:
+	if not _revealed:
 		detail.title = UNKNOWN_NAME
 		# Ảnh nhân màu đen = bóng mực, không lộ màu loài chưa gặp
 		detail.accent = Color(0.0, 0.0, 0.0, silhouette_alpha)
@@ -68,7 +71,7 @@ func _draw_content(rect: Rect2) -> void:
 	if selection_amount > 0.0:
 		style.draw_ink_ring(self, center, radius * lerpf(1.13, 1.0, selection_amount), Color(pen, selection_amount))
 	var extent: float = side * style.icon_ratio * lerpf(1.0, style.focus_scale, selection_amount)
-	if kills <= 0:
+	if not _revealed:
 		_draw_locked(center, radius, extent)
 	elif entry.portrait:
 		_draw_emblem(entry.portrait, center, extent, Color.WHITE, entry.display_name)
