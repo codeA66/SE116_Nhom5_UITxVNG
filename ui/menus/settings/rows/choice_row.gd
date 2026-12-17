@@ -16,7 +16,8 @@ func _init(setting_key: StringName, choices: Dictionary) -> void:
 
 func refresh() -> void:
 	var value: Variant = Settings.get_value(key)
-	_button.text = "‹  %s  ›" % str(options.get(value, value)) if options.size() > 1 else str(options.get(value, value))
+	var label: String = tr(str(options.get(value, value)))
+	_button.text = "‹  %s  ›" % label if options.size() > 1 else label
 
 
 func _build_control() -> Control:

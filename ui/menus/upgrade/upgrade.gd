@@ -134,17 +134,16 @@ func _ready() -> void:
 	GameState.upgrade_changed.connect(_on_upgrade_changed)
 	GameState.progress_replaced.connect(_refresh)
 	Settings.bindings_changed.connect(_refresh_hints)
-	# Chạm màn / dùng lại bàn phím lúc đang mở: đổi gợi ý phím sang gợi ý chạm và ngược lại
+	# Chạm màn / tay cầm / bàn phím lúc đang mở: đổi gợi ý phím tương ứng
 	TouchControls.mode_changed.connect(_refresh_hints.unbind(1))
+	GamepadControls.mode_changed.connect(_refresh_hints.unbind(1))
 	set_process_input(false)
 	# Chỉ chạy _process khi vòng ngọc đang đầy hoặc đang rút về
 	set_process(false)
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
-		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause")):
+	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		close()
 	elif event.is_action(hold_action) and not event.is_echo():
@@ -159,6 +158,8 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"move_back"):
 		get_viewport().set_input_as_handled()
 		_step_selection(1)
+	elif event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
@@ -569,8 +570,11 @@ func _refresh_hints() -> void:
 
 
 func _key_hints(hold_key: String) -> Array[PackedStringArray]:
+	var move_hint: String = "%s / %s" % [_key_label(&"move_forward"), _key_label(&"move_back")]
+	if GamepadControls.is_gamepad_mode():
+		move_hint = "LS / D-Pad" if GamepadControls.is_dpad_movement_enabled() else "LS"
 	return [
-		PackedStringArray(["", "%s / %s" % [_key_label(&"move_forward"), _key_label(&"move_back")], tr("Chọn")]),
+		PackedStringArray(["", move_hint, tr("Chọn")]),
 		PackedStringArray([tr("Giữ"), hold_key, tr("Luyện")]),
 		PackedStringArray(["", _key_label(&"ui_cancel"), tr("Rời đi")]),
 	]
@@ -613,12 +617,23 @@ func _footer_label() -> Label:
 
 
 func _key_label(action: StringName) -> String:
+	if GamepadControls.is_gamepad_mode() and action == &"ui_cancel":
+		return GamepadGlyphs.describe(_cancel_joy_event(), GamepadControls.get_controller_family())
+	var display: InputEvent = Settings.get_display_event(action)
+	if display != null:
+		return Settings.describe_event(display)
 	if not InputMap.has_action(action):
 		return "?"
 	for event: InputEvent in InputMap.action_get_events(action):
 		if event is InputEventKey or event is InputEventMouseButton:
 			return Settings.describe_event(event)
 	return "?"
+
+
+func _cancel_joy_event() -> InputEventJoypadButton:
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = GamepadControls.config.cancel_button
+	return ev
 
 
 func _select(data: UpgradeData) -> void:

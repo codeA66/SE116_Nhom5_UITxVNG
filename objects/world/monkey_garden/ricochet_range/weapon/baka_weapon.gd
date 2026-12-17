@@ -63,13 +63,22 @@ func set_active(value: bool) -> void:
 		_counters.hide()
 		_laser.visible = value
 	set_physics_process(value); set_process_input(value)
+func _get_aim_direction() -> Vector3:
+	if _player.is_gamepad_blocked_by_ui():
+		return Vector3.ZERO
+	var direction: Vector3 = _player.get_mouse_aim_direction()
+	# Cảm ứng / tay cầm: không dùng vị trí chuột làm điểm ngắm
+	if _camera_active and not TouchControls.is_touch_mode() and not GamepadControls.is_gamepad_mode():
+		var mouse: Vector2 = _player.get_viewport().get_mouse_position()
+		var at: Variant = Plane(Vector3.UP, _player.global_position.y).intersects_ray(_camera.project_ray_origin(mouse), _camera.project_ray_normal(mouse))
+		if at != null:
+			direction = ((at as Vector3) - _player.global_position).normalized()
+	return direction
+
+
 func _physics_process(delta: float) -> void:
 	_shot_left = maxf(_shot_left-delta,0.0)
-	var direction: Vector3 = _player.get_mouse_aim_direction()
-	# Cảm ứng: chuột giả nằm dưới ngón tay (có khi ở cần điều khiển), không dùng làm điểm ngắm
-	if _camera_active and not TouchControls.is_touch_mode():
-		var mouse: Vector2=_player.get_viewport().get_mouse_position(); var at: Variant=Plane(Vector3.UP,_player.global_position.y).intersects_ray(_camera.project_ray_origin(mouse),_camera.project_ray_normal(mouse))
-		if at!=null: direction=((at as Vector3)-_player.global_position).normalized()
+	var direction: Vector3 = _get_aim_direction()
 	if not direction.is_zero_approx():
 		_player.face_direction(direction,delta)
 	var origin: Vector3=_hold.muzzle.global_position
@@ -89,13 +98,10 @@ func _physics_process(delta: float) -> void:
 	if arrived:
 		_counters.position = _camera.unproject_position(arena.to_global(Vector3(0, 2.7, -13))) - Vector2(0, 46)
 func _input(event: InputEvent) -> void:
-	if not _active or not _player.controls_enabled or not event.is_action_pressed("attack") or _shot_left > 0: return
+	if not _active or not _player.controls_enabled or _player.is_gamepad_blocked_by_ui() or not event.is_action_pressed("attack") or _shot_left > 0: return
 	var carry: CarryComponent = _player.get_node_or_null("CarryComponent") as CarryComponent
 	if carry != null and carry.held_item != null: return
-	var toward: Vector3 = _player.get_mouse_aim_direction()
-	if _camera_active and not TouchControls.is_touch_mode():
-		var point: Variant=Plane(Vector3.UP,_player.global_position.y).intersects_ray(_camera.project_ray_origin(_player.get_viewport().get_mouse_position()),_camera.project_ray_normal(_player.get_viewport().get_mouse_position()))
-		if point!=null: toward=((point as Vector3)-_player.global_position).normalized()
+	var toward: Vector3 = _get_aim_direction()
 	if toward.is_zero_approx(): toward = _player.get_facing_direction()
 	_player.face_instantly(toward)
 	if arena.fire(_hold.muzzle.global_position,toward):

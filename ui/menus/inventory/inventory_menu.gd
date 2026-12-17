@@ -103,8 +103,10 @@ func _ready() -> void:
 	_detail.configure(style)
 	_footer.add_theme_constant_override(&"separation", style.footer_gap)
 	_refresh_footer()
-	# Chạm màn / dùng lại bàn phím lúc túi đang mở: đổi chân màn giữa gợi ý phím và gợi ý chạm (có nút Đóng)
+	# Chạm màn / tay cầm / bàn phím lúc túi đang mở: đổi chân màn và detail theo thiết bị đang dùng
 	TouchControls.mode_changed.connect(_on_input_mode)
+	GamepadControls.mode_changed.connect(_on_input_mode)
+	Settings.bindings_changed.connect(_refresh_footer)
 	_action_row.gui_input.connect(_on_touch_action)
 	
 	_setup_pages_in_holder(_tab_page_holder, _tab_pages)

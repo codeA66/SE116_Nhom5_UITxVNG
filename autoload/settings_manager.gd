@@ -20,6 +20,7 @@ const AUDIO_BUSES: Dictionary[StringName, StringName] = {
 const SECTIONS: Dictionary[StringName, String] = {
 	&"master_volume": "audio", &"music_volume": "audio", &"sfx_volume": "audio",
 	&"fullscreen": "display", &"vsync": "display", &"screen_shake": "display",
+	&"gamepad_aim_mode": "gamepad", &"gamepad_dpad_move": "gamepad", &"gamepad_rumble": "gamepad",
 	&"locale": "language",
 }
 const CONTROLS_SECTION := "controls"
@@ -36,7 +37,12 @@ var _suspended_mouse: Dictionary[StringName, Array] = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	var tracked_actions: Dictionary[StringName, bool] = {}
 	for action: StringName in DEFAULTS.rebindable_actions:
+		tracked_actions[action] = true
+	for action: StringName in DEFAULTS.gamepad_rebindable_actions:
+		tracked_actions[action] = true
+	for action: StringName in tracked_actions:
 		if InputMap.has_action(action):
 			_default_events[action] = InputMap.action_get_events(action).duplicate()
 	load_settings()
@@ -97,6 +103,9 @@ func save_settings() -> void:
 	for action: StringName in _default_events:
 		var saved: Array = []
 		for event: InputEvent in InputMap.action_get_events(action) + _suspended_mouse.get(action, []):
+			# Nút D-Pad động thuộc setting gamepad_dpad_move, không ghi chung vào controls
+			if GamepadControls.is_dpad_move_event(action, event):
+				continue
 			var data := _event_to_dict(event)
 			if not data.is_empty():
 				saved.append(data)
@@ -141,15 +150,34 @@ func get_primary_event(action: StringName) -> InputEvent:
 	return null
 
 
+## Nút tay cầm chính của action; null nếu không có binding tay cầm
+func get_primary_gamepad_event(action: StringName) -> InputEvent:
+	if not InputMap.has_action(action):
+		return null
+	for event: InputEvent in InputMap.action_get_events(action):
+		if _is_joypad_event(event):
+			return event
+	return null
+
+
+## Event ưu tiên hiển thị theo thiết bị người chơi đang cầm
+func get_display_event(action: StringName) -> InputEvent:
+	if GamepadControls.is_gamepad_mode():
+		var joy := get_primary_gamepad_event(action)
+		if joy != null:
+			return joy
+	return get_primary_event(action)
+
+
 ## Đặt phím chính mới cho action. Phím đã thuộc action khác thì hai action đổi phím cho nhau.
 ## Trả về action bị đổi theo (để giao diện báo), &"" nếu không trùng
 func rebind(action: StringName, event: InputEvent) -> StringName:
 	var clean := _clean_event(event)
-	if clean == null or not _default_events.has(action):
+	if clean == null or not DEFAULTS.rebindable_actions.has(action):
 		return &""
 	var old_primary := get_primary_event(action)
 	var swapped := &""
-	for other: StringName in _default_events:
+	for other: StringName in DEFAULTS.rebindable_actions:
 		if other == action:
 			continue
 		for existing: InputEvent in InputMap.action_get_events(other):
@@ -164,14 +192,77 @@ func rebind(action: StringName, event: InputEvent) -> StringName:
 	return swapped
 
 
+## Đặt nút tay cầm mới cho action (chỉ swap trong nhóm nút tay cầm, không đụng phím bàn phím/chuột)
+func rebind_gamepad(action: StringName, event: InputEvent) -> StringName:
+	var clean := _clean_gamepad_event(event)
+	if clean == null or not DEFAULTS.gamepad_rebindable_actions.has(action):
+		return &""
+	var old_primary := get_primary_gamepad_event(action)
+	var swapped := &""
+	for other: StringName in DEFAULTS.gamepad_rebindable_actions:
+		if other == action:
+			continue
+		for existing: InputEvent in InputMap.action_get_events(other):
+			if _same_gamepad_input(existing, clean):
+				InputMap.action_erase_event(other, existing)
+				if old_primary:
+					InputMap.action_add_event(other, old_primary.duplicate())
+				swapped = other
+	_replace_primary_gamepad(action, clean)
+	save_settings()
+	bindings_changed.emit()
+	return swapped
+
+
+## Khôi phục phím bàn phím/chuột mặc định (giữ nguyên nút tay cầm người chơi đã đổi)
 func reset_bindings() -> void:
-	_restore_default_bindings()
+	for action: StringName in DEFAULTS.rebindable_actions:
+		if not _default_events.has(action):
+			continue
+		var kept_joy: Array[InputEvent] = []
+		for event: InputEvent in InputMap.action_get_events(action):
+			if _is_joypad_event(event):
+				kept_joy.append(event)
+		InputMap.action_erase_events(action)
+		for event: InputEvent in _default_events[action]:
+			if not _is_joypad_event(event):
+				InputMap.action_add_event(action, event.duplicate())
+		for joy: InputEvent in kept_joy:
+			InputMap.action_add_event(action, joy)
+	if not _suspended_mouse.is_empty():
+		var actions: Array[StringName] = []
+		actions.assign(_suspended_mouse.keys())
+		_suspended_mouse.clear()
+		suspend_mouse_buttons(actions)
+	if current.gamepad_dpad_move:
+		GamepadControls.set_dpad_movement(true)
 	save_settings()
 	bindings_changed.emit()
 
 
-## Tên phím ngắn gọn để hiện (W, Space, Chuột trái...)
+## Khôi phục nút tay cầm mặc định (giữ nguyên phím bàn phím/chuột)
+func reset_gamepad_bindings() -> void:
+	for action: StringName in DEFAULTS.gamepad_rebindable_actions:
+		if not _default_events.has(action):
+			continue
+		var kept_desktop: Array[InputEvent] = []
+		for event: InputEvent in InputMap.action_get_events(action):
+			if not _is_joypad_event(event):
+				kept_desktop.append(event)
+		InputMap.action_erase_events(action)
+		for desktop: InputEvent in kept_desktop:
+			InputMap.action_add_event(action, desktop)
+		for event: InputEvent in _default_events[action]:
+			if _is_joypad_event(event):
+				InputMap.action_add_event(action, event.duplicate())
+	save_settings()
+	bindings_changed.emit()
+
+
+## Tên phím / nút ngắn gọn để hiện (W, Space, Chuột trái, A, LB...)
 func describe_event(event: InputEvent) -> String:
+	if event == null:
+		return "?"
 	var key := event as InputEventKey
 	if key:
 		var code := key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
@@ -186,6 +277,8 @@ func describe_event(event: InputEvent) -> String:
 			MOUSE_BUTTON_MIDDLE:
 				return tr("Chuột giữa")
 		return tr("Chuột %d") % mouse.button_index
+	if _is_joypad_event(event):
+		return GamepadGlyphs.describe(event, GamepadControls.get_controller_family())
 	return "?"
 
 
@@ -202,6 +295,12 @@ func _apply(key: StringName) -> void:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if current.vsync else DisplayServer.VSYNC_DISABLED)
 	elif key == &"screen_shake":
 		ScreenShake.strength = current.screen_shake
+	elif key == &"gamepad_aim_mode":
+		GamepadControls.set_aim_mode(current.gamepad_aim_mode)
+	elif key == &"gamepad_dpad_move":
+		GamepadControls.set_dpad_movement(current.gamepad_dpad_move)
+	elif key == &"gamepad_rumble":
+		GamepadControls.set_rumble_strength(current.gamepad_rumble)
 	elif key == &"locale":
 		TranslationServer.set_locale(current.locale)
 		if OS.has_feature("web"):
@@ -232,6 +331,8 @@ func _sanitize(key: StringName, value: Variant) -> Variant:
 		TYPE_STRING:
 			if key == &"locale" and not DEFAULTS.languages.has(str(value)):
 				return fallback
+			if key == &"gamepad_aim_mode" and not DEFAULTS.gamepad_aim_modes.has(str(value)):
+				return fallback
 			return str(value) if typeof(value) == TYPE_STRING else fallback
 	return fallback
 
@@ -247,13 +348,21 @@ func _apply_saved_events(action: StringName, saved: Variant) -> void:
 	if typeof(saved) != TYPE_ARRAY:
 		return
 	var events: Array[InputEvent] = []
+	var has_joypad := false
 	for item: Variant in saved:
 		var event := _dict_to_event(item)
 		if event:
 			events.append(event)
+			if _is_joypad_event(event):
+				has_joypad = true
 	# Danh sách rỗng / hỏng: giữ phím mặc định để người chơi không mất điều khiển
 	if events.is_empty():
 		return
+	# File cài đặt cũ chưa lưu nút tay cầm: giữ lại nút tay cầm mặc định của action
+	if not has_joypad and _default_events.has(action):
+		for def_event: InputEvent in _default_events[action]:
+			if _is_joypad_event(def_event):
+				events.append(def_event.duplicate())
 	InputMap.action_erase_events(action)
 	for event in events:
 		InputMap.action_add_event(action, event)
@@ -307,6 +416,12 @@ func _event_to_dict(event: InputEvent) -> Dictionary:
 	var mouse := event as InputEventMouseButton
 	if mouse:
 		return {"type": "mouse", "button": mouse.button_index}
+	var joy_btn := event as InputEventJoypadButton
+	if joy_btn:
+		return {"type": "joy_button", "button": joy_btn.button_index}
+	var joy_motion := event as InputEventJoypadMotion
+	if joy_motion:
+		return {"type": "joy_axis", "axis": joy_motion.axis, "value": joy_motion.axis_value}
 	return {}
 
 
@@ -323,4 +438,62 @@ func _dict_to_event(item: Variant) -> InputEvent:
 		var mouse := InputEventMouseButton.new()
 		mouse.button_index = int(data["button"]) as MouseButton
 		return mouse
+	if kind == "joy_button" and typeof(data.get("button")) == TYPE_INT and int(data["button"]) >= 0:
+		var joy_btn := InputEventJoypadButton.new()
+		joy_btn.device = -1
+		joy_btn.button_index = int(data["button"]) as JoyButton
+		return joy_btn
+	if kind == "joy_axis" and typeof(data.get("axis")) == TYPE_INT and int(data["axis"]) >= 0:
+		var joy_motion := InputEventJoypadMotion.new()
+		joy_motion.device = -1
+		joy_motion.axis = int(data["axis"]) as JoyAxis
+		var val: float = float(data.get("value", 1.0))
+		joy_motion.axis_value = 1.0 if val >= 0.0 else -1.0
+		return joy_motion
 	return null
+
+
+func _is_joypad_event(event: InputEvent) -> bool:
+	return event is InputEventJoypadButton or event is InputEventJoypadMotion
+
+
+func _replace_primary_gamepad(action: StringName, event: InputEvent) -> void:
+	var events := InputMap.action_get_events(action)
+	InputMap.action_erase_events(action)
+	var replaced := false
+	for existing: InputEvent in events:
+		if not replaced and _is_joypad_event(existing):
+			InputMap.action_add_event(action, event)
+			replaced = true
+			continue
+		if not _same_gamepad_input(existing, event):
+			InputMap.action_add_event(action, existing)
+	if not replaced:
+		InputMap.action_add_event(action, event)
+
+
+func _clean_gamepad_event(event: InputEvent) -> InputEvent:
+	var btn := event as InputEventJoypadButton
+	if btn:
+		var clean_btn := InputEventJoypadButton.new()
+		clean_btn.device = -1
+		clean_btn.button_index = btn.button_index
+		return clean_btn
+	var motion := event as InputEventJoypadMotion
+	if motion:
+		var clean_motion := InputEventJoypadMotion.new()
+		clean_motion.device = -1
+		clean_motion.axis = motion.axis
+		clean_motion.axis_value = 1.0 if motion.axis_value >= 0.0 else -1.0
+		return clean_motion
+	return null
+
+
+func _same_gamepad_input(a: InputEvent, b: InputEvent) -> bool:
+	var ba := a as InputEventJoypadButton
+	var bb := b as InputEventJoypadButton
+	if ba and bb:
+		return ba.button_index == bb.button_index
+	var ma := a as InputEventJoypadMotion
+	var mb := b as InputEventJoypadMotion
+	return ma != null and mb != null and ma.axis == mb.axis and (ma.axis_value >= 0.0) == (mb.axis_value >= 0.0)

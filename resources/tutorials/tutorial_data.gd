@@ -91,10 +91,14 @@ func get_key_display_name() -> String:
 	return get_key_at(0)
 
 
-## Hàm tiện ích đọc tên phím hiển thị từ bất kỳ action nào trong InputMap
+## Hàm tiện ích đọc tên phím / nút hiển thị từ bất kỳ action nào trong InputMap
 static func get_action_key_name(action: StringName) -> String:
 	if action.is_empty() or not InputMap.has_action(action):
 		return ""
+	if GamepadControls.is_gamepad_mode():
+		var joy := Settings.get_primary_gamepad_event(action)
+		if joy != null:
+			return Settings.describe_event(joy)
 	for event: InputEvent in InputMap.action_get_events(action):
 		if event is InputEventKey:
 			var key := event as InputEventKey

@@ -13,6 +13,7 @@ const CATEGORIES: Array[Dictionary] = [
 	{"title": "Âm thanh", "build": &"_build_audio"},
 	{"title": "Hiển thị", "build": &"_build_display"},
 	{"title": "Điều khiển", "build": &"_build_controls"},
+	{"title": "Tay cầm", "build": &"_build_gamepad"},
 	{"title": "Ngôn ngữ", "build": &"_build_language"},
 ]
 
@@ -59,15 +60,37 @@ func _ready() -> void:
 	_show_category(0)
 	Settings.changed.connect(_refresh_rows.unbind(1))
 	Settings.bindings_changed.connect(_refresh_rows)
+	GamepadControls.mode_changed.connect(_refresh_rows.unbind(1))
 
 
 func _input(event: InputEvent) -> void:
-	if _listening and is_visible_in_tree() and _listening.capture(event):
+	if not is_visible_in_tree():
+		return
+	if _listening:
+		if _listening.capture(event):
+			get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(&"menu_prev_page"):
+		_step_category(-1)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"menu_next_page"):
+		_step_category(1)
 		get_viewport().set_input_as_handled()
 
 
 func focus_default() -> void:
 	get_active_tab().grab_focus()
+
+
+func select_category(index: int) -> void:
+	if index >= 0 and index < _tabs.size():
+		_tabs[index].grab_focus()
+
+
+func _step_category(delta: int) -> void:
+	if _tabs.is_empty():
+		return
+	select_category(posmod(_current + delta, _tabs.size()))
 
 
 func get_active_tab() -> InkButton:
@@ -282,6 +305,24 @@ func _build_controls(page: VBoxContainer) -> void:
 	page.add_child(reset)
 
 
+func _build_gamepad(page: VBoxContainer) -> void:
+	_add_row(page, ChoiceRow.new(&"gamepad_aim_mode", Settings.DEFAULTS.gamepad_aim_modes), "Kiểu ngắm kỹ năng", "Chọn cách ngắm kỹ năng trên tay cầm: tung ngay theo cần phải hoặc giữ ngắm rồi thả.")
+	_add_row(page, ToggleRow.new(&"gamepad_dpad_move"), "Di chuyển bằng D-Pad", "Cho phép dùng 4 nút D-Pad để di chuyển bên cạnh cần trái.")
+	_add_row(page, SliderRow.new(&"gamepad_rumble"), "Rung tay cầm", "Độ mạnh rung tay cầm khi đánh trúng, bị đánh, nổ. 0% là tắt rung.")
+	for action: StringName in Settings.DEFAULTS.gamepad_rebindable_actions:
+		if not InputMap.has_action(action):
+			continue
+		var row: KeybindRow = KeybindRow.new(action, true)
+		_add_row(page, row, Settings.DEFAULTS.gamepad_rebindable_actions[action], "Enter / A hoặc click rồi nhấn nút tay cầm mới. Start / Esc để huỷ.")
+		row.listening_changed.connect(_on_listening_changed)
+	var reset: InkButton = panel_style.make_value_button()
+	reset.text = "Khôi phục tay cầm mặc định"
+	reset.add_theme_font_size_override(&"font_size", panel_style.row_font)
+	reset.focus_entered.connect(_clear_description)
+	reset.pressed.connect(_on_reset_gamepad_bindings)
+	page.add_child(reset)
+
+
 func _build_language(page: VBoxContainer) -> void:
 	_add_row(page, ChoiceRow.new(&"locale", Settings.DEFAULTS.languages), "Ngôn ngữ", "Chọn ngôn ngữ hiển thị của trò chơi.")
 
@@ -305,4 +346,11 @@ func _on_reset_bindings() -> void:
 	if _listening:
 		_listening.stop_listening()
 	Settings.reset_bindings()
+	sound_requested.emit(&"option")
+
+
+func _on_reset_gamepad_bindings() -> void:
+	if _listening:
+		_listening.stop_listening()
+	Settings.reset_gamepad_bindings()
 	sound_requested.emit(&"option")

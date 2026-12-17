@@ -22,11 +22,14 @@ func enter(_previous: StringName) -> void:
 	_data = player.start_skill(WindTornadoData.ID) as WindTornadoData
 	_elapsed = 0.0
 	_released = false
-	# Nhắm theo chuột như Thổi gió: câu đố cần thả đúng chỗ người chơi chỉ
+	# Nhắm theo chuột / Right Stick; tay cầm không đẩy cần phải thì giữ hướng mặt + soft-lock
 	_aim = player.get_mouse_aim_direction()
 	if _aim.is_zero_approx():
-		var input_direction := player.get_move_direction()
-		var preferred := player.get_facing_direction() if input_direction.is_zero_approx() else input_direction.normalized()
+		var preferred := player.get_facing_direction()
+		if not GamepadControls.is_gamepad_mode():
+			var input_direction := player.get_move_direction()
+			if not input_direction.is_zero_approx():
+				preferred = input_direction.normalized()
 		_aim = player.find_attack_direction(preferred)
 	player.face_instantly(_aim)
 	player.play_action(_data.animation, _data.anim_speed)

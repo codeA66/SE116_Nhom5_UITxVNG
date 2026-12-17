@@ -5,6 +5,8 @@ extends PlayerState
 ## (chỉ thả phím mới gọi start_skill). Đường lửa tự chạy (FireRain); state chỉ lo ngắm và động tác thả.
 ## Đặt trong nhánh kỹ năng (không ở states/action) vì thư mục đó đã đủ mục.
 
+enum AimStep { NONE, PLACE_START, ROTATE_DIRECTION }
+
 ## Vạch ngắm trên sàn
 @export var aim_visual: FireRainAimVfx
 
@@ -15,6 +17,9 @@ var _data: FireRainData
 var _start: Vector3 = Vector3.ZERO
 var _direction: Vector3 = Vector3.FORWARD
 var _aiming: bool = false
+var _gamepad_two_step: bool = false
+var _aim_step: AimStep = AimStep.NONE
+var _input_armed: bool = false
 var _cast_clock: float = 0.0
 
 @onready var _pool: ObjectPool = $Pool
@@ -38,6 +43,10 @@ func get_line_direction() -> Vector3:
 	return _direction
 
 
+func get_aim_step() -> AimStep:
+	return _aim_step
+
+
 ## Dùng cho state bị phong ấn băng tái sử dụng cùng nguồn chuột/aim/pool mà không lặp logic.
 func sample_cursor_point() -> Vector3:
 	return _cursor_point()
@@ -55,9 +64,27 @@ func launch_pooled_rain(start: Vector3, direction: Vector3, data: FireRainData) 
 
 func enter(_previous: StringName) -> void:
 	_data = _current_form()
+	# Xoá buffer ngay lúc vào state vì FireRain chưa gọi start_skill tới khi chốt phóng
+	player.clear_skill_buffer(FireRainData.ID)
 	_aiming = true
 	_cast_clock = 0.0
+	_gamepad_two_step = GamepadControls.is_gamepad_mode() and not cursor_source.is_valid()
 	var origin := player.global_position
+	if _gamepad_two_step:
+		_aim_step = AimStep.PLACE_START
+		_input_armed = false
+		GamepadControls.set_external_dash_block(self, true)
+		if GamepadControls.has_right_stick_aim():
+			var cursor := _cursor_point()
+			var offset := (cursor - origin) if cursor.is_finite() else Vector3.ZERO
+			offset.y = 0.0
+			_start = origin + offset.limit_length(_data.max_cast_range)
+		else:
+			_start = origin + player.get_facing_direction() * (_data.max_cast_range * GamepadControls.config.tap_distance_ratio)
+		_start.y = origin.y
+		_direction = _fallback_direction()
+		return
+	_aim_step = AimStep.NONE
 	var cursor := _cursor_point()
 	var offset := Vector3.ZERO
 	if cursor.is_finite():
@@ -72,6 +99,9 @@ func enter(_previous: StringName) -> void:
 
 
 func exit() -> void:
+	GamepadControls.set_external_dash_block(self, false)
+	_gamepad_two_step = false
+	_aim_step = AimStep.NONE
 	# Rời state lúc còn ngắm (dash, bị đánh, mất điều khiển): hủy, chưa tốn gì
 	if _aiming:
 		_aiming = false
@@ -88,6 +118,9 @@ func physics_update(delta: float) -> void:
 
 
 func _aim(delta: float) -> void:
+	if _gamepad_two_step:
+		_aim_gamepad_two_step(delta)
+		return
 	if not player.controls_enabled or player.health.is_dead():
 		state_machine.transition_to(IDLE)
 		return
@@ -102,6 +135,56 @@ func _aim(delta: float) -> void:
 		aim_visual.show_line(_start, _direction, _data.line_length, _data.line_width)
 	if not Input.is_action_pressed(_data.input_action):
 		_release()
+
+
+func _aim_gamepad_two_step(delta: float) -> void:
+	if not player.controls_enabled or player.health.is_dead():
+		state_machine.transition_to(IDLE)
+		return
+	if Input.is_action_just_pressed(&"ui_cancel"):
+		state_machine.transition_to(IDLE)
+		return
+	var move := player.get_move_direction()
+	player.move_toward_direction(move * _data.aim_move_scale, delta)
+	player.play_anim(Player.ANIM_IDLE if move.is_zero_approx() else Player.ANIM_RUN)
+
+	var origin := player.global_position
+	var to_start := _start - origin
+	to_start.y = 0.0
+	if to_start.length() > _data.max_cast_range:
+		_start = origin + to_start.limit_length(_data.max_cast_range)
+	_start.y = origin.y
+
+	if _aim_step == AimStep.PLACE_START:
+		if GamepadControls.has_right_stick_aim():
+			var cursor := _cursor_point()
+			if cursor.is_finite():
+				var offset := cursor - origin
+				offset.y = 0.0
+				_start = origin + offset.limit_length(_data.max_cast_range)
+				_start.y = origin.y
+				_direction = _fallback_direction()
+	elif _aim_step == AimStep.ROTATE_DIRECTION:
+		if GamepadControls.has_right_stick_aim():
+			var aim_dir := GamepadControls.get_aim_direction()
+			if not aim_dir.is_zero_approx():
+				_direction = aim_dir
+
+	if aim_visual:
+		aim_visual.show_line(_start, _direction, _data.line_length, _data.line_width)
+
+	if not _input_armed:
+		if not Input.is_action_pressed(_data.input_action) and not Input.is_action_pressed(&"ui_accept"):
+			_input_armed = true
+		return
+	if Input.is_action_just_pressed(_data.input_action) or Input.is_action_just_pressed(&"ui_accept"):
+		if _aim_step == AimStep.PLACE_START:
+			_aim_step = AimStep.ROTATE_DIRECTION
+			_input_armed = false
+		elif _aim_step == AimStep.ROTATE_DIRECTION:
+			GamepadControls.set_external_dash_block(self, false)
+			_aim_step = AimStep.NONE
+			_release()
 
 
 func _release() -> void:

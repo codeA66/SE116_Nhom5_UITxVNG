@@ -5,6 +5,8 @@ extends Node
 
 ## Phát khi có thêm trauma: CameraShake bật process lại
 signal trauma_added(amount: float)
+## Phát trước khi nhân hệ số rung màn hình, để rung tay cầm hoạt động độc lập
+signal impact_added(raw_amount: float)
 
 const MAX_TRAUMA := 1.0
 ## Chặn chia cho time_scale quá nhỏ
@@ -39,6 +41,8 @@ func _process(delta: float) -> void:
 
 ## Cộng dồn nhưng kẹp ≤ 1 để nhiều đòn liên tiếp không rung quá tay
 func add_trauma(amount: float) -> void:
+	if amount > 0.0:
+		impact_added.emit(minf(amount, MAX_TRAUMA))
 	amount *= strength
 	if amount <= 0.0:
 		return

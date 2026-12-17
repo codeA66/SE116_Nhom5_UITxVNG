@@ -41,8 +41,12 @@ func _input(event: InputEvent) -> void:
 		elif event.is_action_pressed(CONFIRM):
 			if event is InputEventMouseButton:
 				_cursor = (event as InputEventMouseButton).position
-			# Cảm ứng: thả tay lúc cáo còn đang bay lên thì giữ lệnh, tới lúc ngắm mới đáp
-			_state.call(&"request_fire", TouchControls.is_touch_mode())
+			# Cảm ứng / tay cầm: lệnh đáp đến lúc còn bay lên thì giữ tới pha ngắm
+			_state.call(&"request_fire", TouchControls.is_touch_mode() or GamepadControls.is_gamepad_mode())
+			get_viewport().set_input_as_handled()
+		elif GamepadControls.is_gamepad_mode() and GamepadControls.get_aim_mode() == "hold_release" \
+				and event.is_action_released(ACTION):
+			_state.call(&"request_fire", true)
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel"):
 			_state.call(&"request_cancel")
@@ -110,8 +114,8 @@ func is_casting() -> bool:
 
 
 func get_cursor() -> Vector2:
-	# Chạm sinh chuột giả theo ngón tay (có khi là ngón trên cần điều khiển): lấy điểm kéo của nút ngắm
-	if TouchControls.is_touch_mode():
+	# Chạm / tay cầm: lấy điểm ngắm từ bộ điều khiển tương ứng thay vì con trỏ chuột
+	if TouchControls.is_touch_mode() or GamepadControls.is_gamepad_mode():
 		return _player.get_aim_cursor(_cast_height)
 	return _cursor
 

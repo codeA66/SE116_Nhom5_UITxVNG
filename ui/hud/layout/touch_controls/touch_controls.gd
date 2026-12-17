@@ -88,6 +88,16 @@ func _input(event: InputEvent) -> void:
 			and event.device != InputEvent.DEVICE_ID_EMULATION \
 			and Time.get_ticks_msec() - _last_touch_ms > int(layout.mouse_return_delay * 1000.0):
 		_set_touch_mode(false)
+	elif _touch_mode and not _forced and _is_gamepad_activity(event):
+		_set_touch_mode(false)
+
+
+func _is_gamepad_activity(event: InputEvent) -> bool:
+	var joy_btn := event as InputEventJoypadButton
+	if joy_btn and joy_btn.pressed:
+		return true
+	var joy_motion := event as InputEventJoypadMotion
+	return joy_motion != null and absf(joy_motion.axis_value) >= 0.35
 
 
 func _physics_process(delta: float) -> void:

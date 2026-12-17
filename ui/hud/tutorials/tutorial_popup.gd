@@ -123,8 +123,10 @@ func _ready() -> void:
 	_timeout.timeout.connect(dismiss)
 	GameState.tutorial_unlocked.connect(show_tutorial)
 	GameState.charms_changed.connect(_on_charms_changed)
-	# Chạm màn / dùng lại chuột lúc gợi ý đang hiện: vẽ lại ô phím theo chế độ mới
+	# Chạm màn / tay cầm / bàn phím lúc gợi ý đang hiện: vẽ lại ô phím theo chế độ mới
 	TouchControls.mode_changed.connect(_on_touch_mode_changed)
+	GamepadControls.mode_changed.connect(_on_touch_mode_changed)
+	Settings.bindings_changed.connect(_on_bindings_changed)
 	_bind_player.call_deferred()
 
 
@@ -178,6 +180,11 @@ func dismiss() -> void:
 
 
 func _on_touch_mode_changed(_touch: bool) -> void:
+	if _current != null:
+		_setup_prompt(_current)
+
+
+func _on_bindings_changed() -> void:
 	if _current != null:
 		_setup_prompt(_current)
 
@@ -330,9 +337,10 @@ func _setup_prompt(data: TutorialData) -> void:
 
 	var last_pos: int = 0
 	var touch: bool = TouchControls.is_touch_mode()
-	# Giữ hướng của từng phím theo bố cục bàn phím, kể cả khi đổi phím. Cảm ứng: một cần gạt
+	var use_stick: bool = touch or GamepadControls.is_gamepad_mode()
+	# Giữ hướng của từng phím theo bố cục bàn phím, kể cả khi đổi phím. Cảm ứng / tay cầm: một cần gạt
 	if data.completion_state == PlayerState.RUN and matches.size() == 4:
-		if touch:
+		if use_stick:
 			_first_key_glyph = _create_joystick_glyph()
 			_prompt.add_child(_first_key_glyph)
 		else:

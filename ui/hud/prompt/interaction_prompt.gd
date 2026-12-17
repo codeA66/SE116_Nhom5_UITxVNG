@@ -27,8 +27,9 @@ func _ready() -> void:
 	set_process(false)
 	if interactor != null: interactor.focus_changed.connect(_on_focus_changed)
 	Settings.bindings_changed.connect(_refresh_text)
-	# Chạm màn / dùng lại bàn phím lúc khung đang hiện: đổi ngay giữa chữ phím và biểu tượng nút
+	# Chạm màn / tay cầm / bàn phím lúc khung đang hiện: đổi ngay giữa chữ phím, nút tay cầm và biểu tượng chạm
 	TouchControls.mode_changed.connect(_on_touch_mode_changed)
+	GamepadControls.mode_changed.connect(_on_touch_mode_changed)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
@@ -130,11 +131,9 @@ func _get_touch_icon() -> Texture2D:
 
 ## Không gán cứng phím để người chơi đổi binding vẫn có prompt đúng.
 func _get_key_text() -> String:
-	for event: InputEvent in InputMap.action_get_events(action):
-		if event is InputEventKey:
-			var key: InputEventKey = event as InputEventKey
-			return OS.get_keycode_string(key.physical_keycode if key.physical_keycode!=KEY_NONE else key.keycode)
-		return event.as_text()
+	var event: InputEvent = Settings.get_display_event(action)
+	if event != null:
+		return Settings.describe_event(event)
 	return "?"
 ## Nét mờ về hai đầu và hạt thoi nhỏ, không đặt nền hộp lớn lên vật thể.
 func _draw() -> void:

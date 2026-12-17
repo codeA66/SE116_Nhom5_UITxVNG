@@ -25,6 +25,8 @@ func _ready() -> void:
 	GameState.fusion_changed.connect(_refresh)
 	GameState.ability_unlocked.connect(_on_ability_unlocked)
 	_binding_refresh.timeout.connect(_refresh_bindings)
+	GamepadControls.mode_changed.connect(_refresh_bindings.unbind(1))
+	Settings.bindings_changed.connect(_refresh_bindings)
 	_connect_player()
 	_refresh()
 ## Giữ các node name/path đang được VFX nhận kỹ năng và test sử dụng.
@@ -103,5 +105,5 @@ func _on_ability_unlocked(_ability: AbilityData) -> void:
 	_refresh()
 ## InputMap không có signal đổi binding; giữ timer sẵn có, không thêm polling mỗi frame.
 func _refresh_bindings() -> void:
-	if is_visible_in_tree():
-		for slot_node: Slot in _slots: slot_node.refresh_binding()
+	for slot_node: Slot in _slots:
+		slot_node.refresh_binding()

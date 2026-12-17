@@ -80,7 +80,10 @@ func _on_bow_volley_projectile(primary: bool) -> void:
 func _turn_toward_aim(delta: float) -> void:
 	var aim := player.get_mouse_aim_direction()
 	if aim.is_zero_approx():
-		# Không có chuột (tay cầm, headless): xoay theo phím hướng
+		# Tay cầm chỉ xoay cung bằng Right Stick; không đẩy cần phải thì giữ nguyên hướng cung
+		if GamepadControls.is_gamepad_mode():
+			return
+		# Không có chuột (headless): xoay theo phím hướng
 		aim = player.get_move_direction()
 	player.turn_bow_toward(aim, _bow.aim_turn_speed, delta)
 

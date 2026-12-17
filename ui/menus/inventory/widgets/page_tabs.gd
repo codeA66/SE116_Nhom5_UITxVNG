@@ -8,6 +8,9 @@ signal next_requested
 signal page_requested(index: int)
 
 
+var _previous_action: StringName
+var _next_action: StringName
+
 @onready var _previous: Label = $Previous/Name
 @onready var _previous_key: KeyGlyph = $Previous/Key
 @onready var _next: Label = $Next/Name
@@ -24,10 +27,14 @@ func _ready() -> void:
 	_icons.page_requested.connect(page_requested.emit)
 	# Cảm ứng: đổi trang bằng chạm biểu tượng, ô phím hai bên thành thừa
 	TouchControls.mode_changed.connect(_apply_touch_mode)
+	GamepadControls.mode_changed.connect(_refresh_keys.unbind(1))
+	Settings.bindings_changed.connect(_refresh_keys)
 	_apply_touch_mode(TouchControls.is_touch_mode())
 
 
 func configure(style: InventoryStyle, previous_action: StringName, next_action: StringName) -> void:
+	_previous_action = previous_action
+	_next_action = next_action
 	for label: Label in [_previous, _next]:
 		label.add_theme_font_size_override(&"font_size", style.tab_font)
 		label.add_theme_color_override(&"font_color", style.dim)
@@ -39,8 +46,14 @@ func configure(style: InventoryStyle, previous_action: StringName, next_action: 
 	_icons.configure(style)
 	_previous.visible = style.show_side_page_names
 	_next.visible = style.show_side_page_names
-	_previous_key.text = key_name(previous_action)
-	_next_key.text = key_name(next_action)
+	_refresh_keys()
+
+
+func _refresh_keys() -> void:
+	if not _previous_action.is_empty():
+		_previous_key.text = key_name(_previous_action)
+	if not _next_action.is_empty():
+		_next_key.text = key_name(_next_action)
 
 
 func _apply_touch_mode(touch: bool) -> void:
@@ -87,8 +100,11 @@ func _on_side_input(event: InputEvent, forward: bool) -> void:
 			previous_requested.emit()
 
 
-## Tên phím đầu tiên gán cho action trong Input Map (không ghi cứng phím)
+## Tên phím / nút ưu tiên theo thiết bị đang dùng (không ghi cứng phím)
 static func key_name(action: StringName) -> String:
+	var display: InputEvent = Settings.get_display_event(action)
+	if display != null:
+		return Settings.describe_event(display)
 	for event: InputEvent in InputMap.action_get_events(action):
 		var key := event as InputEventKey
 		if key:

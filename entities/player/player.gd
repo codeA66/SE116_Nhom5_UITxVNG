@@ -31,6 +31,8 @@ signal fusion_bow_released(element_id: StringName)
 ## Cất cung (sau khi bắn hoặc huỷ kéo) khi cung đang ghép element_id: VFX tắt hẳn
 signal fusion_bow_aim_ended(element_id: StringName)
 signal combat_action_committed(element_id: StringName, skill_id: StringName)
+## Phát khi Player nhận sát thương (dù kết liễu hay không) để feedback/rung tay cầm nghe theo
+signal hurt_received(info: DamageInfo, damage_taken: int)
 
 ## Chỉ số cộng thêm vào máu tối đa (StatBonusEffect.stat)
 const MAX_HEALTH_STAT := &"max_health"
@@ -82,6 +84,9 @@ const ANIM_DEATH := &"Rig_Medium_General/Death_A"
 @export var touch_lock_range: float = 6.0
 ## Góc tìm khi chơi cảm ứng; 180 = cả vòng, quái sau lưng cũng được
 @export_range(0.0, 180.0, 1.0) var touch_lock_angle: float = 180.0
+## Soft-lock khi dùng tay cầm (khi không đẩy Right Stick)
+@export var gamepad_lock_range: float = 5.0
+@export_range(0.0, 180.0, 1.0) var gamepad_lock_angle: float = 90.0
 ## Mức dự trữ tối thiểu; pool được làm nóng thêm theo số phát và thời gian tên tồn tại.
 @export var arrow_pool_size: int = 4
 ## Chuẩn bị cả vũ khí chưa nhặt, không cấp vũ khí cho tiến trình.
@@ -131,6 +136,8 @@ var _model_meshes: Array[MeshInstance3D] = []
 var _flash_tween: Tween
 ## Bảng UI đang mở và dùng chuột (tủ đồ): chuột trái cũng là nút đánh nên phải bỏ qua, nếu không kéo thả sẽ chém
 var _attack_blocked_by_ui: bool = false
+## Frame vật lý vừa đóng UI không dừng game: giữ chặn thêm 1 nhịp để nút B đóng túi không lọt thành Lướt
+var _ui_unblock_frame: int = -10
 ## Mỗi cơ chế giữ khóa riêng; thả vật không vô tình gỡ khóa của UI hay cơ chế khác.
 var _combat_locks: Dictionary[Node, bool] = {}
 ## Mỗi cơ chế giữ khóa dash riêng (dính tơ nhện...); thả vật không vô tình gỡ khóa của cơ chế khác.
@@ -192,19 +199,22 @@ var _saved_anim_speed_scale: float = 1.0
 
 
 func _enter_tree() -> void:
-	# Vào lại cây (đã _ready trước đó): báo lại cho lớp cảm ứng. Lần đầu thì đợi _ready vì node con chưa gắn
+	# Vào lại cây (đã _ready trước đó): báo lại cho lớp cảm ứng và tay cầm. Lần đầu thì đợi _ready vì node con chưa gắn
 	if is_node_ready():
 		TouchControls.set_player(self)
+		GamepadControls.set_player(self)
 
 
 func _exit_tree() -> void:
 	TouchControls.set_player(null)
+	GamepadControls.set_player(null)
 
 
 func _ready() -> void:
 	super()
-	# Lớp cảm ứng cần biết player để hiện nút theo kỹ năng đã có và vẽ chỉ báo ngắm dưới chân
+	# Lớp cảm ứng và tay cầm cần biết player để hiện nút / vẽ chỉ báo ngắm dưới chân
 	TouchControls.set_player(self)
+	GamepadControls.set_player(self)
 	_bow_volley_timer.timeout.connect(_on_bow_volley_timeout)
 	add_to_group(ShaderWarmup.SOURCE_GROUP)
 	# Chỉ đòn được nhận thật mới dừng hình; chém trúng mục tiêu bất tử không khựng
@@ -360,7 +370,7 @@ func set_controls_enabled(enabled: bool) -> void:
 
 
 func get_move_direction() -> Vector3:
-	if not controls_enabled:
+	if not controls_enabled or is_gamepad_blocked_by_ui():
 		return Vector3.ZERO
 	# get_vector đã chuẩn hóa: đi chéo không nhanh hơn, có deadzone cho tay cầm
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -387,9 +397,11 @@ func play_slip_animation() -> void:
 ## Hướng ngang từ player tới điểm con trỏ chuột chỉ trên mặt phẳng ngang ở độ cao chân player.
 ## Trả về Vector3.ZERO nếu không xác định được (chuột ngoài cửa sổ, tia song song mặt phẳng, chuột trùng chân player)
 func get_mouse_aim_direction() -> Vector3:
-	# Chơi cảm ứng: hướng kéo nút ngắm; chạm nhanh / không ngắm thì ZERO để state tự chọn hướng trước mặt / quái gần
+	# Chơi cảm ứng / tay cầm: hướng kéo nút ngắm hoặc Right Stick; không ngắm thì ZERO để state tự chọn hướng
 	if TouchControls.is_touch_mode():
 		return TouchControls.get_aim_direction()
+	if GamepadControls.is_gamepad_mode():
+		return GamepadControls.get_aim_direction()
 	# Chạy headless (test tự động) không có chuột thật: vị trí chuột vô nghĩa, để state dùng hướng phím
 	if DisplayServer.get_name() == "headless":
 		return Vector3.ZERO
@@ -401,27 +413,30 @@ func get_mouse_aim_direction() -> Vector3:
 	return offset.normalized() if offset.length() > 0.05 else Vector3.ZERO
 
 
-## Điểm ngắm trên mặt phẳng ngang ở độ cao height: chuột, hoặc điểm kéo của nút ngắm cảm ứng. INF nếu không có
+## Điểm ngắm trên mặt phẳng ngang ở độ cao height: chuột, cảm ứng hoặc tay cầm. INF nếu không có
 func get_aim_point(height: float) -> Vector3:
 	if TouchControls.is_touch_mode():
 		var origin := Vector3(global_position.x, height, global_position.z)
 		return TouchControls.get_aim_ground_point(origin, get_facing_direction())
+	if GamepadControls.is_gamepad_mode():
+		var origin := Vector3(global_position.x, height, global_position.z)
+		return GamepadControls.get_aim_ground_point(origin, get_facing_direction())
 	if DisplayServer.get_name() == "headless":
 		return Vector3.INF
 	return project_cursor_to_height(get_viewport().get_mouse_position(), height)
 
 
-## Vị trí trên màn hình của điểm ngắm (cho code cũ làm việc theo con trỏ). INF nếu chơi cảm ứng mà không ngắm
+## Vị trí trên màn hình của điểm ngắm (cho code cũ làm việc theo con trỏ). INF nếu không có
 func get_aim_cursor(height: float) -> Vector2:
-	if not TouchControls.is_touch_mode():
+	if not TouchControls.is_touch_mode() and not GamepadControls.is_gamepad_mode():
 		return get_viewport().get_mouse_position()
 	var point := get_aim_point(height)
 	return _camera.unproject_position(point) if point.is_finite() else Vector2.INF
 
 
-## Vừa kéo nút ngắm vào ô Huỷ (cảm ứng): cung thả dây mà không bắn
+## Vừa kéo nút ngắm vào ô Huỷ (cảm ứng) hoặc bấm huỷ (tay cầm)
 func is_aim_cancelled(action: StringName) -> bool:
-	return TouchControls.is_cancelled(action)
+	return TouchControls.is_cancelled(action) or GamepadControls.is_cancelled(action)
 
 
 func project_cursor_to_height(cursor: Vector2, height: float) -> Vector3:
@@ -604,6 +619,11 @@ func is_attack_blocked_by_ui() -> bool:
 	return _attack_blocked_by_ui
 
 
+## Đúng khi bảng UI không dừng game (Túi đồ) đang mở ở chế độ tay cầm (kèm 1 frame ân hạn lúc đóng)
+func is_gamepad_blocked_by_ui() -> bool:
+	return GamepadControls.is_gamepad_mode() and (_attack_blocked_by_ui or Engine.get_physics_frames() <= _ui_unblock_frame + 1)
+
+
 ## Dạng kỹ năng Lửa (FlameBreath cấp 1 hoặc FireRain cấp 2) đang khả dụng (đã mở khóa, không đang ghép vũ khí, hết hồi chiêu).
 func get_available_fire_skill_form() -> SkillData:
 	var base := get_ability(FlameBreathData.ID) as SkillData
@@ -638,6 +658,10 @@ func set_attack_blocked_by_ui(blocked: bool) -> void:
 	_attack_blocked_by_ui = blocked
 	if blocked:
 		_attack_buffer_timer = 0.0
+		_dash_buffer_timer = 0.0
+		_skill_buffers.clear()
+	else:
+		_ui_unblock_frame = int(Engine.get_physics_frames())
 
 
 func consume_attack_input() -> void:
@@ -767,7 +791,7 @@ func get_bow() -> BowData:
 
 
 func is_holding_aim() -> bool:
-	return controls_enabled and Input.is_action_pressed(&"aim")
+	return controls_enabled and not is_gamepad_blocked_by_ui() and Input.is_action_pressed(&"aim")
 
 
 ## Đúng khi đang giữ phím aim, có cung bắn được, đã hết thời gian hồi và đủ năng lượng cho một phát.
@@ -1097,6 +1121,18 @@ func get_skill_form(skill: SkillData) -> SkillData:
 	return skill.resolve(GameState.get_ability_level(skill)) as SkillData
 
 
+## Kiểm tra nhanh kỹ năng có đủ năng lượng và hết hồi chiêu để bắt đầu giữ ngắm trên tay cầm
+func can_prepare_skill(skill_id: StringName, form: SkillData) -> bool:
+	return not combat_locked() and _skill_cooldowns.get(skill_id, 0.0) <= 0.0 and energy.can_spend(form.energy_cost)
+
+
+## Xoá buffer phím của kỹ năng khi state chưa gọi start_skill ngay lúc enter (tránh vào lại chiêu nếu huỷ sớm)
+func clear_skill_buffer(id: StringName) -> void:
+	var base := _find_skill(id)
+	if base:
+		_skill_buffers[base.id] = 0.0
+
+
 ## Gọi khi vào state của kỹ năng: tiêu input, tính thời gian khoá, trừ năng lượng
 ## id là của kỹ năng gốc hoặc của dạng đã nâng cấp; buffer / hồi chiêu luôn tính theo kỹ năng gốc (cùng một phím)
 func start_skill(id: StringName) -> SkillData:
@@ -1266,9 +1302,10 @@ func find_attack_direction(preferred: Vector3) -> Vector3:
 	var best_distance := INF
 	var weapon := get_weapon()
 	var touch: bool = TouchControls.is_touch_mode()
+	var gamepad: bool = GamepadControls.is_gamepad_mode()
 	var lock_range: float = weapon.attack_range if weapon and weapon.is_ranged() \
-			else (touch_lock_range if touch else soft_lock_range)
-	var lock_angle: float = touch_lock_angle if touch else soft_lock_angle
+			else (touch_lock_range if touch else (gamepad_lock_range if gamepad else soft_lock_range))
+	var lock_angle: float = touch_lock_angle if touch else (gamepad_lock_angle if gamepad else soft_lock_angle)
 	for node in get_tree().get_nodes_in_group(HurtboxComponent.GROUP):
 		var hurtbox := node as HurtboxComponent
 		# Chỉ nhắm vào phe mà hitbox của mình đánh được
@@ -1307,12 +1344,23 @@ func _pre_state_update(delta: float) -> void:
 	else:
 		_attack_buffer_timer = _update_buffer(&"attack", _attack_buffer_timer, attack_buffer_time, delta)
 	_report_unaffordable_input()
-	_dash_buffer_timer = _update_buffer(&"dash", _dash_buffer_timer, dash_buffer_time, delta)
+	var ui_pad_blocked: bool = is_gamepad_blocked_by_ui()
+	if ui_pad_blocked or GamepadControls.is_dash_blocked():
+		_dash_buffer_timer = maxf(_dash_buffer_timer - delta, 0.0)
+	else:
+		_dash_buffer_timer = _update_buffer(&"dash", _dash_buffer_timer, dash_buffer_time, delta)
 	_dash_cooldown_timer = maxf(_dash_cooldown_timer - delta, 0.0)
 	for ability in GameState.get_abilities():
 		var skill := ability as SkillData
 		if skill and not skill.input_action.is_empty():
-			_skill_buffers[skill.id] = _update_buffer(skill.input_action, _skill_buffers.get(skill.id, 0.0), wind_blast_buffer_time, delta)
+			if ui_pad_blocked:
+				_skill_buffers[skill.id] = maxf(_skill_buffers.get(skill.id, 0.0) - delta, 0.0)
+			elif GamepadControls.consume_released_skill(skill.input_action):
+				_skill_buffers[skill.id] = wind_blast_buffer_time if controls_enabled else 0.0
+			elif GamepadControls.is_skill_aim_held(skill.input_action):
+				_skill_buffers[skill.id] = _skill_buffers.get(skill.id, 0.0) - delta
+			else:
+				_skill_buffers[skill.id] = _update_buffer(skill.input_action, _skill_buffers.get(skill.id, 0.0), wind_blast_buffer_time, delta)
 	for id: StringName in _skill_cooldowns:
 		_skill_cooldowns[id] = maxf(_skill_cooldowns[id] - delta, 0.0)
 	_bow_cooldown_timer = maxf(_bow_cooldown_timer - delta, 0.0)
@@ -1490,6 +1538,7 @@ func _update_buffer(action: StringName, timer: float, buffer_time: float, delta:
 
 
 func _on_hurt(info: DamageInfo, _damage_taken: int) -> void:
+	hurt_received.emit(info, _damage_taken)
 	# Đòn kết liễu đã chuyển sang Dead qua signal died
 	if health.is_dead():
 		return
@@ -1536,7 +1585,7 @@ func _on_energy_changed(current: int, _max_value: int) -> void:
 
 ## Bấm cung / kỹ năng mà thiếu năng lượng: báo một lần lúc bấm (HUD nháy, âm báo), không báo mỗi frame
 func _report_unaffordable_input() -> void:
-	if not controls_enabled or combat_locked():
+	if not controls_enabled or combat_locked() or is_gamepad_blocked_by_ui():
 		return
 	if not _attack_blocked_by_ui and Input.is_action_just_pressed(&"attack") and has_weapon() \
 			and not energy.can_spend(get_weapon().energy_cost):
@@ -1546,7 +1595,8 @@ func _report_unaffordable_input() -> void:
 		energy.notify_insufficient(bow.energy_cost)
 	for ability in GameState.get_abilities():
 		var skill := ability as SkillData
-		if skill and not skill.input_action.is_empty() and Input.is_action_just_pressed(skill.input_action) \
+		if skill and not skill.input_action.is_empty() and not GamepadControls.is_skill_aim_held(skill.input_action) \
+				and Input.is_action_just_pressed(skill.input_action) \
 				and is_skill_available(skill.id) and not energy.can_spend(get_skill_form(skill).energy_cost):
 			energy.notify_insufficient(get_skill_form(skill).energy_cost)
 

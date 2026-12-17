@@ -152,14 +152,24 @@ func refresh_binding() -> void:
 	var text: String = ""
 	var button: MouseButton = MOUSE_BUTTON_NONE
 	if InputMap.has_action(input_action):
-		var events: Array[InputEvent] = InputMap.action_get_events(input_action)
-		for event: InputEvent in events:
-			var mouse: InputEventMouseButton = event as InputEventMouseButton
-			if mouse != null and (mouse.button_index==MOUSE_BUTTON_LEFT or mouse.button_index==MOUSE_BUTTON_RIGHT) and not (
-				mouse.ctrl_pressed or mouse.alt_pressed or mouse.shift_pressed or mouse.meta_pressed):
-				button = mouse.button_index
-				break
-		if button == MOUSE_BUTTON_NONE and not events.is_empty(): text = _binding_label(events[0])
+		var use_gamepad: bool = not Engine.is_editor_hint() and GamepadControls.is_gamepad_mode()
+		if use_gamepad:
+			var joy_event: InputEvent = Settings.get_primary_gamepad_event(input_action)
+			if joy_event != null:
+				text = Settings.describe_event(joy_event)
+		else:
+			var events: Array[InputEvent] = InputMap.action_get_events(input_action)
+			for event: InputEvent in events:
+				var mouse: InputEventMouseButton = event as InputEventMouseButton
+				if mouse != null and (mouse.button_index==MOUSE_BUTTON_LEFT or mouse.button_index==MOUSE_BUTTON_RIGHT) and not (
+					mouse.ctrl_pressed or mouse.alt_pressed or mouse.shift_pressed or mouse.meta_pressed):
+					button = mouse.button_index
+					break
+			if button == MOUSE_BUTTON_NONE:
+				for event: InputEvent in events:
+					if not (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+						text = _binding_label(event)
+						break
 	if _key_label != text or _mouse_button != button:
 		_key_label = text
 		_mouse_button = button

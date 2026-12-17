@@ -11,11 +11,14 @@ func enter(_previous: StringName) -> void:
 	_data = player.start_wind_blast()
 	_elapsed = 0.0
 	_blasted = false
-	# Nhắm theo chuột, không tự nhắm: tự nhắm kéo lệch khỏi chỗ người chơi chỉ (phản cầu, thổi cối xay cần chính xác)
+	# Nhắm theo chuột / Right Stick; nếu không đẩy cần phải trên tay cầm thì lấy hướng mặt + soft-lock
 	var aim := player.get_mouse_aim_direction()
 	if aim.is_zero_approx():
-		var input_direction := player.get_move_direction()
-		var preferred := player.get_facing_direction() if input_direction.is_zero_approx() else input_direction.normalized()
+		var preferred := player.get_facing_direction()
+		if not GamepadControls.is_gamepad_mode():
+			var input_direction := player.get_move_direction()
+			if not input_direction.is_zero_approx():
+				preferred = input_direction.normalized()
 		aim = player.find_attack_direction(preferred)
 	player.face_instantly(aim)
 	player.wind_blast.begin_charge(_data)

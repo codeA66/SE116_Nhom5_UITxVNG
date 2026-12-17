@@ -17,11 +17,14 @@ func enter(_previous: StringName) -> void:
 	_data = player.start_skill(FlameBreathData.ID) as FlameBreathData
 	_elapsed = 0.0
 	_fired = false
-	# Nhắm theo chuột như Thổi Gió: thắp lò / đốt dây leo cần chính xác hơn tự nhắm
+	# Nhắm theo chuột / Right Stick; tay cầm không đẩy cần phải thì giữ hướng mặt + soft-lock
 	var aim := player.get_mouse_aim_direction()
 	if aim.is_zero_approx():
-		var input_direction := player.get_move_direction()
-		var preferred := player.get_facing_direction() if input_direction.is_zero_approx() else input_direction.normalized()
+		var preferred := player.get_facing_direction()
+		if not GamepadControls.is_gamepad_mode():
+			var input_direction := player.get_move_direction()
+			if not input_direction.is_zero_approx():
+				preferred = input_direction.normalized()
 		aim = player.find_attack_direction(preferred)
 	player.face_instantly(aim)
 	_hitbox.set_reach(_data.reach)

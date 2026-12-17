@@ -19,8 +19,9 @@ var _full: bool = false
 func _ready() -> void:
 	hide()
 	Settings.bindings_changed.connect(_sync_key)
-	# Đổi giữa chạm và bàn phím: đổi ô phím sang biểu tượng nút Chiêu cuối và ngược lại
+	# Đổi giữa chạm / tay cầm / bàn phím: cập nhật ô gợi ý nút Chiêu cuối ngay
 	TouchControls.mode_changed.connect(_sync_key.unbind(1))
+	GamepadControls.mode_changed.connect(_sync_key.unbind(1))
 	_sync_key()
 
 
@@ -89,7 +90,7 @@ func _set_charge(current: int, maximum: int, equipped: bool) -> void:
 
 
 func _sync_key() -> void:
-	_key.text = Settings.describe_event(Settings.get_primary_event(CharmUltimate.ACTION))
+	_key.text = Settings.describe_event(Settings.get_display_event(CharmUltimate.ACTION))
 	_key.icon = TouchControls.get_action_icon(CharmUltimate.ACTION)
 	_place_key()
 

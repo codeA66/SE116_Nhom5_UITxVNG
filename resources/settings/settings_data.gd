@@ -33,6 +33,28 @@ extends Resource
 	&"help": "Sổ hướng dẫn",
 }
 
+@export_group("Tay cầm")
+@export var gamepad_aim_mode: String = "twin_stick"
+@export var gamepad_aim_modes: Dictionary[String, String] = {
+	"twin_stick": "Cần phải (Bấm tung ngay)",
+	"hold_release": "Giữ ngắm, thả tung",
+}
+@export var gamepad_dpad_move: bool = true
+@export_range(0.0, 1.0, 0.05) var gamepad_rumble: float = 1.0
+## Action đổi nút riêng cho tay cầm -> tên hiện trên tab Tay cầm
+@export var gamepad_rebindable_actions: Dictionary[StringName, String] = {
+	&"attack": "Tấn công",
+	&"aim": "Ngắm cung",
+	&"dash": "Lướt",
+	&"skill": "Kỹ năng 1",
+	&"skill_fire": "Kỹ năng 2",
+	&"skill_ice": "Kỹ năng 3",
+	&"charm_ultimate": "Chiêu cuối",
+	&"interact": "Tương tác",
+	&"inventory": "Túi đồ",
+	&"help": "Sổ hướng dẫn",
+}
+
 @export_group("Ngôn ngữ")
 @export var locale: String = "en"
 ## Mã ngôn ngữ -> tên hiện trên màn Cài đặt. Thêm ngôn ngữ = thêm bản dịch (.po / .csv) rồi thêm dòng ở đây

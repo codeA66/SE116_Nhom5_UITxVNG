@@ -161,14 +161,13 @@ func _play_panel_fx() -> void:
 func _key_text(ability: AbilityData) -> String:
 	if not ability is SkillData: return ""
 	var action: StringName = (ability as SkillData).input_action
+	var display: InputEvent = Settings.get_display_event(action)
+	if display != null:
+		return Settings.describe_event(display)
 	if not InputMap.has_action(action): return ""
 	var events: Array[InputEvent] = InputMap.action_get_events(action)
 	if events.is_empty(): return ""
-	var label: String = events[0].as_text()
-	if events[0] is InputEventKey:
-		var key: InputEventKey = events[0] as InputEventKey
-		label = OS.get_keycode_string(key.physical_keycode if key.physical_keycode != 0 else key.keycode)
-	return label
+	return Settings.describe_event(events[0])
 ## Chơi cảm ứng: biểu tượng nút của kỹ năng trên màn (null = hiện chữ phím)
 func _key_icon(ability: AbilityData) -> Texture2D:
 	if not ability is SkillData: return null
