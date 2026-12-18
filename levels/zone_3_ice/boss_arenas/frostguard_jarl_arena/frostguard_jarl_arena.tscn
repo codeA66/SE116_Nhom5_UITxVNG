@@ -1,0 +1,250 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_3_ice/boss_arenas/frostguard_jarl_arena/frostguard_jarl_arena.gd" id="zone"]
+[ext_resource type="Script" path="res://objects/core/spawn_point/spawn_point.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://objects/core/encounter/boss_fight/boss_fight.tscn" id="boss_fight"]
+[ext_resource type="PackedScene" path="res://entities/bosses/ice/frostguard_jarl/frostguard_jarl.tscn" id="frostguard_jarl"]
+[ext_resource type="Script" path="res://objects/combat/spawner_cage/flag_reveal.gd" id="flag_reveal"]
+[ext_resource type="PackedScene" path="res://objects/core/portal/portal.tscn" id="portal"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/boss_arena/stage.glb" id="stage"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/boss_arena/shrine.glb" id="shrine"]
+[ext_resource type="PackedScene" path="res://assets/models/map_ice/boss_arena/weather.glb" id="weather"]
+[ext_resource type="PackedScene" path="res://assets/vfx/ambient/ice_sanctuary/ice_sanctuary_ambience.tscn" id="ambience"]
+[ext_resource type="Script" path="res://objects/hub/zone_camera_view/zone_camera_view.gd" id="zone_cam"]
+[ext_resource type="Script" path="res://entities/player/camera/camera_view_data.gd" id="view"]
+
+[sub_resource type="Environment" id="IceSky"]
+background_mode = 1
+background_color = Color(0.02, 0.055, 0.11, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.5, 0.68, 0.84, 1)
+ambient_light_energy = 0.46
+reflected_light_source = 2
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.14
+glow_bloom = 0.04
+glow_hdr_threshold = 1.15
+fog_enabled = true
+fog_light_color = Color(0.04, 0.12, 0.22, 1)
+fog_density = 0.0012
+
+[sub_resource type="Resource" id="IceBossCameraView"]
+script = ExtResource("view")
+distance = 38.0
+pitch_degrees = 51.0
+yaw_degrees = 0.0
+fov = 35.0
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(36.4, 1, 38.4)
+
+[sub_resource type="BoxShape3D" id="BridgeShape"]
+size = Vector3(8.4, 1, 10.4)
+
+[sub_resource type="BoxShape3D" id="StairsRampShape"]
+size = Vector3(12, 0.6, 5.4)
+
+[sub_resource type="BoxShape3D" id="CheekShape"]
+size = Vector3(1.3, 2.7, 4.4)
+
+[sub_resource type="BoxShape3D" id="DaisShape"]
+size = Vector3(20, 2.4, 7.5)
+
+[sub_resource type="BoxShape3D" id="SideWallShape"]
+size = Vector3(2.2, 4, 38.6)
+
+[sub_resource type="BoxShape3D" id="NorthWingShape"]
+size = Vector3(12.4, 4, 2.2)
+
+[sub_resource type="BoxShape3D" id="DaisSideShape"]
+size = Vector3(2, 4, 8)
+
+[sub_resource type="BoxShape3D" id="DaisBackShape"]
+size = Vector3(20, 5, 3.6)
+
+[sub_resource type="BoxShape3D" id="ThroneBodyShape"]
+size = Vector3(7.2, 4.2, 3.6)
+
+[sub_resource type="BoxShape3D" id="SouthSideShape"]
+size = Vector3(14, 3, 2)
+
+[sub_resource type="BoxShape3D" id="IceBarrierShape"]
+size = Vector3(8.6, 3.5, 1.4)
+
+[sub_resource type="BoxShape3D" id="StairsIceBarrierShape"]
+size = Vector3(12.4, 4, 1.4)
+
+[node name="FrostguardJarlArena" type="Node3D" groups=["enemy_attack_pool_scope"]]
+script = ExtResource("zone")
+default_spawn_id = &"jarl_arena_entry"
+
+[node name="ZoneCameraView" type="Node" parent="."]
+script = ExtResource("zone_cam")
+view = SubResource("IceBossCameraView")
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting"]
+environment = SubResource("IceSky")
+
+[node name="ArcticMoon" type="DirectionalLight3D" parent="Lighting"]
+rotation_degrees = Vector3(-56, -32, 0)
+light_color = Color(0.82, 0.93, 1, 1)
+light_energy = 0.82
+shadow_enabled = true
+directional_shadow_max_distance = 68.0
+
+[node name="AuroraFill" type="DirectionalLight3D" parent="Lighting"]
+rotation_degrees = Vector3(-34, 145, 0)
+light_color = Color(0.28, 0.82, 0.78, 1)
+light_energy = 0.28
+
+[node name="Architecture" type="Node3D" parent="."]
+
+[node name="Stage" parent="Architecture" instance=ExtResource("stage")]
+
+[node name="Shrine" parent="Architecture" instance=ExtResource("shrine")]
+
+[node name="Weather" parent="Architecture" instance=ExtResource("weather")]
+
+[node name="Collisions" type="Node3D" parent="."]
+
+[node name="ArenaFloor" type="StaticBody3D" parent="Collisions"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collisions/ArenaFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("FloorShape")
+
+[node name="BridgeFloor" type="StaticBody3D" parent="Collisions"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collisions/BridgeFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 24)
+shape = SubResource("BridgeShape")
+
+[node name="NorthStairsRamp" type="StaticBody3D" parent="Collisions"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collisions/NorthStairsRamp"]
+transform = Transform3D(1, 0, 0, 0, 0.894427, -0.447214, 0, 0.447214, 0.894427, 0, 0.78167, -21.5342)
+shape = SubResource("StairsRampShape")
+
+[node name="NorthStairsIceBarrier" type="StaticBody3D" parent="Collisions"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collisions/NorthStairsIceBarrier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -18.95)
+shape = SubResource("StairsIceBarrierShape")
+
+[node name="NorthStairsCheekL" type="StaticBody3D" parent="Collisions"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collisions/NorthStairsCheekL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.65, 1.25, -21.4)
+shape = SubResource("CheekShape")
+
+[node name="NorthStairsCheekR" type="StaticBody3D" parent="Collisions"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collisions/NorthStairsCheekR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.65, 1.25, -21.4)
+shape = SubResource("CheekShape")
+
+[node name="ThroneDais" type="StaticBody3D" parent="Collisions"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collisions/ThroneDais"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -27.25)
+shape = SubResource("DaisShape")
+
+[node name="PerimeterBounds" type="StaticBody3D" parent="Collisions"]
+collision_mask = 0
+
+[node name="WestWall" type="CollisionShape3D" parent="Collisions/PerimeterBounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 1.6, 0)
+shape = SubResource("SideWallShape")
+
+[node name="EastWall" type="CollisionShape3D" parent="Collisions/PerimeterBounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 1.6, 0)
+shape = SubResource("SideWallShape")
+
+[node name="NorthLeft" type="CollisionShape3D" parent="Collisions/PerimeterBounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 1.6, -19.2)
+shape = SubResource("NorthWingShape")
+
+[node name="NorthRight" type="CollisionShape3D" parent="Collisions/PerimeterBounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 1.6, -19.2)
+shape = SubResource("NorthWingShape")
+
+[node name="DaisLeft" type="CollisionShape3D" parent="Collisions/PerimeterBounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 3.4, -27.25)
+shape = SubResource("DaisSideShape")
+
+[node name="DaisRight" type="CollisionShape3D" parent="Collisions/PerimeterBounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 3.4, -27.25)
+shape = SubResource("DaisSideShape")
+
+[node name="DaisBack" type="CollisionShape3D" parent="Collisions/PerimeterBounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, -29.4)
+shape = SubResource("DaisBackShape")
+
+[node name="ThroneBody" type="CollisionShape3D" parent="Collisions/PerimeterBounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -26.8)
+shape = SubResource("ThroneBodyShape")
+
+[node name="SouthLeft" type="CollisionShape3D" parent="Collisions/PerimeterBounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4, 1.1, 18.7)
+shape = SubResource("SouthSideShape")
+
+[node name="SouthRight" type="CollisionShape3D" parent="Collisions/PerimeterBounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 1.1, 18.7)
+shape = SubResource("SouthSideShape")
+
+[node name="SouthIceBarrier" type="CollisionShape3D" parent="Collisions/PerimeterBounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 19.2)
+shape = SubResource("IceBarrierShape")
+
+[node name="IceSanctuaryAmbience" parent="." node_paths=PackedStringArray("stage", "shrine", "weather", "world_environment", "main_light", "fill_light") instance=ExtResource("ambience")]
+stage = NodePath("../Architecture/Stage")
+shrine = NodePath("../Architecture/Shrine")
+weather = NodePath("../Architecture/Weather")
+world_environment = NodePath("../Lighting/WorldEnvironment")
+main_light = NodePath("../Lighting/ArcticMoon")
+fill_light = NodePath("../Lighting/AuroraFill")
+
+[node name="Anchors" type="Node3D" parent="."]
+
+[node name="Entry" type="Marker3D" parent="Anchors"]
+position = Vector3(0, 0.08, 10)
+script = ExtResource("spawn")
+spawn_id = &"jarl_arena_entry"
+
+[node name="BossSpawn" type="Marker3D" parent="Anchors"]
+position = Vector3(0, 0.05, -3)
+
+[node name="ThroneSeat" type="Marker3D" parent="Anchors"]
+position = Vector3(0, 2.44, -25.8)
+
+[node name="ThroneStand" type="Marker3D" parent="Anchors"]
+position = Vector3(0, 2.44, -25.05)
+
+[node name="BossFight" parent="." instance=ExtResource("boss_fight")]
+position = Vector3(0, 0.05, -3)
+boss_scene = ExtResource("frostguard_jarl")
+persistent_id = &"zone.ice.cleared"
+trigger_size = Vector3(32, 4, 32)
+start_delay = 0.0
+visible_before_start = false
+
+[node name="ReturnPortal" type="Node3D" parent="."]
+script = ExtResource("flag_reveal")
+flag = &"zone.ice.cleared"
+
+[node name="Portal" parent="ReturnPortal" instance=ExtResource("portal")]
+position = Vector3(0, 0, -12)
+portal_id = &"ice_final_return"
+target_zone = "res://levels/temple_center/hub/hub.tscn"
+target_portal_id = &"ice_gate"
+rift_tint = Color(0.45, 0.88, 1, 1)

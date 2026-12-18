@@ -120,8 +120,8 @@ spawn_id = &"start"
 [node name="PortalTier3Exit" parent="." instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30.5)
 portal_id = &"t3_exit"
-target_zone = ""
-target_portal_id = &""
+target_zone = "res://levels/zone_3_ice/boss_arenas/frostguard_jarl_arena/frostguard_jarl_arena.tscn"
+target_portal_id = &"jarl_arena_entry"
 rift_tint = Color(0.45, 0.88, 1, 1)
 
 [node name="CheckpointHub" parent="." instance=ExtResource("4")]
@@ -131,6 +131,10 @@ checkpoint_id = &"zone_3_ice.t3.cp_hub"
 [node name="CheckpointSlip" parent="." instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73, 2, 7)
 checkpoint_id = &"zone_3_ice.t3.cp_slip"
+
+[node name="CheckpointBossGate" parent="." instance=ExtResource("4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.8, 0, -26.8)
+checkpoint_id = &"zone_3_ice.t3.cp_boss_gate"
 
 [node name="ChestWestShrine" parent="." instance=ExtResource("29")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -51, 0.06, 11)
