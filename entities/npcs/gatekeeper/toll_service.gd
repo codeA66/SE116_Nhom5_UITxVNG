@@ -10,6 +10,7 @@ signal paid
 @export var data: TollData
 # Dữ liệu tiền chứa prefab VFX nên chỉ giữ theo vòng đời dịch vụ.
 @export var currency: CurrencyData = load("res://resources/player/currency/soul_jade.tres")
+## 0 = miễn phí: nói chuyện là nhận thưởng (nếu có) và mở lối, không hỏi giá
 @export var price: int = 50
 ## Cờ lưu "đã trả" của RIÊNG cổng này, ví dụ "zone_1_wind.tier_2.toll". Trống = không lưu (chỉ để thử)
 @export var paid_flag: StringName
@@ -37,16 +38,18 @@ func is_paid() -> bool:
 
 func _on_open() -> void:
 	var keeper := npc as Gatekeeper
-	var choice: int = await npc.ask(_format(data.question), PackedStringArray([_format(data.pay_option), _format(data.decline_option)]))
-	if not is_active():
-		return
-	if choice == DialogueBox.RESULT_CANCELLED:
-		finish(true)
-		return
-	if choice != 0:
-		await _say(data.decline_lines)
-		finish()
-		return
+	# Giá 0 = cho qua miễn phí: không hỏi Trả / Thôi (tránh lựa chọn "Trả 0"), vào thẳng phần nhận thưởng và mở lối
+	if price > 0:
+		var choice: int = await npc.ask(_format(data.question), PackedStringArray([_format(data.pay_option), _format(data.decline_option)]))
+		if not is_active():
+			return
+		if choice == DialogueBox.RESULT_CANCELLED:
+			finish(true)
+			return
+		if choice != 0:
+			await _say(data.decline_lines)
+			finish()
+			return
 	if not GameState.spend_currency(currency.id, maxi(price, 0)):
 		if keeper:
 			keeper.play_one_shot(data.refuse_animation)
