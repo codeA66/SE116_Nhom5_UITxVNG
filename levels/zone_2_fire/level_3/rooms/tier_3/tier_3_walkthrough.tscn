@@ -22,7 +22,6 @@
 
 [ext_resource type="Script" path="res://objects/hub/zone_camera_view/zone_camera_view.gd" id="camera_zone"]
 
-[ext_resource type="Script" path="res://objects/core/spawn_point/spawn_point.gd" id="spawn"]
 
 [ext_resource type="Script" path="res://objects/core/spawn_point/starter_kit.gd" id="starter_kit"]
 
@@ -116,8 +115,9 @@ push_in_fov = 44.0
 hold_orbit_degrees = 5.0
 
 [node name="Tier3Walkthrough" type="Node3D"]
-editor_description = "Sảnh bốn hướng. Chạm checkpoint ở lối vào phòng để lưu tiến trình."
+editor_description = "Sảnh bốn hướng. Miếu trung tâm lưu tiến trình khi chạm hoặc đặt ngọc."
 script = ExtResource("zone")
+default_spawn_id = &"level_3.t3_hub"
 shader_warmup = null
 
 [node name="Walkthrough" type="Node" parent="."]
@@ -181,26 +181,9 @@ seal_flag = &"level_3.t3_walkthrough_chan"
 
 [node name="Connectors" parent="." instance=ExtResource("connectors")]
 
-[node name="RoomCheckpoints" type="Node3D" parent="."]
-
-[node name="Ly" parent="RoomCheckpoints" instance=ExtResource("fire_checkpoint")]
-position = Vector3(0, 0.28, 24.5)
-rotation = Vector3(0, 3.14159265, 0)
-checkpoint_id = &"level_3.t3_ly_entrance"
-
-[node name="Kham" parent="RoomCheckpoints" instance=ExtResource("fire_checkpoint")]
-position = Vector3(0, 0.28, -24.5)
-checkpoint_id = &"level_3.t3_kham_entrance"
-
-[node name="Ton" parent="RoomCheckpoints" instance=ExtResource("fire_checkpoint")]
-position = Vector3(-24.5, 0.28, 0)
-rotation = Vector3(0, 1.57079633, 0)
-checkpoint_id = &"level_3.t3_ton_entrance"
-
-[node name="Chan" parent="RoomCheckpoints" instance=ExtResource("fire_checkpoint")]
-position = Vector3(24.5, 0.28, 0)
-rotation = Vector3(0, -1.57079633, 0)
-checkpoint_id = &"level_3.t3_chan_entrance"
+[node name="HubCheckpoint" parent="." instance=ExtResource("fire_checkpoint")]
+position = Vector3(-5, 0.28, 5)
+checkpoint_id = &"level_3.t3_hub"
 
 [node name="Finish" type="Node3D" parent="."]
 
@@ -214,18 +197,6 @@ flames = [NodePath("../../Connectors/Hub/LyFire"), NodePath("../../Connectors/Hu
 altar = NodePath("..")
 destination = "res://levels/zone_2_fire/level_3/pyralon_arena/pyralon_arena.tscn"
 arrival = &"pyralon_arena_entry"
-
-[node name="Complete" type="Marker3D" parent="Finish"]
-position = Vector3(0, 0.4, 3.35)
-rotation = Vector3(0, 3.14159265, 0)
-script = ExtResource("spawn")
-spawn_id = &"complete"
-
-[node name="Start" type="Marker3D" parent="."]
-position = Vector3(0, 0.4, -4)
-rotation = Vector3(0, 3.14159265, 0)
-script = ExtResource("spawn")
-spawn_id = &"start"
 
 [node name="FallRecovery" type="Area3D" parent="."]
 position = Vector3(-2, -16, 1)
@@ -259,7 +230,7 @@ position = Vector3(28, 2, 0)
 script = ExtResource("wing_collapse")
 data = ExtResource("wing_collapse_data")
 placed_flag = &"level_3.t3_walkthrough_ly_placed"
-targets = [NodePath("../../LiFoundry"), NodePath("../../Connectors/South"), NodePath("../../RoomCheckpoints/Ly")]
+targets = [NodePath("../../LiFoundry"), NodePath("../../Connectors/South")]
 hub_barrier = NodePath("../../Connectors/Hub/SouthSealWall")
 camera_focus = NodePath("../LyFocus")
 cutscene = NodePath("../../CollapseCutscene")
@@ -269,7 +240,7 @@ cutscene_data = SubResource("LyCollapseShot")
 script = ExtResource("wing_collapse")
 data = ExtResource("wing_collapse_data")
 placed_flag = &"level_3.t3_walkthrough_kham_placed"
-targets = [NodePath("../../KhamCondenser"), NodePath("../../Connectors/North"), NodePath("../../RoomCheckpoints/Kham")]
+targets = [NodePath("../../KhamCondenser"), NodePath("../../Connectors/North")]
 hub_barrier = NodePath("../../Connectors/Hub/NorthSealWall")
 camera_focus = NodePath("../KhamFocus")
 cutscene = NodePath("../../CollapseCutscene")
@@ -279,7 +250,7 @@ cutscene_data = SubResource("KhamCollapseShot")
 script = ExtResource("wing_collapse")
 data = ExtResource("wing_collapse_data")
 placed_flag = &"level_3.t3_walkthrough_ton_placed"
-targets = [NodePath("../../TonAshenGale"), NodePath("../../Connectors/West"), NodePath("../../RoomCheckpoints/Ton")]
+targets = [NodePath("../../TonAshenGale"), NodePath("../../Connectors/West")]
 hub_barrier = NodePath("../../Connectors/Hub/WestSealWall")
 camera_focus = NodePath("../TonFocus")
 cutscene = NodePath("../../CollapseCutscene")
@@ -289,7 +260,7 @@ cutscene_data = SubResource("TonCollapseShot")
 script = ExtResource("wing_collapse")
 data = ExtResource("wing_collapse_data")
 placed_flag = &"level_3.t3_walkthrough_chan_placed"
-targets = [NodePath("../../ChanThunderAnvil"), NodePath("../../Connectors/East"), NodePath("../../RoomCheckpoints/Chan")]
+targets = [NodePath("../../ChanThunderAnvil"), NodePath("../../Connectors/East")]
 hub_barrier = NodePath("../../Connectors/Hub/EastSealWall")
 camera_focus = NodePath("../ChanFocus")
 cutscene = NodePath("../../CollapseCutscene")
