@@ -30,6 +30,9 @@ const MIN_TRIGGER_SIZE := 0.5
 @export_range(0.0, 10.0, 0.1) var start_delay: float = 0.0
 ## Hiệu ứng xuất hiện tại chỗ mỗi con quái (tuỳ chọn). Scene nên tự huỷ khi chạy xong
 @export var spawn_effect: PackedScene
+## Hiệu ứng đưa quái ẩn vào trận (scene kế thừa EnemySummonEffect, ví dụ mực tụ). Chỉ dùng khi tắt
+## enemies_visible_before_start: quái chỉ vào cây, đánh và bị đánh khi hiệu ứng xong. Trống = quái hiện ngay
+@export var summon_effect: PackedScene
 ## Kích thước vùng kích hoạt (m), hộp đặt giữa đáy tại gốc node. Shape là local_to_scene nên mỗi trận chỉnh riêng
 @export var trigger_size: Vector3 = Vector3(10.0, 4.0, 10.0):
 	set(value):
@@ -44,6 +47,8 @@ var _pending: Array[Enemy] = []
 var _alive: int = 0
 var _player: Node3D
 var _running: bool = false
+## Pool hiệu ứng đưa quái vào trận (chỉ tạo khi có summon_effect và quái ẩn)
+var _entry_pool: ObjectPool
 
 @onready var _trigger: Area3D = $Trigger
 @onready var _enemies_root: Node3D = $Enemies
@@ -65,6 +70,12 @@ func _ready() -> void:
 			else:
 				# Gỡ khỏi cây: không tốn xử lý, không có va chạm vô hình trước khi trận bắt đầu
 				_enemies_root.remove_child(child)
+	if summon_effect and not enemies_visible_before_start and not _pending.is_empty():
+		_entry_pool = ObjectPool.new()
+		_entry_pool.name = "EntryPool"
+		_entry_pool.scene = summon_effect
+		_entry_pool.initial_size = _pending.size()
+		add_child(_entry_pool)
 	# Quái đã gỡ khỏi cây thì ShaderWarmup không tự thấy: đưa ra qua get_shader_warmup_sources()
 	add_to_group(ShaderWarmup.SOURCE_GROUP)
 	_trigger.body_entered.connect(_on_body_entered)
@@ -93,6 +104,8 @@ func get_shader_warmup_sources() -> Array:
 	sources.append_array(_pending)
 	if spawn_effect:
 		sources.append(spawn_effect)
+	if _entry_pool:
+		sources.append(summon_effect)
 	return sources
 
 
@@ -143,6 +156,12 @@ func _spawn(enemy: Enemy) -> void:
 		if aggro_on_start and is_instance_valid(_player):
 			enemy.target = _player
 		return
+	if _entry_pool:
+		var fx := _entry_pool.acquire() as EnemySummonEffect
+		fx.summoned.connect(_on_effect_summoned, CONNECT_ONE_SHOT)
+		fx.finished.connect(_entry_pool.release.bind(fx), CONNECT_ONE_SHOT)
+		fx.play(enemy, _enemies_root, _enemies_root.to_global(enemy.position))
+		return
 	_enemies_root.add_child(enemy)
 	if aggro_on_start and is_instance_valid(_player):
 		enemy.target = _player
@@ -150,6 +169,12 @@ func _spawn(enemy: Enemy) -> void:
 		var fx := spawn_effect.instantiate() as Node3D
 		_enemies_root.add_child(fx)
 		fx.global_position = enemy.global_position
+
+
+## Hiệu ứng xong, quái vừa vào cây: lúc này mới cho nhắm player
+func _on_effect_summoned(enemy: Enemy) -> void:
+	if aggro_on_start and is_instance_valid(_player):
+		enemy.target = _player
 
 
 func _on_body_entered(body: Node3D) -> void:

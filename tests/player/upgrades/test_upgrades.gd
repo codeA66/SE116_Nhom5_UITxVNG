@@ -29,8 +29,8 @@ const DEMO_CHARMS: Array[CharmData] = [
 ]
 const STORAGE: String = "user://test_soul_jade_upgrades/"
 const IDS: Array[String] = ["max_health", "sword_damage", "bow_damage", "charm_notches"]
-const LONG_COSTS: Array[int] = [50, 90, 130, 170, 220]
-const SHORT_COSTS: Array[int] = [70, 136, 200]
+const LONG_COSTS: Array[int] = [35, 60, 90, 120, 160]
+const SHORT_COSTS: Array[int] = [50, 95, 140]
 
 var _checks: int = 0
 var _fails: int = 0
@@ -140,8 +140,8 @@ func _run() -> void:
 
 
 func _check_prices() -> void:
-	_new_progress(49)
-	_check(not _buy(_data[0]) and _level(_data[0]) == 0 and _balance() == 49,
+	_new_progress(LONG_COSTS[0] - 1)
+	_check(not _buy(_data[0]) and _level(_data[0]) == 0 and _balance() == LONG_COSTS[0] - 1,
 		"TC1: thiếu 1 ngọc, không đổi tiền hay cấp")
 	_new_progress(TEST_JADE)
 	for index: int in range(_data.size()):
@@ -276,7 +276,10 @@ func _check_weapon_detail(sword_damage: int, bow_damage: int, check_charm: bool 
 	_check(bow.get_detail().stats[0]["value"] == str(bow_damage), "TC10: Tab hiện sát thương cung %d" % bow_damage)
 	if check_charm:
 		bow.grab_focus()
-		var displayed_damage: Label = inventory.get_node(^"Body/Columns/Detail/Featured/Overview/Value") as Label
+		await _frames(2)
+		# Dòng chỉ số nổi bật dựng động trong DetailPanel: ô đầu = sát thương, mỗi ô là [nhãn, giá trị]
+		var featured: GridContainer = inventory.get_node(^"Body/Columns/Detail/Scroll/Content/FeaturedStats") as GridContainer
+		var displayed_damage: Label = featured.get_child(0).get_child(0).get_child(1) as Label
 		_player.stats.set_bonus(&"weapon_damage_bonus", &"test_inventory_wrath", 100.0)
 		_check(sword.get_detail().stats[0]["value"] == str(sword_damage + 100)
 			and displayed_damage.text == str(bow_damage + 100), "TC10: buff đang có cập nhật cả hai vũ khí và dòng đang hiện")

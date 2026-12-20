@@ -1,17 +1,20 @@
 extends Node
 ## Test sập khu vực khi gắn đá vào Finish/Altar ở tier_3_walkthrough:
-## 1. Trạng thái ban đầu: 4 khu vực, 4 cầu nối, 4 checkpoint hiện và hoạt động; 4 tường chắn mép Hub tắt.
-## 2. Đặt đá Ly lên Altar -> cutscene lia tới khu Ly, ScreenShake tăng mạnh, khu Ly + cầu South + checkpoint Ly sập và biến mất, tường SouthSealWall bật chắn mép Hub (kiểm va chạm vật lý thật), trả điều khiển về player.
+## 1. Trạng thái ban đầu: 4 khu vực, 4 cầu nối, một miếu trung tâm hoạt động; 4 tường chắn mép Hub tắt.
+## 2. Đặt đá Ly lên Altar -> cutscene lia tới khu Ly, ScreenShake tăng mạnh, khu Ly + cầu South sập và biến mất, tường SouthSealWall bật chắn mép Hub (kiểm va chạm vật lý thật), trả điều khiển về player.
 ## 3. Tải lại map khi đã có cờ đặt đá -> khu Ly sập ngay lập tức, không chiếu lại cutscene.
 ## 4. Thông số WingCollapseData cực đoan (0 target, rumble 0s, rơi chậm bị giới hạn bởi max_collapse_duration) -> hoàn tất an toàn, không treo.
 ## 5. Quét chống vệt loang (z-fighting) cho 4 tường chắn mép Hub với các tường lân cận trong Hub.
 
+const HUB_ID: StringName = &"level_3.t3_hub"
+const ALTAR_APPROACH: Vector3 = Vector3(0.0, 0.4, 3.35)
 const LEVEL: PackedScene = preload("res://levels/zone_2_fire/level_3/rooms/tier_3/tier_3_walkthrough.tscn")
 const COLLAPSE_CONTROLLER_PATH: String = "res://levels/zone_2_fire/level_3/rooms/tier_3/puzzles/wing_collapse/wing_collapse_controller.gd"
 const COLLAPSE_DATA_PATH: String = "res://levels/zone_2_fire/level_3/rooms/tier_3/puzzles/wing_collapse/wing_collapse_data.gd"
 
 var _level: ZoneRoot
 var _player: Player
+var _commits: int = 0
 var _checks: int = 0
 var _failed: int = 0
 
@@ -21,11 +24,15 @@ func _ready() -> void:
 		GameState.progress_changed.disconnect(SaveManager.save_game)
 	if GameState.progress_committed.is_connected(SaveManager.save_game):
 		GameState.progress_committed.disconnect(SaveManager.save_game)
-	get_tree().create_timer(120.0, true, true).timeout.connect(func() -> void:
+	get_tree().create_timer(240.0, true, true).timeout.connect(func() -> void:
 		print("WING COLLAPSE RESULT: TIMEOUT")
 		get_tree().quit(2))
 
+	await get_tree().process_frame
+	GameState.progress_committed.connect(func() -> void: _commits += 1)
 	GameState.replace_progress(PlayerProgress.new())
+	# Giữ runner ngoài scene để theo dõi cả lúc hồi sinh và sang đấu trường.
+	get_tree().current_scene = null
 	await _load_level()
 	await _t_initial_state()
 	await _t_place_ly_and_collapse()
@@ -39,36 +46,27 @@ func _ready() -> void:
 	get_tree().quit(1 if _failed > 0 else 0)
 
 
-func _load_level() -> void:
-	_player = null
-	_level = LEVEL.instantiate() as ZoneRoot
-	_level.player_spawned.connect(func(p: Player) -> void: _player = p)
-	add_child(_level)
+func _load_level(spawn_id: StringName = &"start") -> void:
+	await SceneManager.change_zone(LEVEL.resource_path, spawn_id)
+	_level = get_tree().current_scene as ZoneRoot
+	_player = _level.get_node(^"Player") as Player
 	await ZoneRoot.wait_combat_ready(_level)
 	await _frames(4)
-
-
-func _reload_level() -> void:
-	if is_instance_valid(_level):
-		_level.queue_free()
-		await _frames(5)
-	await _load_level()
 
 
 func _t_initial_state() -> void:
 	var wings: Array[NodePath] = [^"LiFoundry", ^"KhamCondenser", ^"TonAshenGale", ^"ChanThunderAnvil"]
 	var bridges: Array[NodePath] = [^"Connectors/South", ^"Connectors/North", ^"Connectors/West", ^"Connectors/East"]
-	var checkpoints: Array[NodePath] = [^"RoomCheckpoints/Ly", ^"RoomCheckpoints/Kham", ^"RoomCheckpoints/Ton", ^"RoomCheckpoints/Chan"]
 	var barriers: Array[NodePath] = [^"Connectors/Hub/SouthSealWall", ^"Connectors/Hub/NorthSealWall", ^"Connectors/Hub/WestSealWall", ^"Connectors/Hub/EastSealWall"]
 
 	var all_wings_up: bool = true
 	for i: int in range(4):
 		var wing := _level.get_node_or_null(wings[i]) as Node3D
 		var bridge := _level.get_node_or_null(bridges[i]) as Node3D
-		var checkpoint := _level.get_node_or_null(checkpoints[i]) as Node3D
-		if wing == null or not wing.visible or bridge == null or not bridge.visible or checkpoint == null or not checkpoint.visible:
+		if wing == null or not wing.visible or bridge == null or not bridge.visible:
 			all_wings_up = false
-	_check(all_wings_up, "ban đầu: cả 4 khu vực, cầu nối và checkpoint đều đang hiện")
+	_check(all_wings_up, "ban đầu: cả 4 khu vực, cầu nối đều đang hiện")
+	_check_hub()
 
 	var all_barriers_off: bool = true
 	for path: NodePath in barriers:
@@ -76,6 +74,14 @@ func _t_initial_state() -> void:
 		if barrier == null or barrier.visible or _has_enabled_collision(barrier):
 			all_barriers_off = false
 	_check(all_barriers_off, "ban đầu: cả 4 tường chắn mép Hub tồn tại, đang ẩn và tắt va chạm")
+
+
+func _check_hub() -> void:
+	var hub: Checkpoint = _level.get_node(^"HubCheckpoint")
+	var summon: InteractableComponent = hub.get_node(^"SpiritSummon/InteractableComponent")
+	_check(hub.is_active() and hub.is_visible_in_tree(), "miếu trung tâm hoạt động")
+	_check(GameState.can_change_charms(), "đứng ở miếu được đổi bùa")
+	_check(summon.can_interact(_player) and _player.get_node(^"Interactor").current == summon, "bắt được tương tác gọi Thỏ Ngọc")
 
 
 func _t_place_ly_and_collapse() -> void:
@@ -88,7 +94,7 @@ func _t_place_ly_and_collapse() -> void:
 	GameState.set_flag(&"level_3.t3_walkthrough_ly_picked")
 	var altar := _level.get_node(^"Finish/Altar") as Tier3Altar
 	var interactable := altar.get_node(^"InteractableComponent") as InteractableComponent
-	_player.teleport(Vector3(0.0, 0.4, 3.35), Vector3.FORWARD)
+	_player.teleport(ALTAR_APPROACH, Vector3.FORWARD)
 	await _frames(3)
 	_check(interactable.can_interact(_player), "đứng trước Finish/Altar khi có đá Ly có thể tương tác")
 
@@ -102,6 +108,7 @@ func _t_place_ly_and_collapse() -> void:
 	cutscene.finished.connect(func() -> void: counts[&"cutscene_finished"] += 1)
 	ly_collapse.connect(&"collapse_finished", func() -> void: counts[&"collapse_finished"] += 1)
 
+	var before: int = _commits
 	interactable.interact(_player)
 
 	var deadline_ms: int = Time.get_ticks_msec() + 15000
@@ -118,11 +125,11 @@ func _t_place_ly_and_collapse() -> void:
 
 	var li := _level.get_node(^"LiFoundry") as Node3D
 	var south := _level.get_node(^"Connectors/South") as Node3D
-	var ly_cp := _level.get_node(^"RoomCheckpoints/Ly") as Node3D
 	var south_wall := _level.get_node_or_null(^"Connectors/Hub/SouthSealWall") as Node3D
 	_check(not li.visible and li.process_mode == Node.PROCESS_MODE_DISABLED, "LiFoundry bị ẩn và tắt xử lý")
 	_check(not south.visible and not _has_enabled_collision(south), "cầu South bị ẩn và tắt va chạm")
-	_check(not ly_cp.visible and ly_cp.process_mode == Node.PROCESS_MODE_DISABLED, "checkpoint Ly bị ẩn và tắt xử lý")
+	_check(_commits > before, "đặt ngọc Ly tự lưu khi đứng ngoài miếu")
+	_check(not GameState.can_change_charms(), "rời miếu đến bệ thì không đổi được bùa")
 	_check(south_wall != null and south_wall.visible and _has_enabled_collision(south_wall), "tường chắn mép Hub hướng Nam bật hiện và va chạm")
 
 	await _frames(2)
@@ -139,7 +146,9 @@ func _t_place_ly_and_collapse() -> void:
 
 
 func _t_reload_restores_collapsed_state() -> void:
-	await _reload_level()
+	GameState.set_checkpoint(LEVEL.resource_path, &"level_3.t3_ly_entrance")
+	await _load_level(GameState.get_checkpoint_spawn_id())
+	_check(GameState.get_checkpoint_spawn_id() == HUB_ID, "save cũ ở cửa Ly chuyển sang miếu trung tâm")
 	var cutscene := _level.get_node_or_null(^"CollapseCutscene") as CameraCutscene
 	var counts: Dictionary[StringName, int] = {&"cutscene_started": 0}
 	if cutscene != null:
@@ -148,11 +157,10 @@ func _t_reload_restores_collapsed_state() -> void:
 
 	var li := _level.get_node(^"LiFoundry") as Node3D
 	var south := _level.get_node(^"Connectors/South") as Node3D
-	var ly_cp := _level.get_node(^"RoomCheckpoints/Ly") as Node3D
 	var south_wall := _level.get_node_or_null(^"Connectors/Hub/SouthSealWall") as Node3D
 	var north_wall := _level.get_node_or_null(^"Connectors/Hub/NorthSealWall") as Node3D
 
-	_check(not li.visible and not south.visible and not ly_cp.visible, "tải lại map: khu Ly + cầu South + checkpoint Ly sập sẵn")
+	_check(not li.visible and not south.visible, "tải lại map: khu Ly + cầu South sập sẵn")
 	_check(south_wall != null and south_wall.visible and _has_enabled_collision(south_wall), "tải lại map: tường chắn SouthSealWall bật sẵn")
 	_check(north_wall != null and not north_wall.visible, "tải lại map: các hướng chưa đặt đá vẫn mở")
 	_check(counts[&"cutscene_started"] == 0, "tải lại map: không chiếu lại cutscene")
@@ -327,15 +335,38 @@ func _t_altar_transfer() -> void:
 	var altar: Tier3Altar = _level.get_node(^"Finish/Altar")
 	var entry: InteractableComponent = altar.get_node(^"PyralonTransfer/Interaction")
 	_check(not entry.can_interact(_player), "thiếu ấn thì chưa thể vào đấu trường")
-	for flag: StringName in altar.placed_flags:
-		GameState.set_flag(flag)
-	_level.queue_free()
-	await _frames(3)
-	# Giữ runner ngoài scene hiện hành để theo dõi cả hai lần chuyển khu.
-	get_tree().current_scene = null
-	await SceneManager.change_zone(LEVEL.resource_path, &"complete")
-	_level = get_tree().current_scene as ZoneRoot
-	_player = _level.get_node(^"Player") as Player
+	var altar_count: int = altar.placed_flags.size()
+	# Hồi sinh sau mỗi lượt để kiểm tra cả bản chụp khi vẫn lưu cùng mốc tại miếu.
+	for count: int in range(1, altar_count + 1):
+		var expected: StringName = HUB_ID
+		var correct: bool = GameState.get_checkpoint_zone() == LEVEL.resource_path and GameState.get_checkpoint_spawn_id() == expected
+		_check(correct, "%d ngọc lưu tại %s" % [count, expected])
+		if not correct:
+			return
+		SceneManager.respawn_at_checkpoint()
+		await SceneManager.zone_changed
+		_level = get_tree().current_scene as ZoneRoot
+		_player = _level.get_node(^"Player") as Player
+		altar = _level.get_node(^"Finish/Altar") as Tier3Altar
+		var spawn_point: SpawnPoint = SpawnPoint.find_in(_level, expected)
+		_check(_player.global_position.distance_to(spawn_point.global_position) < 0.6, "hồi sinh tại %s sau %d ngọc" % [expected, count])
+		for index: int in range(count):
+			_check(GameState.has_flag(altar.placed_flags[index]), "giữ ngọc %d sau lượt %d" % [index + 1, count])
+		while not _player.controls_enabled:
+			await get_tree().physics_frame
+		await _frames(4)
+		_check_hub()
+		_player.teleport(ALTAR_APPROACH, Vector3.FORWARD)
+		await _frames(3)
+		if count < altar_count:
+			GameState.set_flag(altar.earned_flags[count])
+			var before: int = _commits
+			var interaction: InteractableComponent = altar.get_node(^"InteractableComponent")
+			interaction.interact(_player)
+			await altar.gem_placed
+			var camera: CameraCutscene = _level.get_node(^"CollapseCutscene")
+			await camera.finished
+			_check(_commits > before, "tự lưu lượt %d" % (count + 1))
 	entry = _level.get_node(^"Finish/Altar/PyralonTransfer/Interaction")
 	var beam: MeshInstance3D = entry.get_node(^"../Beam")
 	await _frames(8)
@@ -377,3 +408,18 @@ func _t_altar_transfer() -> void:
 	await SceneManager.change_zone(destination)
 	var direct: MeshInstance3D = get_tree().current_scene.get_node(^"Anchors/Entry/ArrivalBeam")
 	_check(not direct.visible, "vào lại arena trực tiếp không chiếu cột sáng")
+	var saved: bool = GameState.get_checkpoint_zone() == LEVEL.resource_path and GameState.get_checkpoint_spawn_id() == HUB_ID
+	_check(saved, "đủ bốn ấn lưu checkpoint tại miếu trung tâm")
+	if not saved:
+		return
+	SceneManager.respawn_at_checkpoint()
+	var returned_zone: String = await SceneManager.zone_changed
+	_check(returned_zone == LEVEL.resource_path, "hồi sinh từ đấu trường về tier 3")
+	if returned_zone != LEVEL.resource_path:
+		return
+	var hub: ZoneRoot = get_tree().current_scene as ZoneRoot
+	var revived: Player = hub.get_node(^"Player")
+	var finish: SpawnPoint = hub.get_node(^"HubCheckpoint/Spawn")
+	_check(revived.global_position.distance_to(finish.global_position) < 0.6, "Foxy hồi sinh tại miếu trung tâm")
+	var restored: Tier3Altar = hub.get_node(^"Finish/Altar")
+	_check(restored.is_complete(), "giữ đủ bốn ngọc sau hồi sinh")
