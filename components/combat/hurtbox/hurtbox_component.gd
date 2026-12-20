@@ -6,6 +6,8 @@ extends Area3D
 
 ## damage_taken: lượng máu thực sự bị trừ sau khi tính cố định / kháng
 signal hurt(info: DamageInfo, damage_taken: int)
+## Đòn trúng đúng lúc đang bất tử (i-frame của dash...) nên bị bỏ qua: cho phản hồi "Né!" biết
+signal hit_evaded(info: DamageInfo)
 
 ## Mọi hurtbox tự vào group này để soft-lock tìm mục tiêu mà không cần biết loại entity
 const GROUP := &"hurtbox"
@@ -80,7 +82,10 @@ func remove_hit_interceptor(interceptor: Callable) -> void:
 
 ## Trả về true nếu đòn thực sự được tính (không bị bất tử chặn, mục tiêu còn sống)
 func receive_hit(info: DamageInfo) -> bool:
-	if invulnerable or not is_alive() or (is_invincible() and not info.ignores_invincibility):
+	if invulnerable or not is_alive():
+		return false
+	if is_invincible() and not info.ignores_invincibility:
+		hit_evaded.emit(info)
 		return false
 	var damage_taken := _resolve_damage(info)
 	for modifier: Callable in SharedResources.get_damage_modifiers():

@@ -50,6 +50,11 @@
 [ext_resource type="Script" uid="uid://j74iydu2a0vu" path="res://resources/tutorials/tutorial_data.gd" id="98_tutdata"]
 [ext_resource type="Resource" path="res://levels/tutorial/course/hints/hud_explainer/jade_ready.tres" id="97_jadeready"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/menu_intro/intro_tutorial_theme.ogg" id="99_intro_music"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/charm/charm_pickup.tscn" id="c1_charm_pickup"]
+[ext_resource type="Resource" uid="uid://bhusti8cwsgoy" path="res://resources/player/items/charms/heart_charm.tres" id="c2_heart_charm"]
+[ext_resource type="Script" path="res://levels/tutorial/course/shrine/charm_lesson.gd" id="c3_charm_lesson"]
+[ext_resource type="Script" path="res://levels/tutorial/course/shrine/charm_station_area.gd" id="c4_charm_station"]
+[ext_resource type="Resource" path="res://levels/tutorial/course/hints/hud_explainer/energy_gain.tres" id="c6_energy_gain"]
 
 [sub_resource type="StandardMaterial3D" id="s1"]
 albedo_color = Color(0.2, 0.25, 0.17, 1)
@@ -57,10 +62,10 @@ roughness = 1.0
 
 [sub_resource type="PlaneMesh" id="s2"]
 material = SubResource("s1")
-size = Vector2(90, 150)
+size = Vector2(90, 170)
 
 [sub_resource type="BoxShape3D" id="s3"]
-size = Vector3(30, 1, 110)
+size = Vector3(30, 1, 125)
 
 [sub_resource type="BoxShape3D" id="s4"]
 size = Vector3(13, 1.33, 1.02)
@@ -212,6 +217,16 @@ size = Vector3(1.6, 1.2, 1.6)
 [sub_resource type="BoxShape3D" id="s53"]
 size = Vector3(5, 3, 4)
 
+[sub_resource type="BoxShape3D" id="c7_side"]
+size = Vector3(1.02, 2.41, 12)
+
+[sub_resource type="BoxShape3D" id="c8_back"]
+size = Vector3(4.5, 1.33, 1.02)
+
+[sub_resource type="CylinderShape3D" id="c5_station"]
+height = 3.0
+radius = 4.5
+
 [sub_resource type="BoxShape3D" id="s54"]
 size = Vector3(2.4, 3, 1.2)
 
@@ -222,7 +237,7 @@ background_music = ExtResource("99_intro_music")
 [node name="Lighting" parent="." instance=ExtResource("3_r")]
 
 [node name="Ground" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.1, -40)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.1, -50)
 cast_shadow = 0
 mesh = SubResource("s2")
 
@@ -453,21 +468,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, -0.32, -76)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, -0.32, -80)
 
 [node name="Exit_0_0" parent="Visual/Floor" instance=ExtResource("4_r")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, -0.32, -84)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, -0.32, -96.0)
 
 [node name="Exit_0_1" parent="Visual/Floor" instance=ExtResource("4_r")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, -0.32, -88)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, -0.32, -100.0)
 
 [node name="Exit_1_0" parent="Visual/Floor" instance=ExtResource("4_r")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, -0.32, -84)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, -0.32, -96.0)
 
 [node name="Exit_1_1" parent="Visual/Floor" instance=ExtResource("4_r")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, -0.32, -88)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, -0.32, -100.0)
 
 [node name="Collision" type="StaticBody3D" parent="."]
 
 [node name="Floor" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.5, -42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.5, -49.5)
 shape = SubResource("s3")
 
 [node name="Walls" type="Node3D" parent="Visual"]
@@ -574,33 +589,33 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.25, 0.665, -66)
 shape = SubResource("s14")
 
 [node name="W20" parent="Visual/Walls" instance=ExtResource("5_r")]
-transform = Transform3D(0.8125, 0, 0, 0, 0.55, 0, -0, 0, 1, -6.875, 0, -82)
+transform = Transform3D(0.8125, 0, 0, 0, 0.55, 0, -0, 0, 1, -6.875, -0.07, -82)
 
 [node name="W21" parent="Visual/Walls" instance=ExtResource("5_r")]
-transform = Transform3D(0.8125, 0, 0, 0, 0.55, 0, -0, 0, 1, -3.625, 0, -82)
+transform = Transform3D(0.805, 0, 0, 0, 0.55, 0, -0, 0, 1, -3.64, -0.07, -82)
 
 [node name="C21" type="CollisionShape3D" parent="Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.25, 0.665, -82)
 shape = SubResource("s15")
 
 [node name="W22" parent="Visual/Walls" instance=ExtResource("5_r")]
-transform = Transform3D(0.8125, 0, 0, 0, 0.55, 0, -0, 0, 1, 3.625, 0, -82)
+transform = Transform3D(0.805, 0, 0, 0, 0.55, 0, -0, 0, 1, 3.64, -0.07, -82)
 
 [node name="W23" parent="Visual/Walls" instance=ExtResource("5_r")]
-transform = Transform3D(0.8125, 0, 0, 0, 0.55, 0, -0, 0, 1, 6.875, 0, -82)
+transform = Transform3D(0.8125, 0, 0, 0, 0.55, 0, -0, 0, 1, 6.875, -0.07, -82)
 
 [node name="C23" type="CollisionShape3D" parent="Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.25, 0.665, -82)
 shape = SubResource("s16")
 
 [node name="W24" parent="Visual/Walls" instance=ExtResource("5_r")]
-transform = Transform3D(1.125, 0, 0, 0, 0.55, 0, -0, 0, 1, -2.25, 0, -90)
+transform = Transform3D(1.125, 0, 0, 0, 0.55, 0, -0, 0, 1, -2.25, 0, -102.0)
 
 [node name="W25" parent="Visual/Walls" instance=ExtResource("5_r")]
-transform = Transform3D(1.125, 0, 0, 0, 0.55, 0, -0, 0, 1, 2.25, 0, -90)
+transform = Transform3D(1.125, 0, 0, 0, 0.55, 0, -0, 0, 1, 2.25, 0, -102.0)
 
 [node name="C25" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.665, -90)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.665, -102.0)
 shape = SubResource("s17")
 
 [node name="W26" parent="Visual/Walls" instance=ExtResource("5_r")]
@@ -760,23 +775,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.51, 1.205, -58)
 shape = SubResource("s23")
 
 [node name="W70" parent="Visual/Walls" instance=ExtResource("5_r")]
-transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -4.51, 0, -88)
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -4.51, -0.035, -100.0)
 
 [node name="W71" parent="Visual/Walls" instance=ExtResource("5_r")]
-transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -4.51, 0, -84)
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -4.51, -0.035, -96.0)
 
 [node name="C71" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.51, 1.205, -86)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.51, 1.205, -98.0)
 shape = SubResource("s24")
 
 [node name="W72" parent="Visual/Walls" instance=ExtResource("5_r")]
-transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 4.51, 0, -88)
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 4.51, -0.035, -100.0)
 
 [node name="W73" parent="Visual/Walls" instance=ExtResource("5_r")]
-transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 4.51, 0, -84)
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 4.51, -0.035, -96.0)
 
 [node name="C73" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.51, 1.205, -86)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.51, 1.205, -98.0)
 shape = SubResource("s25")
 
 [node name="Decor" type="Node3D" parent="Visual"]
@@ -1182,16 +1197,16 @@ transform = Transform3D(-0.487002, 0, -1.28935, 0, 1.37826, 0, 1.28935, 0, -0.48
 transform = Transform3D(1.28629, 0, -0.53734, 0, 1.39402, 0, 0.53734, 0, 1.28629, 10.2683, -0.08, -79.781)
 
 [node name="dress77" parent="Visual/Decor" instance=ExtResource("10_r")]
-transform = Transform3D(0.187004, 0, 0.99602, 0, 1.01342, 0, -0.99602, 0, 0.187004, -6.21878, -0.08, -83.5)
+transform = Transform3D(0.187004, 0, 0.99602, 0, 1.01342, 0, -0.99602, 0, 0.187004, -6.21878, -0.14, -95.5)
 
 [node name="dress78" parent="Visual/Decor" instance=ExtResource("10_r")]
-transform = Transform3D(0.342726, 0, 1.16257, 0, 1.21203, 0, -1.16257, 0, 0.342726, 6.11802, -0.08, -83.5)
+transform = Transform3D(0.342726, 0, 1.16257, 0, 1.21203, 0, -1.16257, 0, 0.342726, 6.11802, -0.14, -95.5)
 
 [node name="dress79" parent="Visual/Decor" instance=ExtResource("10_r")]
-transform = Transform3D(-1.2163, 0, 0.157745, 0, 1.22649, 0, -0.157745, 0, -1.2163, -6.50426, -0.08, -87.0003)
+transform = Transform3D(-1.2163, 0, 0.157745, 0, 1.22649, 0, -0.157745, 0, -1.2163, -6.50426, -0.14, -99.0003)
 
 [node name="dress80" parent="Visual/Decor" instance=ExtResource("10_r")]
-transform = Transform3D(1.05984, 0, 0.624796, 0, 1.23029, 0, -0.624796, 0, 1.05984, 6.47979, -0.08, -87.0003)
+transform = Transform3D(1.05984, 0, 0.624796, 0, 1.23029, 0, -0.624796, 0, 1.05984, 6.47979, -0.14, -99.0003)
 
 [node name="Start" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 3)
@@ -1322,9 +1337,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -63)
 [node name="Dummy" parent="Stage5" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.5, 0, -57.5)
 
+[node name="RechargeStep" type="Node" parent="Stage5" node_paths=PackedStringArray("progress_sources")]
+script = ExtResource("19_r")
+progress_sources = [NodePath("../../EnergyFeedback")]
+progress_signal = &"gained"
+
 [node name="Gate" parent="Stage5" node_paths=PackedStringArray("sources") instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 0, -66)
-sources = [NodePath("../Target")]
+sources = [NodePath("../Target"), NodePath("../RechargeStep")]
 
 [node name="Pen" type="Node3D" parent="Visual"]
 
@@ -1411,11 +1431,178 @@ progress_signal = &"upgraded"
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -82)
 sources = [NodePath("../Step")]
 
+[node name="R7_0_0" parent="Visual/Floor" instance=ExtResource("4_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, -0.32, -84)
+
+[node name="R7_0_1" parent="Visual/Floor" instance=ExtResource("4_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, -0.32, -88)
+
+[node name="R7_0_2" parent="Visual/Floor" instance=ExtResource("4_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, -0.32, -92)
+
+[node name="R7_1_0" parent="Visual/Floor" instance=ExtResource("4_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.32, -84)
+
+[node name="R7_1_1" parent="Visual/Floor" instance=ExtResource("4_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.32, -88)
+
+[node name="R7_1_2" parent="Visual/Floor" instance=ExtResource("4_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.32, -92)
+
+[node name="R7_2_0" parent="Visual/Floor" instance=ExtResource("4_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, -0.32, -84)
+
+[node name="R7_2_1" parent="Visual/Floor" instance=ExtResource("4_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, -0.32, -88)
+
+[node name="R7_2_2" parent="Visual/Floor" instance=ExtResource("4_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, -0.32, -92)
+
+[node name="W74" parent="Visual/Walls" instance=ExtResource("5_r")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -6.51, -0.035, -84)
+
+[node name="W75" parent="Visual/Walls" instance=ExtResource("5_r")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -6.51, -0.035, -88)
+
+[node name="W76" parent="Visual/Walls" instance=ExtResource("5_r")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -6.51, -0.035, -92)
+
+[node name="W77" parent="Visual/Walls" instance=ExtResource("5_r")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 6.51, -0.035, -84)
+
+[node name="W78" parent="Visual/Walls" instance=ExtResource("5_r")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 6.51, -0.035, -88)
+
+[node name="W79" parent="Visual/Walls" instance=ExtResource("5_r")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 6.51, -0.035, -92)
+
+[node name="C74" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.51, 1.205, -88)
+shape = SubResource("c7_side")
+
+[node name="C77" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.51, 1.205, -88)
+shape = SubResource("c7_side")
+
+[node name="W80" parent="Visual/Walls" instance=ExtResource("5_r")]
+transform = Transform3D(1.115, 0, 0, 0, 0.55, 0, -0, 0, 1, -4.27, -0.07, -94)
+
+[node name="C80" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.25, 0.665, -94)
+shape = SubResource("c8_back")
+
+[node name="W81" parent="Visual/Walls" instance=ExtResource("5_r")]
+transform = Transform3D(1.115, 0, 0, 0, 0.55, 0, -0, 0, 1, 4.27, -0.07, -94)
+
+[node name="C81" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.25, 0.665, -94)
+shape = SubResource("c8_back")
+
+[node name="lantern13" parent="Visual/Decor" instance=ExtResource("6_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -92.8)
+
+[node name="D13" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0.8, -92.8)
+shape = SubResource("s36")
+
+[node name="Lamp13" type="OmniLight3D" parent="Visual/Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 1.9, -92.8)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 1.6
+omni_range = 6.0
+shadow_enabled = false
+
+[node name="lantern14" parent="Visual/Decor" instance=ExtResource("6_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 0, -92.8)
+
+[node name="D14" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 0.8, -92.8)
+shape = SubResource("s36")
+
+[node name="Lamp14" type="OmniLight3D" parent="Visual/Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 1.9, -92.8)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 1.6
+omni_range = 6.0
+shadow_enabled = false
+
+[node name="dress81" parent="Visual/Decor" instance=ExtResource("10_r")]
+transform = Transform3D(0.187004, 0, 0.99602, 0, 1.01342, 0, -0.99602, 0, 0.187004, -8.2, -0.14, -85)
+
+[node name="dress82" parent="Visual/Decor" instance=ExtResource("10_r")]
+transform = Transform3D(0.187004, 0, 0.99602, 0, 1.01342, 0, -0.99602, 0, 0.187004, -8.2, -0.14, -88.5)
+
+[node name="dress83" parent="Visual/Decor" instance=ExtResource("10_r")]
+transform = Transform3D(0.187004, 0, 0.99602, 0, 1.01342, 0, -0.99602, 0, 0.187004, -8.2, -0.14, -92)
+
+[node name="dress84" parent="Visual/Decor" instance=ExtResource("10_r")]
+transform = Transform3D(0.187004, 0, 0.99602, 0, 1.01342, 0, -0.99602, 0, 0.187004, 8.2, -0.14, -85)
+
+[node name="dress85" parent="Visual/Decor" instance=ExtResource("10_r")]
+transform = Transform3D(0.187004, 0, 0.99602, 0, 1.01342, 0, -0.99602, 0, 0.187004, 8.2, -0.14, -88.5)
+
+[node name="dress86" parent="Visual/Decor" instance=ExtResource("10_r")]
+transform = Transform3D(0.187004, 0, 0.99602, 0, 1.01342, 0, -0.99602, 0, 0.187004, 8.2, -0.14, -92)
+
+[node name="Stage7" type="Node3D" parent="."]
+
+[node name="ShrineVisual" parent="Stage7" instance=ExtResource("33_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.5, 0, -89)
+
+[node name="ShrineBase7" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.5, 0.6, -89)
+shape = SubResource("s52")
+
+[node name="Shrine" type="Area3D" parent="Stage7" node_paths=PackedStringArray("visual")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -89)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("32_r")
+visual = NodePath("../ShrineVisual")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stage7/Shrine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.5, 0)
+shape = SubResource("s53")
+
+[node name="SpiritSummon" parent="Stage7" instance=ExtResource("90_summon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -89)
+greeting_context = &"charm_lesson"
+
+[node name="HeartCharm" parent="Stage7" instance=ExtResource("c1_charm_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -87.5)
+persistent_id = &"tutorial.heart_charm"
+charm = ExtResource("c2_heart_charm")
+
+[node name="CharmLesson" type="Node" parent="Stage7" node_paths=PackedStringArray("pickup")]
+script = ExtResource("c3_charm_lesson")
+charm = ExtResource("c2_heart_charm")
+pickup = NodePath("../HeartCharm")
+
+[node name="CharmStation" type="Area3D" parent="Stage7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -89)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("c4_charm_station")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stage7/CharmStation"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("c5_station")
+
+[node name="CharmStep" type="Node" parent="Stage7" node_paths=PackedStringArray("progress_sources")]
+script = ExtResource("19_r")
+required = 1
+progress_sources = [NodePath("../CharmLesson")]
+progress_signal = &"equipped"
+
+[node name="Gate" parent="Stage7" node_paths=PackedStringArray("sources") instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -94)
+sources = [NodePath("../CharmStep")]
+
 [node name="ExitRift" parent="." instance=ExtResource("35_r")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -88.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -100.8)
 
 [node name="ExitArea" type="Area3D" parent="." node_paths=PackedStringArray("visual")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -88.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -100.5)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("34_r")
@@ -1483,6 +1670,14 @@ done_source = NodePath("../../Stage5/Target")
 done_signal = &"activated"
 marker_target = NodePath("../../Stage5/Target")
 
+[node name="RechargeEnergy" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
+script = ExtResource("36_r")
+text = "Chém bù nhìn để nạp năng lượng (+1 mỗi đòn trúng)"
+marker_height = 2.6
+done_source = NodePath("../../EnergyFeedback")
+done_signal = &"gained"
+marker_target = NodePath("../../Stage5/Dummy")
+
 [node name="TouchShrine" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
 script = ExtResource("36_r")
 text = "Chạm vào miếu"
@@ -1514,6 +1709,22 @@ done_source = NodePath("../../Stage6/SpiritLesson")
 done_signal = &"upgraded"
 marker_target = NodePath("../../Stage6/ShrineVisual")
 
+[node name="TakeCharm" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
+script = ExtResource("36_r")
+text = "Nhặt Bùa Tâm Cáo"
+marker_height = 1.6
+done_source = NodePath("../../Stage7/CharmLesson")
+done_signal = &"picked_up"
+marker_target = NodePath("../../Stage7/HeartCharm")
+
+[node name="EquipCharm" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("done_source", "marker_target")]
+script = ExtResource("36_r")
+text = "Gọi Thỏ Ngọc, chọn Mang bùa: đeo Bùa Tâm Cáo"
+marker_height = 3.4
+done_source = NodePath("../../Stage7/CharmLesson")
+done_signal = &"equipped"
+marker_target = NodePath("../../Stage7/ShrineVisual")
+
 [node name="Leave" type="Node" parent="ObjectiveTrack" node_paths=PackedStringArray("marker_target")]
 script = ExtResource("36_r")
 text = "Đi vào cổng để tới Đền Trung Tâm"
@@ -1537,11 +1748,14 @@ trigger_source = NodePath("../Stage3/Statue")
 trigger_signal = &"locked"
 times = 2
 zone_area = NodePath("../Stage3/Corridor")
+sub_text = "Đang lướt thì đòn của quái không gây sát thương"
 tutorial = ExtResource("39_r")
 
 [node name="EnergyFeedback" parent="." node_paths=PackedStringArray("arm_source") instance=ExtResource("40_r")]
 arm_source = NodePath("../Stage5/BowPickup")
 arm_signal = &"tree_exited"
+gain_repeat = 3
+gain_tutorial = ExtResource("c6_energy_gain")
 
 [connection signal="rewarded" from="Stage6/SpiritLesson" to="JadeExplainer" method="start"]
 [connection signal="chose_learn" from="IntroChoice" to="HudExplainer" method="start"]

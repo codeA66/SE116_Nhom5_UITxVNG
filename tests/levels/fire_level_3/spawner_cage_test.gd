@@ -4,12 +4,15 @@ extends Node
 ## 2. Vào phòng: lồng sinh quái đều, không vượt max_alive; ra khỏi phòng thì ngừng sinh.
 ## 3. Chém lồng bằng kiếm (bấm attack thật) tới vỡ: ngừng sinh, sách vẫn chưa hiện khi còn quái.
 ## 4. Hạ hết quái: lưu cờ, sách hiện, bấm interact nhặt được Phun lửa.
+## 3b. Vỡ lồng thì rơi đúng số Ngọc Hồn của BreakLoot (đo ví thật sau khi nhặt). Lồng cùng persistent_id vỡ lần
+##     hai (bỏ đi trước khi dọn quái rồi quay lại) không rơi nữa.
 ## 5. Thông số lệch / cực đoan trên lồng thử riêng: spawn_interval rất nhỏ + max_alive 1,
 ##    spawn_interval rất lớn + max_alive 50, vùng hoạt động hẹp dài không vuông.
 ## Không ghi save thật. Chạy: godot --headless --path . res://tests/levels/fire_level_3/spawner_cage_test.tscn (-- --capture để chụp ảnh)
 
 const LEVEL: PackedScene = preload("res://levels/zone_2_fire/tier_1/tier_1.tscn")
 const CAGE_SCENE: PackedScene = preload("res://objects/combat/spawner_cage/spawner_cage.tscn")
+const JADE: StringName = &"soul_jade"
 
 var _player: Player
 var _level: Node
@@ -29,7 +32,10 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	# ZoneRoot tắt xử lý cả khu tới khi sẵn sàng (làm nóng shader...): chưa chờ thì Timer lồng và đòn kiếm đứng yên
+	await ZoneRoot.wait_combat_ready(_level)
 	await _frames(30)
+	_keep_unpaused()
 	_player.get_node("HurtboxComponent").set_invincible(9999.0)
 	var cage: SpawnerCage = _level.get_node("Room4SpawnerCage") as SpawnerCage
 	# 1. Ngoài phòng 4
@@ -60,6 +66,9 @@ func _run() -> void:
 	await _frames(5)
 	var hp: HealthComponent = cage.get_node("HealthComponent")
 	var start_hp: int = hp.current_health
+	# Chờ tiền của quái hạ ở trên bay về ví xong rồi mới lấy mốc
+	await _seconds(3.0)
+	var jade_before: int = GameState.get_currency(JADE)
 	var t: float = 0.0
 	while not cage.is_broken and t < 25.0:
 		_player.energy.set_current(_player.energy.get_max())
@@ -72,6 +81,9 @@ func _run() -> void:
 		t += 0.4
 	_check(cage.is_broken, "chém lồng bằng kiếm: lồng vỡ (máu %d → %d, %.1f s)" % [start_hp, hp.current_health, t])
 	_check(not cage.is_cleared and _flame_book() == null or cage.alive_count() == 0, "lồng vỡ khi còn quái thì chưa xong")
+	await _seconds(3.0)
+	var jade_gain: int = GameState.get_currency(JADE) - jade_before
+	_check(jade_gain == _break_amount(cage) and jade_gain > 0, "vỡ lồng rơi Ngọc Hồn: +%d (mong %d)" % [jade_gain, _break_amount(cage)])
 	await _seconds(cage.spawn_interval + 0.5)
 	_check(_enemies(cage).size() == cage.alive_count() and not cage.get_node("ActiveArea").monitoring, "lồng vỡ: không sinh thêm")
 	_kill(_enemies(cage))
@@ -111,6 +123,9 @@ func _run() -> void:
 			acquire.call(&"close_reveal")
 		await _frames(10)
 		t += 10.0 / 60.0
+	# 3b. Tiền vỡ lồng chỉ rơi một lần theo persistent_id
+	_check(await _break_and_measure(&"test.cage_break_once") == _break_amount(cage), "lồng thử vỡ lần đầu: rơi đủ tiền")
+	_check(await _break_and_measure(&"test.cage_break_once") == 0, "lồng cùng persistent_id vỡ lần hai: không rơi nữa")
 	# 5. Thông số cực đoan
 	await _extreme(0.1, 1, Vector3(14, 4, 18), 2.0, 1, "interval 0.1 s, max 1")
 	await _extreme(60.0, 50, Vector3(14, 4, 18), 2.0, 1, "interval 60 s, max 50")
@@ -140,6 +155,54 @@ func _extreme(interval: float, max_alive: int, area: Vector3, wait: float, expec
 	await _frames(30)
 
 
+## Lồng thử (chưa kịp sinh quái nhờ start_delay) bị đánh vỡ ngay cạnh player: trả về số Ngọc Hồn vào ví
+func _break_and_measure(id: StringName) -> int:
+	var c: SpawnerCage = CAGE_SCENE.instantiate() as SpawnerCage
+	c.enemy_scene = load("res://entities/enemies/palace/enemy_1/enemy_1.tscn")
+	c.persistent_id = id
+	c.start_delay = 10.0
+	_level.add_child(c)
+	c.global_position = Vector3(72, 8.32, 4)
+	_player.teleport(c.global_position + Vector3(0, 0.1, 2.0))
+	await _frames(10)
+	var before: int = GameState.get_currency(JADE)
+	(c.get_node("HealthComponent") as HealthComponent).take_damage(999999)
+	await _seconds(3.0)
+	var gain: int = GameState.get_currency(JADE) - before
+	c.queue_free()
+	_player.teleport(Vector3(62, 4.4, 40))
+	await _frames(30)
+	return gain
+
+
+func _break_amount(c: SpawnerCage) -> int:
+	var table: DropTable = (c.get_node("BreakLoot") as LootDropComponent).drop_table
+	var total: int = 0
+	for entry: DropEntry in table.entries:
+		if entry and entry.currency and entry.currency.id == JADE:
+			total += entry.amount
+	return total
+
+
+## Màn dừng game (banner "Nhận được" vũ khí hiện trễ sau khi vào khu, bảng hướng dẫn): chạy nền suốt test, hễ game bị
+## dừng thì bấm OK như người chơi
+func _keep_unpaused() -> void:
+	while is_inside_tree():
+		for f: int in 10:
+			await get_tree().process_frame
+		if not get_tree().paused:
+			continue
+		for m: Node in _level.find_children("*", "TutorialModal", true, false):
+			if (m as TutorialModal).is_open():
+				(m as TutorialModal).close()
+		for pressed: bool in [true, false]:
+			var ev := InputEventAction.new()
+			ev.action = &"ui_accept"
+			ev.pressed = pressed
+			Input.parse_input_event(ev)
+			await get_tree().process_frame
+
+
 func _enemies(c: SpawnerCage) -> Array[Node]:
 	return c.get_node("Enemies").get_children().filter(func(n: Node) -> bool: return n is Enemy and not (n as Enemy).is_dead())
 
@@ -163,7 +226,8 @@ func _capture(file: String) -> void:
 
 
 func _seconds(s: float) -> void:
-	await get_tree().create_timer(s, true, true).timeout
+	# Dừng theo game (màn "Nhận được" dừng game giữa chừng): đếm đúng thời gian lồng thật sự chạy
+	await get_tree().create_timer(s, false, true).timeout
 
 
 ## Sách Phun Lửa đang nằm trong khu (rơi từ Room4BookDrop); null nếu chưa có

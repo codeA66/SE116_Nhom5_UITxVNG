@@ -9,7 +9,8 @@ extends Node
 ## TC03 Nhặt kiếm, chém trúng bù nhìn 3 lần -> cổng 2 mở, có bài sword.
 ## TC04 Lướt né tia 2 lần -> cổng 3 mở, máu không đổi.
 ## TC05 Lính canh đánh trúng, rồi trúng tới 0 máu -> còn 1, có bài health; hạ lính -> cổng 4 mở.
-## TC06 Nhặt cung, bắn khi hết năng lượng -> có bài energy; chém bù nhìn -> năng lượng tăng; bắn trúng bia -> cổng 5 mở.
+## TC06 Nhặt cung, bắn khi hết năng lượng -> có bài energy; bắn trúng bia mà chưa chém hồi năng lượng thì cổng 5 còn
+##      đóng; chém bù nhìn -> năng lượng tăng -> cổng 5 mở.
 ## TC07 Chạm miếu -> máu đầy, có bài checkpoint, chưa có checkpoint lưu.
 ## TC08 Chết ở chặng 6 -> hồi sinh ở miếu, không tải lại khu, cổng 1-5 vẫn mở.
 ## TC10 Dòng mục tiêu: đầu khu là "Đi tới cổng đá", trước khi nhặt kiếm có mũi tên trên kiếm, nhặt xong sang chém bù nhìn.
@@ -18,11 +19,14 @@ extends Node
 ##      "dodge" vào sổ khi cảnh chậm mở. Trận lính canh không còn cảnh chậm.
 ## TC13 Chọn Học: giải thích thanh máu rồi năng lượng (game dừng), bấm Đã hiểu 2 lần thì chơi tiếp, rồi mới bài movement.
 ## TC14 Nhặt cung rồi bắn: hiện năng lượng tụt; chém bù nhìn: hiện năng lượng hồi.
+## TC19 Phòng 6 chưa có bùa: Thỏ mở thẳng nâng cấp, nâng cấp xong cổng 6 mở. Phòng 7: bùa nằm sẵn, nhặt không bật
+##      popup; gọi Thỏ ở miếu phòng 7 thì hỏi "Nâng cấp / Mang bùa"; Mang bùa mở trang Bùa, đeo được; đeo xong cổng 7 mở.
 ## TC09 Hạ 2 lính -> cổng cuối mở -> đi vào cổng vết nứt -> sang Hub với kiếm + cung, có tutorial.done.
 
 const DEADLINE_MS: int = 300_000
 
 const FIRST_UPGRADE: UpgradeData = preload("res://resources/player/currency/upgrades/max_health.tres")
+const FIRST_CHARM: StringName = &"heart_charm"
 
 var _fails: int = 0
 var _deadline: int
@@ -190,29 +194,34 @@ func _run() -> void:
 	await _walk_to(Vector3(0, 0, -48.5))
 	await _walk_to(Vector3(-2.0, 0, -51.5))
 	await _walk_to(Vector3(-3.0, 0, -53.0))
+	# Đầy năng lượng trước khi nhặt cung (EnergyFeedback chỉ bật sau khi nhặt): nạp lúc đã bật sẽ tính là "chém hồi"
+	_player.energy.set_current(_player.energy.get_max())
 	await _press(&"interact")
 	await _wait(2.5)
 	_check(GameState.get_weapon_in_slot(WeaponData.Slot.BOW) != null, "TC06 nhặt được cung")
 	var energy_shown: Array[StringName] = []
 	(_zone.get_node(^"EnergyFeedback") as EnergyFeedback).shown.connect(func(kind: StringName, _a: int) -> void: energy_shown.append(kind))
 	var target := _zone.get_node(^"Stage5/Target") as ArcheryTarget
-	_player.energy.set_current(0)
-	await _shoot(target)
-	_check(GameState.has_tutorial(&"energy"), "TC06 bắn khi hết năng lượng thì có bài energy")
-	var dummy5 := _zone.get_node(^"Stage5/Dummy") as Node3D
-	await _walk_to(dummy5.global_position + Vector3(0, 0, 1.4))
-	for i in 3:
-		await _strike(dummy5)
-	_check(_player.energy.current > 0, "TC06 chém bù nhìn nạp năng lượng (%d)" % _player.energy.current)
-	_check(energy_shown.has(&"gain"), "TC14 chém trúng thì hiện năng lượng hồi (%s)" % [energy_shown])
 	await _walk_to(Vector3(2.5, 0, -57.0))
-	_player.energy.set_current(_player.energy.get_max())
 	for i in 3:
 		if target.is_active():
 			break
 		await _shoot(target)
 	_check(target.is_active(), "TC06 bắn trúng bia")
 	_check(energy_shown.has(&"drain"), "TC14 bắn thì hiện năng lượng tụt (%s)" % [energy_shown])
+	_player.energy.set_current(0)
+	await _shoot(target)
+	_check(GameState.has_tutorial(&"energy"), "TC06 bắn khi hết năng lượng thì có bài energy")
+	await _wait(1.6)
+	_check(not (_zone.get_node(^"Stage5/Gate") as StoneGate).is_open, "TC06 bắn trúng bia mà chưa chém hồi năng lượng thì cổng 5 còn đóng")
+	_check((_zone.get_node(^"ObjectiveTrack") as ObjectiveTrack).get_current().name == &"RechargeEnergy", "TC06 bắn xong thì mục tiêu là chém bù nhìn nạp năng lượng")
+	var dummy5 := _zone.get_node(^"Stage5/Dummy") as Node3D
+	await _walk_to(dummy5.global_position + Vector3(0, 0, 1.4))
+	var before := _player.energy.current
+	for i in 3:
+		await _strike(dummy5)
+	_check(_player.energy.current > before, "TC06 chém bù nhìn nạp năng lượng (%d -> %d)" % [before, _player.energy.current])
+	_check(energy_shown.has(&"gain"), "TC14 chém trúng thì hiện năng lượng hồi (%s)" % [energy_shown])
 	_check(await _gate_opens("Stage5"), "TC06 cổng 5 mở")
 
 	# TC07
@@ -290,29 +299,64 @@ func _run() -> void:
 	jade_explainer.confirm()
 	await _frames(2)
 	_check(not jade_explainer.is_open() and not get_tree().paused, "TC18 bấm Đã hiểu thì chơi tiếp")
+	# TC17: chưa có bùa nên Thỏ mở thẳng màn nâng cấp (không hỏi lựa chọn)
 	_check(objectives.get_current().name == &"FirstUpgrade", "TC17 mục tiêu là gọi Thỏ để nâng cấp")
+	_check(not GameState.owns_charm(FIRST_CHARM), "TC19 phòng 6 chưa có bùa")
 	await _walk_to(Vector3(-4.1, 0, -68.9))
 	await _press(&"interact")
 	await _wait(0.5)
-	var service := summon.get_spirit().get_node(^"UpgradeService")
-	for step in 20:
-		if service.get_child_count() > 0 and (service.get_child(0) as UpgradeMenu).visible:
-			break
-		await _press_event(&"interact")
-		await _wait(0.2)
-	_check(service.get_child_count() > 0 and (service.get_child(0) as UpgradeMenu).visible, "TC17 Thỏ mở màn nâng cấp")
+	var spirit := summon.get_spirit()
+	var service := spirit.get_node(^"UpgradeService")
+	_check(not (spirit.get_node(^"ChoiceService") as ChoiceService).is_available(), "TC19 chưa có bùa thì Thỏ không hỏi lựa chọn")
+	_check(await _choose_spirit_option(summon, "Nâng cấp", func() -> bool:
+		return service.get_child_count() > 0 and (service.get_child(0) as UpgradeMenu).visible), "TC17 Thỏ mở màn nâng cấp")
 	_check(GameState.buy_upgrade(FIRST_UPGRADE), "TC17 luyện được món đầu tiên")
 	if service.get_child_count() > 0:
 		(service.get_child(0) as UpgradeMenu).close()
 	await _wait(0.3)
 	await _talk_through(summon)
-	_check(await _gate_opens("Stage6"), "TC17 nâng cấp xong thì cổng cuối mở")
-	_check(objectives.get_current().name == &"Leave", "TC17 nâng cấp xong thì mục tiêu là rời khu")
-	await _wait(1.0)
+	_check(await _gate_opens("Stage6"), "TC17 nâng cấp xong thì cổng phòng 6 mở")
+	_check(not (_zone.get_node(^"Stage7/Gate") as StoneGate).is_open, "TC19 chưa đeo bùa thì cổng phòng 7 còn đóng")
+	# TC19: phòng 7 - nhặt bùa, gọi Thỏ ở miếu phòng 7, chọn Mang bùa, đeo
+	await _until(func() -> bool: return objectives.get_current().name == &"TakeCharm", 120)
+	_check(objectives.get_current().name == &"TakeCharm", "TC19 nâng cấp xong thì mục tiêu là nhặt Bùa Tâm Cáo")
+	var charm := _zone.get_node(^"Stage7/HeartCharm") as CharmPickup
+	_check(charm.visible, "TC19 Bùa Tâm Cáo nằm sẵn trong phòng 7")
 	await _walk_to(Vector3(0, 0, -80.5))
 	await _walk_to(Vector3(0, 0, -84.0))
+	await _walk_to(charm.global_position, 0.8)
+	for step in 10:
+		if GameState.owns_charm(FIRST_CHARM):
+			break
+		await _press(&"interact")
+		await _wait(0.3)
+	_check(GameState.owns_charm(FIRST_CHARM), "TC19 nhặt được Bùa Tâm Cáo")
+	_check(not GameState.is_charm_equipped(FIRST_CHARM), "TC19 nhặt xong chưa tự đeo")
+	var popup := _player.get_node(^"HUD/TutorialPopup") as TutorialPopup
+	_check(popup.get_current() == null or popup.get_current().id != &"charm", "TC19 nhặt bùa không bật popup bùa")
+	await _until(func() -> bool: return objectives.get_current().name == &"EquipCharm", 60)
+	_check(objectives.get_current().name == &"EquipCharm", "TC19 nhặt xong thì mục tiêu là đeo bùa")
+	var summon7 := _zone.get_node(^"Stage7/SpiritSummon") as SpiritSummon
+	await _walk_to(Vector3(-3.1, 0, -88.4))
+	_check(GameState.can_change_charms(), "TC19 đứng ở miếu phòng 7 thì đổi bùa được")
+	await _press(&"interact")
+	await _wait(0.5)
+	_check(summon7.is_busy(), "TC19 gọi được Thỏ ở miếu phòng 7")
+	_check((summon7.get_spirit().get_node(^"ChoiceService") as ChoiceService).is_available(), "TC19 có bùa thì Thỏ hỏi Nâng cấp / Mang bùa")
+	var inventory := get_tree().get_first_node_in_group(InventoryMenu.GROUP) as InventoryMenu
+	_check(await _choose_spirit_option(summon7, "Mang bùa", func() -> bool: return inventory.visible), "TC19 chọn Mang bùa thì mở Túi Đồ")
+	_check(inventory.get_current_page() is CharmsPage, "TC19 Túi Đồ mở đúng trang Bùa")
+	_check(GameState.equip_charm(FIRST_CHARM), "TC19 đứng ở miếu đeo được Bùa Tâm Cáo")
+	inventory.close()
+	await _wait(0.5)
+	await _talk_through(summon7)
+	_check(await _gate_opens("Stage7"), "TC19 đeo bùa xong thì cổng phòng 7 mở")
+	_check(objectives.get_current().name == &"Leave", "TC17 xong hết thì mục tiêu là rời khu")
+	await _wait(1.0)
+	await _walk_to(Vector3(0, 0, -92.5))
+	await _walk_to(Vector3(0, 0, -96.0))
 	_check((_zone.get_node(^"ExitRift") as Node3D).visible, "TC09 cổng vết nứt cuối khu đang hiện")
-	await _walk_to(Vector3(0, 0, -88.5))
+	await _walk_to(Vector3(0, 0, -100.5))
 	_check(await _wait_zone(SceneManager.START_ZONE), "TC09 đi vào lối ra thì sang Hub")
 	_check(GameState.get_weapon_in_slot(WeaponData.Slot.SWORD) != null and GameState.get_weapon_in_slot(WeaponData.Slot.BOW) != null, "TC09 vào Hub với kiếm + cung")
 	_check(GameState.has_flag(&"tutorial.done"), "TC09 có cờ tutorial.done")
@@ -321,7 +365,9 @@ func _run() -> void:
 	for body: Node in get_tree().current_scene.find_children("*", "CharacterBody3D", true, false):
 		if body is Player:
 			hub_player = body as Player
-	_check(hub_player != null and hub_player.health.max_health == 4 and hub_player.health.current_health == 4, "TC17 ban đầu 3 máu, luyện xong sang Hub có 4 và đầy máu")
+	# 3 máu gốc + 1 Tôi Thể Đan + 1 Bùa Tâm Cáo (đang đeo)
+	_check(GameState.is_charm_equipped(FIRST_CHARM), "TC19 vào Hub vẫn đeo Bùa Tâm Cáo")
+	_check(hub_player != null and hub_player.health.max_health == 5 and hub_player.health.current_health == 5, "TC17 ban đầu 3 máu, luyện + đeo bùa xong sang Hub có 5 và đầy máu")
 	_finish()
 
 
@@ -353,6 +399,25 @@ func _talk_through(summon: SpiritSummon) -> void:
 			return
 		await _press_event(&"interact")
 		await _wait(0.2)
+
+
+## Lật lời chào của Thỏ tới câu hỏi lựa chọn rồi chọn nút có chữ label (đặt focus vào nút rồi bấm interact như người
+## chơi). Trả true khi opened() đúng
+func _choose_spirit_option(summon: SpiritSummon, label: String, opened: Callable) -> bool:
+	for step in 40:
+		if opened.call():
+			return true
+		var box := summon.get_spirit().get_dialogue_box()
+		var target: Button = null
+		for button: Node in box.find_children("*", "Button", true, false):
+			var b := button as Button
+			if b.is_visible_in_tree() and b.text.contains(label):
+				target = b
+		if target:
+			target.grab_focus()
+		await _press_event(&"interact")
+		await _wait(0.3 if target == null else 0.6)
+	return opened.call()
 
 
 ## Hộp thoại nhận InputEvent, Input.action_press() không tạo ra event nên không lật được lời thoại

@@ -8,9 +8,9 @@ id = &"dodge"
 title = "Lướt Né"
 category = "Cơ Bản"
 input_action = &"dash"
-prompt_template = "{key} Lướt né"
-summary = "Lướt xuyên qua đòn đánh để không bị thương."
-hint = "Thấy địch sắp đánh thì lướt."
+prompt_template = "{key} Lướt né: đang lướt thì không nhận sát thương từ quái"
+summary = "Trong lúc lướt, Foxy không nhận sát thương từ quái: đòn đánh trúng sẽ xuyên qua. Foxy sáng ánh xanh là đang trong lúc đó."
+hint = "Thấy quái sắp đánh thì lướt. Foxy sáng xanh = không nhận sát thương."
 order = 3
 wait_for_action = true
 completion_state = &"Dash"

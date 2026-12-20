@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" uid="uid://bwy2dqnugxoun" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
+[ext_resource type="Script" uid="uid://crfm2u46umajv" path="res://entities/npcs/_base/dialogue/dialogue_line.gd" id="line"]
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("line")
+text = "Bùa Tâm Cáo đấy à? Bùa cổ chỉ thức tỉnh bên miếu."
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("line")
+text = "Chọn Mang bùa, ta mở hộp bùa cho ngươi đeo."
+
+[resource]
+script = ExtResource("dialogue")
+context = &"charm_lesson"
+lines = Array[ExtResource("line")]([SubResource("L0"), SubResource("L1")])
+opens_service = true
