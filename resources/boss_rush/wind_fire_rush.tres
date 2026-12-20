@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="BossRushRun" format=3]
+
+[ext_resource type="Script" path="res://autoload/boss_rush/boss_rush_run.gd" id="run"]
+[ext_resource type="Script" path="res://autoload/boss_rush/boss_rush_stage.gd" id="stage"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="ability_data"]
+[ext_resource type="Script" path="res://entities/_base/data/weapon_data.gd" id="weapon_data"]
+[ext_resource type="PackedScene" path="res://objects/core/checkpoint/checkpoint.tscn" id="wind_shrine"]
+[ext_resource type="PackedScene" path="res://objects/core/checkpoint/fire/fire_checkpoint.tscn" id="fire_shrine"]
+[ext_resource type="Resource" path="res://abilities/dash/dash.tres" id="dash"]
+[ext_resource type="Resource" path="res://abilities/wind_blast/wind_blast.tres" id="wind_blast"]
+[ext_resource type="Resource" path="res://abilities/flame_breath/flame_breath.tres" id="flame_breath"]
+[ext_resource type="Resource" path="res://abilities/lava_boots/lava_boots.tres" id="lava_boots"]
+[ext_resource type="Resource" path="res://resources/combat/weapons/sword.tres" id="sword"]
+[ext_resource type="Resource" path="res://resources/combat/weapons/fire_sword.tres" id="fire_sword"]
+[ext_resource type="Resource" path="res://resources/combat/weapons/bow.tres" id="bow"]
+
+[sub_resource type="Resource" id="rhino"]
+script = ExtResource("stage")
+title = "Tê Giác Gió"
+zone_path = "res://levels/zone_1_wind/level_1/tiers/tier_1.tscn"
+defeat_flag = &"level_1.secret_wolf_defeated"
+arrival_position = Vector3(-53, 3.7, -28)
+arrival_facing = Vector3(-1, 0, 0)
+trim_root = "."
+keep_nodes = PackedStringArray("WindEnvironment", "SecretZone", "SecretFillLight", "Tier1Zone", "AmbientWind", "CloudRuinsBackdrop", "Rooms/Tier1/Room08RelicRoom", "Rooms/Tier1/RhinoKeeper/Palace/PartitionBody", "Rooms/Tier1/RhinoKeeper/Palace/Boundary/West1", "Rooms/Tier1/RhinoKeeper/Palace/Boundary/West2", "Rooms/Tier1/RhinoKeeper/Palace/Boundary/West3", "Rooms/Tier1/RhinoKeeper/Palace/Boundary/West4", "Rooms/Tier1/RhinoKeeper/Palace/Boundary/West5", "Rooms/Tier1/RhinoKeeper/Palace/Boundary/West6")
+remove_nodes = PackedStringArray("Rooms/Tier1/Room08RelicRoom/WolfKeyDrop", "Rooms/Tier1/Room08RelicRoom/WolfFightExitWarp")
+checkpoint_scene = ExtResource("wind_shrine")
+checkpoint_position = Vector3(-63, 3.6, -25)
+portal_position = Vector3(-63, 3.6, -31)
+portal_facing = Vector3(1, 0, 0)
+
+[sub_resource type="Resource" id="bear"]
+script = ExtResource("stage")
+title = "Gấu Gió"
+zone_path = "res://levels/zone_1_wind/level_1/tiers/tier_2.tscn"
+defeat_flag = &"level_1.enc_bear_miniboss"
+arrival_position = Vector3(-45, 19.72, -206)
+arrival_facing = Vector3(-1, 0, 0)
+trim_root = "."
+keep_nodes = PackedStringArray("WindEnvironment", "Tier2Zone", "AmbientWind", "CloudRuinsBackdrop", "Rooms/Tier2/T2Room26Treasure", "Rooms/Tier2/BearKeeper/Palace/PartitionBody", "Rooms/Tier2/BearKeeper/Palace/Boundary/West1", "Rooms/Tier2/BearKeeper/Palace/Boundary/West2", "Rooms/Tier2/BearKeeper/Palace/Boundary/West3", "Rooms/Tier2/BearKeeper/Palace/Boundary/West4", "Rooms/Tier2/BearKeeper/Palace/Boundary/West5", "Rooms/Tier2/BearKeeper/Palace/Boundary/West6")
+remove_nodes = PackedStringArray("Rooms/Tier2/T2Room26Treasure/BearFightExitWarp", "Rooms/Tier2/T2Room26Treasure/BearSealDrop")
+checkpoint_scene = ExtResource("wind_shrine")
+checkpoint_position = Vector3(-58, 19.62, -200)
+portal_position = Vector3(-58, 19.62, -208)
+portal_facing = Vector3(1, 0, 0)
+
+[sub_resource type="Resource" id="monkey_king"]
+script = ExtResource("stage")
+title = "Vua Khỉ Kongra"
+zone_path = "res://levels/zone_1_wind/level_1/tiers/tier_3.tscn"
+defeat_flag = &"level_1.monkey_king_defeated"
+set_flags = Array[StringName]([&"level_1.tier3_offerings_completed"])
+arrival_position = Vector3(-8, 21.72, -475)
+arrival_facing = Vector3(0, 0, -1)
+trim_root = "."
+keep_nodes = PackedStringArray("WindEnvironment", "Tier3Zone", "AmbientWind", "CloudRuinsBackdrop", "Rooms/Tier3/Rooms/BossRoom", "Rooms/Tier3/OfferingPuzzle/FiveBananaGate", "Rooms/Tier3/TestSetup", "Rooms/Tier3/RoomActivity/BossRoomActivity")
+hide_under = PackedStringArray("Rooms/Tier3")
+remove_nodes = PackedStringArray("Rooms/Tier3/Rooms/BossRoom/BossGateLock", "Rooms/Tier3/RoomActivity/EntryGardenActivity", "Rooms/Tier3/RoomActivity/RuneCourtyardActivity", "Rooms/Tier3/RoomActivity/BrokenPavilionActivity", "Rooms/Tier3/RoomActivity/CarvedSanctuaryActivity", "Rooms/Tier3/RoomActivity/RootGardenActivity", "Rooms/Tier3/RoomActivity/OfferingHallActivity")
+sealed_gates = PackedStringArray("Rooms/Tier3/OfferingPuzzle/FiveBananaGate")
+checkpoint_scene = ExtResource("wind_shrine")
+checkpoint_position = Vector3(-12, 21.62, -476)
+portal_position = Vector3(-4, 21.62, -476)
+portal_facing = Vector3(0, 0, 1)
+
+[sub_resource type="Resource" id="ashwing"]
+script = ExtResource("stage")
+title = "Rồng Gió Ashwing"
+zone_path = "res://levels/zone_1_wind/final_boss/wind_final_arena.tscn"
+defeat_flag = &"zone.wind.cleared"
+spawn_id = &"wind_final_entry"
+remove_nodes = PackedStringArray("RewardCharms", "ReturnPortal")
+checkpoint_scene = ExtResource("wind_shrine")
+checkpoint_position = Vector3(-3.5, 0.03, 4.5)
+portal_position = Vector3(3.5, 0.03, 4.5)
+portal_facing = Vector3(0, 0, 1)
+
+[sub_resource type="Resource" id="tiger"]
+script = ExtResource("stage")
+title = "Hổ Dung Nham"
+zone_path = "res://levels/zone_2_fire/tier_1/tiger_arena/tiger_arena.tscn"
+defeat_flag = &"level_3.boss_defeated"
+spawn_id = &"tiger_arena_entry"
+remove_nodes = PackedStringArray("RewardGate", "RewardReveal")
+checkpoint_scene = ExtResource("fire_shrine")
+checkpoint_position = Vector3(-6, 0.32, -3)
+portal_position = Vector3(-6, 0.32, 3)
+portal_facing = Vector3(-1, 0, 0)
+
+[sub_resource type="Resource" id="elephant"]
+script = ExtResource("stage")
+title = "Voi Chiến"
+zone_path = "res://levels/zone_2_fire/tier_2/elephant_arena/elephant_arena.tscn"
+defeat_flag = &"level_3.t2_boss_defeated"
+spawn_id = &"elephant_arena_entry"
+remove_nodes = PackedStringArray("ExitReveal")
+checkpoint_scene = ExtResource("fire_shrine")
+checkpoint_position = Vector3(7, 0.32, -5)
+portal_position = Vector3(12.2, 0.32, 0)
+portal_facing = Vector3(-1, 0, 0)
+
+[sub_resource type="Resource" id="pyralon"]
+script = ExtResource("stage")
+title = "Pyralon"
+zone_path = "res://levels/zone_2_fire/level_3/pyralon_arena/pyralon_arena.tscn"
+defeat_flag = &"zone_2_fire.t3.pyralon_defeated"
+spawn_id = &"pyralon_arena_entry"
+remove_nodes = PackedStringArray("ExitReveal")
+
+[resource]
+script = ExtResource("run")
+stages = Array[ExtResource("stage")]([SubResource("rhino"), SubResource("bear"), SubResource("monkey_king"), SubResource("ashwing"), SubResource("tiger"), SubResource("elephant"), SubResource("pyralon")])
+abilities = Array[ExtResource("ability_data")]([ExtResource("dash"), ExtResource("wind_blast"), ExtResource("flame_breath"), ExtResource("lava_boots")])
+weapons = Array[ExtResource("weapon_data")]([ExtResource("sword"), ExtResource("fire_sword"), ExtResource("bow")])
+starting_weapon = ExtResource("sword")

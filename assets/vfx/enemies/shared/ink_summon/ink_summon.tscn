@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/vfx/enemies/shared/ink_summon/ink_summon.gd" id="1_script"]
+[ext_resource type="Shader" path="res://assets/vfx/enemies/shared/ink_summon/ink_pool.gdshader" id="2_pool"]
+
+[sub_resource type="PlaneMesh" id="PoolPlane"]
+size = Vector2(1, 1)
+
+[sub_resource type="ShaderMaterial" id="PoolInk"]
+render_priority = 0
+shader = ExtResource("2_pool")
+shader_parameter/spread = 0.0
+shader_parameter/opacity = 1.0
+
+[sub_resource type="Gradient" id="BlobGradient"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.03, 0.03, 0.05, 1, 0.3, 0.24, 0.48, 0.9, 0.6, 0.5, 0.9, 0)
+
+[sub_resource type="GradientTexture2D" id="BlobTexture"]
+gradient = SubResource("BlobGradient")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="InkDrop"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("BlobTexture")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="DropQuad"]
+material = SubResource("InkDrop")
+size = Vector2(0.5, 0.5)
+
+[sub_resource type="Curve" id="WispScale"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(0.35, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.15), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="WispFade"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="SplashScale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.3), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="SplashFade"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.9, 1, 1, 1, 0)
+
+[node name="InkSummon" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Pool" type="MeshInstance3D" parent="."]
+editor_description = "Mặt phẳng 1x1 m, script phóng theo bán kính. Nhấc 6 cm khỏi sàn để không bị sàn trang trí che."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+cast_shadow = 0
+mesh = SubResource("PoolPlane")
+material_override = SubResource("PoolInk")
+
+[node name="Wisps" type="CPUParticles3D" parent="."]
+editor_description = "Vệt mực xoáy từ vành ngoài vào tâm trong bước tụ mực (gia tốc hướng tâm âm + tiếp tuyến)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+cast_shadow = 0
+emitting = false
+amount = 26
+lifetime = 0.55
+mesh = SubResource("DropQuad")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.5
+emission_ring_radius = 1.4
+emission_ring_inner_radius = 1.0
+direction = Vector3(0, 1, 0)
+spread = 25.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.3
+initial_velocity_max = 0.8
+radial_accel_min = -9.0
+radial_accel_max = -6.0
+tangential_accel_min = 5.0
+tangential_accel_max = 8.0
+scale_amount_min = 0.5
+scale_amount_max = 0.9
+scale_amount_curve = SubResource("WispScale")
+color_ramp = SubResource("WispFade")
+
+[node name="Splash" type="CPUParticles3D" parent="."]
+editor_description = "Giọt mực bắn tung lúc bóng mực vỡ ra thành quái thật."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+cast_shadow = 0
+emitting = false
+amount = 18
+lifetime = 0.6
+one_shot = true
+explosiveness = 0.95
+mesh = SubResource("DropQuad")
+emission_shape = 1
+emission_sphere_radius = 0.35
+direction = Vector3(0, 1, 0)
+spread = 70.0
+gravity = Vector3(0, -14, 0)
+initial_velocity_min = 2.5
+initial_velocity_max = 4.5
+scale_amount_min = 0.25
+scale_amount_max = 0.5
+scale_amount_curve = SubResource("SplashScale")
+color_ramp = SubResource("SplashFade")

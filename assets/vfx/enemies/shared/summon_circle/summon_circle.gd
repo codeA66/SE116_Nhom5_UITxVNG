@@ -1,5 +1,5 @@
 class_name SummonCircle
-extends Node3D
+extends EnemySummonEffect
 ## Vòng triệu hồi 3 bước: (1) vòng ma thuật hiện trên mặt đất (charge_time) → (2) bóng ma đúng dáng quái dựng từ
 ## chân lên đầu (form_time) → (3) quái thật xuất hiện giữa vòng, vòng loé rồi tắt.
 ## Quái thật chỉ vào cây ở bước 3: player thấy trước chỗ và loại quái sắp ra, không bị đánh lén.
@@ -7,9 +7,6 @@ extends Node3D
 ## bóng đúng dáng mà không cần sửa file này.
 ## Dùng lại được qua ObjectPool (pool_released); xong việc phát finished để chủ nhả về pool.
 ## Hiệu năng: chỉ bật _process trong lúc chạy; bóng ma tạo một lần mỗi lượt triệu hồi, không tạo mỗi frame.
-
-signal summoned(enemy: Enemy)
-signal finished
 
 const GHOST_SHADER: Shader = preload("res://assets/vfx/enemies/shared/summon_circle/summon_ghost.gdshader")
 
@@ -75,9 +72,6 @@ func play(enemy: Enemy, parent: Node, at: Vector3) -> void:
 	set_process(true)
 	_advance()
 
-
-func is_playing() -> bool:
-	return is_processing()
 
 
 ## Tiến độ bước tạo hình: 0 lúc bóng ma bắt đầu dựng, 1 khi dựng xong (và sau đó)

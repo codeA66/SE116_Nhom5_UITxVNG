@@ -39,7 +39,8 @@ func _run() -> void:
 	first.cleared.emit()
 	await _until(func() -> bool: return second.is_running(), 15)
 	_check(arena.current_wave == 2 and not gate.is_open, "UT04 đợt hai bắt đầu khi thời gian nghỉ bằng 0")
-	var waiting := second.get_shader_warmup_sources()
+	# Nguồn làm nóng shader còn có scene hiệu ứng mực (PackedScene): chỉ giữ các con quái để kiểm tra việc dọn
+	var waiting := second.get_shader_warmup_sources().filter(func(source: Variant) -> bool: return source is Node)
 	second.cleared.emit()
 	_check(arena.is_active() and gate.is_open and not exit_shape.disabled,
 		"UT05 tín hiệu hết đợt cuối bắt đầu mở cổng, va chạm giữ tới khi cánh trượt xong")

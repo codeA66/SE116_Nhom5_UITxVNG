@@ -4,7 +4,7 @@ extends Node3D
 ## của cổng target (SceneManager.warp_player). Cổng hai chiều = hai WarpPortal trỏ target vào nhau.
 ## Có required_flag thì cổng tắt (xoáy mờ, không dịch chuyển) tới khi GameState có cờ đó (ví dụ đã lắp đá năng lượng).
 ## Arrival đặt trước mặt cổng (trục +Z cục bộ) ngoài vùng Trigger để tới nơi không bị dịch chuyển ngược.
-## Hình cổng: node bất kỳ có set_active(value, instant) (xoáy, đĩa dịch chuyển...); không có hình thì chỉ là điểm đáp.
+## Hình cổng: node bất kỳ có set_active(value, instant) (xoáy, đĩa dịch chuyển...) hoặc PortalVisual (vết nứt...); không có hình thì chỉ là điểm đáp.
 ## Hiệu năng: chỉ nghe body_entered và progress_changed (tới khi có cờ), không có _process.
 
 signal warped(body: Node3D)
@@ -18,7 +18,7 @@ const ENTER_SFX: AudioStream = preload("res://assets/audio/sfx/system/world/port
 @export var required_flag: StringName
 ## Cờ cần có thêm (tất cả phải có, cùng required_flag), ví dụ phá đủ nhiều lồng / tượng trong một phòng
 @export var extra_flags: Array[StringName] = []
-## Hình cổng (cần hàm set_active(value: bool, instant: bool)). Trống = node con VortexPortalVisual nếu có
+## Hình cổng (PortalVisual hoặc node có hàm set_active(value: bool, instant: bool)). Trống = node con VortexPortalVisual nếu có
 @export var visual: Node3D
 
 var is_open: bool = false
@@ -72,7 +72,7 @@ func _open(instant: bool) -> void:
 	is_open = true
 	_set_visual(true, instant)
 	if not instant:
-		if _sfx != null:
+		if _sfx != null and not (_visual is PortalVisual):
 			_sfx.stream = OPEN_SFX
 			_sfx.pitch_scale = 1.0
 			_sfx.play()
@@ -82,7 +82,9 @@ func _open(instant: bool) -> void:
 func _on_body_entered(body: Node3D) -> void:
 	if not is_open or target == null or not body is Player or SceneManager.is_busy():
 		return
-	if _sfx != null:
+	if _visual is PortalVisual:
+		(_visual as PortalVisual).play_entry()
+	elif _sfx != null:
 		_sfx.stream = ENTER_SFX
 		_sfx.pitch_scale = randf_range(0.96, 1.04)
 		_sfx.play()
@@ -93,5 +95,14 @@ func _on_body_entered(body: Node3D) -> void:
 
 
 func _set_visual(value: bool, instant: bool) -> void:
+	if _visual is PortalVisual:
+		var portal_visual: PortalVisual = _visual as PortalVisual
+		if not value:
+			portal_visual.set_available(false)
+		elif instant:
+			portal_visual.set_available(true)
+		else:
+			portal_visual.play_opening()
+		return
 	if _visual != null and _visual.has_method(&"set_active"):
 		_visual.call(&"set_active", value, instant)

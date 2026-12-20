@@ -1,9 +1,10 @@
 class_name HomeScreen
 extends MenuScreen
-## Danh sách mục chính: Tiếp tục (chỉ khi có hồ sơ) / Bắt đầu / Cài đặt / Thoát.
+## Danh sách mục chính: Tiếp tục (chỉ khi có hồ sơ) / Bắt đầu / Đấu Boss / Cài đặt / Thoát.
 
 signal continue_pressed
 signal start_pressed
+signal boss_rush_pressed
 signal settings_pressed
 signal quit_pressed
 
@@ -20,9 +21,10 @@ var _return_to: MenuItem
 
 @onready var _continue: MenuItem = $Items/Continue
 @onready var _start: MenuItem = $Items/Start
+@onready var _boss_rush: MenuItem = $Items/BossRush
 @onready var _settings: MenuItem = $Items/Settings
 @onready var _quit: MenuItem = $Items/Quit
-@onready var _items: Array[MenuItem] = [_continue, _start, _settings, _quit]
+@onready var _items: Array[MenuItem] = [_continue, _start, _boss_rush, _settings, _quit]
 @onready var _list: VBoxContainer = $Items
 @onready var _rest_top: float = _list.offset_top
 
@@ -31,6 +33,7 @@ func _ready() -> void:
 	super._ready()
 	_bind_item(_continue, continue_pressed)
 	_bind_item(_start, start_pressed)
+	_bind_item(_boss_rush, boss_rush_pressed)
 	_bind_item(_settings, settings_pressed)
 	_bind_item(_quit, quit_pressed)
 
