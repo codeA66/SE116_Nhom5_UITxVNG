@@ -31,6 +31,8 @@ var storage_dir: String = "user://"
 var _resetting: bool = false
 ## Đã dùng cheat dev: tiến trình trong bộ nhớ không còn thật, không ghi đè save tới khi tắt game
 var _saving_blocked: bool = false
+## Số chế độ chơi riêng (Boss Rush...) đang tạm dừng ghi save; > 0 = không ghi
+var _suspend_count: int = 0
 
 
 func _ready() -> void:
@@ -123,6 +125,19 @@ func block_saving() -> void:
 
 func is_saving_blocked() -> bool:
 	return _saving_blocked
+
+
+## Tạm dừng ghi save (chế độ chơi riêng thay tiến trình tạm vào GameState). Mỗi lần gọi phải có một resume_saving()
+func suspend_saving() -> void:
+	_suspend_count += 1
+
+
+func resume_saving() -> void:
+	_suspend_count = maxi(_suspend_count - 1, 0)
+
+
+func is_saving_suspended() -> bool:
+	return _suspend_count > 0
 
 
 func save_game() -> bool:
@@ -304,7 +319,7 @@ func _readable_slot_path(slot: int) -> String:
 
 
 func _write_progress(progress: PlayerProgress) -> bool:
-	if _saving_blocked:
+	if _saving_blocked or _suspend_count > 0:
 		return false
 	var path := get_slot_path(current_slot)
 	var temp := path + TEMP_SUFFIX

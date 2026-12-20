@@ -108,6 +108,19 @@ func start_profile(slot: int, difficulty_id: StringName = &"") -> void:
 	SceneManager.go_to_last_checkpoint()
 
 
+## Đấu Boss: không đụng hồ sơ nào (BossRush thay tiến trình tạm, trả lại khi xong)
+func start_boss_rush() -> void:
+	if _launching:
+		return
+	_launching = true
+	play_sfx(Sfx.CONFIRM)
+	get_viewport().gui_release_focus()
+	if _music.playing:
+		create_tween().tween_property(_music, ^"volume_db", -40.0, data.screen_fade_time * 2.0)
+	if not BossRush.start():
+		_launching = false
+
+
 func is_launching() -> bool:
 	return _launching
 

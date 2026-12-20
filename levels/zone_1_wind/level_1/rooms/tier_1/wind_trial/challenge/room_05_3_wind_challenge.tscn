@@ -40,6 +40,7 @@
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/grille/trial_grille.tscn" id="old_gate"]
 
 [ext_resource type="PackedScene" path="res://entities/enemies/palace/enemy_1/enemy_1.tscn" id="old_guard"]
+[ext_resource type="PackedScene" path="res://assets/vfx/enemies/shared/ink_summon/ink_summon.tscn" id="ink_summon"]
 
 [sub_resource type="BoxShape3D" id="Shape_FloorBody"]
 size = Vector3(20, 0.48, 20)
@@ -569,6 +570,7 @@ starts_hidden = true
 [node name="Waves" type="Node3D" parent="."]
 
 [node name="Wave1" parent="Waves" instance=ExtResource("old_encounter")]
+summon_effect = ExtResource("ink_summon")
 spawn_interval = 0.35
 enemies_visible_before_start = false
 clear_trauma = 0.25
@@ -577,6 +579,7 @@ clear_trauma = 0.25
 monitoring = false
 
 [node name="Wave2" parent="Waves" instance=ExtResource("old_encounter")]
+summon_effect = ExtResource("ink_summon")
 spawn_interval = 0.5
 enemies_visible_before_start = false
 clear_trauma = 0.25
@@ -585,6 +588,7 @@ clear_trauma = 0.25
 monitoring = false
 
 [node name="Wave3" parent="Waves" instance=ExtResource("old_encounter")]
+summon_effect = ExtResource("ink_summon")
 spawn_interval = 0.7
 enemies_visible_before_start = false
 clear_trauma = 0.25

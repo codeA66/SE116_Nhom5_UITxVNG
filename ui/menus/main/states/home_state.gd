@@ -1,5 +1,5 @@
 extends MenuState
-## Menu chính: Tiếp tục -> hồ sơ gần nhất, Bắt đầu -> hồ sơ, Cài đặt, Thoát. Esc quay về màn mở đầu.
+## Menu chính: Tiếp tục -> hồ sơ gần nhất, Bắt đầu -> hồ sơ, Đấu Boss, Cài đặt, Thoát. Esc quay về màn mở đầu.
 
 
 func enter(previous: StringName) -> void:
@@ -24,6 +24,7 @@ func handle_input(event: InputEvent) -> void:
 func _link(on: bool) -> void:
 	link(menu.home_screen.continue_pressed, _on_continue, on)
 	link(menu.home_screen.start_pressed, _on_start, on)
+	link(menu.home_screen.boss_rush_pressed, _on_boss_rush, on)
 	link(menu.home_screen.settings_pressed, _on_settings, on)
 	link(menu.home_screen.quit_pressed, _on_quit, on)
 
@@ -37,6 +38,10 @@ func _on_continue() -> void:
 func _on_start() -> void:
 	menu.play_sfx(MainMenu.Sfx.CONFIRM)
 	state_machine.transition_to(PROFILES)
+
+
+func _on_boss_rush() -> void:
+	menu.start_boss_rush()
 
 
 func _on_settings() -> void:

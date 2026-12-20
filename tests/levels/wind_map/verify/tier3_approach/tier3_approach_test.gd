@@ -153,7 +153,7 @@ func _check_route(laser_edges_only: bool) -> void:
 	_check(await _walk_to(keeper.global_position + Vector3(0, 0, 1.3), 7.0), "Đi bộ tới tầm tương tác của NPC")
 	await _capture("03_keeper_court")
 	var toll: TollService = keeper.get_node("TollService") as TollService
-	_check(toll.price == 40 and not keeper.is_passage_open(), "Rào đóng trước khi qua NPC")
+	_check(toll.price == 0 and not keeper.is_passage_open(), "Rùa cho qua miễn phí, rào vẫn đóng tới khi nói chuyện")
 	GameState.set_flag(toll.paid_flag)
 	await keeper.open_passage(false)
 	# Cáo tới từ điểm vào tier 3 nên đứng chéo sau lưng rùa: dạt về trục cầu trước, đi thẳng sẽ kẹt vào thân NPC
