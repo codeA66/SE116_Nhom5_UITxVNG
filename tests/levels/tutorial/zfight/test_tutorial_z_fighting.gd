@@ -13,6 +13,12 @@ const TIERS: Array[String] = [
 
 ## Chỗ đứng của Foxy khi chụp ảnh (tên ảnh -> vị trí)
 const SHOTS: Dictionary[String, Vector3] = {
+	"room1_gate1": Vector3(0, 0, -3.0),
+	"room2_gate2": Vector3(0, 0, -15.0),
+	"room3": Vector3(0, 0, -27.0),
+	"room4": Vector3(0, 0, -39.0),
+	"room5": Vector3(0, 0, -55.0),
+	"room6": Vector3(0, 0, -70.0),
 	"room7_gate6": Vector3(0, 0, -81.0),
 	"room7_center": Vector3(0, 0, -88.0),
 	"room7_shrine": Vector3(-3.0, 0, -89.0),
