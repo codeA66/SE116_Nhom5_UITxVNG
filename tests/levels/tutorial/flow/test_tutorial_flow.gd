@@ -276,8 +276,8 @@ func _run() -> void:
 	_check(not (_zone.get_node(^"Stage6/Gate") as StoneGate).is_open, "TC17 hạ 2 lính mà chưa nâng cấp thì cổng cuối còn đóng")
 
 	# TC17: thắng thì có tiền, gọi Thỏ lần nữa để nâng cấp đầu tiên
-	await _until(func() -> bool: return GameState.get_currency(&"soul_jade") >= 50, 600)
-	_check(GameState.get_currency(&"soul_jade") >= 50, "TC17 thắng trận đủ Ngọc Hồn cho một món (%d)" % GameState.get_currency(&"soul_jade"))
+	await _until(func() -> bool: return GameState.get_currency(&"soul_jade") >= 35, 600)
+	_check(GameState.get_currency(&"soul_jade") >= 35, "TC17 thắng trận đủ Ngọc Hồn cho một món (%d)" % GameState.get_currency(&"soul_jade"))
 	# TC18: đủ tiền thì tối màn, khoanh sáng ô Ngọc Hồn
 	var jade_explainer := _zone.get_node(^"JadeExplainer") as HudExplainer
 	var counter := _player.get_node(^"HUD/CurrencyCounter") as CurrencyCounter

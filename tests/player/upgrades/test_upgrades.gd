@@ -29,8 +29,8 @@ const DEMO_CHARMS: Array[CharmData] = [
 ]
 const STORAGE: String = "user://test_soul_jade_upgrades/"
 const IDS: Array[String] = ["max_health", "sword_damage", "bow_damage", "charm_notches"]
-const LONG_COSTS: Array[int] = [50, 90, 130, 170, 220]
-const SHORT_COSTS: Array[int] = [70, 136, 200]
+const LONG_COSTS: Array[int] = [35, 60, 90, 120, 160]
+const SHORT_COSTS: Array[int] = [50, 95, 140]
 
 var _checks: int = 0
 var _fails: int = 0
@@ -140,8 +140,8 @@ func _run() -> void:
 
 
 func _check_prices() -> void:
-	_new_progress(49)
-	_check(not _buy(_data[0]) and _level(_data[0]) == 0 and _balance() == 49,
+	_new_progress(LONG_COSTS[0] - 1)
+	_check(not _buy(_data[0]) and _level(_data[0]) == 0 and _balance() == LONG_COSTS[0] - 1,
 		"TC1: thiếu 1 ngọc, không đổi tiền hay cấp")
 	_new_progress(TEST_JADE)
 	for index: int in range(_data.size()):
