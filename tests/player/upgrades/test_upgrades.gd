@@ -276,7 +276,10 @@ func _check_weapon_detail(sword_damage: int, bow_damage: int, check_charm: bool 
 	_check(bow.get_detail().stats[0]["value"] == str(bow_damage), "TC10: Tab hiện sát thương cung %d" % bow_damage)
 	if check_charm:
 		bow.grab_focus()
-		var displayed_damage: Label = inventory.get_node(^"Body/Columns/Detail/Featured/Overview/Value") as Label
+		await _frames(2)
+		# Dòng chỉ số nổi bật dựng động trong DetailPanel: ô đầu = sát thương, mỗi ô là [nhãn, giá trị]
+		var featured: GridContainer = inventory.get_node(^"Body/Columns/Detail/Scroll/Content/FeaturedStats") as GridContainer
+		var displayed_damage: Label = featured.get_child(0).get_child(0).get_child(1) as Label
 		_player.stats.set_bonus(&"weapon_damage_bonus", &"test_inventory_wrath", 100.0)
 		_check(sword.get_detail().stats[0]["value"] == str(sword_damage + 100)
 			and displayed_damage.text == str(bow_damage + 100), "TC10: buff đang có cập nhật cả hai vũ khí và dòng đang hiện")

@@ -222,7 +222,7 @@ func _uc5_pay() -> void:
 	_check(GameState.has_flag(FLAG_A), "UC5: bật cờ đã trả")
 	_check(_anim(_keeper_a) == &"Accept", "UC5: chạy Accept (%s)" % _anim(_keeper_a))
 	await _settle(_keeper_a)
-	_check(_text(_keeper_a).contains("nhường lối"), "UC5: câu nhận tiền ('%s')" % _text(_keeper_a))
+	_check(_text(_keeper_a).contains("bỏ lệ ấy"), "UC5: câu nhận tiền ('%s')" % _text(_keeper_a))
 	await _press(&"interact")
 	_check(_text(_keeper_a).contains("Người dưới bến"), "UC5: F đọc tiếp chuyện tiếng gõ ngay sau lời nhận tiền")
 	var box := _keeper_a.get_dialogue_box()
