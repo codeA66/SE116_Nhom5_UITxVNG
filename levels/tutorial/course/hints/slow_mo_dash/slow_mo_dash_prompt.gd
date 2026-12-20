@@ -19,6 +19,8 @@ signal closed
 @export var time_scale: float = 0.05
 @export var action: StringName = &"dash"
 @export var prompt_text: String = "Lướt né!"
+## Dòng nhỏ dưới chữ chính, giải thích vì sao lướt (vd. đang lướt thì không nhận sát thương). Để trống = ẩn
+@export var sub_text: String = ""
 ## Chữ thay cho phím khi chơi cảm ứng mà bố cục cảm ứng không có nút của action (bình thường vẽ biểu tượng nút)
 @export var touch_key_text: String = "Nút Lướt"
 ## Bài ghi vào sổ hướng dẫn khi cảnh chậm mở (không bật popup nhỏ vì chữ giữa màn đã đủ)
@@ -60,6 +62,7 @@ var _sfx: AudioStreamPlayer
 @onready var _root: Control = $Root
 @onready var _key: Label = %Key
 @onready var _text: Label = %Text
+@onready var _sub: Label = %Sub
 @onready var _stroke: InkStroke = %Stroke
 @onready var _key_box: PanelContainer = _key.get_parent() as PanelContainer
 
@@ -74,6 +77,8 @@ func _ready() -> void:
 	_sfx.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_sfx)
 	_text.text = prompt_text
+	_sub.text = sub_text
+	_sub.visible = not sub_text.is_empty()
 	_setup_touch_key()
 	var zone := _find_zone()
 	if zone:

@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://components/combat/health/health_component.gd" id="2_health"]
 [ext_resource type="Script" path="res://components/combat/hurtbox/hurtbox_component.gd" id="3_hurt"]
 [ext_resource type="PackedScene" path="res://assets/models/map_fire/fire_kit/spawner_cage.glb" id="4_model"]
+[ext_resource type="Script" path="res://objects/core/pickups/currency/drop/loot_drop_component.gd" id="5_loot"]
+[ext_resource type="Resource" path="res://resources/enemies/loot/drop_large.tres" id="6_drop"]
 
 [sub_resource type="CylinderShape3D" id="Body"]
 height = 2.4
@@ -58,6 +60,12 @@ monitorable = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ActiveArea"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 shape = SubResource("Area")
+
+[node name="BreakLoot" type="Node" parent="." node_paths=PackedStringArray("health", "body")]
+script = ExtResource("5_loot")
+health = NodePath("../HealthComponent")
+body = NodePath("..")
+drop_table = ExtResource("6_drop")
 
 [node name="SpawnTimer" type="Timer" parent="."]
 

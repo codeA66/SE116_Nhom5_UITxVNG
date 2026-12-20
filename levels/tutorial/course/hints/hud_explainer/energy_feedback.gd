@@ -1,10 +1,13 @@
 class_name EnergyFeedback
 extends CanvasLayer
-## Chặng cung: lần đầu năng lượng tụt (bắn) và lần đầu năng lượng hồi (chém trúng), thanh năng lượng sáng lên và
-## chữ nổi "-1 năng lượng" / "+1 năng lượng" bay lên cạnh thanh. Chỉ bật sau khi arm_source phát arm_signal
+## Năng lượng tụt (bắn) hoặc hồi (chém trúng) thì thanh năng lượng sáng lên và chữ nổi "-1 năng lượng" /
+## "+1 năng lượng" bay lên cạnh thanh, mỗi loại hiện tối đa drain_repeat / gain_repeat lần. Lần hồi đầu tiên mở
+## thêm popup gain_tutorial (người chơi biết chém trúng là nạp). Chỉ bật sau khi arm_source phát arm_signal
 ## (vd. chỗ nhặt cung bị xoá = đã nhặt); arm_source đã mất từ trước (vào lại khu) thì bật ngay.
 
 signal shown(kind: StringName, amount: int)
+## Lần hồi năng lượng đầu tiên sau khi bật (nguồn cho dòng mục tiêu "chém trúng để nạp")
+signal gained
 
 const DRAIN: StringName = &"drain"
 const GAIN: StringName = &"gain"
@@ -14,10 +17,17 @@ const GAIN: StringName = &"gain"
 @export var arm_signal: StringName = &"tree_exited"
 ## Thanh năng lượng, tính từ Player
 @export var energy_bar_path: NodePath = ^"HUD/EnergyBar"
+## Ô popup hướng dẫn, tính từ Player
+@export var popup_path: NodePath = ^"HUD/TutorialPopup"
 @export var drain_text: String = "-{amount} năng lượng"
 @export var gain_text: String = "+{amount} năng lượng"
 @export var drain_color: Color = Color(1.0, 0.55, 0.45)
 @export var gain_color: Color = Color(0.55, 0.95, 1.0)
+## Số lần hiện chữ nổi cho mỗi loại (chặng kiếm chém nhiều lần: lặp vài lần để người chơi chắc chắn thấy)
+@export_range(1, 50) var drain_repeat: int = 1
+@export_range(1, 50) var gain_repeat: int = 1
+## Popup ngắn (không dừng game) mở ở lần hồi đầu tiên. Trống = không có
+@export var gain_tutorial: TutorialData
 ## Giây giữ thanh sáng + chữ nổi
 @export var hold_time: float = 1.8
 ## Chữ bay lên bao nhiêu px trong hold_time (bắt đầu ngay dưới thanh)
@@ -28,7 +38,7 @@ var _player: Player
 var _bar: Control
 var _armed: bool = false
 var _last: int = 0
-var _done: Dictionary[StringName, bool] = {}
+var _shown: Dictionary[StringName, int] = {}
 var _tween: Tween
 
 @onready var _label: Label = $Label
@@ -72,12 +82,28 @@ func _on_energy_changed(current: int, _max_value: int) -> void:
 	if not _armed or delta == 0:
 		return
 	var kind := DRAIN if delta < 0 else GAIN
-	if _done.get(kind, false):
+	var count: int = _shown.get(kind, 0)
+	if count >= _limit(kind):
 		return
-	_done[kind] = true
+	_shown[kind] = count + 1
 	_show(kind, absi(delta))
-	if _done.get(DRAIN, false) and _done.get(GAIN, false):
+	if kind == GAIN and count == 0:
+		_show_gain_tutorial()
+		gained.emit()
+	if _shown.get(DRAIN, 0) >= drain_repeat and _shown.get(GAIN, 0) >= gain_repeat:
 		_player.energy.energy_changed.disconnect(_on_energy_changed)
+
+
+func _limit(kind: StringName) -> int:
+	return drain_repeat if kind == DRAIN else gain_repeat
+
+
+func _show_gain_tutorial() -> void:
+	if gain_tutorial == null or not is_instance_valid(_player):
+		return
+	var popup := _player.get_node_or_null(popup_path) as TutorialPopup
+	if popup:
+		popup.show_tutorial(gain_tutorial)
 
 
 func _show(kind: StringName, amount: int) -> void:

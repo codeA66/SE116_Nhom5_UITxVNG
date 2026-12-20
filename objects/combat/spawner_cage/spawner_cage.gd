@@ -6,6 +6,8 @@ extends StaticBody3D
 ## Có signal activated + is_active() như nguồn của StoneGate. Thêm loại quái mới chỉ cần đổi enemy_scene.
 ## Có shield (vật cản đốt được bọc quanh) thì lồng không nhận đòn cho tới khi shield cháy tan.
 ## Mỗi lần sinh: hiệu ứng tia lửa (spawn_fx, lấy từ pool) bay từ lồng tới chỗ quái, spawn_delay giây sau quái mới hiện.
+## Chỉ con đầu do lồng sinh rơi tiền (loot_first_only): lồng sinh vô hạn nên không thành chỗ cày Ngọc Hồn.
+## Đánh vỡ lồng thì rơi tiền (BreakLoot, bảng rơi chỉnh trong scene); có persistent_id thì cả game chỉ rơi một lần.
 ## Hiệu năng: chỉ dùng Timer + signal (vào/ra vùng, quái chết, lồng hết máu), không có _process.
 
 signal spawned(enemy: Enemy)
@@ -26,6 +28,9 @@ signal activated
 @export var shield: BurnableBarrier
 ## Cờ lưu khi đã phá lồng và hạ hết quái. Để trống = mỗi lần vào khu lại có lồng
 @export var persistent_id: StringName
+## Bật: chỉ con đầu tiên lồng sinh ra rơi tiền, các con sau không rơi. Có persistent_id thì con đầu cũng chỉ rơi một
+## lần trong cả game (ra vào khu trước khi phá lồng không cày lại được)
+@export var loot_first_only: bool = true
 ## Vùng player phải đứng trong để lồng hoạt động (hộp, tâm đáy tại active_area_offset so với lồng)
 ## Chờ bao lâu (s) từ lần đầu player bước vào vùng mới sinh con đầu. 0 = sinh ngay
 @export_range(0.0, 10.0, 0.1) var start_delay: float = 0.0
@@ -55,6 +60,7 @@ var _woken: bool = false
 var _alive: int = 0
 var _player: Node3D
 var _spawn_index: int = 0
+var _loot_given: bool = false
 var _punch: Tween
 var _fx_pool: ObjectPool
 ## Quái đã tạo nhưng chưa vào cây (đang chờ hiệu ứng): rời cây giữa chừng thì tự giải phóng, không rò bộ nhớ
@@ -68,10 +74,14 @@ var _pending: Array[Enemy] = []
 @onready var _visual: Node3D = $Visual
 @onready var _body_shape: CollisionShape3D = $CollisionShape3D
 @onready var _enemies_root: Node3D = $Enemies
+@onready var _break_loot: LootDropComponent = $BreakLoot
 
 
 func _ready() -> void:
 	_apply_area()
+	if not persistent_id.is_empty():
+		# Vỡ lồng rồi bỏ đi trước khi dọn hết quái thì lồng hiện lại: tiền vỡ lồng vẫn chỉ rơi một lần
+		_break_loot.once_id = StringName(String(persistent_id) + ".break_loot")
 	if not persistent_id.is_empty() and GameState.has_flag(persistent_id):
 		# Giữ node (không queue_free) để cổng dùng lồng làm nguồn vẫn đọc được is_active()
 		is_broken = true
@@ -192,6 +202,8 @@ func _try_spawn() -> void:
 			if is_inside_tree() and is_broken and _alive <= 0:
 				_finish()
 			return
+	if loot_first_only:
+		_limit_loot(enemy)
 	_enemies_root.add_child(enemy)
 	enemy.global_position = at
 	enemy.died.connect(_on_enemy_died, CONNECT_ONE_SHOT)
@@ -204,6 +216,19 @@ func _try_spawn() -> void:
 	if is_instance_valid(_player):
 		enemy.target = _player
 	spawned.emit(enemy)
+
+
+## Gọi ngay trước khi quái vào cây (sau hiệu ứng sinh): con bị bỏ giữa chừng không giữ mất lượt rơi tiền
+func _limit_loot(enemy: Enemy) -> void:
+	var loot := enemy.get_node_or_null(^"LootDropComponent") as LootDropComponent
+	if loot == null:
+		return
+	if _loot_given:
+		loot.enabled = false
+		return
+	_loot_given = true
+	if not persistent_id.is_empty():
+		loot.once_id = StringName(String(persistent_id) + ".first_loot")
 
 
 func _on_enemy_died(enemy: Enemy) -> void:

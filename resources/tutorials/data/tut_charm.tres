@@ -8,16 +8,16 @@ id = &"charm"
 title = "Bùa Hộ Mệnh"
 category = "Hệ Thống"
 input_actions = Array[StringName]([&"inventory"])
-prompt_template = "Đứng ở checkpoint, nhấn {key1} rồi vào trang Bùa để đeo Bùa Tâm Cáo."
-summary = "Bùa cho thêm sức mạnh khi đeo. Chỉ đeo hoặc tháo bùa được khi đứng ở checkpoint."
+prompt_template = "Về miếu checkpoint, gọi Thỏ Ngọc rồi chọn Mang bùa để đeo Bùa Tâm Cáo."
+summary = "Bùa cho thêm sức mạnh khi đeo. Về miếu checkpoint, gọi Thỏ Ngọc và chọn Mang bùa để đeo hoặc tháo."
 sections = Array[Dictionary]([{
-"heading": "Chỉ đổi bùa ở checkpoint",
-"text": "Đứng trong vùng sáng quanh miếu checkpoint mới đeo hoặc tháo bùa được. Đi ra xa thì trang Bùa chỉ xem, không đổi được.",
+"heading": "Gọi Thỏ Ngọc ở miếu",
+"text": "Đứng cạnh miếu checkpoint đang sáng, bấm tương tác gọi Thỏ Ngọc. Thỏ hỏi Nâng cấp hay Mang bùa: chọn Mang bùa để mở trang Bùa. Đi xa miếu thì trang Bùa chỉ xem, không đổi được.",
 "warning": true
 }, {
 "heading": "Cách đeo",
-"text": "Nhấn [Tab] mở Túi Đồ, dùng [Q] / [E] chuyển tới trang Bùa, chọn bùa rồi nhấn [Enter] để đeo. Nhấn [Enter] lần nữa để tháo.",
-"touch_text": "Chạm nút Túi Đồ, chạm biểu tượng trang Bùa, rồi chạm vào bùa để đeo. Chạm lần nữa để tháo.",
+"text": "Trong trang Bùa, chọn bùa rồi nhấn [Enter] để đeo. Nhấn [Enter] lần nữa để tháo. Đứng ở miếu cũng có thể nhấn [Tab] mở thẳng trang Bùa.",
+"touch_text": "Trong trang Bùa, chạm vào bùa để đeo. Chạm lần nữa để tháo.",
 "warning": false
 }, {
 "heading": "Khấc bùa",

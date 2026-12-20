@@ -10,6 +10,9 @@ extends Node
 ## Đặt id thì cả game chỉ rơi một lần (boss): chết rồi đánh lại không rơi nữa. Trống = rơi mỗi lần chết
 @export var once_id: StringName
 
+## Tắt thì chết không rơi gì (vd. lồng sinh quái chỉ cho con đầu rơi tiền)
+var enabled: bool = true
+
 
 func _ready() -> void:
 	if health == null or body == null:
@@ -19,7 +22,7 @@ func _ready() -> void:
 
 
 func _on_died() -> void:
-	if drop_table == null:
+	if drop_table == null or not enabled:
 		return
 	var collector := get_tree().get_first_node_in_group(PickupCollector.GROUP) as PickupCollector
 	if collector == null or not GameState.claim_once(once_id):

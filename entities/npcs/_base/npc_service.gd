@@ -13,6 +13,8 @@ signal closed(cancelled: bool)
 ## Tắt để NPC dùng lại scene có sẵn service khác mà không mở service này (ví dụ người chèo đò đứng ở phòng
 ## không có bến: tắt service gọi thuyền, gắn service tặng bùa)
 @export var enabled: bool = true
+## Chữ trên nút khi service này là một lựa chọn của ChoiceService (vd. "Nâng cấp", "Mang bùa")
+@export var choice_label: String = ""
 
 var npc: Npc
 var player: Player

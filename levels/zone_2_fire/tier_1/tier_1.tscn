@@ -271,6 +271,7 @@ checkpoint_id = &"level_3.boss"
 [node name="Room4SpawnerCage" parent="." unique_id=9027807 instance=ExtResource("spawner_cage_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 8.32, 7)
 enemy_scene = ExtResource("t2_enemy_caster")
+spawn_interval = 8.0
 persistent_id = &"level_3.room4_cage_cleared"
 active_area_size = Vector3(15, 4, 19)
 active_area_offset = Vector3(-2, -0.32, 3)
@@ -470,7 +471,7 @@ persistent_id = &"level_3.west_gate_north"
 [node name="Room8Cage1" parent="Room8" unique_id=2010734550 node_paths=PackedStringArray("shield") instance=ExtResource("spawner_cage_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108, 8.32, 9)
 enemy_scene = ExtResource("t2_enemy_slime")
-spawn_interval = 5.0
+spawn_interval = 8.0
 max_alive = 2
 spawn_radius = 3.4
 shield = NodePath("Shield")
@@ -483,7 +484,7 @@ active_area_offset = Vector3(6, 0, 5)
 [node name="Room8Cage2" parent="Room8" unique_id=69590263 node_paths=PackedStringArray("shield") instance=ExtResource("spawner_cage_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 8.32, 9)
 enemy_scene = ExtResource("t2_enemy_slime")
-spawn_interval = 5.0
+spawn_interval = 8.0
 max_alive = 2
 spawn_radius = 3.4
 shield = NodePath("Shield")
@@ -496,7 +497,7 @@ active_area_offset = Vector3(-6, 0, 5)
 [node name="Room8Cage3" parent="Room8" unique_id=932465248 node_paths=PackedStringArray("shield") instance=ExtResource("spawner_cage_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108, 8.32, 19)
 enemy_scene = ExtResource("t2_enemy_caster")
-spawn_interval = 5.0
+spawn_interval = 8.0
 max_alive = 2
 spawn_radius = 3.4
 shield = NodePath("Shield")
@@ -509,7 +510,7 @@ active_area_offset = Vector3(6, 0, -5)
 [node name="Room8Cage4" parent="Room8" unique_id=1853342127 node_paths=PackedStringArray("shield") instance=ExtResource("spawner_cage_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 8.32, 19)
 enemy_scene = ExtResource("t2_enemy_caster")
-spawn_interval = 5.0
+spawn_interval = 8.0
 max_alive = 2
 spawn_radius = 3.4
 shield = NodePath("Shield")
@@ -532,6 +533,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 88, 
 [node name="Room11Cage" parent="Room11" unique_id=1471792853 instance=ExtResource("spawner_cage_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 0.32, 78)
 enemy_scene = ExtResource("t2_enemy_slime")
+spawn_interval = 8.0
 persistent_id = &"level_3.room11_cage_cleared"
 active_area_size = Vector3(15, 4, 19)
 active_area_offset = Vector3(0, -0.32, 0)
@@ -549,6 +551,7 @@ persistent_id = &"level_3.room11_chest"
 [node name="Room14CageWest" parent="Room14" unique_id=718416583 instance=ExtResource("spawner_cage_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 137, 4.32, 69)
 enemy_scene = ExtResource("t2_enemy_slime")
+spawn_interval = 8.0
 persistent_id = &"level_3.room14_cage_west"
 active_area_size = Vector3(19, 4, 15)
 active_area_offset = Vector3(5, -0.32, 3)
@@ -556,6 +559,7 @@ active_area_offset = Vector3(5, -0.32, 3)
 [node name="Room14CageEast" parent="Room14" unique_id=1596414935 instance=ExtResource("spawner_cage_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147, 4.32, 68)
 enemy_scene = ExtResource("t2_enemy_slime")
+spawn_interval = 8.0
 persistent_id = &"level_3.room14_cage_east"
 active_area_size = Vector3(19, 4, 15)
 active_area_offset = Vector3(-5, -0.32, 4)

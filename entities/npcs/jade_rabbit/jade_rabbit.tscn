@@ -13,6 +13,10 @@
 [ext_resource type="Script" path="res://components/feedback/spirit_form/spirit_form.gd" id="10_form"]
 [ext_resource type="Resource" path="res://resources/world/npcs/jade_rabbit/lesson_first.tres" id="11_lesson"]
 [ext_resource type="Resource" path="res://resources/world/npcs/jade_rabbit/lesson_repeat.tres" id="12_lesson"]
+[ext_resource type="Script" path="res://entities/npcs/_base/services/choice_service.gd" id="13_choice"]
+[ext_resource type="Script" path="res://entities/npcs/_base/services/charm_loadout_service.gd" id="14_charms"]
+[ext_resource type="Resource" path="res://resources/tutorials/data/tut_charm.tres" id="15_tutcharm"]
+[ext_resource type="Resource" path="res://levels/tutorial/course/shrine/charm_greeting.tres" id="16_charm_lesson"]
 
 [sub_resource type="CapsuleShape3D" id="Body"]
 radius = 0.6
@@ -55,7 +59,7 @@ rings = 4
 
 [node name="JadeRabbit" node_paths=PackedStringArray("animation_player") instance=ExtResource("1_npc")]
 display_name = "Thỏ Ngọc"
-dialogues = Array[ExtResource("4_dialogue")]([ExtResource("9_hint"), ExtResource("5_first"), ExtResource("6_repeat"), ExtResource("7_farewell"), ExtResource("11_lesson"), ExtResource("12_lesson")])
+dialogues = Array[ExtResource("4_dialogue")]([ExtResource("9_hint"), ExtResource("5_first"), ExtResource("6_repeat"), ExtResource("7_farewell"), ExtResource("11_lesson"), ExtResource("12_lesson"), ExtResource("16_charm_lesson")])
 look_at_player = false
 turn_speed = 8.0
 animation_player = NodePath("Visual/Model/AnimationPlayer")
@@ -83,8 +87,19 @@ prompt_offset = Vector3(0, 2.8, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.2)
 shape = SubResource("Talk")
 
+[node name="ChoiceService" type="Node" parent="." node_paths=PackedStringArray("choices")]
+script = ExtResource("13_choice")
+keep_dialogue_open = true
+choices = [NodePath("../UpgradeService"), NodePath("../CharmLoadoutService")]
+
 [node name="UpgradeService" type="Node" parent="."]
 script = ExtResource("3_service")
+choice_label = "Nâng cấp"
+
+[node name="CharmLoadoutService" type="Node" parent="."]
+script = ExtResource("14_charms")
+choice_label = "Mang bùa"
+tutorial = ExtResource("15_tutcharm")
 
 [node name="Motes" type="GPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
