@@ -68,6 +68,7 @@ func _ready() -> void:
 	elif prepare_on_load and boss_scene != null:
 		# Vào cây một lần cho _ready chạy lúc màn còn tối, rồi tách ra: không xử lý, không va chạm, không bị nhắm
 		_place_boss()
+		_release_cameras(boss)
 		remove_child(boss)
 		add_to_group(ShaderWarmup.SOURCE_GROUP)
 
@@ -168,6 +169,14 @@ func _spawn_boss(player: Node3D) -> void:
 	elif boss.has_signal(&"died"):
 		boss.connect(&"died", _on_boss_defeated.unbind(1), CONNECT_ONE_SHOT)
 	started.emit(boss)
+
+
+## Lúc dựng sẵn player chưa có camera, Godot tự lấy camera cảnh cắt đầu tiên của boss làm camera chính.
+## Camera đang là chính mà bị tách khỏi cây vẫn giữ cờ current, gắn lại lúc vào trận sẽ giành mất camera của player
+## (Ashwing: hết màn mở đầu camera về P2DeathCamera ở gốc toạ độ). Bỏ cờ trước khi tách; false: không tự chọn camera khác
+func _release_cameras(node: Node) -> void:
+	for camera: Node in node.find_children("*", "Camera3D", true, false):
+		(camera as Camera3D).clear_current(false)
 
 
 ## Boss dựng sẵn còn ngoài cây thì queue_free không chạy được trong vòng xử lý của cây: giải phóng ngay
