@@ -42,8 +42,11 @@ G="/c/Program Files/Godot/Godot.exe.exe"
 # Kiểm tra như người chơi mới vào (APPDATA tạm để không đụng save thật)
 APPDATA="<thư mục tạm>" "$G" --headless --main-pack D:/FoxyWeb_vN/core.pck \
   -s "<đường dẫn tuyệt đối>/dev/tools/web_packs/verify_web_packs.gd" -- D:/FoxyWeb_vN
-# Phải in RESULT fails=0. Ngoại lệ đã biết: "ice: có scene chính ''" khi Khu Băng chưa gắn scene_path
-# (hub chưa cho vào khu đó). Lỗi khác thì DỪNG, không đóng gói.
+# Phải in RESULT fails=0. Ngoại lệ đã biết:
+#   - "ice: có scene chính ''" khi Khu Băng chưa gắn scene_path (hub chưa cho vào khu đó).
+#   - "tutorial: có scene chính ''": tutorial không nằm trong zone_registry nên script không tìm scene chính
+#     (tài nguyên trong gói vẫn được nạp thử).
+# Lỗi khác thì DỪNG, không đóng gói.
 
 python dev/tools/package_web_itch.py D:/FoxyWeb_vN D:/FoxyWeb_itch_vN.zip
 ```

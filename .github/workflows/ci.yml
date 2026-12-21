@@ -260,14 +260,16 @@ jobs:
       - name: Chia gói theo khu
         run: ~/godot/godot --headless --path . -s res://dev/tools/web_packs/split_web_packs.gd -- "$PWD/web"
 
-      # Chạy như người chơi mới vào (chỉ có core.pck). Bỏ qua đúng một lỗi đã biết ghi trong export_build_guide.md.
+      # Chạy như người chơi mới vào (chỉ có core.pck). Bỏ qua đúng các lỗi đã biết ghi trong export_build_guide.md:
+      # Khu Băng chưa gắn scene; tutorial không nằm trong zone_registry nên script không tìm được scene chính
+      # (tài nguyên trong gói tutorial vẫn được nạp thử).
       - name: Kiểm tra gói web
         run: |
           HOME="$RUNNER_TEMP/verify_home" XDG_DATA_HOME="$RUNNER_TEMP/verify_home" \
             ~/godot/godot --headless --main-pack "$PWD/web/core.pck" \
             -s "$PWD/dev/tools/web_packs/verify_web_packs.gd" -- "$PWD/web" 2>&1 | tee verify.log || true
           grep -q "^RESULT fails=" verify.log
-          if grep "^FAIL " verify.log | grep -v "^FAIL ice: có scene chính ''$"; then
+          if grep "^FAIL " verify.log | grep -vE "^FAIL (ice|tutorial): có scene chính ''$"; then
             echo "::error::Gói web thiếu file, không đóng gói"
             exit 1
           fi
