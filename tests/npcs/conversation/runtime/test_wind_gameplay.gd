@@ -6,6 +6,8 @@ var _fails: int = 0
 const OUTPUT := "res://output/wind_conversation/"
 
 func _ready() -> void:
+	# Ngôn ngữ mặc định của game là tiếng Anh (SettingsData.locale = "en"); bài này so chữ gốc tiếng Việt
+	TranslationServer.set_locale("vi")
 	_run.call_deferred()
 
 func _run() -> void:
@@ -78,7 +80,7 @@ func _check_ferry_continuation(npc: Npc, player: Player) -> void:
 	if box.is_processing():
 		await _press(&"interact")
 	await _press(&"interact")
-	_check(box._line_index == 1 and box._text.text.begins_with("Đêm ấy"), "F continues into the lantern story")
+	_check(box._line_index == 1 and box._text.get_parsed_text().begins_with("Đêm ấy"), "F continues into the lantern story (%d: %s)" % [box._line_index, box._text.get_parsed_text().left(40)])
 	for i in 12:
 		if not box.is_open():
 			break

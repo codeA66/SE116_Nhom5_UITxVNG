@@ -25,6 +25,8 @@ func _ready() -> void:
 	if GameState.progress_committed.is_connected(SaveManager.save_game):
 		GameState.progress_committed.disconnect(SaveManager.save_game)
 	GameState.replace_progress(PlayerProgress.new())
+	# Lần đầu vào khu Lửa hiện màn nhận Kiếm Lửa (dừng game chờ bấm OK): nhận sẵn để test không đứng chờ
+	GameState.grant_weapon_permanent(load("res://resources/combat/weapons/fire_sword.tres") as WeaponData, true)
 	_run.call_deferred()
 
 
@@ -111,6 +113,8 @@ func _run() -> void:
 	_level.queue_free()
 	await _frames(5)
 	GameState.replace_progress(PlayerProgress.new())
+	# Lần đầu vào khu Lửa hiện màn nhận Kiếm Lửa (dừng game chờ bấm OK): nhận sẵn để test không đứng chờ
+	GameState.grant_weapon_permanent(load("res://resources/combat/weapons/fire_sword.tres") as WeaponData, true)
 	GameState.set_flag(cage.persistent_id if is_instance_valid(cage) else &"level_3.room4_cage_cleared")
 	await _load_level()
 	books = _books()

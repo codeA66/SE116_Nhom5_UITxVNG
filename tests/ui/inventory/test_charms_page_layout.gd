@@ -27,6 +27,8 @@ var _menu: InventoryMenu
 
 
 func _ready() -> void:
+	# Ngôn ngữ mặc định của game là tiếng Anh (SettingsData.locale = "en"); bài này so chữ gốc tiếng Việt
+	TranslationServer.set_locale("vi")
 	if GameState.progress_changed.is_connected(SaveManager.save_game):
 		GameState.progress_changed.disconnect(SaveManager.save_game)
 	if GameState.progress_committed.is_connected(SaveManager.save_game):

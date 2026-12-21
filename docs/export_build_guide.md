@@ -66,6 +66,28 @@ powershell -NoProfile -Command "Compress-Archive -Path D:\FoxyWin_vN\* -Destinat
 - Thư mục trung gian `D:\FoxyWeb_vN`, `D:\FoxyWin_vN` để người dùng xoá sau khi up (đưa lệnh PowerShell).
 - Xoá thư mục tạm (APPDATA tạm, file giải nén để kiểm) ngay khi xong.
 
+## Build tự động trên CI (từ 21/12/2026)
+
+Mỗi lần push hoặc merge vào `main`, `.github/workflows/ci.yml` chạy test rồi build bản web và bản Windows:
+- **Bản web:** job `build-web` làm lại đúng mục 1–2 ở trên trên máy Linux: xuất preset, chia gói, kiểm tra, đóng gói.
+- **Bản Windows:** job `build-windows`.
+
+Sau đó job `deploy-itch-test` up cả hai lên **trang itch nháp** `ledangquangtht/nhom5-foxy-of-the-year`, kênh `web` và
+`windows`. Lên **trang chính** `ledangquangtht/nhom5-foxy-of-the-year-window`:
+- Vào tab Actions → "Phát hành lên itch" → Run workflow (`release_itch.yml`).
+- Workflow up đúng các file đã lên trang nháp, không build lại.
+- File build chỉ giữ 14 ngày. Quá hạn thì chạy tay CI trên `main` trước.
+
+Cấu hình:
+- **Secret `BUTLER_API_KEY`:** API key của itch, đặt trong GitHub → Settings → Secrets and variables → Actions.
+- **Template web:** máy CI không có ổ D, nên CI tải template từ GitHub Releases, tag `web-template-foxy-v1`.
+  - Build template mới: up file lên Releases với tag mới.
+  - Sửa `WEB_TEMPLATE_TAG` trong `ci.yml` cho khớp tag mới.
+- **Script up:** dùng chung `dev/ci/itch_push.sh`, gọi butler, công cụ chính thức của itch.
+- **Lần up đầu lên mỗi trang:** vào trang Edit của itch, tick "This file will be played in the browser" cho upload
+  kênh `web`. Xoá upload cũ up tay để trang không có 2 bản.
+- Bản macOS chưa build tự động. Cần thì build tay theo mục 1.
+
 ## 5. Lỗi đã biết của bản web (kiểm lại mỗi lần build)
 
 1. **Điện thoại vẫn chạy bản cũ sau khi up bản mới (12/12/2026, CHƯA SỬA).** `autoload/web_pack_loader/web_shell.html`
