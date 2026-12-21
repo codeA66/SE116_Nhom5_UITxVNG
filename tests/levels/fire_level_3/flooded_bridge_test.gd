@@ -21,6 +21,8 @@ func _ready() -> void:
 	if GameState.progress_committed.is_connected(SaveManager.save_game):
 		GameState.progress_committed.disconnect(SaveManager.save_game)
 	GameState.replace_progress(PlayerProgress.new())
+	# Lần đầu vào khu Lửa hiện màn nhận Kiếm Lửa (dừng game chờ bấm OK): nhận sẵn để test không đứng chờ
+	GameState.grant_weapon_permanent(load("res://resources/combat/weapons/fire_sword.tres") as WeaponData, true)
 	# Bài này chỉ đo cầu ngập: coi như đã hạ sói canh lối tây (bẫy lối tây tắt ở _run)
 	GameState.set_flag(&"level_3.west_walk_guards")
 	_level = LEVEL.instantiate()
@@ -54,6 +56,8 @@ func _run() -> void:
 	await _capture("lava_burning.png")
 	# 4. Đứng trong 1,2 s (hồi đầy trước để không chết giữa chừng): số tick theo tick_interval của BurnData
 	var interval: float = burn.data.tick_interval
+	# Máu khởi đầu của cáo ít (vài máu): 1,2 s trong dung nham đủ chết thì không đo được nhịp. Nâng máu tối đa chỉ trong bài này
+	hp.set_max_health(maxi(hp.max_health, 10))
 	hp.heal_full()
 	var before: int = hp.current_health
 	await _seconds(1.2)

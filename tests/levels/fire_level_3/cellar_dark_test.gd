@@ -20,6 +20,8 @@ func _ready() -> void:
 	if GameState.progress_committed.is_connected(SaveManager.save_game):
 		GameState.progress_committed.disconnect(SaveManager.save_game)
 	GameState.replace_progress(PlayerProgress.new())
+	# Lần đầu vào khu Lửa hiện màn nhận Kiếm Lửa (dừng game chờ bấm OK): nhận sẵn để test không đứng chờ
+	GameState.grant_weapon_permanent(load("res://resources/combat/weapons/fire_sword.tres") as WeaponData, true)
 	GameState.set_flag(&"level_3.ignite_chain_barrier")
 	# Bài này đo ánh sáng: coi như cửa phòng 2 đã mở (cửa đo riêng ở room2_gate_test)
 	GameState.set_flag(&"level_3.room_2_east_gate")

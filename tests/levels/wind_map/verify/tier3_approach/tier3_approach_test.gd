@@ -1,7 +1,7 @@
 extends Node3D
 ## Use case: qua tường đã mở, hạ hai nhóm lính, canh ba đoạn sàn sụp và tới người gác cầu.
-## UC2: checkpoint sau tường gấu lưu tiến trình; rơi qua mỗi đoạn sàn sụp thì chết ở mặt nước và hồi sinh tại đó.
-## TC2: đi vào checkpoint thật, đứng chờ từng ô rơi, đo máu về 0/state Dead rồi đợi tải lại đúng điểm đã lưu.
+## UC2: checkpoint sau tường gấu lưu tiến trình; rơi qua mỗi đoạn sàn sụp thì lưới cứu đưa về chỗ đứng an toàn.
+## TC2: đi vào checkpoint thật, đứng chờ từng ô rơi, đo rơi vào lưới cứu, không chết, về lại chỗ đứng an toàn.
 
 ## Map Gió tách theo tier: đấu trường laser, sàn sụp, sân rùa nằm ở tier 2; qua sân rùa là sang scene tier 3
 const LEVEL_PATH: String = "res://levels/zone_1_wind/level_1/tiers/tier_2.tscn"
@@ -179,56 +179,35 @@ func _check_falling_death() -> void:
 	await _frames(8)
 	_check(checkpoint.is_active() and GameState.get_checkpoint_zone() == LEVEL_PATH,
 		"TC2 checkpoint lưu đúng scene Map Gió")
-	var spawn_id: StringName = checkpoint.checkpoint_id
-	var spawn_position: Vector3 = (checkpoint.get_node(^"Spawn") as Node3D).global_position
 	for section: String in ["First", "Second", "Third"]:
 		var walk: Node3D = _approach_room(&"CrumblingLaserWalk")
 		var tile: CrumblingFloor = walk.get_node(NodePath("World/" + section + "Tile01")) as CrumblingFloor
-		# Biển phủ cả map (như biển Room01Dock của map gộp cũ) bắt cú rơi
-		var water: KillZone = _level.get_node(^"Sea/KillZone") as KillZone
+		# Biển nước cũ đã thay bằng biển mây (13/12/2026): rơi xuống thì lưới cứu WindEnvironment/SafetyNet
+		# (KillZone không lethal) đưa về chỗ đứng an toàn, không chết
+		var net: KillZone = _level.get_node(^"WindEnvironment/SafetyNet") as KillZone
 		_water_contact = false
 		_water_entry_y = INF
 		_tile_crumbled = false
-		water.body_entered.connect(_record_water_entry)
+		net.body_entered.connect(_record_water_entry)
 		tile.crumbled.connect(_record_tile_crumbled)
 		var hurtbox: HurtboxComponent = _player.get_node(^"HurtboxComponent") as HurtboxComponent
-		# Cách ly tia laser để ca này chỉ đo cái chết do rơi xuống nước.
+		# Cách ly tia laser để ca này chỉ đo cú rơi.
 		hurtbox.invulnerable = true
 		_player.teleport(tile.global_position + Vector3.UP * 0.1)
 		var deadline: int = Time.get_ticks_msec() + 15000
-		while not _player.health.is_dead() and Time.get_ticks_msec() < deadline:
+		while not _water_contact and Time.get_ticks_msec() < deadline:
 			await get_tree().process_frame
-		var died: bool = _player.health.is_dead()
-		_check(died, "TC2 " + section + ": đứng chờ sàn sụp gây chết thật")
-		if not died:
-			return
-		_check(_player.state_machine.current_state.name == &"Dead", "TC2 " + section + ": vào state Dead")
+		# Chờ lưới cứu đưa về và vật lý ổn định ở chỗ mới
+		await _frames(30)
+		net.body_entered.disconnect(_record_water_entry)
+		tile.crumbled.disconnect(_record_tile_crumbled)
 		_check(_tile_crumbled and _water_contact and _water_entry_y < tile.global_position.y - tile.size.y,
-			"TC2 " + section + ": sàn sụp rồi rơi vào vùng nước thật của map")
-		await _capture("falling_death_" + section.to_lower())
-		if not _water_contact:
-			return
-		var previous_zone_id: int = _level.get_instance_id()
-		deadline = Time.get_ticks_msec() + 240000
-		var arrived: bool = false
-		while Time.get_ticks_msec() < deadline:
-			var world: ZoneRoot = get_tree().current_scene as ZoneRoot
-			if world != null and world.get_instance_id() != previous_zone_id and not SceneManager.is_busy() and world.is_combat_ready():
-				_level = world
-				_player = world.get_node(^"Player") as Player
-				_connector = world.get_node(^"Tier3Bridge") as Node3D
-				arrived = true
-				break
-			await get_tree().process_frame
-		_check(arrived, "TC2 " + section + ": tải lại Map Gió sau khi chết")
-		if not arrived:
-			return
-		_check(GameState.get_checkpoint_spawn_id() == spawn_id and _player.global_position.distance_to(spawn_position) < 0.7,
-			"TC2 " + section + ": hồi sinh đúng checkpoint sau tường gấu")
-		_check(_player.health.current_health == _player.health.max_health, "TC2 " + section + ": hồi sinh đầy máu")
-		_check(GameState.has_flag(&"level_1.enc_bear_miniboss"), "TC2 " + section + ": giữ tiến trình hạ gấu đã lưu")
-		await _capture("falling_respawn_" + section.to_lower())
-		await _frames(100)
+			"TC2 " + section + ": đứng chờ sàn sụp rồi rơi xuống lưới cứu dưới map")
+		_check(not _player.health.is_dead(), "TC2 " + section + ": rơi không chết")
+		_check(_player.is_on_floor() and _player.global_position.y > tile.global_position.y - 1.0,
+			"TC2 " + section + ": được đưa về chỗ đứng an toàn (y %.2f, sàn %.2f)" % [_player.global_position.y, tile.global_position.y])
+		await _capture("falling_return_" + section.to_lower())
+		await _frames(60)
 
 
 ## Phòng laser: trong tier 2 nằm dưới Tier3Approach; dựng riêng thì lấy bản đặt cạnh phần nối

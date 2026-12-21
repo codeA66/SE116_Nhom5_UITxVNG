@@ -45,6 +45,8 @@ func _ready() -> void:
 		GameState.progress_committed.disconnect(SaveManager.save_game)
 	for flag: StringName in [&"level_3.ignite_chain_barrier", &"level_3.room_2_east_gate", &"level_3.room_2_north_gate", &"level_3.room_3_west_gate", &"level_3.west_gate_south", &"level_3.west_gate_north", &"level_3.room8_west_gate", &"level_3.hub_south_gate", &"level_3.boss_gate", &"level_3.room11_cage_cleared", &"level_3.room12_hostage_rescued", &"level_3.room12_guards", &"level_3.room8_cage_1", &"level_3.room8_cage_2", &"level_3.room8_cage_3", &"level_3.room8_cage_4", &"level_3.room14_cage_west", &"level_3.room14_cage_east", &"level_3.bridge_guards", &"level_3.boss_defeated", &"level_3.west_walk_guards", &"level_3.room13_encounter"]:
 		GameState.set_flag(flag)
+	# Lần đầu vào khu Lửa hiện màn nhận Kiếm Lửa (dừng game chờ bấm OK): nhận sẵn để test không đứng chờ
+	GameState.grant_weapon_permanent(load("res://resources/combat/weapons/fire_sword.tres") as WeaponData, true)
 	var level: ZoneRoot = LEVEL.instantiate()
 	level.player_spawned.connect(func(p: Player) -> void: _player = p)
 	add_child(level)

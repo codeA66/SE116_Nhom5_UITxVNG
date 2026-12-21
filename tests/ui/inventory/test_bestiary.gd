@@ -30,7 +30,7 @@ extends Node
 ## TC7 (UC7) Tên các trang Tab = [Bùa, Quái, Nguyên tố, Vũ khí]; không có node ItemsPage.
 ## TC8 (UC8) Tiến trình trống: dòng trống hiện, 0 ô. Hạ enemy_1: 9 ô (khu Gió), 1 ô mở; khu Lửa ẩn.
 ##     Chi tiết enemy_1: tên đúng, có "TRUYỆN", "GHI CHÉP CỦA CÁO", số lần hạ. Ô khóa: tiêu đề "???", không lộ truyện.
-## TC9 (UC9) Ô enemy_1 is_new; focus ô -> is_new false, GameState.is_bestiary_seen(&"enemy_1").
+## TC9 (UC9) Hạ xong chưa mở sổ: enemy_1 chưa xem (chấm mới); chọn ô -> is_new false, GameState.is_bestiary_seen(&"enemy_1").
 ## TC10 (UC10) Khu thử 40 con tên dài, đã hạ hết: 40 ô; ô cuối nằm bên trái bảng chi tiết.
 
 const MENU := "res://ui/menus/inventory/inventory_menu.tscn"
@@ -90,6 +90,7 @@ func _run() -> void:
 	GameState.notice_announced.connect(func(h: String, n: String, _i: Texture2D) -> void: _notices.append(PackedStringArray([h, n])))
 	await _tc8_empty_page()
 	await _tc2_to_tc4_kills()
+	_check(not GameState.is_bestiary_seen(&"enemy_1"), "TC9 hạ xong, chưa mở sổ: enemy_1 chưa xem (ô sẽ có chấm mới)")
 	await _tc8_page_after_kill()
 	await _tc9_new_mark()
 	await _tc5_death_keeps()
@@ -243,6 +244,8 @@ func _detail_text(entry: DetailEntry) -> String:
 
 
 func _tc9_new_mark() -> void:
+	# Mở trang thì con trỏ vào ô đầu (MenuPage.focus_default); ô vừa mở là ô đầu nên được chọn và tắt chấm ngay.
+	# Chấm "mới" trước khi mở đã đo bằng cờ đã xem ở trên, ở đây đo chọn ô thì chấm tắt và ghi đã xem
 	var page := await _open_page()
 	if page == null:
 		return
@@ -250,7 +253,7 @@ func _tc9_new_mark() -> void:
 	for t: Control in _visible_tiles(page):
 		if t.get(&"kills") > 0:
 			tile = t
-	_check(tile != null and tile.get(&"is_new") == true, "TC9 ô vừa mở có chấm mới")
+	_check(tile != null, "TC9 có ô đã mở")
 	if tile:
 		tile.grab_focus()
 		await _frames(3)

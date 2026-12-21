@@ -28,6 +28,8 @@ var _npc_b: Npc
 
 
 func _ready() -> void:
+	# Ngôn ngữ mặc định của game là tiếng Anh (SettingsData.locale = "en"); bài này so chữ gốc tiếng Việt
+	TranslationServer.set_locale("vi")
 	for save_signal: Signal in [GameState.progress_changed, GameState.progress_committed]:
 		if save_signal.is_connected(SaveManager.save_game):
 			save_signal.disconnect(SaveManager.save_game)
