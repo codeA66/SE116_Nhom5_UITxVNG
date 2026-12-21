@@ -6,6 +6,9 @@ extends Node3D
 ## Boss chưa vào cây cho tới khi bắt đầu: không đuổi player từ xa, không tốn xử lý.
 ## visible_before_start: boss đứng sẵn tại Spawn (tạm dừng xử lý: không đuổi, không đánh, không va chạm), thức khi bắt đầu.
 ## sight_range > 0: vùng kích hoạt là hình cầu quanh Spawn (tầm nhìn của boss) thay cho hộp trigger_size.
+## prepare_on_load: boss được dựng sẵn lúc vào khu (màn còn tối) rồi tách khỏi cây; lúc trận bắt đầu chỉ gắn lại.
+## Đưa boss vào cây lần đầu (chạy _ready của cả nghìn node) tốn ~100 ms, giữa cảnh mở màn là một cú giật thấy rõ;
+## gắn lại boss đã _ready chỉ tốn vài ms. Boss chờ cũng được đưa cho ShaderWarmup dịch shader trước.
 ## Hiệu năng: chỉ nghe body_entered và signal của boss.
 
 signal started(boss: Node3D)
@@ -29,6 +32,8 @@ signal activated
 @export var introduction: CameraCutscene
 ## Hỏi bỏ qua trận trước khi boss xuất hiện (ví dụ người chơi đã thua boss này). Để trống = luôn đánh
 @export var skip_offer: BossSkipOffer
+## Dựng sẵn boss lúc vào khu rồi tách khỏi cây, tránh giật lúc boss xuất hiện (chỉ khi không visible_before_start)
+@export var prepare_on_load: bool = true
 
 var boss: Node3D
 var is_defeated: bool = false
@@ -60,6 +65,25 @@ func _ready() -> void:
 		_place_boss()
 		# Ngủ yên: dừng xử lý (gồm cả va chạm, cảm biến) tới khi trận bắt đầu
 		boss.process_mode = Node.PROCESS_MODE_DISABLED
+	elif prepare_on_load and boss_scene != null:
+		# Vào cây một lần cho _ready chạy lúc màn còn tối, rồi tách ra: không xử lý, không va chạm, không bị nhắm
+		_place_boss()
+		remove_child(boss)
+		add_to_group(ShaderWarmup.SOURCE_GROUP)
+
+
+func _exit_tree() -> void:
+	# Boss dựng sẵn chưa xuất hiện không có cha: tự giải phóng để không rò bộ nhớ
+	if is_instance_valid(boss) and boss.get_parent() == null:
+		boss.free()
+		boss = null
+
+
+## ShaderWarmup gọi lúc vào khu: boss dựng sẵn nằm ngoài cây nên phải tự đưa ra
+func get_shader_warmup_sources() -> Array:
+	if is_instance_valid(boss) and boss.get_parent() == null:
+		return [boss]
+	return []
 
 
 func is_active() -> bool:
@@ -76,7 +100,7 @@ func skip() -> void:
 	if is_defeated or _running:
 		return
 	if boss:
-		boss.queue_free()
+		_discard_boss(boss)
 		boss = null
 	_on_boss_defeated()
 
@@ -92,7 +116,7 @@ func suppress_for_lab(remove_boss: bool = true) -> void:
 	if remove_boss and is_instance_valid(boss):
 		var old_boss := boss
 		boss = null
-		old_boss.queue_free()
+		_discard_boss(old_boss)
 
 
 func _on_body_entered(body: Node3D) -> void:
@@ -130,6 +154,9 @@ func _spawn_boss(player: Node3D) -> void:
 	_running = true
 	if boss == null:
 		_place_boss()
+	elif boss.get_parent() == null:
+		add_child(boss)
+		boss.global_transform = _spawn.global_transform
 	boss.process_mode = Node.PROCESS_MODE_INHERIT
 	if &"target" in boss:
 		boss.set(&"target", player)
@@ -141,6 +168,14 @@ func _spawn_boss(player: Node3D) -> void:
 	elif boss.has_signal(&"died"):
 		boss.connect(&"died", _on_boss_defeated.unbind(1), CONNECT_ONE_SHOT)
 	started.emit(boss)
+
+
+## Boss dựng sẵn còn ngoài cây thì queue_free không chạy được trong vòng xử lý của cây: giải phóng ngay
+func _discard_boss(node: Node3D) -> void:
+	if node.get_parent() == null:
+		node.free()
+	else:
+		node.queue_free()
 
 
 func _on_boss_defeated() -> void:
