@@ -1,0 +1,57 @@
+# Phát hành lên trang itch CHÍNH: chỉ chạy tay (tab Actions > "Phát hành lên itch" > Run workflow).
+# Không build lại: lấy đúng bản web + Windows của lần CI thành công gần nhất trên main, tức bản đang ở trang nháp.
+# Artifacts chỉ giữ 14 ngày: quá hạn thì merge lại hoặc chạy tay CI trên main để có bản mới.
+name: Phát hành lên itch
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Số lần chạy CI cần phát hành (để trống: lần thành công gần nhất trên main)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  release:
+    name: Up lên itch (trang chính)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+      ITCH_TARGET: ledangquangtht/nhom5-foxy-of-the-year-window
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: dev/ci
+
+      - name: Chọn lần chạy CI
+        id: pick
+        run: |
+          RUN_ID="${{ inputs.run_id }}"
+          if [ -z "$RUN_ID" ]; then
+            # Lần CI push lên main gần nhất đã xong hết (gồm cả up trang nháp)
+            RUN_ID=$(gh run list -R "${{ github.repository }}" --workflow ci.yml --branch main --event push \
+              --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          test -n "$RUN_ID"
+          SHA=$(gh run view "$RUN_ID" -R "${{ github.repository }}" --json headSha --jq .headSha)
+          echo "Phát hành lần chạy $RUN_ID, commit $SHA"
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Tải bản build của lần chạy đó
+        run: |
+          gh run download "${{ steps.pick.outputs.run_id }}" -R "${{ github.repository }}" \
+            -n "Foxy-web-${{ steps.pick.outputs.sha }}" -D upload/web
+          gh run download "${{ steps.pick.outputs.run_id }}" -R "${{ github.repository }}" \
+            -n "Foxy-windows-${{ steps.pick.outputs.sha }}" -D upload/windows
+
+      - name: Up bằng butler
+        run: |
+          SHA="${{ steps.pick.outputs.sha }}"
+          bash dev/ci/itch_push.sh upload "$ITCH_TARGET" "${SHA::7}"
