@@ -70,6 +70,9 @@ transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 19.587, 
 zone = ExtResource("8_fire")
 conditions = Array[ExtResource("13_cond")]([SubResource("AfterWind")])
 
+[node name="Portal" parent="Gates/FireGate" index="1"]
+portal_id = &"fire_gate"
+
 
 [node name="IceGate" parent="Gates" instance=ExtResource("3_gate")]
 transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, 19.587, 0, 19.587)
@@ -176,5 +179,7 @@ intro = NodePath("../IntroCutscene")
 
 [editable path="Gates/WindGate"]
 [editable path="Gates/WindGate/Portal"]
+[editable path="Gates/FireGate"]
+[editable path="Gates/FireGate/Portal"]
 [editable path="Gates/IceGate"]
 [editable path="Gates/IceGate/Portal"]

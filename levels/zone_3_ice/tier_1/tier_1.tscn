@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/rooms/main/room_06_rest.tscn" id="10_e2wkd"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/rooms/side/room_07_combat.tscn" id="room_07"]
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_1/rooms/side/room_08_ice_trial.tscn" id="room_08"]
+[ext_resource type="PackedScene" path="res://objects/core/portal/portal.tscn" id="portal"]
 
 [sub_resource type="Environment" id="Environment_t8wjs"]
 background_mode = 1
@@ -104,3 +105,11 @@ position = Vector3(84, 0, -84)
 
 [node name="Room08IceTrial" parent="." instance=ExtResource("room_08")]
 position = Vector3(-200, 0, -120)
+
+[node name="PortalToTier2" parent="." instance=ExtResource("portal")]
+editor_description = "Cuối cầu tàu bắc của đảo lửa trại (phòng 6): cần chìa pha lê mới đi phà tới được."
+position = Vector3(-124, 3, -235.5)
+portal_id = &"t1_exit"
+target_zone = "res://levels/zone_3_ice/tier_2/tier_2.tscn"
+target_portal_id = &"start"
+rift_tint = Color(0.45, 0.88, 1, 1)

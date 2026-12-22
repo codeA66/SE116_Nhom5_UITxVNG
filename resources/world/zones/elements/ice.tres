@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ZoneData" format=3]
 
 [ext_resource type="Script" path="res://resources/world/zones/_base/zone_data.gd" id="1_zone"]
+[ext_resource type="Resource" path="res://resources/world/zones/gate_veil/ice.tres" id="2_gate_style"]
 
 [resource]
 script = ExtResource("1_zone")
@@ -8,6 +9,8 @@ id = &"ice"
 display_name = "Khu Băng"
 subtitle = "Đỉnh Băng Giá"
 color = Color(0.55, 0.8, 1, 1)
-scene_path = ""
+scene_path = "res://levels/zone_3_ice/tier_1/tier_1.tscn"
 arrival_id = &"start"
 cleared_flag = &"zone.ice.cleared"
+gate_style = ExtResource("2_gate_style")
+extra_scene_paths = PackedStringArray("res://levels/zone_3_ice/tier_2/tier_2.tscn", "res://levels/zone_3_ice/tier_3/tier_3.tscn", "res://levels/zone_3_ice/boss_arenas/frostguard_jarl_arena/frostguard_jarl_arena.tscn")

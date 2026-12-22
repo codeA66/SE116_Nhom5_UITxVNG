@@ -9,7 +9,7 @@ extends Node
 ##      - Raycast 8 hướng chính của bát giác ở cả độ cao y + 1.15m và y + 3.0m (kể cả 3 mặt lưới sắt gần camera) đều trúng tường thật ~18m.
 ##      - Quét chống z-fighting trên toàn bộ Architecture: 0 cặp mặt chồng nhau lệch dưới 2 cm.
 ## UC4  Phase 2 Presentation: khi chuyển Phase 2, ArenaPresentation tăng nhiệt & sáng (is_phase_two_lit() == true).
-## UC5  Hạ boss & Mở lối ra: Boss phát died -> lưu cờ zone_2_fire.t3.pyralon_defeated, EntryGate mở, Portal hiện (target_zone rỗng), ExitBeacon sáng.
+## UC5  Hạ boss & Mở lối ra: Boss phát died -> lưu cờ zone_2_fire.t3.pyralon_defeated, EntryGate mở, Portal hiện (về hub, cổng Lửa), ExitBeacon sáng.
 ## UC6  Vào lại sau khi thắng (không boss, cổng mở, không cắt cảnh) & Retry khi đã xem intro (vào sân đánh ngay, cổng sập).
 
 const ARENA := "res://levels/zone_2_fire/level_3/pyralon_arena/pyralon_arena.tscn"
@@ -150,7 +150,7 @@ func _tc1_to_tc5_main_flow() -> void:
 		_check(not _gate_closed(), "TC5: EntryGate mở lại")
 		_check(_exit_in_tree(), "TC5: ExitReveal/Portal hiện trong cây")
 		var portal := _exit_portal()
-		_check(portal != null and portal.target_zone == "" and portal.target_portal_id == &"", "TC5: Portal tạm để trống target_zone và target_portal_id")
+		_check(portal != null and portal.target_zone == "res://levels/temple_center/hub/hub.tscn" and portal.target_portal_id == &"fire_gate", "TC5: Portal đưa về hub, trước cổng Lửa")
 		var beacon := _zone.get_node_or_null("ArenaPresentation/ExitBeacon") as OmniLight3D
 		_check(beacon != null and beacon.light_energy > 0.5, "TC5: ExitBeacon bật sáng")
 

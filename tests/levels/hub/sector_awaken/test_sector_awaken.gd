@@ -168,7 +168,7 @@ func _tc5_extreme() -> void:
 
 
 func _tc6_no_scene() -> void:
-	GameState.set_flag(&"zone.fire.cleared")
+	GameState.set_flag(&"zone_2_fire.t3.pyralon_defeated")
 	GameState.set_flag(&"zone.ice.cleared")
 	_check(not _awake("Thunder") and _look("Thunder")[3], "TC6: Sét chưa có scene -> vẫn ngủ dù đã phá Băng")
 

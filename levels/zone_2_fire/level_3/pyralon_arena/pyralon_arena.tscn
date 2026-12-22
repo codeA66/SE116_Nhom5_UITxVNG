@@ -234,5 +234,7 @@ flag = &"zone_2_fire.t3.pyralon_defeated"
 [node name="Portal" parent="ExitReveal" unique_id=1431165949 instance=ExtResource("portal")]
 transform = Transform3D(-3.6199901e-06, 0, -1, 0, 1, 0, 1, 0, -3.6199901e-06, 16, 0.32, 0)
 portal_id = &"pyralon_arena_exit"
+target_zone = "res://levels/temple_center/hub/hub.tscn"
+target_portal_id = &"fire_gate"
 
 [editable path="PyralonFight"]

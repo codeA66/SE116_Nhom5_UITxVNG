@@ -14,6 +14,8 @@
 [ext_resource type="PackedScene" path="res://levels/zone_3_ice/tier_2/rooms/main/room_09_boss.tscn" id="12_room_09_boss"]
 [ext_resource type="PackedScene" path="res://assets/vfx/ambient/ice_dust.tscn" id="13_ice_dust"]
 [ext_resource type="AudioStream" uid="uid://e3owmg7cxe3q" path="res://assets/audio/ambience/ice/ice_wind_loop.wav" id="14_wind_loop"]
+[ext_resource type="PackedScene" path="res://objects/core/portal/portal.tscn" id="portal"]
+[ext_resource type="Script" path="res://objects/combat/spawner_cage/flag_reveal.gd" id="flag_reveal"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -30,7 +32,7 @@ fog_density = 0.009
 [node name="Tier2" type="Node3D"]
 script = ExtResource("1_zone_root")
 shader_warmup = ExtResource("2_shader_warmup_defaul")
-editor_description = "Map Băng tier 2: hang băng 9 phòng, khoá bằng câu đố gương. Chưa nối cổng từ tier 1."
+editor_description = "Map Băng tier 2: hang băng 9 phòng, khoá bằng câu đố gương. Vào từ cổng ở phòng 6 tier 1."
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_1")
@@ -80,5 +82,17 @@ editor_description = "Chỗ cắm âm thanh nền hang (nước nhỏ giọt, gi
 stream = ExtResource("14_wind_loop")
 autoplay = true
 bus = &"SFX"
+
+[node name="ExitReveal" type="Node3D" parent="."]
+editor_description = "Cổng sang tier 3, hiện sau khi thắng trận phòng 9."
+script = ExtResource("flag_reveal")
+flag = &"zone_3_ice.t2.room_09"
+
+[node name="Portal" parent="ExitReveal" instance=ExtResource("portal")]
+position = Vector3(0, 0, -153)
+portal_id = &"t2_exit"
+target_zone = "res://levels/zone_3_ice/tier_3/tier_3.tscn"
+target_portal_id = &"start"
+rift_tint = Color(0.45, 0.88, 1, 1)
 
 [connection signal="player_spawned" from="." to="IceDust" method="set_follow_target"]
