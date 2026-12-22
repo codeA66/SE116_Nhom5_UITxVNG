@@ -79,7 +79,8 @@ func play_sfx(kind: Sfx) -> void:
 ## hành trình mới (khu trung tâm) với difficulty_id (rỗng = mặc định). Khóa menu ngay để bấm liên tục không gọi
 ## chuyển cảnh hai lần.
 func start_profile(slot: int, difficulty_id: StringName = &"") -> void:
-	if _launching:
+	# Ô hỏng không phải ô trống: bắt đầu mới ở đây sẽ ghi đè mất file của người chơi
+	if _launching or SaveManager.is_slot_corrupt(slot):
 		return
 	_launching = true
 	play_sfx(Sfx.CONFIRM)
@@ -89,9 +90,10 @@ func start_profile(slot: int, difficulty_id: StringName = &"") -> void:
 	if is_new:
 		var fresh := PlayerProgress.new()
 		fresh.difficulty_id = difficulty_id
-		# Nếu tắt game giữa intro, hồ sơ được lưu tự động vẫn biết cần chiếu lại.
+		# Nếu tắt game giữa intro, hồ sơ được lưu ngay dưới đây vẫn biết cần chiếu lại.
 		fresh.flags[STORY_INTRO_REQUIRED_FLAG] = true
 		GameState.replace_progress(fresh)
+		SaveManager.save_game()
 	if _music.playing:
 		create_tween().tween_property(_music, ^"volume_db", -40.0, data.screen_fade_time * 2.0)
 	if GameState.has_flag(STORY_INTRO_REQUIRED_FLAG) and not GameState.has_flag(STORY_INTRO_FLAG):

@@ -1,13 +1,14 @@
 class_name ProfileSlot
 extends HBoxContainer
 ## Một ô hồ sơ (kiểu Hollow Knight): số ô, nơi đang đứng, tiền, hạt 4 nguyên tố, số kỹ năng.
-## Ô trống ghi "Hành trình mới". Nút Xóa nằm riêng bên phải, chỉ hiện khi ô có dữ liệu.
+## Ô trống ghi "Hành trình mới". Nút Xóa nằm riêng bên phải, hiện khi ô có dữ liệu hoặc bị hỏng.
 
 signal chosen(slot: int)
 signal delete_requested(slot: int)
 
 var slot: int = 1
 var _progress: PlayerProgress
+var _corrupt: bool = false
 var _data: MainMenuData
 var _registry: ZoneRegistry
 
@@ -26,9 +27,10 @@ func _ready() -> void:
 	_delete.pressed.connect(func() -> void: delete_requested.emit(slot))
 
 
-## progress = null: ô trống
-func setup(slot_number: int, progress: PlayerProgress, data: MainMenuData, registry: ZoneRegistry) -> void:
+## progress = null: ô trống, hoặc ô hỏng nếu corrupt
+func setup(slot_number: int, progress: PlayerProgress, data: MainMenuData, registry: ZoneRegistry, corrupt: bool = false) -> void:
 	_progress = progress
+	_corrupt = corrupt
 	_data = data
 	_registry = registry
 	slot = slot_number
@@ -36,9 +38,10 @@ func setup(slot_number: int, progress: PlayerProgress, data: MainMenuData, regis
 	_delete.text = data.delete_text
 	var has_data := progress != null
 	# Giữ chỗ nút Xóa cả khi ô trống: 4 ô luôn thẳng hàng
-	_delete.disabled = not has_data
-	_delete.focus_mode = Control.FOCUS_ALL if has_data else Control.FOCUS_NONE
-	_delete.modulate.a = 1.0 if has_data else 0.0
+	var can_delete := has_data or corrupt
+	_delete.disabled = not can_delete
+	_delete.focus_mode = Control.FOCUS_ALL if can_delete else Control.FOCUS_NONE
+	_delete.modulate.a = 1.0 if can_delete else 0.0
 	_pips.visible = has_data
 	_detail.visible = has_data
 	_refresh_text()
@@ -67,7 +70,7 @@ func _notification(what: int) -> void:
 
 func _refresh_text() -> void:
 	if _progress == null:
-		_name.text = _data.empty_slot_text
+		_name.text = _data.corrupt_slot_text if _corrupt else _data.empty_slot_text
 		return
 	_name.text = _registry.get_location_name(_progress.checkpoint_zone)
 	var parts: PackedStringArray = []

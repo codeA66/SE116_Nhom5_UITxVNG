@@ -12,7 +12,10 @@ signal slot_deleted(slot: int)
 const SLOT_COUNT := 4
 const SLOT_FILE_FORMAT := "save_%d.json"
 const TEMP_SUFFIX := ".tmp"
+## Bản lưu ngay trước bản hiện tại: file chính hỏng thì đọc bản này
 const BACKUP_SUFFIX := ".bak"
+## File hỏng được cất sang tên này khi đã phục hồi từ bản .bak, không bị ghi đè
+const CORRUPT_SUFFIX := ".corrupt"
 ## Ghi nhớ ô dùng lần cuối: chạy thẳng một khu bằng F6 vẫn nạp đúng hồ sơ đang chơi
 const META_FILE := "save_meta.cfg"
 ## File save trước khi có nhiều ô: tự chuyển sang ô 1 lần đầu chạy bản mới
@@ -33,6 +36,8 @@ var _resetting: bool = false
 var _saving_blocked: bool = false
 ## Số chế độ chơi riêng (Boss Rush...) đang tạm dừng ghi save; > 0 = không ghi
 var _suspend_count: int = 0
+## Ô vừa nạp có file nhưng không đọc được bản nào; không ghi đè cho tới khi người chơi xoá ô. 0 = không có
+var _unreadable_slot: int = 0
 
 
 func _ready() -> void:
@@ -44,7 +49,7 @@ func _ready() -> void:
 	current_slot = _read_last_slot()
 	load_game()
 	GameState.progress_committed.connect(save_game)
-	GameState.tutorials_changed.connect(save_game)
+	GameState.knowledge_committed.connect(_save_committed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -64,6 +69,7 @@ func is_test_run(args: PackedStringArray) -> bool:
 ## Đổi thư mục chứa hồ sơ (test dùng thư mục riêng). Đọc lại ô dùng lần cuối trong thư mục đó
 func use_storage_dir(dir: String) -> void:
 	storage_dir = dir
+	_unreadable_slot = 0
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 	current_slot = _read_last_slot()
 
@@ -79,35 +85,43 @@ func get_slot_path(slot: int) -> String:
 	return storage_dir.path_join(SLOT_FILE_FORMAT % clampi(slot, 1, SLOT_COUNT))
 
 
+## Ô có file (kể cả file hỏng: xem is_slot_corrupt)
 func slot_has_save(slot: int) -> bool:
-	return FileAccess.file_exists(_readable_slot_path(slot))
+	return FileAccess.file_exists(_existing_slot_path(slot))
+
+
+## Ô có file nhưng cả bản chính lẫn bản .bak đều không đọc được
+func is_slot_corrupt(slot: int) -> bool:
+	return slot_has_save(slot) and _read_slot(slot).is_empty()
 
 
 ## Đọc tiến trình của một ô để hiện trên menu, KHÔNG nạp vào GameState. Ô trống / hỏng trả về null
 func peek_slot(slot: int) -> PlayerProgress:
-	var data := _read_dict(_readable_slot_path(slot))
+	var data := _read_slot(slot)
 	return from_dict(data) if not data.is_empty() else null
 
 
 func delete_slot(slot: int) -> void:
 	var path := get_slot_path(slot)
-	for suffix: String in [BACKUP_SUFFIX, TEMP_SUFFIX, ""]:
+	for suffix: String in [BACKUP_SUFFIX, TEMP_SUFFIX, CORRUPT_SUFFIX, ""]:
 		if FileAccess.file_exists(path + suffix):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
+	if slot == _unreadable_slot:
+		_unreadable_slot = 0
 	slot_deleted.emit(slot)
 
 
-## Ô cho nút "Tiếp tục" của menu chính: ô dùng lần cuối nếu còn dữ liệu, không thì ô có file lưu mới nhất; 0 = không có ô nào
+## Ô cho nút "Tiếp tục" của menu chính: ô dùng lần cuối nếu còn đọc được, không thì ô đọc được có file mới nhất; 0 = không có
 func get_continue_slot() -> int:
 	var last := _read_last_slot()
-	if slot_has_save(last):
+	if _is_slot_readable(last):
 		return last
 	var best := 0
 	var best_time := -1
 	for slot in range(1, SLOT_COUNT + 1):
-		if not slot_has_save(slot):
+		if not _is_slot_readable(slot):
 			continue
-		var time := FileAccess.get_modified_time(_readable_slot_path(slot))
+		var time := FileAccess.get_modified_time(_existing_slot_path(slot))
 		if time > best_time:
 			best_time = time
 			best = slot
@@ -156,10 +170,15 @@ func save_upgrade_transaction(candidate: PlayerProgress, apply: Callable) -> boo
 	return true
 
 
+## false = ô trống hoặc hỏng (is_slot_corrupt), GameState giữ nguyên
 func load_game() -> bool:
-	var data := _read_dict(_readable_slot_path(current_slot))
+	_unreadable_slot = 0
+	var data := _read_slot(current_slot)
 	if data.is_empty():
+		if slot_has_save(current_slot):
+			_unreadable_slot = current_slot
 		return false
+	_set_aside_corrupt_main(current_slot)
 	GameState.replace_progress(from_dict(data))
 	loaded.emit()
 	return true
@@ -313,13 +332,46 @@ func from_dict(data: Dictionary) -> PlayerProgress:
 	return progress
 
 
-func _readable_slot_path(slot: int) -> String:
+## Mở hướng dẫn / hồi sinh: chỉ ghi bản chụp checkpoint, tiến trình đang chơi dở vẫn chờ checkpoint
+func _save_committed() -> void:
+	if _write_progress(GameState.get_committed_progress()):
+		saved.emit()
+
+
+func _existing_slot_path(slot: int) -> String:
 	var path := get_slot_path(slot)
 	return path if FileAccess.file_exists(path) else path + BACKUP_SUFFIX
 
 
+func _is_slot_readable(slot: int) -> bool:
+	return not _read_slot(slot).is_empty()
+
+
+## Dữ liệu của ô: bản chính, hỏng / mất thì bản .bak. Rỗng = không đọc được bản nào
+func _read_slot(slot: int) -> Dictionary:
+	var path := get_slot_path(slot)
+	var data := _read_dict(path)
+	return data if not data.is_empty() else _read_dict(path + BACKUP_SUFFIX)
+
+
+## Đã nạp được từ .bak mà bản chính hỏng: cất bản hỏng đi, không thì lần lưu kế tiếp đẩy nó đè lên .bak còn tốt
+func _set_aside_corrupt_main(slot: int) -> void:
+	var path := get_slot_path(slot)
+	if not FileAccess.file_exists(path) or not _read_dict(path).is_empty():
+		return
+	var corrupt := path + CORRUPT_SUFFIX
+	if FileAccess.file_exists(corrupt):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(corrupt))
+	var error := DirAccess.rename_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(corrupt))
+	if error != OK:
+		push_error("SaveManager: không cất được file save hỏng (lỗi %d)" % error)
+
+
 func _write_progress(progress: PlayerProgress) -> bool:
 	if _saving_blocked or _suspend_count > 0:
+		return false
+	if current_slot == _unreadable_slot:
+		push_warning("SaveManager: ô %d hỏng, không ghi đè" % current_slot)
 		return false
 	var path := get_slot_path(current_slot)
 	var temp := path + TEMP_SUFFIX
@@ -339,8 +391,10 @@ func _write_progress(progress: PlayerProgress) -> bool:
 		return false
 	var filename := path.get_file()
 	var backup := filename + BACKUP_SUFFIX
-	# Giữ bản cũ để phục hồi cả khi game tắt giữa hai lần đổi tên.
+	# Bản cũ thành .bak và được giữ lại: phục hồi được cả khi game tắt giữa hai lần đổi tên lẫn khi file chính hỏng sau này
 	if dir.file_exists(filename):
+		if dir.file_exists(backup):
+			dir.remove(backup)
 		error = dir.rename(filename, backup)
 		if error != OK:
 			push_error("SaveManager: không giữ được file save cũ (lỗi %d)" % error)
@@ -351,8 +405,6 @@ func _write_progress(progress: PlayerProgress) -> bool:
 			dir.rename(backup, filename)
 		push_error("SaveManager: không đổi tên file save (lỗi %d)" % error)
 		return false
-	if dir.file_exists(backup):
-		dir.remove(backup)
 	return true
 
 

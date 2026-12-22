@@ -34,6 +34,9 @@ signal item_received(display_name: String, icon: Texture2D)
 signal tutorial_unlocked(tutorial: TutorialData)
 ## Danh sách bài hướng dẫn vừa đổi
 signal tutorials_changed
+## Kiến thức (hướng dẫn, Sổ Quái Vật) cần ghi file ngay, không chờ checkpoint. SaveManager ghi bản chụp checkpoint
+## (get_committed_progress), không ghi tiến trình đang chơi dở
+signal knowledge_committed
 ## Phần thưởng tiến trình vừa có hiệu lực (cờ của nó vừa bật). Không phát khi nạp save
 signal reward_granted(reward: RewardData)
 ## Banner HUD có dòng tiêu đề riêng (trang sổ mới...). Banner "Nhận được" vẫn đi qua item_received
@@ -591,9 +594,12 @@ func unlock_tutorial(tutorial_or_id: Variant, popup: bool = true) -> bool:
 		return false
 	
 	progress.unlocked_tutorials.append(id)
-	set_flag(StringName("tut_" + String(id)))
+	if not _committed.unlocked_tutorials.has(id):
+		_committed.unlocked_tutorials.append(id)
+	set_flag_permanent(StringName("tut_" + String(id)))
 	tutorials_changed.emit()
 	progress_changed.emit()
+	knowledge_committed.emit()
 	if tutorial and popup:
 		tutorial_unlocked.emit(tutorial)
 	return true
@@ -695,6 +701,8 @@ func restore_checkpoint() -> void:
 	progress_replaced.emit()
 	tutorials_changed.emit()
 	bestiary_changed.emit()
+	# Số lần hạ quái giữ qua cái chết: ghi luôn để tắt game trước checkpoint kế tiếp không mất
+	knowledge_committed.emit()
 
 
 ## Thay toàn bộ tiến trình. Không phát progress_changed để không ghi đè file save ngay khi vừa đọc
@@ -738,6 +746,13 @@ func set_checkpoint(zone_path: String, spawn_id: StringName) -> void:
 ## Luật độ khó gọi mỗi frame có thay đổi; ghi file đi riêng qua commit_progress
 func snapshot_progress() -> void:
 	_committed = progress.snapshot()
+
+
+## Bản chụp checkpoint kèm Sổ Quái Vật mới nhất, để ghi file giữa hai checkpoint mà không lộ chìa / đồ / cổng chưa chốt
+func get_committed_progress() -> PlayerProgress:
+	_committed.bestiary_kills = progress.bestiary_kills.duplicate()
+	_committed.bestiary_seen = progress.bestiary_seen.duplicate()
+	return _committed
 
 
 ## Chốt tiến trình và ghi file như chạm checkpoint nhưng giữ nguyên vị trí checkpoint (tự lưu của độ khó)

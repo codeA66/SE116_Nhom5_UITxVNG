@@ -37,6 +37,10 @@ func _link(on: bool) -> void:
 
 func _on_slot_chosen(slot: int) -> void:
 	_focus_slot = slot
+	# Ô hỏng: chỉ xoá được, không vào chơi để khỏi ghi đè file
+	if SaveManager.is_slot_corrupt(slot):
+		menu.play_sfx(MainMenu.Sfx.BACK)
+		return
 	# Độ khó gắn với hồ sơ: ô đã có dữ liệu vào thẳng, chỉ hồ sơ mới mới được chọn
 	if SaveManager.slot_has_save(slot):
 		_link(false)

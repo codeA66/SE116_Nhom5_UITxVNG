@@ -34,7 +34,9 @@ func _ready() -> void:
 ## Đọc lại mọi ô từ file (sau khi xóa / khi mở màn)
 func refresh(data: MainMenuData, registry: ZoneRegistry) -> void:
 	for i in _slots.size():
-		_slots[i].setup(i + 1, SaveManager.peek_slot(i + 1), data, registry)
+		var progress := SaveManager.peek_slot(i + 1)
+		var corrupt := progress == null and SaveManager.slot_has_save(i + 1)
+		_slots[i].setup(i + 1, progress, data, registry, corrupt)
 
 
 func get_slot_button(slot: int) -> Control:

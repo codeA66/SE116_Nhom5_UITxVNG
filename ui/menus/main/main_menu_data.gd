@@ -37,4 +37,6 @@ extends Resource
 ## Tiền hiện trên ô hồ sơ
 @export var shown_currency: CurrencyData
 @export var empty_slot_text: String = "Hành trình mới"
+## Ô có file nhưng không đọc được: không vào chơi được, chỉ xoá được
+@export var corrupt_slot_text: String = "Hồ sơ bị hỏng"
 @export var delete_text: String = "Xóa"
