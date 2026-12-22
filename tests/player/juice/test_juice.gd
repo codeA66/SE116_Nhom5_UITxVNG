@@ -195,24 +195,37 @@ func _test_blood() -> void:
 	var count := stains.get_active_count()
 	_check(count >= 1 and count <= 3, "quái bị chém để lại %d vết máu trên sàn (3 giọt dự kiến)" % count)
 	_check(spray_pool.get_active_count() == 0, "tia máu tự nhả về pool")
-	# Giới hạn vết: 12 đòn x 3 vết = 36 > 24
-	for i in 12:
+	var hold := stains.hold_time
+	var fade := stains.fade_time
+	# Vết giữ tới khi rời khu: bung xong thì nằm yên, không mờ theo hold_time và không chạy _process mỗi frame
+	_check(stains.persistent, "CombatFx bật giữ vết tới khi rời khu")
+	_check(not stains.is_processing(), "vết bung xong nằm yên: tắt process")
+	stains.hold_time = 0.1
+	stains.fade_time = 0.1
+	await _real_wait(0.6)
+	_check(stains.get_active_count() == count, "vết giữ lại dù hold_time đã hết: %d/%d" % [stains.get_active_count(), count])
+	stains.hold_time = hold
+	stains.fade_time = fade
+	# Giới hạn vết: số đòn x 3 vết vượt sức chứa thì tái dùng vết cũ nhất, không vượt trần
+	var hits := ceili(stains.get_capacity() / 3.0) + 4
+	for i in hits:
 		enemy.hurtbox.set_invincible(0.0)
 		enemy.health.heal_full()
 		enemy.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(5.0, 0.0, 0.0), null))
 		await _real_wait(0.1)
 	await _real_wait(0.5)
-	_check(stains.get_active_count() <= stains.get_capacity(), "tối đa %d vết: đang có %d, tái dùng vết cũ nhất" % [stains.get_capacity(), stains.get_active_count()])
+	_check(stains.get_active_count() == stains.get_capacity(), "%d đòn: đủ %d vết, tái dùng vết cũ nhất (đang có %d)" % [hits, stains.get_capacity(), stains.get_active_count()])
 	_check(stains.get_child_count() == stains.max_stains, "số node vết cố định %d" % stains.get_child_count())
-	# Mờ dần và biến mất
-	var hold := stains.hold_time
-	var fade := stains.fade_time
+	_check(not stains.is_processing(), "tái dùng xong vẫn tắt process")
+	# Chế độ mờ (persistent tắt) vẫn mờ dần và biến mất
+	stains.persistent = false
 	stains.hold_time = 0.2
 	stains.fade_time = 0.2
 	stains.clear()
 	enemy.hurtbox.receive_hit(DamageInfo.new(DamageInfo.BASE_HIT, DamageInfo.Type.PHYSICAL, Vector3(5.0, 0.0, 0.0), null))
 	await _real_wait(2.4)
 	_check(stains.get_active_count() == 0 and not stains.is_processing(), "vết mờ hết rồi tắt process")
+	stains.persistent = true
 	stains.hold_time = hold
 	stains.fade_time = fade
 	# Đòn kết liễu: nhiều giọt + vũng dưới xác

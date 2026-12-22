@@ -30,8 +30,10 @@ const MIN_BLOOD_FLOOR_NORMAL_Y: float = 0.6
 @export var blood_spray_scene: PackedScene = preload("res://assets/vfx/combat/blood/blood_spray.tscn")
 @export var blood_spray_pool_size: int = 4
 @export var max_active_blood: int = 4
-## Số vết máu tối đa trên sàn
-@export var max_blood_stains: int = 24
+## Số vết máu tối đa trên sàn; đầy thì vết cũ nhất bị tái dùng
+@export var max_blood_stains: int = 48
+## Bật: vết máu nằm lại tới khi rời khu (như Death's Door), không mờ sau vài giây
+@export var blood_stains_persist: bool = true
 
 var _hit_pool: ObjectPool
 var _death_pool: ObjectPool
@@ -54,7 +56,11 @@ func _ready() -> void:
 	_stains = BloodStains.new()
 	_stains.name = &"BloodStains"
 	_stains.max_stains = max_blood_stains
+	_stains.persistent = blood_stains_persist
 	add_child(_stains)
+	# Vết nằm ở toạ độ khu cũ: xoá ngay lúc scene mới gắn vào (màn còn tối). zone_changed của SceneManager phát
+	# sau khi màn đã sáng nên quá muộn; scene_changed còn bắt cả chỗ đổi scene không qua SceneManager
+	get_tree().scene_changed.connect(_stains.clear)
 	for i: int in 4:
 		var player := AudioStreamPlayer3D.new()
 		player.name = &"DeathSfx_%d" % i
