@@ -33,14 +33,19 @@ func enter(_previous: StringName) -> void:
 	_rhino.velocity.z = 0.0
 
 	var windup_clip := _skill.anticipation_animation if not _skill.anticipation_animation.is_empty() else &"Eats"
+	var colors := _rhino.get_charge_colors(_skill)
 	_rhino.play_action(windup_clip, 1.35, 0.12)
 	_rhino.fx.show_telegraph_lane(
 		_rhino.global_position, _charge_dir,
 		_skill.lane_width, _skill.move_distance,
-		_skill.vfx_color_primary, _skill.vfx_color_secondary
+		colors[0], colors[1]
 	)
 	_rhino.vfx.set_charge_intensity(0.35)
 	_rhino.play_sfx(&"charge_windup")
+
+
+func is_actively_charging() -> bool:
+	return _phase == Phase.CHARGE or _phase == Phase.RECOVER
 
 
 func exit() -> void:
@@ -67,10 +72,11 @@ func physics_update(delta: float) -> void:
 				var want := _aim_direction()
 				_charge_dir = _charge_dir.lerp(want, clampf(delta * 5.8, 0.0, 1.0)).normalized()
 				_rhino.face_instantly(_charge_dir)
+				var colors := _rhino.get_charge_colors(_skill)
 				_rhino.fx.show_telegraph_lane(
 					_rhino.global_position, _charge_dir,
 					_skill.lane_width, _skill.move_distance,
-					_skill.vfx_color_primary, _skill.vfx_color_secondary
+					colors[0], colors[1]
 				)
 			_rhino.fx.set_telegraph_progress(u)
 			_rhino.vfx.set_charge_intensity(lerpf(0.35, 1.35, u))
@@ -81,7 +87,7 @@ func physics_update(delta: float) -> void:
 				_begin_charge()
 
 		Phase.CHARGE:
-			var speed := _skill.move_speed
+			var speed := _rhino.get_charge_move_speed(_skill)
 			_rhino.velocity.x = _charge_dir.x * speed
 			_rhino.velocity.z = _charge_dir.z * speed
 			var prev_pos := _rhino.global_position
@@ -106,6 +112,8 @@ func physics_update(delta: float) -> void:
 			if _timer >= rec_dur:
 				_rhino.complete_skill(_skill, true)
 				if not _rhino.is_previewing_move():
+					if _rhino.consume_pending_phase_transition():
+						return
 					state_machine.transition_to(_rhino.chase_state if _rhino.has_target() else &"Idle")
 
 
@@ -169,14 +177,24 @@ func _on_wall_impact(col: KinematicCollision3D) -> void:
 	_rhino.velocity.x = bounce_dir.x * bounce_speed
 	_rhino.velocity.z = bounce_dir.z * bounce_speed
 
-	ScreenShake.add_trauma(_skill.camera_trauma * 1.45)
-	_rhino.fx.spawn_wall_impact_explosion(hit_pos, hit_normal, _skill.vfx_color_primary, _skill.vfx_color_secondary)
+	var colors := _rhino.get_charge_colors(_skill)
+	var broke_pillar := false
+	if _rhino.pillars != null and _rhino.can_break_pillars():
+		var pillar := _rhino.pillars.get_pillar_from_collider(col.get_collider())
+		if pillar != null and pillar.shatter(_charge_dir, hit_pos, colors[2], colors[3]):
+			broke_pillar = true
+			_rhino.play_sfx(&"pillar_break")
+
+	ScreenShake.add_trauma(_skill.camera_trauma * (1.85 if broke_pillar else 1.45))
+	_rhino.fx.spawn_wall_impact_explosion(hit_pos, hit_normal, colors[2], colors[3])
 	_rhino.record_charge_completed()
 	if not _rhino.is_previewing_move():
 		_rhino.start_skill_cooldown(_skill)
 		_rhino.last_skill_id = _skill.skill_id
 	_rhino.pending_skill = null
-	_rhino.enter_wall_stun(_skill.wall_hit_extra_wait)
+	if not _rhino.is_previewing_move() and _rhino.consume_pending_phase_transition():
+		return
+	_rhino.enter_wall_stun(_rhino.get_wall_hit_extra_wait(_skill))
 
 
 func _aim_direction() -> Vector3:

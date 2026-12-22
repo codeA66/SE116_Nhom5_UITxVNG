@@ -38,6 +38,15 @@ var _hoof_glow_mat: StandardMaterial3D
 var _pennant_mat: ShaderMaterial
 var _helix_mat: ShaderMaterial
 
+var _drill_inner_mat: ShaderMaterial
+var _drill_outer_mat: ShaderMaterial
+var _jet_core_mat: ShaderMaterial
+var _jet_shell_mat: ShaderMaterial
+var _streak_mat: StandardMaterial3D
+var _dust_mat: StandardMaterial3D
+var _dissolve_edge_color: Color = Color(0.56, 0.97, 1.0, 1.0)
+var _dissolve_core_color: Color = Color(0.97, 1.0, 1.0, 1.0)
+
 var _charge_root: Node3D
 var _drill_pivot: Node3D
 var _drill_inner: MeshInstance3D
@@ -135,6 +144,78 @@ func set_stunned_visual(active: bool) -> void:
 		set_charge_intensity(_intensity)
 
 
+func set_phase_palette(primary: Color, core: Color, body_glow: Color,
+		pennant_base: Color, pennant_glow: Color) -> void:
+	_dissolve_edge_color = primary
+	_dissolve_core_color = core
+	if _horn_mat != null:
+		_horn_mat.albedo_color = body_glow.lerp(Color(0.08, 0.14, 0.16), 0.12)
+		_horn_mat.emission = body_glow
+	if _visor_glow_mat != null:
+		_visor_glow_mat.albedo_color = body_glow
+		_visor_glow_mat.emission = body_glow
+	if _rotor_mat != null:
+		_rotor_mat.albedo_color = body_glow
+		_rotor_mat.emission = body_glow
+	if _hoof_glow_mat != null:
+		_hoof_glow_mat.albedo_color = body_glow
+		_hoof_glow_mat.emission = body_glow
+	if _pennant_mat != null:
+		_pennant_mat.set_shader_parameter(&"base_color", pennant_base)
+		_pennant_mat.set_shader_parameter(&"glow_color", pennant_glow)
+	if _helix_mat != null:
+		_helix_mat.set_shader_parameter(&"base_color", core.lerp(pennant_base, 0.4))
+		_helix_mat.set_shader_parameter(&"glow_color", body_glow)
+
+	if _drill_inner_mat != null:
+		_drill_inner_mat.set_shader_parameter(&"color_primary", primary)
+		_drill_inner_mat.set_shader_parameter(&"color_core", core)
+	if _drill_outer_mat != null:
+		_drill_outer_mat.set_shader_parameter(&"color_primary", primary.darkened(0.18))
+		_drill_outer_mat.set_shader_parameter(&"color_core", core.lerp(primary, 0.25))
+	for rmat: ShaderMaterial in _drill_ring_mats:
+		rmat.set_shader_parameter(&"color_primary", primary.lightened(0.1))
+		rmat.set_shader_parameter(&"color_core", core)
+	if _jet_core_mat != null:
+		_jet_core_mat.set_shader_parameter(&"color_primary", primary.lightened(0.22))
+		_jet_core_mat.set_shader_parameter(&"color_core", core)
+	if _jet_shell_mat != null:
+		_jet_shell_mat.set_shader_parameter(&"color_primary", primary.darkened(0.14))
+		_jet_shell_mat.set_shader_parameter(&"color_core", core.lerp(primary, 0.22))
+	for track: RibbonTrack in _ribbons:
+		if track.material != null:
+			track.material.set_shader_parameter(&"color_primary", primary)
+			track.material.set_shader_parameter(&"color_core", core)
+	if _streak_mat != null:
+		_streak_mat.albedo_color = Color(core.r, core.g, core.b, 0.92)
+	if _charge_particles != null:
+		_charge_particles.color_ramp = _make_fade_gradient(
+			Color(core.r, core.g, core.b, 0.95),
+			Color(primary.r, primary.g, primary.b, 0.0)
+		)
+	if _dust_mat != null:
+		_dust_mat.albedo_color = Color(pennant_base.r, pennant_base.g, pennant_base.b, 0.58)
+	if _charge_dust_particles != null:
+		_charge_dust_particles.color_ramp = _make_fade_gradient(
+			Color(pennant_base.r, pennant_base.g, pennant_base.b, 0.65),
+			Color(primary.r, primary.g, primary.b, 0.0)
+		)
+	if _dissolve_streaks != null:
+		_dissolve_streaks.color_ramp = _make_sky_streak_gradient_colors(primary, core)
+	if _dissolve_motes != null:
+		_dissolve_motes.color_ramp = _make_sky_streak_gradient_colors(primary, core)
+
+
+func reset_default_palette() -> void:
+	set_phase_palette(
+		Color(0.14, 0.94, 0.96, 1.0),
+		Color(0.96, 1.0, 1.0, 1.0),
+		Color(0.16, 0.96, 0.94, 1.0),
+		Color(0.84, 0.99, 0.98, 1.0),
+		Color(0.18, 0.92, 0.90, 1.0)
+	)
+
+
 func begin_corpse_dissolve(duration: float) -> void:
 	set_charge_vfx_active(false)
 	_dissolve_active = true
@@ -151,8 +232,8 @@ func begin_corpse_dissolve(duration: float) -> void:
 		var dmat := ShaderMaterial.new()
 		dmat.shader = DISSOLVE_SHADER
 		dmat.set_shader_parameter(&"dissolve_progress", 0.0)
-		dmat.set_shader_parameter(&"edge_color", Color(0.56, 0.97, 1.0, 1.0))
-		dmat.set_shader_parameter(&"core_color", Color(0.97, 1.0, 1.0, 1.0))
+		dmat.set_shader_parameter(&"edge_color", _dissolve_edge_color)
+		dmat.set_shader_parameter(&"core_color", _dissolve_core_color)
 		dmat.set_shader_parameter(&"edge_width", 0.16)
 		dmat.set_shader_parameter(&"edge_emission", 3.6)
 		var use_vcol := (n == &"Rhino" or n.begins_with("Mesh"))
@@ -198,6 +279,7 @@ func reset_visuals() -> void:
 	if _helix_mat != null:
 		_helix_mat.set_shader_parameter(&"alpha_amount", 0.78)
 	set_charge_intensity(0.0)
+	reset_default_palette()
 	_sync_process()
 
 
@@ -347,14 +429,14 @@ func _build_charge_meshes(model_root: Node3D) -> void:
 	_charge_root.add_child(_drill_pivot)
 
 	# Layer 1: Lõi mũi khoan xoắn ốc cao tốc sát mũi sừng
-	var inner_mat := ShaderMaterial.new()
-	inner_mat.shader = DRILL_SHADER
-	inner_mat.set_shader_parameter(&"color_primary", Color(0.14, 0.94, 0.96, 1.0))
-	inner_mat.set_shader_parameter(&"color_core", Color(0.96, 1.0, 1.0, 1.0))
-	inner_mat.set_shader_parameter(&"spiral_turns", 4.6)
-	inner_mat.set_shader_parameter(&"scroll_speed", 11.5)
-	inner_mat.set_shader_parameter(&"glow_energy", 2.35)
-	inner_mat.set_shader_parameter(&"alpha_scale", 0.96)
+	_drill_inner_mat = ShaderMaterial.new()
+	_drill_inner_mat.shader = DRILL_SHADER
+	_drill_inner_mat.set_shader_parameter(&"color_primary", Color(0.14, 0.94, 0.96, 1.0))
+	_drill_inner_mat.set_shader_parameter(&"color_core", Color(0.96, 1.0, 1.0, 1.0))
+	_drill_inner_mat.set_shader_parameter(&"spiral_turns", 4.6)
+	_drill_inner_mat.set_shader_parameter(&"scroll_speed", 11.5)
+	_drill_inner_mat.set_shader_parameter(&"glow_energy", 2.35)
+	_drill_inner_mat.set_shader_parameter(&"alpha_scale", 0.96)
 
 	var inner_cone := CylinderMesh.new()
 	inner_cone.top_radius = 0.05
@@ -367,20 +449,20 @@ func _build_charge_meshes(model_root: Node3D) -> void:
 
 	_drill_inner = MeshInstance3D.new()
 	_drill_inner.mesh = inner_cone
-	_drill_inner.material_override = inner_mat
+	_drill_inner.material_override = _drill_inner_mat
 	_drill_inner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_drill_inner.position = Vector3(0.0, 0.15, 0.0)
 	_drill_pivot.add_child(_drill_inner)
 
 	# Layer 2: Vỏ lốc áp suất rộng hơn bao ôm đầu & vai, xoay ngược chiều tạo chiều sâu 3D
-	var outer_mat := ShaderMaterial.new()
-	outer_mat.shader = DRILL_SHADER
-	outer_mat.set_shader_parameter(&"color_primary", Color(0.08, 0.80, 0.94, 1.0))
-	outer_mat.set_shader_parameter(&"color_core", Color(0.76, 0.99, 1.0, 1.0))
-	outer_mat.set_shader_parameter(&"spiral_turns", -3.2)
-	outer_mat.set_shader_parameter(&"scroll_speed", 8.2)
-	outer_mat.set_shader_parameter(&"glow_energy", 1.65)
-	outer_mat.set_shader_parameter(&"alpha_scale", 0.72)
+	_drill_outer_mat = ShaderMaterial.new()
+	_drill_outer_mat.shader = DRILL_SHADER
+	_drill_outer_mat.set_shader_parameter(&"color_primary", Color(0.08, 0.80, 0.94, 1.0))
+	_drill_outer_mat.set_shader_parameter(&"color_core", Color(0.76, 0.99, 1.0, 1.0))
+	_drill_outer_mat.set_shader_parameter(&"spiral_turns", -3.2)
+	_drill_outer_mat.set_shader_parameter(&"scroll_speed", 8.2)
+	_drill_outer_mat.set_shader_parameter(&"glow_energy", 1.65)
+	_drill_outer_mat.set_shader_parameter(&"alpha_scale", 0.72)
 
 	var outer_cone := CylinderMesh.new()
 	outer_cone.top_radius = 0.22
@@ -393,7 +475,7 @@ func _build_charge_meshes(model_root: Node3D) -> void:
 
 	_drill_outer = MeshInstance3D.new()
 	_drill_outer.mesh = outer_cone
-	_drill_outer.material_override = outer_mat
+	_drill_outer.material_override = _drill_outer_mat
 	_drill_outer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_drill_outer.position = Vector3(0.0, -0.22, 0.0)
 	_drill_pivot.add_child(_drill_outer)
@@ -425,23 +507,23 @@ func _build_charge_meshes(model_root: Node3D) -> void:
 		_drill_ring_mats.append(rmat)
 
 	# 2 luồng phản lực tua-bin vai nâng cấp 2 lớp (lõi sáng + vỏ xoáy ngoài)
-	var jet_core_mat := ShaderMaterial.new()
-	jet_core_mat.shader = DRILL_SHADER
-	jet_core_mat.set_shader_parameter(&"color_primary", Color(0.45, 0.98, 1.0, 1.0))
-	jet_core_mat.set_shader_parameter(&"color_core", Color(0.98, 1.0, 1.0, 1.0))
-	jet_core_mat.set_shader_parameter(&"spiral_turns", 3.5)
-	jet_core_mat.set_shader_parameter(&"scroll_speed", 13.0)
-	jet_core_mat.set_shader_parameter(&"glow_energy", 2.4)
-	jet_core_mat.set_shader_parameter(&"alpha_scale", 0.92)
+	_jet_core_mat = ShaderMaterial.new()
+	_jet_core_mat.shader = DRILL_SHADER
+	_jet_core_mat.set_shader_parameter(&"color_primary", Color(0.45, 0.98, 1.0, 1.0))
+	_jet_core_mat.set_shader_parameter(&"color_core", Color(0.98, 1.0, 1.0, 1.0))
+	_jet_core_mat.set_shader_parameter(&"spiral_turns", 3.5)
+	_jet_core_mat.set_shader_parameter(&"scroll_speed", 13.0)
+	_jet_core_mat.set_shader_parameter(&"glow_energy", 2.4)
+	_jet_core_mat.set_shader_parameter(&"alpha_scale", 0.92)
 
-	var jet_shell_mat := ShaderMaterial.new()
-	jet_shell_mat.shader = DRILL_SHADER
-	jet_shell_mat.set_shader_parameter(&"color_primary", Color(0.08, 0.84, 0.96, 1.0))
-	jet_shell_mat.set_shader_parameter(&"color_core", Color(0.75, 0.98, 1.0, 1.0))
-	jet_shell_mat.set_shader_parameter(&"spiral_turns", -2.8)
-	jet_shell_mat.set_shader_parameter(&"scroll_speed", 10.0)
-	jet_shell_mat.set_shader_parameter(&"glow_energy", 1.7)
-	jet_shell_mat.set_shader_parameter(&"alpha_scale", 0.68)
+	_jet_shell_mat = ShaderMaterial.new()
+	_jet_shell_mat.shader = DRILL_SHADER
+	_jet_shell_mat.set_shader_parameter(&"color_primary", Color(0.08, 0.84, 0.96, 1.0))
+	_jet_shell_mat.set_shader_parameter(&"color_core", Color(0.75, 0.98, 1.0, 1.0))
+	_jet_shell_mat.set_shader_parameter(&"spiral_turns", -2.8)
+	_jet_shell_mat.set_shader_parameter(&"scroll_speed", 10.0)
+	_jet_shell_mat.set_shader_parameter(&"glow_energy", 1.7)
+	_jet_shell_mat.set_shader_parameter(&"alpha_scale", 0.68)
 
 	# Rotation +90° X -> +Y (top_radius) quay về +Z (miệng ống xả), -Y (bottom_radius) thu nhỏ nhọn về -Z (đuôi lửa)
 	var jet_core_mesh := CylinderMesh.new()
@@ -469,7 +551,7 @@ func _build_charge_meshes(model_root: Node3D) -> void:
 
 		var core := MeshInstance3D.new()
 		core.mesh = jet_core_mesh
-		core.material_override = jet_core_mat
+		core.material_override = _jet_core_mat
 		core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		core.position = Vector3(0.0, 0.25, 0.0)
 		pivot.add_child(core)
@@ -477,7 +559,7 @@ func _build_charge_meshes(model_root: Node3D) -> void:
 
 		var shell := MeshInstance3D.new()
 		shell.mesh = jet_shell_mesh
-		shell.material_override = jet_shell_mat
+		shell.material_override = _jet_shell_mat
 		shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		pivot.add_child(shell)
 		_jet_nodes.append(shell)
@@ -516,12 +598,12 @@ func _build_dynamic_trail(model_root: Node3D) -> void:
 
 	var streak_mesh := BoxMesh.new()
 	streak_mesh.size = Vector3(0.08, 1.05, 0.08)
-	var streak_mat := StandardMaterial3D.new()
-	streak_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	streak_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	streak_mat.vertex_color_use_as_albedo = true
-	streak_mat.albedo_color = Color(0.88, 1.0, 1.0, 0.92)
-	streak_mesh.material = streak_mat
+	_streak_mat = StandardMaterial3D.new()
+	_streak_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_streak_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_streak_mat.vertex_color_use_as_albedo = true
+	_streak_mat.albedo_color = Color(0.88, 1.0, 1.0, 0.92)
+	streak_mesh.material = _streak_mat
 	_charge_particles.mesh = streak_mesh
 	_charge_particles.color_ramp = _make_fade_gradient(Color(0.92, 1.0, 1.0, 0.95), Color(0.14, 0.90, 0.96, 0.0))
 	_charge_particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -550,12 +632,12 @@ func _build_dynamic_trail(model_root: Node3D) -> void:
 	dust_mesh.height = 0.42
 	dust_mesh.radial_segments = 8
 	dust_mesh.rings = 4
-	var dust_mat := StandardMaterial3D.new()
-	dust_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	dust_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	dust_mat.vertex_color_use_as_albedo = true
-	dust_mat.albedo_color = Color(0.75, 0.98, 0.98, 0.58)
-	dust_mesh.material = dust_mat
+	_dust_mat = StandardMaterial3D.new()
+	_dust_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_dust_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_dust_mat.vertex_color_use_as_albedo = true
+	_dust_mat.albedo_color = Color(0.75, 0.98, 0.98, 0.58)
+	dust_mesh.material = _dust_mat
 	_charge_dust_particles.mesh = dust_mesh
 	_charge_dust_particles.color_ramp = _make_fade_gradient(Color(0.84, 0.99, 1.0, 0.65), Color(0.18, 0.88, 0.92, 0.0))
 	_charge_dust_particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -728,12 +810,16 @@ func _make_fade_gradient(start_col: Color, end_col: Color) -> Gradient:
 
 
 func _make_sky_streak_gradient() -> Gradient:
+	return _make_sky_streak_gradient_colors(Color(0.55, 0.96, 1.0, 1.0), Color(0.95, 1.0, 1.0, 1.0))
+
+
+func _make_sky_streak_gradient_colors(primary: Color, core: Color) -> Gradient:
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.15, 0.62, 1.0])
 	g.colors = PackedColorArray([
-		Color(0.55, 0.96, 1.0, 0.0),
-		Color(0.95, 1.0, 1.0, 0.98),
-		Color(0.46, 0.95, 1.0, 0.82),
-		Color(0.85, 0.99, 1.0, 0.0),
+		Color(primary.r, primary.g, primary.b, 0.0),
+		Color(core.r, core.g, core.b, 0.98),
+		Color(primary.r, primary.g, primary.b, 0.82),
+		Color(core.r, core.g, core.b, 0.0),
 	])
 	return g
