@@ -7,6 +7,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_rhino/wall_impact.ogg" id="5_impact"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_rhino/death.ogg" id="6_death"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_rhino/dissolve.ogg" id="7_dissolve"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/prison/p2_hex_wall_shatter.ogg" id="8_pillar_break"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/portals_shrines/gate_stone_open.ogg" id="9_pillar_rewind"]
 
 [resource]
 script = ExtResource("1_set")
@@ -16,7 +18,9 @@ streams = Dictionary[StringName, AudioStream]({
 &"charge_rush": ExtResource("4_rush"),
 &"wall_impact": ExtResource("5_impact"),
 &"death": ExtResource("6_death"),
-&"dissolve": ExtResource("7_dissolve")
+&"dissolve": ExtResource("7_dissolve"),
+&"pillar_break": ExtResource("8_pillar_break"),
+&"pillar_rewind": ExtResource("9_pillar_rewind")
 })
 volume_db = 2.0
 event_volumes_db = Dictionary[StringName, float]({
@@ -25,6 +29,8 @@ event_volumes_db = Dictionary[StringName, float]({
 &"charge_rush": 1.0,
 &"wall_impact": 2.5,
 &"death": 2.0,
-&"dissolve": -2.0
+&"dissolve": -2.0,
+&"pillar_break": 2.0,
+&"pillar_rewind": 0.5
 })
 pitch_variation = 0.04

@@ -6,10 +6,16 @@
 [ext_resource type="Script" path="res://entities/bosses/beasts/rhino/wind_rhino.gd" id="rhino_script"]
 [ext_resource type="Script" path="res://entities/bosses/beasts/rhino/wind_rhino_vfx.gd" id="rhino_vfx"]
 [ext_resource type="Script" path="res://entities/bosses/beasts/rhino/states/rhino_intro.gd" id="st_intro"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/rhino/states/rhino_phase_roar.gd" id="st_phase_roar"]
 [ext_resource type="Script" path="res://entities/bosses/beasts/rhino/states/rhino_rest_walk.gd" id="st_rest"]
 [ext_resource type="Script" path="res://entities/bosses/beasts/rhino/states/rhino_gale_charge.gd" id="st_charge"]
 [ext_resource type="Script" path="res://entities/bosses/beasts/rhino/states/rhino_stunned.gd" id="st_stunned"]
 [ext_resource type="Script" path="res://entities/bosses/beasts/rhino/states/rhino_dead.gd" id="st_dead"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/rhino/pillars/rhino_pillar_controller.gd" id="pillar_ctrl"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/rhino/data/wind_rhino_phase_data.gd" id="phase_script"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/rhino/phase_1.tres" id="phase_1"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/rhino/phase_2.tres" id="phase_2"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/rhino/phase_3.tres" id="phase_3"]
 [ext_resource type="PackedScene" path="res://objects/world/camera_cutscene/camera_cutscene.tscn" id="cutscene"]
 [ext_resource type="Script" path="res://objects/world/camera_cutscene/camera_cutscene_data.gd" id="cutscene_data"]
 [ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="sfx_comp"]
@@ -53,6 +59,7 @@ letterbox_ratio = 0.08
 script = ExtResource("rhino_script")
 data = ExtResource("config")
 boss_title = ExtResource("title_res")
+phases = Array[ExtResource("phase_script")]([ExtResource("phase_1"), ExtResource("phase_2"), ExtResource("phase_3")])
 chase_state = &"RhinoRestWalk"
 ground_motion_bone = &"CATRigHub001"
 
@@ -75,8 +82,14 @@ script = null
 [node name="WindRhinoVfx" type="Node3D" parent="."]
 script = ExtResource("rhino_vfx")
 
+[node name="RhinoPillarController" type="Node" parent="."]
+script = ExtResource("pillar_ctrl")
+
 [node name="RhinoIntro" type="Node" parent="StateMachine"]
 script = ExtResource("st_intro")
+
+[node name="RhinoPhaseRoar" type="Node" parent="StateMachine"]
+script = ExtResource("st_phase_roar")
 
 [node name="RhinoRestWalk" type="Node" parent="StateMachine"]
 script = ExtResource("st_rest")
