@@ -56,7 +56,10 @@ func _run() -> void:
 	_check(GameState.get_checkpoint_spawn_id() == &"level_1.wind_trial_gate" and _trial.current_wave == 0 and _player.global_position.y < 4.0,
 		"TC04 đi bộ qua 5.1 trên mặt đất, lưu checkpoint ở cửa 5.2 (%s), chưa có quái" % GameState.get_checkpoint_spawn_id())
 	await _move_until(&"move_forward", func() -> bool: return _trial.current_wave == 1)
-	await _frames(3)
+	# Quái hiện qua hiệu ứng mực tụ lại (summon_effect) nên vào Enemies sau vài chục khung: chờ có quái rồi đợi
+	# thêm 1 s để chắc không có con thứ hai
+	await _until(func() -> bool: return _enemy_count(_first) > 0, 300)
+	await _frames(60)
 	_check(_trial.current_wave == 1 and _enemy_count(_first) == 1, "TC05 vượt ngưỡng 5.2, xuất hiện đúng một lính canh")
 	_check(not (_trial.get_node(^"EntryGate/CollisionShape3D") as CollisionShape3D).disabled, "TC06 cửa vào khóa sau khi Foxy qua")
 	_check(not (_secret_wall.get_node(^"CollisionShape3D") as CollisionShape3D).disabled, "TC06 tường giả vẫn chắn lối sang 5.3")
@@ -70,12 +73,14 @@ func _run() -> void:
 	await _frames(60)
 	_check(_trial.current_wave == 1 and _enemy_count(_second) == 0, "TC08 có khoảng nghỉ giữa hai đợt")
 	await _until(func() -> bool: return _trial.current_wave == 2, 160)
+	# Lính hiện qua hiệu ứng mực tụ lại: chờ con đầu vào Enemies (con sau cách spawn_interval nên chưa tới)
+	await _until(func() -> bool: return _enemy_count(_second) > 0, 120)
 	_check(_trial.current_wave == 2 and _enemy_count(_second) == 1, "TC09 đợt hai chỉ đưa một lính ra trước")
 	if _enemy_count(_second) != 1:
 		_finish()
 		return
 	var left: Enemy = _second.get_node(^"Enemies/Guard1")
-	await _until(func() -> bool: return _enemy_count(_second) == 2, 120)
+	await _until(func() -> bool: return _enemy_count(_second) == 2, 240)
 	_check(_enemy_count(_second) == 2, "TC10 lính thứ hai xuất hiện sau")
 	if _enemy_count(_second) != 2:
 		_finish()
@@ -148,7 +153,8 @@ func _run_challenge() -> void:
 	_check(stripped, "TC21 quái trong 5.3 không có bảng rơi Soul Jade")
 	var totals: Array[int] = []
 	for wave: Encounter in waves:
-		totals.append(wave.get_shader_warmup_sources().size())
+		# Nguồn warmup có cả cảnh hiệu ứng mực (summon_effect): chỉ đếm quái
+		totals.append(wave.get_shader_warmup_sources().filter(func(source: Variant) -> bool: return source is Enemy).size())
 	var wall_x: float = _secret_wall.global_position.x
 	_player.teleport(Vector3(wall_x, 3.65, -61.2), Vector3.BACK)
 	await _frames(20)
@@ -165,9 +171,9 @@ func _run_challenge() -> void:
 		var reward_hidden: bool = not (_challenge.get_node(^"RewardCharm") as Node3D).visible
 		var defeated: Array[int] = [0]
 		waves[index].enemy_died.connect(func(_enemy: Enemy) -> void: defeated[0] += 1)
-		# Quái xuất hiện lệch nhịp: hạ dần từng con đã vào cây tới khi đợt xong
+		# Quái xuất hiện lệch nhịp, mỗi con qua hiệu ứng mực tụ lại: hạ dần từng con đã vào cây tới khi đợt xong
 		var done: Callable = func() -> bool: return _challenge.current_wave > index or _challenge.is_active()
-		for _frame: int in 600:
+		for _frame: int in 1800:
 			if done.call():
 				break
 			for enemy: Node in waves[index].get_node(^"Enemies").get_children():

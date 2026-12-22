@@ -244,6 +244,9 @@ func _fire_at_offset(data: SoulMaskData, offset: float, expect_hit: bool, label:
 
 func _spawn(pos: Vector3, data: SoulMaskData = null, freeze_ai: bool = false) -> SoulMask:
 	var mask := MASK_SCENE.instantiate() as SoulMask
+	# Chạy headless không có gì "trên màn hình": OffscreenSleep sẽ cho quái ngủ giữa lúc đang bay lên. Bài này đo
+	# hành vi của quái nên bỏ phần ngủ (OffscreenSleep đo riêng ở test_tier_split)
+	mask.get_node(^"OffscreenSleep").free()
 	mask.data = data if data else _data_copy()
 	mask.position = pos
 	add_child(mask)

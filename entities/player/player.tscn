@@ -78,6 +78,7 @@
 [ext_resource type="PackedScene" path="res://assets/vfx/shared/bow_draw/bow_draw_feedback.tscn" id="99_bowdraw"]
 [ext_resource type="Script" path="res://components/feedback/player_juice/hit_flash/hit_flash_component.gd" id="hit_flash"]
 [ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="action_sfx"]
+[ext_resource type="Script" path="res://components/feedback/player_juice/dodge_ghost/dodge_ghost_component.gd" id="dodge_ghost"]
 [ext_resource type="Resource" path="res://resources/feedback/action_sfx/player_action_sfx.tres" id="action_sfx_set"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/system/pickups/soul_jade_pickup.ogg" id="jade_pickup_sfx"]
 [ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/shader_warmup_requirement.gd" id="swr_req"]
@@ -438,6 +439,12 @@ player = NodePath("..")
 
 [node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("hurtbox", "model")]
 script = ExtResource("hit_flash")
+hurtbox = NodePath("../HurtboxComponent")
+model = NodePath("../Model/Visual")
+
+[node name="DodgeGhost" type="Node" parent="." node_paths=PackedStringArray("player", "hurtbox", "model")]
+script = ExtResource("dodge_ghost")
+player = NodePath("..")
 hurtbox = NodePath("../HurtboxComponent")
 model = NodePath("../Model/Visual")
 

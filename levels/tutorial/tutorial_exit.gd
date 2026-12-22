@@ -8,6 +8,8 @@ const SWORD: WeaponData = preload("res://resources/combat/weapons/sword.tres")
 const BOW: WeaponData = preload("res://resources/combat/weapons/bow.tres")
 ## Học hết thì luyện món này với Thỏ Ngọc ở cuối khu; bỏ qua thì được tặng cấp 1 để vào Hub không thiếu máu hơn
 const FIRST_UPGRADE: UpgradeData = preload("res://resources/player/currency/upgrades/max_health.tres")
+## Học hết thì nhặt bùa này ở cuối khu và đeo qua Thỏ Ngọc; bỏ qua thì được tặng sẵn (chưa đeo: đeo ở miếu)
+const FIRST_CHARM: CharmData = preload("res://resources/player/items/charms/heart_charm.tres")
 const DONE_FLAG: StringName = &"tutorial.done"
 const SKIPPED_FLAG: StringName = &"tutorial.skipped"
 ## Trùng persistent_id chỗ nhặt kiếm (phòng 1) và cung (phòng 10) map Gió: có cờ thì chỗ nhặt tự biến mất
@@ -22,6 +24,7 @@ const COURSE_TUTORIALS: Array[TutorialData] = [
 	preload("res://resources/tutorials/data/tut_checkpoint.tres"),
 	preload("res://resources/tutorials/data/tut_soul_jade.tres"),
 	preload("res://resources/tutorials/data/tut_jade_spirit.tres"),
+	preload("res://resources/tutorials/data/tut_charm.tres"),
 ]
 
 
@@ -35,6 +38,7 @@ static func finish(skipped: bool) -> void:
 		for tut: TutorialData in COURSE_TUTORIALS:
 			GameState.unlock_tutorial(tut, false)
 		GameState.grant_upgrade_level(FIRST_UPGRADE, 1)
+		GameState.add_charm(FIRST_CHARM)
 	for flag: StringName in flags:
 		GameState.set_flag_permanent(flag)
 	GameState.reset_player_health()

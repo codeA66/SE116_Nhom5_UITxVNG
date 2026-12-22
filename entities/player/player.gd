@@ -31,6 +31,8 @@ signal fusion_bow_released(element_id: StringName)
 ## Cất cung (sau khi bắn hoặc huỷ kéo) khi cung đang ghép element_id: VFX tắt hẳn
 signal fusion_bow_aim_ended(element_id: StringName)
 signal combat_action_committed(element_id: StringName, skill_id: StringName)
+## Bắt đầu i-frame của cú lướt / lăn (phản hồi hình ảnh nghe để Foxy hiện mờ trong đúng khoảng bất tử)
+signal dodge_iframes_started(duration: float)
 
 ## Chỉ số cộng thêm vào máu tối đa (StatBonusEffect.stat)
 const MAX_HEALTH_STAT := &"max_health"
@@ -1053,6 +1055,7 @@ func start_dash() -> DashData:
 	if not is_on_floor():
 		_air_dashes_used += 1
 	_hurtbox.set_invincible(dash.duration)
+	dodge_iframes_started.emit(dash.duration)
 	return dash
 
 

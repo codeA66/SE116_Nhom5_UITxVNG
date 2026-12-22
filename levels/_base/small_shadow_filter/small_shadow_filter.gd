@@ -28,7 +28,9 @@ func _ready() -> void:
 	for root in roots:
 		if is_instance_valid(root):
 			filtered_count += _filter(root)
-	print("SmallShadowFilter: tắt bóng %d mesh nhỏ hơn %.2f m" % [filtered_count, max_size])
+	# Chỉ in ở bản debug: bản web release ghi ra console trình duyệt, tốn thời gian ngay lúc vào khu
+	if OS.is_debug_build():
+		print("SmallShadowFilter: tắt bóng %d mesh nhỏ hơn %.2f m" % [filtered_count, max_size])
 
 
 func _filter(root: Node) -> int:

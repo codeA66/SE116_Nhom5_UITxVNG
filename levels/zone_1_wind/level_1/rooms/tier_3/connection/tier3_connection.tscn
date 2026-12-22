@@ -111,7 +111,7 @@ position = Vector3(2.75, 0, 4.5)
 barrier = NodePath("../Tier3TollBarrier")
 
 [node name="TollService" parent="Tier3Gatekeeper" index="6"]
-price = 40
+price = 0
 paid_flag = &"level_1.tier3_bridge_toll_paid"
 reward = ExtResource("9_reward")
 reward_lines = Array[ExtResource("10_line")]([SubResource("RewardLine1"), SubResource("RewardLine2"), SubResource("RewardLine3")])

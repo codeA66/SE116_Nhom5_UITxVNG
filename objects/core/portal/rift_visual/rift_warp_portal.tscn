@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/core/portal/vortex/warp_portal.gd" id="1_warp"]
+[ext_resource type="PackedScene" path="res://objects/core/portal/rift_visual/rift_visual.tscn" id="2_rift"]
+
+[sub_resource type="BoxShape3D" id="TriggerShape"]
+size = Vector3(2, 2.4, 1.2)
+
+[node name="RiftWarpPortal" type="Node3D" node_paths=PackedStringArray("visual")]
+script = ExtResource("1_warp")
+visual = NodePath("RiftVisual")
+
+[node name="RiftVisual" parent="." instance=ExtResource("2_rift")]
+
+[node name="Trigger" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Trigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("TriggerShape")
+
+[node name="Arrival" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 2.5)

@@ -3,6 +3,9 @@
 # - test: chạy bộ test trong dev/ci/ci_suite.txt bằng dev/ci/run_tests.sh, chia nhóm chạy song song.
 # - build-windows: khi push lên main hoặc chạy tay và test xanh; export preset "Windows Desktop" bản release,
 #   đưa lên mục Artifacts của lần chạy (giữ 14 ngày) để cả nhóm tải về chơi thử.
+# - build-web: cùng điều kiện; xuất bản web theo docs/export_build_guide.md, đưa lên Artifacts.
+# - deploy-itch-test: chỉ khi push lên main; up bản web + Windows lên trang itch nháp (dev/ci/itch_push.sh).
+#   Lên trang chính: chạy tay workflow release_itch.yml.
 # Kết quả import (.godot) được cache giữa các lần chạy: chỉ file đổi mới phải import lại.
 name: CI
 
@@ -195,3 +198,121 @@ jobs:
           name: Foxy-windows-${{ github.sha }}
           path: build/
           retention-days: 14
+
+  # Bản web: làm đúng các bước của docs/export_build_guide.md mục 1–2 (xuất 2 preset, chia gói, kiểm tra, đóng gói).
+  build-web:
+    name: Build Web
+    needs: test
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Tải Godot ${{ env.GODOT_VERSION }}
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip "$GODOT_RELEASE_URL/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
+      - name: Cache kết quả import
+        uses: actions/cache@v4
+        with:
+          path: .godot
+          key: godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('**/*.import', 'project.godot') }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+
+      # Template web tự build (engine vá KHR_parallel_shader_compile), lưu ở GitHub Releases vì máy CI không có ổ D.
+      # Đổi template thì up bản mới lên Releases với tag mới rồi sửa WEB_TEMPLATE_TAG.
+      - name: Tải template web của Foxy
+        env:
+          WEB_TEMPLATE_TAG: web-template-foxy-v1
+        run: |
+          curl -fsSL -o "$HOME/web_nothreads_release.zip" \
+            "https://github.com/${{ github.repository }}/releases/download/$WEB_TEMPLATE_TAG/web_nothreads_release.zip"
+          # export_presets.cfg trỏ tới ổ D trên máy người dùng: chỉ đổi trong bản checkout của CI, không commit
+          sed -i "s|D:/GodotData/web_template_foxy/web_nothreads_release.zip|$HOME/web_nothreads_release.zip|" export_presets.cfg
+          grep -c "$HOME/web_nothreads_release.zip" export_presets.cfg
+
+      - name: Import project
+        run: ~/godot/godot --headless --path . --import > import.log 2>&1 || true
+
+      - name: Export Web + Web Extra Pack
+        run: |
+          rm -rf .godot/exported
+          mkdir -p web
+          ~/godot/godot --headless --path . --export-release "Web" "$PWD/web/index.html"
+          ~/godot/godot --headless --path . --export-release "Web Extra Pack" "$PWD/web/extra.html"
+          test -s web/index.wasm
+          test -s web/index.pck
+          test -s web/extra.pck
+
+      - name: Chia gói theo khu
+        run: ~/godot/godot --headless --path . -s res://dev/tools/web_packs/split_web_packs.gd -- "$PWD/web"
+
+      # Chạy như người chơi mới vào (chỉ có core.pck). Bỏ qua đúng các lỗi đã biết ghi trong export_build_guide.md:
+      # Khu Băng chưa gắn scene; tutorial không nằm trong zone_registry nên script không tìm được scene chính
+      # (tài nguyên trong gói tutorial vẫn được nạp thử).
+      - name: Kiểm tra gói web
+        run: |
+          HOME="$RUNNER_TEMP/verify_home" XDG_DATA_HOME="$RUNNER_TEMP/verify_home" \
+            ~/godot/godot --headless --main-pack "$PWD/web/core.pck" \
+            -s "$PWD/dev/tools/web_packs/verify_web_packs.gd" -- "$PWD/web" 2>&1 | tee verify.log || true
+          grep -q "^RESULT fails=" verify.log
+          if grep "^FAIL " verify.log | grep -vE "^FAIL (ice|tutorial): có scene chính ''$"; then
+            echo "::error::Gói web thiếu file, không đóng gói"
+            exit 1
+          fi
+
+      - name: Đóng gói cho itch
+        run: |
+          python3 dev/tools/package_web_itch.py "$PWD/web" "$PWD/Foxy_web_itch.zip"
+          mkdir -p web_itch
+          unzip -q Foxy_web_itch.zip -d web_itch
+          test -s web_itch/index.html
+
+      - name: Đưa bản build lên Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Foxy-web-${{ github.sha }}
+          path: web_itch/
+          retention-days: 14
+
+  # Mỗi lần merge vào main: up bản web + Windows lên trang itch NHÁP để chơi thử.
+  # Lên trang chính: tab Actions > "Phát hành lên itch" > Run workflow (release_itch.yml), dùng đúng các file này.
+  deploy-itch-test:
+    name: Up lên itch (trang nháp)
+    needs: [build-windows, build-web]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+      ITCH_TARGET: ledangquangtht/nhom5-foxy-of-the-year
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: dev/ci
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Foxy-web-${{ github.sha }}
+          path: upload/web
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Foxy-windows-${{ github.sha }}
+          path: upload/windows
+
+      - name: Up bằng butler
+        run: bash dev/ci/itch_push.sh upload "$ITCH_TARGET" "${GITHUB_SHA::7}"

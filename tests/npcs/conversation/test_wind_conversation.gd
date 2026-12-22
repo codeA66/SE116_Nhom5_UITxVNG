@@ -7,6 +7,8 @@ var _ferry: Npc
 var _gate: Gatekeeper
 
 func _ready() -> void:
+	# Ngôn ngữ mặc định của game là tiếng Anh (SettingsData.locale = "en"); bài này so chữ gốc tiếng Việt
+	TranslationServer.set_locale("vi")
 	for save_signal: Signal in [GameState.progress_changed, GameState.progress_committed]:
 		if save_signal.is_connected(SaveManager.save_game):
 			save_signal.disconnect(SaveManager.save_game)
@@ -83,7 +85,7 @@ func _run() -> void:
 	_check(GameState.get_currency(&"soul_jade") == 50, "Toll charged exactly once")
 	box_ui._reveal_all()
 	await _press(&"interact")
-	_check(box_ui._text.text.begins_with("Người dưới bến"), "F continues into the gatekeeper story after payment")
+	_check(box_ui._text.get_parsed_text().begins_with("Người dưới bến"), "F continues into the gatekeeper story after payment (%s)" % box_ui._text.get_parsed_text().left(40))
 	await _press(&"ui_cancel")
 	await get_tree().create_timer(3.0).timeout
 	_check(_gate.is_passage_open() and not GameState.has_flag(&"level_1.story.gate_knocking"), "Esc opens the paid gate without marking unfinished story")

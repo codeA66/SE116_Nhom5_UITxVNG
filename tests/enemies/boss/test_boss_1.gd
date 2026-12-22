@@ -296,12 +296,13 @@ func _test_configuration() -> void:
 	var indicator: AoeCircleIndicator = boss.aoe_indicator as AoeCircleIndicator
 	indicator.show_indicator(Vector3.ZERO, 0.01, 0.3)
 	await get_tree().create_timer(0.1).timeout
-	var fill: Node3D = indicator.get_node("Fill") as Node3D
-	var before: float = fill.scale.x
+	# Chỉ thị vẽ tiến trình bằng tham số shader "progress" của đĩa Disc (không còn node Fill co giãn)
+	var disc_mat: ShaderMaterial = (indicator.get_node("Disc") as MeshInstance3D).material_override as ShaderMaterial
+	var before: float = float(disc_mat.get_shader_parameter(&"progress"))
 	for i: int in range(4):
 		indicator.update_target(Vector3(float(i), 0, 0))
 		await get_tree().physics_frame
-	_check(fill.scale.x > before, "Cập nhật mục tiêu không reset tiến trình chỉ thị")
+	_check(float(disc_mat.get_shader_parameter(&"progress")) > before, "Cập nhật mục tiêu không reset tiến trình chỉ thị")
 	boss.free()
 	target.free()
 
