@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WindBeastSkill" format=3]
+
+[ext_resource type="Script" uid="uid://bn8nbsw1kuk2a" path="res://entities/bosses/beasts/_shared/wind_beast_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Tứ Luân Bát Quái Quang (Pha 3)"
+anticipation_time = 0.72
+track_ratio = 0.55
+active_time = 3.0
+recover_time = 0.65
+area_radius = 2.6
+camera_trauma = 0.28
+vfx_color_primary = Color(0.18, 0.96, 0.86, 1)
+vfx_color_secondary = Color(1, 0.88, 0.42, 1)
+skill_id = &"divine_beams"
+state = &"BearDivineBeams"
+cooldown = 1.6
+maximum_range = 34.0
+animation = &"Bear_Buff"
+anim_speed = 1.0
+damage_type = 2
+knockback = 9.0
