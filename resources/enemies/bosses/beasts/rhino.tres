@@ -11,7 +11,6 @@ max_speed = 4.6
 
 [resource]
 script = ExtResource("data")
-bestiary_id = &"rhino"
 enrage_hp_ratio = 0.0
 enrage_pace_scale = 1.0
 enrage_cooldown_scale = 1.0
@@ -26,7 +25,8 @@ death_animation = &"Dead"
 skills = Array[ExtResource("skill")]([ExtResource("s_charge")])
 approach_stop_distance = 3.2
 display_name = "UndyingHorn"
-max_health = 2500
+bestiary_id = &"rhino"
+max_health = 3000
 movement = SubResource("Motion")
 detect_range = 36.0
 lose_range = 52.0

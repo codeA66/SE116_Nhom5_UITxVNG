@@ -23,8 +23,10 @@ func enter(_previous: StringName) -> void:
 		_rhino.hitbox.deactivate()
 
 	var anim := _rhino.animation_player()
-	_hit_duration = anim.get_animation(GET_HIT_ANIM).length if anim.has_animation(GET_HIT_ANIM) else 0.70
-	_rhino.play_action(GET_HIT_ANIM, 1.0, 0.06)
+	var stun_speed := _rhino.get_stun_anim_speed()
+	var raw_len := anim.get_animation(GET_HIT_ANIM).length if anim.has_animation(GET_HIT_ANIM) else 0.70
+	_hit_duration = raw_len / maxf(stun_speed, 0.5)
+	_rhino.play_action(GET_HIT_ANIM, stun_speed, 0.06)
 	# Phát tiếng đập tường ngay khi vào RhinoStunned (khớp cả đánh thật lẫn preview Menu O).
 	_rhino.play_sfx(&"wall_impact")
 

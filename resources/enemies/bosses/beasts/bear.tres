@@ -3,9 +3,10 @@
 [ext_resource type="Script" uid="uid://dpnjwr03sh40p" path="res://entities/bosses/beasts/_shared/wind_beast_data.gd" id="data"]
 [ext_resource type="Script" uid="uid://1ogi6ru3cdf" path="res://entities/_base/movement_stats.gd" id="movement"]
 [ext_resource type="Script" uid="uid://spirok3yst3w" path="res://entities/enemies/wildlife/_shared/skills/enemy_skill_data.gd" id="skill"]
-[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/bear/fujin_roar.tres" id="s_roar"]
-[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/bear/cloud_slam.tres" id="s_slam"]
-[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/bear/gale_swipe.tres" id="s_swipe"]
+[ext_resource type="Resource" uid="uid://bfp5kee5mmmj3" path="res://resources/enemies/bosses/beasts/bear/fujin_roar.tres" id="s_roar"]
+[ext_resource type="Resource" uid="uid://xq4v1urwkuy" path="res://resources/enemies/bosses/beasts/bear/cloud_slam.tres" id="s_slam"]
+[ext_resource type="Resource" uid="uid://cw16xfoo0prva" path="res://resources/enemies/bosses/beasts/bear/gale_swipe.tres" id="s_swipe"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/bear/divine_beams.tres" id="s_beams"]
 
 [sub_resource type="Resource" id="Motion"]
 script = ExtResource("movement")
@@ -13,7 +14,7 @@ max_speed = 4.4
 
 [resource]
 script = ExtResource("data")
-bestiary_id = &"bear"
+enrage_hp_ratio = 0.0
 post_skill_pause = 0.62
 telegraph_color = Color(0.14, 0.92, 0.82, 1)
 telegraph_accent_color = Color(0.98, 0.88, 0.46, 1)
@@ -22,10 +23,11 @@ walk_animation = &"Bear_WalkForward"
 run_animation = &"Bear_RunForward"
 hurt_animation = &"Bear_GetHitFromFront"
 death_animation = &"Bear_Death"
-skills = Array[ExtResource("skill")]([ExtResource("s_swipe"), ExtResource("s_roar"), ExtResource("s_slam")])
+skills = Array[ExtResource("skill")]([ExtResource("s_swipe"), ExtResource("s_roar"), ExtResource("s_slam"), ExtResource("s_beams")])
 approach_stop_distance = 3.5
 display_name = "Vân Hùng Linh Thủ"
-max_health = 4500
+bestiary_id = &"bear"
+max_health = 3600
 movement = SubResource("Motion")
 detect_range = 38.0
 lose_range = 54.0

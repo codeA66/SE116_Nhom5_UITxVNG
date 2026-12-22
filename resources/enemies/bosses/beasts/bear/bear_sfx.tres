@@ -13,6 +13,12 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_bear/slam_death/cloud_slam.ogg" id="11_slam"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_bear/slam_death/death_fall.ogg" id="12_death"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/wind_bear/slam_death/spirit_ascend.ogg" id="13_ascend"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/interactables/spirit_orb_reflect.ogg" id="14_reflect"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/strikes/beam_charge.ogg" id="15_bcharge"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/strikes/beam_fire.ogg" id="16_bfire"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/prison/p2_sky_pillar_charge.ogg" id="17_ccharge"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/ashwing/phase_2/prison/p2_sky_pillar_blast.ogg" id="18_cfire"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bosses/fire_sabretooth/phase_2/beam_fire/p2_beam_sustain_loop.ogg" id="19_cloop"]
 
 [resource]
 script = ExtResource("1_set")
@@ -28,7 +34,13 @@ streams = Dictionary[StringName, AudioStream]({
 &"cloud_leap": ExtResource("10_leap"),
 &"cloud_slam": ExtResource("11_slam"),
 &"death_fall": ExtResource("12_death"),
-&"spirit_ascend": ExtResource("13_ascend")
+&"spirit_ascend": ExtResource("13_ascend"),
+&"reflect_wave": ExtResource("14_reflect"),
+&"beam_charge": ExtResource("15_bcharge"),
+&"beam_fire": ExtResource("16_bfire"),
+&"divine_converge_charge": ExtResource("17_ccharge"),
+&"divine_converge_fire": ExtResource("18_cfire"),
+&"divine_converge_loop": ExtResource("19_cloop")
 })
 volume_db = 2.0
 event_volumes_db = Dictionary[StringName, float]({
@@ -43,6 +55,12 @@ event_volumes_db = Dictionary[StringName, float]({
 &"cloud_leap": -1.0,
 &"cloud_slam": 2.5,
 &"death_fall": 2.0,
-&"spirit_ascend": -1.0
+&"spirit_ascend": -1.0,
+&"reflect_wave": 1.5,
+&"beam_charge": -1.0,
+&"beam_fire": 1.5,
+&"divine_converge_charge": 0.5,
+&"divine_converge_fire": 2.5,
+&"divine_converge_loop": -2.0
 })
 pitch_variation = 0.05

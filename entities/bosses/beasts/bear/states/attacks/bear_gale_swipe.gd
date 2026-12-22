@@ -1,7 +1,8 @@
 extends EnemyState
-## Chiêu 1 Vân Hùng Linh Thủ: Chưởng Gió Móng Vuốt (2 nhịp có anticipation & sync đúng frame cào).
-## Đã tắt hitbox cận chiến và vùng cảnh báo xanh trước mặt; cả 2 lần cào đều có anticipation mượt
-## rồi tung lưỡi gió đúng thời điểm móng vuốt vung ra (t=0.62s trong Bear_Attack2 / Bear_Attack1).
+## Chiêu 1 Vân Hùng Linh Thủ: Chưởng Gió Móng Vuốt.
+## - Pha 1: cào 2 nhịp (wave_width 4.0, wave_range 14.5).
+## - Pha 2: nâng cấp cào 4 nhịp, GIỮ NGUYÊN tốc độ, slash dài/rộng hơn một chút (wave_width 5.2, wave_range 18.5).
+## - Toàn bộ lưỡi gió bắn ra dùng `BearGaleWave` -> người chơi dùng chiêu E phản lại thành đạn cam!
 
 enum Phase { ANTICIPATION, SWIPE, RECOVER }
 
@@ -17,6 +18,9 @@ var _timer: float = 0.0
 var _ant_duration: float = 0.56
 var _aim_dir: Vector3 = Vector3.BACK
 var _swipes_done: int = 0
+var _total_swipes: int = 2
+var _wave_width: float = 4.0
+var _wave_range: float = 14.5
 var _active_clip: StringName = &"Bear_Attack2"
 var _wave_fired_in_swipe: bool = false
 
@@ -29,6 +33,9 @@ func enter(_previous: StringName) -> void:
 		state_machine.transition_to(&"Idle")
 		return
 	_swipes_done = 0
+	_total_swipes = _bear.get_gale_swipe_count(_skill)
+	_wave_width = _bear.get_gale_wave_width(_skill)
+	_wave_range = _bear.get_gale_wave_range(_skill)
 	_aim_dir = _aim_direction()
 	_bear.face_instantly(_aim_dir)
 	_bear.velocity.x = 0.0
@@ -44,6 +51,10 @@ func exit() -> void:
 	_bear.stop_sfx(&"gale_charge")
 	_bear.fx.hide_telegraph()
 	_bear.vfx.set_claw_charge(0.0)
+
+
+func is_actively_attacking() -> bool:
+	return _phase == Phase.SWIPE
 
 
 func physics_update(delta: float) -> void:
@@ -74,15 +85,14 @@ func physics_update(delta: float) -> void:
 				_wave_fired_in_swipe = true
 				_fire_claw_wave(_swipes_done)
 
-			var total_swipes := maxi(_skill.wave_count, 1)
-			var is_last := (_swipes_done + 1) >= total_swipes
+			var is_last := (_swipes_done + 1) >= _total_swipes
 			var target_end := SWIPE_FINAL_END_CLIP_TIME if is_last else SWIPE_FOLLOWUP_END_CLIP_TIME
 			if not in_clip or not _anim.is_playing() or pos_t >= minf(target_end, clip_len - 0.04):
 				if not _wave_fired_in_swipe:
 					_wave_fired_in_swipe = true
 					_fire_claw_wave(_swipes_done)
 				_swipes_done += 1
-				if _swipes_done < total_swipes:
+				if _swipes_done < _total_swipes:
 					_begin_anticipation()
 				else:
 					_begin_recover()
@@ -93,6 +103,8 @@ func physics_update(delta: float) -> void:
 			if _timer >= rec_dur:
 				_bear.complete_skill(_skill, true)
 				if not _bear.is_previewing_move():
+					if _bear.consume_pending_phase_transition():
+						return
 					state_machine.transition_to(_bear.chase_state if _bear.has_target() else &"Idle")
 
 
@@ -128,9 +140,9 @@ func _fire_claw_wave(swipe_idx: int) -> void:
 	var origin := _bear.global_position + _aim_dir * 2.5 + Vector3(0.0, 1.0, 0.0)
 	_bear.play_sfx_at(&"gale_swipe_wave", origin, 0.0, 0.07 if swipe_idx % 2 == 1 else 0.0)
 	var tilt := 0.24 if swipe_idx % 2 == 0 else -0.24
-	_bear.fx.spawn_crescent_wave(
-		origin, _aim_dir, _skill.wave_speed, _skill.wave_range,
-		_skill.wave_width, _skill.wave_height, _skill.damage, _skill.knockback,
+	_bear.spawn_gale_wave(
+		origin, _aim_dir, _skill.wave_speed, _wave_range,
+		_wave_width, _skill.wave_height, _skill.damage, _skill.knockback,
 		_skill.vfx_color_primary, _skill.vfx_color_secondary, tilt
 	)
 	_bear.fx.spawn_wind_shard_burst(

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WindRhinoPhaseData" format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/beasts/rhino/data/wind_rhino_phase_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+phase_number = 3
+enter_hp_threshold = 600
+anticipation_time = 0.7
+anticipation_reduction_per_charge = 0.05
+anticipation_min_time = 0.48
+move_speed = 22.2
+wall_hit_extra_wait = 0.22
+stun_anim_speed = 1.22
+rest_walk_duration = 1.2
+can_break_pillars = true
+rewind_pillars_on_enter = true
+rewind_duration = 0.85
+roar_push_speed = 26.0
+roar_push_radius = 26.0
+roar_windup_delay = 0.2
+telegraph_primary = Color(0.96, 0.16, 0.14, 1)
+telegraph_secondary = Color(1, 0.78, 0.68, 1)
+vfx_primary = Color(0.98, 0.18, 0.14, 1)
+vfx_core = Color(1, 0.86, 0.74, 1)
+body_glow_color = Color(1, 0.22, 0.16, 1)
+pennant_base_color = Color(1, 0.82, 0.78, 1)
+pennant_glow_color = Color(0.98, 0.2, 0.14, 1)
