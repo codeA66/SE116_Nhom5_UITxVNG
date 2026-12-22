@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_cracks_component.gd" id="cracks_comp"]
 [ext_resource type="Resource" path="res://resources/feedback/boss_damage_cracks/war_elephant_cracks.tres" id="cracks_profile"]
 [ext_resource type="Resource" path="res://resources/ui/intro/boss_titles/fire/magmatusk.tres" id="title_res"]
+[ext_resource type="Resource" path="res://resources/enemies/loot/drop_boss.tres" id="jade_loot_boss"]
 
 [sub_resource type="BoxShape3D" id="Body"]
 size = Vector3(2.15, 2.4, 3.25)
@@ -148,3 +149,8 @@ music_set = ExtResource("music_set")
 [node name="BossDamageCracks" type="Node" parent="."]
 script = ExtResource("cracks_comp")
 profile = ExtResource("cracks_profile")
+
+[node name="LootDropComponent" parent="."]
+drop_table = ExtResource("jade_loot_boss")
+once_id = &"war_elephant.loot"
+wait_for_body_died = true

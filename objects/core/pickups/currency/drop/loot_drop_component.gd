@@ -9,6 +9,8 @@ extends Node
 @export var drop_table: DropTable
 ## Đặt id thì cả game chỉ rơi một lần (boss): chết rồi đánh lại không rơi nữa. Trống = rơi mỗi lần chết
 @export var once_id: StringName
+## Bật cho boss nhiều giai đoạn: rơi khi body phát died (chết hẳn), không rơi mỗi lần thanh máu của một giai đoạn cạn
+@export var wait_for_body_died: bool = false
 
 ## Tắt thì chết không rơi gì (vd. lồng sinh quái chỉ cho con đầu rơi tiền)
 var enabled: bool = true
@@ -17,6 +19,9 @@ var enabled: bool = true
 func _ready() -> void:
 	if health == null or body == null:
 		push_error("%s cần health và body" % get_path())
+		return
+	if wait_for_body_died and body.has_signal(&"died"):
+		body.connect(&"died", _on_died.unbind(1))
 		return
 	health.died.connect(_on_died)
 

@@ -19,7 +19,7 @@
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/skills/states/chieftain_dead.gd" id="chieftain_dead"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/skills/states/chieftain_bomb_throw.gd" id="bomb_throw_state"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/skills/abilities/chieftain_bomb_emitter.gd" id="bomb_emitter"]
-[ext_resource type="Resource" path="res://resources/enemies/loot/drop_large.tres" id="jade_loot_large"]
+[ext_resource type="Resource" path="res://resources/enemies/loot/drop_boss.tres" id="jade_loot_boss"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/skills/states/chieftain_introduction.gd" id="introduction"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/abilities/chieftain_peel_boost.gd" id="peel_boost"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/abilities/chieftain_pathfinder.gd" id="pathfinder"]
@@ -110,7 +110,8 @@ script = ExtResource("boulder_emitter")
 script = ExtResource("bomb_emitter")
 
 [node name="LootDropComponent" parent="."]
-drop_table = ExtResource("jade_loot_large")
+drop_table = ExtResource("jade_loot_boss")
+once_id = &"monkey_chieftain.loot"
 
 [node name="DeathEffectComponent" parent="."]
 script = null

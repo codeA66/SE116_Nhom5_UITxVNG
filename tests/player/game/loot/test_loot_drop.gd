@@ -159,7 +159,7 @@ func _tc3_tables() -> void:
 	var expect := {
 		"res://entities/enemies/palace/enemy_1/enemy_1.tscn": "drop_normal.tres",
 		"res://entities/enemies/wildlife/armored_polar_bear/armored_polar_bear.tscn": "drop_large.tres",
-		"res://entities/enemies/wildlife/monkey_chieftain/monkey_chieftain.tscn": "drop_large.tres",
+		"res://entities/enemies/wildlife/monkey_chieftain/monkey_chieftain.tscn": "drop_boss.tres",
 		"res://entities/bosses/boss_1/boss_1.tscn": "drop_boss.tres",
 	}
 	for path: String in expect:

@@ -43,7 +43,7 @@
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_watch.gd" id="watch"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/movement/wild_display.gd" id="display"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/_shared/states/attack/wild_skill_attack.gd" id="skill_attack"]
-[ext_resource type="Resource" path="res://resources/enemies/loot/drop_large.tres" id="jade_loot_large"]
+[ext_resource type="Resource" path="res://resources/enemies/loot/drop_final_boss.tres" id="jade_loot_final_boss"]
 [ext_resource type="Resource" path="res://resources/ui/intro/boss_titles/ice/bjornfrost.tres" id="title_res"]
 [ext_resource type="Script" path="res://components/feedback/player_juice/boss_music/boss_music_component.gd" id="boss_music_script"]
 [ext_resource type="Resource" path="res://resources/enemies/bosses/ice/frostguard_jarl_music.tres" id="boss_music_set"]
@@ -204,7 +204,7 @@ script = ExtResource("vfx_script")
 script = ExtResource("ice_fx_script")
 
 [node name="LootDropComponent" parent="."]
-drop_table = ExtResource("jade_loot_large")
+drop_table = ExtResource("jade_loot_final_boss")
 once_id = &"frostguard_jarl.loot"
 
 [node name="DeathFraming" parent="." node_paths=PackedStringArray("focus_target") instance=ExtResource("cutscene")]
