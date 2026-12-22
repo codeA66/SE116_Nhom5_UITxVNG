@@ -5,12 +5,19 @@
 [ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/bear.tres" id="config"]
 [ext_resource type="Script" path="res://entities/bosses/beasts/bear/wind_bear.gd" id="bear_script"]
 [ext_resource type="Script" path="res://entities/bosses/beasts/bear/wind_bear_vfx.gd" id="bear_vfx"]
-[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_gale_swipe.gd" id="st_swipe"]
-[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_fujin_roar.gd" id="st_roar"]
-[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_cloud_slam.gd" id="st_slam"]
-[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_stunned.gd" id="st_stunned"]
-[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_wake_intro.gd" id="st_wake"]
-[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/bear_dead.gd" id="st_dead"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/combat/bear_divine_beam_fx.gd" id="beam_fx"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/combat/wind_bear_phase_data.gd" id="phase_script"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/bear/phases/phase_1.tres" id="phase_1"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/bear/phases/phase_2.tres" id="phase_2"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/beasts/bear/phases/phase_3.tres" id="phase_3"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/attacks/bear_gale_swipe.gd" id="st_swipe"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/attacks/bear_fujin_roar.gd" id="st_roar"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/attacks/bear_cloud_slam.gd" id="st_slam"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/attacks/bear_divine_beams.gd" id="st_beams"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/lifecycle/bear_stunned.gd" id="st_stunned"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/lifecycle/bear_wake_intro.gd" id="st_wake"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/lifecycle/bear_phase_roar.gd" id="st_phase_roar"]
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/states/lifecycle/bear_dead.gd" id="st_dead"]
 [ext_resource type="PackedScene" path="res://objects/world/camera_cutscene/camera_cutscene.tscn" id="cutscene"]
 [ext_resource type="Script" path="res://objects/world/camera_cutscene/camera_cutscene_data.gd" id="cutscene_data"]
 [ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="sfx_comp"]
@@ -54,6 +61,7 @@ letterbox_ratio = 0.08
 script = ExtResource("bear_script")
 data = ExtResource("config")
 boss_title = ExtResource("title_res")
+phases = Array[ExtResource("phase_script")]([ExtResource("phase_1"), ExtResource("phase_2"), ExtResource("phase_3")])
 ground_motion_bone = &"Root_M"
 
 [node name="CollisionShape3D" parent="." index="0"]
@@ -78,6 +86,9 @@ script = null
 [node name="WindBearVfx" type="Node3D" parent="."]
 script = ExtResource("bear_vfx")
 
+[node name="BearDivineBeamFx" type="Node3D" parent="."]
+script = ExtResource("beam_fx")
+
 [node name="BearGaleSwipe" type="Node" parent="StateMachine"]
 script = ExtResource("st_swipe")
 
@@ -87,11 +98,17 @@ script = ExtResource("st_roar")
 [node name="BearCloudSlam" type="Node" parent="StateMachine"]
 script = ExtResource("st_slam")
 
+[node name="BearDivineBeams" type="Node" parent="StateMachine"]
+script = ExtResource("st_beams")
+
 [node name="BearStunned" type="Node" parent="StateMachine"]
 script = ExtResource("st_stunned")
 
 [node name="BearWakeIntro" type="Node" parent="StateMachine"]
 script = ExtResource("st_wake")
+
+[node name="BearPhaseRoar" type="Node" parent="StateMachine"]
+script = ExtResource("st_phase_roar")
 
 [node name="Introduction" parent="." node_paths=PackedStringArray("focus_target") instance=ExtResource("cutscene")]
 data = SubResource("IntroductionView")

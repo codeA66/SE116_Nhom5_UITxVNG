@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WindBearPhaseData" format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/beasts/bear/combat/wind_bear_phase_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+phase_number = 1
+enter_hp_threshold = 3600
+allowed_skill_ids = Array[StringName]([&"gale_swipe", &"fujin_roar", &"cloud_slam"])
+opener_skill_id = &""
+gale_swipe_count = 2
+gale_wave_width = 4.0
+gale_wave_range = 14.5
+cloud_slam_leaps = 1
+cloud_slam_chain_anticipation = 0.52
+fujin_roar_full_arena = false
+fujin_roar_wave_speed = 10.5
+fujin_roar_wait_for_wall = false
+fujin_roar_wall_pause = 0.35
+roar_push_speed = 24.0
+roar_push_radius = 28.0
+phase_fujin_glow = 0.0
