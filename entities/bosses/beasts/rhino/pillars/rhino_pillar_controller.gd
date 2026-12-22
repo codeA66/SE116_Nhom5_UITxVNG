@@ -111,7 +111,7 @@ func reset_all_immediate() -> void:
 func _find_arena_search_root(owner_boss: Node) -> Node:
 	var cur: Node = owner_boss
 	while cur != null:
-		if cur is ZoneRoot or cur is BossRoomLab:
+		if cur is ZoneRoot:
 			return cur
 		if cur.name == &"Room08RelicRoom" or cur.name == &"Room":
 			return cur
