@@ -40,6 +40,8 @@ class ActiveRing:
 	var height: float
 	var damage: int
 	var knockback: float
+	var damage_max_radius: float = -1.0
+	var hit_band_half: float = 0.35
 	var hit_ids: Array[int] = []
 
 
@@ -218,9 +220,21 @@ func spawn_crescent_wave(origin: Vector3, dir: Vector3, speed: float, max_dist: 
 	set_physics_process(true)
 
 
+func has_active_damaging_ring() -> bool:
+	for r: ActiveRing in _rings:
+		if r.damage > 0:
+			return true
+	return false
+
+
+func get_crescent_mesh() -> ArrayMesh:
+	return _crescent_mesh
+
+
 func spawn_shockwave_ring(origin: Vector3, start_radius: float, max_radius: float, speed: float,
 		thickness: float, height: float, damage: int, knockback: float,
-		primary: Color, secondary: Color, orientation: Basis = Basis.IDENTITY) -> void:
+		primary: Color, secondary: Color, orientation: Basis = Basis.IDENTITY,
+		damage_max_radius: float = -1.0, hit_band_ratio: float = 0.34) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = WAVE_SHADER
 	mat.set_shader_parameter(&"color_primary", primary)
@@ -249,6 +263,9 @@ func spawn_shockwave_ring(origin: Vector3, start_radius: float, max_radius: floa
 	r.height = maxf(height, 0.45)
 	r.damage = damage
 	r.knockback = knockback
+	r.damage_max_radius = damage_max_radius
+	# Dải hitbox mỏng hơn visual giúp lướt xuyên và né sát mép công bằng hơn.
+	r.hit_band_half = maxf(r.thickness * clampf(hit_band_ratio, 0.16, 0.55), 0.26)
 	_rings.append(r)
 	set_physics_process(true)
 
@@ -436,8 +453,10 @@ func _step_rings(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 		r.material.set_shader_parameter(&"fade", fade)
 
 		# Bỏ qua truy vấn va chạm cho vòng gió hiệu ứng thuần túy (sóng gầm intro, nổ va tường không sát thương).
-		if r.damage > 0 or r.knockback > 0.0:
-			_sphere_shape.radius = r.radius + r.thickness * 0.5
+		var within_dmg_radius := r.damage_max_radius <= 0.0 or r.radius <= r.damage_max_radius
+		if (r.damage > 0 or r.knockback > 0.0) and within_dmg_radius:
+			var crest_radius := r.radius * 0.94
+			_sphere_shape.radius = crest_radius + r.hit_band_half
 			_shape_query.shape = _sphere_shape
 			_shape_query.transform = Transform3D(Basis.IDENTITY, Vector3(r.origin.x, r.origin.y + r.height * 0.5, r.origin.z))
 			for entry: Dictionary in space.intersect_shape(_shape_query, 8):
@@ -449,10 +468,10 @@ func _step_rings(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 					continue
 				var delta_vec := hurtbox.global_position - r.origin
 				var flat_dist := Vector2(delta_vec.x, delta_vec.z).length()
-				# Kiểm tra đúng dải vòng mỏng & chiều cao để người chơi có thể nhảy qua vòng sóng gió!
-				if absf(flat_dist - r.radius) > r.thickness * 0.55:
+				# Kiểm tra đúng dải vòng mỏng quanh đỉnh sáng (nhỏ hơn visual) để nhảy/lướt xuyên mượt.
+				if absf(flat_dist - crest_radius) > r.hit_band_half:
 					continue
-				if hurtbox.global_position.y > r.origin.y + r.height + 0.35:
+				if hurtbox.global_position.y > r.origin.y + r.height + 0.25:
 					continue
 				r.hit_ids.append(hid)
 				var push_dir := Vector3(delta_vec.x, 0.0, delta_vec.z)

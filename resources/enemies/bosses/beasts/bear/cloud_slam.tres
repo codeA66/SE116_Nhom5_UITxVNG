@@ -1,27 +1,17 @@
-[gd_resource type="Resource" script_class="WindBeastSkill" format=3]
+[gd_resource type="Resource" script_class="WindBeastSkill" format=3 uid="uid://xq4v1urwkuy"]
 
-[ext_resource type="Script" path="res://entities/bosses/beasts/_shared/wind_beast_skill.gd" id="1"]
+[ext_resource type="Script" uid="uid://bn8nbsw1kuk2a" path="res://entities/bosses/beasts/_shared/wind_beast_skill.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 title = "Mây trời giáng thế"
-skill_id = &"cloud_slam"
-state = &"BearCloudSlam"
-damage = 100
-damage_type = 2
-knockback = 10.0
-animation = &"Bear_Jump_Notransform"
-anim_speed = 1.05
-cooldown = 7.2
-minimum_range = 3.5
-maximum_range = 18.0
-anticipation_time = 0.80
+anticipation_time = 0.8
 track_ratio = 0.55
 active_time = 0.78
 recover_time = 0.88
 anticipation_animation = &"Bear_Sit"
 move_distance = 13.0
-leap_height = 3.4
+leap_height = 5.2
 area_radius = 4.6
 push_force = 11.0
 wave_count = 0
@@ -33,3 +23,12 @@ ring_thickness = 1.0
 camera_trauma = 0.34
 vfx_color_primary = Color(0.14, 0.92, 0.82, 1)
 vfx_color_secondary = Color(0.92, 1, 0.98, 1)
+skill_id = &"cloud_slam"
+state = &"BearCloudSlam"
+cooldown = 7.2
+minimum_range = 3.5
+maximum_range = 18.0
+animation = &"Bear_Jump_Notransform"
+anim_speed = 1.05
+damage_type = 2
+knockback = 10.0
