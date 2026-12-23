@@ -21,7 +21,8 @@ extends Resource
 @export var title_time: float = 0.6
 @export var minimum_time: float = 0.001
 @export var freeze_world: bool = true
-@export var confirm_action: StringName = &"ui_accept"
+## Các action đóng bảng; phím của action đầu tiên hiện trên dòng gợi ý dưới bảng
+@export var confirm_actions: Array[StringName] = [&"interact", &"ui_accept"]
 @export var phase_order: PackedStringArray = PackedStringArray(["Lift","Scatter","Gather","Burst","Settle","Blackout","Reveal"])
 ## Cho bệ nhận phép tự vẽ năng lượng theo nhịp FSM; sách mặc định vẫn dùng renderer cũ.
 @export var continuous_energy: bool = false
@@ -228,6 +229,8 @@ extends Resource
 @export var body_fade_time: float = 0.6
 ## Dấu "có thể đóng" hiện sau chừng này giây kể từ lúc mở bảng
 @export var continue_delay: float = 2.8
+@export var continue_text: String = "Tiếp tục"
+@export var continue_font: int = 18
 @export var continue_blink_period: float = 1.2
 @export var close_time: float = 0.25
 @export_group("Panel text")

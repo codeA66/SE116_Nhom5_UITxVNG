@@ -116,20 +116,20 @@ func _sync_initial_overlap() -> void:
 	if trigger_area == null or not is_inside_tree():
 		return
 	for body: Node3D in trigger_area.get_overlapping_bodies():
-		if body.is_in_group(&"player"):
+		if body is Player:
 			set_active(true, 0.25)
 			return
 
 
 func _on_trigger_body_entered(body: Node3D) -> void:
-	if body.is_in_group(&"player"):
+	if body is Player:
 		set_active(true)
 
 
 func _on_trigger_body_exited(body: Node3D) -> void:
-	if trigger_area == null or not body.is_in_group(&"player"):
+	if trigger_area == null or not body is Player:
 		return
 	for remaining: Node3D in trigger_area.get_overlapping_bodies():
-		if remaining != body and remaining.is_in_group(&"player"):
+		if remaining != body and remaining is Player:
 			return
 	set_active(false)

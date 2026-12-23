@@ -12,6 +12,9 @@ const ARRIVAL_TITLE_SETTLE_FRAMES: int = 6
 
 ## Dùng khi vào khu không qua cổng hay checkpoint (mở game lần đầu, chạy thử scene bằng F6)
 @export var default_spawn_id: StringName = &"start"
+## Vào khu là lưu checkpoint ngay tại điểm xuất hiện. Bật cho khu nghỉ không có miếu checkpoint (Hub): thoát game ở đây
+## thì mở lại vẫn ở đây, không quay về checkpoint của khu trước
+@export var checkpoint_on_arrival: bool = false
 ## Biên dịch sẵn shader lúc vào khu, khi màn còn tối (renderer Compatibility đứng hình ở lần đầu vẽ hiệu ứng).
 ## Để trống = bỏ qua
 @export var shader_warmup: ShaderWarmupData = load("res://resources/vfx/shader_warmup_default.tres")
@@ -69,6 +72,9 @@ func _ready() -> void:
 	# Cấp quà vào khu trước warmup (chưa báo): vũ khí mang nguyên tố mở khoá hiệu ứng của nguyên tố đó, cấp sau
 	# khi màn sáng thì các shader này bị dịch giữa lúc chơi (web: khựng vài giây). Banner vẫn hiện sau khi màn sáng
 	var arrival_weapons: Array[WeaponData] = _grant_arrival_weapons()
+	# Sau khi cấp quà để quà được lưu cùng; màn còn tối nên ghi file không gây khựng
+	if checkpoint_on_arrival:
+		GameState.set_checkpoint(scene_file_path, default_spawn_id)
 	await _warm_up_shaders()
 	SceneManager.notify_zone_ready()
 	# Khi chuyển khu, chờ màn đen rút hết; F6 thì mở combat ngay sau warmup.
