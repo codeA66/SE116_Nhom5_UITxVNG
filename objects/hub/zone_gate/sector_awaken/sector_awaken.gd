@@ -94,7 +94,8 @@ func _begin_awaken() -> void:
 func _finish_awake() -> void:
 	_set_dormant(false)
 	if celebrate and gate.zone:
-		GameState.set_flag(StringName(seen_flag_prefix + String(gate.zone.id)))
+		# Ghi thẳng vào bản lưu: checkpoint của Hub chốt trước lễ thức, thoát game sau đó không phải xem lại
+		GameState.set_flag_permanent(StringName(seen_flag_prefix + String(gate.zone.id)))
 	awakened.emit()
 
 

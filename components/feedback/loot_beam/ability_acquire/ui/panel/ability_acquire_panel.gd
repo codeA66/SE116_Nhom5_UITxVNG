@@ -1,7 +1,7 @@
 class_name AbilityAcquirePanel
 extends Control
 ## Bảng nhận kỹ năng sau đoạn diễn: nền đen đặc; hình cáo vẽ nét sáng đang dùng kỹ năng; dòng nhỏ ("Đã lĩnh hội");
-## tên in hoa loang mực; nét hoa văn tự cuộn; câu hướng dẫn có hình phím thật; mô tả; dấu "có thể đóng" nhấp nháy.
+## tên in hoa loang mực; nét hoa văn tự cuộn; câu hướng dẫn có hình phím thật; mô tả; dòng gợi ý phím đóng + dấu nhấp nháy.
 ## Thứ tự hiện theo bảng nhận kỹ năng kiểu Hollow Knight: hình + tên sáng dần từ tối lên trắng (đổi độ sáng, không mờ dần vào),
 ## sau đó nét hoa văn, rồi câu hướng dẫn + mô tả. Bảng chỉ diễn, việc đóng do AbilityAcquireUi quyết định.
 ## Mọi chữ lấy từ AbilityData, mọi màu / cỡ / nhịp lấy từ AbilityAcquireData: kỹ năng mới không cần sửa file này.
@@ -21,6 +21,7 @@ var _data: Tuning
 var _intro: Tween
 var _marker: Tween
 var _closing: Tween
+var _hint_in: Tween
 var _intro_done: bool = false
 
 @onready var _backdrop: ColorRect = $Backdrop
@@ -35,6 +36,9 @@ var _intro_done: bool = false
 @onready var _prompt_after: Label = $Content/Prompt/After
 @onready var _description: Label = $Content/Description
 @onready var _continue: InkStroke = $Continue
+@onready var _continue_hint: HBoxContainer = $ContinueHint
+@onready var _continue_key: KeyGlyph = $ContinueHint/Key
+@onready var _continue_label: Label = $ContinueHint/Label
 @onready var _title_material: ShaderMaterial = _title.material as ShaderMaterial
 
 
@@ -61,6 +65,12 @@ func configure(data: Tuning) -> void:
 	_key.text_color = data.prompt_color
 	_key.fill_color = data.key_fill_color
 	_key.border_color = data.key_border_color
+	_continue_label.text = tr(data.continue_text)
+	_style_label(_continue_label, data.continue_font, data.continue_color)
+	_continue_key.font_size = data.continue_font
+	_continue_key.text_color = data.continue_color
+	_continue_key.fill_color = data.key_fill_color
+	_continue_key.border_color = data.key_border_color
 	_illustration.configure(data)
 	_illustration.prewarm()
 
@@ -82,11 +92,18 @@ func play(ability: AbilityData, key_text: String, key_icon: Texture2D = null) ->
 	for node: CanvasItem in [_illustration, _verb, _title, _rule, _prompt, _description]:
 		node.modulate = DARK
 	_continue.modulate.a = 0.0
+	_continue_hint.modulate.a = 0.0
 	_rule.head = 0.0
 	_illustration.set_reveal(1.0)
 	_set_title_reveal(TITLE_REVEAL_FULL)
 	show()
 	_run_intro()
+
+
+## Phím đóng bảng ghi trên dòng gợi ý; rỗng = chỉ hiện chữ (chơi cảm ứng)
+func set_continue_key(key_text: String) -> void:
+	_continue_key.visible = not key_text.is_empty()
+	_continue_key.text = key_text
 
 
 ## Bấm khi đang diễn: hiện hết ngay (giống bấm sớm ở bảng nhận kỹ năng kiểu Hollow Knight)
@@ -155,6 +172,9 @@ func _finish_intro() -> void:
 
 
 func _start_marker() -> void:
+	# Dòng gợi ý hiện rồi đứng yên cho dễ đọc, chỉ dấu bên dưới nhấp nháy
+	_hint_in = create_tween()
+	_hint_in.tween_property(_continue_hint, "modulate:a", 1.0, _data.body_fade_time)
 	_marker = create_tween().set_loops()
 	var half := maxf(_data.continue_blink_period * 0.5, _data.minimum_time)
 	_marker.tween_property(_continue, "modulate:a", 1.0, half).set_trans(Tween.TRANS_SINE)
@@ -168,12 +188,13 @@ func _on_closed() -> void:
 
 
 func _stop_tweens() -> void:
-	for tween: Tween in [_intro, _marker, _closing]:
+	for tween: Tween in [_intro, _marker, _closing, _hint_in]:
 		if tween and tween.is_valid():
 			tween.kill()
 	_intro = null
 	_marker = null
 	_closing = null
+	_hint_in = null
 
 
 func _set_title_reveal(value: float) -> void:

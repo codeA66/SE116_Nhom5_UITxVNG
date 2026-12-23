@@ -309,7 +309,8 @@ func _check_save() -> void:
 	var max_hp: int = _player.health.max_health
 	GameState.replace_progress(PlayerProgress.new())
 	_check(SaveManager.load_game(), "TC7: đọc được file save đã ghi")
-	_check(_balance() == jade, "TC7: nạp số dư %d, kỳ vọng %d" % [_balance(), jade])
+	# Hồi sinh ghi luôn bản chụp checkpoint, gồm cả ngọc nhặt sau lúc mua
+	_check(_balance() == jade + 99, "TC7: nạp số dư %d, kỳ vọng %d" % [_balance(), jade + 99])
 	for data: Resource in _data:
 		_check(_level(data) == 1, "TC7: nạp %s ở cấp %d" % [data.get(&"id"), _level(data)])
 	_check(GameState.get_charm_notches() == 1 and _player.health.max_health == max_hp,
@@ -318,7 +319,7 @@ func _check_save() -> void:
 		"TC7: mua nâng cấp giữ nguyên checkpoint")
 	var path: String = SaveManager.get_slot_path(1)
 	var interrupted: Error = DirAccess.rename_absolute(path, path + ".bak")
-	_check(interrupted == OK and SaveManager.has_save() and SaveManager.load_game() and _balance() == jade,
+	_check(interrupted == OK and SaveManager.has_save() and SaveManager.load_game() and _balance() == jade + 99,
 		"TC7: đọc lại giao dịch khi chỉ còn bản dự phòng")
 	var legacy: PlayerProgress = SaveManager.from_dict({"version": 6, "soul_jade": 70})
 	GameState.replace_progress(legacy)

@@ -98,7 +98,7 @@ func _play_open() -> void:
 
 func _input(event: InputEvent) -> void:
 	if Time.get_ticks_msec()-_opened_at < 220 or event.is_echo(): return
-	if event.is_action_pressed("interact") or (allow_cancel and event.is_action_pressed("ui_cancel")):
+	if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or (allow_cancel and event.is_action_pressed("ui_cancel")):
 		close(); get_viewport().set_input_as_handled()
 
 func close() -> void:

@@ -71,6 +71,9 @@ func show_panel() -> void:
 	_clock = 0.0
 	_mode = 1
 	_panel.play(_ability, _key_text(_ability), _key_icon(_ability))
+	# Chơi cảm ứng thì chạm để đóng, không có phím để chỉ
+	var hint_key: String = "" if TouchControls.is_touch_mode() or data.confirm_actions.is_empty() else _action_key(data.confirm_actions[0])
+	_panel.set_continue_key(hint_key)
 	set_process(true)
 	_play_panel_fx()
 ## UI test và nút xác nhận cùng dùng một đường đóng. Bấm khi bảng đang diễn = hiện hết ngay, bấm lần nữa mới đóng.
@@ -95,7 +98,9 @@ func request_close() -> void:
 ## Chỉ chặn input trong lượt modal, không thay InputMap.
 func _input(event: InputEvent) -> void:
 	if _mode == 1:
-		var confirm: bool = event.is_action_pressed(data.confirm_action) and not event.is_echo()
+		var confirm: bool = false
+		for action: StringName in data.confirm_actions:
+			confirm = confirm or (event.is_action_pressed(action) and not event.is_echo())
 		if event is InputEventMouseButton:
 			var mouse: InputEventMouseButton = event as InputEventMouseButton
 			confirm = confirm or (mouse.pressed and mouse.button_index == data.confirm_mouse_button)
@@ -160,7 +165,8 @@ func _play_panel_fx() -> void:
 ## Tên phím lấy từ binding thật; kỹ năng thụ động không tự bịa một nút bấm.
 func _key_text(ability: AbilityData) -> String:
 	if not ability is SkillData: return ""
-	var action: StringName = (ability as SkillData).input_action
+	return _action_key((ability as SkillData).input_action)
+func _action_key(action: StringName) -> String:
 	if not InputMap.has_action(action): return ""
 	var events: Array[InputEvent] = InputMap.action_get_events(action)
 	if events.is_empty(): return ""
