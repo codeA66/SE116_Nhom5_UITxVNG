@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modes/two_foxes/arena/part_2/pieces/cake/cake_table.gd" id="e1"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/wood.tres" id="e2"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/accent/post.tres" id="e3"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/accent/gold.tres" id="e4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/portals_shrines/checkpoint_activate.ogg" id="e5"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("e2")
+top_radius = 1.1
+bottom_radius = 1.1
+height = 0.16
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e3")
+top_radius = 0.2
+bottom_radius = 0.42
+height = 0.8
+radial_segments = 12
+rings = 1
+
+[sub_resource type="TorusMesh" id="s3"]
+material = ExtResource("e4")
+inner_radius = 1.4
+outer_radius = 1.65
+rings = 28
+ring_segments = 6
+
+[node name="CakeTable" type="Node3D"]
+script = ExtResource("e1")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.85, 0)
+mesh = SubResource("s1")
+
+[node name="Leg" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.4, 0)
+mesh = SubResource("s2")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("s3")
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("e5")
+volume_db = 0
+bus = &"SFX"

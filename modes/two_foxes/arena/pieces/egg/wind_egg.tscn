@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modes/two_foxes/arena/pieces/egg/wind_egg.gd" id="e1"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/accent/egg.tres" id="e2"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/accent/gold.tres" id="e3"]
+[ext_resource type="Script" path="res://modes/two_foxes/rope/rope_target.gd" id="e4"]
+[ext_resource type="Script" path="res://components/elements/wind/wind_receiver/wind_receiver_component.gd" id="e5"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/bow/foxy_bow_draw.ogg" id="e6"]
+
+[sub_resource type="SphereShape3D" id="s1"]
+radius = 0.95
+
+[sub_resource type="SphereMesh" id="s2"]
+material = ExtResource("e2")
+radius = 0.92
+height = 1.84
+radial_segments = 14
+rings = 8
+
+[sub_resource type="TorusMesh" id="s3"]
+material = ExtResource("e3")
+inner_radius = 0.84
+outer_radius = 1.0
+rings = 20
+ring_segments = 4
+
+[sub_resource type="SphereShape3D" id="s4"]
+radius = 0.95
+
+[node name="WindEgg" type="CharacterBody3D"]
+collision_layer = 1
+collision_mask = 1
+floor_snap_length = 0.3
+script = ExtResource("e1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("s1")
+
+[node name="Ball" type="Node3D" parent="."]
+position = Vector3(0, 0.95, 0)
+
+[node name="Shell" type="MeshInstance3D" parent="Ball"]
+mesh = SubResource("s2")
+
+[node name="BandA" type="MeshInstance3D" parent="Ball"]
+mesh = SubResource("s3")
+
+[node name="BandB" type="MeshInstance3D" parent="Ball"]
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("s3")
+
+[node name="RopeTarget" type="Node3D" parent="."]
+script = ExtResource("e4")
+radius = 0.95
+
+[node name="WindReceiverComponent" type="Area3D" parent="."]
+collision_layer = 128
+collision_mask = 64
+script = ExtResource("e5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WindReceiverComponent"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("s4")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("e6")
+unit_size = 26.0
+bus = &"SFX"

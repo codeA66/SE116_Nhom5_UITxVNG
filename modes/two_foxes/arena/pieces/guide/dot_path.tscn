@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modes/two_foxes/arena/pieces/guide/dot_path.gd" id="e1"]
+
+[sub_resource type="StandardMaterial3D" id="s1"]
+shading_mode = 0
+albedo_color = Color(0.96, 0.36, 0.08, 1)
+
+[sub_resource type="SphereMesh" id="s2"]
+material = SubResource("s1")
+radius = 0.17
+height = 0.34
+radial_segments = 8
+rings = 4
+
+[sub_resource type="MultiMesh" id="s3"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("s2")
+
+[node name="DotPath" type="MultiMeshInstance3D"]
+cast_shadow = 0
+multimesh = SubResource("s3")
+script = ExtResource("e1")

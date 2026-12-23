@@ -1,0 +1,150 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/rim.tres" id="e1"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/floor.tres" id="e2"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/side.tres" id="e3"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/critter/beetle_pack.gd" id="e4"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/critter/shell_beetle.tscn" id="e5"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/pieces/triggers/rising_bridge.gd" id="e6"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/wood.tres" id="e7"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/portals_shrines/gate_stone_open.ogg" id="e8"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/course/course_section.gd" id="e9"]
+
+[sub_resource type="CylinderShape3D" id="s1"]
+radius = 10.2
+height = 5
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e1")
+top_radius = 10.2
+bottom_radius = 10.2
+height = 0.4
+radial_segments = 40
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = ExtResource("e2")
+top_radius = 9.75
+bottom_radius = 9.75
+height = 0.4
+radial_segments = 40
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s4"]
+material = ExtResource("e3")
+top_radius = 9.9
+bottom_radius = 7.920000000000001
+height = 4.5
+radial_segments = 40
+rings = 1
+
+[sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(3.2, 1, 6)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = ExtResource("e1")
+size = Vector3(3.2, 0.4, 6)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = ExtResource("e7")
+size = Vector3(2.5, 0.4, 5.3)
+
+[sub_resource type="BoxMesh" id="s8"]
+material = ExtResource("e3")
+size = Vector3(2.8, 0.5, 5.6)
+
+[sub_resource type="BoxShape3D" id="s9"]
+size = Vector3(8, 2, 3)
+
+[node name="BeetleRing" type="Node3D" node_paths=PackedStringArray("spawn_a", "spawn_b", "entry")]
+script = ExtResource("e9")
+title = "Sân Bọ Khiên"
+spawn_a = NodePath("SpawnA")
+spawn_b = NodePath("SpawnB")
+entry = NodePath("Entry")
+
+[node name="Ring" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, -10.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ring"]
+position = Vector3(0, -2.5, 0)
+shape = SubResource("s1")
+
+[node name="Rim" type="MeshInstance3D" parent="Ring"]
+position = Vector3(0, -0.2, 0)
+mesh = SubResource("s2")
+
+[node name="Floor" type="MeshInstance3D" parent="Ring"]
+position = Vector3(0, -0.16, 0)
+mesh = SubResource("s3")
+
+[node name="Side" type="MeshInstance3D" parent="Ring"]
+position = Vector3(0, -2.65, 0)
+mesh = SubResource("s4")
+
+[node name="BeetlePack" type="Node3D" parent="."]
+script = ExtResource("e4")
+
+[node name="Beetle1" parent="BeetlePack" instance=ExtResource("e5")]
+position = Vector3(-3, 0.05, -9.5)
+
+[node name="Beetle2" parent="BeetlePack" instance=ExtResource("e5")]
+position = Vector3(3.2, 0.05, -10)
+
+[node name="Beetle3" parent="BeetlePack" instance=ExtResource("e5")]
+position = Vector3(-5.2, 0.05, -14.5)
+
+[node name="Beetle4" parent="BeetlePack" instance=ExtResource("e5")]
+position = Vector3(5.4, 0.05, -14.8)
+
+[node name="Beetle5" parent="BeetlePack" instance=ExtResource("e5")]
+position = Vector3(0, 0.05, -15.5)
+
+[node name="Beetle6" parent="BeetlePack" instance=ExtResource("e5")]
+position = Vector3(0, 0.05, -18)
+
+[node name="RisingBridge1" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("trigger")]
+position = Vector3(0, 0, -23.4)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+script = ExtResource("e6")
+trigger = NodePath("../BeetlePack")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RisingBridge1"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("s5")
+
+[node name="Rim" type="MeshInstance3D" parent="RisingBridge1"]
+position = Vector3(0, -0.2, 0)
+mesh = SubResource("s6")
+
+[node name="Floor" type="MeshInstance3D" parent="RisingBridge1"]
+position = Vector3(0, -0.16, 0)
+mesh = SubResource("s7")
+
+[node name="Side" type="MeshInstance3D" parent="RisingBridge1"]
+position = Vector3(0, -0.65, 0)
+mesh = SubResource("s8")
+
+[node name="Sound" type="AudioStreamPlayer" parent="RisingBridge1"]
+stream = ExtResource("e8")
+volume_db = -4
+bus = &"SFX"
+
+[node name="SpawnA" type="Marker3D" parent="."]
+position = Vector3(-1.3, 0.05, -2.2)
+
+[node name="SpawnB" type="Marker3D" parent="."]
+position = Vector3(1.3, 0.05, -2.2)
+
+[node name="Entry" type="Area3D" parent="."]
+position = Vector3(0, 1, -2.5)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Entry"]
+shape = SubResource("s9")

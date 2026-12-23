@@ -1,0 +1,99 @@
+class_name TwoFoxesHud
+extends CanvasLayer
+## Chữ trên màn hình: tên phòng, phím của từng người, đồng hồ và bảng tổng kết.
+
+@export var cues: Array[FoxCue] = []
+@export var fall_lines: PackedStringArray = [
+	"Tại ai?", "Hai đứa rơi rồi!", "Ghì đi chứ!", "Lại nào!", "Chưa đổ lỗi vội!",
+]
+@export var results_lock_time: float = 1.5
+
+var _tween: Tween
+## Nguồn điều khiển của từng người, theo thứ tự góc màn hình
+var _seats: Array[FoxInput] = []
+
+@onready var _title: Label = %Title
+@onready var _clock: Label = %Clock
+@onready var _shout: Label = %Shout
+@onready var _keys: Array[RichTextLabel] = [%KeysA, %KeysB]
+@onready var _results: Control = %Results
+@onready var _result_text: RichTextLabel = %ResultText
+@onready var _again: Button = %Again
+
+
+func _ready() -> void:
+	_results.visible = false
+	_shout.modulate.a = 0.0
+	_again.pressed.connect(_restart)
+
+
+func bind(foxes: Array[TwoFox], link: RopeLink) -> void:
+	for i in foxes.size():
+		cues[i].bind(foxes[i], link)
+		_seats.append(foxes[i].input)
+	show_keys(foxes)
+
+
+## Mỗi góc là một người chơi, ghi con cáo người đó đang điều khiển. Gọi lại khi hai người đổi cáo
+func show_keys(foxes: Array[TwoFox]) -> void:
+	for fox: TwoFox in foxes:
+		var seat := _seats.find(fox.input)
+		var skill := tr("Chém") if fox.skill_state == &"Strike" else tr("Hất gió")
+		_keys[seat].text = "[color=#%s]%s[/color]   [b]%s[/b] %s   [b]%s[/b] %s   [b]%s[/b] %s" % [
+			fox.accent.to_html(false), fox.display_name,
+			fox.input.get_key_label(FoxInput.Command.BRACE), tr("Ghì (giữ)"),
+			fox.input.get_key_label(FoxInput.Command.SKILL), skill,
+			fox.input.get_key_label(FoxInput.Command.ROLL), tr("Lăn"),
+		]
+
+
+func show_section(section: CourseSection, number: int, total: int) -> void:
+	_title.text = "%d/%d  %s" % [number, total, tr(section.title)]
+
+
+func set_progress(elapsed: float, falls: int) -> void:
+	_clock.text = "%02d:%02d    %s %d" % [int(elapsed) / 60, int(elapsed) % 60, tr("Rơi"), falls]
+
+
+func show_fall() -> void:
+	_shout.text = tr(fall_lines[randi() % fall_lines.size()])
+	if _tween:
+		_tween.kill()
+	_shout.modulate.a = 1.0
+	_shout.scale = Vector2.ONE * 1.25
+	_tween = create_tween()
+	_tween.tween_property(_shout, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween.tween_interval(0.7)
+	_tween.tween_property(_shout, "modulate:a", 0.0, 0.3)
+
+
+func show_results(stats: CourseStats, foxes: Array[TwoFox]) -> void:
+	var lines := PackedStringArray()
+	lines.append("%s  [b]%02d:%02d[/b]" % [tr("Thời gian"), int(stats.elapsed) / 60, int(stats.elapsed) % 60])
+	lines.append("%s  [b]%d[/b]" % [tr("Cả hai cùng rơi"), stats.team_falls])
+	lines.append("")
+	_append_award(lines, stats.leader(stats.hangs), stats.hangs, tr("Chuyên gia rớt hố"))
+	_append_award(lines, stats.leader(stats.rescues), stats.rescues, tr("Người kéo dây"))
+	_append_award(lines, stats.leader(stats.friendly_gusts), stats.friendly_gusts, tr("Thổi nhầm bạn mình"))
+	for award: String in stats.tallies:
+		var book: Dictionary[TwoFox, int] = stats.tallies[award]
+		_append_award(lines, stats.leader(book), book, award)
+	if stats.team_falls == 0:
+		lines.append(tr("Danh hiệu chung: Không rời nửa bước"))
+	_result_text.text = "\n".join(lines)
+	_results.visible = true
+	# Đang giữ phím ghì mà bảng hiện ra thì nút bị bấm luôn: chờ một nhịp mới nhận
+	_again.disabled = true
+	await get_tree().create_timer(results_lock_time).timeout
+	_again.disabled = false
+	_again.grab_focus()
+
+
+func _append_award(lines: PackedStringArray, fox: TwoFox, book: Dictionary[TwoFox, int], award: String) -> void:
+	if fox == null:
+		return
+	lines.append("%s: [color=#%s]%s[/color] (%d)" % [award, fox.accent.to_html(false), fox.display_name, book[fox]])
+
+
+func _restart() -> void:
+	get_tree().reload_current_scene()

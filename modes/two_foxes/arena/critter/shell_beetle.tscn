@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/_base/character.tscn" id="e1"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/critter/shell_beetle.gd" id="e2"]
+[ext_resource type="Resource" path="res://modes/two_foxes/arena/critter/data/shell_beetle_data.tres" id="e3"]
+[ext_resource type="Resource" path="res://modes/two_foxes/arena/critter/data/shell_beetle_movement.tres" id="e4"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/burrow_beetle/burrow_beetle.glb" id="e5"]
+[ext_resource type="Script" path="res://modes/two_foxes/rope/rope_target.gd" id="e6"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/critter/states/beetle_sleep.gd" id="e7"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/critter/states/beetle_chase.gd" id="e8"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/critter/states/beetle_windup.gd" id="e9"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/critter/states/beetle_charge.gd" id="e10"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/critter/states/beetle_flipped.gd" id="e11"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/critter/states/beetle_dead.gd" id="e12"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/shard_impact.ogg" id="e13"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_error_locked.ogg" id="e14"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/movement/foxy_dash.ogg" id="e15"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/monkey_chieftain/skills/boulder_impact.ogg" id="e16"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/wildlife/enemy_death_poof.ogg" id="e17"]
+[ext_resource type="Script" path="res://modes/two_foxes/fox/visual/fox_sfx.gd" id="e18"]
+
+[sub_resource type="CapsuleShape3D" id="s1"]
+radius = 0.6
+height = 1.24
+
+[sub_resource type="StandardMaterial3D" id="s2"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.22, 0.14, 0.42)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = SubResource("s2")
+size = Vector3(1.1, 0.02, 5.8)
+
+[sub_resource type="SphereShape3D" id="s4"]
+radius = 0.95
+
+[sub_resource type="AudioStreamRandomizer" id="s5"]
+random_pitch = 1.08
+random_volume_offset_db = 0.0
+streams_count = 1
+stream_0/stream = ExtResource("e13")
+
+[sub_resource type="AudioStreamRandomizer" id="s6"]
+random_pitch = 1.08
+random_volume_offset_db = 0.0
+streams_count = 1
+stream_0/stream = ExtResource("e14")
+
+[sub_resource type="AudioStreamRandomizer" id="s7"]
+random_pitch = 1.08
+random_volume_offset_db = 0.0
+streams_count = 1
+stream_0/stream = ExtResource("e15")
+
+[sub_resource type="AudioStreamRandomizer" id="s8"]
+random_pitch = 1.08
+random_volume_offset_db = 0.0
+streams_count = 1
+stream_0/stream = ExtResource("e16")
+
+[sub_resource type="AudioStreamRandomizer" id="s9"]
+random_pitch = 1.08
+random_volume_offset_db = 0.0
+streams_count = 1
+stream_0/stream = ExtResource("e17")
+
+[sub_resource type="AudioStreamRandomizer" id="s10"]
+random_pitch = 1.08
+random_volume_offset_db = 0.0
+streams_count = 1
+stream_0/stream = ExtResource("e17")
+
+[node name="ShellBeetle" instance=ExtResource("e1")]
+collision_layer = 4
+collision_mask = 261
+script = ExtResource("e2")
+data = ExtResource("e3")
+movement = ExtResource("e4")
+
+[node name="CollisionShape3D" parent="."]
+position = Vector3(0, 0.62, 0)
+shape = SubResource("s1")
+
+[node name="Beetle" parent="Model/Visual" instance=ExtResource("e5")]
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="Telegraph" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 0.09, 3.1)
+visible = false
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="HealthComponent" parent="."]
+max_health = 100
+
+[node name="HurtboxComponent" parent="."]
+collision_layer = 4
+
+[node name="CollisionShape3D" parent="HurtboxComponent"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("s4")
+
+[node name="WindReceiverComponent" parent="."]
+wind_multiplier = 0.25
+
+[node name="RopeTarget" type="Node3D" parent="."]
+script = ExtResource("e6")
+radius = 0.7
+
+[node name="StateMachine" parent="." node_paths=PackedStringArray("initial_state")]
+initial_state = NodePath("Sleep")
+
+[node name="Sleep" type="Node" parent="StateMachine"]
+script = ExtResource("e7")
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("e8")
+
+[node name="Windup" type="Node" parent="StateMachine"]
+script = ExtResource("e9")
+
+[node name="Charge" type="Node" parent="StateMachine"]
+script = ExtResource("e10")
+
+[node name="Flipped" type="Node" parent="StateMachine"]
+script = ExtResource("e11")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("e12")
+
+[node name="Sfx" type="Node" parent="."]
+script = ExtResource("e18")
+sounds = Dictionary[StringName, AudioStreamRandomizer]({
+&"clank": SubResource("s5"),
+&"windup": SubResource("s6"),
+&"charge": SubResource("s7"),
+&"flip": SubResource("s8"),
+&"die": SubResource("s9"),
+&"fall": SubResource("s10")
+})

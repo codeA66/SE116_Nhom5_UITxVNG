@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MovementStats" format=3]
+
+[ext_resource type="Script" path="res://entities/_base/movement_stats.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+max_speed = 3.0
+ground_accel = 18.0
+ground_decel = 26.0
+turn_accel = 24.0
+rotation_speed = 7.0

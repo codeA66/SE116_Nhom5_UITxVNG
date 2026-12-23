@@ -1,0 +1,198 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/theme/ink/ink_theme.tres" id="e1"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/hud/two_foxes_hud.gd" id="e2"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/hud/fox_cue.gd" id="e3"]
+[ext_resource type="FontFile" path="res://assets/ui/theme/ink/font/Lora.ttf" id="e4"]
+
+
+
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("cues")]
+script = ExtResource("e2")
+cues = [NodePath("CueA"), NodePath("CueB")]
+
+[node name="CueA" type="Label3D" parent="."]
+script = ExtResource("e3")
+billboard = 1
+no_depth_test = true
+fixed_size = false
+pixel_size = 0.012
+font_size = 72
+outline_size = 22
+render_priority = 10
+outline_render_priority = 9
+font = ExtResource("e4")
+
+[node name="CueB" type="Label3D" parent="."]
+script = ExtResource("e3")
+billboard = 1
+no_depth_test = true
+fixed_size = false
+pixel_size = 0.012
+font_size = 72
+outline_size = 22
+render_priority = 10
+outline_render_priority = 9
+font = ExtResource("e4")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("e1")
+
+[node name="Title" type="Label" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 0
+offset_left = 28
+offset_top = 18
+offset_right = 600
+offset_bottom = 60
+mouse_filter = 2
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.1, 0.85)
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 0
+
+[node name="Clock" type="Label" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 0
+offset_left = -360
+offset_top = 18
+offset_right = -28
+offset_bottom = 60
+mouse_filter = 2
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.1, 0.85)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 2
+
+[node name="Shout" type="Label" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300
+offset_top = -60
+offset_right = 300
+offset_bottom = 30
+mouse_filter = 2
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.1, 0.85)
+theme_override_font_sizes/font_size = 52
+horizontal_alignment = 1
+pivot_offset = Vector2(300, 45)
+
+[node name="KeysA" type="RichTextLabel" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0
+anchor_top = 1
+anchor_right = 0
+anchor_bottom = 1
+offset_left = 28
+offset_top = -50
+offset_right = 640
+offset_bottom = -14
+mouse_filter = 2
+bbcode_enabled = true
+scroll_active = false
+horizontal_alignment = 0
+theme_override_font_sizes/normal_font_size = 19
+theme_override_font_sizes/bold_font_size = 21
+theme_override_constants/outline_size = 7
+theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.1, 0.85)
+
+[node name="KeysB" type="RichTextLabel" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -640
+offset_top = -50
+offset_right = -28
+offset_bottom = -14
+mouse_filter = 2
+bbcode_enabled = true
+scroll_active = false
+horizontal_alignment = 2
+theme_override_font_sizes/normal_font_size = 19
+theme_override_font_sizes/bold_font_size = 21
+theme_override_constants/outline_size = 7
+theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.1, 0.85)
+
+[node name="Results" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 0
+offset_top = 0
+offset_right = 0
+offset_bottom = 0
+mouse_filter = 2
+color = Color(0.04, 0.06, 0.09, 0.82)
+
+[node name="ResultTitle" type="Label" parent="Root/Results"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300
+offset_top = -320
+offset_right = 300
+offset_bottom = -250
+mouse_filter = 2
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.1, 0.85)
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+text = "Tới nơi rồi!"
+
+[node name="ResultText" type="RichTextLabel" parent="Root/Results"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300
+offset_top = -235
+offset_right = 300
+offset_bottom = 240
+mouse_filter = 2
+bbcode_enabled = true
+scroll_active = false
+horizontal_alignment = 1
+theme_override_font_sizes/normal_font_size = 26
+theme_override_font_sizes/bold_font_size = 30
+
+[node name="Again" type="Button" parent="Root/Results"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120
+offset_top = 252
+offset_right = 120
+offset_bottom = 302
+text = "Chơi lại"

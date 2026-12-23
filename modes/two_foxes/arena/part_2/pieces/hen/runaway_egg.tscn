@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modes/two_foxes/arena/part_2/pieces/hen/runaway_egg.gd" id="e1"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/accent/egg.tres" id="e2"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/accent/post.tres" id="e3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/movement/foxy_land_soft.ogg" id="e4"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/pieces/guide/key_cue.tscn" id="e5"]
+
+[sub_resource type="SphereMesh" id="s1"]
+material = ExtResource("e2")
+radius = 0.42
+height = 0.84
+radial_segments = 14
+rings = 8
+
+[sub_resource type="TorusMesh" id="s2"]
+material = ExtResource("e3")
+inner_radius = 0.38
+outer_radius = 0.47
+rings = 20
+ring_segments = 6
+
+[node name="RunawayEgg" type="Node3D"]
+script = ExtResource("e1")
+
+[node name="Shell" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.5, 0)
+scale = Vector3(1, 1.28, 1)
+mesh = SubResource("s1")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.45, 0)
+mesh = SubResource("s2")
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("e4")
+volume_db = 2
+bus = &"SFX"
+
+[node name="KeyCue" parent="." instance=ExtResource("e5")]
+position = Vector3(0, 0, 0)

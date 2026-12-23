@@ -1,0 +1,179 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/rim.tres" id="e1"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/floor.tres" id="e2"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/side.tres" id="e3"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/part_2/pieces/throw/throw_ring.tscn" id="e4"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/accent/straw.tres" id="e5"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/course/course_section.gd" id="e6"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(10, 5, 5)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e1")
+size = Vector3(10, 0.4, 5)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e2")
+size = Vector3(9.3, 0.4, 4.3)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("e3")
+size = Vector3(9.6, 4.5, 4.6)
+
+[sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(16, 5, 16)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = ExtResource("e1")
+size = Vector3(16, 0.4, 16)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = ExtResource("e2")
+size = Vector3(15.3, 0.4, 15.3)
+
+[sub_resource type="BoxMesh" id="s8"]
+material = ExtResource("e3")
+size = Vector3(15.6, 4.5, 15.6)
+
+[sub_resource type="BoxShape3D" id="s9"]
+size = Vector3(16, 5, 13)
+
+[sub_resource type="BoxMesh" id="s10"]
+material = ExtResource("e1")
+size = Vector3(16, 0.4, 13)
+
+[sub_resource type="BoxMesh" id="s11"]
+material = ExtResource("e2")
+size = Vector3(15.3, 0.4, 12.3)
+
+[sub_resource type="BoxMesh" id="s12"]
+material = ExtResource("e3")
+size = Vector3(15.6, 4.5, 12.6)
+
+[sub_resource type="CylinderMesh" id="s13"]
+material = ExtResource("e5")
+top_radius = 3.6
+bottom_radius = 4
+height = 0.12
+radial_segments = 28
+rings = 1
+
+[sub_resource type="SphereMesh" id="s14"]
+material = ExtResource("e5")
+radius = 1.2
+height = 2.4
+radial_segments = 14
+rings = 8
+
+[sub_resource type="SphereMesh" id="s15"]
+material = ExtResource("e5")
+radius = 1.2
+height = 2.4
+radial_segments = 14
+rings = 8
+
+[sub_resource type="SphereMesh" id="s16"]
+material = ExtResource("e5")
+radius = 1.2
+height = 2.4
+radial_segments = 14
+rings = 8
+
+[node name="HumanHammer" type="Node3D" node_paths=PackedStringArray("spawn_a", "spawn_b")]
+script = ExtResource("e6")
+title = "Búa tạ người"
+spawn_a = NodePath("SpawnA")
+spawn_b = NodePath("SpawnB")
+
+[node name="Isle1" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, 0.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Isle1"]
+position = Vector3(0, -2.5, 0)
+shape = SubResource("s1")
+
+[node name="Rim" type="MeshInstance3D" parent="Isle1"]
+position = Vector3(0, -0.2, 0)
+mesh = SubResource("s2")
+
+[node name="Floor" type="MeshInstance3D" parent="Isle1"]
+position = Vector3(0, -0.16, 0)
+mesh = SubResource("s3")
+
+[node name="Side" type="MeshInstance3D" parent="Isle1"]
+position = Vector3(0, -2.65, 0)
+mesh = SubResource("s4")
+
+[node name="Isle2" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, -10)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Isle2"]
+position = Vector3(0, -2.5, 0)
+shape = SubResource("s5")
+
+[node name="Rim" type="MeshInstance3D" parent="Isle2"]
+position = Vector3(0, -0.2, 0)
+mesh = SubResource("s6")
+
+[node name="Floor" type="MeshInstance3D" parent="Isle2"]
+position = Vector3(0, -0.16, 0)
+mesh = SubResource("s7")
+
+[node name="Side" type="MeshInstance3D" parent="Isle2"]
+position = Vector3(0, -2.65, 0)
+mesh = SubResource("s8")
+
+[node name="ThrowRing" parent="." instance=ExtResource("e4")]
+position = Vector3(0, 0, -12)
+
+[node name="Isle3" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, -31.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Isle3"]
+position = Vector3(0, -2.5, 0)
+shape = SubResource("s9")
+
+[node name="Rim" type="MeshInstance3D" parent="Isle3"]
+position = Vector3(0, -0.2, 0)
+mesh = SubResource("s10")
+
+[node name="Floor" type="MeshInstance3D" parent="Isle3"]
+position = Vector3(0, -0.16, 0)
+mesh = SubResource("s11")
+
+[node name="Side" type="MeshInstance3D" parent="Isle3"]
+position = Vector3(0, -2.65, 0)
+mesh = SubResource("s12")
+
+[node name="StrawPad" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.08, -29.6)
+mesh = SubResource("s13")
+
+[node name="Haystack1" type="MeshInstance3D" parent="."]
+position = Vector3(-5.4, 0.1, -34.5)
+scale = Vector3(1.2, 0.9, 1)
+mesh = SubResource("s14")
+
+[node name="Haystack2" type="MeshInstance3D" parent="."]
+position = Vector3(5.6, 0.1, -33.4)
+scale = Vector3(1.2, 0.9, 1)
+mesh = SubResource("s15")
+
+[node name="Haystack3" type="MeshInstance3D" parent="."]
+position = Vector3(4.3, 0.1, -36)
+scale = Vector3(1.2, 0.9, 1)
+mesh = SubResource("s16")
+
+[node name="SpawnA" type="Marker3D" parent="."]
+position = Vector3(-1.5, 0.05, 1)
+
+[node name="SpawnB" type="Marker3D" parent="."]
+position = Vector3(1.5, 0.05, 1)
