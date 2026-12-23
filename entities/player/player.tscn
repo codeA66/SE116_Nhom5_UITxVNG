@@ -290,6 +290,12 @@ menu = NodePath("../InventoryMenu")
 layers = [NodePath("../../HUD")]
 root_layer_names = PackedStringArray("AreaTitle")
 
+[node name="PauseHudHider" type="Node" parent="MenuLayer" node_paths=PackedStringArray("layers")]
+script = ExtResource("menu_hud_hider")
+root_menu_name = &"PauseMenu"
+layers = [NodePath("../../HUD")]
+root_layer_names = PackedStringArray("AreaTitle")
+
 [node name="CameraRig" type="Node3D" parent="." unique_id=1233256162]
 script = ExtResource("6_camrig")
 follow_speed = 5.5

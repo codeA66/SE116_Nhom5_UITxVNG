@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/menus/main/widgets/profile_slot.gd" id="1_slot"]
 [ext_resource type="Script" path="res://ui/theme/ink/ink_button.gd" id="2_item"]
+[ext_resource type="Resource" path="res://resources/ui/skins/ink_night.tres" id="4_night"]
 [ext_resource type="Script" path="res://ui/menus/main/widgets/element_pips.gd" id="3_pips"]
 
 [node name="ProfileSlot" type="HBoxContainer"]
@@ -14,6 +15,22 @@ custom_minimum_size = Vector2(620, 78)
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("2_item")
+skin = ExtResource("4_night")
+modal = true
+
+[node name="Art" type="Control" parent="Main"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -340.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="Row" type="HBoxContainer" parent="Main"]
 layout_mode = 1
@@ -67,3 +84,5 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Xóa"
 script = ExtResource("2_item")
+skin = ExtResource("4_night")
+modal = true

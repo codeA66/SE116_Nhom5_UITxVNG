@@ -8,10 +8,12 @@
 
 [resource]
 script = ExtResource("1_zone")
+menu_art_path = "res://assets/ui/loading/fire_route.webp"
 color = Color(1, 0.45, 0.15, 1)
 scene_path = "res://levels/zone_2_fire/tier_1/tier_1.tscn"
 cleared_flag = &"zone_2_fire.t3.pyralon_defeated"
 gate_style = ExtResource("2_gate_style")
+extra_scene_paths = PackedStringArray("res://levels/zone_2_fire/tier_2/tier_2.tscn", "res://levels/zone_2_fire/level_3/rooms/tier_3/tier_3_walkthrough.tscn")
 arrival_weapons = Array[ExtResource("3_weapon_script")]([ExtResource("4_fire_sword")])
 id = &"fire"
 display_name = "Khu Lửa"

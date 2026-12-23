@@ -38,7 +38,7 @@ var _stroke: Tween
 func _ready() -> void:
 	if panel_style == null:
 		panel_style = SettingsPanelStyle.new()
-	theme = panel_style.skin.panel_theme(false)
+	theme = panel_style.skin.panel_theme(panel_style.skin.use_dark_modal)
 	_choices.add_theme_constant_override(&"separation", panel_style.tab_gap)
 	_brush.texture = panel_style.skin.underline
 	_brush.modulate = panel_style.accent

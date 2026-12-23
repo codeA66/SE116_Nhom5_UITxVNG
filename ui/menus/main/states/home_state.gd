@@ -4,7 +4,10 @@ extends MenuState
 
 func enter(previous: StringName) -> void:
 	menu.logo.set_layout(MenuLogo.Layout.HOME, menu.data.logo_move_time)
-	menu.home_screen.set_can_continue(SaveManager.get_continue_slot() > 0)
+	var slot: int = SaveManager.get_continue_slot()
+	menu.home_screen.set_can_continue(slot > 0)
+	menu.home_screen.set_continue_info(_describe(SaveManager.peek_slot(slot)) if slot > 0 else "")
+	menu.home_screen.set_team(menu.data.team_text)
 	var focus: Control = menu.home_screen.get_settings_button() if previous == SETTINGS else null
 	menu.home_screen.show_screen(menu.data, focus)
 	_link(true)
@@ -19,6 +22,17 @@ func handle_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		menu.play_sfx(MainMenu.Sfx.BACK)
 		state_machine.transition_to(TITLE)
+
+
+## Dựng lại mỗi lần vào màn nên đổi ngôn ngữ ở Cài đặt xong quay ra là đúng chữ
+func _describe(progress: PlayerProgress) -> String:
+	if progress == null:
+		return ""
+	var text: String = tr(menu.registry.get_location_name(progress.checkpoint_zone))
+	var currency: CurrencyData = menu.data.shown_currency
+	if currency:
+		text += "  ·  %d %s" % [progress.currencies.get(currency.id, 0), tr(currency.display_name)]
+	return text
 
 
 func _link(on: bool) -> void:

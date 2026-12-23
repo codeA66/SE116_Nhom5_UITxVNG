@@ -174,7 +174,7 @@ func _uc2_not_enough() -> void:
 	await _open_question(_keeper_a)
 	_check(_state(_keeper_a) == &"Serve", "UC2: hết lời chào -> hỏi tiền (%s)" % _state(_keeper_a))
 	var question := _text(_keeper_a)
-	_check(question.contains("50") and question.contains("Soul Jade"), "UC2: câu hỏi ghi giá và loại tiền ('%s')" % question)
+	_check(question.contains("50") and question.contains("Ngọc Hồn"), "UC2: câu hỏi ghi giá và loại tiền ('%s')" % question)
 	await _shot("question")
 	await _press(&"interact")
 	await _physics(4)

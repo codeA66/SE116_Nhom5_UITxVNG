@@ -19,7 +19,8 @@ var _slots: Array[ProfileSlot] = []
 
 func _ready() -> void:
 	super._ready()
-	_header.add_theme_color_override(&"font_color", _paper.skin.ink)
+	_paper.skin = _paper.skin.quiet()
+	_header.add_theme_color_override(&"font_color", _paper.skin.pen_color(_paper.skin.use_dark_modal))
 	_dim.color = Color(_paper.skin.night, _paper.skin.dim_amount)
 	for i in SaveManager.SLOT_COUNT:
 		var slot := SLOT_SCENE.instantiate() as ProfileSlot

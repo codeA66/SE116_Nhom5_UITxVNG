@@ -6,6 +6,8 @@ extends Node
 
 ## Node có signal opened và closed (InventoryMenu...)
 @export var menu: Node
+## Menu là autoload (PauseMenu) nên không trỏ được từ scene: ghi tên để tìm ở gốc cây. Chỉ dùng khi menu để trống
+@export var root_menu_name: StringName
 ## Các lớp cần ẩn khi menu mở
 @export var layers: Array[CanvasLayer] = []
 ## Lớp nằm ngoài scene này (autoload ở gốc cây, ví dụ "AreaTitle"): tìm theo tên lúc menu mở
@@ -18,6 +20,8 @@ var _hidden: Array[CanvasLayer] = []
 func _ready() -> void:
 	set_process(false)
 	set_physics_process(false)
+	if menu == null and not root_menu_name.is_empty():
+		menu = get_tree().root.get_node_or_null(NodePath(root_menu_name))
 	if menu == null or not menu.has_signal(&"opened") or not menu.has_signal(&"closed"):
 		push_error("%s: menu phải có signal opened và closed" % get_path())
 		return

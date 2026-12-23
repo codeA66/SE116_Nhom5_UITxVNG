@@ -13,7 +13,8 @@ signal back_pressed
 
 func _ready() -> void:
 	super._ready()
-	theme = _paper.skin.panel_theme(false)
+	_paper.skin = _paper.skin.quiet()
+	theme = _paper.skin.panel_theme(_paper.skin.use_dark_modal)
 	_back.pressed.connect(back_pressed.emit)
 	default_focus = _back
 

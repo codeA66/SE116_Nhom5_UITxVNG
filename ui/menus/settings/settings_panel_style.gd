@@ -35,12 +35,13 @@ extends Resource
 
 var ink: Color:
 	get:
-		return skin.ink
+		return skin.pen_color(skin.use_dark_modal)
 var accent: Color:
 	get:
-		return skin.vermilion
+		return skin.accent_color(skin.use_dark_modal)
 
 var _tab_theme: Theme
+var _row_skin: UiSkin
 var _handle: ImageTexture
 var _rail: StyleBoxTexture
 var _filled: StyleBoxTexture
@@ -52,7 +53,7 @@ var _thumb_hot: StyleBoxFlat
 func tab_theme() -> Theme:
 	if _tab_theme:
 		return _tab_theme
-	_tab_theme = skin.panel_theme(false).duplicate(false) as Theme
+	_tab_theme = skin.panel_theme(skin.use_dark_modal).duplicate(false) as Theme
 	var empty: StyleBoxEmpty = StyleBoxEmpty.new()
 	var swipe: StyleBoxTexture = _stroke(skin.swipe, Color.WHITE * (1.0 + skin.press_brighten))
 	_tab_theme.set_stylebox(&"normal", &"Button", empty)
@@ -98,7 +99,11 @@ func apply_scrollbar(bar: VScrollBar) -> void:
 
 func make_value_button() -> InkButton:
 	var button: InkButton = InkButton.new()
-	button.skin = skin
+	if not _row_skin:
+		# Nút trong hàng nằm sát mép bảng, không đủ chỗ cho hai nét cọ hai bên
+		_row_skin = skin.without_marks()
+	button.skin = _row_skin
+	button.modal = true
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.custom_minimum_size.y = skin.option_min.y
 	button.add_theme_font_size_override(&"font_size", row_font)

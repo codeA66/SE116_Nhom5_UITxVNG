@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" path="res://ui/menus/settings/settings_panel_style.gd" id="1_style"]
 
-[ext_resource type="Resource" path="res://resources/ui/skins/ink.tres" id="skin"]
+[ext_resource type="Resource" path="res://resources/ui/skins/ink_night.tres" id="skin"]
 
 [resource]
 script = ExtResource("1_style")
 skin = ExtResource("skin")
+dim = Color(0.74, 0.71, 0.65, 1)
+track = Color(0.93, 0.9, 0.84, 0.35)
 tab_time = 0.26
 tab_travel = 32.0
 marker_size = Vector2(135, 10)

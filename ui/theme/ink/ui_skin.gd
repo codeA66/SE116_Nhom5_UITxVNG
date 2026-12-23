@@ -10,6 +10,8 @@ extends Resource
 @export var muted: Color = Color("9a978e")
 @export var vermilion: Color = Color("8f2a22")
 @export var selected: Color = Color.WHITE
+## Màu son dùng cho chữ và nét mảnh trên giấy tối (son gốc chìm vào nền)
+@export var night_accent: Color = Color("d4644c")
 @export_range(0.0, 1.0) var hover_opacity: float = 0.12
 @export_range(0.0, 1.0) var frame_opacity: float = 0.78
 @export_range(0.0, 1.0) var dim_amount: float = 0.62
@@ -86,10 +88,33 @@ var _buttons: Dictionary[bool, Theme] = {}
 var _papers: Dictionary[bool, StyleBoxTexture] = {}
 
 
+## Màu chữ và nét theo loại giấy
+func pen_color(dark: bool) -> Color:
+	return light if dark else ink
+
+
+func accent_color(dark: bool) -> Color:
+	return night_accent if dark else vermilion
+
+
+## Bản sao cho trang lớn nhiều chữ: tranh thủy mặc chìm hơn để chữ rõ
+func quiet(wash: float = 0.065) -> UiSkin:
+	var local: UiSkin = duplicate(false) as UiSkin
+	local.landscape_opacity = wash
+	return local
+
+
+## Bản sao cho nút sát mép hoặc sát nút khác: không vẽ hai nét cọ hai bên
+func without_marks() -> UiSkin:
+	var local: UiSkin = duplicate(false) as UiSkin
+	local.panel_mark = Vector2.ZERO
+	return local
+
+
 func panel_theme(dark: bool) -> Theme:
 	if _buttons.has(dark):
 		return _buttons[dark]
-	var pen: Color = light if dark else ink
+	var pen: Color = pen_color(dark)
 	var buttons: Theme = base_theme.duplicate(false) as Theme
 	_buttons[dark] = buttons
 	buttons.set_color(&"font_color", &"Label", pen)

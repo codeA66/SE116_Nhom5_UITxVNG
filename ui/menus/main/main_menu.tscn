@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://resources/ui/skins/ink_night.tres" id="ink_night"]
 [ext_resource type="Script" path="res://ui/menus/main/main_menu.gd" id="1_menu"]
 [ext_resource type="Resource" path="res://resources/ui/main_menu.tres" id="2_data"]
 [ext_resource type="Resource" path="res://resources/world/zones/zone_registry.tres" id="3_registry"]
@@ -183,6 +184,14 @@ text = "Tiếp tục"
 script = ExtResource("24_button")
 home_action = true
 
+[node name="ContinueInfo" type="Label" parent="UI/Root/HomeScreen/Items"]
+auto_translate_mode = 2
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 17
+text = ""
+horizontal_alignment = 1
+
 [node name="Start" type="Button" parent="UI/Root/HomeScreen/Items"]
 custom_minimum_size = Vector2(340, 54)
 layout_mode = 2
@@ -210,6 +219,22 @@ layout_mode = 2
 text = "Thoát"
 script = ExtResource("24_button")
 home_action = true
+
+[node name="Version" type="Label" parent="UI/Root/HomeScreen"]
+auto_translate_mode = 2
+modulate = Color(1, 1, 1, 0.6)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -40.0
+offset_right = 384.0
+offset_bottom = -16.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+text = ""
 
 [node name="ProfilesScreen" type="Control" parent="UI/Root"]
 theme = ExtResource("25_ink")
@@ -248,6 +273,8 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("23_paper")
 stamped = true
+skin = ExtResource("ink_night")
+modal = true
 
 [node name="Header" type="Label" parent="UI/Root/ProfilesScreen"]
 layout_mode = 1
@@ -277,6 +304,8 @@ grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("23_paper")
 kind = 1
+skin = ExtResource("ink_night")
+modal = true
 
 [node name="List" type="VBoxContainer" parent="UI/Root/ProfilesScreen"]
 layout_mode = 1
@@ -307,6 +336,8 @@ grow_vertical = 0
 theme_override_font_sizes/font_size = 24
 text = "Quay lại"
 script = ExtResource("24_button")
+skin = ExtResource("ink_night")
+modal = true
 
 [node name="SettingsScreen" type="Control" parent="UI/Root"]
 layout_mode = 1
@@ -344,6 +375,8 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("23_paper")
 stamped = true
+skin = ExtResource("ink_night")
+modal = true
 
 [node name="Header" type="Label" parent="UI/Root/SettingsScreen"]
 layout_mode = 1
@@ -377,6 +410,8 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("23_paper")
 kind = 1
+skin = ExtResource("ink_night")
+modal = true
 
 [node name="Panel" parent="UI/Root/SettingsScreen" instance=ExtResource("settings_panel")]
 layout_mode = 1
@@ -408,6 +443,8 @@ grow_vertical = 2
 theme_override_font_sizes/font_size = 23
 text = "Quay lại"
 script = ExtResource("24_button")
+skin = ExtResource("ink_night")
+modal = true
 
 [node name="ConfirmScreen" type="Control" parent="UI/Root"]
 theme = ExtResource("25_ink")
@@ -444,6 +481,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("23_paper")
 modal = true
+skin = ExtResource("ink_night")
 
 [node name="Seal" type="Control" parent="UI/Root/ConfirmScreen/Paper"]
 z_index = 1
@@ -459,6 +497,7 @@ grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("23_paper")
 kind = 3
+skin = ExtResource("ink_night")
 
 [node name="Box" type="VBoxContainer" parent="UI/Root/ConfirmScreen"]
 layout_mode = 1
@@ -490,6 +529,7 @@ mouse_filter = 2
 script = ExtResource("23_paper")
 kind = 1
 modal = true
+skin = ExtResource("ink_night")
 
 [node name="Warning" type="Label" parent="UI/Root/ConfirmScreen/Box"]
 layout_mode = 2
@@ -511,6 +551,7 @@ theme_override_font_sizes/font_size = 26
 text = "Không"
 script = ExtResource("24_button")
 modal = true
+skin = ExtResource("ink_night")
 
 [node name="Yes" type="Button" parent="UI/Root/ConfirmScreen/Box/Buttons"]
 custom_minimum_size = Vector2(180, 52)
@@ -520,6 +561,7 @@ theme_override_font_sizes/font_size = 26
 text = "Xóa"
 script = ExtResource("24_button")
 modal = true
+skin = ExtResource("ink_night")
 
 [node name="DifficultyScreen" type="Control" parent="UI/Root"]
 theme = ExtResource("25_ink")
@@ -556,6 +598,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("23_paper")
 modal = true
+skin = ExtResource("ink_night")
 
 [node name="Box" type="VBoxContainer" parent="UI/Root/DifficultyScreen"]
 layout_mode = 1
@@ -586,6 +629,7 @@ mouse_filter = 2
 script = ExtResource("23_paper")
 kind = 1
 modal = true
+skin = ExtResource("ink_night")
 
 [node name="Options" type="VBoxContainer" parent="UI/Root/DifficultyScreen/Box"]
 layout_mode = 2
@@ -606,6 +650,7 @@ theme_override_font_sizes/font_size = 24
 text = "Quay lại"
 script = ExtResource("24_button")
 modal = true
+skin = ExtResource("ink_night")
 
 [node name="StoryIntro" parent="UI/Root" instance=ExtResource("story_intro")]
 data = ExtResource("opening_story")

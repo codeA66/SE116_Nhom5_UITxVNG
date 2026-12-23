@@ -5,7 +5,7 @@ extends Node
 ## ===== USE CASE =====
 ## UC1  Mở menu -> màn "Nhấn phím bất kỳ"; phím bất kỳ -> menu chính, chọn sẵn "Bắt đầu".
 ## UC2  Cài đặt -> Esc quay về menu chính, con trỏ đứng lại ở "Cài đặt".
-## UC3  Hồ sơ: ô trống ghi "Hành trình mới"; ô có dữ liệu ghi nơi đang đứng, tiền, hạt khu đã phá; ô trống không có nút Xóa.
+## UC3  Hồ sơ: ô trống ghi "Ô trống"; ô có dữ liệu ghi nơi đang đứng, tiền, hạt khu đã phá; ô trống không có nút Xóa.
 ## UC4  Xóa: hộp xác nhận chọn sẵn "Không" -> Enter không xóa; chọn "Xóa" -> file mất, ô thành trống; ô khác không đổi.
 ## UC5  Esc lùi từng màn: hồ sơ -> menu -> tiêu đề.
 ## UC6  Save cũ (1 file) tự chuyển sang ô 1; ô 1 đã có thì không ghi đè.
@@ -155,6 +155,8 @@ func _uc1_title() -> void:
 
 
 func _uc2_settings() -> void:
+	# Đi qua nút "Đấu Boss" nằm giữa
+	await _action(&"ui_down")
 	await _action(&"ui_down")
 	_check(_focused() == _menu.get_node("UI/Root/HomeScreen/Items/Settings"), "UC2: mũi tên xuống -> Cài đặt")
 	await _action(&"ui_accept")
@@ -162,13 +164,14 @@ func _uc2_settings() -> void:
 	await _action(&"ui_cancel")
 	_check(_state() == &"Home" and _focused() == _menu.get_node("UI/Root/HomeScreen/Items/Settings"), "UC2: Esc về menu, con trỏ ở Cài đặt (%s)" % _focused())
 	await _action(&"ui_up")
+	await _action(&"ui_up")
 
 
 func _uc3_profiles() -> void:
 	await _action(&"ui_accept")
 	_check(_state() == &"Profiles", "UC3: Bắt đầu -> chọn hồ sơ")
 	var slots := _slots()
-	_check(_label(slots[0], "Main/Row/Info/Name") == "Hành trình mới", "UC3: ô 1 trống ghi 'Hành trình mới'")
+	_check(_label(slots[0], "Main/Row/Info/Name") == "Ô trống", "UC3: ô 1 trống ghi 'Ô trống'")
 	_check(_label(slots[1], "Main/Row/Info/Name") == "Khu Gió", "UC3: ô 2 ghi nơi đang đứng ('%s')" % _label(slots[1], "Main/Row/Info/Name"))
 	_check(_label(slots[1], "Main/Row/Info/Detail").contains("120"), "UC3: ô 2 ghi số tiền ('%s')" % _label(slots[1], "Main/Row/Info/Detail"))
 	_check(_label(slots[1], "Main/Row/Info/Detail").begins_with("Siêu dễ"), "UC9: ô 2 ghi độ khó Siêu dễ ('%s')" % _label(slots[1], "Main/Row/Info/Detail"))
@@ -195,7 +198,7 @@ func _uc4_delete() -> void:
 	_check(_focused() == _menu.get_node("UI/Root/ConfirmScreen/Box/Buttons/Yes"), "UC4: mũi tên phải -> 'Xóa'")
 	await _action(&"ui_accept")
 	_check(not SaveManager.slot_has_save(2) and SaveManager.slot_has_save(4), "UC4: xóa ô 2, ô 4 còn nguyên")
-	_check(_label(slots[1], "Main/Row/Info/Name") == "Hành trình mới", "UC4: ô 2 hiện lại là ô trống")
+	_check(_label(slots[1], "Main/Row/Info/Name") == "Ô trống", "UC4: ô 2 hiện lại là ô trống")
 	_check(_focused() == slots[1].get_main_button(), "UC4: con trỏ về ô vừa xóa")
 
 

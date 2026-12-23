@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://resources/ui/skins/ink_night.tres" id="ink_night"]
 [ext_resource type="Script" path="res://ui/menus/pause/pause_menu.gd" id="script"]
 [ext_resource type="Theme" path="res://ui/theme/menu_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/menus/main/widgets/menu_item.gd" id="item"]
@@ -174,6 +175,8 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ink_panel")
 stamped = true
+skin = ExtResource("ink_night")
+modal = true
 
 [node name="Header" type="Label" parent="Root/Views/Settings"]
 layout_mode = 1
@@ -209,6 +212,8 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ink_panel")
 kind = 1
+skin = ExtResource("ink_night")
+modal = true
 
 [node name="Panel" parent="Root/Views/Settings" instance=ExtResource("panel")]
 layout_mode = 1
@@ -240,6 +245,8 @@ grow_vertical = 2
 theme_override_font_sizes/font_size = 23
 text = "Quay lại"
 script = ExtResource("ink_button")
+skin = ExtResource("ink_night")
+modal = true
 
 [node name="Confirm" type="Control" parent="Root/Views"]
 layout_mode = 1
@@ -266,6 +273,8 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ink_panel")
 stamped = true
+skin = ExtResource("ink_night")
+modal = true
 
 [node name="Box" type="VBoxContainer" parent="Root/Views/Confirm"]
 layout_mode = 1
@@ -296,6 +305,7 @@ mouse_filter = 2
 script = ExtResource("ink_panel")
 kind = 1
 modal = true
+skin = ExtResource("ink_night")
 
 [node name="Warning" type="Label" parent="Root/Views/Confirm/Box"]
 layout_mode = 2
@@ -316,6 +326,8 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 26
 text = "Không"
 script = ExtResource("ink_button")
+skin = ExtResource("ink_night")
+modal = true
 
 [node name="Yes" type="Button" parent="Root/Views/Confirm/Box/Buttons"]
 custom_minimum_size = Vector2(180, 52)
@@ -324,6 +336,8 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 26
 text = "Có"
 script = ExtResource("ink_button")
+skin = ExtResource("ink_night")
+modal = true
 
 [node name="Sound" type="AudioStreamPlayer" parent="."]
 process_mode = 3

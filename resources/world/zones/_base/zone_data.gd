@@ -14,6 +14,8 @@ extends AreaData
 @export var cleared_flag: StringName
 ## Kiểu hình màn năng lượng ở cổng hub (GateVeilStyle); để trống = màn mặc định theo màu khu
 @export var gate_style: Resource
+## Tranh khu trên ô hồ sơ của menu chính. Chỉ lưu đường dẫn để không giữ ảnh lớn trong bộ nhớ lúc chơi; trống = nền trơn
+@export_file("*.webp", "*.png") var menu_art_path: String = ""
 ## Scene khác cũng thuộc khu này (tier sau, đấu trường riêng...): menu hồ sơ, màn tải nhận ra là khu này
 @export var extra_scene_paths: PackedStringArray = PackedStringArray()  # Không dùng []: bản export release làm mất giá trị đã lưu
 ## Scene cũ của khu đã tách / đổi chỗ: save còn lưu checkpoint ở scene cũ thì chuyển sang scene mới (ZoneRedirect)

@@ -6,6 +6,8 @@ extends Resource
 ## Logo tạm bằng chữ cho tới khi có ảnh logo
 @export var title_text: String = "FOXY"
 @export var press_any_key_text: String = "Nhấn phím bất kỳ"
+## Tên nhóm ở góc dưới menu, đứng trước số phiên bản
+@export var team_text: String = "Nhóm 5 UITxVNG"
 
 @export_group("Palette")
 ## Chữ đang chọn / tiêu đề
@@ -36,7 +38,9 @@ extends Resource
 @export_group("Profiles")
 ## Tiền hiện trên ô hồ sơ
 @export var shown_currency: CurrencyData
-@export var empty_slot_text: String = "Hành trình mới"
+@export var empty_slot_text: String = "Ô trống"
+## Dòng phụ của ô trống
+@export var new_journey_text: String = "Hành trình mới"
 ## Ô có file nhưng không đọc được: không vào chơi được, chỉ xoá được
 @export var corrupt_slot_text: String = "Hồ sơ bị hỏng"
 @export var delete_text: String = "Xóa"

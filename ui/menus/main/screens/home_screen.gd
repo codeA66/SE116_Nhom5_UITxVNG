@@ -20,6 +20,8 @@ var _confirmation: Tween
 var _return_to: MenuItem
 
 @onready var _continue: MenuItem = $Items/Continue
+@onready var _continue_info: Label = $Items/ContinueInfo
+@onready var _version: Label = $Version
 @onready var _start: MenuItem = $Items/Start
 @onready var _boss_rush: MenuItem = $Items/BossRush
 @onready var _settings: MenuItem = $Items/Settings
@@ -63,7 +65,17 @@ func get_settings_button() -> Control:
 ## Hiện / ẩn "Tiếp tục" theo việc có hồ sơ hay không; con trỏ mặc định vào mục đầu tiên đang hiện
 func set_can_continue(can_continue: bool) -> void:
 	_continue.visible = can_continue
+	_continue_info.visible = can_continue
 	default_focus = _continue if can_continue else _start
+
+
+## Dòng nhỏ dưới "Tiếp tục": hồ sơ gần nhất đang ở đâu (chữ đã dịch sẵn)
+func set_continue_info(text: String) -> void:
+	_continue_info.text = text
+
+
+func set_team(text: String) -> void:
+	_version.text = "%s  ·  v%s" % [tr(text), ProjectSettings.get_setting("application/config/version", "")]
 
 
 func _bind_item(item: MenuItem, action: Signal) -> void:
@@ -79,7 +91,7 @@ func _confirm(selected: MenuItem, action: Signal) -> void:
 		if item.visible:
 			item.play_feedback(item.get_index() - selected.get_index(), confirm_time)
 	_confirmation = create_tween()
-	_confirmation.tween_interval(confirm_time)
+	_confirmation.tween_property(_continue_info, ^"modulate:a", 0.0, confirm_time)
 	_confirmation.tween_callback(_commit_selection.bind(selected, action))
 
 
@@ -100,3 +112,4 @@ func _present_content(amount: float, travel: float) -> void:
 			var start: float = 0.16 + order * 0.095
 			item.modulate.a = smoothstep(start, start + 0.55, amount)
 			order += 1
+	_continue_info.modulate.a = smoothstep(0.3, 0.85, amount)

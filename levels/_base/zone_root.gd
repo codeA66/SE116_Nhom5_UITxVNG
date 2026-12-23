@@ -108,7 +108,8 @@ static func wait_combat_ready(node: Node) -> void:
 func _grant_arrival_weapons() -> Array[WeaponData]:
 	var granted: Array[WeaponData] = []
 	var zone: ZoneData = zone_registry.find_zone(scene_file_path) if zone_registry else null
-	if zone == null:
+	# Chỉ tặng ở scene đầu của khu: các tầng sau cũng thuộc khu nhưng không phải lần đầu vào
+	if zone == null or scene_file_path != zone.scene_path:
 		return granted
 	for weapon: WeaponData in zone.arrival_weapons:
 		if GameState.grant_weapon_permanent(weapon, true):

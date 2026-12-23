@@ -68,6 +68,7 @@ var _touch_backing: StyleBoxTexture
 @onready var _desktop_paper_size: Vector2 = _paper.size
 @onready var _desktop_items_size: Vector2 = _items.size
 @onready var _desktop_back_size: Vector2 = _settings_back.size
+@onready var _desktop_back_bottom: float = _settings_back.offset_bottom
 
 
 func _ready() -> void:
@@ -75,15 +76,17 @@ func _ready() -> void:
 	_views = {&"list": _list, &"settings": _settings_view, &"confirm": _confirm_view}
 	_root.visible = false
 	_skin = _paper.skin
-	# Chỉ giấy của danh sách tối, không đổi skin dùng chung của màn độ khó.
+	# Danh sách giữ skin của menu chính, chỉ nền giấy tối và tranh mờ hơn.
 	var dark: UiSkin = _skin.duplicate(false) as UiSkin
 	dark.use_dark_modal = true
 	dark.landscape_opacity = wash_opacity
 	_paper.skin = dark
 	_rule.skin = dark
 	_list.theme = _skin.base_theme
-	_confirm_view.theme = _skin.panel_theme(false)
-	_settings_view.theme = _skin.panel_theme(false)
+	for sheet: InkPanel in [_settings_paper, _dialog_paper]:
+		sheet.skin = sheet.skin.quiet(wash_opacity)
+	_confirm_view.theme = _dialog_paper.skin.panel_theme(true)
+	_settings_view.theme = _settings_paper.skin.panel_theme(true)
 	_yes.focus_entered.connect(_mark_exit)
 	for view: Control in _views.values():
 		view.visible = false
@@ -139,6 +142,9 @@ func _apply_touch_mode(touch: bool) -> void:
 		button.custom_minimum_size = _desktop_dialog_size + extra
 	_settings_back.size = _desktop_back_size + extra
 	_settings_back.position.x = (_settings_view.size.x - _settings_back.size.x) * 0.5
+	# Giữ mép dưới, nút cao thêm về phía trên để không đè lên viền giấy
+	_settings_back.offset_bottom = _desktop_back_bottom
+	_settings_back.offset_top = _desktop_back_bottom - _desktop_back_size.y - extra.y
 
 
 func _unhandled_input(event: InputEvent) -> void:
