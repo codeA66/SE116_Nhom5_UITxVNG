@@ -4,10 +4,13 @@ extends Control
 ## Chủ phòng ra lệnh bắt đầu để hai máy không bao giờ lệch nhau khi có người đổi ý vào phút chót.
 
 signal started
+## Chủ phòng chọn màn khác
+signal course_picked(index: int)
 
-enum Op { WAITING, READY, START }
+## HELLO: vừa mở xong phòng chờ, hỏi người kia đã bấm Sẵn sàng chưa (máy kia có thể nạp màn xong trước)
+enum Op { WAITING, READY, START, HELLO }
 
-const PACKET_SIZE := 2
+const PACKET_SIZE := 3
 
 @export var ready_color: Color = Color(0.92549, 0.901961, 0.839216)
 @export var waiting_color: Color = Color(0.75, 0.73, 0.68)
@@ -22,16 +25,22 @@ var _camera: Camera3D
 var _mine: int = 0
 var _is_ready: Array[bool] = [false, false]
 var _play_fov: float = 0.0
+## Lần mở màn thứ mấy: lời Sẵn sàng của màn trước không tính cho màn này
+var _round: int = 0
+var _next_course: int = 0
 
 @onready var _seats: Array[Control] = [%SeatA, %SeatB]
 @onready var _ready_button: Button = %Ready
 @onready var _unready_button: Button = %Unready
+@onready var _pick_button: Button = %PickCourse
+@onready var _place: Label = %Place
 
 
 func _ready() -> void:
 	set_process(false)
 	_ready_button.pressed.connect(_choose.bind(true))
 	_unready_button.pressed.connect(_choose.bind(false))
+	_pick_button.pressed.connect(func() -> void: course_picked.emit(_next_course))
 
 
 func _process(_delta: float) -> void:
@@ -40,10 +49,18 @@ func _process(_delta: float) -> void:
 		_seats[i].position = _camera.unproject_position(head) - Vector2(_seats[i].size.x * 0.5, _seats[i].size.y)
 
 
-func open(course: TwoFoxesCourse, session: NetSession, mine: int) -> void:
+func open(course: TwoFoxesCourse, session: NetSession, mine: int, new_round: int, index: int, total: int) -> void:
 	_course = course
 	_session = session
 	_mine = mine
+	_round = new_round
+	_is_ready = [false, false]
+	_next_course = (index + 1) % total
+	_place.text = "%s   %s" % [tr("Màn %d") % (index + 1), course.get_place_text()]
+	_pick_button.text = tr("Đổi sang Màn %d") % (_next_course + 1)
+	# Nút giấy mực chỉ đọc lại chữ khi đổi ngôn ngữ hoặc đổi cỡ
+	_pick_button.notification(NOTIFICATION_TRANSLATION_CHANGED)
+	_pick_button.visible = session.is_host()
 	_session.listen(NetSession.Kind.READY, _on_packet)
 	# Đồng hồ và giao diện chơi chưa chạy cho tới khi cả hai sẵn sàng
 	_course.set_process(false)
@@ -60,6 +77,13 @@ func open(course: TwoFoxesCourse, session: NetSession, mine: int) -> void:
 	_show_buttons()
 	_process(0.0)
 	set_process(true)
+	_send(Op.HELLO)
+
+
+## Sắp đổi màn
+func close() -> void:
+	visible = false
+	set_process(false)
 
 
 func _choose(value: bool) -> void:
@@ -71,7 +95,10 @@ func _choose(value: bool) -> void:
 
 
 func _on_packet(packet: PackedByteArray) -> void:
-	if packet.size() != PACKET_SIZE or not visible:
+	if packet.size() != PACKET_SIZE or packet[2] != _round or not is_processing():
+		return
+	if packet[1] == Op.HELLO:
+		_send(Op.READY if _is_ready[_mine] else Op.WAITING)
 		return
 	if packet[1] == Op.START:
 		if not _session.is_host():
@@ -113,4 +140,4 @@ func _show_buttons() -> void:
 
 
 func _send(op: Op) -> void:
-	_session.send(PackedByteArray([NetSession.Kind.READY, op]))
+	_session.send(PackedByteArray([NetSession.Kind.READY, op, _round]))

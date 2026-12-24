@@ -2,6 +2,8 @@ class_name SnowPin
 extends CoursePiece
 ## Người tuyết: tông vào thì vỡ tung và hãm bớt đà. Đứng ở chỗ cua nên cũng là cái phanh cứu mạng.
 
+signal burst_by(fox: TwoFox)
+
 @export_range(0.0, 1.0) var speed_kept: float = 0.25
 @export var burst_time: float = 0.35
 
@@ -27,14 +29,20 @@ func on_section_reset() -> void:
 
 func _on_hit(body: Node3D) -> void:
 	var fox := body as TwoFox
-	if fox == null:
+	# Cáo của máy khác tông trúng hay chưa thì máy đó báo sang
+	if fox == null or not fox.is_local:
 		return
 	fox.velocity.x *= speed_kept
 	fox.velocity.z *= speed_kept
+	course.stats.tally("Phá người tuyết", fox)
+	burst()
+	burst_by.emit(fox)
+
+
+func burst() -> void:
 	_area.set_deferred(&"monitoring", false)
 	_sound.play()
 	ScreenShake.add_trauma(0.2)
-	course.stats.tally(tr("Phá người tuyết"), fox)
 	_tween = create_tween().set_parallel()
 	_tween.tween_property(_visual, "scale", Vector3(2.2, 0.1, 2.2), burst_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(_visual, "position:y", -0.2, burst_time)

@@ -8,10 +8,7 @@ var _struck: bool = false
 func enter(_previous: StringName) -> void:
 	_elapsed = 0.0
 	_struck = false
-	var thief := hen.egg.get_thief()
-	# Vận tốc thật: đứa đang bị dây ghìm chạy tại chỗ thì không nhắm đón đầu
-	var motion := thief.get_real_velocity()
-	hen.peck_point = thief.global_position + Vector3(motion.x, 0.0, motion.z) * hen.lead_time
+	hen.aim_peck()
 	hen.telegraph.global_position = hen.peck_point + Vector3.UP * 0.1
 	hen.telegraph.visible = true
 	hen.visual.position.y = 0.0

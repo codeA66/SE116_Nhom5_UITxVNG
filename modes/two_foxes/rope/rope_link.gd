@@ -253,8 +253,8 @@ func _signed_distance(point: Vector3, a: Vector3, b: Vector3) -> float:
 func _sweep(delta: float) -> void:
 	if fox_a.is_off_ground() and fox_b.is_off_ground():
 		return
-	var velocity_a := _flat(fox_a.global_position - _last_a) / delta
-	var velocity_b := _flat(fox_b.global_position - _last_b) / delta
+	var velocity_a := _get_sweep_velocity(fox_a, _last_a, delta)
+	var velocity_b := _get_sweep_velocity(fox_b, _last_b, delta)
 	for target: RopeTarget in _targets:
 		if not target.enabled:
 			continue
@@ -263,6 +263,11 @@ func _sweep(delta: float) -> void:
 			_sweep_segment(target, _post.global_position, fox_b.global_position, Vector3.ZERO, velocity_b)
 		else:
 			_sweep_segment(target, fox_a.global_position, fox_b.global_position, velocity_a, velocity_b)
+
+
+## Cáo của máy khác thì lấy vận tốc được gửi sang: vị trí hiện của nó có lúc được nắn, không phải đang lia dây
+func _get_sweep_velocity(fox: TwoFox, last: Vector3, delta: float) -> Vector3:
+	return _flat(fox.global_position - last) / delta if fox.is_local else _flat(fox.velocity)
 
 
 func _sweep_segment(target: RopeTarget, a: Vector3, b: Vector3, velocity_a: Vector3, velocity_b: Vector3) -> void:

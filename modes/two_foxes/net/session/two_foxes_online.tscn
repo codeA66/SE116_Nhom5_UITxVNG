@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://modes/two_foxes/net/sync/fox_broadcaster.gd" id="e6"]
 [ext_resource type="Script" path="res://modes/two_foxes/net/sync/remote_fox_driver.gd" id="e7"]
 [ext_resource type="Script" path="res://modes/two_foxes/net/sync/course_sync.gd" id="e8"]
+[ext_resource type="Script" path="res://modes/two_foxes/net/sync/piece_sync.gd" id="pieces"]
 [ext_resource type="Theme" path="res://ui/theme/ink/ink_theme.tres" id="e9"]
 [ext_resource type="PackedScene" path="res://ui/menus/main/backdrop/dock/dock_backdrop.tscn" id="backdrop"]
 [ext_resource type="Script" path="res://ui/theme/ink/ink_panel.gd" id="ink_panel"]
@@ -24,12 +25,13 @@ spacing_glyph = 10
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
 
-[node name="TwoFoxesOnline" type="Node" node_paths=PackedStringArray("session", "broadcaster", "driver", "course_sync")]
+[node name="TwoFoxesOnline" type="Node" node_paths=PackedStringArray("session", "broadcaster", "driver", "course_sync", "piece_sync")]
 script = ExtResource("e1")
 session = NodePath("Session")
 broadcaster = NodePath("Broadcaster")
 driver = NodePath("RemoteDriver")
 course_sync = NodePath("CourseSync")
+piece_sync = NodePath("PieceSync")
 
 [node name="Session" type="Node" parent="." node_paths=PackedStringArray("channel")]
 script = ExtResource("e3")
@@ -51,6 +53,9 @@ script = ExtResource("e7")
 
 [node name="CourseSync" type="Node" parent="."]
 script = ExtResource("e8")
+
+[node name="PieceSync" type="Node" parent="."]
+script = ExtResource("pieces")
 
 [node name="PingRefresh" type="Timer" parent="."]
 unique_name_in_owner = true
@@ -428,6 +433,31 @@ flat = true
 script = ExtResource("ink_button")
 home_action = true
 
+[node name="PickCourse" type="Button" parent="Ui/ReadyRoom/Buttons"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+custom_minimum_size = Vector2(340, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+flat = true
+script = ExtResource("ink_button")
+home_action = true
+
+[node name="Swipe" type="TextureRect" parent="Ui/ReadyRoom/Buttons/PickCourse"]
+modulate = Color(0.55, 0.55, 0.55, 1)
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 50.0
+offset_top = 3.0
+offset_right = -20.0
+offset_bottom = -3.0
+mouse_filter = 2
+texture = ExtResource("swipe_black")
+expand_mode = 1
+
 [node name="LeaveEarly" type="Button" parent="Ui/ReadyRoom/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(340, 54)
@@ -449,6 +479,36 @@ offset_left = 50.0
 offset_top = 3.0
 offset_right = -20.0
 offset_bottom = -3.0
+mouse_filter = 2
+texture = ExtResource("swipe_black")
+expand_mode = 1
+
+[node name="Place" type="Label" parent="Ui/ReadyRoom"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -230.0
+offset_top = 34.0
+offset_right = 230.0
+offset_bottom = 72.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="Swipe" type="TextureRect" parent="Ui/ReadyRoom/Place"]
+modulate = Color(0.55, 0.55, 0.55, 1)
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -10.0
+offset_top = -8.0
+offset_right = 10.0
+offset_bottom = 8.0
 mouse_filter = 2
 texture = ExtResource("swipe_black")
 expand_mode = 1

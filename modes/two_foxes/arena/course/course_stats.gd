@@ -2,12 +2,15 @@ class_name CourseStats
 extends RefCounted
 ## Sổ ghi tội: ai rớt, ai cứu, ai thổi bay bạn. Màn kết đọc để trao danh hiệu.
 
+## Vừa ghi một lần cho con cáo của máy này
+signal tallied(award: String, fox: TwoFox)
+
 var elapsed: float = 0.0
 var team_falls: int = 0
 var hangs: Dictionary[TwoFox, int] = {}
 var rescues: Dictionary[TwoFox, int] = {}
 var friendly_gusts: Dictionary[TwoFox, int] = {}
-## Danh hiệu do món đồ trong phòng tự đặt tên -> sổ đếm của từng con
+## Danh hiệu do món đồ trong phòng tự đặt tên (chữ gốc, lúc hiện mới dịch) -> sổ đếm của từng con
 var tallies: Dictionary[String, Dictionary] = {}
 
 var _foxes: Array[TwoFox] = []
@@ -25,8 +28,16 @@ func add(book: Dictionary[TwoFox, int], fox: TwoFox) -> void:
 	book[fox] += 1
 
 
-## Ghi thêm một lần cho danh hiệu award; danh hiệu mới thì tự mở sổ
+## Ghi thêm một lần cho danh hiệu award. Cáo của máy khác thì máy đó ghi rồi báo sang
 func tally(award: String, fox: TwoFox) -> void:
+	if not fox.is_local:
+		return
+	record(award, fox)
+	tallied.emit(award, fox)
+
+
+## Danh hiệu mới thì tự mở sổ
+func record(award: String, fox: TwoFox) -> void:
 	if not tallies.has(award):
 		var book: Dictionary[TwoFox, int] = {}
 		for each: TwoFox in _foxes:

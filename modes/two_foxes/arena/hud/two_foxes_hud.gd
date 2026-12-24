@@ -13,6 +13,7 @@ extends CanvasLayer
 var _tween: Tween
 ## Nguồn điều khiển của từng người, theo thứ tự góc màn hình
 var _seats: Array[FoxInput] = []
+var _again_action: Callable = _restart
 
 @onready var _title: Label = %Title
 @onready var _clock: Label = %Clock
@@ -26,7 +27,7 @@ var _seats: Array[FoxInput] = []
 func _ready() -> void:
 	_results.visible = false
 	_shout.modulate.a = 0.0
-	_again.pressed.connect(_restart)
+	_again.pressed.connect(func() -> void: _again_action.call())
 
 
 func bind(foxes: Array[TwoFox], link: RopeLink) -> void:
@@ -48,6 +49,14 @@ func show_keys(foxes: Array[TwoFox]) -> void:
 		_set_key(corner, ^"Tiles/Skill/Key", fox.input, FoxInput.Command.SKILL)
 		_set_key(corner, ^"Tiles/Roll/Key", fox.input, FoxInput.Command.ROLL)
 		_set_key(corner, ^"Tiles/Brace/Key", fox.input, FoxInput.Command.BRACE)
+
+
+## Nút ở bảng tổng kết làm việc khác thay vì chơi lại từ đầu
+func set_again(text: String, action: Callable) -> void:
+	_again.text = text
+	# Nút giấy mực chỉ đọc lại chữ khi đổi ngôn ngữ hoặc đổi cỡ
+	_again.notification(NOTIFICATION_TRANSLATION_CHANGED)
+	_again_action = action
 
 
 func show_section(section: CourseSection, number: int, total: int) -> void:
@@ -80,7 +89,7 @@ func show_results(stats: CourseStats, foxes: Array[TwoFox]) -> void:
 	_append_award(lines, stats.leader(stats.friendly_gusts), stats.friendly_gusts, tr("Thổi nhầm bạn mình"))
 	for award: String in stats.tallies:
 		var book: Dictionary[TwoFox, int] = stats.tallies[award]
-		_append_award(lines, stats.leader(book), book, award)
+		_append_award(lines, stats.leader(book), book, tr(award))
 	if stats.team_falls == 0:
 		lines.append(tr("Danh hiệu chung: Không rời nửa bước"))
 	_result_text.text = "\n".join(lines)

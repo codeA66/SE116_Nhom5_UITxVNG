@@ -12,7 +12,9 @@ var _session: NetSession
 var _snapshot: FoxSnapshot = FoxSnapshot.new()
 var _state_indices: Dictionary[StringName, int] = {}
 var _serial: int = 0
-var _wait: float = 0.0
+var _pieces: PieceSync
+## Gửi ngay khung này, không chờ nhịp
+var _is_urgent: bool = false
 
 
 func _ready() -> void:
@@ -21,25 +23,40 @@ func _ready() -> void:
 	set_physics_process(false)
 
 
-func setup(fox: TwoFox, session: NetSession) -> void:
+## Gọi lại được: hai người đổi cáo cho nhau thì chuyển sang gửi con kia
+func setup(fox: TwoFox, session: NetSession, pieces: PieceSync) -> void:
+	if is_instance_valid(_fox):
+		_fox.state_machine.state_changed.disconnect(_on_state_changed)
 	_fox = fox
 	_session = session
+	_pieces = pieces
+	_is_urgent = true
+	_snapshot.fox_index = 1 if fox == fox.link.fox_b else 0
+	_state_indices.clear()
 	for state: Node in fox.state_machine.get_children():
 		_state_indices[state.name] = state.get_index()
 	fox.state_machine.state_changed.connect(_on_state_changed)
 	set_physics_process(true)
 
 
-func _physics_process(delta: float) -> void:
-	_wait -= delta
-	if _wait > 0.0 or _fox.state() == null:
+## Màn sắp đóng
+func release() -> void:
+	_fox = null
+	set_physics_process(false)
+
+
+func _physics_process(_delta: float) -> void:
+	if _fox.state() == null:
 		return
-	_wait = 1.0 / (idle_rate if _fox.velocity.is_zero_approx() else rate)
+	if not _is_urgent and not _session.is_send_tick(idle_rate if _fox.velocity.is_zero_approx() else rate):
+		return
+	_is_urgent = false
 	_snapshot.time = Time.get_ticks_msec()
 	_snapshot.epoch = epoch
 	_snapshot.state_serial = _serial
 	_snapshot.state_index = _state_indices[_fox.state().name]
-	_snapshot.position = _fox.global_position
+	_snapshot.carrier = _pieces.find_carrier(_fox)
+	_snapshot.position = _pieces.to_carrier(_snapshot.carrier, _fox.global_position)
 	_snapshot.velocity = _fox.velocity
 	_snapshot.yaw = _fox.model.rotation.y
 	_session.send(_snapshot.encode(NetSession.Kind.FOX))
@@ -47,4 +64,4 @@ func _physics_process(delta: float) -> void:
 
 func _on_state_changed(_from: StringName, _to: StringName) -> void:
 	_serial = (_serial + 1) & 0xff
-	_wait = 0.0
+	_is_urgent = true

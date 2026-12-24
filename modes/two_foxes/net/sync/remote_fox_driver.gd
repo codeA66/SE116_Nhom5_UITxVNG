@@ -8,20 +8,23 @@ const CAPACITY := 32
 
 ## Những state máy này tự chạy tiếp được mà không cần phím: ra đòn đúng nhịp, thanh kéo lên chạy đủ
 @export var simulated_states: Array[StringName] = [&"Hang", &"Strike", &"Gust"]
-@export var predicted_states: Array[StringName] = [&"Idle", &"Run", &"Brace", &"Roll", &"Strike", &"Gust"]
+@export var predicted_states: Array[StringName] = [
+	&"Idle", &"Run", &"Brace", &"Roll", &"Strike", &"Gust", &"Throw", &"Stunned", &"Squashed", &"Skid", &"Whirl", &"Tossed",
+]
 ## Chiếu lại chậm bấy nhiêu để lúc nào cũng có hai ảnh chụp mà nội suy
 @export_range(0.0, 300.0, 1.0, "suffix:ms") var replay_delay_ms: float = 75.0
 ## Mạng quá tệ thì đoán xa tới đây thôi
-@export_range(0.0, 500.0, 1.0, "suffix:ms") var max_predict_ms: float = 200.0
+@export_range(0.0, 500.0, 1.0, "suffix:ms") var max_predict_ms: float = 250.0
 ## Tốc độ nắn chỗ đoán sai về đúng chỗ (1/giây)
 @export var correction_rate: float = 12.0
 ## Lệch quá mức này thì nhảy thẳng tới
-@export var snap_distance: float = 4.0
+@export var snap_distance: float = 7.0
 @export var turn_rate: float = 18.0
 
 var epoch: int = 0
 
 var _fox: TwoFox
+var _fox_index: int = 0
 var _session: NetSession
 var _states: Array[StringName] = []
 var _snapshots: Array[FoxSnapshot] = []
@@ -33,6 +36,9 @@ var _clock_offset: float = 0.0
 var _has_clock: bool = false
 var _error: Vector3 = Vector3.ZERO
 var _predicting: bool = true
+## Vừa nhận lái một con cáo đang chơi dở: nắn từ chỗ nó đang đứng, không giật
+var _keeps_place: bool = false
+var _pieces: PieceSync
 
 
 func _ready() -> void:
@@ -43,9 +49,16 @@ func _ready() -> void:
 		_snapshots.append(FoxSnapshot.new())
 
 
-func setup(fox: TwoFox, session: NetSession) -> void:
+## Gọi lại được: hai người đổi cáo cho nhau thì chuyển sang lái con kia
+func setup(fox: TwoFox, session: NetSession, pieces: PieceSync) -> void:
+	if is_instance_valid(_fox) and _fox != fox:
+		_hand_over(_fox)
 	_fox = fox
 	_session = session
+	_pieces = pieces
+	_serial = -1
+	_fox_index = 1 if fox == fox.link.fox_b else 0
+	_states.clear()
 	for state: Node in fox.state_machine.get_children():
 		_states.append(state.name)
 	fox.set_physics_process(false)
@@ -53,12 +66,26 @@ func setup(fox: TwoFox, session: NetSession) -> void:
 	set_physics_process(true)
 
 
+## Màn sắp đóng
+func release() -> void:
+	_fox = null
+	set_physics_process(false)
+
+
 ## Cả màn làm lại: quên hết đường cũ
-func restart(new_epoch: int) -> void:
+func restart(new_epoch: int, keeps_place: bool = false) -> void:
 	epoch = new_epoch
 	_newest = -1
 	_count = 0
 	_error = Vector3.ZERO
+	_keeps_place = keeps_place
+
+
+## Từ giờ người ở máy này lái con cáo này. Đang bay theo dây thì vào lại state cho đúng chỗ đang hiện
+func _hand_over(fox: TwoFox) -> void:
+	fox.set_physics_process(true)
+	if fox.is_off_ground() and fox.state().name not in simulated_states:
+		fox.state_machine.transition_to(fox.state().name)
 
 
 func _physics_process(delta: float) -> void:
@@ -80,7 +107,7 @@ func _physics_process(delta: float) -> void:
 func _on_packet(packet: PackedByteArray) -> void:
 	var next := (_newest + 1) % CAPACITY
 	var snapshot := _snapshots[next]
-	if _fox == null or not snapshot.decode(packet) or snapshot.epoch != epoch or snapshot.state_index >= _states.size():
+	if _fox == null or not snapshot.decode(packet) or snapshot.epoch != epoch or snapshot.fox_index != _fox_index or snapshot.state_index >= _states.size():
 		return
 	var offset := float(Time.get_ticks_msec() - snapshot.time)
 	_clock_offset = minf(_clock_offset, offset) if _has_clock else offset
@@ -93,7 +120,8 @@ func _on_packet(packet: PackedByteArray) -> void:
 		_serial = snapshot.state_serial
 		_apply_state(snapshot, shown)
 	# Đường mới lệch với chỗ đang hiện thì nắn dần, không giật
-	_error = Vector3.ZERO if is_first else shown - _sample()
+	_error = Vector3.ZERO if is_first and not _keeps_place else shown - _sample()
+	_keeps_place = false
 	if _error.length() > snap_distance:
 		_error = Vector3.ZERO
 		_fox.global_position = _sample()
@@ -107,7 +135,7 @@ func _apply_state(snapshot: FoxSnapshot, shown: Vector3) -> void:
 	if _fox.state() == null or (state_name == _fox.state().name and state_name not in simulated_states):
 		return
 	# Lúc vào state, cáo đọc vị trí, hướng và vận tốc để tìm mép treo, hướng lăn...: phải là số của máy kia
-	_fox.global_position = snapshot.position
+	_fox.global_position = _place(snapshot)
 	_fox.velocity = snapshot.velocity
 	_fox.knockback = snapshot.velocity
 	_fox.model.rotation.y = snapshot.yaw
@@ -121,24 +149,17 @@ func _sample() -> Vector3:
 	var time := Time.get_ticks_msec() - _clock_offset
 	if _predicting:
 		var ahead := time - newest.time + minf(_session.ping_ms * 0.5, max_predict_ms)
-		return _predict(newest, clampf(ahead, 0.0, max_predict_ms) * 0.001)
+		return _fox.state().extrapolate(_place(newest), newest.velocity, clampf(ahead, 0.0, max_predict_ms) * 0.001)
 	time -= replay_delay_ms
 	var after := newest
 	for i in range(1, _count):
 		var before := _snapshots[posmod(_newest - i, CAPACITY)]
 		if before.time <= time:
 			var span := maxf(after.time - before.time, 1.0)
-			return before.position.lerp(after.position, clampf((time - before.time) / span, 0.0, 1.0))
+			return _place(before).lerp(_place(after), clampf((time - before.time) / span, 0.0, 1.0))
 		after = before
-	return after.position
+	return _place(after)
 
 
-func _predict(snapshot: FoxSnapshot, ahead: float) -> Vector3:
-	var motion := Vector3(snapshot.velocity.x, 0.0, snapshot.velocity.z) * ahead
-	if motion.is_zero_approx():
-		return snapshot.position
-	var guess := snapshot.position + motion
-	# Đoán lố ra khỏi mép thì dây tưởng bạn hụt chân: đứng lại ở chỗ chắc chắn có đất
-	if not _fox.link.find_ground(guess, snapshot.position.y).is_finite():
-		return snapshot.position
-	return guess
+func _place(snapshot: FoxSnapshot) -> Vector3:
+	return _pieces.from_carrier(snapshot.carrier, snapshot.position)

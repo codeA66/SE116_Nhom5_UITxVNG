@@ -6,12 +6,15 @@ extends TwoFoxState
 signal released(runner: TwoFox, direction: Vector3, speed: float)
 
 const MIN_RADIUS := 1.5
+## Bạn ở máy khác vừa thả tay: chờ máy đó báo cú quăng bấy lâu, không thấy thì thôi quay
+const RELEASE_PATIENCE := 0.5
 
 var speed: float = 0.0
 
 var _angle: float = 0.0
 var _spin: float = 1.0
 var _radius: float = 0.0
+var _release_wait: float = 0.0
 
 
 func enter(_previous: StringName) -> void:
@@ -21,6 +24,7 @@ func enter(_previous: StringName) -> void:
 	var along := fox.velocity.dot(_tangent())
 	_spin = 1.0 if along >= 0.0 else -1.0
 	speed = maxf(absf(along), fox.tuning.whirl_start_speed)
+	_release_wait = 0.0
 	fox.external_forces_enabled = false
 	fox.visual.play_loop(&"Run")
 
@@ -37,12 +41,28 @@ func get_direction() -> Vector3:
 	return _tangent() * _spin
 
 
+## Quay tiếp quanh bạn. Tính luôn hướng và tốc độ ở chỗ đang hiện, để người đang ghì canh thả tay theo mắt mình thấy
+func extrapolate(from: Vector3, velocity: Vector3, ahead: float) -> Vector3:
+	var pivot := fox.link.get_partner(fox).global_position
+	_radius = maxf(Vector2(from.x - pivot.x, from.z - pivot.z).length(), MIN_RADIUS)
+	_angle = atan2(from.z - pivot.z, from.x - pivot.x)
+	speed = Vector2(velocity.x, velocity.z).length()
+	_spin = 1.0 if velocity.dot(_tangent()) >= 0.0 else -1.0
+	_angle += _spin * speed / _radius * ahead
+	return Vector3(pivot.x + cos(_angle) * _radius, from.y, pivot.z + sin(_angle) * _radius)
+
+
 func physics_update(delta: float) -> void:
 	var partner := fox.link.get_partner(fox)
 	if partner.is_off_ground():
 		fox.leave_ground()
 		return
-	if not partner.is_anchored():
+	if not partner.is_local and not partner.is_anchored():
+		_release_wait += delta
+		if _release_wait > RELEASE_PATIENCE:
+			to_ground_state()
+			return
+	elif not partner.is_anchored():
 		var direction := get_direction()
 		var launch_speed := speed
 		to_ground_state()

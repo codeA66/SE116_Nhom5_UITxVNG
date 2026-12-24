@@ -2,6 +2,8 @@ class_name CollapseSection
 extends CourseSection
 ## Đoạn chạy cuối: bước lên là đất sụp dần từ sau lưng.
 
+signal started
+
 @export var tiles: Array[CrumbleTile] = []
 @export var start_line: Area3D
 ## Cho chạy trước bấy lâu
@@ -16,7 +18,7 @@ var _next: int = 0
 
 func _ready() -> void:
 	super()
-	start_line.body_entered.connect(_on_started.unbind(1))
+	start_line.body_entered.connect(start.bind(0.0).unbind(1))
 	set_physics_process(false)
 
 
@@ -30,16 +32,19 @@ func _physics_process(delta: float) -> void:
 		set_physics_process(false)
 
 
+## elapsed: đã bắt đầu từ bấy lâu. Hai máy thấy vạch lệch nhau thì tính theo lần sớm hơn
+func start(elapsed: float) -> void:
+	_elapsed = maxf(_elapsed, elapsed)
+	if _running:
+		return
+	_running = true
+	set_physics_process(true)
+	started.emit()
+
+
 func reset_section() -> void:
 	super()
 	_running = false
 	_elapsed = 0.0
 	_next = 0
 	set_physics_process(false)
-
-
-func _on_started() -> void:
-	if _running:
-		return
-	_running = true
-	set_physics_process(true)

@@ -12,6 +12,8 @@ var _start_y: float = 0.0
 
 ## Món đồ trong màn gọi hàm này để quăng một con cáo
 static func launch(target: TwoFox, launch_velocity: Vector3) -> void:
+	if not target.is_local:
+		return
 	target.knockback = launch_velocity
 	target.state_machine.transition_to(&"Tossed")
 
@@ -38,6 +40,15 @@ func is_off_ground() -> bool:
 
 func lands_soon() -> bool:
 	return true
+
+
+## Rơi theo đường cong, không chui qua mặt đất
+func extrapolate(from: Vector3, velocity: Vector3, ahead: float) -> Vector3:
+	var guess := from + velocity * ahead + Vector3.DOWN * 0.5 * fox.tuning.toss_gravity * ahead * ahead
+	var ground := fox.link.find_ground(guess, _start_y)
+	if ground.is_finite():
+		guess.y = maxf(guess.y, ground.y)
+	return guess
 
 
 func physics_update(delta: float) -> void:

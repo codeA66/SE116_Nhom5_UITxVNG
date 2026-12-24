@@ -53,6 +53,37 @@ func on_section_reset() -> void:
 	_board.reset_physics_interpolation()
 
 
+func is_aboard(fox: TwoFox) -> bool:
+	return _aboard.get(fox, false)
+
+
+func is_running() -> bool:
+	return _running
+
+
+func get_board_pose() -> Transform3D:
+	return _get_pose()
+
+
+func get_tilt() -> Vector2:
+	return Vector2(_angle, _rate)
+
+
+func get_moved() -> float:
+	return _moved
+
+
+## Ván hai máy lệch nhau: kéo dần về số của chủ phòng, không giật chân người đứng trên
+func align(tilt: Vector2, moved: float, running: bool, weight: float) -> void:
+	_running = running
+	_rings.visible = not running and moved <= 0.0
+	_angle = lerpf(_angle, tilt.x, weight)
+	_rate = lerpf(_rate, tilt.y, weight)
+	_moved = lerpf(_moved, moved, weight)
+	if not running:
+		_apply_pose()
+
+
 func has_arrived() -> bool:
 	return _moved >= travel
 
@@ -73,7 +104,7 @@ func _physics_process(delta: float) -> void:
 		left = left or x < -side_start
 		right = right or x > side_start
 	if not _running:
-		_running = left and right and _moved <= 0.0
+		_running = left and right and _moved <= 0.0 and not is_follower
 		_rings.visible = not _running and _moved <= 0.0
 		return
 	# Có người đang treo hoặc đang bay: ván dừng và tự cân lại cho họ đáp xuống, kéo nhau lên
@@ -124,7 +155,7 @@ func _settle(delta: float) -> void:
 
 
 func _catapult(fox: TwoFox) -> void:
-	if fox.is_off_ground() or fox.is_anchored():
+	if not fox.is_local or fox.is_off_ground() or fox.is_anchored():
 		return
 	var x := _get_side(fox)
 	if is_nan(x):

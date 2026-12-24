@@ -9,6 +9,8 @@ signal section_changed(section: CourseSection)
 signal team_fell
 signal section_restarted(index: int)
 signal finished
+## Hai người vừa đổi cáo cho nhau: fox.input đã là của người mới
+signal controls_swapped
 
 @export var foxes: Array[TwoFox] = []
 @export var link: RopeLink
@@ -22,6 +24,8 @@ signal finished
 var stats: CourseStats
 ## Tắt ở máy của người vào phòng: qua phòng, hồi sinh và về đích chờ lệnh của chủ phòng
 var decides_progress: bool = true
+## Nhịp chung cho đồ chuyển động đều (búa...). Chơi online thì hai máy chỉnh về cùng một số
+var clock: float = 0.0
 
 var _current: int = 0
 var _respawning: bool = false
@@ -52,6 +56,10 @@ func _process(delta: float) -> void:
 	hud.set_progress(stats.elapsed, stats.team_falls)
 
 
+func _physics_process(delta: float) -> void:
+	clock += delta
+
+
 ## Đưa cả hai về đầu một phòng (hồi sinh, thử nhanh một phòng)
 func go_to_section(index: int) -> void:
 	_current = clampi(index, 0, sections.size() - 1)
@@ -67,6 +75,10 @@ func go_to_section(index: int) -> void:
 	section_restarted.emit(_current)
 
 
+func get_section() -> CourseSection:
+	return sections[_current]
+
+
 ## Bước vào phòng index mà không đưa hai cáo đi đâu
 func enter_section(index: int) -> void:
 	if index <= _current:
@@ -74,6 +86,15 @@ func enter_section(index: int) -> void:
 	_current = index
 	hud.show_section(sections[index], index + 1, sections.size())
 	section_changed.emit(sections[index])
+
+
+## "3/6  Đảo đu"
+func get_place_text() -> String:
+	return "%d/%d  %s" % [_current + 1, sections.size(), tr(sections[_current].title)]
+
+
+func is_finished() -> bool:
+	return _finished
 
 
 func show_team_fall() -> void:

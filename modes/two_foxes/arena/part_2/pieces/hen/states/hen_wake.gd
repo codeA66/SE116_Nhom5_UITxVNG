@@ -15,4 +15,4 @@ func physics_update(delta: float) -> void:
 	hen.visual.position.y = absf(sin(_elapsed * 11.0)) * 0.9
 	hen.face(hen.egg.get_thief().global_position - hen.global_position, delta)
 	if _elapsed >= hen.wake_time:
-		state_machine.transition_to(&"Chase")
+		hen.decide(&"Chase")

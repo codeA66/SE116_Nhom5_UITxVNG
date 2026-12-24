@@ -10,10 +10,13 @@ signal peer_left
 signal failed(message: String)
 
 enum Role { NONE, HOST, GUEST }
-enum Kind { PING, PONG, FOX, COURSE, READY }
+enum Kind { PING, PONG, FOX, COURSE, READY, ROOM, PIECE, PIECE_EVENT }
 
 ## Tăng số này mỗi khi đổi định dạng gói: bản cũ và bản mới không vào nhầm phòng nhau
-const PROTOCOL := 2
+const PROTOCOL := 3
+## Máy chủ bỏ tin dài hơn 1024 byte
+const MAX_MESSAGE := 1000
+const PHYSICS_RATE := 60.0
 const PING_INTERVAL := 0.5
 const PING_SMOOTHING := 0.25
 const CODE_LENGTH := 5
@@ -37,6 +40,11 @@ var ping_ms: float = 0.0
 var _listeners: Dictionary[int, Callable] = {}
 var _ping_left: float = 0.0
 var _connect_left: float = 0.0
+## Các gói của cùng một khung gộp thành một tin: máy chủ tính tiền theo số tin
+var _outbox: PackedByteArray = []
+## Đồng hồ của chủ phòng trừ đồng hồ máy này
+var _host_offset: float = 0.0
+var _best_trip: float = 0.0
 
 
 func _ready() -> void:
@@ -63,7 +71,7 @@ func _process(delta: float) -> void:
 	stamp.resize(5)
 	stamp[0] = Kind.PING
 	stamp.encode_u32(1, Time.get_ticks_msec())
-	channel.send(stamp)
+	send(stamp)
 
 
 func _exit_tree() -> void:
@@ -93,7 +101,31 @@ func listen(kind: Kind, receiver: Callable) -> void:
 
 
 func send(packet: PackedByteArray) -> void:
-	channel.send(packet)
+	if _outbox.size() + packet.size() + 2 > MAX_MESSAGE:
+		_flush()
+	if _outbox.is_empty():
+		_flush.call_deferred()
+	var head := _outbox.size()
+	_outbox.resize(head + 2)
+	_outbox.encode_u16(head, packet.size())
+	_outbox.append_array(packet)
+
+
+## Đồng hồ chung của cả phòng (ms): hai máy hỏi cùng lúc thì ra cùng một số
+func host_time() -> float:
+	return Time.get_ticks_msec() + _host_offset
+
+
+## Đúng nhịp gửi rate lần mỗi giây. Mọi thứ hỏi chung ở đây để rơi vào cùng một khung mà gộp tin
+func is_send_tick(rate: float) -> bool:
+	return Engine.get_physics_frames() % maxi(roundi(PHYSICS_RATE / rate), 1) == 0
+
+
+func _flush() -> void:
+	if _outbox.is_empty():
+		return
+	channel.send(_outbox)
+	_outbox = PackedByteArray()
 
 
 func _connect_as(new_role: Role, path: String) -> void:
@@ -124,7 +156,18 @@ func _on_text(text: String) -> void:
 			peer_left.emit()
 
 
-func _on_data(packet: PackedByteArray) -> void:
+func _on_data(message: PackedByteArray) -> void:
+	var head := 0
+	while head + 2 <= message.size():
+		var length := message.decode_u16(head)
+		head += 2
+		if head + length > message.size():
+			return
+		_deliver(message.slice(head, head + length))
+		head += length
+
+
+func _deliver(packet: PackedByteArray) -> void:
 	if packet.is_empty():
 		return
 	var receiver: Callable = _listeners.get(packet[0], Callable())
@@ -134,12 +177,27 @@ func _on_data(packet: PackedByteArray) -> void:
 
 func _on_ping(packet: PackedByteArray) -> void:
 	packet[0] = Kind.PONG
-	channel.send(packet)
+	packet.resize(9)
+	packet.encode_u32(5, Time.get_ticks_msec())
+	send(packet)
 
 
 func _on_pong(packet: PackedByteArray) -> void:
 	var sample := float(Time.get_ticks_msec() - packet.decode_u32(1))
 	ping_ms = sample if ping_ms <= 0.0 else lerpf(ping_ms, sample, PING_SMOOTHING)
+	if role == Role.GUEST:
+		_tune_clock(packet.decode_u32(5) + sample * 0.5 - Time.get_ticks_msec(), sample)
+
+
+## Gói đi về càng nhanh thì chia đôi quãng đường càng đúng: chỉ tin những lần nhanh gần bằng kỷ lục
+func _tune_clock(offset: float, trip: float) -> void:
+	var is_first := _best_trip <= 0.0
+	# Kỷ lục cũ dần, để mạng đổi đường thì vẫn chỉnh lại được
+	_best_trip = trip if is_first else minf(_best_trip * 1.02, trip)
+	if is_first:
+		_host_offset = offset
+	elif trip <= _best_trip * 1.25:
+		_host_offset = lerpf(_host_offset, offset, PING_SMOOTHING)
 
 
 func _on_closed(close_code: int) -> void:
@@ -156,4 +214,7 @@ func _reset() -> void:
 	code = ""
 	ping_ms = 0.0
 	_connect_left = 0.0
+	_host_offset = 0.0
+	_best_trip = 0.0
+	_outbox = PackedByteArray()
 	set_process(false)

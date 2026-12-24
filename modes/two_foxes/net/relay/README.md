@@ -33,9 +33,26 @@ Bản đang chạy: `https://foxy-relay.foxy-coop.workers.dev`. Đổi tài kho�
 
 | Đường dẫn | Nhận về |
 |---|---|
-| `/new?v=2` | `{"type":"room","code":"ABCDE"}`, có người vào thì `{"type":"peer_joined"}` |
-| `/join/ABCDE?v=2` | `{"type":"joined"}` |
+| `/new?v=3` | `{"type":"room","code":"ABCDE"}`, có người vào thì `{"type":"peer_joined"}` |
+| `/join/ABCDE?v=3` | `{"type":"joined"}` |
 
 Một bên thoát: bên kia nhận `{"type":"peer_left"}`. Mã đóng: 4001 chủ phòng rời, 4004 không có phòng,
 4009 đủ người, 4010 khác bản game. `v` là `NetSession.PROTOCOL`: đổi định dạng gói thì tăng số này.
 Máy chủ chỉ chuyển gói, không biết gì về luật chơi: việc bấm Sẵn sàng (gói `READY`) do chủ phòng chốt rồi báo bắt đầu.
+
+## Gói của game
+
+Máy chủ không đọc phần này, chỉ hai máy chơi hiểu với nhau. Mọi gói của một khung hình được `NetSession` gộp thành một tin
+(2 byte độ dài + gói, nối tiếp nhau) vì gói miễn phí của Cloudflare tính theo số tin.
+
+| Gói | Ai gửi | Việc |
+|---|---|---|
+| `FOX` | cả hai | con cáo của máy đó |
+| `ROOM` | chủ phòng, NEXT thì cả hai | mở màn nào, từ phòng nào |
+| `READY` | cả hai | phòng chờ |
+| `COURSE` | chủ phòng, SOLVED và TALLY thì cả hai | qua phòng, hồi sinh, về đích, sổ ghi tội |
+| `PIECE` | chủ phòng | trạng thái đều nhịp của các món trong phòng đang chơi |
+| `PIECE_EVENT` | cả hai | việc xảy ra một lần: ngã, vỡ, sụp, ném |
+
+Món đồ mới cần đồng bộ: thêm một lớp con của `PieceAdapter` trong `net/sync/pieces/` và một dòng trong `PieceSync.ADAPTERS`.
+Trúng đòn hay không thì máy của con cáo đó tự xét (`TwoFox.is_local`).

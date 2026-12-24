@@ -28,7 +28,7 @@ var _charge_cooldown: float = 0.0
 func _ready() -> void:
 	super()
 	_hurtbox.add_hit_interceptor(_block_with_shield)
-	_health.died.connect(_on_died)
+	_health.died.connect(die)
 	rope_target.touched.connect(_on_rope)
 
 
@@ -96,6 +96,11 @@ func flip(push: Vector3) -> void:
 	state_machine.transition_to(&"Flipped")
 
 
+func die() -> void:
+	if not is_dead():
+		state_machine.transition_to(&"Dead")
+
+
 func _block_with_shield(info: DamageInfo) -> bool:
 	if is_flipped():
 		return false
@@ -115,7 +120,3 @@ func _on_rope(normal: Vector3, speed: float, depth: float) -> void:
 	else:
 		velocity += normal * maxf(depth * 6.0 - velocity.dot(normal), 0.0)
 
-
-func _on_died() -> void:
-	if not is_dead():
-		state_machine.transition_to(&"Dead")
