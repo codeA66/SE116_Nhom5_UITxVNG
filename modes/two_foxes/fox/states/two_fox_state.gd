@@ -32,8 +32,8 @@ func lands_soon() -> bool:
 ## Chơi online: cáo ở máy kia đang ở đâu sau ahead giây kể từ tin gần nhất. State đi theo đường cong thì tự tính lại
 func extrapolate(from: Vector3, velocity: Vector3, ahead: float) -> Vector3:
 	var motion := Vector3(velocity.x, 0.0, velocity.z) * ahead
-	if motion.is_zero_approx():
-		return from
+	if motion.is_zero_approx() or fox.link == null:
+		return from + motion
 	# Đoán lố ra khỏi mép thì dây tưởng bạn hụt chân: đứng lại ở chỗ chắc chắn có đất
 	return from + motion if fox.link.find_ground(from + motion, from.y).is_finite() else from
 
@@ -49,7 +49,8 @@ func try_ground_actions(allow_brace: bool = true) -> bool:
 	if fox.input.consume(FoxInput.Command.SKILL):
 		state_machine.transition_to(fox.skill_state)
 		return true
-	if allow_brace and fox.is_held(FoxInput.Command.BRACE):
+	# Cáo không buộc dây thì không có state này
+	if allow_brace and fox.is_held(FoxInput.Command.BRACE) and state_machine.has_state(&"Brace"):
 		state_machine.transition_to(&"Brace")
 		return true
 	return false

@@ -31,7 +31,7 @@ var _snapshots: Array[FoxSnapshot] = []
 var _newest: int = -1
 var _count: int = 0
 var _serial: int = -1
-## Đồng hồ máy này trừ đồng hồ máy kia, lấy theo gói đi nhanh nhất
+## Gói đi nhanh nhất mất bao lâu để tới đây (ms, theo đồng hồ chung)
 var _clock_offset: float = 0.0
 var _has_clock: bool = false
 var _error: Vector3 = Vector3.ZERO
@@ -50,14 +50,14 @@ func _ready() -> void:
 
 
 ## Gọi lại được: hai người đổi cáo cho nhau thì chuyển sang lái con kia
-func setup(fox: TwoFox, session: NetSession, pieces: PieceSync) -> void:
+func setup(fox: TwoFox, fox_index: int, session: NetSession, pieces: PieceSync = null) -> void:
 	if is_instance_valid(_fox) and _fox != fox:
 		_hand_over(_fox)
 	_fox = fox
 	_session = session
 	_pieces = pieces
 	_serial = -1
-	_fox_index = 1 if fox == fox.link.fox_b else 0
+	_fox_index = fox_index
 	_states.clear()
 	for state: Node in fox.state_machine.get_children():
 		_states.append(state.name)
@@ -107,9 +107,9 @@ func _physics_process(delta: float) -> void:
 func _on_packet(packet: PackedByteArray) -> void:
 	var next := (_newest + 1) % CAPACITY
 	var snapshot := _snapshots[next]
-	if _fox == null or not snapshot.decode(packet) or snapshot.epoch != epoch or snapshot.fox_index != _fox_index or snapshot.state_index >= _states.size():
+	if _fox == null or not _session.has_clock() or not snapshot.decode(packet) or snapshot.epoch != epoch or snapshot.fox_index != _fox_index or snapshot.state_index >= _states.size():
 		return
-	var offset := float(Time.get_ticks_msec() - snapshot.time)
+	var offset := _session.host_time() - snapshot.time
 	_clock_offset = minf(_clock_offset, offset) if _has_clock else offset
 	_has_clock = true
 	var is_first := _count == 0
@@ -146,11 +146,11 @@ func _apply_state(snapshot: FoxSnapshot, shown: Vector3) -> void:
 ## Vị trí của bạn tại thời điểm cần hiện
 func _sample() -> Vector3:
 	var newest := _snapshots[_newest]
-	var time := Time.get_ticks_msec() - _clock_offset
 	if _predicting:
-		var ahead := time - newest.time + minf(_session.ping_ms * 0.5, max_predict_ms)
+		# Đồng hồ chung nên biết đúng gói đã cũ bao lâu, dù gói do ai gửi
+		var ahead := _session.host_time() - newest.time
 		return _fox.state().extrapolate(_place(newest), newest.velocity, clampf(ahead, 0.0, max_predict_ms) * 0.001)
-	time -= replay_delay_ms
+	var time := _session.host_time() - _clock_offset - replay_delay_ms
 	var after := newest
 	for i in range(1, _count):
 		var before := _snapshots[posmod(_newest - i, CAPACITY)]
@@ -162,4 +162,4 @@ func _sample() -> Vector3:
 
 
 func _place(snapshot: FoxSnapshot) -> Vector3:
-	return _pieces.from_carrier(snapshot.carrier, snapshot.position)
+	return _pieces.from_carrier(snapshot.carrier, snapshot.position) if _pieces else snapshot.position

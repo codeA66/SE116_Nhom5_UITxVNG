@@ -48,6 +48,10 @@ func send(data: PackedByteArray) -> void:
 	set_process(true)
 
 
+func send_text(text: String) -> void:
+	inner.send_text(text)
+
+
 func close() -> void:
 	inner.close()
 

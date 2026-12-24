@@ -49,6 +49,11 @@ func send(data: PackedByteArray) -> void:
 		_peer.send(data)
 
 
+func send_text(text: String) -> void:
+	if is_open():
+		_peer.send_text(text)
+
+
 ## Tự mình đóng thì không phát closed: người gọi đã biết rồi
 func close() -> void:
 	if _peer:

@@ -1,7 +1,7 @@
 class_name NetChannel
 extends Node
 ## Một đường truyền tới máy chủ trung gian. Phiên chơi chỉ biết lớp này: đổi sang WebRTC hay Steam = thêm lớp con.
-## Gói chữ là lời của máy chủ, gói nhị phân là lời của máy bên kia.
+## Gói chữ là nói với máy chủ, gói nhị phân là nói với các máy khác.
 
 signal opened
 signal closed(code: int)
@@ -14,6 +14,10 @@ func open(_url: String) -> Error:
 
 
 func send(_data: PackedByteArray) -> void:
+	pass
+
+
+func send_text(_text: String) -> void:
 	pass
 
 

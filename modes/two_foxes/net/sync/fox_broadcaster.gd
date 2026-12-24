@@ -23,15 +23,16 @@ func _ready() -> void:
 	set_physics_process(false)
 
 
-## Gọi lại được: hai người đổi cáo cho nhau thì chuyển sang gửi con kia
-func setup(fox: TwoFox, session: NetSession, pieces: PieceSync) -> void:
+## Gọi lại được: hai người đổi cáo cho nhau thì chuyển sang gửi con kia.
+## pieces: màn không có món nào biết chở cáo thì để trống
+func setup(fox: TwoFox, fox_index: int, session: NetSession, pieces: PieceSync = null) -> void:
 	if is_instance_valid(_fox):
 		_fox.state_machine.state_changed.disconnect(_on_state_changed)
 	_fox = fox
 	_session = session
 	_pieces = pieces
 	_is_urgent = true
-	_snapshot.fox_index = 1 if fox == fox.link.fox_b else 0
+	_snapshot.fox_index = fox_index
 	_state_indices.clear()
 	for state: Node in fox.state_machine.get_children():
 		_state_indices[state.name] = state.get_index()
@@ -46,17 +47,17 @@ func release() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _fox.state() == null:
+	if _fox.state() == null or not _session.has_clock():
 		return
 	if not _is_urgent and not _session.is_send_tick(idle_rate if _fox.velocity.is_zero_approx() else rate):
 		return
 	_is_urgent = false
-	_snapshot.time = Time.get_ticks_msec()
+	_snapshot.time = roundi(_session.host_time())
 	_snapshot.epoch = epoch
 	_snapshot.state_serial = _serial
 	_snapshot.state_index = _state_indices[_fox.state().name]
-	_snapshot.carrier = _pieces.find_carrier(_fox)
-	_snapshot.position = _pieces.to_carrier(_snapshot.carrier, _fox.global_position)
+	_snapshot.carrier = _pieces.find_carrier(_fox) if _pieces else 0
+	_snapshot.position = _pieces.to_carrier(_snapshot.carrier, _fox.global_position) if _pieces else _fox.global_position
 	_snapshot.velocity = _fox.velocity
 	_snapshot.yaw = _fox.model.rotation.y
 	_session.send(_snapshot.encode(NetSession.Kind.FOX))

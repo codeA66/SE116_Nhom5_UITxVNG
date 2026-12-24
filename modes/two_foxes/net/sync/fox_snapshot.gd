@@ -4,7 +4,7 @@ extends RefCounted
 
 const SIZE := 34
 
-## Đồng hồ của máy gửi (ms)
+## Đồng hồ chung của phòng (ms)
 var time: int = 0
 ## Số lần cả màn làm lại: ảnh chụp trước khi hồi sinh thì bỏ
 var epoch: int = 0

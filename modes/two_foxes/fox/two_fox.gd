@@ -36,7 +36,7 @@ var _controls_enabled: bool = true
 @onready var visual: FoxVisual = $Model/Visual as FoxVisual
 @onready var hurtbox: HurtboxComponent = $HurtboxComponent
 @onready var hitbox: HitboxComponent = $Model/Hitbox
-@onready var wind_blast: WindBlastArea = $Model/WindBlastArea
+@onready var wind_blast: WindBlastArea = get_node_or_null(^"Model/WindBlastArea") as WindBlastArea
 @onready var sfx: FoxSfx = $Sfx
 
 

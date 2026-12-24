@@ -9,7 +9,7 @@ enum Sfx { MOVE, CONFIRM, BACK, DELETE, OPTION, TAB }
 const STORY_INTRO_FLAG: StringName = &"intro.story_seen"
 const STORY_INTRO_REQUIRED_FLAG: StringName = &"intro.story_required"
 ## Chơi hai người qua mạng. Chỉ giữ đường dẫn để mở menu không phải nạp cả màn chơi
-const TWO_FOXES_SCENE: String = "res://modes/two_foxes/net/session/two_foxes_online.tscn"
+const COOP_SCENE: String = "res://modes/wind_arena/net/wind_arena_online.tscn"
 
 @export var data: MainMenuData
 @export var registry: ZoneRegistry
@@ -125,7 +125,7 @@ func start_boss_rush() -> void:
 		_launching = false
 
 
-## Hai cáo một sợi dây: chế độ riêng, không đọc cũng không ghi hồ sơ nào
+## Đấu trường gió: chế độ riêng, không đọc cũng không ghi hồ sơ nào
 func start_two_foxes() -> void:
 	if _launching:
 		return
@@ -137,7 +137,7 @@ func start_two_foxes() -> void:
 	if _music.playing:
 		tween.parallel().tween_property(_music, ^"volume_db", -40.0, data.screen_fade_time)
 	await tween.finished
-	if get_tree().change_scene_to_file(TWO_FOXES_SCENE) != OK:
+	if get_tree().change_scene_to_file(COOP_SCENE) != OK:
 		_launching = false
 		_fade.color.a = 0.0
 
