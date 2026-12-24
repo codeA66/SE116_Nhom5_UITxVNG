@@ -1,0 +1,324 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/rim.tres" id="e1"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/floor.tres" id="e2"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/side.tres" id="e3"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/wood.tres" id="e4"]
+[ext_resource type="PackedScene" path="res://objects/wind_puzzle/wind_zone/wind_zone.tscn" id="e5"]
+[ext_resource type="Resource" path="res://modes/two_foxes/arena/pieces/gust/gust_soft.tres" id="e6"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/part_2/pieces/cake/cake_table.tscn" id="e7"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/part_2/pieces/cake/rope_cake.tscn" id="e8"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/pieces/triggers/rising_bridge.gd" id="e9"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/portals_shrines/gate_stone_open.ogg" id="e10"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/course/course_section.gd" id="e11"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(12, 5, 8)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e1")
+size = Vector3(12, 0.4, 8)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e2")
+size = Vector3(11.3, 0.4, 7.3)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("e3")
+size = Vector3(11.6, 4.5, 7.6)
+
+[sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(2.4, 1, 8)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = ExtResource("e1")
+size = Vector3(2.4, 0.4, 8)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = ExtResource("e4")
+size = Vector3(1.7, 0.4, 7.3)
+
+[sub_resource type="BoxMesh" id="s8"]
+material = ExtResource("e3")
+size = Vector3(2, 0.5, 7.6)
+
+[sub_resource type="BoxShape3D" id="s9"]
+size = Vector3(10, 5, 9)
+
+[sub_resource type="BoxMesh" id="s10"]
+material = ExtResource("e1")
+size = Vector3(10, 0.4, 9)
+
+[sub_resource type="BoxMesh" id="s11"]
+material = ExtResource("e2")
+size = Vector3(9.3, 0.4, 8.3)
+
+[sub_resource type="BoxMesh" id="s12"]
+material = ExtResource("e3")
+size = Vector3(9.6, 4.5, 8.6)
+
+[sub_resource type="BoxShape3D" id="s13"]
+size = Vector3(14, 5, 8)
+
+[sub_resource type="BoxMesh" id="s14"]
+material = ExtResource("e1")
+size = Vector3(14, 0.4, 8)
+
+[sub_resource type="BoxMesh" id="s15"]
+material = ExtResource("e2")
+size = Vector3(13.3, 0.4, 7.3)
+
+[sub_resource type="BoxMesh" id="s16"]
+material = ExtResource("e3")
+size = Vector3(13.6, 4.5, 7.6)
+
+[sub_resource type="BoxShape3D" id="s17"]
+size = Vector3(6.4, 5, 10)
+
+[sub_resource type="BoxMesh" id="s18"]
+material = ExtResource("e1")
+size = Vector3(6.4, 0.4, 10)
+
+[sub_resource type="BoxMesh" id="s19"]
+material = ExtResource("e2")
+size = Vector3(5.7, 0.4, 9.3)
+
+[sub_resource type="BoxMesh" id="s20"]
+material = ExtResource("e3")
+size = Vector3(6, 4.5, 9.6)
+
+[sub_resource type="BoxShape3D" id="s21"]
+size = Vector3(10, 5, 9)
+
+[sub_resource type="BoxMesh" id="s22"]
+material = ExtResource("e1")
+size = Vector3(10, 0.4, 9)
+
+[sub_resource type="BoxMesh" id="s23"]
+material = ExtResource("e2")
+size = Vector3(9.3, 0.4, 8.3)
+
+[sub_resource type="BoxMesh" id="s24"]
+material = ExtResource("e3")
+size = Vector3(9.6, 4.5, 8.6)
+
+[sub_resource type="BoxShape3D" id="s25"]
+size = Vector3(3.2, 1, 6)
+
+[sub_resource type="BoxMesh" id="s26"]
+material = ExtResource("e1")
+size = Vector3(3.2, 0.4, 6)
+
+[sub_resource type="BoxMesh" id="s27"]
+material = ExtResource("e4")
+size = Vector3(2.5, 0.4, 5.3)
+
+[sub_resource type="BoxMesh" id="s28"]
+material = ExtResource("e3")
+size = Vector3(2.8, 0.5, 5.6)
+
+[sub_resource type="BoxShape3D" id="s29"]
+size = Vector3(10, 2, 4)
+
+[node name="CakeCarry" type="Node3D" node_paths=PackedStringArray("spawn_a", "spawn_b", "entry")]
+script = ExtResource("e11")
+title = "Khiêng bánh kem"
+spawn_a = NodePath("SpawnA")
+spawn_b = NodePath("SpawnB")
+entry = NodePath("Entry")
+
+[node name="Isle1" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, -4)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Isle1"]
+position = Vector3(0, -2.5, 0)
+shape = SubResource("s1")
+
+[node name="Rim" type="MeshInstance3D" parent="Isle1"]
+position = Vector3(0, -0.2, 0)
+mesh = SubResource("s2")
+
+[node name="Floor" type="MeshInstance3D" parent="Isle1"]
+position = Vector3(0, -0.16, 0)
+mesh = SubResource("s3")
+
+[node name="Side" type="MeshInstance3D" parent="Isle1"]
+position = Vector3(0, -2.65, 0)
+mesh = SubResource("s4")
+
+[node name="Bridge2" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, -12)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Bridge2"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("s5")
+
+[node name="Rim" type="MeshInstance3D" parent="Bridge2"]
+position = Vector3(0, -0.2, 0)
+mesh = SubResource("s6")
+
+[node name="Floor" type="MeshInstance3D" parent="Bridge2"]
+position = Vector3(0, -0.16, 0)
+mesh = SubResource("s7")
+
+[node name="Side" type="MeshInstance3D" parent="Bridge2"]
+position = Vector3(0, -0.65, 0)
+mesh = SubResource("s8")
+
+[node name="Isle3" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, -20.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Isle3"]
+position = Vector3(0, -2.5, 0)
+shape = SubResource("s9")
+
+[node name="Rim" type="MeshInstance3D" parent="Isle3"]
+position = Vector3(0, -0.2, 0)
+mesh = SubResource("s10")
+
+[node name="Floor" type="MeshInstance3D" parent="Isle3"]
+position = Vector3(0, -0.16, 0)
+mesh = SubResource("s11")
+
+[node name="Side" type="MeshInstance3D" parent="Isle3"]
+position = Vector3(0, -2.65, 0)
+mesh = SubResource("s12")
+
+[node name="Gust4" parent="." instance=ExtResource("e5")]
+position = Vector3(0, 1.5, -20.5)
+rotation = Vector3(0, -1.5708, 0)
+data = ExtResource("e6")
+size = Vector3(6, 3, 11)
+
+[node name="Isle5" type="StaticBody3D" parent="."]
+position = Vector3(3, 0, -29)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Isle5"]
+position = Vector3(0, -2.5, 0)
+shape = SubResource("s13")
+
+[node name="Rim" type="MeshInstance3D" parent="Isle5"]
+position = Vector3(0, -0.2, 0)
+mesh = SubResource("s14")
+
+[node name="Floor" type="MeshInstance3D" parent="Isle5"]
+position = Vector3(0, -0.16, 0)
+mesh = SubResource("s15")
+
+[node name="Side" type="MeshInstance3D" parent="Isle5"]
+position = Vector3(0, -2.65, 0)
+mesh = SubResource("s16")
+
+[node name="Isle6" type="StaticBody3D" parent="."]
+position = Vector3(6, 0, -38)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Isle6"]
+position = Vector3(0, -2.5, 0)
+shape = SubResource("s17")
+
+[node name="Rim" type="MeshInstance3D" parent="Isle6"]
+position = Vector3(0, -0.2, 0)
+mesh = SubResource("s18")
+
+[node name="Floor" type="MeshInstance3D" parent="Isle6"]
+position = Vector3(0, -0.16, 0)
+mesh = SubResource("s19")
+
+[node name="Side" type="MeshInstance3D" parent="Isle6"]
+position = Vector3(0, -2.65, 0)
+mesh = SubResource("s20")
+
+[node name="Gust7" parent="." instance=ExtResource("e5")]
+position = Vector3(6, 1.5, -38)
+rotation = Vector3(0, 1.5708, 0)
+data = ExtResource("e6")
+size = Vector3(6, 3, 8)
+
+[node name="Isle8" type="StaticBody3D" parent="."]
+position = Vector3(6, 0, -47.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Isle8"]
+position = Vector3(0, -2.5, 0)
+shape = SubResource("s21")
+
+[node name="Rim" type="MeshInstance3D" parent="Isle8"]
+position = Vector3(0, -0.2, 0)
+mesh = SubResource("s22")
+
+[node name="Floor" type="MeshInstance3D" parent="Isle8"]
+position = Vector3(0, -0.16, 0)
+mesh = SubResource("s23")
+
+[node name="Side" type="MeshInstance3D" parent="Isle8"]
+position = Vector3(0, -2.65, 0)
+mesh = SubResource("s24")
+
+[node name="CakeTable" parent="." instance=ExtResource("e7")]
+position = Vector3(6, 0, -48.5)
+
+[node name="StageMiddle" type="Marker3D" parent="."]
+position = Vector3(0, 0.05, -18)
+
+[node name="StageBend" type="Marker3D" parent="."]
+position = Vector3(5, 0.05, -29)
+
+[node name="RopeCake" parent="." node_paths=PackedStringArray("table", "stages") instance=ExtResource("e8")]
+position = Vector3(0, 0.05, -4.5)
+table = NodePath("../CakeTable")
+stages = [NodePath("../StageMiddle"), NodePath("../StageBend")]
+
+[node name="RisingBridge9" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("trigger")]
+position = Vector3(6, 0, -55)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+script = ExtResource("e9")
+trigger = NodePath("../CakeTable")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RisingBridge9"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("s25")
+
+[node name="Rim" type="MeshInstance3D" parent="RisingBridge9"]
+position = Vector3(0, -0.2, 0)
+mesh = SubResource("s26")
+
+[node name="Floor" type="MeshInstance3D" parent="RisingBridge9"]
+position = Vector3(0, -0.16, 0)
+mesh = SubResource("s27")
+
+[node name="Side" type="MeshInstance3D" parent="RisingBridge9"]
+position = Vector3(0, -0.65, 0)
+mesh = SubResource("s28")
+
+[node name="Sound" type="AudioStreamPlayer" parent="RisingBridge9"]
+stream = ExtResource("e10")
+volume_db = -4
+bus = &"SFX"
+
+[node name="SpawnA" type="Marker3D" parent="."]
+position = Vector3(-2, 0.05, -1.5)
+
+[node name="SpawnB" type="Marker3D" parent="."]
+position = Vector3(2, 0.05, -1.5)
+
+[node name="Entry" type="Area3D" parent="."]
+position = Vector3(0, 1, -2.5)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Entry"]
+shape = SubResource("s29")

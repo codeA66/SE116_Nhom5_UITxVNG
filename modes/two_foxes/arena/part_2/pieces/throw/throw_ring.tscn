@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modes/two_foxes/arena/part_2/pieces/throw/throw_ring.gd" id="e1"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/accent/gold.tres" id="e2"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/accent/straw.tres" id="e3"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/pieces/guide/dot_path.tscn" id="e4"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/pieces/guide/key_cue.tscn" id="e5"]
+
+[sub_resource type="TorusMesh" id="s1"]
+material = ExtResource("e2")
+inner_radius = 0.85
+outer_radius = 1.08
+rings = 28
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="s2"]
+material = ExtResource("e3")
+inner_radius = 5.28
+outer_radius = 5.52
+rings = 56
+ring_segments = 6
+
+[node name="ThrowRing" type="Node3D"]
+script = ExtResource("e1")
+
+[node name="Spot" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("s1")
+
+[node name="Track" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.05, 0)
+mesh = SubResource("s2")
+
+[node name="DotPath" parent="." instance=ExtResource("e4")]
+position = Vector3(0, 0, 0)
+
+[node name="KeyCue" parent="." instance=ExtResource("e5")]

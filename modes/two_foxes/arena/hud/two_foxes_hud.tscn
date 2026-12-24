@@ -1,0 +1,588 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/theme/ink/ink_theme.tres" id="e1"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/hud/two_foxes_hud.gd" id="e2"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/hud/fox_cue.gd" id="e3"]
+[ext_resource type="Script" path="res://components/feedback/loot_beam/ability_acquire/ui/panel/key_glyph.gd" id="key"]
+[ext_resource type="Script" path="res://ui/theme/ink/ink_panel.gd" id="ink_panel"]
+[ext_resource type="Resource" path="res://resources/ui/skins/ink_night.tres" id="ink_night"]
+[ext_resource type="Script" path="res://ui/theme/ink/ink_button.gd" id="ink_button"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/buttons/button_swipe_black.png" id="swipe_black"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/buttons/button_swipe_red.png" id="swipe_red"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/hud_skill_atlas.svg" id="skills"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/touch/touch_icon_atlas.svg" id="touch"]
+[ext_resource type="Texture2D" path="res://modes/two_foxes/arena/hud/icon_brace.svg" id="brace"]
+
+[sub_resource type="AtlasTexture" id="sword"]
+atlas = ExtResource("skills")
+region = Rect2(0, 0, 88, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="wind"]
+atlas = ExtResource("skills")
+region = Rect2(176, 0, 88, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dash"]
+atlas = ExtResource("touch")
+region = Rect2(0, 0, 88, 88)
+filter_clip = true
+
+[sub_resource type="StyleBoxFlat" id="tile"]
+bg_color = Color(0.105, 0.095, 0.09, 0.96)
+border_color = Color(0.36, 0.32, 0.27, 0.65)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+corner_detail = 1
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="bar_back"]
+bg_color = Color(0.105, 0.095, 0.09, 0.96)
+border_color = Color(0.92549, 0.901961, 0.839216, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="bar_fill"]
+bg_color = Color(0.831, 0.392, 0.298, 1)
+border_color = Color(0, 0, 0, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("cues")]
+script = ExtResource("e2")
+cues = [NodePath("CueA"), NodePath("CueB")]
+skill_icons = Dictionary[StringName, Texture2D]({
+&"Gust": SubResource("wind"),
+&"Strike": SubResource("sword")
+})
+
+[node name="CueA" type="VBoxContainer" parent="."]
+mouse_filter = 2
+theme = ExtResource("e1")
+script = ExtResource("e3")
+
+[node name="Key" type="Control" parent="CueA"]
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("key")
+font_size = 24
+padding = Vector2(14, 6)
+corner_radius = 7.0
+border_width = 2.0
+fill_color = Color(0.105, 0.095, 0.09, 0.96)
+text_color = Color(0.92549, 0.901961, 0.839216, 1)
+
+[node name="Bar" type="ProgressBar" parent="CueA"]
+visible = false
+custom_minimum_size = Vector2(110, 18)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("bar_fill")
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="CueB" type="VBoxContainer" parent="."]
+mouse_filter = 2
+theme = ExtResource("e1")
+script = ExtResource("e3")
+
+[node name="Key" type="Control" parent="CueB"]
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("key")
+font_size = 24
+padding = Vector2(14, 6)
+corner_radius = 7.0
+border_width = 2.0
+fill_color = Color(0.105, 0.095, 0.09, 0.96)
+text_color = Color(0.92549, 0.901961, 0.839216, 1)
+
+[node name="Bar" type="ProgressBar" parent="CueB"]
+visible = false
+custom_minimum_size = Vector2(110, 18)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("bar_fill")
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("e1")
+
+[node name="Title" type="Label" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 0
+offset_left = 36.0
+offset_top = 18.0
+offset_right = 330.0
+offset_bottom = 62.0
+theme_override_font_sizes/font_size = 26
+vertical_alignment = 1
+
+[node name="Swipe" type="TextureRect" parent="Root/Title"]
+show_behind_parent = true
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -28.0
+offset_top = -8.0
+offset_right = 40.0
+offset_bottom = 8.0
+mouse_filter = 2
+modulate = Color(0.55, 0.55, 0.55, 1)
+texture = ExtResource("swipe_black")
+expand_mode = 1
+flip_h = false
+
+[node name="Clock" type="Label" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 0
+offset_left = -240.0
+offset_top = 18.0
+offset_right = -36.0
+offset_bottom = 62.0
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Swipe" type="TextureRect" parent="Root/Clock"]
+show_behind_parent = true
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -40.0
+offset_top = -8.0
+offset_right = 28.0
+offset_bottom = 8.0
+mouse_filter = 2
+modulate = Color(0.55, 0.55, 0.55, 1)
+texture = ExtResource("swipe_black")
+expand_mode = 1
+flip_h = true
+
+[node name="Shout" type="Label" parent="Root"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -60.0
+offset_right = 300.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+vertical_alignment = 1
+pivot_offset = Vector2(300, 45)
+
+[node name="Swipe" type="TextureRect" parent="Root/Shout"]
+show_behind_parent = true
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 10.0
+offset_top = -10.0
+offset_right = 40.0
+offset_bottom = 10.0
+mouse_filter = 2
+texture = ExtResource("swipe_red")
+expand_mode = 1
+flip_h = false
+
+[node name="KeysA" type="VBoxContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0
+anchor_top = 1
+anchor_right = 0
+anchor_bottom = 1
+offset_left = 30.0
+offset_top = -150.0
+offset_right = 230.0
+offset_bottom = -18.0
+grow_vertical = 0
+theme_override_constants/separation = 8
+
+[node name="Owner" type="Label" parent="Root/KeysA"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 0
+
+[node name="Swipe" type="TextureRect" parent="Root/KeysA/Owner"]
+show_behind_parent = true
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -24.0
+offset_top = -7.0
+offset_right = -40.0
+offset_bottom = 7.0
+mouse_filter = 2
+modulate = Color(0.55, 0.55, 0.55, 1)
+texture = ExtResource("swipe_black")
+expand_mode = 1
+flip_h = false
+
+[node name="Tiles" type="HBoxContainer" parent="Root/KeysA"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 0
+
+[node name="Skill" type="VBoxContainer" parent="Root/KeysA/Tiles"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Tile" type="PanelContainer" parent="Root/KeysA/Tiles/Skill"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("tile")
+
+[node name="Icon" type="TextureRect" parent="Root/KeysA/Tiles/Skill/Tile"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("sword")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key" type="Control" parent="Root/KeysA/Tiles/Skill"]
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("key")
+font_size = 14
+padding = Vector2(8, 2)
+corner_radius = 4.0
+border_width = 1.0
+fill_color = Color(0.105, 0.095, 0.09, 0.96)
+text_color = Color(0.92549, 0.901961, 0.839216, 1)
+
+[node name="Roll" type="VBoxContainer" parent="Root/KeysA/Tiles"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Tile" type="PanelContainer" parent="Root/KeysA/Tiles/Roll"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("tile")
+
+[node name="Icon" type="TextureRect" parent="Root/KeysA/Tiles/Roll/Tile"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("dash")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key" type="Control" parent="Root/KeysA/Tiles/Roll"]
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("key")
+font_size = 14
+padding = Vector2(8, 2)
+corner_radius = 4.0
+border_width = 1.0
+fill_color = Color(0.105, 0.095, 0.09, 0.96)
+text_color = Color(0.92549, 0.901961, 0.839216, 1)
+
+[node name="Brace" type="VBoxContainer" parent="Root/KeysA/Tiles"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Tile" type="PanelContainer" parent="Root/KeysA/Tiles/Brace"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("tile")
+
+[node name="Icon" type="TextureRect" parent="Root/KeysA/Tiles/Brace/Tile"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("brace")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key" type="Control" parent="Root/KeysA/Tiles/Brace"]
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("key")
+font_size = 14
+padding = Vector2(8, 2)
+corner_radius = 4.0
+border_width = 1.0
+fill_color = Color(0.105, 0.095, 0.09, 0.96)
+text_color = Color(0.92549, 0.901961, 0.839216, 1)
+
+[node name="KeysB" type="VBoxContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -230.0
+offset_top = -150.0
+offset_right = -30.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/separation = 8
+
+[node name="Owner" type="Label" parent="Root/KeysB"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 2
+
+[node name="Swipe" type="TextureRect" parent="Root/KeysB/Owner"]
+show_behind_parent = true
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 40.0
+offset_top = -7.0
+offset_right = 24.0
+offset_bottom = 7.0
+mouse_filter = 2
+modulate = Color(0.55, 0.55, 0.55, 1)
+texture = ExtResource("swipe_black")
+expand_mode = 1
+flip_h = true
+
+[node name="Tiles" type="HBoxContainer" parent="Root/KeysB"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="Skill" type="VBoxContainer" parent="Root/KeysB/Tiles"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Tile" type="PanelContainer" parent="Root/KeysB/Tiles/Skill"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("tile")
+
+[node name="Icon" type="TextureRect" parent="Root/KeysB/Tiles/Skill/Tile"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("sword")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key" type="Control" parent="Root/KeysB/Tiles/Skill"]
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("key")
+font_size = 14
+padding = Vector2(8, 2)
+corner_radius = 4.0
+border_width = 1.0
+fill_color = Color(0.105, 0.095, 0.09, 0.96)
+text_color = Color(0.92549, 0.901961, 0.839216, 1)
+
+[node name="Roll" type="VBoxContainer" parent="Root/KeysB/Tiles"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Tile" type="PanelContainer" parent="Root/KeysB/Tiles/Roll"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("tile")
+
+[node name="Icon" type="TextureRect" parent="Root/KeysB/Tiles/Roll/Tile"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("dash")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key" type="Control" parent="Root/KeysB/Tiles/Roll"]
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("key")
+font_size = 14
+padding = Vector2(8, 2)
+corner_radius = 4.0
+border_width = 1.0
+fill_color = Color(0.105, 0.095, 0.09, 0.96)
+text_color = Color(0.92549, 0.901961, 0.839216, 1)
+
+[node name="Brace" type="VBoxContainer" parent="Root/KeysB/Tiles"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Tile" type="PanelContainer" parent="Root/KeysB/Tiles/Brace"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("tile")
+
+[node name="Icon" type="TextureRect" parent="Root/KeysB/Tiles/Brace/Tile"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("brace")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key" type="Control" parent="Root/KeysB/Tiles/Brace"]
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("key")
+font_size = 14
+padding = Vector2(8, 2)
+corner_radius = 4.0
+border_width = 1.0
+fill_color = Color(0.105, 0.095, 0.09, 0.96)
+text_color = Color(0.92549, 0.901961, 0.839216, 1)
+
+[node name="Results" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.025, 0.035, 0.78)
+
+[node name="Paper" type="Control" parent="Root/Results"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -310.0
+offset_right = 360.0
+offset_bottom = 310.0
+mouse_filter = 2
+script = ExtResource("ink_panel")
+skin = ExtResource("ink_night")
+modal = true
+stamped = true
+
+[node name="ResultTitle" type="Label" parent="Root/Results"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -268.0
+offset_right = 300.0
+offset_bottom = -204.0
+theme_override_font_sizes/font_size = 46
+text = "Tới nơi rồi!"
+horizontal_alignment = 1
+
+[node name="Divider" type="Control" parent="Root/Results"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -167.0
+offset_top = -198.0
+offset_right = 167.0
+offset_bottom = -184.0
+mouse_filter = 2
+script = ExtResource("ink_panel")
+skin = ExtResource("ink_night")
+kind = 1
+modal = true
+
+[node name="ResultText" type="RichTextLabel" parent="Root/Results"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -166.0
+offset_right = 310.0
+offset_bottom = 196.0
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.92549, 0.901961, 0.839216, 1)
+theme_override_font_sizes/normal_font_size = 24
+theme_override_font_sizes/bold_font_size = 28
+bbcode_enabled = true
+scroll_active = false
+horizontal_alignment = 1
+
+[node name="AgainRow" type="CenterContainer" parent="Root/Results"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -170.0
+offset_top = 214.0
+offset_right = 170.0
+offset_bottom = 268.0
+mouse_filter = 2
+
+[node name="Again" type="Button" parent="Root/Results/AgainRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 54)
+layout_mode = 2
+text = "Chơi lại"
+flat = true
+script = ExtResource("ink_button")
+home_action = true

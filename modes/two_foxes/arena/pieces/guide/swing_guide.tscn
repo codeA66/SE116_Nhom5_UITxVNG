@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modes/two_foxes/arena/pieces/guide/swing_guide.gd" id="e1"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/accent/gold.tres" id="e2"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/pieces/guide/dot_path.tscn" id="e3"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/pieces/guide/key_cue.tscn" id="e4"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(12, 4, 16)
+
+[sub_resource type="TorusMesh" id="s2"]
+material = ExtResource("e2")
+inner_radius = 0.85
+outer_radius = 1.08
+rings = 24
+ring_segments = 6
+
+[node name="SwingGuide" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("e1")
+
+[node name="Zone" type="Area3D" parent="."]
+position = Vector3(0, 1, -2)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone"]
+shape = SubResource("s1")
+
+[node name="BraceRing" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.06, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="LaunchRing" type="MeshInstance3D" parent="."]
+position = Vector3(3.8, 0.06, 1.2)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="DotPath" parent="." instance=ExtResource("e3")]
+
+[node name="KeyCue" parent="." instance=ExtResource("e4")]

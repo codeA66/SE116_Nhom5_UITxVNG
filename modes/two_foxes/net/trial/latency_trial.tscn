@@ -1,0 +1,257 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modes/two_foxes/net/trial/latency_trial.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/course/two_foxes_course.tscn" id="e2"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/part_2/two_foxes_course_2.tscn" id="e3"]
+[ext_resource type="Theme" path="res://ui/theme/ink/ink_theme.tres" id="e4"]
+
+[sub_resource type="ButtonGroup" id="s1"]
+
+[sub_resource type="ButtonGroup" id="s2"]
+
+[sub_resource type="StyleBoxFlat" id="b1"]
+content_margin_left = 14
+content_margin_top = 6
+content_margin_right = 14
+content_margin_bottom = 6
+bg_color = Color(0.06, 0.08, 0.11, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="b2"]
+content_margin_left = 10
+content_margin_top = 3
+content_margin_right = 10
+content_margin_bottom = 3
+bg_color = Color(0.2, 0.25, 0.3, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="b3"]
+content_margin_left = 10
+content_margin_top = 3
+content_margin_right = 10
+content_margin_bottom = 3
+bg_color = Color(0.85, 0.55, 0.15, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="LatencyTrial" type="Node" node_paths=PackedStringArray("delay_buttons", "course_buttons", "room_buttons")]
+script = ExtResource("e1")
+courses = Array[PackedScene]([ExtResource("e2"), ExtResource("e3")])
+delay_buttons = [NodePath("Panel/Back/Bar/Delay/Delay0"), NodePath("Panel/Back/Bar/Delay/Delay80"), NodePath("Panel/Back/Bar/Delay/Delay120"), NodePath("Panel/Back/Bar/Delay/Delay200")]
+course_buttons = [NodePath("Panel/Back/Bar/Course/Course1"), NodePath("Panel/Back/Bar/Course/Course2")]
+room_buttons = [NodePath("Panel/Back/Bar/Room/Room1"), NodePath("Panel/Back/Bar/Room/Room2"), NodePath("Panel/Back/Bar/Room/Room3"), NodePath("Panel/Back/Bar/Room/Room4"), NodePath("Panel/Back/Bar/Room/Room5"), NodePath("Panel/Back/Bar/Room/Room6")]
+
+[node name="Panel" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Back" type="PanelContainer" parent="Panel"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 8.0
+grow_horizontal = 2
+theme = ExtResource("e4")
+theme_override_styles/panel = SubResource("b1")
+
+[node name="Bar" type="HBoxContainer" parent="Panel/Back"]
+theme_override_constants/separation = 22
+
+[node name="Delay" type="HBoxContainer" parent="Panel/Back/Bar"]
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Panel/Back/Bar/Delay"]
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Trễ người 2"
+
+[node name="Delay0" type="Button" parent="Panel/Back/Bar/Delay"]
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_styles/normal = SubResource("b2")
+theme_override_styles/hover = SubResource("b2")
+theme_override_styles/pressed = SubResource("b3")
+theme_override_styles/hover_pressed = SubResource("b3")
+theme_override_font_sizes/font_size = 16
+toggle_mode = true
+button_group = SubResource("s1")
+text = "0 ms"
+
+[node name="Delay80" type="Button" parent="Panel/Back/Bar/Delay"]
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_styles/normal = SubResource("b2")
+theme_override_styles/hover = SubResource("b2")
+theme_override_styles/pressed = SubResource("b3")
+theme_override_styles/hover_pressed = SubResource("b3")
+theme_override_font_sizes/font_size = 16
+toggle_mode = true
+button_group = SubResource("s1")
+text = "80 ms"
+
+[node name="Delay120" type="Button" parent="Panel/Back/Bar/Delay"]
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_styles/normal = SubResource("b2")
+theme_override_styles/hover = SubResource("b2")
+theme_override_styles/pressed = SubResource("b3")
+theme_override_styles/hover_pressed = SubResource("b3")
+theme_override_font_sizes/font_size = 16
+toggle_mode = true
+button_group = SubResource("s1")
+text = "120 ms"
+
+[node name="Delay200" type="Button" parent="Panel/Back/Bar/Delay"]
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_styles/normal = SubResource("b2")
+theme_override_styles/hover = SubResource("b2")
+theme_override_styles/pressed = SubResource("b3")
+theme_override_styles/hover_pressed = SubResource("b3")
+theme_override_font_sizes/font_size = 16
+toggle_mode = true
+button_group = SubResource("s1")
+text = "200 ms"
+
+[node name="Course" type="HBoxContainer" parent="Panel/Back/Bar"]
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Panel/Back/Bar/Course"]
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Màn"
+
+[node name="Course1" type="Button" parent="Panel/Back/Bar/Course"]
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_styles/normal = SubResource("b2")
+theme_override_styles/hover = SubResource("b2")
+theme_override_styles/pressed = SubResource("b3")
+theme_override_styles/hover_pressed = SubResource("b3")
+theme_override_font_sizes/font_size = 16
+toggle_mode = true
+button_group = SubResource("s2")
+text = "1"
+
+[node name="Course2" type="Button" parent="Panel/Back/Bar/Course"]
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_styles/normal = SubResource("b2")
+theme_override_styles/hover = SubResource("b2")
+theme_override_styles/pressed = SubResource("b3")
+theme_override_styles/hover_pressed = SubResource("b3")
+theme_override_font_sizes/font_size = 16
+toggle_mode = true
+button_group = SubResource("s2")
+text = "2"
+
+[node name="Room" type="HBoxContainer" parent="Panel/Back/Bar"]
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Panel/Back/Bar/Room"]
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Phòng"
+
+[node name="Room1" type="Button" parent="Panel/Back/Bar/Room"]
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_styles/normal = SubResource("b2")
+theme_override_styles/hover = SubResource("b2")
+theme_override_styles/pressed = SubResource("b3")
+theme_override_styles/hover_pressed = SubResource("b3")
+theme_override_font_sizes/font_size = 16
+text = "1"
+
+[node name="Room2" type="Button" parent="Panel/Back/Bar/Room"]
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_styles/normal = SubResource("b2")
+theme_override_styles/hover = SubResource("b2")
+theme_override_styles/pressed = SubResource("b3")
+theme_override_styles/hover_pressed = SubResource("b3")
+theme_override_font_sizes/font_size = 16
+text = "2"
+
+[node name="Room3" type="Button" parent="Panel/Back/Bar/Room"]
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_styles/normal = SubResource("b2")
+theme_override_styles/hover = SubResource("b2")
+theme_override_styles/pressed = SubResource("b3")
+theme_override_styles/hover_pressed = SubResource("b3")
+theme_override_font_sizes/font_size = 16
+text = "3"
+
+[node name="Room4" type="Button" parent="Panel/Back/Bar/Room"]
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_styles/normal = SubResource("b2")
+theme_override_styles/hover = SubResource("b2")
+theme_override_styles/pressed = SubResource("b3")
+theme_override_styles/hover_pressed = SubResource("b3")
+theme_override_font_sizes/font_size = 16
+text = "4"
+
+[node name="Room5" type="Button" parent="Panel/Back/Bar/Room"]
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_styles/normal = SubResource("b2")
+theme_override_styles/hover = SubResource("b2")
+theme_override_styles/pressed = SubResource("b3")
+theme_override_styles/hover_pressed = SubResource("b3")
+theme_override_font_sizes/font_size = 16
+text = "5"
+
+[node name="Room6" type="Button" parent="Panel/Back/Bar/Room"]
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_styles/normal = SubResource("b2")
+theme_override_styles/hover = SubResource("b2")
+theme_override_styles/pressed = SubResource("b3")
+theme_override_styles/hover_pressed = SubResource("b3")
+theme_override_font_sizes/font_size = 16
+text = "6"

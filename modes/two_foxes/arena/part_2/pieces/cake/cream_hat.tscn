@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/accent/egg.tres" id="e1"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/accent/post.tres" id="e2"]
+
+[sub_resource type="SphereMesh" id="s1"]
+material = ExtResource("e1")
+radius = 0.42
+height = 0.84
+radial_segments = 14
+rings = 8
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e1")
+top_radius = 0.02
+bottom_radius = 0.24
+height = 0.34
+radial_segments = 10
+rings = 1
+
+[sub_resource type="SphereMesh" id="s3"]
+material = ExtResource("e2")
+radius = 0.11
+height = 0.22
+radial_segments = 10
+rings = 8
+
+[sub_resource type="SphereMesh" id="s4"]
+material = ExtResource("e1")
+radius = 0.13
+height = 0.26
+radial_segments = 8
+rings = 8
+
+[sub_resource type="SphereMesh" id="s5"]
+material = ExtResource("e1")
+radius = 0.13
+height = 0.26
+radial_segments = 8
+rings = 8
+
+[sub_resource type="SphereMesh" id="s6"]
+material = ExtResource("e1")
+radius = 0.13
+height = 0.26
+radial_segments = 8
+rings = 8
+
+[node name="CreamHat" type="Node3D"]
+
+[node name="Blob" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.62, 0)
+scale = Vector3(1, 0.62, 1)
+mesh = SubResource("s1")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.92, 0)
+mesh = SubResource("s2")
+
+[node name="Cherry" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.12, 0)
+mesh = SubResource("s3")
+
+[node name="Drip1" type="MeshInstance3D" parent="."]
+position = Vector3(0.3, 1.42, 0.2)
+scale = Vector3(1, 1.7, 1)
+mesh = SubResource("s4")
+
+[node name="Drip2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.28, 1.42, 0.24)
+scale = Vector3(1, 1.7, 1)
+mesh = SubResource("s5")
+
+[node name="Drip3" type="MeshInstance3D" parent="."]
+position = Vector3(0.05, 1.42, -0.36)
+scale = Vector3(1, 1.7, 1)
+mesh = SubResource("s6")

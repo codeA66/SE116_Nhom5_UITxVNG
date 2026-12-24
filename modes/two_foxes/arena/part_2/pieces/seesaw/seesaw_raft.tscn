@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modes/two_foxes/arena/part_2/pieces/seesaw/seesaw_raft.gd" id="e1"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/wood.tres" id="e2"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/accent/post.tres" id="e3"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/accent/gold.tres" id="e4"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(9, 0.4, 3.2)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e2")
+size = Vector3(9, 0.4, 3.2)
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = ExtResource("e3")
+top_radius = 0.55
+bottom_radius = 0.55
+height = 3.0
+radial_segments = 14
+rings = 1
+
+[sub_resource type="TorusMesh" id="s4"]
+material = ExtResource("e4")
+inner_radius = 0.85
+outer_radius = 1.08
+rings = 28
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="s5"]
+material = ExtResource("e4")
+inner_radius = 0.85
+outer_radius = 1.08
+rings = 28
+ring_segments = 6
+
+[node name="SeesawRaft" type="Node3D"]
+script = ExtResource("e1")
+
+[node name="Board" type="AnimatableBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Board"]
+position = Vector3(0, -0.2, 0)
+shape = SubResource("s1")
+
+[node name="Plank" type="MeshInstance3D" parent="Board"]
+position = Vector3(0, -0.2, 0)
+mesh = SubResource("s2")
+
+[node name="Keel" type="MeshInstance3D" parent="Board"]
+position = Vector3(0, -0.75, 0)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("s3")
+
+[node name="Rings" type="Node3D" parent="Board"]
+
+[node name="Left" type="MeshInstance3D" parent="Board/Rings"]
+position = Vector3(-3.2, 0.06, 0)
+mesh = SubResource("s4")
+
+[node name="Right" type="MeshInstance3D" parent="Board/Rings"]
+position = Vector3(3.2, 0.06, 0)
+mesh = SubResource("s5")

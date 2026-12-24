@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modes/two_foxes/arena/course/two_foxes_course.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/tiers/wind_environment.tscn" id="e2"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/part_2/sections/section_1_human_hammer.tscn" id="e3"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/part_2/sections/section_2_seesaw.tscn" id="e4"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/part_2/sections/section_3_cake_carry.tscn" id="e5"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/part_2/sections/section_4_control_swap.tscn" id="e6"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/part_2/sections/section_5_ice_slide.tscn" id="e7"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/part_2/sections/section_6_mom_hen.tscn" id="e8"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/fox/two_fox.tscn" id="e9"]
+[ext_resource type="Script" path="res://modes/two_foxes/input/keyboard_fox_input.gd" id="e10"]
+[ext_resource type="Script" path="res://modes/two_foxes/rope/rope_link.gd" id="e11"]
+[ext_resource type="Resource" path="res://modes/two_foxes/rope/data/rope_settings.tres" id="e12"]
+[ext_resource type="Script" path="res://modes/two_foxes/rope/rope_visual.gd" id="e13"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/course/shared_camera.gd" id="e14"]
+[ext_resource type="Script" path="res://components/feedback/camera_shake/camera_shake.gd" id="e15"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/hud/two_foxes_hud.tscn" id="e16"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/cong_may.ogg" id="e17"]
+
+
+
+[node name="TwoFoxesCourse2" type="Node3D" node_paths=PackedStringArray("foxes", "link", "camera", "hud", "sections", "finish")]
+script = ExtResource("e1")
+foxes = [NodePath("FoxA"), NodePath("FoxB")]
+link = NodePath("RopeLink")
+camera = NodePath("Camera")
+hud = NodePath("Hud")
+sections = [NodePath("Sections/HumanHammer"), NodePath("Sections/Seesaw"), NodePath("Sections/CakeCarry"), NodePath("Sections/ControlSwap"), NodePath("Sections/IceSlide"), NodePath("Sections/MomHen")]
+finish = NodePath("Sections/MomHen/EggNest")
+
+[node name="Environment" parent="." instance=ExtResource("e2")]
+
+[node name="Sections" type="Node3D" parent="."]
+
+[node name="HumanHammer" parent="Sections" instance=ExtResource("e3")]
+position = Vector3(0, 0, 0)
+
+[node name="Seesaw" parent="Sections" instance=ExtResource("e4")]
+position = Vector3(0, 0, -38)
+
+[node name="CakeCarry" parent="Sections" instance=ExtResource("e5")]
+position = Vector3(0, 0, -88)
+
+[node name="ControlSwap" parent="Sections" instance=ExtResource("e6")]
+position = Vector3(6, 0, -146)
+
+[node name="IceSlide" parent="Sections" instance=ExtResource("e7")]
+position = Vector3(6, 0, -200)
+
+[node name="MomHen" parent="Sections" instance=ExtResource("e8")]
+position = Vector3(6, 0, -266)
+
+[node name="FoxA" parent="." node_paths=PackedStringArray("input") instance=ExtResource("e9")]
+position = Vector3(-1.5, 0.05, 1)
+display_name = "Cáo Kiếm"
+input = NodePath("Input")
+skill_state = &"Strike"
+accent = Color(1, 0.62, 0.28, 1)
+
+[node name="Input" type="Node" parent="FoxA"]
+script = ExtResource("e10")
+prefix = "fox1"
+
+[node name="FoxB" parent="." node_paths=PackedStringArray("input") instance=ExtResource("e9")]
+position = Vector3(1.5, 0.05, 1)
+display_name = "Cáo Gió"
+input = NodePath("Input")
+skill_state = &"Gust"
+accent = Color(0.55, 0.85, 1, 1)
+
+[node name="Input" type="Node" parent="FoxB"]
+script = ExtResource("e10")
+prefix = "fox2"
+
+[node name="Visual" parent="FoxB/Model"]
+has_sword = false
+recolors = Dictionary[StringName, Color]({
+&"EXP_Fur_Orange": Color(0.33, 0.47, 0.62, 1),
+&"EXP_Fur_DarkBrown": Color(0.05, 0.07, 0.12, 1),
+&"EXP_Fur_Cream": Color(0.93, 0.97, 1, 1),
+&"EXP_Vest_Green": Color(0.55, 0.12, 0.1, 1),
+&"EXP_Vest_Green_Dark": Color(0.32, 0.06, 0.06, 1),
+&"EXP_Brow": Color(0.08, 0.12, 0.2, 1)
+})
+
+[node name="RopeLink" type="Node3D" parent="." node_paths=PackedStringArray("fox_a", "fox_b")]
+script = ExtResource("e11")
+fox_a = NodePath("../FoxA")
+fox_b = NodePath("../FoxB")
+settings = ExtResource("e12")
+
+[node name="RopeVisual" type="MeshInstance3D" parent="RopeLink" node_paths=PackedStringArray("link")]
+cast_shadow = 0
+script = ExtResource("e13")
+link = NodePath("..")
+
+[node name="Camera" type="Node3D" parent="." node_paths=PackedStringArray("foxes")]
+script = ExtResource("e14")
+foxes = [NodePath("../FoxA"), NodePath("../FoxB")]
+
+[node name="Camera3D" type="Camera3D" parent="Camera"]
+transform = Transform3D(1, 0, 0, 0, 0.6427876, 0.76604444, 0, -0.76604444, 0.6427876, 0, 29.11, 24.43)
+current = true
+fov = 30.0
+
+[node name="CameraShake" type="Node" parent="Camera/Camera3D"]
+script = ExtResource("e15")
+
+[node name="Hud" parent="." instance=ExtResource("e16")]
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("e17")
+volume_db = -10.0
+autoplay = true
+bus = &"Music"
+
+[editable path="FoxB"]

@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modes/two_foxes/arena/pieces/crumble/crumble_tile.gd" id="e1"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/crumble.tres" id="e2"]
+[ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/crumble_side.tres" id="e3"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(5, 2.4, 2.5)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e2")
+size = Vector3(4.92, 0.4, 2.42)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e3")
+size = Vector3(4.6, 2, 2.1)
+
+[sub_resource type="BoxShape3D" id="s4"]
+size = Vector3(4.7, 1, 2.2)
+
+[node name="CrumbleTile" type="AnimatableBody3D"]
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+script = ExtResource("e1")
+stand_time = 0.0
+return_time = 0.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, -1.2, 0)
+shape = SubResource("s1")
+
+[node name="Mesh" type="Node3D" parent="."]
+
+[node name="Top" type="MeshInstance3D" parent="Mesh"]
+position = Vector3(0, -0.2, 0)
+mesh = SubResource("s2")
+
+[node name="Body" type="MeshInstance3D" parent="Mesh"]
+position = Vector3(0, -1.4, 0)
+mesh = SubResource("s3")
+
+[node name="Sensor" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sensor"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("s4")
