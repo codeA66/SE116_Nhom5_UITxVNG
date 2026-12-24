@@ -10,9 +10,8 @@ var _blasted: bool = false
 func enter(_previous: StringName) -> void:
 	_elapsed = 0.0
 	_blasted = false
-	var move := fox.get_move_direction()
-	if not move.is_zero_approx():
-		fox.face_instantly(move.normalized())
+	var aim := fox.input.get_aim_direction()
+	fox.face_instantly(aim if not aim.is_zero_approx() else fox.get_move_direction())
 	fox.wind_blast.begin_charge(data)
 	fox.visual.play_strike(0, data.anim_speed)
 

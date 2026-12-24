@@ -155,7 +155,8 @@ func _uc1_title() -> void:
 
 
 func _uc2_settings() -> void:
-	# Đi qua nút "Đấu Boss" nằm giữa
+	# Đi qua "Đấu Boss" và "Chơi cùng bạn" nằm giữa
+	await _action(&"ui_down")
 	await _action(&"ui_down")
 	await _action(&"ui_down")
 	_check(_focused() == _menu.get_node("UI/Root/HomeScreen/Items/Settings"), "UC2: mũi tên xuống -> Cài đặt")
@@ -163,6 +164,7 @@ func _uc2_settings() -> void:
 	_check(_state() == &"Settings", "UC2: vào Cài đặt")
 	await _action(&"ui_cancel")
 	_check(_state() == &"Home" and _focused() == _menu.get_node("UI/Root/HomeScreen/Items/Settings"), "UC2: Esc về menu, con trỏ ở Cài đặt (%s)" % _focused())
+	await _action(&"ui_up")
 	await _action(&"ui_up")
 	await _action(&"ui_up")
 

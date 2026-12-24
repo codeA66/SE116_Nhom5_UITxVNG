@@ -22,6 +22,11 @@ func get_move() -> Vector2:
 	return Vector2.ZERO
 
 
+## Hướng ngắm trên mặt đất (chuột). ZERO = nguồn này không ngắm, cáo tự lấy hướng đi hoặc hướng đang nhìn
+func get_aim_direction() -> Vector3:
+	return Vector3.ZERO
+
+
 func is_held(_button: Command) -> bool:
 	return false
 

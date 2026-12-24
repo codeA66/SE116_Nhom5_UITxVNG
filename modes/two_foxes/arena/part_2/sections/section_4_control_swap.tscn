@@ -396,10 +396,8 @@ gates = [NodePath("../GateA"), NodePath("../GateB"), NodePath("../GateC")]
 restore_gate = NodePath("../GateBack")
 
 [node name="CueA" parent="ControlSwap" instance=ExtResource("e9")]
-position = Vector3(0, 0, 0)
 
 [node name="CueB" parent="ControlSwap" instance=ExtResource("e9")]
-position = Vector3(0, 0, 0)
 
 [node name="Sound" type="AudioStreamPlayer" parent="ControlSwap"]
 stream = ExtResource("e10")

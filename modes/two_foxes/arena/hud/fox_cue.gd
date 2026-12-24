@@ -1,47 +1,33 @@
 class_name FoxCue
-extends Label3D
-## Phím nhấp nháy trên đầu cáo khi bạn đang treo, rồi thanh báo kéo được bao nhiêu. Chỉ hiện phím, không giải thích:
-## màn chơi để người chơi tự khám phá.
+extends KeyCue
+## Phím ghì hiện trên đầu cáo khi bạn đang treo, rồi đổi thành thanh báo kéo được bao nhiêu.
 
-const BAR_CELLS := 6
+var _link: RopeLink
 
-@export var head_offset: Vector3 = Vector3(0.0, 2.5, 0.0)
-
-var fox: TwoFox
-var link: RopeLink
+@onready var _bar: ProgressBar = $Bar
 
 
-func _ready() -> void:
-	top_level = true
-	visible = false
-	set_process(false)
+func bind(fox: TwoFox, link: RopeLink) -> void:
+	_fox = fox
+	_link = link
+	_link.rescue_needed.connect(_on_rescue_needed)
 
 
-func bind(p_fox: TwoFox, p_link: RopeLink) -> void:
-	fox = p_fox
-	link = p_link
-	modulate = fox.accent
-	link.rescue_needed.connect(_on_rescue_needed)
-
-
-func _process(_delta: float) -> void:
-	global_position = fox.get_global_transform_interpolated().origin + head_offset
-	var hang := link.get_partner(fox).state() as Node
+func _process(delta: float) -> void:
+	var hang := _link.get_partner(_fox).state() as Node
 	if hang == null or not hang.has_method(&"get_progress"):
-		visible = false
-		set_process(false)
+		hide_cue()
 		return
-	if fox.is_anchored():
-		var filled := roundi(float(hang.call(&"get_progress")) * BAR_CELLS)
-		text = "■".repeat(filled) + "□".repeat(BAR_CELLS - filled)
-	else:
-		text = "[%s]" % fox.input.get_key_label(FoxInput.Command.BRACE)
-	# Nhấp nháy theo cỡ chữ để đập vào mắt lúc rối
-	scale = Vector3.ONE * (1.0 + 0.08 * sin(Time.get_ticks_msec() * 0.012))
+	var is_pulling := _fox.is_anchored()
+	if is_pulling != _bar.visible:
+		_bar.visible = is_pulling
+		_key.visible = not is_pulling
+		reset_size()
+	if is_pulling:
+		_bar.value = float(hang.call(&"get_progress"))
+	super(delta)
 
 
 func _on_rescue_needed(rescuer: TwoFox, _hanging: TwoFox) -> void:
-	if rescuer != fox:
-		return
-	visible = true
-	set_process(true)
+	if rescuer == _fox:
+		show_for(_fox, FoxInput.Command.BRACE)

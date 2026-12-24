@@ -1,23 +1,23 @@
-class_name ShellBeetle
+class_name ShieldTrooper
 extends Character
-## Bọ Khiên: mai cứng, kiếm chém không thủng, gió thổi không bay. Dây quét ngã ngửa thì mới lộ bụng.
+## Lính Khiên: khiên dày, kiếm chém không thủng, gió thổi không bay. Dây quét ngã sấp thì mới lộ lưng.
 ## Húc hăng nên cũng tự lao xuống vực nếu bị né khéo.
 
-signal defeated(beetle: ShellBeetle)
+signal defeated(trooper: ShieldTrooper)
 signal flipped
 
-@export var data: ShellBeetleData
+@export var data: ShieldTrooperData
 
 var foxes: Array[TwoFox] = []
 var target: TwoFox
-## Vận tốc trượt lúc vừa bị hất ngửa
+## Vận tốc trượt lúc vừa bị quét ngã
 var slide: Vector3 = Vector3.ZERO
 var fell: bool = false
 
 var _charge_cooldown: float = 0.0
 
 @onready var shape_model: Node3D = $Model/Visual
-@onready var beetle_anim: AnimationPlayer = $Model/Visual/Beetle/AnimationPlayer
+@onready var anim: AnimationPlayer = $AnimationPlayer
 @onready var telegraph: MeshInstance3D = $Model/Telegraph
 @onready var rope_target: RopeTarget = $RopeTarget
 @onready var sfx: FoxSfx = $Sfx
@@ -27,7 +27,7 @@ var _charge_cooldown: float = 0.0
 
 func _ready() -> void:
 	super()
-	_hurtbox.add_hit_interceptor(_block_with_shell)
+	_hurtbox.add_hit_interceptor(_block_with_shield)
 	_health.died.connect(_on_died)
 	rope_target.touched.connect(_on_rope)
 
@@ -96,16 +96,16 @@ func flip(push: Vector3) -> void:
 	state_machine.transition_to(&"Flipped")
 
 
-func _block_with_shell(info: DamageInfo) -> bool:
+func _block_with_shield(info: DamageInfo) -> bool:
 	if is_flipped():
 		return false
 	sfx.play(&"clank")
-	wind_receiver.push(info.direction * data.shell_knockback)
+	wind_receiver.push(info.direction * data.shield_knockback)
 	return true
 
 
 func _on_rope(normal: Vector3, speed: float, depth: float) -> void:
-	# Tốc độ tương đối: bọ đang húc mà đâm vào dây căng cũng tự vấp
+	# Tốc độ tương đối: lính đang húc mà đâm vào dây căng cũng tự vấp
 	var relative := speed - velocity.dot(normal)
 	if is_flipped():
 		if speed > 0.0:

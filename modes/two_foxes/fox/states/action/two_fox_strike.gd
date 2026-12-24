@@ -11,9 +11,11 @@ func enter(previous: StringName) -> void:
 	_index = 0 if previous != name else (_index + 1) % fox.tuning.strikes.size()
 	_attack = fox.tuning.strikes[_index]
 	_elapsed = 0.0
-	var move := fox.get_move_direction()
-	var wanted := fox.get_facing_direction() if move.is_zero_approx() else move.normalized()
-	_direction = fox.link.assist_aim(fox, wanted) if fox.link else wanted
+	_direction = fox.input.get_aim_direction()
+	if _direction.is_zero_approx():
+		var move := fox.get_move_direction()
+		var wanted := fox.get_facing_direction() if move.is_zero_approx() else move.normalized()
+		_direction = fox.link.assist_aim(fox, wanted) if fox.link else wanted
 	fox.face_instantly(_direction)
 	fox.visual.play_strike(_index, _attack.anim_speed)
 	fox.sfx.play(&"swing")

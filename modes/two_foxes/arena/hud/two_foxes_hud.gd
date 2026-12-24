@@ -1,8 +1,10 @@
 class_name TwoFoxesHud
 extends CanvasLayer
-## Chữ trên màn hình: tên phòng, phím của từng người, đồng hồ và bảng tổng kết.
+## Giao diện trong lúc chơi: tên phòng, ô kỹ năng của từng người, đồng hồ và bảng tổng kết.
 
 @export var cues: Array[FoxCue] = []
+## Hình trên ô kỹ năng theo state kỹ năng của cáo; cáo mới thì thêm một dòng
+@export var skill_icons: Dictionary[StringName, Texture2D] = {}
 @export var fall_lines: PackedStringArray = [
 	"Tại ai?", "Hai đứa rơi rồi!", "Ghì đi chứ!", "Lại nào!", "Chưa đổ lỗi vội!",
 ]
@@ -15,7 +17,7 @@ var _seats: Array[FoxInput] = []
 @onready var _title: Label = %Title
 @onready var _clock: Label = %Clock
 @onready var _shout: Label = %Shout
-@onready var _keys: Array[RichTextLabel] = [%KeysA, %KeysB]
+@onready var _keys: Array[Control] = [%KeysA, %KeysB]
 @onready var _results: Control = %Results
 @onready var _result_text: RichTextLabel = %ResultText
 @onready var _again: Button = %Again
@@ -38,13 +40,14 @@ func bind(foxes: Array[TwoFox], link: RopeLink) -> void:
 func show_keys(foxes: Array[TwoFox]) -> void:
 	for fox: TwoFox in foxes:
 		var seat := _seats.find(fox.input)
-		var skill := tr("Chém") if fox.skill_state == &"Strike" else tr("Hất gió")
-		_keys[seat].text = "[color=#%s]%s[/color]   [b]%s[/b] %s   [b]%s[/b] %s   [b]%s[/b] %s" % [
-			fox.accent.to_html(false), fox.display_name,
-			fox.input.get_key_label(FoxInput.Command.BRACE), tr("Ghì (giữ)"),
-			fox.input.get_key_label(FoxInput.Command.SKILL), skill,
-			fox.input.get_key_label(FoxInput.Command.ROLL), tr("Lăn"),
-		]
+		var corner := _keys[seat]
+		var owner_label := corner.get_node(^"Owner") as Label
+		owner_label.text = fox.display_name
+		owner_label.add_theme_color_override(&"font_color", fox.accent)
+		(corner.get_node(^"Tiles/Skill/Tile/Icon") as TextureRect).texture = skill_icons.get(fox.skill_state)
+		_set_key(corner, ^"Tiles/Skill/Key", fox.input, FoxInput.Command.SKILL)
+		_set_key(corner, ^"Tiles/Roll/Key", fox.input, FoxInput.Command.ROLL)
+		_set_key(corner, ^"Tiles/Brace/Key", fox.input, FoxInput.Command.BRACE)
 
 
 func show_section(section: CourseSection, number: int, total: int) -> void:
@@ -87,6 +90,10 @@ func show_results(stats: CourseStats, foxes: Array[TwoFox]) -> void:
 	await get_tree().create_timer(results_lock_time).timeout
 	_again.disabled = false
 	_again.grab_focus()
+
+
+func _set_key(corner: Control, path: NodePath, input: FoxInput, command: FoxInput.Command) -> void:
+	(corner.get_node(path) as KeyGlyph).text = input.get_key_label(command)
 
 
 func _append_award(lines: PackedStringArray, fox: TwoFox, book: Dictionary[TwoFox, int], award: String) -> void:

@@ -5,6 +5,10 @@ extends Node3D
 
 ## Hai cáo vừa vào hoặc vừa làm lại một phòng: món đồ của phòng khác nghe để ngủ
 signal section_changed(section: CourseSection)
+## Ba mốc của cả màn, để phần online báo sang máy kia
+signal team_fell
+signal section_restarted(index: int)
+signal finished
 
 @export var foxes: Array[TwoFox] = []
 @export var link: RopeLink
@@ -16,6 +20,8 @@ signal section_changed(section: CourseSection)
 @export var respawn_delay: float = 0.75
 
 var stats: CourseStats
+## Tắt ở máy của người vào phòng: qua phòng, hồi sinh và về đích chờ lệnh của chủ phòng
+var decides_progress: bool = true
 
 var _current: int = 0
 var _respawning: bool = false
@@ -58,6 +64,32 @@ func go_to_section(index: int) -> void:
 	camera.snap()
 	hud.show_section(section, _current + 1, sections.size())
 	section_changed.emit(section)
+	section_restarted.emit(_current)
+
+
+## Bước vào phòng index mà không đưa hai cáo đi đâu
+func enter_section(index: int) -> void:
+	if index <= _current:
+		return
+	_current = index
+	hud.show_section(sections[index], index + 1, sections.size())
+	section_changed.emit(sections[index])
+
+
+func show_team_fall() -> void:
+	stats.team_falls += 1
+	hud.show_fall()
+	team_fell.emit()
+
+
+func finish_course() -> void:
+	if _finished:
+		return
+	_finished = true
+	for fox: TwoFox in foxes:
+		fox.set_controls_enabled(false)
+	hud.show_results(stats, foxes)
+	finished.emit()
 
 
 func _register(section: CourseSection) -> void:
@@ -66,8 +98,8 @@ func _register(section: CourseSection) -> void:
 			link.add_target(node as RopeTarget)
 		elif node is RopePost:
 			link.add_post(node as RopePost)
-		elif node is BeetlePack:
-			(node as BeetlePack).setup(foxes)
+		elif node is TrooperPack:
+			(node as TrooperPack).setup(foxes)
 		elif node is SwingGuide:
 			(node as SwingGuide).setup(foxes, link)
 		elif node is CoursePiece:
@@ -75,20 +107,15 @@ func _register(section: CourseSection) -> void:
 
 
 func _on_section_entered(section: CourseSection) -> void:
-	var index := sections.find(section)
-	if index <= _current:
-		return
-	_current = index
-	hud.show_section(section, index + 1, sections.size())
-	section_changed.emit(section)
+	if decides_progress:
+		enter_section(sections.find(section))
 
 
 func _on_plunged() -> void:
-	if _respawning or _finished:
+	if _respawning or _finished or not decides_progress:
 		return
 	_respawning = true
-	stats.team_falls += 1
-	hud.show_fall()
+	show_team_fall()
 	await get_tree().create_timer(respawn_delay).timeout
 	_respawning = false
 	go_to_section(_current)
@@ -108,7 +135,5 @@ func _on_gust_pushed(receiver: WindReceiverComponent, blower: TwoFox) -> void:
 
 
 func _on_finished() -> void:
-	_finished = true
-	for fox: TwoFox in foxes:
-		fox.set_controls_enabled(false)
-	hud.show_results(stats, foxes)
+	if decides_progress:
+		finish_course()

@@ -1,15 +1,21 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://modes/two_foxes/arena/pieces/guide/key_cue.gd" id="e1"]
-[ext_resource type="FontFile" path="res://assets/ui/theme/ink/font/Lora.ttf" id="e2"]
+[ext_resource type="Theme" path="res://ui/theme/ink/ink_theme.tres" id="e2"]
+[ext_resource type="Script" path="res://components/feedback/loot_beam/ability_acquire/ui/panel/key_glyph.gd" id="e3"]
 
-[node name="KeyCue" type="Label3D"]
-pixel_size = 0.012
-billboard = 1
-no_depth_test = true
-render_priority = 10
-outline_render_priority = 9
-font = ExtResource("e2")
-font_size = 72
-outline_size = 22
+[node name="KeyCue" type="VBoxContainer"]
+mouse_filter = 2
+theme = ExtResource("e2")
 script = ExtResource("e1")
+
+[node name="Key" type="Control" parent="."]
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("e3")
+font_size = 24
+padding = Vector2(14, 6)
+corner_radius = 7.0
+border_width = 2.0
+fill_color = Color(0.105, 0.095, 0.09, 0.96)
+text_color = Color(0.92549, 0.901961, 0.839216, 1)

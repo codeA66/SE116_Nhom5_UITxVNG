@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://modes/two_foxes/arena/sections/section_2_gust_bridge.tscn" id="e4"]
 [ext_resource type="PackedScene" path="res://modes/two_foxes/arena/sections/section_3_swing_isles.tscn" id="e5"]
 [ext_resource type="PackedScene" path="res://modes/two_foxes/arena/sections/section_4_egg_carry.tscn" id="e6"]
-[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/sections/section_5_beetle_ring.tscn" id="e7"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/sections/section_5_trooper_ring.tscn" id="e7"]
 [ext_resource type="PackedScene" path="res://modes/two_foxes/arena/sections/section_6_collapse_run.tscn" id="e8"]
 [ext_resource type="PackedScene" path="res://modes/two_foxes/fox/two_fox.tscn" id="e9"]
 [ext_resource type="Script" path="res://modes/two_foxes/input/keyboard_fox_input.gd" id="e10"]
@@ -26,7 +26,7 @@ foxes = [NodePath("FoxA"), NodePath("FoxB")]
 link = NodePath("RopeLink")
 camera = NodePath("Camera")
 hud = NodePath("Hud")
-sections = [NodePath("Sections/Warmup"), NodePath("Sections/GustBridge"), NodePath("Sections/SwingIsles"), NodePath("Sections/EggCarry"), NodePath("Sections/BeetleRing"), NodePath("Sections/CollapseRun")]
+sections = [NodePath("Sections/Warmup"), NodePath("Sections/GustBridge"), NodePath("Sections/SwingIsles"), NodePath("Sections/EggCarry"), NodePath("Sections/TrooperRing"), NodePath("Sections/CollapseRun")]
 finish = NodePath("Sections/CollapseRun/FinishPad")
 
 [node name="Environment" parent="." instance=ExtResource("e2")]
@@ -45,7 +45,7 @@ position = Vector3(0, 0, -68)
 [node name="EggCarry" parent="Sections" instance=ExtResource("e6")]
 position = Vector3(0, 0, -111.3)
 
-[node name="BeetleRing" parent="Sections" instance=ExtResource("e7")]
+[node name="TrooperRing" parent="Sections" instance=ExtResource("e7")]
 position = Vector3(5.5, 0, -169.3)
 
 [node name="CollapseRun" parent="Sections" instance=ExtResource("e8")]

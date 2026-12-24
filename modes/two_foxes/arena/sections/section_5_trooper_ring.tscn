@@ -3,8 +3,8 @@
 [ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/rim.tres" id="e1"]
 [ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/floor.tres" id="e2"]
 [ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/side.tres" id="e3"]
-[ext_resource type="Script" path="res://modes/two_foxes/arena/critter/beetle_pack.gd" id="e4"]
-[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/critter/shell_beetle.tscn" id="e5"]
+[ext_resource type="Script" path="res://modes/two_foxes/arena/critter/trooper_pack.gd" id="e4"]
+[ext_resource type="PackedScene" path="res://modes/two_foxes/arena/critter/shield_trooper.tscn" id="e5"]
 [ext_resource type="Script" path="res://modes/two_foxes/arena/pieces/triggers/rising_bridge.gd" id="e6"]
 [ext_resource type="Material" path="res://modes/two_foxes/arena/pieces/materials/ground/wood.tres" id="e7"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/portals_shrines/gate_stone_open.ogg" id="e8"]
@@ -56,9 +56,9 @@ size = Vector3(2.8, 0.5, 5.6)
 [sub_resource type="BoxShape3D" id="s9"]
 size = Vector3(8, 2, 3)
 
-[node name="BeetleRing" type="Node3D" node_paths=PackedStringArray("spawn_a", "spawn_b", "entry")]
+[node name="TrooperRing" type="Node3D" node_paths=PackedStringArray("spawn_a", "spawn_b", "entry")]
 script = ExtResource("e9")
-title = "Sân Bọ Khiên"
+title = "Sân Lính Khiên"
 spawn_a = NodePath("SpawnA")
 spawn_b = NodePath("SpawnB")
 entry = NodePath("Entry")
@@ -84,25 +84,25 @@ mesh = SubResource("s3")
 position = Vector3(0, -2.65, 0)
 mesh = SubResource("s4")
 
-[node name="BeetlePack" type="Node3D" parent="."]
+[node name="TrooperPack" type="Node3D" parent="."]
 script = ExtResource("e4")
 
-[node name="Beetle1" parent="BeetlePack" instance=ExtResource("e5")]
+[node name="Trooper1" parent="TrooperPack" instance=ExtResource("e5")]
 position = Vector3(-3, 0.05, -9.5)
 
-[node name="Beetle2" parent="BeetlePack" instance=ExtResource("e5")]
+[node name="Trooper2" parent="TrooperPack" instance=ExtResource("e5")]
 position = Vector3(3.2, 0.05, -10)
 
-[node name="Beetle3" parent="BeetlePack" instance=ExtResource("e5")]
+[node name="Trooper3" parent="TrooperPack" instance=ExtResource("e5")]
 position = Vector3(-5.2, 0.05, -14.5)
 
-[node name="Beetle4" parent="BeetlePack" instance=ExtResource("e5")]
+[node name="Trooper4" parent="TrooperPack" instance=ExtResource("e5")]
 position = Vector3(5.4, 0.05, -14.8)
 
-[node name="Beetle5" parent="BeetlePack" instance=ExtResource("e5")]
+[node name="Trooper5" parent="TrooperPack" instance=ExtResource("e5")]
 position = Vector3(0, 0.05, -15.5)
 
-[node name="Beetle6" parent="BeetlePack" instance=ExtResource("e5")]
+[node name="Trooper6" parent="TrooperPack" instance=ExtResource("e5")]
 position = Vector3(0, 0.05, -18)
 
 [node name="RisingBridge1" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("trigger")]
@@ -111,7 +111,7 @@ collision_layer = 1
 collision_mask = 0
 sync_to_physics = false
 script = ExtResource("e6")
-trigger = NodePath("../BeetlePack")
+trigger = NodePath("../TrooperPack")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RisingBridge1"]
 position = Vector3(0, -0.5, 0)

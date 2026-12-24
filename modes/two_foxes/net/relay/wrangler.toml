@@ -1,0 +1,13 @@
+# Máy chủ trung gian của chế độ hai cáo. Đổi tên ở đây thì địa chỉ cũng đổi theo: <name>.<tài khoản>.workers.dev
+name = "foxy-relay"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+# Gói miễn phí chỉ nhận loại lưu bằng SQLite
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
