@@ -48,7 +48,7 @@ size = Vector3(0.14, 0.195, 0.215)
 
 [sub_resource type="BoxMesh" id="Post"]
 material = ExtResource("wood")
-size = Vector3(0.19, 1.76, 0.19)
+size = Vector3(0.19, 1.62, 0.19)
 
 [sub_resource type="BoxMesh" id="Foot"]
 material = ExtResource("wood")
@@ -83,7 +83,7 @@ visible = false
 [node name="Frame" type="Node3D" parent="."]
 
 [node name="Post" type="MeshInstance3D" parent="Frame"]
-position = Vector3(0, 0.88, 0)
+position = Vector3(0, 0.95, 0)
 mesh = SubResource("Post")
 
 [node name="FootFrontBack" type="MeshInstance3D" parent="Frame"]
@@ -92,7 +92,13 @@ rotation_degrees = Vector3(0, 90, 0)
 mesh = SubResource("Foot")
 
 [node name="FootLeftRight" type="MeshInstance3D" parent="Frame"]
-position = Vector3(0, 0.072, 0)
+position = Vector3(-0.245, 0.07, 0)
+scale = Vector3(0.379747, 1, 1)
+mesh = SubResource("Foot")
+
+[node name="FootRight" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0.245, 0.07, 0)
+scale = Vector3(0.379747, 1, 1)
 mesh = SubResource("Foot")
 
 [node name="Arms" type="MeshInstance3D" parent="Frame"]

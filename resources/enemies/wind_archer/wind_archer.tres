@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://entities/enemies/_base/enemy_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/enemies/base/base_enemy_movement.tres" id="2"]
+[ext_resource type="Script" path="res://entities/_base/data/attack_data.gd" id="3"]
+[sub_resource type="Resource" id="shot"]
+script = ExtResource("3")
+damage = 100
+knockback = 2.0
+active_start = 0.8
+active_end = 0.85
+duration = 1.15
+lunge_speed = 0.0
+
+[resource]
+script = ExtResource("1")
+display_name = "Xạ thủ Phong Linh"
+max_health = 200
+movement = ExtResource("2")
+attack = SubResource("shot")
+detect_range = 24.0
+lose_range = 26.0
+leash_range = 26.0
+attack_range = 18.0
+attack_cooldown = 2.65
+patrol_radius = 0.0
+stagger_on_hit = false
+wind_multiplier = 0.0
+stagger_on_wind = false
+corpse_time = 0.45

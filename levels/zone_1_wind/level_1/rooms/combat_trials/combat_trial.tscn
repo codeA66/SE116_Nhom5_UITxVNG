@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/level_1/rooms/combat_trials/combat_trial.gd" id="1"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/grille/trial_grille.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/chest/treasure_chest.tscn" id="3"]
+
+[node name="CombatTrial" type="Node3D"]
+script = ExtResource("1")
+
+[node name="EntranceGate" parent="." instance=ExtResource("2")]
+starts_open = true
+
+[node name="Reward" parent="." instance=ExtResource("3")]

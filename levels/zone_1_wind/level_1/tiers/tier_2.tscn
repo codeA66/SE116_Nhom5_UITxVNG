@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://objects/wind_puzzle/flag_source/flag_source.gd" id="trial_source"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/siege_trial/wind_siege_trial.tscn" id="combat_trial"]
 [ext_resource type="Script" uid="uid://bw2mjpgi3op5x" path="res://levels/_base/zone_root.gd" id="1_5r1qf"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/cung_dien_trong_may.ogg" id="wind_music"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_10_tier2_gate.scn" id="16_k8hea"]
@@ -156,6 +158,13 @@ default_spawn_id = &"zone_1_wind.t2.ferry_landing"
 [node name="WindEnvironment" parent="." instance=ExtResource("wind_environment")]
 
 [node name="Rooms" type="Node3D" parent="." unique_id=921644482]
+
+[node name="SiegeTrial" parent="Rooms" instance=ExtResource("combat_trial")]
+position = Vector3(20, 19.62, -202.5)
+
+[node name="Prerequisite" type="Node" parent="Rooms/SiegeTrial"]
+script = ExtResource("trial_source")
+flag = &"level_1.enc_arena_wave2"
 
 [node name="Tier1" type="Node3D" parent="Rooms" unique_id=1378608155]
 

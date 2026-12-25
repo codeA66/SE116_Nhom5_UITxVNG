@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://assets/materials/ruin_stone_dark.tres" id="deep_stone"]
+
 [ext_resource type="Script" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/challenge/room_05_3_wind_challenge.gd" id="r1"]
 
 [ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/floor_4m.glb" id="r2"]
@@ -48,8 +50,11 @@ size = Vector3(20, 0.48, 20)
 [sub_resource type="BoxShape3D" id="Shape_WestWallBody"]
 size = Vector3(0.69, 4.08, 20)
 
-[sub_resource type="BoxShape3D" id="Shape_EastWallBody"]
-size = Vector3(0.69, 4.08, 20)
+[sub_resource type="BoxShape3D" id="EastNear"]
+size = Vector3(0.69, 4.08, 8)
+
+[sub_resource type="BoxShape3D" id="EastFar"]
+size = Vector3(0.69, 4.08, 8)
 
 [sub_resource type="BoxShape3D" id="Shape_NorthWallWestBody"]
 size = Vector3(6, 4.08, 0.69)
@@ -81,6 +86,10 @@ radius = 0.62
 
 [sub_resource type="BoxShape3D" id="EntryTriggerShape"]
 size = Vector3(4, 3.2, 2)
+
+[sub_resource type="BoxMesh" id="DeepFoot"]
+material = ExtResource("deep_stone")
+size = Vector3(1, 5.68, 1)
 
 [node name="Room053WindChallenge" type="Node3D"]
 script = ExtResource("r1")
@@ -324,12 +333,6 @@ material_override = ExtResource("r7")
 [node name="EastNiche1" parent="Walls" instance=ExtResource("r8")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.3, 0, -6)
 
-[node name="East2" parent="Walls" instance=ExtResource("r6")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.3, 0, -10)
-
-[node name="wall_straight_4m_Static" parent="Walls/East2/wall_straight_4m"]
-material_override = ExtResource("r7")
-
 [node name="EastNiche3" parent="Walls" instance=ExtResource("r8")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.3, 0, -14)
 
@@ -340,11 +343,15 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.3, 0, -18)
 material_override = ExtResource("r7")
 
 [node name="EastWallBody" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 20.3, 2.04, -10)
 collision_mask = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="EastWallBody"]
-shape = SubResource("Shape_EastWallBody")
+[node name="Near" type="CollisionShape3D" parent="EastWallBody"]
+position = Vector3(20.3, 2.04, -4)
+shape = SubResource("EastNear")
+
+[node name="Far" type="CollisionShape3D" parent="EastWallBody"]
+position = Vector3(20.3, 2.04, -16)
+shape = SubResource("EastFar")
 
 [node name="NorthW0" parent="Walls" instance=ExtResource("r6")]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 2, 0, -20.34)
@@ -623,6 +630,75 @@ position = Vector3(4, 0, -4)
 [node name="Caster2" parent="Waves/Wave3/Enemies" instance=ExtResource("old_caster")]
 position = Vector3(16, 0, -4)
 
+[node name="Pier1" type="MeshInstance3D" parent="Foundation"]
+position = Vector3(0.722221, -6.76, -0.65)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier2" type="MeshInstance3D" parent="Foundation"]
+position = Vector3(5.944439, -6.76, -0.65)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier3" type="MeshInstance3D" parent="Foundation"]
+position = Vector3(7.388891, -6.76, -0.65)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier4" type="MeshInstance3D" parent="Foundation"]
+position = Vector3(12.611109, -6.76, -0.65)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier5" type="MeshInstance3D" parent="Foundation"]
+position = Vector3(14.055591, -6.76, -0.65)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier6" type="MeshInstance3D" parent="Foundation"]
+position = Vector3(19.277808, -6.76, -0.65)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier7" type="MeshInstance3D" parent="Foundation"]
+position = Vector3(19.35, -6.76, -4.85)
+scale = Vector3(0.76, 1, 1.08)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier8" type="MeshInstance3D" parent="Foundation"]
+position = Vector3(19.35, -6.76, -9.85)
+scale = Vector3(0.76, 1, 1.08)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier9" type="MeshInstance3D" parent="Foundation"]
+position = Vector3(19.35, -6.76, -14.85)
+scale = Vector3(0.76, 1, 1.08)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier10" type="MeshInstance3D" parent="Foundation"]
+position = Vector3(19.35, -6.76, -19.85)
+scale = Vector3(0.76, 1, 1.08)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier11" type="MeshInstance3D" parent="Foundation"]
+position = Vector3(0.65, -6.76, -4.85)
+scale = Vector3(0.76, 1, 1.08)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier12" type="MeshInstance3D" parent="Foundation"]
+position = Vector3(0.65, -6.76, -9.85)
+scale = Vector3(0.76, 1, 1.08)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier13" type="MeshInstance3D" parent="Foundation"]
+position = Vector3(0.65, -6.76, -14.85)
+scale = Vector3(0.76, 1, 1.08)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier14" type="MeshInstance3D" parent="Foundation"]
+position = Vector3(0.65, -6.76, -19.85)
+scale = Vector3(0.76, 1, 1.08)
+mesh = SubResource("DeepFoot")
 
 [editable path="Waves/Wave1"]
 
@@ -658,7 +734,6 @@ position = Vector3(16, 0, -4)
 [editable path="Walls/West2"]
 [editable path="Walls/West4"]
 [editable path="Walls/East0"]
-[editable path="Walls/East2"]
 [editable path="Walls/East4"]
 [editable path="Walls/NorthW0"]
 [editable path="Walls/NorthW1"]
