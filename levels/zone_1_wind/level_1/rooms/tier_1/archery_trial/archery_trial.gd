@@ -18,13 +18,14 @@ var _player: Player
 
 @onready var _waves: Node3D = $Waves
 @onready var _pillars: Node3D = $Pillars
-@onready var _bridge: Node3D = $Bridge
+@onready var _bridge: Node3D = get_node_or_null("Bridge") as Node3D
 @onready var _trigger: Area3D = $Start
 @onready var _entry: Grille = $EntranceGate
-@onready var _exit: Pillar = $ExitGate
-@onready var _chest: AbilityChest = $Reward
-@onready var _interaction: InteractableComponent = $Reward/InteractableComponent
+@onready var _exit: Pillar = get_node_or_null("ExitGate") as Pillar
+@onready var _chest: AbilityChest = get_node_or_null("Reward") as AbilityChest
+@onready var _interaction: InteractableComponent = get_node_or_null("Reward/InteractableComponent") as InteractableComponent
 @onready var _prerequisite: FlagSource = get_node_or_null("Prerequisite") as FlagSource
+@onready var _wind: WindZone = get_node_or_null("Crosswind") as WindZone
 
 
 func _ready() -> void:
@@ -33,13 +34,18 @@ func _ready() -> void:
 	_entry.set_open(unlocked, false)
 	if not unlocked:
 		_prerequisite.activated.connect(_entry.set_open.bind(true), CONNECT_ONE_SHOT)
-	_chest.opened.connect(_grant, CONNECT_ONE_SHOT)
-	_exit.set_open(won, false)
+	if _chest:
+		_chest.opened.connect(_grant, CONNECT_ONE_SHOT)
+	if _exit:
+		_exit.set_open(won, false)
 	_finish_layout(won)
 	if won:
+		if _wind:
+			_wind.queue_free()
 		_waves.queue_free()
-		for pillar: Pillar in _pillars.get_children():
-			pillar.settle(_landing(pillar), true)
+		if _bridge:
+			for pillar: Pillar in _pillars.get_children():
+				pillar.settle(_landing(pillar), true)
 		return
 	_trigger.body_entered.connect(_entered)
 
@@ -69,20 +75,47 @@ func _start_wave() -> void:
 		pillar.move_to(pillar.home, active, delay)
 		wait = maxf(wait, delay + pillar.travel_time)
 	await _pause(wait)
+	if _wind and _index == 0:
+		# Bỏ nhịp đầu để Foxy thấy cảnh báo trước khi chịu lực.
+		_wind.warning_changed.connect(_enable_wind, CONNECT_ONE_SHOT)
+		_wind.process_mode = Node.PROCESS_MODE_INHERIT
 	var motion: Motion = fight.get_node_or_null("Motion") as Motion
 	if motion:
 		motion.begin(fight, _pillars)
+	fight.enemy_died.connect(_lower_support)
 	fight.cleared.connect(_next_wave, CONNECT_ONE_SHOT)
 	fight.start()
 
 
+func _enable_wind(_warning: bool) -> void:
+	_wind.show()
+	_wind.set_collision_layer_value(7, true)
+
+
+func _lower_support(enemy: Enemy) -> void:
+	for pillar: Pillar in _pillars.get_children():
+		if pillar.visible and pillar.global_position.distance_squared_to(enemy.global_position) < 0.01:
+			pillar.sink()
+			return
+
+
 func _next_wave() -> void:
 	_index += 1
-	await _pause(break_time)
+	if _wind and _index == _waves.get_child_count():
+		_wind.queue_free()
+	var wait: float = break_time
+	for pillar: Pillar in _pillars.get_children():
+		wait = maxf(wait, pillar.travel_time)
+	await _pause(wait)
 	if _index < _waves.get_child_count():
 		_start_wave()
 	else:
-		_form_bridge()
+		_player.bow_enemy_hit_contact.disconnect(_refund_hit)
+		if _bridge:
+			await _form_bridge()
+		GameState.set_flag(cleared_flag)
+		_finish_layout(true)
+		_entry.set_open(true)
 
 
 func _landing(pillar: Pillar) -> Vector3:
@@ -90,7 +123,6 @@ func _landing(pillar: Pillar) -> Vector3:
 
 
 func _form_bridge() -> void:
-	_player.bow_enemy_hit_contact.disconnect(_refund_hit)
 	var previous: bool = _player.controls_enabled
 	_player.set_controls_enabled(false)
 	var duration: float = 0.0
@@ -100,10 +132,7 @@ func _form_bridge() -> void:
 		pillar.move_to(_landing(pillar), true, delay)
 		duration = maxf(duration, delay + pillar.travel_time)
 	await _pause(duration)
-	GameState.set_flag(cleared_flag)
-	_finish_layout(true)
 	_exit.set_open(true)
-	_entry.set_open(true)
 	_player.set_controls_enabled(previous)
 
 
@@ -113,12 +142,14 @@ func _pause(seconds: float) -> void:
 
 func _finish_layout(won: bool) -> void:
 	_trigger.monitoring = not won
-	_bridge.visible = won
-	for shape: CollisionShape3D in _bridge.find_children("*", "CollisionShape3D", true, false):
-		shape.set_deferred("disabled", not won)
-	_chest.visible = won
-	_chest.get_node("CollisionShape3D").set_deferred("disabled", not won)
-	_interaction.enabled = won and not _chest.is_opened
+	if _bridge:
+		_bridge.visible = won
+		for shape: CollisionShape3D in _bridge.find_children("*", "CollisionShape3D", true, false):
+			shape.set_deferred("disabled", not won)
+	if _chest:
+		_chest.visible = won
+		_chest.get_node("CollisionShape3D").set_deferred("disabled", not won)
+		_interaction.enabled = won and not _chest.is_opened
 
 
 func _grant() -> void:

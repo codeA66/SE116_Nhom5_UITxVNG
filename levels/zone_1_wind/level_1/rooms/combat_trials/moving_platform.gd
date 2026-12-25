@@ -4,7 +4,7 @@ extends Node
 const Pillar = preload("res://levels/zone_1_wind/level_1/rooms/tier_1/archery_trial/rising_pillar.gd")
 
 @export_group("Bệ nổi")
-@export_range(0.1, 1.8, 0.05) var amplitude: float = 1.35
+@export_range(0.1, 2.5, 0.05) var amplitude: float = 1.35
 @export_range(4.0, 12.0, 0.1) var period: float = 6.8
 
 var _pads: Array[Pillar] = []
@@ -21,9 +21,9 @@ func _physics_process(delta: float) -> void:
 	_phase = fmod(_phase + delta * TAU / period, TAU)
 	var offset: float = amplitude * sin(_phase)
 	for pad: Pillar in _pads:
-		pad.position.x = pad.home.x + offset * pad.motion_sign
 		var rider: Enemy = _riders.get(pad)
 		if is_instance_valid(rider):
+			pad.position.x = pad.home.x + offset * pad.motion_sign
 			rider.global_position = pad.global_position
 
 
@@ -44,7 +44,7 @@ func _board(node: Node) -> void:
 	for pad: Pillar in _pads:
 		if pad.global_position.distance_squared_to(rider.global_position) < 0.01:
 			_riders[pad] = rider
-			rider.tree_exiting.connect(_leave.bind(pad), CONNECT_ONE_SHOT)
+			rider.died.connect(_leave.bind(pad), CONNECT_ONE_SHOT)
 			# Tên rời dây phải bay độc lập với chuyển động của người bắn.
 			var pool: Node = rider.get_node("ArrowPool")
 			pool.child_entered_tree.connect(_detach_arrow)
@@ -55,7 +55,7 @@ func _board(node: Node) -> void:
 		set_physics_process(true)
 
 
-func _leave(pad: Pillar) -> void:
+func _leave(_enemy: Enemy, pad: Pillar) -> void:
 	_riders.erase(pad)
 
 

@@ -279,12 +279,6 @@ room = NodePath("../ArcheryTrial2")
 prerequisite = &"zone_1_wind.t1.archery_trial"
 completed = &"zone_1_wind.t1.archery_trial_2"
 
-[node name="RevealReturn" type="Node" parent="Rooms" node_paths=PackedStringArray("room", "edge")]
-script = ExtResource("reveal")
-room = NodePath("../ArcheryTrial2/TurnPath")
-edge = NodePath("../ReturnRail")
-prerequisite = &"zone_1_wind.t1.archery_trial_2"
-
 [node name="Tier1" type="Node3D" parent="Rooms" unique_id=1378608155]
 
 [node name="Room01Dock" parent="Rooms/Tier1" unique_id=1084988707 instance=ExtResource("7_p8727")]

@@ -54,6 +54,19 @@ func resists_knockback() -> bool:
 	return true
 
 
+# Xạ thủ kế thừa góc xoay của phòng, còn Model xoay theo trục cục bộ.
+func face_direction(direction: Vector3, delta: float) -> void:
+	super(global_basis.inverse() * direction, delta)
+
+
+func face_instantly(direction: Vector3) -> void:
+	super(global_basis.inverse() * direction)
+
+
+func get_facing_direction() -> Vector3:
+	return model.global_basis.z.normalized()
+
+
 func shoot(direction: Vector3) -> void:
 	var arrow: ArrowProjectile = _pool.acquire() as ArrowProjectile
 	var origin: Vector3 = global_position + Vector3.UP * muzzle_height

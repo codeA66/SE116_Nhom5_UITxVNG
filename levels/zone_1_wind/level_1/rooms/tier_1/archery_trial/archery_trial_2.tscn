@@ -19,6 +19,17 @@
 [ext_resource type="Material" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/challenge/kit/secret_floor_dark.tres" id="slate"]
 [ext_resource type="Material" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/challenge/kit/secret_wall_dark.tres" id="masonry"]
 
+[ext_resource type="PackedScene" path="res://objects/wind_puzzle/wind_zone/wind_zone.tscn" id="wind"]
+[ext_resource type="Script" path="res://objects/wind_puzzle/wind_zone/wind_data.gd" id="wind_data"]
+
+[sub_resource type="Resource" id="gust"]
+script = ExtResource("wind_data")
+strength = 1.25
+pulse_enabled = true
+on_time = 2.0
+off_time = 3.0
+warning_time = 0.8
+
 [sub_resource type="StandardMaterial3D" id="dark"]
 albedo_color = Color(0.075, 0.18, 0.21, 1)
 
@@ -57,21 +68,6 @@ size = Vector3(3.12, 0.2, 3.12)
 material = SubResource("dark")
 size = Vector3(2.92, 0.6, 2.92)
 
-[sub_resource type="BoxShape3D" id="Box50"]
-size = Vector3(0.27, 0.89, 23.06)
-
-[sub_resource type="BoxShape3D" id="Box54"]
-size = Vector3(53, 0.32, 3.8)
-
-[sub_resource type="BoxShape3D" id="Box56"]
-size = Vector3(53, 0.89, 0.3)
-
-[sub_resource type="BoxShape3D" id="Box59"]
-size = Vector3(49.3, 0.89, 0.3)
-
-[sub_resource type="BoxShape3D" id="Box62"]
-size = Vector3(0.31, 0.89, 3.24)
-
 [sub_resource type="BoxMesh" id="DeepFoot"]
 material = ExtResource("deep_stone")
 size = Vector3(1, 5.68, 1)
@@ -80,6 +76,15 @@ size = Vector3(1, 5.68, 1)
 script = ExtResource("trial")
 cleared_flag = &"zone_1_wind.t1.archery_trial_2"
 jade_amount = 30
+
+[node name="Crosswind" parent="." instance=ExtResource("wind")]
+process_mode = 4
+visible = false
+collision_layer = 0
+position = Vector3(0, 1.4, 0)
+rotation_degrees = Vector3(0, -90, 0)
+size = Vector3(11.6, 3, 19.5)
+data = SubResource("gust")
 
 [node name="EntranceGate" parent="." instance=ExtResource("gate")]
 position = Vector3(-10, 0.08, 0)
@@ -179,14 +184,10 @@ shape = SubResource("Box31")
 position = Vector3(0, 0.445, 5.82)
 shape = SubResource("Box34")
 
-[node name="ExitGate" type="Node3D" parent="."]
+[node name="FrontRail" type="StaticBody3D" parent="."]
 position = Vector3(0, 0, -5.82)
-script = ExtResource("lift")
-depth = 1.4
 
-[node name="Body" type="StaticBody3D" parent="ExitGate"]
-
-[node name="Shape" type="CollisionShape3D" parent="ExitGate/Body"]
+[node name="Shape" type="CollisionShape3D" parent="FrontRail"]
 position = Vector3(0, 0.24, 0)
 shape = SubResource("Box43")
 
@@ -214,28 +215,6 @@ mesh = SubResource("Mesh46")
 position = Vector3(0, -0.82, 0)
 mesh = SubResource("Mesh47")
 
-[node name="P1" type="Node3D" parent="Pillars"]
-position = Vector3(0, 0, -12)
-script = ExtResource("lift")
-
-[node name="Body" type="StaticBody3D" parent="Pillars/P1"]
-
-[node name="Shape" type="CollisionShape3D" parent="Pillars/P1/Body"]
-position = Vector3(0, -0.16, 0)
-shape = SubResource("Box45")
-
-[node name="Cap" parent="Pillars/P1" instance=ExtResource("floor")]
-position = Vector3(0, -0.32, 0)
-scale = Vector3(0.825, 1, 0.825)
-
-[node name="Band" type="MeshInstance3D" parent="Pillars/P1"]
-position = Vector3(0, -0.42, 0)
-mesh = SubResource("Mesh46")
-
-[node name="Plinth" type="MeshInstance3D" parent="Pillars/P1"]
-position = Vector3(0, -0.82, 0)
-mesh = SubResource("Mesh47")
-
 [node name="P2" type="Node3D" parent="Pillars"]
 position = Vector3(5, 0, -12)
 script = ExtResource("lift")
@@ -259,7 +238,7 @@ position = Vector3(0, -0.82, 0)
 mesh = SubResource("Mesh47")
 
 [node name="P3" type="Node3D" parent="Pillars"]
-position = Vector3(-7.5, 0, -17)
+position = Vector3(-6.8, 0, -17)
 script = ExtResource("lift")
 motion_sign = -1
 
@@ -282,7 +261,7 @@ position = Vector3(0, -0.82, 0)
 mesh = SubResource("Mesh47")
 
 [node name="P4" type="Node3D" parent="Pillars"]
-position = Vector3(-2.5, 0, -17)
+position = Vector3(0, 0, -17)
 script = ExtResource("lift")
 motion_sign = -1
 
@@ -304,31 +283,8 @@ mesh = SubResource("Mesh46")
 position = Vector3(0, -0.82, 0)
 mesh = SubResource("Mesh47")
 
-[node name="P5" type="Node3D" parent="Pillars"]
-position = Vector3(2.5, 0, -17)
-script = ExtResource("lift")
-motion_sign = -1
-
-[node name="Body" type="StaticBody3D" parent="Pillars/P5"]
-
-[node name="Shape" type="CollisionShape3D" parent="Pillars/P5/Body"]
-position = Vector3(0, -0.16, 0)
-shape = SubResource("Box45")
-
-[node name="Cap" parent="Pillars/P5" instance=ExtResource("floor")]
-position = Vector3(0, -0.32, 0)
-scale = Vector3(0.825, 1, 0.825)
-
-[node name="Band" type="MeshInstance3D" parent="Pillars/P5"]
-position = Vector3(0, -0.42, 0)
-mesh = SubResource("Mesh46")
-
-[node name="Plinth" type="MeshInstance3D" parent="Pillars/P5"]
-position = Vector3(0, -0.82, 0)
-mesh = SubResource("Mesh47")
-
 [node name="P6" type="Node3D" parent="Pillars"]
-position = Vector3(7.5, 0, -17)
+position = Vector3(6.8, 0, -17)
 script = ExtResource("lift")
 motion_sign = -1
 
@@ -350,55 +306,6 @@ mesh = SubResource("Mesh46")
 position = Vector3(0, -0.82, 0)
 mesh = SubResource("Mesh47")
 
-[node name="Bridge" type="StaticBody3D" parent="."]
-
-[node name="P0" type="Marker3D" parent="Bridge"]
-position = Vector3(0, 0, -7.65)
-
-[node name="P1" type="Marker3D" parent="Bridge"]
-position = Vector3(0, 0, -10.95)
-
-[node name="P2" type="Marker3D" parent="Bridge"]
-position = Vector3(0, 0, -14.25)
-
-[node name="P3" type="Marker3D" parent="Bridge"]
-position = Vector3(0, 0, -17.55)
-
-[node name="P4" type="Marker3D" parent="Bridge"]
-position = Vector3(0, 0, -20.85)
-
-[node name="P5" type="Marker3D" parent="Bridge"]
-position = Vector3(0, 0, -24.15)
-
-[node name="P6" type="Marker3D" parent="Bridge"]
-position = Vector3(0, 0, -27.45)
-
-[node name="Rail48Shape" type="CollisionShape3D" parent="Bridge"]
-position = Vector3(-1.49, 0.445, -17.55)
-shape = SubResource("Box50")
-
-[node name="Rail52Shape" type="CollisionShape3D" parent="Bridge"]
-position = Vector3(1.49, 0.445, -17.55)
-shape = SubResource("Box50")
-
-[node name="TurnPath" type="StaticBody3D" parent="."]
-
-[node name="TurnShape" type="CollisionShape3D" parent="TurnPath"]
-position = Vector3(-24.6, -0.16, -31)
-shape = SubResource("Box54")
-
-[node name="OuterShape" type="CollisionShape3D" parent="TurnPath"]
-position = Vector3(-24.6, 0.445, -32.73)
-shape = SubResource("Box56")
-
-[node name="InnerShape" type="CollisionShape3D" parent="TurnPath"]
-position = Vector3(-26.45, 0.445, -29.27)
-shape = SubResource("Box59")
-
-[node name="EndShape" type="CollisionShape3D" parent="TurnPath"]
-position = Vector3(1.72, 0.445, -30.94)
-shape = SubResource("Box62")
-
 [node name="Waves" type="Node3D" parent="."]
 
 [node name="Wave1" parent="Waves" instance=ExtResource("enc")]
@@ -406,7 +313,6 @@ enemies_visible_before_start = false
 summon_effect = ExtResource("ink")
 spawn_interval = 0.0
 metadata/P0 = true
-metadata/P1 = true
 metadata/P2 = true
 
 [node name="Trigger" parent="Waves/Wave1" index="0"]
@@ -416,13 +322,9 @@ monitoring = false
 position = Vector3(-5, 0, -12)
 first_delay = 0
 
-[node name="Archer1" parent="Waves/Wave1/Enemies" instance=ExtResource("guard")]
-position = Vector3(0, 0, -12)
-first_delay = 0.34
-
 [node name="Archer2" parent="Waves/Wave1/Enemies" instance=ExtResource("guard")]
 position = Vector3(5, 0, -12)
-first_delay = 0.68
+first_delay = 0.34
 
 [node name="Wave2" parent="Waves" instance=ExtResource("enc")]
 enemies_visible_before_start = false
@@ -430,38 +332,30 @@ summon_effect = ExtResource("ink")
 spawn_interval = 0.0
 metadata/P3 = true
 metadata/P4 = true
-metadata/P5 = true
 metadata/P6 = true
 
 [node name="Trigger" parent="Waves/Wave2" index="0"]
 monitoring = false
 
 [node name="Archer3" parent="Waves/Wave2/Enemies" instance=ExtResource("guard")]
-position = Vector3(-7.5, 0, -17)
+position = Vector3(-6.8, 0, -17)
 first_delay = 0
 
 [node name="Archer4" parent="Waves/Wave2/Enemies" instance=ExtResource("guard")]
-position = Vector3(-2.5, 0, -17)
+position = Vector3(0, 0, -17)
 first_delay = 0.34
 
-[node name="Archer5" parent="Waves/Wave2/Enemies" instance=ExtResource("guard")]
-position = Vector3(2.5, 0, -17)
-first_delay = 0.68
-
 [node name="Archer6" parent="Waves/Wave2/Enemies" instance=ExtResource("guard")]
-position = Vector3(7.5, 0, -17)
-first_delay = 1.02
+position = Vector3(6.8, 0, -17)
+first_delay = 0.68
 
 [node name="Wave3" parent="Waves" instance=ExtResource("enc")]
 enemies_visible_before_start = false
 summon_effect = ExtResource("ink")
 spawn_interval = 0.0
 metadata/P0 = true
-metadata/P1 = true
 metadata/P2 = true
 metadata/P3 = true
-metadata/P4 = true
-metadata/P5 = true
 metadata/P6 = true
 
 [node name="Trigger" parent="Waves/Wave3" index="0"]
@@ -471,29 +365,17 @@ monitoring = false
 position = Vector3(-5, 0, -12)
 first_delay = 0
 
-[node name="Archer1" parent="Waves/Wave3/Enemies" instance=ExtResource("guard")]
-position = Vector3(0, 0, -12)
-first_delay = 0.34
-
 [node name="Archer2" parent="Waves/Wave3/Enemies" instance=ExtResource("guard")]
 position = Vector3(5, 0, -12)
-first_delay = 0.68
+first_delay = 0.34
 
 [node name="Archer3" parent="Waves/Wave3/Enemies" instance=ExtResource("guard")]
-position = Vector3(-7.5, 0, -17)
-first_delay = 1.02
-
-[node name="Archer4" parent="Waves/Wave3/Enemies" instance=ExtResource("guard")]
-position = Vector3(-2.5, 0, -17)
-first_delay = 1.36
-
-[node name="Archer5" parent="Waves/Wave3/Enemies" instance=ExtResource("guard")]
-position = Vector3(2.5, 0, -17)
-first_delay = 1.7
+position = Vector3(-6.8, 0, -17)
+first_delay = 0.68
 
 [node name="Archer6" parent="Waves/Wave3/Enemies" instance=ExtResource("guard")]
-position = Vector3(7.5, 0, -17)
-first_delay = 2.04
+position = Vector3(6.8, 0, -17)
+first_delay = 1.02
 
 
 
@@ -646,17 +528,14 @@ scale = Vector3(1,0.7946428571428571,0.7999999999999999)
 [node name="balustrade_4m_Static" parent="World/BackPart4/balustrade_4m"]
 material_override = ExtResource("masonry")
 
-[node name="BarrierPart0" parent="ExitGate/Body" instance=ExtResource("rail")]
+[node name="BarrierPart0" parent="FrontRail" instance=ExtResource("rail")]
 position = Vector3(0,0,0)
 scale = Vector3(0.9975,0.4285714285714285,0.7999999999999999)
 
-[node name="balustrade_4m_Static" parent="ExitGate/Body/BarrierPart0/balustrade_4m"]
+[node name="balustrade_4m_Static" parent="FrontRail/BarrierPart0/balustrade_4m"]
 material_override = ExtResource("masonry")
 
 [node name="floor_4m_Static" parent="Pillars/P0/Cap/floor_4m"]
-material_override = ExtResource("slate")
-
-[node name="floor_4m_Static" parent="Pillars/P1/Cap/floor_4m"]
 material_override = ExtResource("slate")
 
 [node name="floor_4m_Static" parent="Pillars/P2/Cap/floor_4m"]
@@ -668,115 +547,8 @@ material_override = ExtResource("slate")
 [node name="floor_4m_Static" parent="Pillars/P4/Cap/floor_4m"]
 material_override = ExtResource("slate")
 
-[node name="floor_4m_Static" parent="Pillars/P5/Cap/floor_4m"]
-material_override = ExtResource("slate")
-
 [node name="floor_4m_Static" parent="Pillars/P6/Cap/floor_4m"]
 material_override = ExtResource("slate")
-
-[node name="Rail48Part0" parent="Bridge" instance=ExtResource("rail")]
-position = Vector3(-1.49,0,-27.15833333333333)
-scale = Vector3(0.9608333333333333,0.7946428571428571,0.675)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="balustrade_4m_Static" parent="Bridge/Rail48Part0/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Rail48Part1" parent="Bridge" instance=ExtResource("rail")]
-position = Vector3(-1.49,0,-23.315)
-scale = Vector3(0.9608333333333333,0.7946428571428571,0.675)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="balustrade_4m_Static" parent="Bridge/Rail48Part1/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Rail48Part2" parent="Bridge" instance=ExtResource("rail")]
-position = Vector3(-1.49,0,-19.471666666666668)
-scale = Vector3(0.9608333333333333,0.7946428571428571,0.675)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="balustrade_4m_Static" parent="Bridge/Rail48Part2/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Rail48Part3" parent="Bridge" instance=ExtResource("rail")]
-position = Vector3(-1.49,0,-15.628333333333334)
-scale = Vector3(0.9608333333333333,0.7946428571428571,0.675)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="balustrade_4m_Static" parent="Bridge/Rail48Part3/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Rail48Part4" parent="Bridge" instance=ExtResource("rail")]
-position = Vector3(-1.49,0,-11.785)
-scale = Vector3(0.9608333333333333,0.7946428571428571,0.675)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="balustrade_4m_Static" parent="Bridge/Rail48Part4/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Rail48Part5" parent="Bridge" instance=ExtResource("rail")]
-position = Vector3(-1.49,0,-7.941666666666668)
-scale = Vector3(0.9608333333333333,0.7946428571428571,0.675)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="balustrade_4m_Static" parent="Bridge/Rail48Part5/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Rail52Part0" parent="Bridge" instance=ExtResource("rail")]
-position = Vector3(1.49,0,-27.15833333333333)
-scale = Vector3(0.9608333333333333,0.7946428571428571,0.675)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="balustrade_4m_Static" parent="Bridge/Rail52Part0/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Rail52Part1" parent="Bridge" instance=ExtResource("rail")]
-position = Vector3(1.49,0,-23.315)
-scale = Vector3(0.9608333333333333,0.7946428571428571,0.675)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="balustrade_4m_Static" parent="Bridge/Rail52Part1/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Rail52Part2" parent="Bridge" instance=ExtResource("rail")]
-position = Vector3(1.49,0,-19.471666666666668)
-scale = Vector3(0.9608333333333333,0.7946428571428571,0.675)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="balustrade_4m_Static" parent="Bridge/Rail52Part2/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Rail52Part3" parent="Bridge" instance=ExtResource("rail")]
-position = Vector3(1.49,0,-15.628333333333334)
-scale = Vector3(0.9608333333333333,0.7946428571428571,0.675)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="balustrade_4m_Static" parent="Bridge/Rail52Part3/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Rail52Part4" parent="Bridge" instance=ExtResource("rail")]
-position = Vector3(1.49,0,-11.785)
-scale = Vector3(0.9608333333333333,0.7946428571428571,0.675)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="balustrade_4m_Static" parent="Bridge/Rail52Part4/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Rail52Part5" parent="Bridge" instance=ExtResource("rail")]
-position = Vector3(1.49,0,-7.941666666666668)
-scale = Vector3(0.9608333333333333,0.7946428571428571,0.675)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="balustrade_4m_Static" parent="Bridge/Rail52Part5/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="EndPart0" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(1.72,0,-30.94)
-scale = Vector3(0.81,0.7946428571428571,0.7749999999999999)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="balustrade_4m_Static" parent="TurnPath/EndPart0/balustrade_4m"]
-material_override = ExtResource("masonry")
 
 [node name="ArchN0" parent="World" instance=ExtResource("arch")]
 position = Vector3(-6.666666666666667,-3.92,-5.35)
@@ -838,281 +610,18 @@ material_override = ExtResource("masonry")
 
 [node name="Motion" type="Node" parent="Waves/Wave1"]
 script = ExtResource("motion")
-period = 7.4
+amplitude = 2.5
+period = 4.0
 
 [node name="Motion" type="Node" parent="Waves/Wave2"]
 script = ExtResource("motion")
-period = 5.6
+amplitude = 2.5
+period = 4.0
 
 [node name="Motion" type="Node" parent="Waves/Wave3"]
 script = ExtResource("motion")
-period = 5.2
-
-[node name="Walk0" parent="TurnPath" instance=ExtResource("floor")]
-position = Vector3(-49.061538, -0.32, -31)
-scale = Vector3(1.019231, 1, 0.95)
-
-[node name="floor_4m_Static" parent="TurnPath/Walk0/floor_4m"]
-material_override = ExtResource("slate")
-
-[node name="OuterPart0" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-49.061538, 0, -32.73)
-scale = Vector3(1.019231, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/OuterPart0/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="InnerPart0" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-49.045833, 0, -29.27)
-scale = Vector3(1.027083, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/InnerPart0/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Walk1" parent="TurnPath" instance=ExtResource("floor")]
-position = Vector3(-44.984615, -0.32, -31)
-scale = Vector3(1.019231, 1, 0.95)
-
-[node name="floor_4m_Static" parent="TurnPath/Walk1/floor_4m"]
-material_override = ExtResource("slate")
-
-[node name="OuterPart1" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-44.984615, 0, -32.73)
-scale = Vector3(1.019231, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/OuterPart1/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="InnerPart1" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-44.9375, 0, -29.27)
-scale = Vector3(1.027083, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/InnerPart1/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Walk2" parent="TurnPath" instance=ExtResource("floor")]
-position = Vector3(-40.907692, -0.32, -31)
-scale = Vector3(1.019231, 1, 0.95)
-
-[node name="floor_4m_Static" parent="TurnPath/Walk2/floor_4m"]
-material_override = ExtResource("slate")
-
-[node name="OuterPart2" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-40.907692, 0, -32.73)
-scale = Vector3(1.019231, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/OuterPart2/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="InnerPart2" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-40.829167, 0, -29.27)
-scale = Vector3(1.027083, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/InnerPart2/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Walk3" parent="TurnPath" instance=ExtResource("floor")]
-position = Vector3(-36.830769, -0.32, -31)
-scale = Vector3(1.019231, 1, 0.95)
-
-[node name="floor_4m_Static" parent="TurnPath/Walk3/floor_4m"]
-material_override = ExtResource("slate")
-
-[node name="OuterPart3" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-36.830769, 0, -32.73)
-scale = Vector3(1.019231, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/OuterPart3/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="InnerPart3" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-36.720833, 0, -29.27)
-scale = Vector3(1.027083, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/InnerPart3/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Walk4" parent="TurnPath" instance=ExtResource("floor")]
-position = Vector3(-32.753846, -0.32, -31)
-scale = Vector3(1.019231, 1, 0.95)
-
-[node name="floor_4m_Static" parent="TurnPath/Walk4/floor_4m"]
-material_override = ExtResource("slate")
-
-[node name="OuterPart4" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-32.753846, 0, -32.73)
-scale = Vector3(1.019231, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/OuterPart4/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="InnerPart4" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-32.6125, 0, -29.27)
-scale = Vector3(1.027083, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/InnerPart4/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Walk5" parent="TurnPath" instance=ExtResource("floor")]
-position = Vector3(-28.676923, -0.32, -31)
-scale = Vector3(1.019231, 1, 0.95)
-
-[node name="floor_4m_Static" parent="TurnPath/Walk5/floor_4m"]
-material_override = ExtResource("slate")
-
-[node name="OuterPart5" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-28.676923, 0, -32.73)
-scale = Vector3(1.019231, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/OuterPart5/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="InnerPart5" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-28.504167, 0, -29.27)
-scale = Vector3(1.027083, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/InnerPart5/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Walk6" parent="TurnPath" instance=ExtResource("floor")]
-position = Vector3(-24.6, -0.32, -31)
-scale = Vector3(1.019231, 1, 0.95)
-
-[node name="floor_4m_Static" parent="TurnPath/Walk6/floor_4m"]
-material_override = ExtResource("slate")
-
-[node name="OuterPart6" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-24.6, 0, -32.73)
-scale = Vector3(1.019231, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/OuterPart6/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="InnerPart6" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-24.395833, 0, -29.27)
-scale = Vector3(1.027083, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/InnerPart6/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Walk7" parent="TurnPath" instance=ExtResource("floor")]
-position = Vector3(-20.523077, -0.32, -31)
-scale = Vector3(1.019231, 1, 0.95)
-
-[node name="floor_4m_Static" parent="TurnPath/Walk7/floor_4m"]
-material_override = ExtResource("slate")
-
-[node name="OuterPart7" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-20.523077, 0, -32.73)
-scale = Vector3(1.019231, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/OuterPart7/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="InnerPart7" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-20.2875, 0, -29.27)
-scale = Vector3(1.027083, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/InnerPart7/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Walk8" parent="TurnPath" instance=ExtResource("floor")]
-position = Vector3(-16.446154, -0.32, -31)
-scale = Vector3(1.019231, 1, 0.95)
-
-[node name="floor_4m_Static" parent="TurnPath/Walk8/floor_4m"]
-material_override = ExtResource("slate")
-
-[node name="OuterPart8" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-16.446154, 0, -32.73)
-scale = Vector3(1.019231, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/OuterPart8/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="InnerPart8" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-16.179167, 0, -29.27)
-scale = Vector3(1.027083, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/InnerPart8/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Walk9" parent="TurnPath" instance=ExtResource("floor")]
-position = Vector3(-12.369231, -0.32, -31)
-scale = Vector3(1.019231, 1, 0.95)
-
-[node name="floor_4m_Static" parent="TurnPath/Walk9/floor_4m"]
-material_override = ExtResource("slate")
-
-[node name="OuterPart9" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-12.369231, 0, -32.73)
-scale = Vector3(1.019231, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/OuterPart9/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="InnerPart9" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-12.070833, 0, -29.27)
-scale = Vector3(1.027083, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/InnerPart9/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Walk10" parent="TurnPath" instance=ExtResource("floor")]
-position = Vector3(-8.292308, -0.32, -31)
-scale = Vector3(1.019231, 1, 0.95)
-
-[node name="floor_4m_Static" parent="TurnPath/Walk10/floor_4m"]
-material_override = ExtResource("slate")
-
-[node name="OuterPart10" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-8.292308, 0, -32.73)
-scale = Vector3(1.019231, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/OuterPart10/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="InnerPart10" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-7.9625, 0, -29.27)
-scale = Vector3(1.027083, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/InnerPart10/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Walk11" parent="TurnPath" instance=ExtResource("floor")]
-position = Vector3(-4.215385, -0.32, -31)
-scale = Vector3(1.019231, 1, 0.95)
-
-[node name="floor_4m_Static" parent="TurnPath/Walk11/floor_4m"]
-material_override = ExtResource("slate")
-
-[node name="OuterPart11" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-4.215385, 0, -32.73)
-scale = Vector3(1.019231, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/OuterPart11/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="InnerPart11" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-3.854167, 0, -29.27)
-scale = Vector3(1.027083, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/InnerPart11/balustrade_4m"]
-material_override = ExtResource("masonry")
-
-[node name="Walk12" parent="TurnPath" instance=ExtResource("floor")]
-position = Vector3(-0.138462, -0.32, -31)
-scale = Vector3(1.019231, 1, 0.95)
-
-[node name="floor_4m_Static" parent="TurnPath/Walk12/floor_4m"]
-material_override = ExtResource("slate")
-
-[node name="OuterPart12" parent="TurnPath" instance=ExtResource("rail")]
-position = Vector3(-0.138462, 0, -32.73)
-scale = Vector3(1.019231, 0.794643, 0.75)
-
-[node name="balustrade_4m_Static" parent="TurnPath/OuterPart12/balustrade_4m"]
-material_override = ExtResource("masonry")
+amplitude = 2.5
+period = 4.0
 
 [node name="Pier1" type="MeshInstance3D" parent="World"]
 position = Vector3(-9.277778, -6.76, -5.35)
@@ -1226,27 +735,12 @@ mesh = SubResource("DeepFoot")
 [editable path="World/BackPart2"]
 [editable path="World/BackPart3"]
 [editable path="World/BackPart4"]
-[editable path="ExitGate/Body/BarrierPart0"]
+[editable path="FrontRail/BarrierPart0"]
 [editable path="Pillars/P0/Cap"]
-[editable path="Pillars/P1/Cap"]
 [editable path="Pillars/P2/Cap"]
 [editable path="Pillars/P3/Cap"]
 [editable path="Pillars/P4/Cap"]
-[editable path="Pillars/P5/Cap"]
 [editable path="Pillars/P6/Cap"]
-[editable path="Bridge/Rail48Part0"]
-[editable path="Bridge/Rail48Part1"]
-[editable path="Bridge/Rail48Part2"]
-[editable path="Bridge/Rail48Part3"]
-[editable path="Bridge/Rail48Part4"]
-[editable path="Bridge/Rail48Part5"]
-[editable path="Bridge/Rail52Part0"]
-[editable path="Bridge/Rail52Part1"]
-[editable path="Bridge/Rail52Part2"]
-[editable path="Bridge/Rail52Part3"]
-[editable path="Bridge/Rail52Part4"]
-[editable path="Bridge/Rail52Part5"]
-[editable path="TurnPath/EndPart0"]
 [editable path="World/ArchN0"]
 [editable path="World/ArchS0"]
 [editable path="World/ArchN1"]
@@ -1255,41 +749,3 @@ mesh = SubResource("DeepFoot")
 [editable path="World/ArchS2"]
 [editable path="World/ArchW"]
 [editable path="World/ArchE"]
-[editable path="TurnPath/Walk0"]
-[editable path="TurnPath/OuterPart0"]
-[editable path="TurnPath/InnerPart0"]
-[editable path="TurnPath/Walk1"]
-[editable path="TurnPath/OuterPart1"]
-[editable path="TurnPath/InnerPart1"]
-[editable path="TurnPath/Walk2"]
-[editable path="TurnPath/OuterPart2"]
-[editable path="TurnPath/InnerPart2"]
-[editable path="TurnPath/Walk3"]
-[editable path="TurnPath/OuterPart3"]
-[editable path="TurnPath/InnerPart3"]
-[editable path="TurnPath/Walk4"]
-[editable path="TurnPath/OuterPart4"]
-[editable path="TurnPath/InnerPart4"]
-[editable path="TurnPath/Walk5"]
-[editable path="TurnPath/OuterPart5"]
-[editable path="TurnPath/InnerPart5"]
-[editable path="TurnPath/Walk6"]
-[editable path="TurnPath/OuterPart6"]
-[editable path="TurnPath/InnerPart6"]
-[editable path="TurnPath/Walk7"]
-[editable path="TurnPath/OuterPart7"]
-[editable path="TurnPath/InnerPart7"]
-[editable path="TurnPath/Walk8"]
-[editable path="TurnPath/OuterPart8"]
-[editable path="TurnPath/InnerPart8"]
-[editable path="TurnPath/Walk9"]
-[editable path="TurnPath/OuterPart9"]
-[editable path="TurnPath/InnerPart9"]
-[editable path="TurnPath/Walk10"]
-[editable path="TurnPath/OuterPart10"]
-[editable path="TurnPath/InnerPart10"]
-[editable path="TurnPath/Walk11"]
-[editable path="TurnPath/OuterPart11"]
-[editable path="TurnPath/InnerPart11"]
-[editable path="TurnPath/Walk12"]
-[editable path="TurnPath/OuterPart12"]

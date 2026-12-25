@@ -18,6 +18,14 @@ func _ready() -> void:
 	_shape.disabled = true
 
 
+func sink() -> void:
+	_shape.set_deferred("disabled", true)
+	var motion: Tween = create_tween()
+	motion.tween_property(self, "position:y", home.y - depth, travel_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	# Chỉ trả về làn gốc sau khi bệ khuất khỏi tầm nhìn.
+	motion.tween_callback(settle.bind(home + Vector3.DOWN * depth, false))
+
+
 func move_to(destination: Vector3, raised: bool, delay: float) -> void:
 	var end: Vector3 = destination if raised else home + Vector3.DOWN * depth
 	if position.is_equal_approx(end):

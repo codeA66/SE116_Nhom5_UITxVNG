@@ -3,7 +3,6 @@
 [ext_resource type="Material" path="res://assets/materials/ruin_stone_dark.tres" id="deep_stone"]
 
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/grille/trial_grille.tscn" id="gate"]
-[ext_resource type="PackedScene" path="res://objects/core/pickups/chest/treasure_chest.tscn" id="chest"]
 [ext_resource type="PackedScene" path="res://objects/combat/training_dummy/wooden_training_dummy.tscn" id="dummy"]
 [ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/floor_4m.glb" id="floor"]
 [ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/pillar_octagonal_4m.glb" id="pillar"]
@@ -72,14 +71,9 @@ size = Vector3(1, 5.68, 1)
 [node name="ArcheryTrial" type="Node3D"]
 script = ExtResource("trial")
 cleared_flag = &"zone_1_wind.t1.archery_trial"
-jade_amount = 20
 
 [node name="EntranceGate" parent="." instance=ExtResource("gate")]
 position = Vector3(0, 0.08, 6)
-
-[node name="Reward" parent="." instance=ExtResource("chest")]
-position = Vector3(7, 0, 3.8)
-persistent_id = &"zone_1_wind.t1.archery_trial.chest"
 
 [node name="EnergyStations" type="Node3D" parent="."]
 

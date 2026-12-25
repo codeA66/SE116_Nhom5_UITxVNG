@@ -23,6 +23,7 @@ func _run() -> void:
 	GameState.replace_progress(PlayerProgress.new())
 	GameState.set_weapon(preload("res://resources/combat/weapons/sword.tres"))
 	_check_shared_meshes()
+	_check_archer_rotation()
 	# Chạy riêng với -- --walk để đo đường đi bằng input trên map đầy đủ.
 	if "--walk" in OS.get_cmdline_user_args():
 		await _walk_tier(1, &"level_1.wind_challenge_cleared", Vector3(50, 3.7, -38))
@@ -30,7 +31,7 @@ func _run() -> void:
 		print("WindTrialRoute fails=", _failures)
 		get_tree().quit(1 if _failures > 0 else 0)
 		return
-	await _test_archery(ROOMS[0], 20)
+	await _test_archery(ROOMS[0], 0)
 	await _test_archery("tier_1/archery_trial/archery_trial_2.tscn", 30)
 	for index: int in range(1, ROOMS.size()):
 		GameState.replace_progress(PlayerProgress.new())
@@ -48,6 +49,26 @@ func _run() -> void:
 		await _test_reward_limits()
 	print("WindCombatTrials fails=", _failures)
 	get_tree().quit(1 if _failures > 0 else 0)
+
+
+func _check_archer_rotation() -> void:
+	# Phòng quay trong tier, còn hướng tới Foxy luôn tính theo thế giới.
+	var room := Node3D.new()
+	add_child(room)
+	var guard: Enemy = preload("res://entities/enemies/palace/wind_archer/wind_archer.tscn").instantiate()
+	room.add_child(guard)
+	var hood: Node3D = guard.get_node("Model/Visual/ArcherSkin/Hood")
+	var aim := Vector3(-3, 0, 1).normalized()
+	for angle: int in [0, -90, 90, 180]:
+		room.rotation_degrees.y = angle
+		guard.face_instantly(-aim)
+		for step: int in range(60):
+			guard.face_direction(aim, 1.0 / 60.0)
+		_check(hood.global_basis.z.normalized().dot(aim) > 0.99, "Bám mục tiêu ở %d°" % angle)
+		guard.face_instantly(aim)
+		_check(hood.global_basis.z.normalized().dot(aim) > 0.99, "Khóa hướng ở %d°" % angle)
+		_check(guard.get_facing_direction().dot(aim) > 0.99, "Hướng thế giới ở %d°" % angle)
+	room.free()
 
 
 func _check_shared_meshes() -> void:
@@ -195,7 +216,7 @@ func _test_archery(path: String, reward: int) -> void:
 	var player: Player = preload("res://entities/player/player.tscn").instantiate()
 	player.position = Vector3.UP * 0.05
 	add_child(player)
-	_check(not room.get_node("ExitGate").is_open, "Không đi tắt")
+	_check(room.has_node("FrontRail") if reward else not room.get_node("ExitGate").is_open, "Không đi tắt")
 	_check(not room.has_node("EnergyHint"), "Không còn chữ trên hình nhân cung")
 	var world: Node = room.get_node("World")
 	if reward == 30:
@@ -205,29 +226,34 @@ func _test_archery(path: String, reward: int) -> void:
 	for prefix: String in ["Cover*", "Torch*", "Beacon*"]:
 		_check(world.find_children(prefix, "", false, false).is_empty(), "Đã bỏ " + prefix)
 	for pillar: Node3D in room.get_node("Pillars").get_children():
-		var distance: float = 12.0 if pillar.get_index() < 3 else 17.0
+		var distance: float = 12.0 if pillar.name in [&"P0", &"P1", &"P2"] else 17.0
 		_check(is_equal_approx(-pillar.home.z, distance), "Hàng trụ %.1f m" % distance)
 	await _clear_archers(room, player)
+	if reward == 30:
+		_check(not room.has_node("Crosswind"), "Hết trận tắt gió")
 	await _recharge(player, room.get_node("EnergyStations/Dummy0"))
-	var chest: AbilityChest = room.get_node("Reward")
-	var initial: int = GameState.get_currency(&"soul_jade")
-	chest.get_node("InteractableComponent").interact(player)
-	chest.get_node("InteractableComponent").interact(player)
-	_check(GameState.get_currency(&"soul_jade") - initial == reward, "Thưởng %d" % reward)
+	if reward:
+		var chest: AbilityChest = room.get_node("Reward")
+		var initial: int = GameState.get_currency(&"soul_jade")
+		chest.get_node("InteractableComponent").interact(player)
+		chest.get_node("InteractableComponent").interact(player)
+		_check(GameState.get_currency(&"soul_jade") - initial == reward, "Thưởng %d" % reward)
 	player.queue_free()
 	room.queue_free()
 	await _frames(3)
 	var again: Node = scene.instantiate()
 	add_child(again)
 	await _frames(4)
-	_check(again.get_node("ExitGate").is_open and again.get_node("Bridge").visible, "Tải lại có cầu")
-	_check(not again.get_node("Reward/InteractableComponent").can_interact(null), "Không nhận lại thưởng cung")
+	if reward:
+		_check(not again.get_node("Reward/InteractableComponent").can_interact(null), "Không nhận lại thưởng cung")
+	else:
+		_check(again.get_node("ExitGate").is_open and again.get_node("Bridge").visible, "Tải lại có cầu")
 	again.queue_free()
 	await _frames(3)
 
 
 func _clear_archers(room: Node, player: Player = null, next_room: Node3D = null) -> void:
-	var moving: bool = room.has_node("TurnPath")
+	var moving: bool = room.has_node("Waves/Wave1/Motion")
 	for wave: int in range(3):
 		var encounter: Encounter = room.get_node("Waves/Wave%d" % (wave + 1))
 		for frame: int in range(500):
@@ -236,14 +262,14 @@ func _clear_archers(room: Node, player: Player = null, next_room: Node3D = null)
 			await get_tree().physics_frame
 		_check(encounter.is_running() and not room.get_node("EntranceGate").is_open, "Khóa khi đánh đợt %d" % (wave + 1))
 		var guards: Node = encounter.get_node("Enemies")
-		var count: int = [3, 4, 7][wave]
+		var count: int = [2, 3, 4][wave] if moving else [3, 4, 7][wave]
 		var raised: int = 0
 		for pillar: Node3D in room.get_node("Pillars").get_children():
 			if pillar.visible and absf(pillar.position.y) < 0.02:
 				raised += 1
 		_check(raised == count, "Đúng số trụ nổi")
 		for frame: int in range(240):
-			if guards.get_child_count() == count:
+			if guards.get_child_count() >= count:
 				break
 			await get_tree().physics_frame
 		_check(guards.get_child_count() == count, "Đủ xạ thủ")
@@ -251,15 +277,28 @@ func _clear_archers(room: Node, player: Player = null, next_room: Node3D = null)
 			return
 		if player:
 			_check_cursor(player)
+		elif wave == 0:
+			# Đo ngay lúc nhả dây trên map thật trước khi dọn quái để đi tiếp.
+			var shooter: Enemy = guards.get_child(0)
+			var alignment: Array[float] = []
+			shooter.connect(&"fired", func(direction: Vector3) -> void:
+				var hood: Node3D = shooter.get_node("Model/Visual/ArcherSkin/Hood")
+				alignment.append(hood.global_basis.z.normalized().dot(direction.normalized()))
+			, CONNECT_ONE_SHOT)
+			for frame: int in range(180):
+				if not alignment.is_empty():
+					break
+				await get_tree().physics_frame
+			_check(not alignment.is_empty() and alignment[0] > 0.99, "Mặt cùng hướng tên tại " + room.name + str(alignment))
 		if moving:
 			var first: Enemy = guards.get_child(0)
 			var start_x: float = first.global_position.x
 			await _frames(12)
 			_check(absf(first.global_position.x - start_x) > 0.005, "Bệ di chuyển trong đợt %d" % (wave + 1))
 			if wave == 2:
-				var near_pad: Node3D = room.get_node("Pillars/P1")
-				var far_pad: Node3D = room.get_node("Pillars/P4")
-				_check(absf(near_pad.position.x + far_pad.position.x + 2.5) < 0.01, "Hai hàng ngược pha")
+				var near_pad: Node3D = room.get_node("Pillars/P0")
+				var far_pad: Node3D = room.get_node("Pillars/P3")
+				_check(absf(near_pad.position.x + far_pad.position.x - near_pad.home.x - far_pad.home.x) < 0.01, "Hai hàng ngược pha")
 			for rider: Enemy in guards.get_children():
 				var gap: float = INF
 				for pad: Node3D in room.get_node("Pillars").get_children():
@@ -281,6 +320,9 @@ func _clear_archers(room: Node, player: Player = null, next_room: Node3D = null)
 				if amount > 0:
 					hits.append(info.source)
 			hurtbox.hurt.connect(record)
+			# Đo tầm bắn vào mục tiêu đứng yên. Lực gió được đo riêng với Foxy tự do.
+			var received_wind: float = player.wind_receiver.wind_multiplier
+			player.wind_receiver.wind_multiplier = 0.0
 			player.teleport(Vector3(anchor.x, 0.05, 0), Vector3.FORWARD)
 			player.health.set_current_health(player.health.max_health)
 			player.set_damage_protection(self, false)
@@ -303,6 +345,7 @@ func _clear_archers(room: Node, player: Player = null, next_room: Node3D = null)
 				await _frames(185)
 			_check(not shots.is_empty() and shots[0] > 0.99, "Mặt nhìn theo tên")
 			hurtbox.hurt.disconnect(record)
+			player.wind_receiver.wind_multiplier = received_wind
 			_check(hits.has(guard) and player.health.current_health < hp, "Xạ thủ bắn trúng từ %.1f m" % -anchor.z)
 			for other: Enemy in guards.get_children():
 				if other != guard:
@@ -325,12 +368,21 @@ func _clear_archers(room: Node, player: Player = null, next_room: Node3D = null)
 		if player:
 			# Tách phép đo đường tên khỏi bài kiểm tra Foxy nhận sát thương ở trên.
 			player.set_damage_protection(self, true)
+		if moving and player and wave == 0:
+			await _check_gust(room, player)
 		# Hạ hàng gần trước vì bệ di động có thể cắt đường ngắm hàng sau.
 		var targets: Array[Node] = guards.get_children()
 		targets.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.position.z > b.position.z)
 		for enemy: Enemy in targets:
 			if player:
+				var support: Node3D
+				for pad: Node3D in room.get_node("Pillars").get_children():
+					if pad.global_position.distance_to(enemy.global_position) < 0.02:
+						support = pad
+						break
 				await _shoot_target(player, enemy)
+				await _frames(45)
+				_check(support != null and not support.visible and support.get_node("Body/Shape").disabled, "Hạ bệ sau khi hạ xạ thủ")
 			elif not enemy.is_dead():
 				enemy.on_lethal_zone_entered()
 	if next_room:
@@ -343,13 +395,19 @@ func _clear_archers(room: Node, player: Player = null, next_room: Node3D = null)
 				"Phòng trồi lên trước khi bật va chạm " + next_room.name)
 	await _frames(360)
 	for pad: Node3D in room.get_node("Pillars").get_children():
-		var mark: Marker3D = room.get_node("Bridge/" + str(pad.name))
-		_check(pad.global_position.distance_to(mark.global_position) < 0.01, "Bệ dừng đúng nhịp cầu")
+		if moving:
+			_check(not pad.visible and pad.get_node("Body/Shape").disabled, "Bệ phòng cuối đã chìm")
+		else:
+			var mark: Marker3D = room.get_node("Bridge/" + str(pad.name))
+			_check(pad.global_position.distance_to(mark.global_position) < 0.01, "Bệ dừng đúng nhịp cầu")
 	if player:
 		player.set_damage_protection(self, false)
 		_check(player.controls_enabled, "Trả điều khiển sau khi ghép cầu")
 		_check_cursor(player)
-	_check(room.get_node("ExitGate").is_open and room.get_node("Reward").visible, "Ghép cầu và mở rương")
+	if moving:
+		_check(not room.has_node("Bridge") and room.get_node("Reward").visible and room.get_node("EntranceGate").is_open, "Mở lối về và hiện rương")
+	else:
+		_check(room.get_node("ExitGate").is_open and not room.has_node("Reward"), "Ghép cầu, không có rương")
 
 
 func _check_cursor(player: Player) -> void:
@@ -360,6 +418,28 @@ func _check_cursor(player: Player) -> void:
 		var cursor: Vector2 = view.unproject_position(target)
 		var aim: Vector3 = player.project_cursor_to_height(cursor, target.y)
 		_check(aim.distance_to(target) < 0.01, "Sai số ngắm chuột %.4f m" % aim.distance_to(target))
+
+
+func _check_gust(room: Node, player: Player) -> void:
+	var wind: WindZone = room.get_node_or_null("Crosswind")
+	_check(wind != null, "Có gió ngang")
+	if not wind:
+		return
+	player.teleport(Vector3.UP * 0.05, Vector3.FORWARD)
+	var warned: bool = false
+	var pushed: bool = false
+	var sample: Node3D = room.get_node("Pillars/P0")
+	var lo: float = INF
+	var hi: float = -INF
+	for tick: int in range(450):
+		await get_tree().physics_frame
+		warned = warned or wind.warning
+		pushed = pushed or (warned and wind.active and absf(player.position.x) > 0.2)
+		lo = minf(lo, sample.position.x)
+		hi = maxf(hi, sample.position.x)
+	_check(warned and pushed, "Gió báo trước và đẩy Foxy")
+	_check(absf(hi - lo - 5.0) < 0.02, "Bệ quét ngang 5 m")
+	_check(is_equal_approx(wind.data.on_time, 2.0) and is_equal_approx(wind.data.off_time, 3.0), "Nhịp gió 2/3 s")
 
 
 func _fire_at(player: Player, bow: WeaponData, enemy: Enemy) -> void:
@@ -465,13 +545,21 @@ func _walk_tier(tier: int, prerequisite: StringName, start: Vector3) -> void:
 		await _clear_archers(room, null, level.get_node("Rooms/ArcheryTrial2"))
 		_check_stage(level, 2)
 		await _walk(player, &"move_right", Vector3.AXIS_X, 102.9)
-		await _clear_archers(level.get_node("Rooms/ArcheryTrial2"), null, level.get_node("Rooms/ArcheryTrial2/TurnPath"))
+		await _clear_archers(level.get_node("Rooms/ArcheryTrial2"))
 		_check_stage(level, 3)
-		await _walk(player, &"move_forward", Vector3.AXIS_Z, -68.8)
-		await _walk(player, &"move_left", Vector3.AXIS_X, 66.0)
-		await _walk(player, &"move_left", Vector3.AXIS_X, 48.0)
-		await _walk(player, &"move_right", Vector3.AXIS_X, 102.9)
-		await _walk(player, &"move_back", Vector3.AXIS_Z, -38.2)
+		_check(_solid_edge(player, Vector3(50, 4.0, -69)), "Lan can vẫn chặn sau khi thắng")
+		var reward: AbilityChest = level.get_node("Rooms/ArcheryTrial2/Reward")
+		var center: float = reward.global_position.x
+		if absf(player.global_position.x - center) > 0.25:
+			await _walk(player, &"move_left" if player.global_position.x > center else &"move_right", Vector3.AXIS_X, center)
+		await _walk(player, &"move_back", Vector3.AXIS_Z, reward.global_position.z - 1.4)
+		_check(player.global_position.distance_to(reward.global_position) < 2.0, "Đi bộ tới rương trên sàn")
+		var initial: int = GameState.get_currency(&"soul_jade")
+		for attempt: int in range(2):
+			reward.get_node("InteractableComponent").interact(player)
+		_check(GameState.get_currency(&"soul_jade") - initial == 30, "Rương duy nhất thưởng 30 ngọc một lần")
+		await _walk(player, &"move_forward", Vector3.AXIS_Z, -38.0)
+		await _walk(player, &"move_left", Vector3.AXIS_X, 61.0)
 	else:
 		await _finish_encounter(room)
 	await _walk(player, &"move_left", Vector3.AXIS_X, start.x)
@@ -502,11 +590,8 @@ func _check_stage(level: Node, count: int) -> void:
 				"Hiện và chạy đúng phòng %s ở bước %d" % [names[i], count])
 		if ready_now:
 			_check(is_equal_approx(trial.position.y, 3.6), "Phòng ngang sàn khi đi qua")
-	var turn: Node3D = level.get_node("Rooms/ArcheryTrial2/TurnPath")
-	_check(turn != null and turn.is_visible_in_tree() == (count == 3), "Đường rẽ chỉ hiện sau cung 2")
-	if count == 3:
-		_check(not level.has_node("Rooms/ReturnRail") and is_equal_approx(turn.global_position.y, 3.6),
-				"Lối về ngang sàn, không còn rào")
+	_check(not level.has_node("Rooms/ArcheryTrial2/TurnPath") and not level.has_node("Rooms/RevealReturn")
+			and level.has_node("Rooms/ReturnRail"), "Bỏ đường vòng, giữ lan can")
 
 
 func _finish_encounter(room: Node) -> void:
