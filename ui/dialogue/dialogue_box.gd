@@ -21,7 +21,7 @@ const NAME_CLEARANCE := 6.0
 
 # Style được nhả cùng hộp thoại, không bị hằng khởi tạo trong script giữ lại.
 @export var style: DialogueStyle = load("res://resources/ui/dialogue_style.tres")
-## Các phím sang câu / hiện hết câu / xác nhận lựa chọn (chuột trái cũng được)
+## Các phím sang câu / hiện hết câu / xác nhận lựa chọn. Chuột trái chỉ xác nhận khi bấm trúng nút.
 @export var advance_actions: Array[StringName] = [&"interact", &"ui_accept"]
 @export var cancel_action: StringName = &"ui_cancel"
 
@@ -108,6 +108,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_play(_sound, style.sound_advance)
 			_show_line(_line_index + 1)
 		Mode.CHOICES:
+			# Nút tự nhận cú bấm qua pressed. Chuột lọt tới đây đã bấm ngoài nút.
+			if event is InputEventMouseButton or event is InputEventScreenTouch:
+				return
 			var focused := get_viewport().gui_get_focus_owner() as Button
 			var index := _choice_buttons.find(focused)
 			if index >= 0 and index < _options.size():

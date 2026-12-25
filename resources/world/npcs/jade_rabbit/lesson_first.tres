@@ -3,29 +3,15 @@
 [ext_resource type="Script" uid="uid://dxmughdmcrllh" path="res://entities/npcs/_base/dialogue/dialogue_condition.gd" id="condition"]
 [ext_resource type="Script" uid="uid://bwy2dqnugxoun" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
 [ext_resource type="Script" uid="uid://m12exjm455qn" path="res://entities/npcs/_base/dialogue/conditions/flag_condition.gd" id="flag"]
-[ext_resource type="Script" uid="uid://crfm2u46umajv" path="res://entities/npcs/_base/dialogue/dialogue_line.gd" id="line"]
 
 [sub_resource type="Resource" id="C0"]
 script = ExtResource("flag")
 flag = &"tutorial.spirit_met"
 must_be_set = false
 
-[sub_resource type="Resource" id="L0"]
-script = ExtResource("line")
-text = "Ngươi gọi ta đấy à, cáo nhỏ? Ta là Thỏ Ngọc. Miếu nào sáng, ta tới được miếu ấy."
-
-[sub_resource type="Resource" id="L1"]
-script = ExtResource("line")
-text = "Quái ngã xuống để lại Ngọc Hồn. Mang tới đây, ta luyện nó thành sức lực cho ngươi."
-
-[sub_resource type="Resource" id="L2"]
-script = ExtResource("line")
-text = "Có kẻ đang tới kìa. Hạ chúng, lấy Ngọc Hồn rồi gọi ta lần nữa."
-
 [resource]
 script = ExtResource("dialogue")
 context = &"lesson"
 priority = 20
 conditions = Array[ExtResource("condition")]([SubResource("C0")])
-lines = Array[ExtResource("line")]([SubResource("L0"), SubResource("L1"), SubResource("L2")])
 flag_on_finish = &"tutorial.spirit_met"
