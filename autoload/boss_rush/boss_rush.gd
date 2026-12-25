@@ -15,9 +15,10 @@ signal run_completed(elapsed: float, deaths: int)
 ## Lượt chơi kết thúc vì bất kỳ lý do gì (thắng, về menu); tiến trình thật đã được trả lại
 signal run_ended
 
-const DEFAULT_RUN: BossRushRun = preload("res://resources/boss_rush/wind_fire_rush.tres")
-const RESULT_SCENE: PackedScene = preload("res://autoload/boss_rush/result/boss_rush_result.tscn")
-const PORTAL_SCENE: PackedScene = preload("res://objects/core/portal/portal.tscn")
+## Chỉ giữ đường dẫn: preload ở autoload thì mọi lần mở game đều phải đọc đồ của chế độ này trước khi thấy menu
+const DEFAULT_RUN_PATH: String = "res://resources/boss_rush/wind_fire_rush.tres"
+const RESULT_SCENE_PATH: String = "res://autoload/boss_rush/result/boss_rush_result.tscn"
+const PORTAL_SCENE_PATH: String = "res://objects/core/portal/portal.tscn"
 const MAIN_MENU: String = "res://ui/menus/main/main_menu.tscn"
 const ARRIVAL_ID := &"boss_rush.arrival"
 const REST_ID := &"boss_rush.rest"
@@ -36,6 +37,8 @@ var _stage_start: PlayerProgress
 var _started_ms: int = 0
 var _deaths: int = 0
 var _result: BossRushResult
+## Cổng sang trận kế, hoặc màn kết quả nếu là trận cuối. Nạp lúc dựng khu (màn tải còn che) để hạ boss xong không khựng
+var _after_scene: PackedScene
 
 
 func is_active() -> bool:
@@ -50,8 +53,13 @@ func get_stage_count() -> int:
 	return _run.stages.size() if _run else 0
 
 
-func start(run: BossRushRun = DEFAULT_RUN) -> bool:
-	if is_active() or run == null or run.stages.is_empty() or SceneManager.is_busy():
+## run = null: lượt mặc định
+func start(run: BossRushRun = null) -> bool:
+	if is_active() or SceneManager.is_busy():
+		return false
+	if run == null:
+		run = load(DEFAULT_RUN_PATH) as BossRushRun
+	if run == null or run.stages.is_empty():
 		return false
 	_run = run
 	SaveManager.suspend_saving()
@@ -108,6 +116,7 @@ func _on_node_added(node: Node) -> void:
 func _prepare_zone(zone: ZoneRoot, stage: BossRushStage) -> void:
 	_zone = zone
 	_cleared = false
+	_after_scene = load(RESULT_SCENE_PATH if _index >= _run.stages.size() - 1 else PORTAL_SCENE_PATH) as PackedScene
 	for flag: StringName in stage.set_flags:
 		GameState.set_flag(flag)
 	if not stage.trim_root.is_empty():
@@ -239,7 +248,7 @@ func _after_victory(zone: ZoneRoot) -> void:
 
 
 func _open_portal(zone: ZoneRoot, stage: BossRushStage, next: BossRushStage) -> void:
-	var portal := PORTAL_SCENE.instantiate() as Portal
+	var portal := _after_scene.instantiate() as Portal
 	portal.portal_id = EXIT_PORTAL_ID
 	portal.target_zone = next.zone_path
 	portal.target_portal_id = _arrival_id(next)
@@ -255,7 +264,7 @@ func _complete() -> void:
 	var player := _zone.get_node_or_null(^"Player") as Player
 	if player:
 		player.set_controls_enabled(false)
-	_result = RESULT_SCENE.instantiate() as BossRushResult
+	_result = _after_scene.instantiate() as BossRushResult
 	get_tree().root.add_child(_result)
 	_result.menu_requested.connect(_on_result_menu, CONNECT_ONE_SHOT)
 	_result.present(_run.stages.size(), elapsed, _deaths)
@@ -289,6 +298,7 @@ func _finish_run() -> void:
 	_awaiting = -1
 	_zone = null
 	_stage_start = null
+	_after_scene = null
 	# Trả tiến trình thật trước, bật ghi save sau: replace_progress tự bắn tín hiệu lưu, lúc đó còn đang tạm dừng
 	GameState.replace_progress(SaveManager.from_dict(_saved_progress))
 	_saved_progress = {}

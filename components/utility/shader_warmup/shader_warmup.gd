@@ -39,6 +39,13 @@ const LATE_VIEW_SIZE := Vector2i(64, 64)
 
 ## Mỗi tổ hợp (kiểu vẽ + vật liệu) chỉ vẽ một bản: map lớn vẫn chỉ vài chục bản sao
 var _seen: Dictionary[String, bool] = {}
+## Tổ hợp đã vẽ xong trong phiên chơi, theo đường dẫn khu: hồi sinh / quay lại khu không phải vẽ lại vì chương trình
+## shader còn trong bộ nhớ. Khoá chứa instance id của vật liệu (Godot không dùng lại id trong một phiên) nên vật liệu
+## bị giải phóng rồi nạp lại sẽ có khoá mới và được vẽ lại. Tách theo khu vì mỗi khu có bộ đèn khác nhau
+static var _session_done: Dictionary[String, Dictionary] = {}
+## Phần của khu đang warmup trong _session_done, và khoá mới của lần này (chỉ ghi vào khi vẽ xong hết)
+var _zone_done: Dictionary = {}
+var _new_done: Array[String] = []
 var _temp_instances: Array[Node] = []
 ## Bản sao chờ tới lượt vẽ (chưa nằm trong cây): Node3D vào _rig, CanvasItem vào _canvas
 var _pending: Array[Node] = []
@@ -115,6 +122,9 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 		finished.emit()
 		return
 	_build_layers(camera)
+	# Scene tạo lúc chạy (không có file) thì không nhận ra được lần sau: luôn vẽ đủ
+	var zone_key: String = scene_root.scene_file_path
+	_zone_done = _session_done.get_or_add(zone_key, {}) if not zone_key.is_empty() else {}
 	if data.hide_scene:
 		_zone_root = scene_root
 		_positional_lights = _find_positional_lights(scene_root)
@@ -175,6 +185,7 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 	_limit_particles_only = false
 	if async_compile:
 		await _wait_async_compiles(total)
+	_commit_done()
 	_pending.clear()
 	_light_bits.clear()
 	_shader_keys.clear()
@@ -456,13 +467,36 @@ func _build_layers(camera: Camera3D) -> void:
 	_rig.reset_physics_interpolation()
 
 
+## true = tổ hợp này chưa vẽ (trong lần này và trong phiên ở khu này), nhận để vẽ
+func _claim(key: String) -> bool:
+	if _seen.has(key) or _zone_done.has(key):
+		return false
+	_seen[key] = true
+	_new_done.append(key)
+	return true
+
+
+## Ghi nhớ những tổ hợp vừa vẽ xong cho lần vào khu sau
+func _commit_done() -> void:
+	for key: String in _new_done:
+		_zone_done[key] = true
+	_new_done.clear()
+
+
 func _collect_item(item: Variant) -> void:
 	if item is PackedScene:
+		var scene_key := "Scene|%s" % _id(item as PackedScene)
+		if _zone_done.has(scene_key):
+			return
+		var blocked_before: int = _blocked.size()
 		# Không đưa vào cây: script của scene không chạy _ready nên không có tác dụng phụ
 		var instance := (item as PackedScene).instantiate()
 		_temp_instances.append(instance)
 		_apply_detached_requirements(instance)
 		_collect(instance)
+		# Còn phần bị chặn vì chưa đủ điều kiện (kỹ năng chưa nhặt) thì lần sau phải xét lại
+		if _blocked.size() == blocked_before:
+			_new_done.append(scene_key)
 	elif item is Material:
 		_add_material(item as Material)
 	elif item is Node:
@@ -557,6 +591,7 @@ func _on_progress_changed() -> void:
 func _run_late() -> void:
 	var camera := get_viewport().get_camera_3d()
 	if _pending.is_empty() or camera == null:
+		_new_done.clear()
 		_clear_late()
 		return
 	_late_running = true
@@ -589,6 +624,7 @@ func _run_late() -> void:
 		for copy in batch:
 			copy.queue_free()
 		done += batch.size()
+	_commit_done()
 	_clear_late()
 	_late_running = false
 	if _late_recheck:
@@ -677,9 +713,8 @@ func _add_3d(node: GeometryInstance3D) -> void:
 	# Cùng vật liệu nhưng khác loại đèn điểm chiếu tới là biến thể shader khác: mỗi loại một bản sao
 	var light_bits: int = _light_bits_for(node)
 	key += "|L%d" % light_bits
-	if _seen.has(key):
+	if not _claim(key):
 		return
-	_seen[key] = true
 	var copy := _copy_3d(node)
 	_shader_keys[copy] = _shader_keys_3d(node)
 	copy.visible = true
@@ -693,9 +728,8 @@ func _add_3d(node: GeometryInstance3D) -> void:
 ## Material tạo lúc chạy (chưa gắn vào node nào): vẽ lên một ô vuông
 func _add_material(material: Material) -> void:
 	var key := "Material|%s" % _id(material)
-	if _seen.has(key):
+	if not _claim(key):
 		return
-	_seen[key] = true
 	if _material_quad == null:
 		_material_quad = QuadMesh.new()
 	var quad := MeshInstance3D.new()
@@ -715,9 +749,8 @@ func _add_2d(node: CanvasItem) -> void:
 	var key := "%s|%s" % [node.get_class() if particles else "Canvas", _id(node.material)]
 	if node is GPUParticles2D:
 		key += "|%s" % _id((node as GPUParticles2D).process_material)
-	if _seen.has(key):
+	if not _claim(key):
 		return
-	_seen[key] = true
 	var copy: CanvasItem
 	if particles:
 		copy = node.duplicate(0) as CanvasItem

@@ -14,5 +14,5 @@ zone_folders = Dictionary[StringName, PackedStringArray]({
 })
 prefetch_order = Array[StringName]([&"hub", &"tutorial", &"wind", &"fire", &"ice", &"thunder"])
 core_roots = PackedStringArray("res://entities/player/player.tscn")
-skip_folders = PackedStringArray("res://tests/", "res://.godot/", "res://output/")
+skip_folders = PackedStringArray("res://tests/", "res://.godot/", "res://output/", "res://.claude/")
 source_packs = PackedStringArray("index.pck", "extra.pck")

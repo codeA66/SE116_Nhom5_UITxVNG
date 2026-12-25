@@ -54,6 +54,11 @@ func _ready() -> void:
 	_fade.color.a = 1.0
 	create_tween().tween_property(_fade, ^"color:a", 0.0, data.intro_fade_time)
 	logo.play_reveal()
+	_prefetch_continue_profile()
+
+
+func _exit_tree() -> void:
+	WebShaderPool.left_menu()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -121,6 +126,8 @@ func start_boss_rush() -> void:
 	get_viewport().gui_release_focus()
 	if _music.playing:
 		create_tween().tween_property(_music, ^"volume_db", -40.0, data.screen_fade_time * 2.0)
+	# Đấu Boss nạp dữ liệu lượt đánh trên luồng chính: chờ tải ngầm của menu xong đã
+	await SceneManager.wait_background_loads()
 	if not BossRush.start():
 		_launching = false
 
@@ -137,6 +144,7 @@ func start_two_foxes() -> void:
 	if _music.playing:
 		tween.parallel().tween_property(_music, ^"volume_db", -40.0, data.screen_fade_time)
 	await tween.finished
+	await SceneManager.wait_background_loads()
 	if get_tree().change_scene_to_file(COOP_SCENE) != OK:
 		_launching = false
 		_fade.color.a = 0.0
@@ -152,6 +160,16 @@ func quit_game() -> void:
 	var tween := create_tween()
 	tween.tween_property(_fade, ^"color:a", 1.0, data.screen_fade_time)
 	tween.tween_callback(get_tree().quit)
+
+
+## Người chơi còn đang xem menu thì đọc trước nhân vật và khu của hồ sơ "Tiếp tục", bấm vào là gần như chỉ còn dựng khu.
+## Chờ một khung để menu vẽ ra trước; đọc ở luồng nền nên hiệu ứng mở màn vẫn mượt
+func _prefetch_continue_profile() -> void:
+	await get_tree().process_frame
+	if _launching or not is_inside_tree():
+		return
+	var slot: int = SaveManager.get_continue_slot()
+	SceneManager.prefetch_profile(SaveManager.peek_slot(slot) if slot > 0 else null)
 
 
 func _on_focus_changed(_control: Control) -> void:
