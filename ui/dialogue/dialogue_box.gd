@@ -23,6 +23,8 @@ const NAME_CLEARANCE := 6.0
 @export var style: DialogueStyle = load("res://resources/ui/dialogue_style.tres")
 ## Các phím sang câu / hiện hết câu / xác nhận lựa chọn. Chuột trái chỉ xác nhận khi bấm trúng nút.
 @export var advance_actions: Array[StringName] = [&"interact", &"ui_accept"]
+## Bảng chọn chỉ nhận bấm trực tiếp vào nút. Esc vẫn đóng được.
+@export var pointer_only_choices: bool = false
 @export var cancel_action: StringName = &"ui_cancel"
 
 var _mode: Mode = Mode.IDLE
@@ -66,6 +68,7 @@ func _ready() -> void:
 	_text.install_effect(_ink_fx)
 	_apply_style()
 	set_process(false)
+	set_process_input(false)
 	set_process_unhandled_input(false)
 	# Phóng / đóng dấu quanh tâm: tâm đổi theo cỡ chữ và bề ngang hộp
 	_name.resized.connect(_center_pivot.bind(_name))
@@ -90,6 +93,14 @@ func _process(delta: float) -> void:
 		_text.visible_characters = _revealed_count if _revealed_count < total else -1
 	elif _ink_fx.is_settled():
 		_on_line_revealed()
+
+
+# Chặn trước khi Button nhận ui_accept và trước khi phím tương tác tới _unhandled_input.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton or event is InputEventScreenTouch:
+		return
+	if event.is_action(&"ui_accept") or _is_advance(event):
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -152,6 +163,7 @@ func ask(question: String, speaker: String, options: PackedStringArray) -> void:
 		return
 	_options = options
 	_mode = Mode.CHOICES
+	set_process_input(pointer_only_choices)
 	_lines.clear()
 	_open_box()
 	_set_speaker(speaker)
@@ -165,6 +177,7 @@ func close() -> void:
 	_open = false
 	_mode = Mode.IDLE
 	set_process(false)
+	set_process_input(false)
 	set_process_unhandled_input(false)
 	_hide_choices()
 	_stop_arrow()
@@ -316,6 +329,7 @@ func _choose(index: int) -> void:
 func _finish(result: int, close_box: bool) -> void:
 	_mode = Mode.IDLE
 	set_process(false)
+	set_process_input(false)
 	set_process_unhandled_input(false)
 	_stop_arrow()
 	_hide_choices()

@@ -3,8 +3,10 @@
 [ext_resource type="PackedScene" path="res://entities/npcs/jade_rabbit/jade_rabbit.tscn" id="1_rabbit"]
 [ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="2_dialogue"]
 [ext_resource type="Resource" path="res://resources/world/npcs/jade_rabbit/lesson_first.tres" id="3_intro"]
+[ext_resource type="PackedScene" path="res://entities/npcs/jade_rabbit/tutorial_dialogue_box.tscn" id="4_box"]
 
 [node name="JadeRabbit" instance=ExtResource("1_rabbit")]
+dialogue_box_scene = ExtResource("4_box")
 dialogues = Array[ExtResource("2_dialogue")]([ExtResource("3_intro")])
 
 [node name="ChoiceService" parent="." index="6"]

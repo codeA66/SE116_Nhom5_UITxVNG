@@ -351,6 +351,15 @@ func _run() -> void:
 	_check(equip != null, "TC19 gọi Thỏ hiện ngay nút Mang bùa")
 	if equip == null:
 		return _finish()
+	# Nhấn lại F khi Nâng cấp đang được chọn sẵn, rồi khi trỏ tới Mang bùa.
+	await _tap_key(KEY_F)
+	_check(equip.is_visible_in_tree(), "TC19 F không mở Nâng cấp mặc định")
+	if not equip.is_visible_in_tree():
+		return _finish()
+	equip.grab_focus()
+	for key: Key in [KEY_F, KEY_F, KEY_ENTER, KEY_SPACE]:
+		await _tap_key(key)
+	_check(equip.is_visible_in_tree() and not inventory.visible, "TC19 phím không xác nhận nút đang chọn")
 	for i in 5:
 		await _click(Vector2(5, 5))
 	_check(equip.is_visible_in_tree() and not inventory.visible, "TC19 bấm ngoài liên tục vẫn ở menu chọn")
@@ -404,6 +413,16 @@ func _shot_to(shot: String) -> void:
 			await _wait(0.12)
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(arg.trim_prefix("--capture-dir=").path_join(shot + ".png"))
+
+
+func _tap_key(key: Key) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		event.keycode = key
+		event.pressed = pressed
+		get_viewport().push_input(event)
+		await _frames(2)
 
 
 func _click(at: Vector2) -> void:
