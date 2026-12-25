@@ -346,7 +346,7 @@ func _coil_x_pose(hover_top: Array[Transform3D], t: float) -> Array[Transform3D]
 	return _rig._blend(hover_top, target, w)
 
 
-func _burst_spread_pose(coil_end: Array[Transform3D], hover_top: Array[Transform3D], t: float) -> Array[Transform3D]:
+func _burst_spread_pose(coil_end: Array[Transform3D], _hover_top: Array[Transform3D], t: float) -> Array[Transform3D]:
 	var snap := 1.0 - pow(1.0 - clampf(t / 0.24, 0.0, 1.0), 3.2)
 	var overshoot := sin(clampf((t - 0.16) / 0.24, 0.0, 1.0) * PI) * 0.12 if t >= 0.16 and t <= 0.40 else 0.0
 	var target := _super_saiyan_spread_target(overshoot, t)

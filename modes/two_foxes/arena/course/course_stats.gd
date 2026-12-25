@@ -48,7 +48,7 @@ func record(award: String, fox: TwoFox) -> void:
 
 ## Con đứng đầu sổ; bằng nhau hoặc chưa ai có thì null
 func leader(book: Dictionary[TwoFox, int]) -> TwoFox:
-	var best: TwoFox
+	var best: TwoFox = null
 	var tied := false
 	for fox: TwoFox in book:
 		if best == null or book[fox] > book[best]:

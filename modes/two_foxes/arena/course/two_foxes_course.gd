@@ -9,6 +9,7 @@ signal section_changed(section: CourseSection)
 signal team_fell
 signal section_restarted(index: int)
 ## Hai người vừa đổi cáo cho nhau: fox.input đã là của người mới
+@warning_ignore("unused_signal")
 signal controls_swapped
 
 @export var link: RopeLink

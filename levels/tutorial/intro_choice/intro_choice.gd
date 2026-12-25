@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Màn chọn đầu khu tutorial: "Học cách chơi" (mặc định) hoặc "Bỏ qua" (tặng kiếm + cung rồi sang Hub).
 ## Hai nút lớn bấm được bằng chuột, chạm, bàn phím. "Bỏ qua" phải GIỮ skip_hold_time giây (không gỡ lại được,
 ## tránh chạm nhầm); vệt bút đỏ dưới nút kéo dài theo thời gian giữ. Chỉ hiện lần đầu vào khu (chưa có cờ STARTED_FLAG).
-## Giấy mực tối như bảng hướng dẫn: giấy bung dọc, nét kẻ dưới tiêu đề kẻ dần; font Lora nhúng (web giống bản máy).
+## Giấy mực tối như bảng hướng dẫn: giấy bung dọc, nét kẻ dưới tiêu đề kẻ dần; font Signika nhúng (web giống bản máy).
 ## Đặt làm con trực tiếp của ZoneRoot.
 
 signal chose_learn

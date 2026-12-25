@@ -629,6 +629,7 @@ func _step_beam(delta: float) -> void:
 		if _cur_spawn_split_orbs:
 			var spawn_pt := _beam_wall_pos + _beam_inward_normal * 0.45
 			var total := mini(_cur_split_count, MAX_SPLIT_ORBS)
+			@warning_ignore("integer_division")
 			var wave1 := total / 2 + (total % 2)
 			var wave2 := total - wave1
 			_spawn_orb_wave(spawn_pt, _beam_inward_normal, wave1, 0)

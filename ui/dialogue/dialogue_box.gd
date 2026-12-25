@@ -401,7 +401,7 @@ func _animate(showing: bool) -> void:
 
 func _apply_style() -> void:
 	var skin := style.skin
-	# Font Lora và màu nút theo giấy tối của skin
+	# Font Signika và màu nút theo giấy tối của skin
 	theme = skin.panel_theme(true)
 	_paper.skin = skin
 	_paper.queue_redraw()
@@ -414,6 +414,7 @@ func _apply_style() -> void:
 	_plate_style.content_margin_top = style.name_padding.y
 	_plate_style.content_margin_bottom = style.name_padding.y
 	_name.add_theme_stylebox_override(&"normal", _plate_style)
+	_name.theme_type_variation = UiSkin.HEADING
 	_name.add_theme_font_size_override(&"font_size", style.name_font)
 	_name.add_theme_color_override(&"font_color", style.name_color)
 	_name.rotation = style.name_tilt

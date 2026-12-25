@@ -63,9 +63,10 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="Root/Center/Panel/Margin/Items"]
+theme_type_variation = &"Heading"
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 
 [node name="Rule" type="Control" parent="Root/Center/Panel/Margin/Items"]

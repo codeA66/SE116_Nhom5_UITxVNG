@@ -213,6 +213,7 @@ func _prepare_chunks(cfg: WingCollapseData) -> void:
 		_chunk_rotations[i] = chunk.global_rotation
 		_chunk_delays[i] = step * float(i)
 		_chunk_velocities[i] = 0.0
+		@warning_ignore("integer_division")
 		_chunk_tilt_axes[i] = Vector3(
 			1.0 if (i % 2 == 0) else -1.0,
 			0.35 if (i % 3 == 0) else -0.35,

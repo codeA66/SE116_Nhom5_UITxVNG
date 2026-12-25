@@ -48,6 +48,7 @@ class Weapon:
 	var glint_mat: ShaderMaterial
 	var mach_cone: MeshInstance3D
 	var wake: MeshInstance3D
+	@warning_ignore("shadowed_global_identifier")
 	var wrap: MeshInstance3D
 	var emerge_funnel: MeshInstance3D
 	var emerge_mat: ShaderMaterial
@@ -273,10 +274,13 @@ static func dissolve(w: Weapon, u: float) -> void:
 static func _step_slash(w: Weapon, delta: float, field: AshwingWindField, data: DATA) -> Event:
 	var axe := w.kind == Kind.AXE
 	if w.stage == Stage.WINDUP:
+		@warning_ignore("confusable_local_declaration")
 		var u := _progress(w, data.p2_spirit_axe_windup if axe else data.p2_spirit_sword_windup)
 		_track_aim(w, u, delta, field, data)
+		@warning_ignore("confusable_local_declaration")
 		var yaw := _yaw(w.aim)
 		# Rìu giơ cao ngả nhẹ ra sau (giữ thẳng ngả sau), Kiếm xoay ngang.
+		@warning_ignore("confusable_local_declaration")
 		var coil := yaw * Basis(Vector3.RIGHT, -0.58) if axe else _sword_basis(-1.28, w)
 		var move_u := _ease_out_cubic(minf(u / 0.82, 1.0))
 		var lift := Vector3.UP * 1.15 if axe else Vector3.UP * 0.18
@@ -311,6 +315,7 @@ static func _step_slash(w: Weapon, delta: float, field: AshwingWindField, data: 
 
 static func _step_bow(w: Weapon, delta: float, field: AshwingWindField, data: DATA) -> Event:
 	if w.stage == Stage.WINDUP:
+		@warning_ignore("confusable_local_declaration")
 		var u := _progress(w, data.p2_spirit_bow_draw)
 		_track_aim(w, u, delta, field, data)
 		var yaw := _yaw(w.aim)

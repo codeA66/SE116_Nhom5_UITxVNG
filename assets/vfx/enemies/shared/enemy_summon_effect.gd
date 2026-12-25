@@ -6,8 +6,10 @@ extends Node3D
 ## Thêm kiểu xuất hiện mới = thêm scene có script kế thừa lớp này, không sửa Encounter.
 
 ## Quái vừa vào cây: từ lúc này mới đánh và bị đánh
+@warning_ignore("unused_signal")
 signal summoned(enemy: Enemy)
 ## Hiệu ứng tắt hẳn, chủ nhả về pool
+@warning_ignore("unused_signal")
 signal finished
 
 

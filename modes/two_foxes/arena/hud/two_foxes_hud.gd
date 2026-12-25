@@ -64,6 +64,7 @@ func show_section(section: CourseSection, number: int, total: int) -> void:
 
 
 func set_progress(elapsed: float, falls: int) -> void:
+	@warning_ignore("integer_division")
 	_clock.text = "%02d:%02d    %s %d" % [int(elapsed) / 60, int(elapsed) % 60, tr("Rơi"), falls]
 
 
@@ -79,8 +80,9 @@ func show_fall() -> void:
 	_tween.tween_property(_shout, "modulate:a", 0.0, 0.3)
 
 
-func show_results(stats: CourseStats, foxes: Array[TwoFox]) -> void:
+func show_results(stats: CourseStats, _foxes: Array[TwoFox]) -> void:
 	var lines := PackedStringArray()
+	@warning_ignore("integer_division")
 	lines.append("%s  [b]%02d:%02d[/b]" % [tr("Thời gian"), int(stats.elapsed) / 60, int(stats.elapsed) % 60])
 	lines.append("%s  [b]%d[/b]" % [tr("Cả hai cùng rơi"), stats.team_falls])
 	lines.append("")

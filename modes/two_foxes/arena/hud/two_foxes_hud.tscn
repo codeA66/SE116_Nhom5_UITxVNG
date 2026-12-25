@@ -203,6 +203,7 @@ expand_mode = 1
 flip_h = true
 
 [node name="Shout" type="Label" parent="Root"]
+theme_type_variation = &"Heading"
 unique_name_in_owner = true
 modulate = Color(1, 1, 1, 0)
 layout_mode = 1
@@ -215,7 +216,7 @@ offset_top = -60.0
 offset_right = 300.0
 offset_bottom = 30.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 52
 horizontal_alignment = 1
 vertical_alignment = 1
 pivot_offset = Vector2(300, 45)
@@ -518,16 +519,17 @@ modal = true
 stamped = true
 
 [node name="ResultTitle" type="Label" parent="Root/Results"]
+theme_type_variation = &"Heading"
 layout_mode = 1
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -300.0
-offset_top = -268.0
+offset_top = -259.0
 offset_right = 300.0
-offset_bottom = -204.0
-theme_override_font_sizes/font_size = 46
+offset_bottom = -195.0
+theme_override_font_sizes/font_size = 50
 text = "Tới nơi rồi!"
 horizontal_alignment = 1
 

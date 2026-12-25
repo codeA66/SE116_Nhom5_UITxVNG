@@ -299,6 +299,7 @@ func _advance_impale_pre_cascade(wave_u: float) -> void:
 		if is_instance_valid(_crater_crust):
 			var cpos := _crater_crust.global_position + Vector3.UP * 0.65
 			if is_instance_valid(_fx):
+				@warning_ignore("integer_division")
 				_fx.spawn_shatter_burst(cpos, maxi(_data.shatter_shard_count / 2, 10), _data.shatter_spread_speed * 1.15, 1.1)
 			_impale_last_burst = cpos
 			_crater_crust.queue_free()
@@ -312,6 +313,7 @@ func _advance_impale_pre_cascade(wave_u: float) -> void:
 		var ppos := p.global_position + Vector3.UP * 1.15
 		if not _impale_last_burst.is_finite() or _impale_last_burst.distance_to(ppos) >= 1.75:
 			if is_instance_valid(_fx):
+				@warning_ignore("integer_division")
 				_fx.spawn_shatter_burst(ppos, maxi(_data.shatter_shard_count / 2, 8), _data.shatter_spread_speed * 1.25, 1.1)
 			_impale_last_burst = ppos
 		if _impale_flourish_count < 3 and (not _impale_last_flourish.is_finite() or _impale_last_flourish.distance_to(ppos) >= 3.2):

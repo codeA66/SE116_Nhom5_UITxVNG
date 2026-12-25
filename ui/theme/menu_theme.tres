@@ -1,18 +1,22 @@
 [gd_resource type="Theme" format=3 uid="uid://b0egty3e0khf3"]
 
-[ext_resource type="FontFile" uid="uid://bufqarslcmtj8" path="res://assets/ui/theme/ink/font/Lora.ttf" id="1_lora"]
+[ext_resource type="FontVariation" path="res://assets/ui/theme/ink/font/body.tres" id="1_body"]
+[ext_resource type="FontVariation" path="res://assets/ui/theme/ink/font/heading.tres" id="2_heading"]
 
 [sub_resource type="StyleBoxEmpty" id="Empty"]
 
 [resource]
-default_font = ExtResource("1_lora")
+default_font = ExtResource("1_body")
 default_font_size = 26
+Heading/base_type = &"Label"
+Heading/fonts/font = ExtResource("2_heading")
 Button/colors/font_color = Color(0.58, 0.6, 0.63, 1)
 Button/colors/font_disabled_color = Color(0.35, 0.36, 0.38, 1)
 Button/colors/font_focus_color = Color(0.94, 0.93, 0.89, 1)
 Button/colors/font_hover_color = Color(0.94, 0.93, 0.89, 1)
 Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 Button/colors/font_pressed_color = Color(1, 1, 1, 1)
+Button/fonts/font = ExtResource("2_heading")
 Button/styles/disabled = SubResource("Empty")
 Button/styles/focus = SubResource("Empty")
 Button/styles/hover = SubResource("Empty")

@@ -3,6 +3,7 @@ extends Character
 ## Lính Khiên: khiên dày, kiếm chém không thủng, gió thổi không bay. Dây quét ngã sấp thì mới lộ lưng.
 ## Húc hăng nên cũng tự lao xuống vực nếu bị né khéo.
 
+@warning_ignore("unused_signal")
 signal defeated(trooper: ShieldTrooper)
 signal flipped
 

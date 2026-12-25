@@ -153,6 +153,7 @@ func _advance_slab_cascade(wave_dist: float) -> void:
 		if s_dist - _last_burst_dist >= 2.0:
 			var center_w := _start_pt + _dir * minf(s_dist, _length) + Vector3.UP * 0.80
 			if is_instance_valid(_fx):
+				@warning_ignore("integer_division")
 				_fx.spawn_shatter_burst(center_w, maxi(_shard_count / 2, 8), _spread_speed * 1.18, 1.12)
 			_last_burst_dist = s_dist
 		if _flourish_count < 4 and s_dist - _last_flourish_dist >= 3.6:

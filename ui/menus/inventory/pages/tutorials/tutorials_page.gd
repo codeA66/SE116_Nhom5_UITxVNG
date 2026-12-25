@@ -15,6 +15,7 @@ var _headings: Array[Label] = []
 
 func setup_style(menu_style: InventoryStyle) -> void:
 	super(menu_style)
+	_heading.theme_type_variation = UiSkin.HEADING
 	_heading.add_theme_font_size_override(&"font_size", style.heading_font)
 	_heading.add_theme_color_override(&"font_color", style.dim)
 	_empty.add_theme_font_size_override(&"font_size", style.body_font)
@@ -90,6 +91,7 @@ func _sorted(unlocked: Array[TutorialData]) -> Array[TutorialData]:
 func _heading_at(index: int) -> Label:
 	while _headings.size() <= index:
 		var heading := Label.new()
+		heading.theme_type_variation = UiSkin.HEADING
 		heading.add_theme_font_size_override(&"font_size", style.key_font)
 		heading.add_theme_color_override(&"font_color", style.faint)
 		heading.mouse_filter = Control.MOUSE_FILTER_IGNORE

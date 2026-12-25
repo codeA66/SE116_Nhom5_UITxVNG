@@ -65,7 +65,6 @@ var _coil_ring_a: MeshInstance3D
 var _coil_ring_b: MeshInstance3D
 var _coil_mat: StandardMaterial3D
 var _burst_vfx: PyralonP3BurstVfx
-var _prev_cam_mode: bool = false
 var _clip_preview_mode: bool = false
 var _clip_preview_timer: float = 0.0
 var _clip_preview_hold: float = 0.0

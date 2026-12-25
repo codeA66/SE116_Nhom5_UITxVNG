@@ -93,6 +93,7 @@ func show_results(won: bool, stats: ArenaStats, foxes: Array[ArenaFox]) -> void:
 		return
 	_result_title.text = "Thắng rồi!" if won else "Cả đội gục rồi!"
 	var lines := PackedStringArray()
+	@warning_ignore("integer_division")
 	lines.append("%s  [b]%02d:%02d[/b]" % [tr("Thời gian"), int(stats.elapsed) / 60, int(stats.elapsed) % 60])
 	lines.append("")
 	for fox: ArenaFox in foxes:

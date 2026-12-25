@@ -4,10 +4,15 @@ extends Character
 ## Hai con dùng chung lớp này, khác nhau ở nguồn điều khiển, màu lông và tên state kỹ năng.
 
 signal stunned_by_hit
+@warning_ignore("unused_signal")
 signal swing_started
+@warning_ignore("unused_signal")
 signal swing_landed
+@warning_ignore("unused_signal")
 signal hang_started
+@warning_ignore("unused_signal")
 signal climbed_up
+@warning_ignore("unused_signal")
 signal plunged
 
 ## Thấp hơn mức này chắc chắn đang ở dưới mây, không phải trên đảo

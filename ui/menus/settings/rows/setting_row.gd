@@ -3,6 +3,7 @@ extends HBoxContainer
 ## Mỗi dòng tự giữ phản hồi riêng để có thể đảo chiều khi chuyển nhanh.
 
 signal focused(row: SettingRow)
+@warning_ignore("unused_signal")
 signal activated(row: SettingRow)
 
 var title: String = ""

@@ -13,8 +13,8 @@ extends Resource
 
 @export_group("Cỡ chữ")
 @export var text_font: int = 22
-@export var name_font: int = 18
-@export var choice_font: int = 20
+@export var name_font: int = 21
+@export var choice_font: int = 22
 
 @export_group("Kích thước")
 ## Bề ngang hộp (px); màn hẹp hơn thì tự thu lại vừa màn

@@ -2,6 +2,7 @@ class_name CoopStage
 extends Node3D
 ## Một màn chơi chung. Phần online chỉ biết lớp này, nên màn kiểu mới không phải sửa phòng chờ hay đường truyền.
 
+@warning_ignore("unused_signal")
 signal finished
 
 ## Mỗi chỗ trong phòng một con, theo đúng thứ tự

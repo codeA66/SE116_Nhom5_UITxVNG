@@ -1,3 +1,4 @@
+@warning_ignore("missing_tool")
 extends KeyPickup
 ## Chuông xuất hiện khi thắng trận, kể cả khi quay lại nhặt sau.
 ## Có cột sáng + đèn ấm để nhìn thấy từ xa ở góc camera 38 m; lúc vừa thắng trận thì bật lên cho người chơi chú ý.

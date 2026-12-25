@@ -126,18 +126,19 @@ func _grant_arrival_weapons() -> Array[WeaponData]:
 func _announce_arrival_weapons(granted: Array[WeaponData]) -> void:
 	if granted.is_empty():
 		return
-	# Cầm ngay, nhưng banner chờ chữ tên khu diễn xong để không đè lên nhau. Chữ bật khi vùng AreaTitleTrigger
-	# bắt được player ở vài khung vật lý đầu, nên chờ qua mấy khung đó rồi mới hỏi chữ có đang hiện không
+	# Màn nhận thưởng như khi trả tiền người gác cổng (dừng game, bấm OK), mở ngay khi màn vừa sáng. Game dừng nên chữ
+	# tên khu tự diễn sau khi bấm OK, không đè lên nhau
+	var presenter := get_tree().get_first_node_in_group(RewardAcquireScreen.PRESENTER_GROUP) as RewardAcquireScreen
+	if presenter and not presenter.is_busy():
+		await presenter.present(_build_arrival_reward(granted))
+		return
+	# Không có màn / màn đang bận thì báo bằng banner: banner không dừng game nên phải chờ chữ tên khu diễn xong. Chữ bật
+	# khi vùng AreaTitleTrigger bắt được player ở vài khung vật lý đầu, nên chờ qua mấy khung đó rồi mới hỏi
 	for frame: int in ARRIVAL_TITLE_SETTLE_FRAMES:
 		await get_tree().physics_frame
 	while is_inside_tree() and AreaTitle.is_showing():
 		await AreaTitle.title_finished
 	if not is_inside_tree():
-		return
-	# Màn nhận thưởng như khi trả tiền người gác cổng (dừng game, bấm OK). Không có màn / màn đang bận thì báo bằng banner
-	var presenter := get_tree().get_first_node_in_group(RewardAcquireScreen.PRESENTER_GROUP) as RewardAcquireScreen
-	if presenter and not presenter.is_busy():
-		await presenter.present(_build_arrival_reward(granted))
 		return
 	for weapon: WeaponData in granted:
 		GameState.announce_item(weapon.display_name, weapon.icon)

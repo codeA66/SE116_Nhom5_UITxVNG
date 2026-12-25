@@ -52,6 +52,7 @@ func _find_target() -> Node3D:
 
 
 ## Điểm đến tên target_name trong group warp_target (dùng chung cho cổng bấm và cổng đi vào)
+@warning_ignore("shadowed_variable")
 static func find_target(tree: SceneTree, target_name: StringName) -> Node3D:
 	for n in tree.get_nodes_in_group(TARGET_GROUP):
 		if n.name == target_name:

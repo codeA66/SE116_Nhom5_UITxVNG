@@ -14,7 +14,7 @@
 [ext_resource type="Script" path="res://modes/two_foxes/net/session/ready_room.gd" id="ready"]
 [ext_resource type="Texture2D" path="res://assets/ui/theme/ink/buttons/button_swipe_black.png" id="swipe_black"]
 [ext_resource type="Texture2D" path="res://assets/ui/theme/ink/buttons/button_swipe_red.png" id="swipe_red"]
-[ext_resource type="FontFile" path="res://assets/ui/theme/ink/font/Lora.ttf" id="font"]
+[ext_resource type="FontVariation" path="res://assets/ui/theme/ink/font/body.tres" id="font"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/system/ui_core/ui_click_confirm.ogg" id="click"]
 
 [sub_resource type="FontVariation" id="code_font"]
@@ -89,6 +89,7 @@ theme = ExtResource("e9")
 layout_mode = 1
 
 [node name="Title" type="Label" parent="Ui/Lobby"]
+theme_type_variation = &"Heading"
 layout_mode = 1
 anchor_left = 0.22
 anchor_top = 0
@@ -98,7 +99,7 @@ offset_left = -230.0
 offset_top = 112.0
 offset_right = 230.0
 offset_bottom = 172.0
-theme_override_font_sizes/font_size = 42
+theme_override_font_sizes/font_size = 46
 text = "Hai cáo một sợi dây"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -545,8 +546,9 @@ alignment = 1
 theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="Ui/LeavePanel/Items"]
+theme_type_variation = &"Heading"
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 44
 text = "Rời phòng?"
 horizontal_alignment = 1
 

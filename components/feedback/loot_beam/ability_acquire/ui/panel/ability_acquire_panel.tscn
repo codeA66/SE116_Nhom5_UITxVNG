@@ -5,13 +5,13 @@
 [ext_resource type="PackedScene" path="res://components/feedback/loot_beam/ability_acquire/ui/panel/ability_illustration.tscn" id="3_figure"]
 [ext_resource type="Shader" path="res://assets/shaders/screen/area_title_reveal.gdshader" id="4_ink"]
 [ext_resource type="Script" path="res://ui/theme/ink/ink_stroke.gd" id="5_rule"]
-[ext_resource type="FontFile" path="res://assets/ui/theme/ink/font/Lora.ttf" id="7_lora"]
+[ext_resource type="FontVariation" path="res://assets/ui/theme/ink/font/heading.tres" id="7_heading"]
 [ext_resource type="Texture2D" path="res://assets/ui/theme/ink/ornaments/divider.png" id="8_divider"]
 [ext_resource type="Texture2D" path="res://assets/ui/theme/ink/ornaments/title_underline.png" id="9_dash"]
 [ext_resource type="Script" path="res://components/feedback/loot_beam/ability_acquire/ui/panel/key_glyph.gd" id="6_key"]
 
 [sub_resource type="FontVariation" id="TitleFont"]
-base_font = ExtResource("7_lora")
+base_font = ExtResource("7_heading")
 spacing_glyph = 4
 
 [sub_resource type="ShaderMaterial" id="TitleInk"]

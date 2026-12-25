@@ -151,7 +151,7 @@ func cancel_playback() -> void:
 		_roar_vfx.stop()
 	if _animator != null:
 		_animator.speed_scale = 1.0
-		_animator.callback_mode_process = _saved_anim_callback_mode
+		_animator.callback_mode_process = _saved_anim_callback_mode as AnimationMixer.AnimationCallbackModeProcess
 	if is_instance_valid(_boss):
 		_boss.stop_sfx(&"dragon_roar")
 		_boss.model.position.y = 0.0
@@ -326,7 +326,7 @@ func _finish_intro() -> void:
 	_set_letterbox(0.0)
 	if _animator != null:
 		_animator.speed_scale = 1.0
-		_animator.callback_mode_process = _saved_anim_callback_mode
+		_animator.callback_mode_process = _saved_anim_callback_mode as AnimationMixer.AnimationCallbackModeProcess
 	if is_instance_valid(_boss):
 		_boss.stop_sfx(&"dragon_roar")
 		_boss.model.position.y = 0.0

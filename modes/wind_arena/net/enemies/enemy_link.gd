@@ -5,6 +5,7 @@ extends RefCounted
 ## Quái có hành vi riêng: kế thừa lớp này, ghi đè fits() và setup(), rồi thêm vào EnemySync.LINKS.
 
 ## Gửi một sự kiện riêng của loại quái này (chủ phòng → người vào phòng)
+@warning_ignore("unused_signal")
 signal message_ready(payload: PackedByteArray)
 
 const RECORD_SIZE := 24

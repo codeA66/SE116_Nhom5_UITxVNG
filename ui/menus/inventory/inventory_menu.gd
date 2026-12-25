@@ -4,7 +4,8 @@ extends Control
 ## - Tab: các trang dưới TabPages (Bùa, Vật phẩm, Nguyên tố), đổi trang bằng Z / C.
 ## - H: Sổ tay mở riêng (các trang dưới HelpPages), không lẫn vào vòng trang của Tab.
 ## Cài đặt / thoát game chỉ nằm ở menu tạm dừng (Esc). Thêm trang = thêm MenuPage vào TabPages, không sửa file này.
-## Game KHÔNG dừng khi mở (quái vẫn đánh); đang mở thì Player bỏ qua nút đánh (chuột trái cũng là nút chọn).
+## Mở là dừng game, đóng là chạy lại ngay (nhịp mờ lúc đóng không giữ người chơi). Thứ khác đang dừng game thì màn này không đụng.
+## Đang mở thì Player bỏ qua nút đánh (chuột trái cũng là nút chọn).
 
 signal opened
 signal closed
@@ -29,6 +30,8 @@ const FOCUS_MARK_TIME_RATIO: float = 0.85
 @export var next_page_action: StringName = &"menu_next_page"
 @export var style: InventoryStyle = preload("res://resources/ui/inventory_style.tres")
 @export_range(0.0, 1.0, 0.01) var open_reveal_time: float = 0.18
+## Dừng game trong lúc màn này mở
+@export var pause_game: bool = true
 ## Tiền hiện ở góc dưới phải (chỉ hiện ở màn Tab, không hiện ở Sổ tay)
 @export var currency: CurrencyData = preload("res://resources/player/currency/soul_jade.tres")
 
@@ -41,6 +44,8 @@ var _help_page_index: int = 0
 var _tween: Tween
 var _page_tween: Tween
 var _closing: bool = false
+## Chính màn này đang dừng game (để không bỏ nhầm lệnh dừng của thứ khác)
+var _paused_by_me: bool = false
 var _open_amount: float = 0.0
 var _lit_tile: MenuTile
 var _turn_amount: float = 1.0
@@ -63,7 +68,6 @@ var _footer_labels: Array[Label] = []
 @onready var _charm_frame: CornerFrame = $CharmFrame
 @onready var _header: Control = $Header
 @onready var _tabs: PageTabs = $Header/Tabs
-@onready var _page_icons: PageIconBar = $Header/Tabs/Center/PageIcons
 ## Icon ngọc + số (dùng chung bộ đếm của HUD), tự cập nhật qua signal tiền
 @onready var _currency_counter: CurrencyCounter = $Currency
 @onready var _body: PanelContainer = $Body
@@ -136,6 +140,10 @@ func _setup_pages_in_holder(holder: Control, target_array: Array[MenuPage]) -> v
 		target_array.append(page)
 
 
+func _exit_tree() -> void:
+	_release_game()
+
+
 ## Đóng bằng Tab phải đọc trước giao diện: Tab cũng là phím chuyển focus của Godot (ui_focus_next),
 ## ô đang được chọn trong màn sẽ nuốt mất nếu chờ tới _unhandled_input
 func _input(event: InputEvent) -> void:
@@ -192,6 +200,7 @@ func open(mode: Mode = Mode.TAB, page_index: int = -1) -> void:
 		return
 	_set_current_page_index(clampi(_get_current_page_index(), 0, available.size() - 1))
 	visible = true
+	_hold_game()
 	if player:
 		player.set_attack_blocked_by_ui(true)
 	_refresh_header()
@@ -234,7 +243,25 @@ func close() -> void:
 	_detail.release()
 	_play_sound(&"close")
 	_animate_open(false)
+	_release_game()
 	closed.emit()
+
+
+## Chỉ chạy khi game dừng trong lúc đang mở: lúc đóng, phím Tab / H không được mở màn này đè lên menu khác đang dừng game
+func _hold_game() -> void:
+	if not pause_game or _paused_by_me or get_tree().paused:
+		return
+	_paused_by_me = true
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().paused = true
+
+
+func _release_game() -> void:
+	if not _paused_by_me:
+		return
+	_paused_by_me = false
+	process_mode = Node.PROCESS_MODE_INHERIT
+	get_tree().paused = false
 
 
 ## Trang đang xem (null nếu đang đóng)

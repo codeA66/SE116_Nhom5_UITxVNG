@@ -5,6 +5,7 @@ extends RefCounted
 ## Món mới = thêm một lớp con và một dòng trong PieceSync.ADAPTERS.
 
 ## Việc vừa xảy ra ở máy này, cần báo sang máy kia
+@warning_ignore("unused_signal")
 signal event_raised(data: PackedByteArray)
 
 var node: Node3D

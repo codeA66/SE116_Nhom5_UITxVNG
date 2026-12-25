@@ -221,6 +221,7 @@ func emit_dissolve_band(boss_pos: Vector3, band_index: int, total_shards: int, b
 	stars.name = &"DissolveBandStars_%d" % idx
 	stars.one_shot = true
 	stars.explosiveness = 0.90
+	@warning_ignore("integer_division")
 	stars.amount = clampi(per_band_chunks / 2 + 2, 3, 10)
 	stars.lifetime = 0.92
 	stars.mesh = _sparkle_quad

@@ -84,7 +84,9 @@ func present(path: String, duration: float, story: Control = null, already_loade
 	_since_report = 0.0
 	_progress.value = 0.0
 	_progress.modulate = _style.progress_color if _style != null else Color.WHITE
-	_percent.modulate = _progress.modulate
+	if _style != null:
+		_percent.add_theme_color_override(&"font_color", _style.percent_color)
+		_percent.add_theme_color_override(&"font_outline_color", _style.percent_outline)
 	_story = story
 	if _story != null:
 		# Chuyển cả cây tranh sang CanvasLayer tồn tại xuyên scene, không sao chép texture.

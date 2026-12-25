@@ -85,6 +85,7 @@ func _process(delta: float) -> void:
 			cn.queue_free()
 			if not _last_burst_pos.is_finite() or _last_burst_pos.distance_to(wpos) >= 1.75:
 				if is_instance_valid(_fx):
+					@warning_ignore("integer_division")
 					_fx.spawn_shatter_burst(wpos, maxi(_shard_count / 2, 8), _spread_speed * 1.2, 1.1)
 				_last_burst_pos = wpos
 			if _flourish_count < 4 and (not _last_flourish_pos.is_finite() or _last_flourish_pos.distance_to(wpos) >= 3.2):
