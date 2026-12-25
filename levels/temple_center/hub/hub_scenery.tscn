@@ -54,7 +54,9 @@ light_color = Color(1, 0.84, 0.66, 1)
 light_energy = 1.25
 shadow_enabled = true
 shadow_opacity = 0.6
-shadow_blur = 2.5
+shadow_bias = 0.2
+shadow_normal_bias = 3.0
+shadow_blur = 1.5
 directional_shadow_mode = 1
 directional_shadow_max_distance = 140.0
 
@@ -84,11 +86,94 @@ visible = false
 [node name="Gate_thunder_Veil" parent="PalaceThunder"]
 visible = false
 
+[node name="Cloud_Puffs" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Cloud_Sea" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Cliffs" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Floaters_Rock" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Floaters_Shrine" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Island_wind_Rock" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Island_wind_Grass" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Island_wind_Shrine" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Island_fire_Rock" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Island_fire_Grass" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Island_fire_Shrine" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Island_ice_Rock" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Island_ice_Grass" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Island_ice_Shrine" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Island_thunder_Rock" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Island_thunder_Grass" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Island_thunder_Shrine" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Platform_Floor" parent="Platform"]
+cast_shadow = 0
+
+[node name="Platform_Inlay" parent="Platform"]
+cast_shadow = 0
+
+[node name="Platform_ConduitTrough" parent="Platform"]
+cast_shadow = 0
+
+[node name="Platform_Base" parent="Platform"]
+cast_shadow = 0
+
+[node name="Platform_Underside" parent="Platform"]
+cast_shadow = 0
+
+[node name="Stairs_Rock" parent="Platform"]
+cast_shadow = 0
+
+[node name="Wind_IsleRock" parent="PalaceWind"]
+cast_shadow = 0
+
+[node name="Fire_IsleRock" parent="PalaceFire"]
+cast_shadow = 0
+
+[node name="Ice_IsleRock" parent="PalaceIce"]
+cast_shadow = 0
+
+[node name="Thunder_IsleRock" parent="PalaceThunder"]
+cast_shadow = 0
+
 [node name="RingSpin" type="Node" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("8_spin")
 target = NodePath("../Center/Center_Rings")
 degrees_per_second = 5.0
 
+[editable path="Platform"]
+[editable path="Backdrop"]
 [editable path="PalaceWind"]
 [editable path="PalaceFire"]
 [editable path="PalaceIce"]

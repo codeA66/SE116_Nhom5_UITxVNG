@@ -4,7 +4,7 @@ Chạy bằng Python của Blender (có numpy):  blender -b -P zfight_sweep.py
 Báo mọi cặp mặt khác vật liệu:
   - mặt nằm ngang cùng hướng, chồng nhau (lấn hơn 5 cm) mà lệch cao dưới 2 cm;
   - mặt đứng song song cùng hướng, chồng nhau mà lệch dưới 2 cm.
-Mặt cùng vật liệu chồng nhau không tính: UV chiếu theo toạ độ thế giới (box_uv) nên hai mặt cho ra cùng điểm ảnh, không loang.
+Mặt cùng vật liệu và cùng màu đỉnh chồng nhau không tính: UV chiếu theo toạ độ thế giới (box_uv) nên hai mặt cho ra cùng điểm ảnh, không loang.
 Khối va chạm (-colonly) không vẽ nên bỏ qua. Thoát mã 1 nếu còn cặp lỗi.
 """
 
@@ -69,7 +69,15 @@ def load_triangles() -> list[tuple[str, str, np.ndarray]]:
 				pos = read_accessor(doc, base, buffers, prim["attributes"]["POSITION"]).astype(np.float64)
 				idx = read_accessor(doc, base, buffers, prim["indices"]).reshape(-1, 3).astype(np.int64)
 				mat = doc["materials"][prim["material"]]["name"] if "material" in prim else "none"
-				out.append((f"{os.path.basename(path)}:{node['name']}", mat, pos[idx]))
+				name = f"{os.path.basename(path)}:{node['name']}"
+				if "COLOR_0" not in prim["attributes"]:
+					out.append((name, mat, pos[idx]))
+					continue
+				# Màu nằm ở đỉnh: cùng vật liệu mà khác màu vẫn loang, nên tách nhóm theo màu
+				colors = read_accessor(doc, base, buffers, prim["attributes"]["COLOR_0"])[idx[:, 0]][:, :3]
+				palette, group = np.unique(colors, axis=0, return_inverse=True)
+				for k in range(len(palette)):
+					out.append((name, f"{mat}#{k}", pos[idx][group.reshape(-1) == k]))
 	return out
 
 
