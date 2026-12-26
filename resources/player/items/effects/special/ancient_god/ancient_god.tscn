@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://resources/player/items/effects/special/ancient_god/ancient_god.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/vfx/shared/charms/ancient_halo/ancient_halo_vfx.tscn" id="halo"]
+
+[node name="AncientGod" type="Node3D"]
+script = ExtResource("script")
+
+[node name="AncientHaloVfx" parent="." instance=ExtResource("halo")]
