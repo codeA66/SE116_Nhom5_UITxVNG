@@ -15,15 +15,47 @@
 [ext_resource type="Script" path="res://components/feedback/camera_shake/camera_shake.gd" id="shake"]
 [ext_resource type="PackedScene" path="res://modes/wind_arena/ui/arena_hud.tscn" id="hud"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/bosses/wind_bear_theme.ogg" id="music"]
+[ext_resource type="Script" path="res://modes/wind_arena/upgrades/upgrade_draft.gd" id="draft"]
+[ext_resource type="Resource" path="res://resources/wind_arena/upgrades/upgrade_pool.tres" id="upgrade_pool"]
+[ext_resource type="Resource" path="res://resources/wind_arena/arena_warmup.tres" id="warmup"]
+[ext_resource type="Shader" path="res://assets/shaders/environment/sky/cloud_sea.gdshader" id="cloud_shader"]
+[ext_resource type="Texture2D" path="res://assets/materials/map_wind/cloud_sea/wind_cloud_worley.png" id="cloud_noise"]
 
-[node name="WindArena" type="Node3D" node_paths=PackedStringArray("director", "aggro", "hud", "foxes")]
+[sub_resource type="ShaderMaterial" id="calm_clouds"]
+render_priority = -1
+shader = ExtResource("cloud_shader")
+shader_parameter/cloud_noise_tex = ExtResource("cloud_noise")
+shader_parameter/color_deep = Color(0.32, 0.54, 0.69, 1)
+shader_parameter/color_mid = Color(0.45, 0.63, 0.74, 1)
+shader_parameter/color_top = Color(0.63, 0.74, 0.79, 1)
+shader_parameter/color_sun = Color(0.74, 0.79, 0.8, 1)
+shader_parameter/color_horizon = Color(0.72, 0.87, 0.9, 1)
+shader_parameter/horizon_fade_start = 240.0
+shader_parameter/horizon_fade_end = 620.0
+shader_parameter/wind_direction = Vector2(0.55, -1)
+shader_parameter/sun_direction_xz = Vector2(0.55, 0.72)
+shader_parameter/drift_speed = 1.35
+shader_parameter/cloud_scale = 34.0
+shader_parameter/parallax_depth = 9.0
+shader_parameter/mid_threshold = 0.3
+shader_parameter/top_threshold = 0.44
+shader_parameter/sun_threshold = 0.64
+shader_parameter/edge_softness = 0.09
+shader_parameter/stretch = 1.18
+
+[node name="WindArena" type="Node3D" node_paths=PackedStringArray("director", "aggro", "hud", "draft", "foxes")]
 script = ExtResource("arena")
 director = NodePath("WaveDirector")
 aggro = NodePath("Aggro")
 hud = NodePath("Hud")
+draft = NodePath("UpgradeDraft")
+shader_warmup = ExtResource("warmup")
 foxes = [NodePath("FoxA"), NodePath("FoxB"), NodePath("FoxC"), NodePath("FoxD")]
 
 [node name="Environment" parent="." instance=ExtResource("environment")]
+
+[node name="CloudSea" parent="Environment"]
+material_override = SubResource("calm_clouds")
 
 [node name="Yard" parent="." instance=ExtResource("yard")]
 
@@ -98,29 +130,32 @@ recolors = Dictionary[StringName, Color]({
 [node name="WaveDirector" type="Node3D" parent="." node_paths=PackedStringArray("spots", "summon_pool", "enemies_root")]
 script = ExtResource("director")
 wave_set = ExtResource("waves")
-spots = [NodePath("Spots/Spot_0"), NodePath("Spots/Spot_1"), NodePath("Spots/Spot_2"), NodePath("Spots/Spot_3"), NodePath("Spots/Spot_4"), NodePath("Spots/Spot_5")]
+spots = [NodePath("Spots/Spot_0"), NodePath("Spots/Spot_1"), NodePath("Spots/Spot_2"), NodePath("Spots/Spot_3"), NodePath("Spots/Spot_4"), NodePath("Spots/Spot_5"), NodePath("Spots/Spot_Boss")]
 summon_pool = NodePath("SummonPool")
 enemies_root = NodePath("Enemies")
 
 [node name="Spots" type="Node3D" parent="WaveDirector"]
 
 [node name="Spot_0" type="Marker3D" parent="WaveDirector/Spots"]
-position = Vector3(0, 0.05, -5.6)
+position = Vector3(0, 0.05, -8.4)
 
 [node name="Spot_1" type="Marker3D" parent="WaveDirector/Spots"]
-position = Vector3(-9.4, 0.05, 0.2)
+position = Vector3(-13, 0.05, 0.2)
 
 [node name="Spot_2" type="Marker3D" parent="WaveDirector/Spots"]
-position = Vector3(9.4, 0.05, 0.2)
+position = Vector3(13, 0.05, 0.2)
 
 [node name="Spot_3" type="Marker3D" parent="WaveDirector/Spots"]
-position = Vector3(-8.6, 0.05, -5.4)
+position = Vector3(-12, 0.05, -8)
 
 [node name="Spot_4" type="Marker3D" parent="WaveDirector/Spots"]
-position = Vector3(8.6, 0.05, -5.4)
+position = Vector3(12, 0.05, -8)
 
 [node name="Spot_5" type="Marker3D" parent="WaveDirector/Spots"]
-position = Vector3(0, 0.05, 5.8)
+position = Vector3(0, 0.05, 8.4)
+
+[node name="Spot_Boss" type="Marker3D" parent="WaveDirector/Spots"]
+position = Vector3(0, 0.05, -3.4)
 
 [node name="SummonPool" type="Node" parent="WaveDirector"]
 script = ExtResource("pool")
@@ -140,6 +175,7 @@ foxes = [NodePath("../FoxA"), NodePath("../FoxB"), NodePath("../FoxC"), NodePath
 forward_bias = Vector3(0, 0, 0)
 lookahead = 0.0
 follow_speed = 3.0
+follow_ratio = 0.5
 
 [node name="Camera3D" type="Camera3D" parent="Camera"]
 transform = Transform3D(1, 0, 0, 0, 0.6427876, 0.76604444, 0, -0.76604444, 0.6427876, 0, 29.11, 24.43)
@@ -151,12 +187,18 @@ script = ExtResource("shake")
 
 [node name="Hud" parent="." instance=ExtResource("hud")]
 
+[node name="UpgradeDraft" type="Node" parent="." node_paths=PackedStringArray("panel")]
+script = ExtResource("draft")
+pool = ExtResource("upgrade_pool")
+panel = NodePath("../Hud/Root/UpgradePick")
+
 [node name="Music" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("music")
 volume_db = -10.0
 autoplay = true
 bus = &"Music"
 
+[editable path="Environment"]
 [editable path="FoxB"]
 [editable path="FoxC"]
 [editable path="FoxD"]

@@ -59,8 +59,9 @@ func _physics_process(delta: float) -> void:
 	var helped := helper != null
 	if helped:
 		last_helper = helper
-	progress = clampf(progress + (delta / revive_time if helped else -delta / drain_time), 0.0, 1.0)
+	var change := delta * helper.upgrades.revive_speed / revive_time if helped else -delta / drain_time
+	progress = clampf(progress + change, 0.0, 1.0)
 	_material.set_shader_parameter(&"fill", progress)
 	_material.set_shader_parameter(&"calling", 0.0 if helped else 1.0)
 	if progress >= 1.0 and fox.is_local:
-		fox.revive()
+		fox.revive(last_helper)

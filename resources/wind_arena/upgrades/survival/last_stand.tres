@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LastStandUpgrade" format=3]
+
+[ext_resource type="Script" path="res://modes/wind_arena/upgrades/types/last_stand_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/hud_fox_vessel.svg" id="icon"]
+
+[resource]
+script = ExtResource("script")
+bonus = 1.0
+id = &"last_stand"
+title = "Đường Cùng"
+description = "Chỉ còn 1 máu thì chém mạnh gấp đôi"
+icon = ExtResource("icon")
+tint = Color(0.98, 0.5, 0.45, 1)

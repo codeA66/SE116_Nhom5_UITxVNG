@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ShaderWarmupData" format=3]
+
+[ext_resource type="Script" path="res://components/utility/shader_warmup/shader_warmup_data.gd" id="data"]
+[ext_resource type="PackedScene" path="res://modes/wind_arena/fox/halo/arena_halo.tscn" id="halo"]
+
+[resource]
+script = ExtResource("data")
+batch_size = 128
+extra_scenes = Array[PackedScene]([ExtResource("halo")])

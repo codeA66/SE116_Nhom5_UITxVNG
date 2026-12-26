@@ -2,7 +2,8 @@ class_name ArenaSync
 extends Node
 ## Giữ sân ở các máy đi cùng nhịp: chủ phòng cho đợt mới ra và phán thắng thua kèm số liệu, mỗi máy tự báo máu cáo của mình.
 
-enum Op { WAVE, FINISH, HEALTH }
+## BREAK: sạch đợt, mở bảng chọn. RESUME: mọi người chọn xong
+enum Op { WAVE, FINISH, HEALTH, BREAK, RESUME }
 
 ## Gói: [kind, epoch, op, value]; WAVE thêm số người, FINISH thêm số liệu phía sau
 const HEADER_SIZE := 4
@@ -23,6 +24,8 @@ func setup(arena: WindArena, session: NetSession) -> void:
 	if session.is_host():
 		arena.director.wave_started.connect(_on_wave_started)
 		arena.finished.connect(_on_finished)
+		arena.break_started.connect(_send.bind(Op.BREAK))
+		arena.break_ended.connect(_send.bind(Op.RESUME))
 
 
 ## Màn sắp đóng
@@ -57,6 +60,10 @@ func _on_packet(packet: PackedByteArray) -> void:
 			(_arena.foxes[_session.sender] as ArenaFox).health.set_current_health(packet[3])
 		Op.WAVE when _is_from_host() and packet.size() == HEADER_SIZE + 1 and packet[3] < _arena.director.get_wave_count():
 			_arena.director.start_wave(packet[3], packet[4])
+		Op.BREAK when _is_from_host() and packet[3] < _arena.director.get_wave_count():
+			_arena.begin_break(packet[3])
+		Op.RESUME when _is_from_host() and packet[3] < _arena.director.get_wave_count():
+			_arena.end_break(packet[3])
 		Op.FINISH when _is_from_host():
 			_arena.stats.decode(packet.slice(HEADER_SIZE), _arena.foxes)
 			_arena.finish(packet[3] as WindArena.Outcome)

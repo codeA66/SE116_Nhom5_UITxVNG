@@ -4,11 +4,14 @@
 [ext_resource type="Script" path="res://modes/wind_arena/net/wind_arena_online.gd" id="online"]
 [ext_resource type="Script" path="res://modes/wind_arena/net/arena_sync.gd" id="arena"]
 [ext_resource type="Script" path="res://modes/wind_arena/net/enemy_sync.gd" id="enemies"]
+[ext_resource type="Script" path="res://modes/wind_arena/net/upgrade_sync.gd" id="upgrades"]
 
-[node name="WindArenaOnline" node_paths=PackedStringArray("arena_sync", "enemy_sync", "session", "broadcaster", "driver") instance=ExtResource("base")]
+[node name="WindArenaOnline" node_paths=PackedStringArray("arena_sync", "enemy_sync", "upgrade_sync", "session", "broadcaster", "driver") instance=ExtResource("base")]
 script = ExtResource("online")
 arena_sync = NodePath("ArenaSync")
 enemy_sync = NodePath("EnemySync")
+upgrade_sync = NodePath("UpgradeSync")
+allows_solo = true
 stage_scenes = Array[String](["res://modes/wind_arena/stage/wind_arena.tscn"])
 session = NodePath("Session")
 broadcaster = NodePath("Broadcaster")
@@ -33,3 +36,6 @@ script = ExtResource("arena")
 
 [node name="EnemySync" type="Node" parent="."]
 script = ExtResource("enemies")
+
+[node name="UpgradeSync" type="Node" parent="."]
+script = ExtResource("upgrades")

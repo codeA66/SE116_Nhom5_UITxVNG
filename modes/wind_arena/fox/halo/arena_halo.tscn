@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modes/wind_arena/fox/halo/arena_halo.gd" id="halo"]
+[ext_resource type="PackedScene" path="res://assets/vfx/shared/charms/ancient_halo/ancient_halo_vfx.tscn" id="vfx"]
+
+[node name="ArenaHalo" type="Node3D"]
+script = ExtResource("halo")
+
+[node name="AncientHaloVfx" parent="." instance=ExtResource("vfx")]

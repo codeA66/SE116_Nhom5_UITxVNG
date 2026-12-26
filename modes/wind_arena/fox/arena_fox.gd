@@ -5,6 +5,9 @@ extends TwoFox
 
 signal downed
 signal revived
+## Vòng Cổ Thần của con cáo này vừa sáng / tắt, chỉ phát ở máy của người giữ cáo
+@warning_ignore("unused_signal")
+signal halo_changed(on: bool)
 
 ## Vừa được cứu dậy thì chưa bị đánh ngay (s)
 @export var revive_invincibility: float = 1.5
@@ -16,6 +19,8 @@ signal revived
 var teammates: Array[ArenaFox] = []
 ## Có người chơi giữ con cáo này. Phòng chưa đủ người hoặc người đó đã thoát thì cáo không ở trong sân
 var is_present: bool = true
+## Vòng Cổ Thần, null = chưa được tặng
+var halo: ArenaHalo
 
 var _hitstop_left: float = 0.0
 var _blink: Tween
@@ -23,9 +28,13 @@ var _home: Vector3
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var revive_spot: ReviveSpot = $ReviveSpot
+@onready var upgrades: FoxUpgrades = $Upgrades
 
 
 func _ready() -> void:
+	# Bản riêng: nâng cấp của con này không được đổi sang con khác, cũng không ghi vào file .tres
+	tuning = tuning.duplicate() as TwoFoxTuning
+	movement = movement.duplicate() as MovementStats
 	super()
 	_home = global_position
 	hurtbox.hurt.connect(_on_hurt)
@@ -78,8 +87,9 @@ func set_vulnerable(on: bool) -> void:
 	hurtbox.invulnerable = not (on and is_local)
 
 
-func revive() -> void:
-	health.set_current_health(revive_health)
+## helper: người vừa cứu, null = tự dậy
+func revive(helper: ArenaFox = null) -> void:
+	health.set_current_health(revive_health + (helper.upgrades.revive_health_bonus if helper else 0))
 	state_machine.transition_to(&"Idle")
 	hurtbox.set_invincible(revive_invincibility)
 

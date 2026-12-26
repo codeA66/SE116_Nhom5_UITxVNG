@@ -12,10 +12,10 @@ signal peer_left(slot: int)
 signal failed(message: String)
 
 enum Role { NONE, HOST, GUEST }
-enum Kind { PING, PONG, FOX, COURSE, READY, ROOM, PIECE, PIECE_EVENT, ARENA, ENEMY, ENEMY_EVENT }
+enum Kind { PING, PONG, FOX, COURSE, READY, ROOM, PIECE, PIECE_EVENT, ARENA, ENEMY, ENEMY_EVENT, UPGRADE }
 
 ## Tăng số này mỗi khi đổi định dạng gói: bản cũ và bản mới không vào nhầm phòng nhau
-const PROTOCOL := 5
+const PROTOCOL := 6
 ## Máy chủ bỏ tin dài hơn 1024 byte
 const MAX_MESSAGE := 1000
 const PHYSICS_RATE := 60.0
@@ -47,6 +47,8 @@ var sender: int = HOST_SLOT
 ## Đi và về giữa máy này và chủ phòng, đã làm mượt. Ở máy chủ phòng là số của người mạng chậm nhất
 var ping_ms: float = 0.0
 
+## Chơi một mình: có phòng nhưng không nối máy chủ, không gửi gì
+var _is_solo: bool = false
 var _listeners: Dictionary[int, Array] = {}
 var _peer_pings: Dictionary[int, float] = {}
 var _has_clock: bool = false
@@ -102,6 +104,18 @@ func join_room(room_code: String) -> void:
 	code = room_code
 
 
+## Vào phòng riêng của máy này ngay, không cần mạng
+func start_solo() -> void:
+	leave()
+	role = Role.HOST
+	slots = [HOST_SLOT]
+	_is_solo = true
+
+
+func is_solo() -> bool:
+	return _is_solo
+
+
 func leave() -> void:
 	channel.close()
 	_reset()
@@ -113,6 +127,8 @@ func is_host() -> bool:
 
 ## Đang đánh thì máy chủ không cho ai vào thêm. Chỉ chủ phòng gọi
 func set_locked(on: bool) -> void:
+	if _is_solo:
+		return
 	channel.send_text(JSON.stringify({"type": "lock", "on": on}))
 
 
@@ -124,6 +140,8 @@ func listen(kind: Kind, receiver: Callable) -> void:
 
 
 func send(packet: PackedByteArray) -> void:
+	if _is_solo:
+		return
 	if _outbox.size() + packet.size() + 2 > MAX_MESSAGE:
 		_flush()
 	if _outbox.is_empty():
@@ -271,6 +289,7 @@ func _fail(message: String) -> void:
 
 func _reset() -> void:
 	role = Role.NONE
+	_is_solo = false
 	code = ""
 	slot = HOST_SLOT
 	slots.clear()

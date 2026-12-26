@@ -51,6 +51,11 @@ func receive(_payload: PackedByteArray) -> void:
 	pass
 
 
+## Đòn đã trúng ở máy của người chém
+func take_remote_hit(info: DamageInfo) -> void:
+	enemy.hurtbox.receive_hit(info)
+
+
 # ---------- Chủ phòng ----------
 
 func write(packet: PackedByteArray, head: int) -> void:

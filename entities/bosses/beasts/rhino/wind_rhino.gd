@@ -6,6 +6,10 @@ extends WindBeastBoss
 ## - Pha 2 (2000 -> 1001): gầm đẩy lùi xa (không zoom, không khóa player), tăng tốc & giảm charge/stun/nghỉ, húc vỡ cột
 ## - Pha 3 (1000 -> 0): tua ngược hồi phục cột vỡ rồi gầm đẩy lùi xa, đổi VFX + cơ thể sang tông đỏ, tiếp tục tăng nhịp.
 
+## Hướng húc vừa chốt, từ đây tới hết cú húc không đổi nữa (đấu trường online gửi hướng này cho máy khác)
+@warning_ignore("unused_signal")
+signal charge_aimed(direction: Vector3)
+
 const MOVE_INTRO_PREVIEW := &"intro_preview"
 const MOVE_PHASE2_ROAR_PREVIEW := &"phase2_roar_preview"
 const MOVE_PHASE3_ROAR_PREVIEW := &"phase3_roar_preview"
@@ -114,6 +118,11 @@ func get_charge_move_speed(skill: WindBeastSkill) -> float:
 	if phase != null:
 		return maxf(phase.move_speed, 5.0)
 	return skill.move_speed if skill != null else 17.0
+
+
+## Vệt báo trước dài bao nhiêu
+func get_lane_length(skill: WindBeastSkill, _direction: Vector3) -> float:
+	return skill.move_distance
 
 
 func get_wall_hit_extra_wait(skill: WindBeastSkill) -> float:

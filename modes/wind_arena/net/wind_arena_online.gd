@@ -7,6 +7,7 @@ const RETRY := 1
 
 @export var arena_sync: ArenaSync
 @export var enemy_sync: EnemySync
+@export var upgrade_sync: UpgradeSync
 
 
 func _get_place_text() -> String:
@@ -24,7 +25,7 @@ func _on_switch_pressed() -> void:
 
 
 func _skips_ready(option: int) -> bool:
-	return option == RETRY
+	return option == RETRY or session.is_solo()
 
 
 func _attach_stage(_option: int) -> void:
@@ -33,12 +34,15 @@ func _attach_stage(_option: int) -> void:
 	arena_sync.setup(arena, session)
 	enemy_sync.epoch = epoch
 	enemy_sync.setup(arena, session)
+	upgrade_sync.epoch = epoch
+	upgrade_sync.setup(arena, session)
 	arena.hud.set_again(_on_next_pressed)
 
 
 func _detach_stage() -> void:
 	arena_sync.release()
 	enemy_sync.release()
+	upgrade_sync.release()
 
 
 func _open_next() -> void:

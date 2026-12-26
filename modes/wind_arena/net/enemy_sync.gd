@@ -12,6 +12,7 @@ const NO_STRIKE := 255
 ## Lớp nối riêng của từng loại quái, xét từ trên xuống; loại không có lớp riêng dùng EnemyLink
 const LINKS: Array[GDScript] = [
 	preload("res://modes/wind_arena/net/enemies/wisp_link.gd"),
+	preload("res://modes/wind_arena/net/enemies/rhino_link.gd"),
 ]
 
 @export_range(5.0, 60.0) var rate: float = 20.0
@@ -128,7 +129,7 @@ func _apply_event(packet: PackedByteArray, sender: int) -> void:
 			info.attack = other.tuning.strikes[packet[10]]
 		info.ignores_invincibility = true
 		_is_applying = true
-		link.enemy.hurtbox.receive_hit(info)
+		link.take_remote_hit(info)
 		_is_applying = false
 
 

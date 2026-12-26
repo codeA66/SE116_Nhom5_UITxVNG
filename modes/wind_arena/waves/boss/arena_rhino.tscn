@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/bosses/beasts/rhino.tscn" id="base"]
+[ext_resource type="Script" path="res://modes/wind_arena/waves/boss/arena_rhino.gd" id="rhino"]
+[ext_resource type="Script" path="res://modes/wind_arena/waves/boss/arena_pillar_controller.gd" id="pillars"]
+
+[node name="ArenaRhino" instance=ExtResource("base")]
+script = ExtResource("rhino")
+auto_introduction = false
+attack_state = &"RhinoGaleCharge"
+
+[node name="RhinoPillarController" parent="."]
+script = ExtResource("pillars")
+
+[node name="BossMusicComponent" parent="."]
+script = null
+
+[node name="LootDropComponent" parent="."]
+script = null

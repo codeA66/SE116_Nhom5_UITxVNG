@@ -18,6 +18,8 @@ const LIBRARY: StringName = &"two_fox"
 ## Clip dùng thay khi cầm kiếm
 @export var sword_clips: Dictionary[StringName, StringName] = {&"Idle": &"Idle_Sword", &"Run": &"Run_Sword"}
 @export var strike_clips: Array[StringName] = [&"Attack_1", &"Attack_2", &"Attack_3"]
+## Lúc lưỡi kiếm quét trong từng clip: dùng chung với Player để vệt chém khớp tay như game chính
+@export var clip_markers: AnimationMarkerSet = preload("res://resources/player/foxy_animation_markers.tres")
 @export var brace_clip: StringName = &"PickUp"
 ## Dừng clip ghì ở chỗ khom thấp nhất (tỉ lệ độ dài clip)
 @export_range(0.0, 1.0) var brace_pose: float = 0.45
@@ -81,6 +83,12 @@ func play_strike(index: int, speed: float) -> void:
 	_play(strike_clips[index % strike_clips.size()], speed, true, 0.0)
 
 
+## Mốc trong clip chém thứ index (giây của clip, chưa chia tốc độ), -1 = clip không có mốc đó
+func get_strike_marker(index: int, marker: StringName) -> float:
+	var clip := _anim.get_animation("%s/%s" % [LIBRARY, strike_clips[index % strike_clips.size()]])
+	return clip.get_marker_time(marker) if clip.has_marker(marker) else -1.0
+
+
 func play_roll(length: float) -> void:
 	_hold_pose(roll_clip, roll_pose)
 	_roll_time = 0.0
@@ -133,8 +141,16 @@ func _install_clips() -> void:
 		var animation := _anim.get_animation(clip).duplicate() as Animation
 		animation.loop_mode = Animation.LOOP_LINEAR if clip in loop_clips else Animation.LOOP_NONE
 		library.add_animation(clip, animation)
+	_add_markers(library)
 	_anim.add_animation_library(LIBRARY, library)
 	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+
+
+## Bộ mốc còn có clip chỉ Player mới có (cầm cung): bỏ qua, không phải dữ liệu lệch
+func _add_markers(library: AnimationLibrary) -> void:
+	for entry: AnimationMarker in clip_markers.markers:
+		if library.has_animation(entry.clip) and not library.get_animation(entry.clip).has_marker(entry.marker):
+			library.get_animation(entry.clip).add_marker(entry.marker, entry.time)
 
 
 func _apply_materials() -> void:

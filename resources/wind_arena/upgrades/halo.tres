@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HaloUpgrade" format=3]
+
+[ext_resource type="Script" path="res://modes/wind_arena/upgrades/types/halo_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://ui/menus/inventory/effects/charm_rarity/ancient_god/ancient_god_charm.png" id="icon"]
+[ext_resource type="PackedScene" path="res://modes/wind_arena/fox/halo/arena_halo.tscn" id="halo"]
+
+[resource]
+script = ExtResource("script")
+halo_scene = ExtResource("halo")
+charge_time = 2.0
+bonus_damage = 100
+id = &"ancient_halo"
+title = "Vòng Cổ Thần"
+description = "Lăn xuyên đòn địch: nhát kiếm kế tiếp +100 sát thương"
+icon = ExtResource("icon")
+tint = Color(1, 0.8, 0.4, 1)
