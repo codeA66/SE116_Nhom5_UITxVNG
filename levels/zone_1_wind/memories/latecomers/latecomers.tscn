@@ -1,0 +1,202 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/latecomers/latecomers.gd" id="root"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/latecomers/stages/hall_gathering.gd" id="hall"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/latecomers/stages/soul_wind.gd" id="wind"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/latecomers/stages/souls_farewell.gd" id="farewell"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/latecomers/soul/soul_chime.gd" id="chime_script"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/latecomers/soul/latecomer_soul.tscn" id="soul"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/last_ferry/shade/shade_porter.res" id="porter"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/last_ferry/shade/shade_child.res" id="child"]
+[ext_resource type="PackedScene" path="res://assets/vfx/wind/burst/wind_burst_vfx.tscn" id="burst"]
+[ext_resource type="Resource" path="res://levels/zone_1_wind/memories/latecomers/soul/soul_gust_style.tres" id="gust"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/soul_lamp_chime.wav" id="chime"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/boat/boat_lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/charm/charm_pickup.tscn" id="charm_pickup"]
+[ext_resource type="Resource" path="res://resources/player/items/charms/combat/threefold_slash_charm.tres" id="song_tram"]
+
+[sub_resource type="BoxShape3D" id="HallShape"]
+size = Vector3(31, 6, 15)
+
+[node name="Latecomers" type="Node3D"]
+editor_description = "Tầng 3: thắng thử thách thì giải thoát một người; họ giúp cáo đánh Khỉ Vương rồi về nhà qua cổng gió. Đặt gốc trùng gốc phòng tầng 3."
+script = ExtResource("root")
+
+[node name="Souls" type="Node3D" parent="."]
+
+[node name="Soul1" parent="Souls" instance=ExtResource("soul")]
+
+[node name="Soul2" parent="Souls" instance=ExtResource("soul")]
+mesh = ExtResource("porter")
+
+[node name="Soul3" parent="Souls" instance=ExtResource("soul")]
+mesh = ExtResource("child")
+
+[node name="Soul4" parent="Souls" instance=ExtResource("soul")]
+
+[node name="Soul5" parent="Souls" instance=ExtResource("soul")]
+mesh = ExtResource("porter")
+
+[node name="Bearer" parent="Souls" instance=ExtResource("soul")]
+
+[node name="Lamp" parent="Souls/Bearer" index="1"]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 0.52, 0.62, 0.34)
+
+[node name="Chime" type="Node" parent="."]
+script = ExtResource("chime_script")
+
+[node name="Voice1" type="AudioStreamPlayer" parent="Chime"]
+stream = ExtResource("chime")
+volume_db = -9.0
+bus = &"SFX"
+
+[node name="Voice2" type="AudioStreamPlayer" parent="Chime"]
+stream = ExtResource("chime")
+volume_db = -9.0
+bus = &"SFX"
+
+[node name="Voice3" type="AudioStreamPlayer" parent="Chime"]
+stream = ExtResource("chime")
+volume_db = -9.0
+bus = &"SFX"
+
+[node name="Voice4" type="AudioStreamPlayer" parent="Chime"]
+stream = ExtResource("chime")
+volume_db = -9.0
+bus = &"SFX"
+
+[node name="Voice5" type="AudioStreamPlayer" parent="Chime"]
+stream = ExtResource("chime")
+volume_db = -9.0
+bus = &"SFX"
+
+[node name="Voice6" type="AudioStreamPlayer" parent="Chime"]
+stream = ExtResource("chime")
+volume_db = -9.0
+bus = &"SFX"
+
+[node name="Hall" type="Area3D" parent="." node_paths=PackedStringArray("souls", "stands", "entrance", "gate", "warmth", "chime")]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("hall")
+souls = [NodePath("../Souls/Soul1"), NodePath("../Souls/Soul2"), NodePath("../Souls/Soul3"), NodePath("../Souls/Soul4"), NodePath("../Souls/Soul5")]
+stands = [NodePath("Stand1"), NodePath("Stand2"), NodePath("Stand3"), NodePath("Stand4"), NodePath("Stand5")]
+entrance = NodePath("Entrance")
+gate = NodePath("Gate")
+warmth = NodePath("Warmth")
+chime = NodePath("../Chime")
+
+[node name="Shape" type="CollisionShape3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("HallShape")
+
+[node name="Stand1" type="Marker3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, -0.4)
+
+[node name="Stand2" type="Marker3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0, -0.4)
+
+[node name="Stand3" type="Marker3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, -0.4)
+
+[node name="Stand4" type="Marker3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0, -0.4)
+
+[node name="Stand5" type="Marker3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7, 0, -0.4)
+
+[node name="Entrance" type="Marker3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+
+[node name="Gate" type="Marker3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
+
+[node name="Warmth" type="OmniLight3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+visible = false
+light_color = Color(1, 0.74, 0.38, 1)
+light_energy = 0.0
+omni_range = 18.0
+
+[node name="Wind" type="Node3D" parent="." node_paths=PackedStringArray("souls", "bursts", "chime", "warmth", "clock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -32)
+script = ExtResource("wind")
+souls = [NodePath("../Souls/Soul1"), NodePath("../Souls/Soul2"), NodePath("../Souls/Soul3"), NodePath("../Souls/Soul4"), NodePath("../Souls/Soul5"), NodePath("../Souls/Bearer")]
+bursts = [NodePath("Gust1"), NodePath("Gust2"), NodePath("Gust3"), NodePath("Gust4"), NodePath("Gust5"), NodePath("Gust6")]
+chime = NodePath("../Chime")
+warmth = NodePath("Warmth")
+clock = NodePath("Clock")
+
+[node name="Clock" type="Timer" parent="Wind"]
+one_shot = true
+
+[node name="Warmth" type="OmniLight3D" parent="Wind"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+visible = false
+light_color = Color(1, 0.74, 0.38, 1)
+light_energy = 0.0
+omni_range = 9.0
+
+[node name="Gust1" parent="Wind" instance=ExtResource("burst")]
+style = ExtResource("gust")
+seed_value = 3
+
+[node name="Gust2" parent="Wind" instance=ExtResource("burst")]
+style = ExtResource("gust")
+seed_value = 4
+
+[node name="Gust3" parent="Wind" instance=ExtResource("burst")]
+style = ExtResource("gust")
+seed_value = 5
+
+[node name="Gust4" parent="Wind" instance=ExtResource("burst")]
+style = ExtResource("gust")
+seed_value = 6
+
+[node name="Gust5" parent="Wind" instance=ExtResource("burst")]
+style = ExtResource("gust")
+seed_value = 7
+
+[node name="Gust6" parent="Wind" instance=ExtResource("burst")]
+style = ExtResource("gust")
+seed_value = 8
+
+[node name="Farewell" type="Node3D" parent="." node_paths=PackedStringArray("souls", "posts", "chime", "pickup", "left_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -32)
+script = ExtResource("farewell")
+souls = [NodePath("../Souls/Soul1"), NodePath("../Souls/Soul2"), NodePath("../Souls/Soul3"), NodePath("../Souls/Soul4"), NodePath("../Souls/Soul5"), NodePath("../Souls/Bearer")]
+posts = [NodePath("Post1"), NodePath("Post2"), NodePath("Post3"), NodePath("Post4"), NodePath("Post5"), NodePath("Post6")]
+chime = NodePath("../Chime")
+pickup = NodePath("ThreefoldSlashCharm")
+left_lamp = NodePath("LeftLamp")
+
+[node name="Post1" type="Marker3D" parent="Farewell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 1.2)
+
+[node name="Post2" type="Marker3D" parent="Farewell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 1.2)
+
+[node name="Post3" type="Marker3D" parent="Farewell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 4.0)
+
+[node name="Post4" type="Marker3D" parent="Farewell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 4.0)
+
+[node name="Post5" type="Marker3D" parent="Farewell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 6.8)
+
+[node name="Post6" type="Marker3D" parent="Farewell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 6.8)
+
+[node name="LeftLamp" parent="Farewell" instance=ExtResource("lamp")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 3.4, 0, 7.2)
+visible = false
+
+[node name="ThreefoldSlashCharm" parent="Farewell" instance=ExtResource("charm_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, 6.8)
+charm = ExtResource("song_tram")
+starts_hidden = true
+persistent_id = &"level_1.t3.threefold_slash_charm"
+
+[editable path="Souls/Bearer"]
