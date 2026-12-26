@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="2_entry"]
 [ext_resource type="Resource" path="res://resources/bestiary/wind/common/enemy_1.tres" id="e0"]
 [ext_resource type="Resource" path="res://resources/bestiary/wind/common/wisp_caster.tres" id="e1"]
+[ext_resource type="Resource" path="res://resources/bestiary/wind/common/wind_archer.tres" id="wind_archer"]
 [ext_resource type="Resource" path="res://resources/bestiary/wind/common/monkey_grunt.tres" id="e2"]
 [ext_resource type="Resource" path="res://resources/bestiary/wind/common/banana_bomber.tres" id="e3"]
 [ext_resource type="Resource" path="res://resources/bestiary/wind/common/roof_banana_grunt.tres" id="e4"]
@@ -17,4 +18,4 @@ script = ExtResource("1_region")
 id = &"wind"
 display_name = "Khu Gió"
 subtitle = "Cung Điện Trên Mây"
-entries = Array[ExtResource("2_entry")]([ExtResource("e0"), ExtResource("e1"), ExtResource("e2"), ExtResource("e3"), ExtResource("e4"), ExtResource("e5"), ExtResource("e6"), ExtResource("e7"), ExtResource("e8")])
+entries = Array[ExtResource("2_entry")]([ExtResource("e0"), ExtResource("e1"), ExtResource("wind_archer"), ExtResource("e2"), ExtResource("e3"), ExtResource("e4"), ExtResource("e5"), ExtResource("e6"), ExtResource("e7"), ExtResource("e8")])
