@@ -380,9 +380,13 @@ func _clear_archers(room: Node, player: Player = null, next_room: Node3D = null)
 					if pad.global_position.distance_to(enemy.global_position) < 0.02:
 						support = pad
 						break
+				# Theo dõi từ trước khi bắn: hạ con cuối thì đợt sau có thể dựng lại đúng bệ này trước khi kịp nhìn.
+				var sunk: Array[bool] = [false]
+				if support:
+					_watch_sink(support, sunk)
 				await _shoot_target(player, enemy)
 				await _frames(45)
-				_check(support != null and not support.visible and support.get_node("Body/Shape").disabled, "Hạ bệ sau khi hạ xạ thủ")
+				_check(sunk[0], "Hạ bệ sau khi hạ xạ thủ (đợt %d)" % (wave + 1))
 			elif not enemy.is_dead():
 				enemy.on_lethal_zone_entered()
 	if next_room:
@@ -408,6 +412,18 @@ func _clear_archers(room: Node, player: Player = null, next_room: Node3D = null)
 		_check(not room.has_node("Bridge") and room.get_node("Reward").visible and room.get_node("EntranceGate").is_open, "Mở lối về và hiện rương")
 	else:
 		_check(room.get_node("ExitGate").is_open and not room.has_node("Reward"), "Ghép cầu, không có rương")
+
+
+## Ghi nhận lúc bệ chìm hẳn và tắt va chạm, chạy song song với việc bắn
+func _watch_sink(pad: Node3D, sunk: Array[bool]) -> void:
+	var shape: CollisionShape3D = pad.get_node("Body/Shape")
+	for frame: int in range(900):
+		if not is_instance_valid(pad):
+			return
+		if not pad.visible and shape.disabled:
+			sunk[0] = true
+			return
+		await get_tree().physics_frame
 
 
 func _check_cursor(player: Player) -> void:
