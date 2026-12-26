@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue.gd" id="dialogue"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_line.gd" id="line"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/dialogue_condition.gd" id="condition"]
+[ext_resource type="Script" path="res://entities/npcs/_base/dialogue/conditions/flag_condition.gd" id="flag"]
+
+[sub_resource type="Resource" id="C0"]
+script = ExtResource("flag")
+flag = &"level_1.harbor_lights"
+
+[sub_resource type="Resource" id="C1"]
+script = ExtResource("flag")
+flag = &"memory.last_ferry"
+
+[sub_resource type="Resource" id="C2"]
+script = ExtResource("flag")
+flag = &"level_1.story.harbor_counted"
+must_be_set = false
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("line")
+text = "Sáng… sáng cả rồi…"
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("line")
+text = "Một… hai… ba… bốn… năm… sáu."
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("line")
+text = "Đêm nay, ta đếm đủ."
+
+[resource]
+script = ExtResource("dialogue")
+priority = 50
+conditions = Array[ExtResource("condition")]([SubResource("C0"), SubResource("C1"), SubResource("C2")])
+lines = Array[ExtResource("line")]([SubResource("L0"), SubResource("L1"), SubResource("L2")])
+flag_on_finish = &"level_1.story.harbor_counted"
+opens_service = true

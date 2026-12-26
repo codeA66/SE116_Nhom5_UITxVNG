@@ -363,10 +363,13 @@ portal = NodePath("../LastFerryMemory")
 vessels = [NodePath("../Rooms/Tier1/Room04GuardHall/GuardFight/Enemies/Enemy1_1"), NodePath("../Rooms/Tier1/Room04GuardHall/GuardFight/Enemies/Enemy1_2")]
 
 [node name="HarborLights" parent="." node_paths=PackedStringArray("fare", "dream") instance=ExtResource("harbor_lights")]
-editor_description = "Thắp lại bến phà: thổi 3 cối gió, đủ thì linh hồn chào và phà tới miễn phí. Không thắp vẫn trả phí như thường."
+editor_description = "Thắp lại bến phà: Người Giữ Bến giao việc, thổi 3 cối gió, đủ thì linh hồn chào và phà tới. Không trả ngọc."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.6, -92)
 fare = NodePath("../Rooms/Tier1/Room10Tier2Gate/FerryAttendant/FerryFareService")
 dream = NodePath("HarborDream")
+
+[node name="Quest" parent="HarborLights" index="11" node_paths=PackedStringArray("npc")]
+npc = NodePath("../../Rooms/Tier1/Room10Tier2Gate/FerryAttendant")
 
 [node name="HarborDream" type="Node" parent="HarborLights" node_paths=PackedStringArray("sun", "world_environment", "backdrop")]
 editor_description = "Đủ 3 đèn: cả sân chuyển màu ảo mộng vài giây lúc linh hồn hiện ra rồi trở lại. Chỉnh màu ở đây."
@@ -460,3 +463,4 @@ multimesh = ExtResource("crb_12_bnmm1")
 [editable path="Rooms/ReturnRail/Stone"]
 [editable path="Rooms/NorthLip/Stone"]
 [editable path="Rooms/SouthLip/Stone"]
+[editable path="HarborLights"]

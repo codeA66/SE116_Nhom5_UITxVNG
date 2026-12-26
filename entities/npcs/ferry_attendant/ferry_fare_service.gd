@@ -28,8 +28,6 @@ enum FareResult { PAID, INSUFFICIENT, ALREADY_CALLED, INVALID }
 @export var after_call_story: Dialogue
 
 var _called: bool = false
-## Phí đã thu cho lượt gọi này, để hoàn lại nếu sau đó lượt này được miễn
-var _paid: int = 0
 var _session: int = 0
 
 
@@ -44,7 +42,6 @@ func try_pay_fare() -> FareResult:
 	if not GameState.spend_currency(currency.id, price):
 		_called = false
 		return FareResult.INSUFFICIENT
-	_paid = price
 	if call_delay > 0.0:
 		create_tween().tween_callback(activated.emit).set_delay(call_delay)
 	else:
@@ -52,15 +49,11 @@ func try_pay_fare() -> FareResult:
 	return FareResult.PAID
 
 
-## Miễn phí lượt này (bến tự gọi phà): chưa gọi thì gọi luôn, lỡ trả rồi thì hoàn lại đúng số đã thu, chỉ một lần
+## Bến tự gọi phà, không thu phí
 func waive_fare() -> void:
 	if not _called:
 		_called = true
 		activated.emit()
-	elif _paid > 0:
-		var refund: int = _paid
-		_paid = 0
-		GameState.add_currency(currency.id, refund)
 
 
 ## Trạng thái của chuyến tồn tại lâu hơn phiên nói chuyện do NpcService quản lý.
