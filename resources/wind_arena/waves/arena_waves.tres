@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ArenaWaveSet" format=3]
+
+[ext_resource type="Script" path="res://modes/wind_arena/waves/arena_wave_set.gd" id="set"]
+[ext_resource type="Script" path="res://modes/wind_arena/waves/arena_wave.gd" id="wave"]
+[ext_resource type="PackedScene" path="res://entities/enemies/palace/enemy_1/enemy_1.tscn" id="scythe"]
+[ext_resource type="PackedScene" path="res://entities/enemies/palace/wisp_caster/wisp_caster.tscn" id="wisp"]
+
+[sub_resource type="Resource" id="wave_1"]
+script = ExtResource("wave")
+enemies = Array[PackedScene]([ExtResource("scythe"), ExtResource("scythe"), ExtResource("scythe"), ExtResource("scythe"), ExtResource("scythe")])
+spots = PackedInt32Array(0, 1, 2, 3, 4)
+min_players = PackedInt32Array(0, 0, 0, 3, 4)
+
+[sub_resource type="Resource" id="wave_2"]
+script = ExtResource("wave")
+enemies = Array[PackedScene]([ExtResource("scythe"), ExtResource("scythe"), ExtResource("scythe"), ExtResource("scythe"), ExtResource("scythe"), ExtResource("scythe")])
+spots = PackedInt32Array(1, 2, 3, 4, 0, 5)
+min_players = PackedInt32Array(0, 0, 0, 0, 3, 4)
+
+[sub_resource type="Resource" id="wave_3"]
+script = ExtResource("wave")
+enemies = Array[PackedScene]([ExtResource("wisp"), ExtResource("scythe"), ExtResource("scythe"), ExtResource("scythe"), ExtResource("scythe"), ExtResource("wisp")])
+spots = PackedInt32Array(0, 3, 4, 1, 2, 5)
+min_players = PackedInt32Array(0, 0, 0, 3, 3, 4)
+
+[resource]
+script = ExtResource("set")
+waves = Array[ExtResource("wave")]([SubResource("wave_1"), SubResource("wave_2"), SubResource("wave_3")])

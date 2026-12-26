@@ -16,11 +16,14 @@ signal opened
 
 var _open: bool = false
 var _enterable: bool = false
+var _player_near: bool = false
 
 @onready var _portal: Portal = $Portal
 @onready var _blocker: CollisionShape3D = $Blocker/CollisionShape3D
 @onready var _label: Label3D = $Label
 @onready var _watcher: ProgressWatcher = $ProgressWatcher
+## Vùng tới gần cổng: player bước vào thì tải ngầm khu bên kia. Cổng nào không có node này thì không tải ngầm
+@onready var _prefetch_area: Area3D = get_node_or_null(^"PrefetchArea") as Area3D
 
 
 func _ready() -> void:
@@ -32,6 +35,9 @@ func _ready() -> void:
 	_portal.target_portal_id = zone.arrival_id
 	_portal.apply_visual_style(zone.gate_style)
 	_portal.entry_open_changed.connect(_on_portal_entry_changed)
+	if _prefetch_area:
+		_prefetch_area.body_entered.connect(_on_player_near_changed.bind(true))
+		_prefetch_area.body_exited.connect(_on_player_near_changed.bind(false))
 	_apply(_compute_open(), true)
 
 
@@ -74,6 +80,7 @@ func _apply(open: bool, initial: bool) -> void:
 	_label.modulate = zone.color
 	if open and not was_open and not initial:
 		opened.emit()
+	_prefetch_if_near()
 
 
 func _refresh_label() -> void:
@@ -86,3 +93,13 @@ func _refresh_label() -> void:
 
 func _on_portal_entry_changed(open: bool) -> void:
 	_blocker.set_deferred(&"disabled", open)
+
+
+func _on_player_near_changed(_body: Node3D, near: bool) -> void:
+	_player_near = near
+	_prefetch_if_near()
+
+
+func _prefetch_if_near() -> void:
+	if _player_near and _enterable:
+		SceneManager.prefetch_only(zone.scene_path)

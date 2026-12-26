@@ -12,6 +12,10 @@ size = Vector3(4.2, 4, 1.2)
 [sub_resource type="BoxShape3D" id="PortalTrigger"]
 size = Vector3(4.2, 2.4, 0.8)
 
+[sub_resource type="CylinderShape3D" id="PrefetchShape"]
+height = 8.0
+radius = 17.0
+
 [node name="TempleZoneGate" instance=ExtResource("1_gate")]
 
 [node name="PillarL" parent="Frame" index="0"]
@@ -35,7 +39,7 @@ shape = SubResource("PillarShape")
 shape = SubResource("BlockShape")
 
 [node name="Label" parent="." index="3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.4, 0)
 
 [node name="Portal" parent="." index="1" node_paths=PackedStringArray("visual")]
 visual = NodePath("GateVeil")
@@ -44,3 +48,11 @@ visual = NodePath("GateVeil")
 shape = SubResource("PortalTrigger")
 
 [node name="GateVeil" parent="Portal" instance=ExtResource("2_veil")]
+
+[node name="PrefetchArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PrefetchArea"]
+shape = SubResource("PrefetchShape")

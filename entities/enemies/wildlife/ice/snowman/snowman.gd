@@ -110,6 +110,7 @@ func _update_lean(delta: float) -> void:
 	var local := model.global_basis.inverse() * Vector3(velocity.x, 0.0, velocity.z)
 	var limit := deg_to_rad(lean_angle)
 	var speed := maxf(movement.max_speed, 0.01)
+	@warning_ignore("shadowed_variable_base_class")
 	var target := Vector3(clampf(local.z / speed, -1.0, 1.0) * limit, 0.0, -clampf(local.x / speed, -1.0, 1.0) * limit)
 	if is_dead():
 		target = Vector3.ZERO

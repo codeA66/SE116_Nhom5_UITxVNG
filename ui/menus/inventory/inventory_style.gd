@@ -62,11 +62,11 @@ extends Resource
 @export var footer_key_gap: int = 8
 
 @export_group("Cỡ chữ")
-@export var title_font: int = 34
+@export var title_font: int = 38
 @export var tab_font: int = 18
 @export var heading_font: int = 16
 @export var body_font: int = 18
-@export var detail_title_font: int = 30
+@export var detail_title_font: int = 33
 @export var lore_font: int = 16
 @export var key_font: int = 15
 
@@ -111,7 +111,7 @@ extends Resource
 @export var weapon_stamp_size: float = 36.0
 @export var folio_icon: Dictionary[StringName, Texture2D] = {}
 @export var folio_art: Dictionary[StringName, Texture2D] = {}
-@export var folio_name_font: int = 29
+@export var folio_name_font: int = 32
 @export var folio_wash: Color = Color("e4aa68")
 @export var folio_pointer: Color = Color("e05134")
 @export var folio_colors: Dictionary[StringName, Color] = {&"wind": Color("89d6af"), &"fire": Color("ff9145")}

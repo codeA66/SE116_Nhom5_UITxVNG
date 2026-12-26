@@ -226,6 +226,7 @@ func trigger_transform_burst(world_pos: Vector3, ice_fx: JarlIceFx, data: Frostg
 	var shard_cnt := data.burst_shard_count if data != null else 44
 	if is_instance_valid(ice_fx):
 		ice_fx.spawn_shatter_burst(chest_pos, shard_cnt, 13.5, 1.38)
+		@warning_ignore("integer_division")
 		ice_fx.spawn_shatter_burst(_origin + Vector3.UP * 1.1, maxi(shard_cnt / 2, 12), 10.5, 1.05)
 	var steel_cnt := data.steel_debris_count if data != null else 24
 	if steel_cnt > 0:

@@ -47,6 +47,10 @@ var _player_scene: PackedScene
 var _player_scene_requested: bool = false
 ## Khu đã gửi yêu cầu tải ngầm (prefetch_zone) mà chưa lấy kết quả. ResourceLoader giữ kết quả tới khi lấy
 var _prefetching: Dictionary[String, bool] = {}
+## Khu xếp hàng chờ tải ngầm. Chỉ một scene lớn được tải nền tại một thời điểm: player và khu tham chiếu lẫn nhau,
+## tải song song thì hai luồng giữ tài nguyên của nhau rồi chờ mãi (đo 25/12/2026: vào thẳng Lửa tầng 3 từ menu bị kẹt)
+var _prefetch_queue: Array[String] = []
+var _prefetch_running: bool = false
 
 
 func _ready() -> void:
@@ -58,10 +62,13 @@ func _ready() -> void:
 	_zone_music.name = &"ZoneMusic"
 	add_child(_zone_music)
 	get_tree().scene_changed.connect(_on_scene_changed)
+	zone_changed.connect(_stop_web_shaders)
+	zone_change_failed.connect(_stop_web_shaders)
 
 
 func _exit_tree() -> void:
 	# Yêu cầu tải nền chưa lấy ra thì vẫn giữ resource: lấy ra rồi bỏ
+	_prefetch_queue.clear()
 	if _player_scene_requested:
 		_player_scene_requested = false
 		ResourceLoader.load_threaded_get(PLAYER_SCENE_PATH)
@@ -80,19 +87,45 @@ func zone_exists(zone_path: String) -> bool:
 
 
 ## Tải ngầm một khu sắp tới (tier kế của map) trong lúc đang chơi, để lúc sang chỉ còn dựng scene. ZoneRoot gọi theo
-## prefetch_zones sau khi khu sẵn sàng. Gọi lại / khu không tồn tại / gói web chưa tải thì bỏ qua
+## prefetch_zones sau khi khu sẵn sàng. Gọi lại / khu không tồn tại / gói web chưa tải thì bỏ qua.
+## Tải lần lượt: player trước, rồi từng khu theo thứ tự gọi
 func prefetch_zone(zone_path: String) -> void:
-	if _prefetching.has(zone_path) or (OS.has_feature("web") and not prefetch_on_web):
+	if is_zone_prefetched(zone_path) or not _can_prefetch():
 		return
 	if WebPackLoader.is_pending(zone_path) or not ResourceLoader.exists(zone_path):
 		return
-	if ResourceLoader.load_threaded_request(zone_path, "PackedScene") == OK:
-		_prefetching[zone_path] = true
+	_request_player_scene()
+	_prefetch_queue.append(zone_path)
+	_run_prefetch_queue()
+
+
+## Tải ngầm khu người chơi sắp vào (đang tới gần cổng) và bỏ các khu đã tải ngầm trước đó, để đi qua nhiều cổng
+## không giữ nhiều khu trong bộ nhớ
+func prefetch_only(zone_path: String) -> void:
+	if _busy or not _can_prefetch():
+		return
+	_prefetch_queue.clear()
+	_drop_loaded_prefetches(PackedStringArray([zone_path]))
+	prefetch_zone(zone_path)
+
+
+## Menu chính gọi khi vừa hiện: tải ngầm player rồi khu mà hồ sơ này sẽ vào. progress = null là chưa có hồ sơ nào
+func prefetch_profile(progress: PlayerProgress) -> void:
+	if _busy:
+		return
+	var profile: PlayerProgress = progress if progress else PlayerProgress.new()
+	var zone_path: String = get_entry_zone(profile)
+	WebShaderPool.at_menu(zone_path, profile)
+	WebPackLoader.prioritize(zone_path)
+	if not _can_prefetch():
+		return
+	_request_player_scene()
+	prefetch_zone(zone_path)
 
 
 ## Chỉ chuẩn bị tài nguyên đầu hành trình. Việc dựng cảnh vẫn chờ người chơi đọc xong.
 func prefetch_opening() -> void:
-	if _busy or GameState.has_checkpoint() or (OS.has_feature("web") and not prefetch_on_web):
+	if _busy or GameState.has_checkpoint() or not _can_prefetch():
 		return
 	_request_player_scene()
 	# Hồ sơ mới có thể vào khu tutorial trước Hub: tải trước đúng khu sẽ vào sau intro
@@ -100,11 +133,20 @@ func prefetch_opening() -> void:
 
 
 func is_zone_prefetched(zone_path: String) -> bool:
-	return _prefetching.has(zone_path)
+	return _prefetching.has(zone_path) or _prefetch_queue.has(zone_path)
+
+
+## Chờ tới khi không còn scene nào đang tải nền. Nơi nào sắp tải scene lớn trên luồng chính (Đấu Boss, chơi mạng)
+## phải chờ hàm này, cùng lý do với _prefetch_queue. Hàng đợi chưa bắt đầu thì bỏ
+func wait_background_loads() -> void:
+	_prefetch_queue.clear()
+	while _is_loading_in_background():
+		await get_tree().process_frame
 
 
 ## Bỏ mọi khu đã tải ngầm để trả bộ nhớ (chờ nốt nếu đang tải dở)
 func clear_prefetched() -> void:
+	_prefetch_queue.clear()
 	for path: String in _prefetching.keys():
 		ResourceLoader.load_threaded_get(path)
 	_prefetching.clear()
@@ -121,21 +163,20 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 		zone_change_failed.emit(zone_path)
 		return
 	_busy = true
+	WebShaderPool.loading(zone_path, GameState.progress)
+	_prefetch_queue.clear()
 	_request_player_scene()
 	var prefetched: bool = _prefetching.has(zone_path)
 	_prefetching.erase(zone_path)
 	var prefetch_done: bool = prefetched and ResourceLoader.load_threaded_get_status(zone_path) == ResourceLoader.THREAD_LOAD_LOADED
-	# Hub có thể tải xong trước Foxy. Khi đó vẫn cần màn tải để chờ nhân vật.
-	var wait_for_player: bool = zone_path == START_ZONE and prefetched and _player_scene_requested
-	if wait_for_player:
-		prefetch_done = prefetch_done and ResourceLoader.load_threaded_get_status(PLAYER_SCENE_PATH) == ResourceLoader.THREAD_LOAD_LOADED
+	# Khu đã tải ngầm vẫn hiện tranh: dựng khu và warmup shader còn 1-3 s, để màn đen thì tưởng game treo.
 	# Tranh truyện tự làm nền tải kể cả khi khu đầu chưa có tranh riêng.
-	var illustrated: bool = story != null or (not prefetch_done and _loading_screen.supports_zone(zone_path))
+	var illustrated: bool = story != null or _loading_screen.supports_zone(zone_path)
 	var threaded: bool = illustrated or prefetched
 	var packed: PackedScene
 	var request_error: Error = OK if prefetched else ERR_UNAVAILABLE
-	# Gói đã có thì bắt đầu tải scene ngay, chạy song song với hiệu ứng mờ màn
-	if illustrated and not pack_pending and not prefetched:
+	# Gói đã có và luồng nền đang rảnh thì bắt đầu tải scene ngay, chạy song song với hiệu ứng mờ màn
+	if illustrated and not pack_pending and not prefetched and not _is_loading_in_background():
 		request_error = ResourceLoader.load_threaded_request(zone_path, "PackedScene")
 	if illustrated:
 		if story == null:
@@ -151,6 +192,11 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 			_busy = false
 			zone_change_failed.emit(zone_path)
 			return
+	# Chưa gửi được yêu cầu (player hay khu khác đang tải, vừa chờ gói web): chờ luồng nền rảnh rồi mới tải khu này.
+	# Khu không có tranh tải trên luồng chính cũng phải chờ
+	if request_error == ERR_UNAVAILABLE:
+		while _is_loading_in_background():
+			await get_tree().process_frame
 		if illustrated:
 			request_error = ResourceLoader.load_threaded_request(zone_path, "PackedScene")
 	if threaded:
@@ -164,9 +210,6 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 				status = ResourceLoader.load_threaded_get_status(zone_path, progress)
 			# Lỗi cũng phải lấy ra, không thì ResourceLoader giữ yêu cầu mãi
 			packed = ResourceLoader.load_threaded_get(zone_path) as PackedScene
-			if packed and wait_for_player:
-				while ResourceLoader.load_threaded_get_status(PLAYER_SCENE_PATH) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-					await get_tree().process_frame
 			if illustrated and packed:
 				_loading_screen.set_load_progress(1.0)
 				_loading_screen.begin_build()
@@ -234,16 +277,59 @@ func _request_player_scene() -> void:
 	_player_scene_requested = ResourceLoader.load_threaded_request(PLAYER_SCENE_PATH, "PackedScene") == OK
 
 
+## Bản web: tải ngầm chạy chung luồng chính nên tắt tới khi đo được (prefetch_on_web)
+func _can_prefetch() -> bool:
+	return not OS.has_feature("web") or prefetch_on_web
+
+
+func _is_loading_in_background() -> bool:
+	if _player_scene_requested and _is_load_running(PLAYER_SCENE_PATH):
+		return true
+	for path: String in _prefetching:
+		if _is_load_running(path):
+			return true
+	return false
+
+
+static func _is_load_running(path: String) -> bool:
+	return ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS
+
+
+## Gửi lần lượt từng khu trong hàng đợi, khu sau chờ scene trước tải xong. ResourceLoader không có tín hiệu báo xong nên
+## phải hỏi mỗi khung, nhưng chỉ trong lúc còn khu chờ. change_zone xoá hàng đợi nên vòng này tự dừng
+func _run_prefetch_queue() -> void:
+	if _prefetch_running:
+		return
+	_prefetch_running = true
+	while not _prefetch_queue.is_empty():
+		if _is_loading_in_background():
+			await get_tree().process_frame
+			continue
+		var path: String = _prefetch_queue.pop_front()
+		if ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
+			_prefetching[path] = true
+	_prefetch_running = false
+
+
 ## Khu mới không cần khu đã tải ngầm (rời map, quay về hub...) thì bỏ để trả bộ nhớ. Khu còn đang tải dở thì để lần
 ## đổi khu sau mới bỏ: lấy kết quả lúc đang tải sẽ chặn luồng chính
 func _drop_prefetches_not_wanted_by(zone: Node) -> void:
 	var wanted: Variant = zone.get(&"prefetch_zones") if zone else null
+	_drop_loaded_prefetches(wanted as PackedStringArray if wanted is PackedStringArray else PackedStringArray())
+
+
+func _drop_loaded_prefetches(keep: PackedStringArray) -> void:
 	for path: String in _prefetching.keys():
-		if wanted is PackedStringArray and (wanted as PackedStringArray).has(path):
+		if keep.has(path):
 			continue
 		if ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			ResourceLoader.load_threaded_get(path)
 			_prefetching.erase(path)
+
+
+## Khu đã hiện, hoặc đổi khu hỏng và khu cũ sáng lại: người chơi điều khiển được nên trang web ngừng dịch shader ngầm
+func _stop_web_shaders(_zone_path: String) -> void:
+	WebShaderPool.playing()
 
 
 func _reveal_zone(illustrated: bool) -> void:
@@ -333,8 +419,17 @@ func go_to_last_checkpoint(story: Control = null) -> void:
 
 ## Khu hồ sơ chưa có checkpoint sẽ vào: khu đầu tiên trong NEW_PROFILE_ROUTE chưa xong, hết thì START_ZONE
 func get_new_profile_zone() -> String:
+	return _new_profile_zone_of(GameState.progress)
+
+
+## Khu sẽ vào khi chơi hồ sơ này (cùng cách chọn với go_to_last_checkpoint) mà không cần nạp hồ sơ vào GameState
+func get_entry_zone(progress: PlayerProgress) -> String:
+	return progress.checkpoint_zone if progress.has_checkpoint() else _new_profile_zone_of(progress)
+
+
+func _new_profile_zone_of(progress: PlayerProgress) -> String:
 	for step: Dictionary in NEW_PROFILE_ROUTE:
-		if not GameState.has_flag(step["done_flag"]):
+		if not progress.flags.has(step["done_flag"]):
 			return step["zone"]
 	return START_ZONE
 

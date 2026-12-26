@@ -7,10 +7,10 @@ extends CourseTrigger
 @onready var _sound: AudioStreamPlayer = $Sound
 
 
+func _ready() -> void:
+	solved.connect(_sound.play)
+
+
 func is_near(point: Vector3) -> bool:
 	return Vector2(point.x - global_position.x, point.z - global_position.z).length() < radius
 
-
-func place() -> void:
-	_sound.play()
-	solve()

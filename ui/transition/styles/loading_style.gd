@@ -9,6 +9,9 @@ extends Resource
 ## Shader làm tranh chuyển động (mỗi khu một shader riêng)
 @export var art_material: ShaderMaterial
 @export var progress_color: Color = Color.WHITE
+## Số %: tranh nhạt dùng chữ mực viền giấy, tranh tối dùng chữ sáng viền tối
+@export var percent_color: Color = Color.WHITE
+@export var percent_outline: Color = Color(0.0, 0.0, 0.0, 0.8)
 
 @export_group("Hạt")
 @export var particle_color: Color = Color.WHITE

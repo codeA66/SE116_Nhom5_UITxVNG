@@ -61,6 +61,22 @@ func _physics_process(delta: float) -> void:
 	state_machine.physics_update(delta)
 
 
+## Đổi ý (rượt, mổ): chỉ chủ phòng được quyết, máy kia chờ báo sang
+func decide(next: StringName) -> void:
+	if not is_follower:
+		state_machine.transition_to(next)
+
+
+## Nhắm chỗ sẽ mổ; máy diễn theo thì giữ chỗ chủ phòng đã nhắm
+func aim_peck() -> void:
+	if is_follower:
+		return
+	var thief := egg.get_thief()
+	# Vận tốc thật: đứa đang bị dây ghìm chạy tại chỗ thì không nhắm đón đầu
+	var motion := _flat(thief.get_actual_velocity())
+	peck_point = thief.global_position + motion * lead_time
+
+
 func distance_to_thief() -> float:
 	return _flat(egg.get_thief().global_position - global_position).length()
 
@@ -88,15 +104,13 @@ func strike() -> void:
 	_thud.play()
 	ScreenShake.add_trauma(0.45)
 	for fox: TwoFox in course.foxes:
-		if fox.is_off_ground() or fox.hurtbox.is_invincible() or fox.state() is TwoFoxSquashed:
+		if not fox.is_local or fox.is_off_ground() or fox.hurtbox.is_invincible() or fox.state() is TwoFoxSquashed:
 			continue
 		var gap := _flat(fox.global_position - peck_point)
 		if gap.length() > peck_radius:
 			continue
-		if fox == egg.holder:
-			egg.knock_loose(Vector3.FORWARD)
 		fox.state_machine.transition_to(&"Squashed")
-		course.stats.tally(tr("Bẹp dí"), fox)
+		course.stats.tally("Bẹp dí", fox)
 
 
 func _calm_down() -> void:

@@ -1,0 +1,156 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/_base/character.tscn" id="e1"]
+[ext_resource type="Script" path="res://modes/wind_arena/fox/arena_fox.gd" id="e2"]
+[ext_resource type="Resource" path="res://resources/wind_arena/fox/arena_fox_tuning.tres" id="e3"]
+[ext_resource type="Resource" path="res://resources/player/player_movement.tres" id="e4"]
+[ext_resource type="Script" path="res://modes/two_foxes/fox/visual/fox_visual.gd" id="e5"]
+[ext_resource type="PackedScene" path="res://assets/characters/foxy/foxy.glb" id="e6"]
+[ext_resource type="Script" path="res://components/combat/hitbox/hitbox_component.gd" id="e7"]
+[ext_resource type="Script" path="res://modes/two_foxes/fox/states/ground/two_fox_idle.gd" id="e10"]
+[ext_resource type="Script" path="res://modes/two_foxes/fox/states/ground/two_fox_run.gd" id="e11"]
+[ext_resource type="Script" path="res://modes/two_foxes/fox/states/action/two_fox_roll.gd" id="e13"]
+[ext_resource type="Script" path="res://modes/two_foxes/fox/states/action/two_fox_strike.gd" id="e14"]
+[ext_resource type="Script" path="res://modes/two_foxes/fox/states/status/two_fox_stunned.gd" id="e20"]
+[ext_resource type="PackedScene" path="res://components/feedback/slash_trail/slash_trail.tscn" id="e21"]
+[ext_resource type="Resource" path="res://resources/combat/attacks/sword/sword_slash_3.tres" id="e22"]
+[ext_resource type="PackedScene" path="res://components/feedback/movement_dust/movement_dust.tscn" id="e23"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/movement/foxy_dash.ogg" id="e25"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/combat/foxy_sword_swing_01.ogg" id="e26"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/combat/foxy_sword_swing_02.ogg" id="e27"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/combat/foxy_sword_swing_03.ogg" id="e28"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/status/foxy_hurt_01.ogg" id="e30"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/status/foxy_hurt_02.ogg" id="e31"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/status/foxy_death.ogg" id="e32"]
+[ext_resource type="Script" path="res://modes/two_foxes/fox/visual/fox_sfx.gd" id="e33"]
+[ext_resource type="Script" path="res://modes/wind_arena/fox/arena_fox_downed.gd" id="downed"]
+[ext_resource type="Script" path="res://modes/wind_arena/fox/revive/revive_spot.gd" id="spot"]
+[ext_resource type="Shader" path="res://modes/wind_arena/fox/revive/revive_ring.gdshader" id="ring_shader"]
+[ext_resource type="Script" path="res://components/feedback/hit_feedback/hit_feedback_component.gd" id="feedback"]
+[ext_resource type="Resource" path="res://resources/feedback/hit/player_hit.tres" id="feedback_data"]
+
+[sub_resource type="ShaderMaterial" id="ring"]
+render_priority = 1
+shader = ExtResource("ring_shader")
+
+[sub_resource type="PlaneMesh" id="ring_plane"]
+size = Vector2(1, 1)
+
+[sub_resource type="BoxShape3D" id="s1"]
+resource_local_to_scene = true
+size = Vector3(2.4, 1.6, 1.8)
+
+[sub_resource type="AudioStreamRandomizer" id="s3"]
+random_pitch = 1.08
+random_volume_offset_db = 0.0
+streams_count = 1
+stream_0/stream = ExtResource("e25")
+
+[sub_resource type="AudioStreamRandomizer" id="s5"]
+random_pitch = 1.08
+random_volume_offset_db = 0.0
+streams_count = 3
+stream_0/stream = ExtResource("e26")
+stream_1/stream = ExtResource("e27")
+stream_2/stream = ExtResource("e28")
+
+[sub_resource type="AudioStreamRandomizer" id="s9"]
+random_pitch = 1.08
+random_volume_offset_db = 0.0
+streams_count = 1
+stream_0/stream = ExtResource("e32")
+
+[sub_resource type="AudioStreamRandomizer" id="s10"]
+random_pitch = 1.08
+random_volume_offset_db = 0.0
+streams_count = 2
+stream_0/stream = ExtResource("e30")
+stream_1/stream = ExtResource("e31")
+
+[node name="ArenaFox" instance=ExtResource("e1")]
+collision_layer = 2
+collision_mask = 261
+script = ExtResource("e2")
+tuning = ExtResource("e3")
+movement = ExtResource("e4")
+
+[node name="Visual" parent="Model" node_paths=PackedStringArray("fox_model")]
+script = ExtResource("e5")
+fox_model = NodePath("Foxy")
+
+[node name="Foxy" parent="Model/Visual" instance=ExtResource("e6")]
+
+[node name="Hitbox" type="Area3D" parent="Model"]
+position = Vector3(0, 0.9, 0.9)
+collision_layer = 8
+collision_mask = 4
+script = ExtResource("e7")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Hitbox"]
+shape = SubResource("s1")
+
+[node name="HealthComponent" parent="."]
+max_health = 3
+
+[node name="HurtboxComponent" parent="."]
+collision_layer = 2
+invincibility_time = 0.5
+fixed_damage_per_hit = 1
+
+[node name="StateMachine" parent="." node_paths=PackedStringArray("initial_state")]
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("e10")
+
+[node name="Run" type="Node" parent="StateMachine"]
+script = ExtResource("e11")
+
+[node name="Roll" type="Node" parent="StateMachine"]
+script = ExtResource("e13")
+
+[node name="Strike" type="Node" parent="StateMachine"]
+script = ExtResource("e14")
+
+[node name="Stunned" type="Node" parent="StateMachine"]
+script = ExtResource("e20")
+
+[node name="Downed" type="Node" parent="StateMachine"]
+script = ExtResource("downed")
+
+[node name="ReviveSpot" type="Node3D" parent="." node_paths=PackedStringArray("fox", "ring")]
+script = ExtResource("spot")
+fox = NodePath("..")
+ring = NodePath("Ring")
+
+[node name="Ring" type="MeshInstance3D" parent="ReviveSpot"]
+position = Vector3(0, 0.12, 0)
+material_override = SubResource("ring")
+cast_shadow = 0
+mesh = SubResource("ring_plane")
+
+[node name="HitFeedbackComponent" type="Node" parent="." node_paths=PackedStringArray("hurtbox", "squash_stretch")]
+script = ExtResource("feedback")
+hurtbox = NodePath("../HurtboxComponent")
+squash_stretch = NodePath("../SquashStretch")
+data = ExtResource("feedback_data")
+
+[node name="SlashTrail" parent="." node_paths=PackedStringArray("hitbox", "follow") instance=ExtResource("e21")]
+hitbox = NodePath("../Model/Hitbox")
+follow = NodePath("../Model")
+finisher_attack = ExtResource("e22")
+
+[node name="MovementDust" parent="." node_paths=PackedStringArray("body", "state_machine") instance=ExtResource("e23")]
+body = NodePath("..")
+state_machine = NodePath("../StateMachine")
+burst_states = Array[StringName]([&"Roll"])
+trail_states = Array[StringName]([&"Roll"])
+
+[node name="Sfx" type="Node" parent="."]
+script = ExtResource("e33")
+sounds = Dictionary[StringName, AudioStreamRandomizer]({
+&"roll": SubResource("s3"),
+&"swing": SubResource("s5"),
+&"fall": SubResource("s9"),
+&"hurt": SubResource("s10")
+})

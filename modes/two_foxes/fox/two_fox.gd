@@ -4,10 +4,15 @@ extends Character
 ## Hai con dùng chung lớp này, khác nhau ở nguồn điều khiển, màu lông và tên state kỹ năng.
 
 signal stunned_by_hit
+@warning_ignore("unused_signal")
 signal swing_started
+@warning_ignore("unused_signal")
 signal swing_landed
+@warning_ignore("unused_signal")
 signal hang_started
+@warning_ignore("unused_signal")
 signal climbed_up
+@warning_ignore("unused_signal")
 signal plunged
 
 ## Thấp hơn mức này chắc chắn đang ở dưới mây, không phải trên đảo
@@ -26,6 +31,8 @@ var link: RopeLink
 var rope_pull: Vector3 = Vector3.ZERO
 ## Vận tốc lúc bị húc, state Stunned đọc
 var knockback: Vector3 = Vector3.ZERO
+## Tắt khi cáo do máy khác lái: trúng đòn, bị quăng hay bẹp là máy đó quyết định, máy này chỉ hiện lại
+var is_local: bool = true
 
 var _roll_cooldown_left: float = 0.0
 var _stun_grace_left: float = 0.0
@@ -34,7 +41,7 @@ var _controls_enabled: bool = true
 @onready var visual: FoxVisual = $Model/Visual as FoxVisual
 @onready var hurtbox: HurtboxComponent = $HurtboxComponent
 @onready var hitbox: HitboxComponent = $Model/Hitbox
-@onready var wind_blast: WindBlastArea = $Model/WindBlastArea
+@onready var wind_blast: WindBlastArea = get_node_or_null(^"Model/WindBlastArea") as WindBlastArea
 @onready var sfx: FoxSfx = $Sfx
 
 
@@ -113,13 +120,18 @@ func leave_ground() -> void:
 
 ## Bị húc: văng và choáng. Trả false nếu đang né hoặc vừa bị húc
 func stun(push: Vector3) -> bool:
-	if hurtbox.is_invincible() or _stun_grace_left > 0.0 or is_off_ground():
+	if not is_local or hurtbox.is_invincible() or _stun_grace_left > 0.0 or is_off_ground():
 		return false
 	_stun_grace_left = tuning.stun_time + tuning.stun_grace
 	knockback = push
 	state_machine.transition_to(&"Stunned")
 	stunned_by_hit.emit()
 	return true
+
+
+## Vận tốc đi được thật; cáo của máy khác không tự va chạm nên chỉ có số được gửi sang
+func get_actual_velocity() -> Vector3:
+	return get_real_velocity() if is_local else velocity
 
 
 ## Đứng dậy ở chỗ mới, bỏ mọi trạng thái cũ

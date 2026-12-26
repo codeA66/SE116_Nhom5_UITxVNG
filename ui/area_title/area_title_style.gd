@@ -6,8 +6,8 @@ extends Resource
 ## Tâm khối chữ tính theo chiều cao màn (0 = mép trên, 1 = mép dưới)
 @export_range(0.0, 1.0, 0.01) var vertical_anchor: float = 0.3
 @export var uppercase_title: bool = true
-@export_range(8, 200, 1) var title_font_size: int = 68
-@export_range(8, 200, 1) var short_title_font_size: int = 46
+@export_range(8, 200, 1) var title_font_size: int = 74
+@export_range(8, 200, 1) var short_title_font_size: int = 50
 @export_range(8, 120, 1) var subtitle_font_size: int = 26
 ## Bề ngang nét kẻ trang trí (px)
 @export_range(40.0, 1600.0, 1.0) var rule_width: float = 560.0

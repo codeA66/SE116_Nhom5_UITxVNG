@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/vfx/shared/charms/ancient_halo/ancient_halo_vfx.gd" id="script"]
+[ext_resource type="Shader" path="res://assets/vfx/shared/charms/ancient_halo/ancient_halo.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="HaloMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+
+[sub_resource type="QuadMesh" id="HaloMesh"]
+size = Vector2(2, 2)
+subdivide_width = 6
+subdivide_depth = 6
+
+[node name="AncientHaloVfx" type="Node3D"]
+process_priority = 100
+physics_interpolation_mode = 2
+top_level = true
+script = ExtResource("script")
+
+[node name="Quad" type="MeshInstance3D" parent="."]
+material_override = SubResource("HaloMaterial")
+cast_shadow = 0
+extra_cull_margin = 1.0
+mesh = SubResource("HaloMesh")

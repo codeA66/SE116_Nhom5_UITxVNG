@@ -5,6 +5,7 @@
 [ext_resource type="Shader" path="res://ui/area_title/boss_title/boss_title_elemental.gdshader" id="3_shader"]
 [ext_resource type="Script" path="res://ui/menus/main/widgets/ornament_divider.gd" id="4_rule"]
 [ext_resource type="Script" path="res://ui/area_title/boss_title/boss_title_particles.gd" id="5_particles"]
+[ext_resource type="FontVariation" path="res://assets/ui/theme/ink/font/heading.tres" id="6_heading"]
 
 [sub_resource type="Gradient" id="BandGradient"]
 offsets = PackedFloat32Array(0, 0.45, 1)
@@ -18,14 +19,8 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[sub_resource type="SystemFont" id="Serif"]
-font_names = PackedStringArray("Cambria", "Times New Roman", "Georgia", "Serif")
-antialiasing = 1
-hinting = 1
-subpixel_positioning = 1
-
 [sub_resource type="FontVariation" id="TitleFont"]
-base_font = SubResource("Serif")
+base_font = ExtResource("6_heading")
 spacing_glyph = 4
 
 [sub_resource type="ShaderMaterial" id="ElementalMat"]
@@ -84,7 +79,7 @@ alignment = 1
 material = SubResource("ElementalMat")
 layout_mode = 2
 theme_override_fonts/font = SubResource("TitleFont")
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 53
 horizontal_alignment = 1
 
 [node name="Rule" type="Control" parent="Root/Block"]

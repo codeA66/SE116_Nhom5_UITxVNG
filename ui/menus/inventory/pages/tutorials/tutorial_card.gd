@@ -28,7 +28,7 @@ func _draw_content(rect: Rect2) -> void:
 	var icon_center := Vector2(rect.position.x + 30.0, rect.get_center().y)
 	var color := style.ink if is_active else style.dim
 	_draw_emblem(tutorial.icon, icon_center, 26.0, color, tutorial.title)
-	var font := get_theme_default_font()
+	var font: Font = style.skin.heading_font()
 	var text_x := rect.position.x + 56.0
 	var baseline := rect.get_center().y + font.get_ascent(style.body_font) * 0.35
 	draw_string(font, Vector2(text_x, baseline), tr(tutorial.title), HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 64.0, style.body_font - 2, color)

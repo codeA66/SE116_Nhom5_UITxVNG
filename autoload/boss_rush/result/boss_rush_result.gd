@@ -27,6 +27,7 @@ func _ready() -> void:
 func present(boss_count: int, elapsed: float, deaths: int) -> void:
 	_summary.text = tr("Đã hạ %d boss") % boss_count
 	var total := int(elapsed)
+	@warning_ignore("integer_division")
 	_time.text = tr("Thời gian: %02d:%02d") % [total / 60, total % 60]
 	_deaths.text = tr("Số lần ngã xuống: %d") % deaths
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

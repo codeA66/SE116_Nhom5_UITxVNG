@@ -99,9 +99,9 @@ func get_corpse_dissolve_duration() -> float:
 func get_charge_anticipation_time(skill: WindBeastSkill) -> float:
 	var phase := get_active_phase()
 	if phase != null:
-		var reduction := float(charge_count) * maxf(phase.anticipation_reduction_per_charge, 0.0)
-		var floor_time := clampf(phase.anticipation_min_time, 0.15, phase.anticipation_time)
-		return maxf(phase.anticipation_time - reduction, floor_time)
+		var phase_reduction := float(charge_count) * maxf(phase.anticipation_reduction_per_charge, 0.0)
+		var phase_floor := clampf(phase.anticipation_min_time, 0.15, phase.anticipation_time)
+		return maxf(phase.anticipation_time - phase_reduction, phase_floor)
 	if skill == null:
 		return 1.0
 	var reduction := float(charge_count) * maxf(skill.anticipation_reduction_per_charge, 0.0)

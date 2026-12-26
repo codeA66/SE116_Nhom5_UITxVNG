@@ -5,9 +5,11 @@ extends WildEnemy
 
 signal preview_finished
 signal throne_intro_started
+@warning_ignore("unused_signal")
 signal throne_intro_camera_returned
 signal throne_intro_finished(start_combat: bool)
 signal phase2_transform_started
+@warning_ignore("unused_signal")
 signal phase2_transform_camera_returned
 signal phase2_transform_finished(start_combat: bool)
 

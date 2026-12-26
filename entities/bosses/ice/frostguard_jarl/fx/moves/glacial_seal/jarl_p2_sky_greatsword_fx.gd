@@ -279,7 +279,7 @@ func _trigger_impact() -> void:
 	impacted.emit(_hit_player)
 
 
-func _tick_linger(delta: float) -> void:
+func _tick_linger(_delta: float) -> void:
 	var dur := maxf(_data.seal_sword_linger_duration, 0.25)
 	var u := clampf(_elapsed / dur, 0.0, 1.0)
 

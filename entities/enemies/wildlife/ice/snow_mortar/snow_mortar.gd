@@ -56,6 +56,7 @@ func resists_knockback() -> bool:
 
 
 ## Bắn một quả về điểm aim (chỗ cáo đứng lúc bắn), rơi xuống mặt sàn ngay dưới điểm đó
+@warning_ignore("shadowed_variable_base_class")
 func fire_shell(aim: Vector3, data: MortarAttackData) -> void:
 	var point := _ground_below(aim, data.ground_mask)
 	var shell := _pool.acquire() as MortarShell

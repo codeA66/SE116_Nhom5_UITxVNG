@@ -86,8 +86,9 @@ grow_vertical = 2
 theme_override_constants/separation = 7
 
 [node name="Title" type="Label" parent="Root/Views/List/Items"]
+theme_type_variation = &"Heading"
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 52
 text = "Tạm dừng"
 horizontal_alignment = 1
 
@@ -179,6 +180,7 @@ skin = ExtResource("ink_night")
 modal = true
 
 [node name="Header" type="Label" parent="Root/Views/Settings"]
+theme_type_variation = &"Heading"
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -191,7 +193,7 @@ offset_right = 310.0
 offset_bottom = -250.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 44
 text = "Cài đặt"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -242,7 +244,7 @@ offset_right = 103.0
 offset_bottom = 291.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 23
+theme_override_font_sizes/font_size = 25
 text = "Quay lại"
 script = ExtResource("ink_button")
 skin = ExtResource("ink_night")
@@ -292,8 +294,9 @@ grow_vertical = 2
 theme_override_constants/separation = 18
 
 [node name="Question" type="Label" parent="Root/Views/Confirm/Box"]
+theme_type_variation = &"Heading"
 layout_mode = 2
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 38
 text = "Về menu chính?"
 horizontal_alignment = 1
 
@@ -323,7 +326,7 @@ theme_override_constants/separation = 40
 custom_minimum_size = Vector2(180, 52)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 28
 text = "Không"
 script = ExtResource("ink_button")
 skin = ExtResource("ink_night")
@@ -333,7 +336,7 @@ modal = true
 custom_minimum_size = Vector2(180, 52)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 28
 text = "Có"
 script = ExtResource("ink_button")
 skin = ExtResource("ink_night")

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modes/two_foxes/net/session/coop_online.tscn" id="base"]
+[ext_resource type="Script" path="res://modes/wind_arena/net/wind_arena_online.gd" id="online"]
+[ext_resource type="Script" path="res://modes/wind_arena/net/arena_sync.gd" id="arena"]
+[ext_resource type="Script" path="res://modes/wind_arena/net/enemy_sync.gd" id="enemies"]
+
+[node name="WindArenaOnline" node_paths=PackedStringArray("arena_sync", "enemy_sync", "session", "broadcaster", "driver") instance=ExtResource("base")]
+script = ExtResource("online")
+arena_sync = NodePath("ArenaSync")
+enemy_sync = NodePath("EnemySync")
+stage_scenes = Array[String](["res://modes/wind_arena/stage/wind_arena.tscn"])
+session = NodePath("Session")
+broadcaster = NodePath("Broadcaster")
+driver = NodePath("RemoteDriver")
+max_players = 4
+
+[node name="RemoteDriver" parent="."]
+simulated_states = Array[StringName]([&"Strike"])
+predicted_states = Array[StringName]([&"Idle", &"Run", &"Roll", &"Strike", &"Stunned", &"Downed"])
+
+[node name="Ping" parent="Ui"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -40.0
+offset_bottom = -16.0
+
+[node name="Title" parent="Ui/Lobby"]
+text = "Đấu trường gió"
+
+[node name="ArenaSync" type="Node" parent="."]
+script = ExtResource("arena")
+
+[node name="EnemySync" type="Node" parent="."]
+script = ExtResource("enemies")

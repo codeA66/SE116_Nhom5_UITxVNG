@@ -20,4 +20,4 @@ func physics_update(delta: float) -> void:
 	if hen.egg.holder:
 		_head_start += delta
 	if _head_start >= hen.rest_time:
-		state_machine.transition_to(&"Chase")
+		hen.decide(&"Chase")

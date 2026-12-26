@@ -1,7 +1,7 @@
 class_name TutorialPopup
 extends CanvasLayer
 ## Gợi ý phím trong lúc chơi, dùng dữ liệu chung với Sổ Hướng Dẫn.
-## Nền là một vệt mực quét từ trái sang rồi chữ / phím hiện; lúc ẩn vệt mực rút về phía đầu bút. Chữ dùng font Lora
+## Nền là một vệt mực quét từ trái sang rồi chữ / phím hiện; lúc ẩn vệt mực rút về phía đầu bút. Chữ dùng font Signika
 ## nhúng trong skin (không dùng font hệ thống: bản web không có font máy, chữ sẽ đổi kiểu).
 
 signal popup_opened(tutorial: TutorialData)

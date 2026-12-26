@@ -1,6 +1,8 @@
-// Máy chủ trung gian: ghép hai máy theo mã phòng rồi chuyển gói nguyên vẹn qua lại. Không biết luật chơi.
-//   /new?v=1         tạo phòng, nhận {"type":"room","code":"ABCDE"}
-//   /join/ABCDE?v=1  vào phòng, nhận {"type":"joined"}, chủ phòng nhận {"type":"peer_joined"}
+// Máy chủ trung gian: ghép các máy theo mã phòng rồi chuyển gói cho những người còn lại. Không biết luật chơi.
+//   /new?v=5&max=4   tạo phòng, nhận {"type":"room","code":"ABCDE"}
+//   /join/ABCDE?v=5  vào phòng, nhận {"type":"joined","slot":2,"peers":[0,1]}, người cũ nhận {"type":"peer_joined","slot":2}
+// Chủ phòng là chỗ 0. Byte đầu mỗi gói nhị phân là chỗ của người gửi, do máy chủ ghi.
+// Bản game cũ không gửi max: phòng hai người, gói giữ nguyên từng byte.
 import { DurableObject } from "cloudflare:workers";
 
 // Bỏ các chữ dễ đọc nhầm (I, L, O)
@@ -8,8 +10,9 @@ const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ";
 const CODE_LENGTH = 5;
 const CREATE_TRIES = 5;
 const MAX_MESSAGE_BYTES = 1024;
+const MAX_PLAYERS = 4;
 // Trình duyệt không cho đọc lỗi HTTP lúc mở WebSocket: nhận kết nối rồi đóng kèm mã riêng
-const CLOSE = { NO_ROOM: 4004, FULL: 4009, VERSION: 4010, HOST_LEFT: 4001 };
+const CLOSE = { NO_ROOM: 4004, FULL: 4009, VERSION: 4010, HOST_LEFT: 4001, PLAYING: 4011 };
 
 function makeCode() {
   const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH));
@@ -60,37 +63,90 @@ export class Room extends DurableObject {
       return new Response(null, { status: 101, webSocket: client });
     }
     // Nhận kiểu ngủ được: phòng không có gói nào qua lại thì không bị tính thời gian chạy
-    this.ctx.acceptWebSocket(server, [role]);
-    server.serializeAttachment({ version });
     if (role === "host") {
+      const asked = url.searchParams.get("max");
+      const max = Math.min(Math.max(Number.parseInt(asked, 10) || 2, 2), MAX_PLAYERS);
+      this.ctx.acceptWebSocket(server, [role]);
+      server.serializeAttachment({ version, slot: 0, max, tagged: asked !== null, locked: false });
       server.send(JSON.stringify({ type: "room", code }));
     } else {
-      server.send(JSON.stringify({ type: "joined" }));
-      host.send(JSON.stringify({ type: "peer_joined" }));
+      const others = this.members();
+      const slot = this.freeSlot(host);
+      this.ctx.acceptWebSocket(server, [role]);
+      server.serializeAttachment({ version, slot });
+      server.send(JSON.stringify({ type: "joined", slot, peers: others.map((ws) => this.slotOf(ws)) }));
+      this.tell(others, { type: "peer_joined", slot });
     }
     return new Response(null, { status: 101, webSocket: client });
   }
 
   refuseGuest(host, version) {
     if (!host) return [CLOSE.NO_ROOM, "no_room"];
-    if (this.find("guest")) return [CLOSE.FULL, "full"];
-    if (host.deserializeAttachment().version !== version) return [CLOSE.VERSION, "version"];
+    const room = host.deserializeAttachment();
+    if (room.version !== version) return [CLOSE.VERSION, "version"];
+    if (this.freeSlot(host) < 0) return [CLOSE.FULL, "full"];
+    if (room.locked) return [CLOSE.PLAYING, "playing"];
     return null;
   }
 
-  // Socket đang đóng dở vẫn còn trong danh sách: chỉ lấy cái đang mở
-  find(role) {
-    return this.ctx.getWebSockets(role).find((ws) => ws.readyState === WebSocket.OPEN);
+  freeSlot(host) {
+    const taken = this.members().map((ws) => this.slotOf(ws));
+    const max = host.deserializeAttachment().max ?? 2;
+    for (let slot = 1; slot < max; slot++) if (!taken.includes(slot)) return slot;
+    return -1;
   }
 
-  other(ws) {
-    return this.find(this.ctx.getTags(ws).includes("host") ? "guest" : "host");
+  // Socket đang đóng dở vẫn còn trong danh sách: chỉ lấy cái đang mở
+  members(role) {
+    return this.ctx.getWebSockets(role).filter((ws) => ws.readyState === WebSocket.OPEN);
+  }
+
+  find(role) {
+    return this.members(role)[0];
+  }
+
+  // Phòng mở từ trước lần cập nhật máy chủ thì chưa ghi chỗ
+  slotOf(ws) {
+    return ws.deserializeAttachment()?.slot ?? (this.isHost(ws) ? 0 : 1);
+  }
+
+  isHost(ws) {
+    return this.ctx.getTags(ws).includes("host");
+  }
+
+  others(ws) {
+    return this.members().filter((other) => other !== ws);
+  }
+
+  // Một máy đang đứt dở không được làm những máy còn lại mất tin
+  sendAll(sockets, message) {
+    for (const ws of sockets) {
+      try { ws.send(message); } catch { /* webSocketClose của máy đó lo tiếp */ }
+    }
+  }
+
+  tell(sockets, body) {
+    this.sendAll(sockets, JSON.stringify(body));
   }
 
   webSocketMessage(ws, message) {
     const size = typeof message === "string" ? message.length : message.byteLength;
     if (size > MAX_MESSAGE_BYTES) return;
-    this.other(ws)?.send(message);
+    const room = this.find("host")?.deserializeAttachment();
+    if (room?.tagged) {
+      if (typeof message === "string") return this.command(ws, message);
+      if (size === 0) return;
+      new Uint8Array(message)[0] = this.slotOf(ws);
+    }
+    this.sendAll(this.others(ws), message);
+  }
+
+  // {"type":"lock","on":true}: đang đánh thì không nhận thêm người. Chỉ chủ phòng ra lệnh được
+  command(ws, text) {
+    let body = null;
+    try { body = JSON.parse(text); } catch { return; }
+    if (body?.type !== "lock" || !this.isHost(ws)) return;
+    ws.serializeAttachment({ ...ws.deserializeAttachment(), locked: body.on === true });
   }
 
   webSocketClose(ws) {
@@ -104,9 +160,9 @@ export class Room extends DurableObject {
 
   // Báo bằng gói chữ chứ không chỉ đóng socket: đóng kiểu ngủ được có lúc không tới được máy bên kia
   leave(ws) {
-    const peer = this.other(ws);
-    if (!peer) return;
-    peer.send(JSON.stringify({ type: "peer_left" }));
-    if (this.ctx.getTags(ws).includes("host")) peer.close(CLOSE.HOST_LEFT, "host_left");
+    const others = this.others(ws);
+    this.tell(others, { type: "peer_left", slot: this.slotOf(ws) });
+    if (!this.isHost(ws)) return;
+    for (const other of others) other.close(CLOSE.HOST_LEFT, "host_left");
   }
 }

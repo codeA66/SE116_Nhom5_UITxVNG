@@ -1,7 +1,10 @@
 {
 	"asset":{
 		"generator":"Khronos glTF Blender I/O v5.2.39",
-		"version":"2.0"
+		"version":"2.0",
+		"extras":{
+			"bin_md5":"60008a35ebe989a00f4737f210c746b9"
+		}
 	},
 	"extensionsUsed":[
 		"KHR_materials_emissive_strength"
@@ -196,20 +199,23 @@
 			"alphaMode":"BLEND",
 			"doubleSided":true,
 			"emissiveFactor":[
-				0.32499998807907104,
-				0.4099999964237213,
-				0.4749999940395355
+				0.08210526117657688,
+				0.10357894776468463,
+				0.12
 			],
 			"name":"TH_Waterfall",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.800000011920929,
-					0.8999999761581421,
-					0.9700000286102295,
-					0.44999998807907104
+					0.34,
+					0.46,
+					0.55,
+					0.4
 				],
-				"metallicFactor":0,
-				"roughnessFactor":0.8500000238418579
+				"metallicFactor":0.0,
+				"roughnessFactor":0.9
+			},
+			"extras":{
+				"tamed":true
 			}
 		},
 		{
@@ -246,25 +252,23 @@
 			"alphaMode":"BLEND",
 			"doubleSided":true,
 			"emissiveFactor":[
-				0.20000000298023224,
-				0.5,
-				1
+				0.06000000089406967,
+				0.15,
+				0.3
 			],
-			"extensions":{
-				"KHR_materials_emissive_strength":{
-					"emissiveStrength":1.5
-				}
-			},
 			"name":"TH_Beam",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.20000000298023224,
-					0.5,
-					1,
+					0.030000000447034835,
+					0.075,
+					0.15,
 					0.3499999940395355
 				],
-				"metallicFactor":0,
-				"roughnessFactor":0.8500000238418579
+				"metallicFactor":0.0,
+				"roughnessFactor":0.9
+			},
+			"extras":{
+				"tamed":true
 			}
 		},
 		{
@@ -304,50 +308,46 @@
 		{
 			"doubleSided":true,
 			"emissiveFactor":[
-				1,
-				0.41999998688697815,
-				0.05999999865889549
+				0.65,
+				0.2729999914765358,
+				0.03899999912828207
 			],
-			"extensions":{
-				"KHR_materials_emissive_strength":{
-					"emissiveStrength":2.25
-				}
-			},
 			"name":"TH_fire_Lit",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					1,
-					0.41999998688697815,
-					0.05999999865889549,
+					0.15,
+					0.06299999803304672,
+					0.008999999798834323,
 					1
 				],
-				"metallicFactor":0,
-				"roughnessFactor":0.8500000238418579
+				"metallicFactor":0.0,
+				"roughnessFactor":0.9
+			},
+			"extras":{
+				"tamed":true
 			}
 		},
 		{
 			"alphaMode":"BLEND",
 			"doubleSided":true,
 			"emissiveFactor":[
-				1,
-				0.41999998688697815,
-				0.05999999865889549
+				0.4,
+				0.16799999475479127,
+				0.0239999994635582
 			],
-			"extensions":{
-				"KHR_materials_emissive_strength":{
-					"emissiveStrength":1.2999999523162842
-				}
-			},
 			"name":"TH_fire_Soft",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					1,
-					0.41999998688697815,
-					0.05999999865889549,
+					0.15,
+					0.06299999803304672,
+					0.008999999798834323,
 					0.550000011920929
 				],
-				"metallicFactor":0,
-				"roughnessFactor":0.8500000238418579
+				"metallicFactor":0.0,
+				"roughnessFactor":0.9
+			},
+			"extras":{
+				"tamed":true
 			}
 		},
 		{
@@ -370,159 +370,151 @@
 			"name":"TH_Mist",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.8500000238418579,
-					0.8999999761581421,
-					0.949999988079071,
-					0.3499999940395355
+					0.42,
+					0.44,
+					0.5,
+					0.25
 				],
-				"metallicFactor":0
+				"metallicFactor":0.0,
+				"roughnessFactor":0.9
+			},
+			"extras":{
+				"tamed":true
 			}
 		},
 		{
 			"doubleSided":true,
 			"emissiveFactor":[
-				0.550000011920929,
-				0.8199999928474426,
-				1
+				0.35750000774860385,
+				0.5329999953508378,
+				0.65
 			],
-			"extensions":{
-				"KHR_materials_emissive_strength":{
-					"emissiveStrength":2.25
-				}
-			},
 			"name":"TH_ice_Lit",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.550000011920929,
-					0.8199999928474426,
-					1,
+					0.08250000178813933,
+					0.12299999892711638,
+					0.15,
 					1
 				],
-				"metallicFactor":0,
-				"roughnessFactor":0.8500000238418579
+				"metallicFactor":0.0,
+				"roughnessFactor":0.9
+			},
+			"extras":{
+				"tamed":true
 			}
 		},
 		{
 			"alphaMode":"BLEND",
 			"doubleSided":true,
 			"emissiveFactor":[
-				0.550000011920929,
-				0.8199999928474426,
-				1
+				0.2200000047683716,
+				0.3279999971389771,
+				0.4
 			],
-			"extensions":{
-				"KHR_materials_emissive_strength":{
-					"emissiveStrength":1.2999999523162842
-				}
-			},
 			"name":"TH_ice_Soft",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.550000011920929,
-					0.8199999928474426,
-					1,
+					0.08250000178813933,
+					0.12299999892711638,
+					0.15,
 					0.550000011920929
 				],
-				"metallicFactor":0,
-				"roughnessFactor":0.8500000238418579
+				"metallicFactor":0.0,
+				"roughnessFactor":0.9
+			},
+			"extras":{
+				"tamed":true
 			}
 		},
 		{
 			"doubleSided":true,
 			"emissiveFactor":[
-				0.6200000047683716,
-				0.30000001192092896,
-				1
+				0.40300000309944156,
+				0.19500000774860382,
+				0.65
 			],
-			"extensions":{
-				"KHR_materials_emissive_strength":{
-					"emissiveStrength":2.25
-				}
-			},
 			"name":"TH_thunder_Lit",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.6200000047683716,
-					0.30000001192092896,
-					1,
+					0.09300000071525573,
+					0.04500000178813934,
+					0.15,
 					1
 				],
-				"metallicFactor":0,
-				"roughnessFactor":0.8500000238418579
+				"metallicFactor":0.0,
+				"roughnessFactor":0.9
+			},
+			"extras":{
+				"tamed":true
 			}
 		},
 		{
 			"alphaMode":"BLEND",
 			"doubleSided":true,
 			"emissiveFactor":[
-				0.6200000047683716,
-				0.30000001192092896,
-				1
+				0.24800000190734864,
+				0.12000000476837158,
+				0.4
 			],
-			"extensions":{
-				"KHR_materials_emissive_strength":{
-					"emissiveStrength":1.2999999523162842
-				}
-			},
 			"name":"TH_thunder_Soft",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.6200000047683716,
-					0.30000001192092896,
-					1,
+					0.09300000071525573,
+					0.04500000178813934,
+					0.15,
 					0.550000011920929
 				],
-				"metallicFactor":0,
-				"roughnessFactor":0.8500000238418579
+				"metallicFactor":0.0,
+				"roughnessFactor":0.9
+			},
+			"extras":{
+				"tamed":true
 			}
 		},
 		{
 			"doubleSided":true,
 			"emissiveFactor":[
-				0.26315789803903855,
-				1,
-				0.926315796078077
+				0.17105263372537508,
+				0.65,
+				0.6021052674507501
 			],
-			"extensions":{
-				"KHR_materials_emissive_strength":{
-					"emissiveStrength":2.13749997317791
-				}
-			},
 			"name":"TH_wind_Lit",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.25,
-					0.949999988079071,
-					0.8799999952316284,
+					0.0375,
+					0.14249999821186066,
+					0.13199999928474426,
 					1
 				],
-				"metallicFactor":0,
-				"roughnessFactor":0.8500000238418579
+				"metallicFactor":0.0,
+				"roughnessFactor":0.9
+			},
+			"extras":{
+				"tamed":true
 			}
 		},
 		{
 			"alphaMode":"BLEND",
 			"doubleSided":true,
 			"emissiveFactor":[
-				0.26315789803903855,
-				1,
-				0.926315796078077
+				0.10526315921561542,
+				0.4,
+				0.37052631843123085
 			],
-			"extensions":{
-				"KHR_materials_emissive_strength":{
-					"emissiveStrength":1.234999939203263
-				}
-			},
 			"name":"TH_wind_Soft",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.25,
-					0.949999988079071,
-					0.8799999952316284,
+					0.0375,
+					0.14249999821186066,
+					0.13199999928474426,
 					0.550000011920929
 				],
-				"metallicFactor":0,
-				"roughnessFactor":0.8500000238418579
+				"metallicFactor":0.0,
+				"roughnessFactor":0.9
+			},
+			"extras":{
+				"tamed":true
 			}
 		}
 	],

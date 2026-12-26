@@ -24,6 +24,7 @@ func _trace_pulse() -> bool:
 	if sockets.size() != SELECTOR_COUNT * PORT_COUNT:
 		return false
 
+	@warning_ignore("shadowed_variable_base_class")
 	var powered: bool = false
 	for first: int in PORT_COUNT:
 		if not _trace_port(0, first):

@@ -294,7 +294,8 @@ func _route_touch(event: InputEvent) -> void:
 
 
 func _on_finger_down(index: int, point: Vector2) -> void:
-	if not visible or get_tree().paused or _fingers.has(index):
+	# Menu đang mở cũng dừng game: nút Túi đồ còn hiện trên màn phải bấm được để đóng
+	if not visible or (get_tree().paused and _menu_sources.is_empty()) or _fingers.has(index):
 		return
 	for button in _buttons:
 		if button.visible and button.contains(point):

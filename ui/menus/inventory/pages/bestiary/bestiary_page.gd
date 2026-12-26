@@ -27,6 +27,7 @@ var _preview_active: bool = false
 
 func setup_style(menu_style: InventoryStyle) -> void:
 	super(menu_style)
+	_heading.theme_type_variation = UiSkin.HEADING
 	_heading.add_theme_font_size_override(&"font_size", style.heading_font)
 	_heading.add_theme_color_override(&"font_color", style.dim)
 	_total.add_theme_font_size_override(&"font_size", style.key_font)
@@ -122,6 +123,7 @@ func _block_at(index: int) -> VBoxContainer:
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		title.clip_text = true
 		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		title.theme_type_variation = UiSkin.HEADING
 		title.add_theme_font_size_override(&"font_size", style.heading_font)
 		title.add_theme_color_override(&"font_color", style.ink)
 		title.draw.connect(style.draw_group_rule.bind(title))

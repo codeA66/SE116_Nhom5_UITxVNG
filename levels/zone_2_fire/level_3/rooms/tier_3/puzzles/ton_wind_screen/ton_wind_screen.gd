@@ -1,3 +1,4 @@
+@warning_ignore("missing_tool")
 class_name TonWindScreen
 extends WindZone
 ## Mặt chắn chạy ngang luồng. Chỉ điểm ở sau mặt chắn mới khuất gió.
@@ -60,6 +61,7 @@ func get_wind_at(world_position: Vector3) -> Vector3:
 	return -global_basis.z.normalized() * maxf(data.strength, 0.0)
 
 
+@warning_ignore("shadowed_variable_base_class")
 func update_gust(gusting: bool, warning: bool) -> void:
 	_gusting = gusting
 	_dust.visible = gusting

@@ -22,6 +22,8 @@ func _on_setup() -> void:
 
 func _physics_process(_delta: float) -> void:
 	for fox: TwoFox in _normal:
+		if not fox.is_local:
+			continue
 		if fox.state().name == &"Brace":
 			fox.knockback = _speeds.get(fox, Vector3.ZERO)
 			fox.state_machine.transition_to(&"Skid")

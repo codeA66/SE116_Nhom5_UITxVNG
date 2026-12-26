@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Màn giải thích HUD: dừng game, tối màn hình trừ phần HUD cần giải thích (khung sáng nhấp nháy + vệt bút đỏ chỉ vào),
 ## cạnh đó là ô chữ (tiêu đề + summary của TutorialData) và nút "Đã hiểu". Chạy lần lượt các bài trong steps.
 ## Phần HUD lấy theo TutorialData.hud_focus và focus_targets (đường dẫn tính từ Player). Bài được ghi vào sổ
-## hướng dẫn, không bật popup nhỏ. Ô chữ là giấy mực tối, font Lora nhúng (web giống bản máy).
+## hướng dẫn, không bật popup nhỏ. Ô chữ là giấy mực tối, font Signika nhúng (web giống bản máy).
 ## Vệt chỉ là nét bút, không dùng chữ "◀": font nhúng có thể thiếu ký tự này, bản web không mượn được font máy.
 
 signal step_shown(tutorial: TutorialData)

@@ -2,6 +2,9 @@ class_name UiSkin
 extends Resource
 ## Một bộ giấy, mực và nhịp chuyển dùng chung cho các màn đã chọn skin.
 
+## Kiểu Label cho tiêu đề và tên gọi. Phông đổi ở một chỗ: assets/ui/theme/ink/font/heading.tres
+const HEADING: StringName = &"Heading"
+
 @export_group("Bảng màu")
 @export var ink: Color = Color("2a2620")
 @export var paper: Color = Color("e9e0cb")
@@ -21,6 +24,7 @@ extends Resource
 @export var base_theme: Theme
 @export var sheet: Texture2D
 @export var dark_sheet: Texture2D
+## Tranh chìm sau chữ. Để trống thì giấy trơn
 @export var landscape: Texture2D
 @export_range(0.0, 1.0) var landscape_opacity: float = 0.17
 @export var corner: Texture2D
@@ -45,11 +49,11 @@ extends Resource
 @export var divider_extent: Vector2 = Vector2(315, 12)
 @export var title_stroke: Vector2 = Vector2(326, 24)
 @export var title_tracking: int = 13
-@export var logo_font_size: int = 116
+@export var logo_font_size: int = 124
 @export var prompt_font_size: int = 23
-@export var action_font_size: int = 30
-@export var panel_font_size: int = 23
-@export var option_font_size: int = 26
+@export var action_font_size: int = 33
+@export var panel_font_size: int = 25
+@export var option_font_size: int = 28
 @export var option_size: Vector2 = Vector2(330, 54)
 @export var panel_mark: Vector2 = Vector2(38, 11)
 @export var panel_mark_gap: float = 6.0
@@ -95,6 +99,11 @@ func pen_color(dark: bool) -> Color:
 
 func accent_color(dark: bool) -> Color:
 	return night_accent if dark else vermilion
+
+
+## Phông tiêu đề cho những chỗ tự vẽ chữ (thẻ, tên vũ khí); chữ nhỏ và đoạn dài vẫn dùng phông mặc định
+func heading_font() -> Font:
+	return base_theme.get_font(&"font", HEADING)
 
 
 ## Bản sao cho trang lớn nhiều chữ: tranh thủy mặc chìm hơn để chữ rõ

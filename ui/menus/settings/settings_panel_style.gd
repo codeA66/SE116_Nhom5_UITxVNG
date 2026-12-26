@@ -8,7 +8,7 @@ extends Resource
 @export var track: Color = Color("2a262099")
 
 @export_group("Bố cục")
-@export var tab_font: int = 24
+@export var tab_font: int = 26
 @export var row_font: int = 22
 @export var description_font: int = 19
 @export var row_height: float = 54.0
@@ -106,6 +106,8 @@ func make_value_button() -> InkButton:
 	button.modal = true
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.custom_minimum_size.y = skin.option_min.y
+	# Giá trị trong hàng là chữ nhỏ, đọc cùng nhãn bên trái nên giữ phông thân bài
+	button.add_theme_font_override(&"font", skin.base_theme.default_font)
 	button.add_theme_font_size_override(&"font_size", row_font)
 	return button
 

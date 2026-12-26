@@ -19,7 +19,6 @@ var _stage_progress: float = 0.0
 
 @onready var _root: Control = $Root
 @onready var _band: TextureRect = $Root/Band
-@onready var _block: VBoxContainer = $Root/Block
 @onready var _title: Label = $Root/Block/Title
 @onready var _rule: OrnamentDivider = $Root/Block/Rule
 @onready var _particles: BossTitleParticles = $Root/Particles

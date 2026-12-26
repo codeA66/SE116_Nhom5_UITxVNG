@@ -2,7 +2,7 @@ class_name TutorialModal
 extends CanvasLayer
 ## Màn hướng dẫn giữa màn hình cho bài có pause_game: dừng game tới khi người chơi bấm OK (chuột, Enter / Space, F).
 ## Nghe GameState.tutorial_unlocked như TutorialPopup; bài mới chỉ cần tạo .tres bật pause_game, không sửa code.
-## Giấy mực tối: mở thì giấy bung dọc từ giữa, nét bút dưới tiêu đề kẻ dần; font Lora nhúng (web giống bản máy).
+## Giấy mực tối: mở thì giấy bung dọc từ giữa, nét bút dưới tiêu đề kẻ dần; font Signika nhúng (web giống bản máy).
 
 signal modal_opened(tutorial: TutorialData)
 signal modal_closed(tutorial: TutorialData)

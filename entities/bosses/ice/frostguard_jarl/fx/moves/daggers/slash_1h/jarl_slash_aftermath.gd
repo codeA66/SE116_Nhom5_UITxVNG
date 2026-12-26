@@ -613,6 +613,7 @@ class _CascadeRiftAftermath extends Node3D:
 		while _next_burst_z <= minf(wave_z, _length):
 			var wpos := _origin + _dir * _next_burst_z + Vector3.UP * 1.0
 			if is_instance_valid(_fx):
+				@warning_ignore("integer_division")
 				_fx.spawn_shatter_burst(wpos, maxi(_shard_count / 2, 8), _spread_speed * 1.15, 1.08)
 			if _flourish_count < 4 and (_next_burst_z - _last_flourish_z) >= 3.4:
 				JarlSlashAftermath.spawn_shatter_flourish(host, wpos - Vector3.UP * 0.45, 1.25, 0.95)

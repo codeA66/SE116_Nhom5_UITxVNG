@@ -2,6 +2,9 @@ class_name RopeCake
 extends CoursePiece
 ## Bánh kem nằm giữa dây. Dây chùng quá thì tuột, căng quá thì bật, kiểu nào cũng úp lên đầu một đứa.
 
+## Bánh vừa bung ra và đang bay về phía victim
+signal splatted(victim: TwoFox)
+
 enum Phase { WAITING, CARRIED, FALLING, SERVED }
 
 const CREAM_NAME := "CreamHat"
@@ -41,6 +44,7 @@ var _tween: Tween
 
 func _on_setup() -> void:
 	_home = global_position
+	table.solved.connect(_on_served)
 	process_physics_priority = 10
 
 
@@ -49,11 +53,43 @@ func on_section_reset() -> void:
 		_wait_at_home()
 
 
+func get_phase() -> Phase:
+	return _phase
+
+
+func get_stage() -> int:
+	return _next_stage
+
+
+## x = chùng quá bao lâu, y = căng quá bao lâu
+func get_imbalance() -> Vector2:
+	return Vector2(_slack, _strain)
+
+
+## Theo chủ phòng: bánh đang chờ hay đang được khiêng, lắc cỡ nào. Lúc bánh bay thì có splat_on lo
+func follow_state(phase: Phase, stage: int, imbalance: Vector2) -> void:
+	if _phase == Phase.SERVED:
+		return
+	_next_stage = clampi(stage, 0, stages.size())
+	if _next_stage > 0:
+		_home = stages[_next_stage - 1].global_position
+	_slack = imbalance.x
+	_strain = imbalance.y
+	if phase == _phase:
+		return
+	if phase == Phase.CARRIED:
+		_wait_at_home()
+		_phase = Phase.CARRIED
+	elif phase == Phase.WAITING and _phase == Phase.CARRIED:
+		_wait_at_home()
+
+
 func _physics_process(delta: float) -> void:
 	_time += delta
 	match _phase:
 		Phase.WAITING:
-			_try_pick()
+			if not is_follower:
+				_try_pick()
 		Phase.CARRIED:
 			_carry(delta)
 
@@ -74,15 +110,23 @@ func _carry(delta: float) -> void:
 	var danger := clampf(maxf(_slack / slack_time, _strain / strain_time), 0.0, 1.0)
 	global_position = _get_middle() + Vector3.UP * (0.8 - 0.55 * _slack / slack_time)
 	_visual.rotation = Vector3(sin(_time * 13.0), 0.0, cos(_time * 11.0)) * wobble * danger
+	if is_follower:
+		return
 	if danger >= 1.0 or not _are_grounded():
 		_splat()
 		return
 	_check_stage()
 	if table.is_near(global_position):
-		_phase = Phase.SERVED
-		_visual.rotation = Vector3.ZERO
-		global_position = table.global_position + Vector3.UP * table.top_height
-		table.serve()
+		table.solve()
+
+
+func _on_served() -> void:
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	_phase = Phase.SERVED
+	_visual.visible = true
+	_visual.rotation = Vector3.ZERO
+	global_position = table.global_position + Vector3.UP * table.top_height
 
 
 func _check_stage() -> void:
@@ -93,9 +137,7 @@ func _check_stage() -> void:
 		_next_stage += 1
 
 
-## Bay một vòng cung rồi úp lên đầu đứa gần nhất
 func _splat() -> void:
-	_phase = Phase.FALLING
 	var victim := course.foxes[0]
 	for fox: TwoFox in course.foxes:
 		if fox.global_position.distance_to(global_position) < victim.global_position.distance_to(global_position):
@@ -103,6 +145,15 @@ func _splat() -> void:
 	# Hai đứa đứng cách đều nhau thì hên xui
 	if absf(course.foxes[0].global_position.distance_to(global_position) - course.foxes[1].global_position.distance_to(global_position)) < 0.3:
 		victim = course.foxes.pick_random()
+	splat_on(victim)
+
+
+## Bay một vòng cung rồi úp lên đầu victim
+func splat_on(victim: TwoFox) -> void:
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	_phase = Phase.FALLING
+	splatted.emit(victim)
 	var from := global_position
 	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_tween.tween_method(_fly_to.bind(from, victim), 0.0, 1.0, splat_time)
@@ -120,7 +171,7 @@ func _hit(victim: TwoFox) -> void:
 	_visual.visible = false
 	_sound.play()
 	ScreenShake.add_trauma(0.3)
-	course.stats.tally(tr("Vua úp bánh"), victim)
+	course.stats.tally("Vua úp bánh", victim)
 	_add_cream(victim)
 
 

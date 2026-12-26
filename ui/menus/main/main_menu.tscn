@@ -284,6 +284,7 @@ skin = ExtResource("ink_night")
 modal = true
 
 [node name="Header" type="Label" parent="UI/Root/ProfilesScreen"]
+theme_type_variation = &"Heading"
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -293,7 +294,7 @@ offset_top = 64.0
 offset_right = 300.0
 offset_bottom = 120.0
 grow_horizontal = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 44
 text = "Chọn hồ sơ"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -340,7 +341,7 @@ offset_right = 120.0
 offset_bottom = -103.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "Quay lại"
 script = ExtResource("24_button")
 skin = ExtResource("ink_night")
@@ -386,6 +387,7 @@ skin = ExtResource("ink_night")
 modal = true
 
 [node name="Header" type="Label" parent="UI/Root/SettingsScreen"]
+theme_type_variation = &"Heading"
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -396,7 +398,7 @@ offset_right = 310.0
 offset_bottom = 110.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 44
 text = "Cài đặt"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -447,7 +449,7 @@ offset_right = 103.0
 offset_bottom = 291.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 23
+theme_override_font_sizes/font_size = 25
 text = "Quay lại"
 script = ExtResource("24_button")
 skin = ExtResource("ink_night")
@@ -523,8 +525,9 @@ theme_override_constants/separation = 16
 alignment = 1
 
 [node name="Question" type="Label" parent="UI/Root/ConfirmScreen/Box"]
+theme_type_variation = &"Heading"
 layout_mode = 2
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 38
 text = "Xóa hồ sơ 1?"
 horizontal_alignment = 1
 
@@ -554,7 +557,7 @@ theme_override_constants/separation = 40
 custom_minimum_size = Vector2(180, 52)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 28
 text = "Không"
 script = ExtResource("24_button")
 modal = true
@@ -564,7 +567,7 @@ skin = ExtResource("ink_night")
 custom_minimum_size = Vector2(180, 52)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 28
 text = "Xóa"
 script = ExtResource("24_button")
 modal = true
@@ -624,8 +627,9 @@ theme_override_constants/separation = 14
 alignment = 1
 
 [node name="Title" type="Label" parent="UI/Root/DifficultyScreen/Box"]
+theme_type_variation = &"Heading"
 layout_mode = 2
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 38
 text = "Chọn độ khó"
 horizontal_alignment = 1
 
@@ -653,7 +657,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(180, 52)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "Quay lại"
 script = ExtResource("24_button")
 modal = true

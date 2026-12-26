@@ -160,6 +160,9 @@ window.addEventListener('touchend', function () {
 	}).catch(function () {});
 }, { once: true, passive: true });
 		</script>
+		<script>
+/*FOXY_SHADER_POOL*/
+		</script>
 		<script src="$GODOT_URL"></script>
 		<script>
 const GODOT_CONFIG = $GODOT_CONFIG;
@@ -171,6 +174,8 @@ const engine = new Engine(GODOT_CONFIG);
 const FOXY_PACK_SIZES = /*FOXY_PACK_SIZES*/{};
 const FOXY_PACKS = /*FOXY_PACKS*/null;
 const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
+// Danh sách shader dịch trước (dev/tools/web_shaders), rỗng = gói không kèm. Mã của kho: shader_pool.js, chèn ở trên
+const FOXY_SHADER_LIST = /*FOXY_SHADER_LIST*/'';
 
 (function () {
 	const statusOverlay = document.getElementById('status');
@@ -268,6 +273,10 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 		}
 	} else {
 		setStatusMode('progress');
+		// Phải chạy trước engine: kho xin ngữ cảnh WebGL của canvas rồi dịch shader trong lúc dữ liệu còn đang tải
+		if (typeof window.foxyStartShaderPool === 'function') {
+			window.foxyStartShaderPool(document.getElementById('canvas'), FOXY_SHADER_LIST && FOXY_SHADER_LIST + '?v=' + FOXY_PACKS_VERSION);
+		}
 		// Foxy: trước menu chỉ tải engine và gói chung (core.pck). Gói từng khu (zone_<khu>.pck) do WebPackLoader
 		// trong game xin qua window.foxyPacks: tải ngầm, chép vào hệ thống file ảo rồi game tự nạp.
 		// Có bản nén sẵn .pck.gz thì TỰ giải nén bằng DecompressionStream, không dựa vào header của máy chủ; máy chủ
@@ -505,6 +514,81 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 			throw lastError || new Error(statusText('Không tải được ', 'Could not download ') + pack.name);
 		}
 
+		// Tải một gói bằng luồng riêng (Worker). Engine khởi động chiếm luồng chính liền ~9 s, lệnh tải gọi ở đó không
+		// chạy được (đo 25/12/2026). Tạo Worker ngay từ đầu vì tạo lúc luồng chính bận thì nó cũng không khởi động được.
+		// Chỉ trang web dùng, bản game vẫn đơn luồng. Lỗi ở bất kỳ bước nào thì tải lại theo cách thường
+		function earlyWorkerMain(collectStream) {
+			self.onmessage = async (event) => {
+				const { url, fetchUrl, cacheName, size } = event.data;
+				try {
+					const cache = cacheName && typeof caches !== 'undefined' ? await caches.open(cacheName).catch(() => null) : null;
+					let response = cache && await cache.match(url).catch(() => null);
+					if (!response) {
+						response = await fetch(fetchUrl, { cache: 'no-cache' });
+						if (!response.ok) {
+							throw new Error('HTTP ' + response.status);
+						}
+						if (cache) {
+							cache.put(url, response.clone()).catch(() => {});
+						}
+					}
+					let loaded = 0;
+					let lastReport = 0;
+					const counted = response.body.pipeThrough(new TransformStream({
+						transform(chunk, controller) {
+							loaded += chunk.length;
+							if (performance.now() - lastReport > 100) {
+								lastReport = performance.now();
+								self.postMessage({ loaded });
+							}
+							controller.enqueue(chunk);
+						},
+					}));
+					const buffer = await collectStream(counted, size);
+					self.postMessage({ buffer }, [buffer]);
+				} catch (err) {
+					self.postMessage({ error: String(err) });
+				}
+			};
+		}
+		let earlyWorker = null;
+		if (FOXY_PACKS && typeof Worker === 'function') {
+			try {
+				const code = '(' + earlyWorkerMain + ')(' + collect + ')';
+				earlyWorker = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+			} catch (err) {
+				console.warn('[Foxy] Không tạo được luồng tải sớm: ' + err);
+			}
+		}
+		async function loadPackEarly(pack, onProgress) {
+			const url = urlsFor(pack.name)[0];
+			const absolute = new URL(url, location.href).href;
+			const buffer = await new Promise((resolve, reject) => {
+				earlyWorker.onerror = () => reject(new Error('Worker lỗi'));
+				earlyWorker.onmessage = ({ data }) => {
+					if (data.error) {
+						reject(new Error(data.error));
+					} else if (data.buffer) {
+						resolve(data.buffer);
+					} else {
+						pack.loaded = data.loaded;
+						onProgress();
+					}
+				};
+				earlyWorker.postMessage({
+					url: absolute,
+					fetchUrl: FOXY_PACKS_VERSION ? absolute + '?v=' + FOXY_PACKS_VERSION : absolute,
+					cacheName: FOXY_PACKS_VERSION ? CACHE_PREFIX + FOXY_PACKS_VERSION : '',
+					size: fileSize(url),
+				});
+			});
+			// Đúng định dạng pck thì dùng thẳng, không chép thêm một bản 75 MB. Còn lại (.gz, trang lỗi) để readPack xử lý
+			if (buffer.byteLength >= 4 && new DataView(buffer).getUint32(0, true) === PCK_MAGIC) {
+				return buffer;
+			}
+			return readPack(new Response(buffer), url, pack, onProgress);
+		}
+
 		// Cầu nối với WebPackLoader (GDScript): game đọc manifestJson, gán onProgress/onDownloaded/onError rồi gọi request.
 		// Tải xong chỉ giữ dữ liệu ở đây; game gọi mount lúc màn tối (chuyển khu) mới chép vào hệ thống file ảo:
 		// chép cả gói (Gió ~78 MB) chạy trên luồng chính, làm lúc đang chơi thì khựng một khung
@@ -524,9 +608,16 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 			onProgress: null,
 			onDownloaded: null,
 			onError: null,
-			request: function (id) {
+			request: function (id, early) {
 				const zone = FOXY_PACKS && FOXY_PACKS.zones[id];
-				if (!zone || zoneLoads[id]) {
+				if (!zone) {
+					return;
+				}
+				if (zoneLoads[id]) {
+					// Trang đã tải sớm và xong trước khi game kịp nghe: báo lại, không thì game chờ mãi
+					if (zoneBuffers[id]) {
+						setTimeout(() => notify('onDownloaded', id));
+					}
 					return;
 				}
 				const pack = { name: zone.file, loaded: 0, total: expectedTotal(zone.file) };
@@ -539,7 +630,13 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 						notify('onProgress', id, pack.loaded, pack.total);
 					}
 				};
-				loadPack(pack, report).then((buffer) => {
+				const loading = early && earlyWorker !== null
+					? loadPackEarly(pack, report).catch((err) => {
+						console.warn('[Foxy] Tải sớm ' + pack.name + ' không được (' + err + '), tải lại cách thường');
+						return loadPack(pack, report);
+					})
+					: loadPack(pack, report);
+				loading.then((buffer) => {
 					zoneBuffers[id] = buffer;
 					notify('onProgress', id, pack.total, pack.total);
 					notify('onDownloaded', id);
@@ -576,6 +673,18 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 			}
 		}
 		window.foxyPacks = foxyPacks;
+		// Gói chung tải xong thì mạng rảnh trong lúc engine khởi động (~8 s): tải luôn gói của khu người chơi đang dở.
+		// Người chơi mới: gói đầu trong thứ tự tải ngầm
+		function requestEarlyPack() {
+			if (!FOXY_PACKS) {
+				return;
+			}
+			const last = window.foxyShaders ? window.foxyShaders.lastZone() : '';
+			const ids = Object.keys(FOXY_PACKS.zones);
+			const id = ids.find((key) => last && FOXY_PACKS.zones[key].folders.some((folder) => last.startsWith(folder)));
+			foxyPacks.earlyId = id || FOXY_PACKS.prefetch[0] || '';
+			foxyPacks.request(foxyPacks.earlyId, true);
+		}
 
 		engine.config.update({
 			'onProgress': function (current, total) {
@@ -587,7 +696,13 @@ const FOXY_PACKS_VERSION = /*FOXY_PACKS_VERSION*/'';
 		updateProgress();
 		Promise.all([
 			engine.init(GODOT_CONFIG['executable']),
-			loadPack(mainPack, updateProgress).then((buffer) => engine.preloadFile(buffer, mainPack.name)),
+			loadPack(mainPack, updateProgress).then((buffer) => {
+				requestEarlyPack();
+				if (window.foxyShaders) {
+					window.foxyShaders.booting();
+				}
+				return engine.preloadFile(buffer, mainPack.name);
+			}),
 		]).then(() => engine.start({ 'args': ['--main-pack', mainPack.name] })).then(() => {
 			setStatusMode('hidden');
 		}, displayFailureNotice);

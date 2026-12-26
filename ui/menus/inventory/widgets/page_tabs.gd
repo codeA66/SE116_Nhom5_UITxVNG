@@ -29,6 +29,7 @@ func _ready() -> void:
 
 func configure(style: InventoryStyle, previous_action: StringName, next_action: StringName) -> void:
 	for label: Label in [_previous, _next]:
+		label.theme_type_variation = UiSkin.HEADING
 		label.add_theme_font_size_override(&"font_size", style.tab_font)
 		label.add_theme_color_override(&"font_color", style.dim)
 	for key: KeyGlyph in [_previous_key, _next_key]:

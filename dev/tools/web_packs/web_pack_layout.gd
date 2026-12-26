@@ -9,8 +9,9 @@ extends Resource
 @export var prefetch_order: Array[StringName] = []
 ## Gốc phụ thuộc thêm cho gói chung, ngoài scene chính, autoload và mọi script (tự gom)
 @export var core_roots: PackedStringArray = []
-## Thư mục không xét (không xuất ra bản web)
-@export var skip_folders: PackedStringArray = ["res://tests/", "res://.godot/", "res://output/"]
+## Thư mục không xét (không xuất ra bản web). .claude chứa bản sao cũ của dự án: quét vào thì asset của các khu bị kéo
+## nhầm sang gói chung (25/12/2026: core.pck 219,8 MB thay vì 84,9 MB)
+@export var skip_folders: PackedStringArray = ["res://tests/", "res://.godot/", "res://output/", "res://.claude/"]
 @export var core_pack_file: String = "core.pck"
 ## Gói Godot xuất ra (preset Web + Web Extra Pack), tool gom lại rồi chia
 @export var source_packs: PackedStringArray = ["index.pck", "extra.pck"]

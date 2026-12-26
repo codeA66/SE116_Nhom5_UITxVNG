@@ -11,7 +11,7 @@ signal pack_changed(zone: StringName)
 ## DOWNLOADED: trang web đã giữ dữ liệu gói, chưa chép vào game. READY: đã nạp, scene của khu dùng được
 enum State { WAITING, LOADING, DOWNLOADED, READY, FAILED }
 
-## Đối tượng JS do web_shell.html tạo: manifestJson, request(id), mount(id), onProgress/onDownloaded/onError (Godot gán)
+## Đối tượng JS do web_shell.html tạo: manifestJson, earlyId, request(id), mount(id), onProgress/onDownloaded/onError (Godot gán)
 const SHELL_INTERFACE := "foxyPacks"
 const OVERLAY_SCENE: PackedScene = preload("res://autoload/web_pack_loader/download_overlay.tscn")
 
@@ -58,7 +58,16 @@ func _ready() -> void:
 	_bind(&"onProgress", _on_js_progress)
 	_bind(&"onDownloaded", _on_js_downloaded)
 	_bind(&"onError", _on_js_error)
+	# Trang đã tự tải trước một gói trong lúc engine khởi động: nhận tiếp gói đó, không mở thêm gói khác giành mạng
+	_move_to_front(StringName(str(_shell.get(&"earlyId"))))
 	_prefetch_next()
+
+
+## Menu báo hồ sơ sẽ vào khu này: gói của nó được tải ngầm trước các khu khác
+func prioritize(zone_path: String) -> void:
+	var pack := _pack_for(zone_path)
+	if pack:
+		_move_to_front(pack.id)
 
 
 ## Khu này còn gói chưa nạp: SceneManager phải gọi ensure_for trước khi kiểm tra hay tải scene
@@ -112,6 +121,12 @@ func _prefetch_next() -> void:
 		if _packs[id].state == State.WAITING:
 			_request(_packs[id])
 			return
+
+
+func _move_to_front(id: StringName) -> void:
+	if _prefetch.has(id):
+		_prefetch.erase(id)
+		_prefetch.push_front(id)
 
 
 func _bind(property: StringName, method: Callable) -> void:

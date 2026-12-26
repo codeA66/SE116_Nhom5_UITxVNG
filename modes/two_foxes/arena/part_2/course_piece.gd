@@ -4,6 +4,8 @@ extends Node3D
 ## Thêm món mới = kế thừa lớp này, không phải sửa TwoFoxesCourse.
 
 var course: TwoFoxesCourse
+## Chơi online ở máy của người vào phòng: việc của món này do chủ phòng quyết định, máy này chỉ diễn theo
+var is_follower: bool = false
 
 
 ## Màn chơi gọi một lần khi mở

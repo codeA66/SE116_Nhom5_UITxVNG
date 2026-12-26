@@ -21,7 +21,7 @@ var _home_duration: float = 0.0
 
 func _ready() -> void:
 	var face: FontVariation = FontVariation.new()
-	face.base_font = _divider.skin.base_theme.default_font
+	face.base_font = _divider.skin.heading_font()
 	face.spacing_glyph = _divider.skin.title_tracking
 	_title.add_theme_font_override(&"font", face)
 	_title.add_theme_font_size_override(&"font_size", _divider.skin.logo_font_size)

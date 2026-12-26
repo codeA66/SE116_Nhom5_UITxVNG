@@ -233,7 +233,7 @@ func _cache_chest_offsets(rig_root: Node3D, animator: AnimationPlayer) -> void:
 		return
 
 	# Lấy đúng pose Bear_Idle để quy đổi 4 tâm trống từ rig-space -> hệ tọa độ cục bộ của xương Chest_M.
-	var prev_anim: String = animator.current_animation if animator != null else ""
+	var prev_anim: String = String(animator.current_animation) if animator != null else ""
 	if animator != null and animator.has_animation(&"Bear_Idle"):
 		animator.play(&"Bear_Idle", 0.0)
 		animator.seek(0.0, true, true)

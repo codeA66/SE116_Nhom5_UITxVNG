@@ -14,7 +14,7 @@ var _pulse: Tween
 
 func _ready() -> void:
 	var title: Label3D = $Title
-	title.font = THEME.default_font
+	title.font = THEME.get_font(&"font", UiSkin.HEADING)
 	var trigger: Area3D = get_node(^"../Trigger")
 	trigger.body_entered.connect(_on_body_entered)
 
