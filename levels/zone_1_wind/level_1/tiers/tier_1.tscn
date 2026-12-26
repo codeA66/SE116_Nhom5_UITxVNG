@@ -1,5 +1,14 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/balustrade_4m.glb" id="return_rail"]
+[ext_resource type="Material" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/challenge/kit/secret_wall_dark.tres" id="rail_stone"]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/level_1/rooms/combat_trials/trial_room_reveal.gd" id="reveal"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/grille/trial_grille.tscn" id="edge"]
+
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/archery_trial/archery_trial_2.tscn" id="second_archery"]
+[ext_resource type="Script" path="res://objects/wind_puzzle/flag_source/flag_source.gd" id="trial_source"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/archery_trial/room_03a_archery_trial.tscn" id="combat_trial"]
 [ext_resource type="Script" uid="uid://bw2mjpgi3op5x" path="res://levels/_base/zone_root.gd" id="1_5r1qf"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/cung_dien_trong_may.ogg" id="wind_music"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_01_dock.scn" id="7_p8727"]
@@ -69,10 +78,19 @@ size = Vector3(26, 5, 16)
 size = Vector3(23, 6, 23)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tier1"]
-size = Vector3(120, 18, 158)
+size = Vector3(180, 18, 158)
 
 [sub_resource type="BoxShape3D" id="ToTier2Shape"]
 size = Vector3(12, 8, 4.4)
+
+[sub_resource type="BoxShape3D" id="ReturnRailBox"]
+size = Vector3(0.32, 1.12, 3.8)
+
+[sub_resource type="BoxShape3D" id="NorthLipBox"]
+size = Vector3(0.32, 1.12, 1.1)
+
+[sub_resource type="BoxShape3D" id="SouthLipBox"]
+size = Vector3(0.32, 1.12, 1.1)
 
 [node name="WindTier1" type="Node3D"]
 script = ExtResource("1_5r1qf")
@@ -81,6 +99,76 @@ background_music = ExtResource("wind_music")
 [node name="WindEnvironment" parent="." instance=ExtResource("wind_environment")]
 
 [node name="Rooms" type="Node3D" parent="." unique_id=921644482]
+
+[node name="ArcheryTrial" parent="Rooms" instance=ExtResource("combat_trial")]
+position = Vector3(64, 3.6, -38)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Prerequisite" type="Node" parent="Rooms/ArcheryTrial"]
+script = ExtResource("trial_source")
+flag = &"level_1.wind_challenge_cleared"
+
+[node name="ArcheryTrial2" parent="Rooms" instance=ExtResource("second_archery")]
+position = Vector3(103.1, 3.6, -38)
+
+[node name="ChallengeEdge" parent="Rooms" instance=ExtResource("edge")]
+position = Vector3(53.95, 3.68, -38)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="ReturnRail" type="StaticBody3D" parent="Rooms"]
+position = Vector3(51.75, 3.6, -69)
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/ReturnRail"]
+position = Vector3(0, 0.56, 0)
+shape = SubResource("ReturnRailBox")
+
+[node name="Stone" parent="Rooms/ReturnRail" instance=ExtResource("return_rail")]
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(0.95, 1, 0.8)
+
+[node name="balustrade_4m_Static" parent="Rooms/ReturnRail/Stone/balustrade_4m"]
+material_override = ExtResource("rail_stone")
+
+[node name="NorthLip" type="StaticBody3D" parent="Rooms"]
+position = Vector3(51.75, 3.6, -71.45)
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/NorthLip"]
+position = Vector3(0, 0.56, 0)
+shape = SubResource("NorthLipBox")
+
+[node name="Stone" parent="Rooms/NorthLip" instance=ExtResource("return_rail")]
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(0.275, 1, 0.8)
+
+[node name="balustrade_4m_Static" parent="Rooms/NorthLip/Stone/balustrade_4m"]
+material_override = ExtResource("rail_stone")
+
+[node name="SouthLip" type="StaticBody3D" parent="Rooms"]
+position = Vector3(51.75, 3.6, -66.55)
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/SouthLip"]
+position = Vector3(0, 0.56, 0)
+shape = SubResource("SouthLipBox")
+
+[node name="Stone" parent="Rooms/SouthLip" instance=ExtResource("return_rail")]
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(0.275, 1, 0.8)
+
+[node name="balustrade_4m_Static" parent="Rooms/SouthLip/Stone/balustrade_4m"]
+material_override = ExtResource("rail_stone")
+
+[node name="RevealRange" type="Node" parent="Rooms" node_paths=PackedStringArray("room", "edge")]
+script = ExtResource("reveal")
+room = NodePath("../ArcheryTrial")
+edge = NodePath("../ChallengeEdge")
+prerequisite = &"level_1.wind_challenge_cleared"
+completed = &"zone_1_wind.t1.archery_trial"
+
+[node name="RevealSecondRange" type="Node" parent="Rooms" node_paths=PackedStringArray("room")]
+script = ExtResource("reveal")
+room = NodePath("../ArcheryTrial2")
+prerequisite = &"zone_1_wind.t1.archery_trial"
+completed = &"zone_1_wind.t1.archery_trial_2"
 
 [node name="Tier1" type="Node3D" parent="Rooms" unique_id=1378608155]
 
@@ -224,7 +312,7 @@ light_color = Color(0.72, 0.76, 0.95, 1)
 light_energy = 0.4
 
 [node name="Tier1Zone" parent="." unique_id=1958989838 instance=ExtResource("26_t5yoq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, -39)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 3, -39)
 
 [node name="Shape" parent="Tier1Zone" index="0"]
 shape = SubResource("BoxShape3D_tier1")
@@ -322,3 +410,6 @@ multimesh = ExtResource("crb_12_bnmm1")
 [editable path="Tier1Zone"]
 [editable path="Rooms/Tier1/Room08RelicRoom"]
 [editable path="SpawnSeams/ToTier2"]
+[editable path="Rooms/ReturnRail/Stone"]
+[editable path="Rooms/NorthLip/Stone"]
+[editable path="Rooms/SouthLip/Stone"]

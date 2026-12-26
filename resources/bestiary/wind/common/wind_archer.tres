@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BestiaryEntryData" format=3]
+
+[ext_resource type="Script" path="res://resources/bestiary/_base/bestiary_entry_data.gd" id="1_entry"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bestiary/wind_archer.webp" id="bestiary_portrait"]
+
+[resource]
+script = ExtResource("1_entry")
+id = &"wind_archer"
+display_name = "Xạ thủ Phong Linh"
+category = 0
+story = "Họ từng gác các bệ đá quanh cung điện. Gió cuốn mất tên họ, chỉ chừa lại đôi tay còn nhớ cách kéo cung."
+fox_note = "Thấy dây căng thì né."
+model_scene = "res://entities/enemies/palace/wind_archer/wind_archer.tscn"
+portrait = ExtResource("bestiary_portrait")
+portrait_yaw = 0.0

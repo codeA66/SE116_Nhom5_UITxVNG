@@ -32,6 +32,10 @@ size = Vector3(2.02, 0.05, 0.235)
 material = SubResource("Brass")
 size = Vector3(0.045, 0.53, 0.033)
 
+[sub_resource type="BoxMesh" id="HalfDiagonal"]
+material = SubResource("Brass")
+size = Vector3(0.045, 0.24, 0.033)
+
 [sub_resource type="BoxMesh" id="Cap"]
 material = SubResource("Edge")
 size = Vector3(0.21, 0.1, 0.28)
@@ -90,7 +94,7 @@ scale = Vector3(1, 2.32, 1)
 mesh = SubResource("Stile")
 
 [node name="InnerCap" type="MeshInstance3D" parent="."]
-position = Vector3(0.945, 2.51, 0)
+position = Vector3(0.91, 2.51, 0)
 mesh = SubResource("Cap")
 
 [node name="FrontInlayA" type="MeshInstance3D" parent="."]
@@ -99,9 +103,14 @@ rotation_degrees = Vector3(0, 0, 45)
 mesh = SubResource("Diagonal")
 
 [node name="FrontInlayB" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.31, 0.125)
+position = Vector3(-0.10253, 1.20747, 0.125)
 rotation_degrees = Vector3(0, 0, -45)
-mesh = SubResource("Diagonal")
+mesh = SubResource("HalfDiagonal")
+
+[node name="FrontInlayUpper" type="MeshInstance3D" parent="."]
+position = Vector3(0.10253, 1.41253, 0.125)
+rotation_degrees = Vector3(0, 0, -45)
+mesh = SubResource("HalfDiagonal")
 
 [node name="BackInlayA" type="MeshInstance3D" parent="."]
 position = Vector3(0, 1.31, -0.125)
@@ -109,7 +118,12 @@ rotation_degrees = Vector3(0, 0, 45)
 mesh = SubResource("Diagonal")
 
 [node name="BackInlayB" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.31, -0.125)
+position = Vector3(-0.10253, 1.20747, -0.125)
 rotation_degrees = Vector3(0, 0, -45)
-mesh = SubResource("Diagonal")
+mesh = SubResource("HalfDiagonal")
+
+[node name="BackInlayUpper" type="MeshInstance3D" parent="."]
+position = Vector3(0.10253, 1.41253, -0.125)
+rotation_degrees = Vector3(0, 0, -45)
+mesh = SubResource("HalfDiagonal")
 

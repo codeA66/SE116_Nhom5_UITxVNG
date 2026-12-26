@@ -1,0 +1,65 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://entities/enemies/_base/enemy.tscn" id="base"]
+[ext_resource type="Script" path="res://entities/enemies/palace/wind_archer/wind_archer.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/enemies/wind_archer/wind_archer.tres" id="data"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/wind_archer/wind_archer.glb" id="model"]
+[ext_resource type="Script" path="res://entities/enemies/palace/wind_archer/states/archer_shot.gd" id="shot"]
+[ext_resource type="Script" path="res://components/core/object_pool/object_pool.gd" id="pool"]
+[ext_resource type="PackedScene" path="res://objects/combat/projectiles/arrow/arrow.tscn" id="arrow"]
+[ext_resource type="Script" path="res://components/feedback/hit_feedback/hit_feedback_data.gd" id="feedback"]
+[sub_resource type="Resource" id="wind_hit"]
+script = ExtResource("feedback")
+bleeds = false
+spark_color = Color(0.32, 1, 0.78, 1)
+spark_scale = 1.3
+trauma = 0.18
+
+[sub_resource type="QuadMesh" id="streak"]
+size = Vector2(0.24, 1)
+
+[sub_resource type="StandardMaterial3D" id="arrow_rim"]
+shading_mode = 0
+cull_mode = 1
+albedo_color = Color(0.02, 1, 0.65, 1)
+grow = true
+grow_amount = 0.016
+
+[sub_resource type="StandardMaterial3D" id="arrow_ink"]
+next_pass = SubResource("arrow_rim")
+shading_mode = 0
+albedo_color = Color(0.003, 0.115, 0.12, 1)
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.47
+height = 1.96
+
+[node name="WindArcher" instance=ExtResource("base")]
+script = ExtResource("script")
+data = ExtResource("data")
+chase_state = &"ArcherShot"
+attack_state = &"ArcherShot"
+streak = SubResource("streak")
+arrow_material = SubResource("arrow_ink")
+
+[node name="CollisionShape3D" parent="." index="0"]
+position = Vector3(0, 0.98, 0)
+shape = SubResource("body")
+
+[node name="Body" parent="Model/Visual" index="0"]
+visible = false
+[node name="Eye" parent="Model/Visual" index="1"]
+visible = false
+[node name="ArcherSkin" parent="Model/Visual" index="2" instance=ExtResource("model")]
+rotation_degrees = Vector3(0, -79.8, 0)
+scale = Vector3(0.74, 0.74, 0.74)
+[node name="CollisionShape3D" parent="HurtboxComponent" index="0"]
+position = Vector3(0, 0.98, 0)
+shape = SubResource("body")
+[node name="HitFeedbackComponent" parent="."]
+data = SubResource("wind_hit")
+[node name="ArcherShot" type="Node" parent="StateMachine"]
+script = ExtResource("shot")
+[node name="ArrowPool" type="Node" parent="."]
+script = ExtResource("pool")
+scene = ExtResource("arrow")
+initial_size = 0

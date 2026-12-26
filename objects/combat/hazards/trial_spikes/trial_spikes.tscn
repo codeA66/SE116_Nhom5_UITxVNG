@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://objects/combat/hazards/spike_trap.tscn" id="spikes"]
+[ext_resource type="Script" path="res://components/combat/damage_area/damage_area.gd" id="damage"]
+
+[sub_resource type="BoxShape3D" id="PlayerShape"]
+size = Vector3(1.8, 1, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="Warning"]
+albedo_color = Color(0.62, 0.12, 0.045, 1)
+emission_enabled = true
+emission = Color(0.25, 0.03, 0.005, 1)
+
+[node name="TrialSpikes" instance=ExtResource("spikes")]
+collision_mask = 4
+
+[node name="Base" parent="." index="0"]
+material_override = SubResource("Warning")
+
+[node name="PlayerDamage" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("damage")
+damage = 1
+
+[node name="Shape" type="CollisionShape3D" parent="PlayerDamage"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("PlayerShape")

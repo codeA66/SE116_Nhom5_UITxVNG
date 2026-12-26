@@ -1,0 +1,751 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/ruin_stone_dark.tres" id="deep_stone"]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/level_1/rooms/combat_trials/moving_platform.gd" id="motion"]
+
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/grille/trial_grille.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/chest/treasure_chest.tscn" id="chest"]
+[ext_resource type="PackedScene" path="res://objects/combat/training_dummy/wooden_training_dummy.tscn" id="dummy"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/floor_4m.glb" id="floor"]
+[ext_resource type="PackedScene" path="res://objects/core/encounter/encounter.tscn" id="enc"]
+[ext_resource type="PackedScene" path="res://entities/enemies/palace/wind_archer/wind_archer.tscn" id="guard"]
+[ext_resource type="PackedScene" path="res://assets/vfx/enemies/shared/ink_summon/ink_summon.tscn" id="ink"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/level_1/rooms/tier_1/archery_trial/archery_trial.gd" id="trial"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/level_1/rooms/tier_1/archery_trial/rising_pillar.gd" id="lift"]
+
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/balustrade_4m.glb" id="rail"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/lower_arch_foundation_6m.glb" id="arch"]
+[ext_resource type="Material" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/challenge/kit/secret_floor_dark.tres" id="slate"]
+[ext_resource type="Material" path="res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/challenge/kit/secret_wall_dark.tres" id="masonry"]
+
+[ext_resource type="PackedScene" path="res://objects/wind_puzzle/wind_zone/wind_zone.tscn" id="wind"]
+[ext_resource type="Script" path="res://objects/wind_puzzle/wind_zone/wind_data.gd" id="wind_data"]
+
+[sub_resource type="Resource" id="gust"]
+script = ExtResource("wind_data")
+strength = 1.25
+pulse_enabled = true
+on_time = 2.0
+off_time = 3.0
+warning_time = 0.8
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.075, 0.18, 0.21, 1)
+
+[sub_resource type="StandardMaterial3D" id="gold"]
+albedo_color = Color(0.77, 0.56, 0.25, 1)
+
+[sub_resource type="BoxShape3D" id="Box0"]
+size = Vector3(16.5, 3, 8.5)
+
+[sub_resource type="BoxShape3D" id="Box2"]
+size = Vector3(20, 0.32, 12)
+
+[sub_resource type="BoxShape3D" id="Box20"]
+size = Vector3(8, 0.48, 0.32)
+
+[sub_resource type="BoxShape3D" id="Box24"]
+size = Vector3(0.32, 0.89, 3.48)
+
+[sub_resource type="BoxShape3D" id="Box31"]
+size = Vector3(0.32, 0.89, 11.24)
+
+[sub_resource type="BoxShape3D" id="Box34"]
+size = Vector3(20, 0.89, 0.32)
+
+[sub_resource type="BoxShape3D" id="Box43"]
+size = Vector3(3.99, 0.48, 0.32)
+
+[sub_resource type="BoxShape3D" id="Box45"]
+size = Vector3(3.3, 0.32, 3.3)
+
+[sub_resource type="BoxMesh" id="Mesh46"]
+material = SubResource("gold")
+size = Vector3(3.12, 0.2, 3.12)
+
+[sub_resource type="BoxMesh" id="Mesh47"]
+material = SubResource("dark")
+size = Vector3(2.92, 0.6, 2.92)
+
+[sub_resource type="BoxMesh" id="DeepFoot"]
+material = ExtResource("deep_stone")
+size = Vector3(1, 5.68, 1)
+
+[node name="ArcheryTrial2" type="Node3D"]
+script = ExtResource("trial")
+cleared_flag = &"zone_1_wind.t1.archery_trial_2"
+jade_amount = 30
+
+[node name="Crosswind" parent="." instance=ExtResource("wind")]
+process_mode = 4
+visible = false
+collision_layer = 0
+position = Vector3(0, 1.4, 0)
+rotation_degrees = Vector3(0, -90, 0)
+size = Vector3(11.6, 3, 19.5)
+data = SubResource("gust")
+
+[node name="EntranceGate" parent="." instance=ExtResource("gate")]
+position = Vector3(-10, 0.08, 0)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Reward" parent="." instance=ExtResource("chest")]
+position = Vector3(7, 0, 3.8)
+persistent_id = &"zone_1_wind.t1.archery_trial_2.chest"
+
+[node name="EnergyStations" type="Node3D" parent="."]
+
+[node name="Dummy0" parent="EnergyStations" instance=ExtResource("dummy")]
+position = Vector3(-7, 0, 3.55)
+
+[node name="Start" type="Area3D" parent="."]
+position = Vector3(0, 1, 0)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="StartShape" type="CollisionShape3D" parent="Start"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Box0")
+
+[node name="World" type="StaticBody3D" parent="."]
+
+[node name="FloorShape" type="CollisionShape3D" parent="World"]
+position = Vector3(0, -0.16, 0)
+shape = SubResource("Box2")
+
+[node name="Tile3" parent="World" instance=ExtResource("floor")]
+position = Vector3(-8, -0.32, -4)
+
+[node name="Tile4" parent="World" instance=ExtResource("floor")]
+position = Vector3(-8, -0.32, 0)
+
+[node name="Tile5" parent="World" instance=ExtResource("floor")]
+position = Vector3(-8, -0.32, 4)
+
+[node name="Tile6" parent="World" instance=ExtResource("floor")]
+position = Vector3(-4, -0.32, -4)
+
+[node name="Tile7" parent="World" instance=ExtResource("floor")]
+position = Vector3(-4, -0.32, 0)
+
+[node name="Tile8" parent="World" instance=ExtResource("floor")]
+position = Vector3(-4, -0.32, 4)
+
+[node name="Tile9" parent="World" instance=ExtResource("floor")]
+position = Vector3(0, -0.32, -4)
+
+[node name="Tile10" parent="World" instance=ExtResource("floor")]
+position = Vector3(0, -0.32, 0)
+
+[node name="Tile11" parent="World" instance=ExtResource("floor")]
+position = Vector3(0, -0.32, 4)
+
+[node name="Tile12" parent="World" instance=ExtResource("floor")]
+position = Vector3(4, -0.32, -4)
+
+[node name="Tile13" parent="World" instance=ExtResource("floor")]
+position = Vector3(4, -0.32, 0)
+
+[node name="Tile14" parent="World" instance=ExtResource("floor")]
+position = Vector3(4, -0.32, 4)
+
+[node name="Tile15" parent="World" instance=ExtResource("floor")]
+position = Vector3(8, -0.32, -4)
+
+[node name="Tile16" parent="World" instance=ExtResource("floor")]
+position = Vector3(8, -0.32, 0)
+
+[node name="Tile17" parent="World" instance=ExtResource("floor")]
+position = Vector3(8, -0.32, 4)
+
+[node name="Front18Shape" type="CollisionShape3D" parent="World"]
+position = Vector3(-6, 0.24, -5.82)
+shape = SubResource("Box20")
+
+[node name="Left22Shape" type="CollisionShape3D" parent="World"]
+position = Vector3(-9.82, 0.445, -3.9)
+shape = SubResource("Box24")
+
+[node name="Front27Shape" type="CollisionShape3D" parent="World"]
+position = Vector3(6, 0.24, -5.82)
+shape = SubResource("Box20")
+
+[node name="Left28Shape" type="CollisionShape3D" parent="World"]
+position = Vector3(-9.82, 0.445, 3.9)
+shape = SubResource("Box24")
+
+[node name="RightShape" type="CollisionShape3D" parent="World"]
+position = Vector3(9.82, 0.445, 0)
+shape = SubResource("Box31")
+
+[node name="BackShape" type="CollisionShape3D" parent="World"]
+position = Vector3(0, 0.445, 5.82)
+shape = SubResource("Box34")
+
+[node name="FrontRail" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, -5.82)
+
+[node name="Shape" type="CollisionShape3D" parent="FrontRail"]
+position = Vector3(0, 0.24, 0)
+shape = SubResource("Box43")
+
+[node name="Pillars" type="Node3D" parent="."]
+
+[node name="P0" type="Node3D" parent="Pillars"]
+position = Vector3(-5, 0, -12)
+script = ExtResource("lift")
+
+[node name="Body" type="StaticBody3D" parent="Pillars/P0"]
+
+[node name="Shape" type="CollisionShape3D" parent="Pillars/P0/Body"]
+position = Vector3(0, -0.16, 0)
+shape = SubResource("Box45")
+
+[node name="Cap" parent="Pillars/P0" instance=ExtResource("floor")]
+position = Vector3(0, -0.32, 0)
+scale = Vector3(0.825, 1, 0.825)
+
+[node name="Band" type="MeshInstance3D" parent="Pillars/P0"]
+position = Vector3(0, -0.42, 0)
+mesh = SubResource("Mesh46")
+
+[node name="Plinth" type="MeshInstance3D" parent="Pillars/P0"]
+position = Vector3(0, -0.82, 0)
+mesh = SubResource("Mesh47")
+
+[node name="P2" type="Node3D" parent="Pillars"]
+position = Vector3(5, 0, -12)
+script = ExtResource("lift")
+
+[node name="Body" type="StaticBody3D" parent="Pillars/P2"]
+
+[node name="Shape" type="CollisionShape3D" parent="Pillars/P2/Body"]
+position = Vector3(0, -0.16, 0)
+shape = SubResource("Box45")
+
+[node name="Cap" parent="Pillars/P2" instance=ExtResource("floor")]
+position = Vector3(0, -0.32, 0)
+scale = Vector3(0.825, 1, 0.825)
+
+[node name="Band" type="MeshInstance3D" parent="Pillars/P2"]
+position = Vector3(0, -0.42, 0)
+mesh = SubResource("Mesh46")
+
+[node name="Plinth" type="MeshInstance3D" parent="Pillars/P2"]
+position = Vector3(0, -0.82, 0)
+mesh = SubResource("Mesh47")
+
+[node name="P3" type="Node3D" parent="Pillars"]
+position = Vector3(-6.8, 0, -17)
+script = ExtResource("lift")
+motion_sign = -1
+
+[node name="Body" type="StaticBody3D" parent="Pillars/P3"]
+
+[node name="Shape" type="CollisionShape3D" parent="Pillars/P3/Body"]
+position = Vector3(0, -0.16, 0)
+shape = SubResource("Box45")
+
+[node name="Cap" parent="Pillars/P3" instance=ExtResource("floor")]
+position = Vector3(0, -0.32, 0)
+scale = Vector3(0.825, 1, 0.825)
+
+[node name="Band" type="MeshInstance3D" parent="Pillars/P3"]
+position = Vector3(0, -0.42, 0)
+mesh = SubResource("Mesh46")
+
+[node name="Plinth" type="MeshInstance3D" parent="Pillars/P3"]
+position = Vector3(0, -0.82, 0)
+mesh = SubResource("Mesh47")
+
+[node name="P4" type="Node3D" parent="Pillars"]
+position = Vector3(0, 0, -17)
+script = ExtResource("lift")
+motion_sign = -1
+
+[node name="Body" type="StaticBody3D" parent="Pillars/P4"]
+
+[node name="Shape" type="CollisionShape3D" parent="Pillars/P4/Body"]
+position = Vector3(0, -0.16, 0)
+shape = SubResource("Box45")
+
+[node name="Cap" parent="Pillars/P4" instance=ExtResource("floor")]
+position = Vector3(0, -0.32, 0)
+scale = Vector3(0.825, 1, 0.825)
+
+[node name="Band" type="MeshInstance3D" parent="Pillars/P4"]
+position = Vector3(0, -0.42, 0)
+mesh = SubResource("Mesh46")
+
+[node name="Plinth" type="MeshInstance3D" parent="Pillars/P4"]
+position = Vector3(0, -0.82, 0)
+mesh = SubResource("Mesh47")
+
+[node name="P6" type="Node3D" parent="Pillars"]
+position = Vector3(6.8, 0, -17)
+script = ExtResource("lift")
+motion_sign = -1
+
+[node name="Body" type="StaticBody3D" parent="Pillars/P6"]
+
+[node name="Shape" type="CollisionShape3D" parent="Pillars/P6/Body"]
+position = Vector3(0, -0.16, 0)
+shape = SubResource("Box45")
+
+[node name="Cap" parent="Pillars/P6" instance=ExtResource("floor")]
+position = Vector3(0, -0.32, 0)
+scale = Vector3(0.825, 1, 0.825)
+
+[node name="Band" type="MeshInstance3D" parent="Pillars/P6"]
+position = Vector3(0, -0.42, 0)
+mesh = SubResource("Mesh46")
+
+[node name="Plinth" type="MeshInstance3D" parent="Pillars/P6"]
+position = Vector3(0, -0.82, 0)
+mesh = SubResource("Mesh47")
+
+[node name="Waves" type="Node3D" parent="."]
+
+[node name="Wave1" parent="Waves" instance=ExtResource("enc")]
+enemies_visible_before_start = false
+summon_effect = ExtResource("ink")
+spawn_interval = 0.0
+metadata/P0 = true
+metadata/P2 = true
+
+[node name="Trigger" parent="Waves/Wave1" index="0"]
+monitoring = false
+
+[node name="Archer0" parent="Waves/Wave1/Enemies" instance=ExtResource("guard")]
+position = Vector3(-5, 0, -12)
+first_delay = 0
+
+[node name="Archer2" parent="Waves/Wave1/Enemies" instance=ExtResource("guard")]
+position = Vector3(5, 0, -12)
+first_delay = 0.34
+
+[node name="Wave2" parent="Waves" instance=ExtResource("enc")]
+enemies_visible_before_start = false
+summon_effect = ExtResource("ink")
+spawn_interval = 0.0
+metadata/P3 = true
+metadata/P4 = true
+metadata/P6 = true
+
+[node name="Trigger" parent="Waves/Wave2" index="0"]
+monitoring = false
+
+[node name="Archer3" parent="Waves/Wave2/Enemies" instance=ExtResource("guard")]
+position = Vector3(-6.8, 0, -17)
+first_delay = 0
+
+[node name="Archer4" parent="Waves/Wave2/Enemies" instance=ExtResource("guard")]
+position = Vector3(0, 0, -17)
+first_delay = 0.34
+
+[node name="Archer6" parent="Waves/Wave2/Enemies" instance=ExtResource("guard")]
+position = Vector3(6.8, 0, -17)
+first_delay = 0.68
+
+[node name="Wave3" parent="Waves" instance=ExtResource("enc")]
+enemies_visible_before_start = false
+summon_effect = ExtResource("ink")
+spawn_interval = 0.0
+metadata/P0 = true
+metadata/P2 = true
+metadata/P3 = true
+metadata/P6 = true
+
+[node name="Trigger" parent="Waves/Wave3" index="0"]
+monitoring = false
+
+[node name="Archer0" parent="Waves/Wave3/Enemies" instance=ExtResource("guard")]
+position = Vector3(-5, 0, -12)
+first_delay = 0
+
+[node name="Archer2" parent="Waves/Wave3/Enemies" instance=ExtResource("guard")]
+position = Vector3(5, 0, -12)
+first_delay = 0.34
+
+[node name="Archer3" parent="Waves/Wave3/Enemies" instance=ExtResource("guard")]
+position = Vector3(-6.8, 0, -17)
+first_delay = 0.68
+
+[node name="Archer6" parent="Waves/Wave3/Enemies" instance=ExtResource("guard")]
+position = Vector3(6.8, 0, -17)
+first_delay = 1.02
+
+
+
+
+[node name="floor_4m_Static" parent="World/Tile3/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="World/Tile4/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="World/Tile5/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="World/Tile6/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="World/Tile7/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="World/Tile8/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="World/Tile9/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="World/Tile10/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="World/Tile11/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="World/Tile12/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="World/Tile13/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="World/Tile14/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="World/Tile15/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="World/Tile16/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="World/Tile17/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="Front18Part0" parent="World" instance=ExtResource("rail")]
+position = Vector3(-8,0,-5.82)
+scale = Vector3(1,0.4285714285714285,0.7999999999999999)
+
+[node name="balustrade_4m_Static" parent="World/Front18Part0/balustrade_4m"]
+material_override = ExtResource("masonry")
+
+[node name="Front18Part1" parent="World" instance=ExtResource("rail")]
+position = Vector3(-4,0,-5.82)
+scale = Vector3(1,0.4285714285714285,0.7999999999999999)
+
+[node name="balustrade_4m_Static" parent="World/Front18Part1/balustrade_4m"]
+material_override = ExtResource("masonry")
+
+[node name="Left22Part0" parent="World" instance=ExtResource("rail")]
+position = Vector3(-9.82,0,-3.9)
+scale = Vector3(0.87,0.7946428571428571,0.7999999999999999)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="balustrade_4m_Static" parent="World/Left22Part0/balustrade_4m"]
+material_override = ExtResource("masonry")
+
+[node name="Front27Part0" parent="World" instance=ExtResource("rail")]
+position = Vector3(4,0,-5.82)
+scale = Vector3(1,0.4285714285714285,0.7999999999999999)
+
+[node name="balustrade_4m_Static" parent="World/Front27Part0/balustrade_4m"]
+material_override = ExtResource("masonry")
+
+[node name="Front27Part1" parent="World" instance=ExtResource("rail")]
+position = Vector3(8,0,-5.82)
+scale = Vector3(1,0.4285714285714285,0.7999999999999999)
+
+[node name="balustrade_4m_Static" parent="World/Front27Part1/balustrade_4m"]
+material_override = ExtResource("masonry")
+
+[node name="Left28Part0" parent="World" instance=ExtResource("rail")]
+position = Vector3(-9.82,0,3.9)
+scale = Vector3(0.87,0.7946428571428571,0.7999999999999999)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="balustrade_4m_Static" parent="World/Left28Part0/balustrade_4m"]
+material_override = ExtResource("masonry")
+
+[node name="RightPart0" parent="World" instance=ExtResource("rail")]
+position = Vector3(9.82,0,-3.7466666666666666)
+scale = Vector3(0.9366666666666666,0.7946428571428571,0.7999999999999999)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="balustrade_4m_Static" parent="World/RightPart0/balustrade_4m"]
+material_override = ExtResource("masonry")
+
+[node name="RightPart1" parent="World" instance=ExtResource("rail")]
+position = Vector3(9.82,0,0)
+scale = Vector3(0.9366666666666666,0.7946428571428571,0.7999999999999999)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="balustrade_4m_Static" parent="World/RightPart1/balustrade_4m"]
+material_override = ExtResource("masonry")
+
+[node name="RightPart2" parent="World" instance=ExtResource("rail")]
+position = Vector3(9.82,0,3.7466666666666666)
+scale = Vector3(0.9366666666666666,0.7946428571428571,0.7999999999999999)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="balustrade_4m_Static" parent="World/RightPart2/balustrade_4m"]
+material_override = ExtResource("masonry")
+
+[node name="BackPart0" parent="World" instance=ExtResource("rail")]
+position = Vector3(-8,0,5.82)
+scale = Vector3(1,0.7946428571428571,0.7999999999999999)
+
+[node name="balustrade_4m_Static" parent="World/BackPart0/balustrade_4m"]
+material_override = ExtResource("masonry")
+
+[node name="BackPart1" parent="World" instance=ExtResource("rail")]
+position = Vector3(-4,0,5.82)
+scale = Vector3(1,0.7946428571428571,0.7999999999999999)
+
+[node name="balustrade_4m_Static" parent="World/BackPart1/balustrade_4m"]
+material_override = ExtResource("masonry")
+
+[node name="BackPart2" parent="World" instance=ExtResource("rail")]
+position = Vector3(0,0,5.82)
+scale = Vector3(1,0.7946428571428571,0.7999999999999999)
+
+[node name="balustrade_4m_Static" parent="World/BackPart2/balustrade_4m"]
+material_override = ExtResource("masonry")
+
+[node name="BackPart3" parent="World" instance=ExtResource("rail")]
+position = Vector3(4,0,5.82)
+scale = Vector3(1,0.7946428571428571,0.7999999999999999)
+
+[node name="balustrade_4m_Static" parent="World/BackPart3/balustrade_4m"]
+material_override = ExtResource("masonry")
+
+[node name="BackPart4" parent="World" instance=ExtResource("rail")]
+position = Vector3(8,0,5.82)
+scale = Vector3(1,0.7946428571428571,0.7999999999999999)
+
+[node name="balustrade_4m_Static" parent="World/BackPart4/balustrade_4m"]
+material_override = ExtResource("masonry")
+
+[node name="BarrierPart0" parent="FrontRail" instance=ExtResource("rail")]
+position = Vector3(0,0,0)
+scale = Vector3(0.9975,0.4285714285714285,0.7999999999999999)
+
+[node name="balustrade_4m_Static" parent="FrontRail/BarrierPart0/balustrade_4m"]
+material_override = ExtResource("masonry")
+
+[node name="floor_4m_Static" parent="Pillars/P0/Cap/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="Pillars/P2/Cap/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="Pillars/P3/Cap/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="Pillars/P4/Cap/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="floor_4m_Static" parent="Pillars/P6/Cap/floor_4m"]
+material_override = ExtResource("slate")
+
+[node name="ArchN0" parent="World" instance=ExtResource("arch")]
+position = Vector3(-6.666666666666667,-3.92,-5.35)
+scale = Vector3(1.1111111111111112,0.72,1)
+
+[node name="lower_arch_foundation_6m_Static" parent="World/ArchN0/lower_arch_foundation_6m"]
+material_override = ExtResource("masonry")
+
+[node name="ArchS0" parent="World" instance=ExtResource("arch")]
+position = Vector3(-6.666666666666667,-3.92,5.35)
+scale = Vector3(1.1111111111111112,0.72,1)
+
+[node name="lower_arch_foundation_6m_Static" parent="World/ArchS0/lower_arch_foundation_6m"]
+material_override = ExtResource("masonry")
+
+[node name="ArchN1" parent="World" instance=ExtResource("arch")]
+position = Vector3(0,-3.92,-5.35)
+scale = Vector3(1.1111111111111112,0.72,1)
+
+[node name="lower_arch_foundation_6m_Static" parent="World/ArchN1/lower_arch_foundation_6m"]
+material_override = ExtResource("masonry")
+
+[node name="ArchS1" parent="World" instance=ExtResource("arch")]
+position = Vector3(0,-3.92,5.35)
+scale = Vector3(1.1111111111111112,0.72,1)
+
+[node name="lower_arch_foundation_6m_Static" parent="World/ArchS1/lower_arch_foundation_6m"]
+material_override = ExtResource("masonry")
+
+[node name="ArchN2" parent="World" instance=ExtResource("arch")]
+position = Vector3(6.666666666666667,-3.92,-5.35)
+scale = Vector3(1.1111111111111112,0.72,1)
+
+[node name="lower_arch_foundation_6m_Static" parent="World/ArchN2/lower_arch_foundation_6m"]
+material_override = ExtResource("masonry")
+
+[node name="ArchS2" parent="World" instance=ExtResource("arch")]
+position = Vector3(6.666666666666667,-3.92,5.35)
+scale = Vector3(1.1111111111111112,0.72,1)
+
+[node name="lower_arch_foundation_6m_Static" parent="World/ArchS2/lower_arch_foundation_6m"]
+material_override = ExtResource("masonry")
+
+[node name="ArchW" parent="World" instance=ExtResource("arch")]
+position = Vector3(-9.35,-3.92,0)
+scale = Vector3(1.55,0.72,1)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="lower_arch_foundation_6m_Static" parent="World/ArchW/lower_arch_foundation_6m"]
+material_override = ExtResource("masonry")
+
+[node name="ArchE" parent="World" instance=ExtResource("arch")]
+position = Vector3(9.35,-3.92,0)
+scale = Vector3(1.55,0.72,1)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="lower_arch_foundation_6m_Static" parent="World/ArchE/lower_arch_foundation_6m"]
+material_override = ExtResource("masonry")
+
+[node name="Motion" type="Node" parent="Waves/Wave1"]
+script = ExtResource("motion")
+amplitude = 2.5
+period = 4.0
+
+[node name="Motion" type="Node" parent="Waves/Wave2"]
+script = ExtResource("motion")
+amplitude = 2.5
+period = 4.0
+
+[node name="Motion" type="Node" parent="Waves/Wave3"]
+script = ExtResource("motion")
+amplitude = 2.5
+period = 4.0
+
+[node name="Pier1" type="MeshInstance3D" parent="World"]
+position = Vector3(-9.277778, -6.76, -5.35)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier2" type="MeshInstance3D" parent="World"]
+position = Vector3(-4.055556, -6.76, -5.35)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier3" type="MeshInstance3D" parent="World"]
+position = Vector3(-9.277778, -6.76, 5.35)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier4" type="MeshInstance3D" parent="World"]
+position = Vector3(-4.055556, -6.76, 5.35)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier5" type="MeshInstance3D" parent="World"]
+position = Vector3(-2.611111, -6.76, -5.35)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier6" type="MeshInstance3D" parent="World"]
+position = Vector3(2.611111, -6.76, -5.35)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier7" type="MeshInstance3D" parent="World"]
+position = Vector3(-2.611111, -6.76, 5.35)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier8" type="MeshInstance3D" parent="World"]
+position = Vector3(2.611111, -6.76, 5.35)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier9" type="MeshInstance3D" parent="World"]
+position = Vector3(4.055556, -6.76, -5.35)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier10" type="MeshInstance3D" parent="World"]
+position = Vector3(9.277778, -6.76, -5.35)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier11" type="MeshInstance3D" parent="World"]
+position = Vector3(4.055556, -6.76, 5.35)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier12" type="MeshInstance3D" parent="World"]
+position = Vector3(9.277778, -6.76, 5.35)
+scale = Vector3(1.1, 1, 0.76)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier13" type="MeshInstance3D" parent="World"]
+position = Vector3(-9.35, -6.76, -3.6425)
+scale = Vector3(0.76, 1, 1.1)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier14" type="MeshInstance3D" parent="World"]
+position = Vector3(-9.35, -6.76, 3.6425)
+scale = Vector3(0.76, 1, 1.1)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier15" type="MeshInstance3D" parent="World"]
+position = Vector3(9.35, -6.76, -3.6425)
+scale = Vector3(0.76, 1, 1.1)
+mesh = SubResource("DeepFoot")
+
+[node name="Pier16" type="MeshInstance3D" parent="World"]
+position = Vector3(9.35, -6.76, 3.6425)
+scale = Vector3(0.76, 1, 1.1)
+mesh = SubResource("DeepFoot")
+
+[editable path="Waves/Wave1"]
+[editable path="Waves/Wave2"]
+[editable path="Waves/Wave3"]
+[editable path="World/Tile3"]
+[editable path="World/Tile4"]
+[editable path="World/Tile5"]
+[editable path="World/Tile6"]
+[editable path="World/Tile7"]
+[editable path="World/Tile8"]
+[editable path="World/Tile9"]
+[editable path="World/Tile10"]
+[editable path="World/Tile11"]
+[editable path="World/Tile12"]
+[editable path="World/Tile13"]
+[editable path="World/Tile14"]
+[editable path="World/Tile15"]
+[editable path="World/Tile16"]
+[editable path="World/Tile17"]
+[editable path="World/Front18Part0"]
+[editable path="World/Front18Part1"]
+[editable path="World/Left22Part0"]
+[editable path="World/Front27Part0"]
+[editable path="World/Front27Part1"]
+[editable path="World/Left28Part0"]
+[editable path="World/RightPart0"]
+[editable path="World/RightPart1"]
+[editable path="World/RightPart2"]
+[editable path="World/BackPart0"]
+[editable path="World/BackPart1"]
+[editable path="World/BackPart2"]
+[editable path="World/BackPart3"]
+[editable path="World/BackPart4"]
+[editable path="FrontRail/BarrierPart0"]
+[editable path="Pillars/P0/Cap"]
+[editable path="Pillars/P2/Cap"]
+[editable path="Pillars/P3/Cap"]
+[editable path="Pillars/P4/Cap"]
+[editable path="Pillars/P6/Cap"]
+[editable path="World/ArchN0"]
+[editable path="World/ArchS0"]
+[editable path="World/ArchN1"]
+[editable path="World/ArchS1"]
+[editable path="World/ArchN2"]
+[editable path="World/ArchS2"]
+[editable path="World/ArchW"]
+[editable path="World/ArchE"]

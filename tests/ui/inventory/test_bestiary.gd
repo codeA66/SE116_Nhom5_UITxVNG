@@ -4,7 +4,7 @@ extends Node
 ## Chạy có cửa sổ, APPDATA riêng; không ghi save thật. Kết quả: PASS / FAIL từng dòng, cuối "RESULT fails=N".
 ##
 ## ===== USE CASE =====
-## UC1 Danh mục có đủ 18 con của khu Gió và khu Lửa (chưa có khu Băng); id không trùng; con nào cũng có truyện,
+## UC1 Danh mục có đủ 19 con của khu Gió và khu Lửa (chưa có khu Băng); id không trùng; con nào cũng có truyện,
 ##     ghi chép của Cáo và bản tiếng Anh. Mỗi file dữ liệu quái trong game trỏ đúng id trong danh mục.
 ## UC2 Hạ một con quái thật (máu về 0): số lần hạ của con đó tăng 1.
 ## UC3 Một con phát died hai lần (boss nhiều phase, đường chết phụ) vẫn chỉ tính 1.
@@ -18,8 +18,8 @@ extends Node
 ## UC10 Cực đoan: khu có 40 con, tên và truyện rất dài -> không lỗi, đủ ô, ô không đè lên bảng chi tiết.
 ##
 ## ===== TEST CASE =====
-## TC1 (UC1) BESTIARY có 2 khu, 18 con, id không trùng, story / fox_note khác rỗng; en.po có msgid cho tên, truyện,
-##     ghi chép. 18 file EnemyData có bestiary_id nằm trong danh mục.
+## TC1 (UC1) BESTIARY có 2 khu, 19 con, id không trùng, story / fox_note khác rỗng; en.po có msgid cho tên, truyện,
+##     ghi chép. 19 file EnemyData có bestiary_id nằm trong danh mục.
 ## TC2 (UC2) Tạo enemy_1.tscn, gây sát thương đủ chết -> get_kill_count(&"enemy_1") == 1.
 ## TC3 (UC3) Phát died thêm lần nữa trên chính con đó -> vẫn 1.
 ## TC4 (UC4) Lần hạ đầu: bestiary_entry_discovered phát 1 lần, notice_announced phát 1 lần với tiêu đề của danh mục
@@ -28,7 +28,7 @@ extends Node
 ## TC6 (UC6) to_dict / from_dict giữ {enemy_1: 3, bear: 1} và seen; dict version 8 không có khóa -> rỗng.
 ##     SAVE_VERSION >= 9.
 ## TC7 (UC7) Tên các trang Tab = [Bùa, Quái, Nguyên tố, Vũ khí]; không có node ItemsPage.
-## TC8 (UC8) Tiến trình trống: dòng trống hiện, 0 ô. Hạ enemy_1: 9 ô (khu Gió), 1 ô mở; khu Lửa ẩn.
+## TC8 (UC8) Tiến trình trống: dòng trống hiện, 0 ô. Hạ enemy_1: 10 ô (khu Gió), 1 ô mở; khu Lửa ẩn.
 ##     Chi tiết enemy_1: tên đúng, có "TRUYỆN", "GHI CHÉP CỦA CÁO", số lần hạ. Ô khóa: tiêu đề "???", không lộ truyện.
 ## TC9 (UC9) Hạ xong chưa mở sổ: enemy_1 chưa xem (chấm mới); chọn ô -> is_new false, GameState.is_bestiary_seen(&"enemy_1").
 ## TC10 (UC10) Khu thử 40 con tên dài, đã hạ hết: 40 ô; ô cuối nằm bên trái bảng chi tiết.
@@ -40,6 +40,7 @@ const PO := "res://resources/localization/en.po"
 const DATA_FILES: PackedStringArray = [
 	"res://resources/enemies/enemy_1/enemy_1.tres",
 	"res://resources/enemies/wisp_caster/wisp_caster.tres",
+	"res://resources/enemies/wind_archer/wind_archer.tres",
 	"res://entities/enemies/wildlife/monkey_grunt/monkey_grunt_data.tres",
 	"res://entities/enemies/wildlife/variants/banana_bomber/config/banana_bomber_data.tres",
 	"res://resources/enemies/roof_banana_grunt/roof_banana_grunt.tres",
@@ -128,7 +129,7 @@ func _tc1_catalog() -> void:
 			for text: String in [entry.display_name, entry.story, entry.fox_note]:
 				if not po.contains("msgid \"%s\"" % text.replace("\\", "\\\\").replace("\"", "\\\"")):
 					missing_po.append(text.left(30))
-	_check(total == 18 and ids.size() == 18, "TC1 18 con, id không trùng (%d / %d)" % [total, ids.size()])
+	_check(total == 19 and ids.size() == 19, "TC1 19 con, id không trùng (%d / %d)" % [total, ids.size()])
 	_check(missing_po.is_empty(), "TC1 en.po có đủ bản dịch (thiếu: %s)" % " | ".join(missing_po))
 	var bad := PackedStringArray()
 	for path: String in DATA_FILES:
@@ -136,7 +137,7 @@ func _tc1_catalog() -> void:
 		var id: StringName = data.get(&"bestiary_id") if data else &""
 		if data == null or not ids.has(id):
 			bad.append(path.get_file())
-	_check(bad.is_empty(), "TC1 18 file dữ liệu quái trỏ đúng id (sai: %s)" % ", ".join(bad))
+	_check(bad.is_empty(), "TC1 19 file dữ liệu quái trỏ đúng id (sai: %s)" % ", ".join(bad))
 
 
 func _spawn_enemy_1() -> Enemy:
@@ -216,7 +217,7 @@ func _tc8_page_after_kill() -> void:
 		return
 	var tiles := _visible_tiles(page)
 	var unlocked := tiles.filter(func(t: Control) -> bool: return t.get(&"kills") > 0)
-	_check(tiles.size() == 9, "TC8 hạ 1 con Gió: hiện 9 ô khu Gió, khu Lửa ẩn (%d)" % tiles.size())
+	_check(tiles.size() == 10, "TC8 hạ 1 con Gió: hiện 10 ô khu Gió, khu Lửa ẩn (%d)" % tiles.size())
 	_check(unlocked.size() == 1, "TC8 đúng 1 ô đã mở (%d)" % unlocked.size())
 	if unlocked.is_empty() or tiles.size() < 2:
 		await _close()

@@ -1,0 +1,596 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/combat_trials/combat_trial.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://objects/core/encounter/encounter.tscn" id="enc"]
+[ext_resource type="PackedScene" path="res://objects/combat/training_dummy/wooden_training_dummy.tscn" id="dummy"]
+[ext_resource type="PackedScene" path="res://objects/combat/hazards/trial_spikes/trial_spikes.tscn" id="spikes"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/variants/roof_banana_grunt/roof_banana_grunt.tscn" id="roof"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wildlife/monkey_grunt/monkey_grunt.tscn" id="monkey"]
+[ext_resource type="PackedScene" path="res://entities/enemies/palace/enemy_1/enemy_1.tscn" id="sickle"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/pillar_octagonal_4m.glb" id="pillar"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/standing_lantern.glb" id="lamp"]
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.30, 0.36, 0.28, 1)
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.115, 0.16, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="gold"]
+albedo_color = Color(0.83, 0.56, 0.19, 1)
+
+[sub_resource type="StandardMaterial3D" id="teal"]
+albedo_color = Color(0.09, 0.38, 0.4, 1)
+
+[sub_resource type="StandardMaterial3D" id="rim"]
+albedo_color = Color(0.49, 0.59, 0.57, 1)
+
+[sub_resource type="StandardMaterial3D" id="jade"]
+albedo_color = Color(0.12, 0.9, 0.8, 1)
+emission_enabled = true
+emission = Color(0.08, 0.62, 0.48, 1)
+
+[sub_resource type="BoxMesh" id="Mesh0"]
+material = SubResource("dark")
+size = Vector3(20, 1.94, 15)
+
+[sub_resource type="BoxShape3D" id="Shape1"]
+size = Vector3(20, 0.3, 15)
+
+[sub_resource type="BoxMesh" id="Mesh2"]
+material = SubResource("stone")
+size = Vector3(1.98, 0.17, 1.855)
+
+[sub_resource type="BoxMesh" id="Mesh3"]
+material = SubResource("gold")
+size = Vector3(18.1, 0.048, 0.095)
+
+[sub_resource type="BoxMesh" id="Mesh4"]
+material = SubResource("gold")
+size = Vector3(0.095, 0.048, 13)
+
+[sub_resource type="BoxMesh" id="Mesh5"]
+material = SubResource("teal")
+size = Vector3(2.79, 0.05, 0.15)
+
+[sub_resource type="BoxMesh" id="Mesh6"]
+material = SubResource("gold")
+size = Vector3(1, 0.054, 1)
+
+[sub_resource type="BoxMesh" id="Mesh7"]
+material = SubResource("jade")
+size = Vector3(0.57, 0.052, 0.57)
+
+[sub_resource type="BoxMesh" id="Mesh8"]
+material = SubResource("dark")
+size = Vector3(0.34, 0.94, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape8"]
+size = Vector3(0.34, 0.94, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh9"]
+material = SubResource("rim")
+size = Vector3(0.39, 0.14, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh10"]
+material = SubResource("dark")
+size = Vector3(0.34, 0.94, 9.6)
+
+[sub_resource type="BoxShape3D" id="Shape10"]
+size = Vector3(0.34, 0.94, 9.6)
+
+[sub_resource type="BoxMesh" id="Mesh11"]
+material = SubResource("rim")
+size = Vector3(0.39, 0.14, 9.6)
+
+[sub_resource type="BoxMesh" id="Mesh12"]
+material = SubResource("teal")
+size = Vector3(0.43, 0.32, 0.43)
+
+[sub_resource type="BoxMesh" id="Mesh13"]
+material = SubResource("gold")
+size = Vector3(0.47, 0.1, 0.47)
+
+[sub_resource type="BoxMesh" id="Mesh14"]
+material = SubResource("dark")
+size = Vector3(20, 0.94, 0.34)
+
+[sub_resource type="BoxShape3D" id="Shape14"]
+size = Vector3(20, 0.94, 0.34)
+
+[sub_resource type="BoxMesh" id="Mesh15"]
+material = SubResource("rim")
+size = Vector3(20, 0.14, 0.39)
+
+[sub_resource type="BoxMesh" id="Mesh16"]
+material = SubResource("dark")
+size = Vector3(0.34, 0.94, 14.2)
+
+[sub_resource type="BoxShape3D" id="Shape16"]
+size = Vector3(0.34, 0.94, 14.2)
+
+[sub_resource type="BoxMesh" id="Mesh17"]
+material = SubResource("rim")
+size = Vector3(0.39, 0.14, 14.2)
+
+[sub_resource type="BoxMesh" id="Mesh18"]
+material = SubResource("stone")
+size = Vector3(2, 0.5, 3.88)
+
+[sub_resource type="BoxShape3D" id="Shape18"]
+size = Vector3(2, 0.5, 3.88)
+
+[sub_resource type="BoxMesh" id="Mesh19"]
+material = SubResource("dark")
+size = Vector3(1.28, 0.94, 0.34)
+
+[sub_resource type="BoxShape3D" id="Shape19"]
+size = Vector3(1.28, 0.94, 0.34)
+
+[sub_resource type="BoxMesh" id="Mesh20"]
+material = SubResource("rim")
+size = Vector3(1.28, 0.14, 0.39)
+
+[sub_resource type="BoxMesh" id="Mesh21"]
+material = SubResource("teal")
+size = Vector3(19.2, 0.58, 0.36)
+
+[sub_resource type="BoxShape3D" id="Shape21"]
+size = Vector3(19.2, 0.58, 0.36)
+
+[sub_resource type="BoxMesh" id="Mesh22"]
+material = SubResource("gold")
+size = Vector3(19.2, 0.07, 0.36)
+
+[sub_resource type="BoxShape3D" id="Shape23"]
+size = Vector3(1.4, 2.88, 1.4)
+
+[sub_resource type="BoxMesh" id="Mesh24"]
+material = SubResource("jade")
+size = Vector3(0.32, 0.32, 0.32)
+
+[sub_resource type="MultiMesh" id="Paving"]
+transform_format = 1
+instance_count = 80
+mesh = SubResource("Mesh2")
+buffer = PackedFloat32Array(1, 0, 0, -9, 0, 1, 0, -0.085, 0, 0, 1, -6.5625, 1, 0, 0, -9, 0, 1, 0, -0.085, 0, 0, 1, -4.6875, 1, 0, 0, -9, 0, 1, 0, -0.085, 0, 0, 1, -2.8125, 1, 0, 0, -9, 0, 1, 0, -0.085, 0, 0, 1, -0.9375, 1, 0, 0, -9, 0, 1, 0, -0.085, 0, 0, 1, 0.9375, 1, 0, 0, -9, 0, 1, 0, -0.085, 0, 0, 1, 2.8125, 1, 0, 0, -9, 0, 1, 0, -0.085, 0, 0, 1, 4.6875, 1, 0, 0, -9, 0, 1, 0, -0.085, 0, 0, 1, 6.5625, 1, 0, 0, -7, 0, 1, 0, -0.085, 0, 0, 1, -6.5625, 1, 0, 0, -7, 0, 1, 0, -0.085, 0, 0, 1, -4.6875, 1, 0, 0, -7, 0, 1, 0, -0.085, 0, 0, 1, -2.8125, 1, 0, 0, -7, 0, 1, 0, -0.085, 0, 0, 1, -0.9375, 1, 0, 0, -7, 0, 1, 0, -0.085, 0, 0, 1, 0.9375, 1, 0, 0, -7, 0, 1, 0, -0.085, 0, 0, 1, 2.8125, 1, 0, 0, -7, 0, 1, 0, -0.085, 0, 0, 1, 4.6875, 1, 0, 0, -7, 0, 1, 0, -0.085, 0, 0, 1, 6.5625, 1, 0, 0, -5, 0, 1, 0, -0.085, 0, 0, 1, -6.5625, 1, 0, 0, -5, 0, 1, 0, -0.085, 0, 0, 1, -4.6875, 1, 0, 0, -5, 0, 1, 0, -0.085, 0, 0, 1, -2.8125, 1, 0, 0, -5, 0, 1, 0, -0.085, 0, 0, 1, -0.9375, 1, 0, 0, -5, 0, 1, 0, -0.085, 0, 0, 1, 0.9375, 1, 0, 0, -5, 0, 1, 0, -0.085, 0, 0, 1, 2.8125, 1, 0, 0, -5, 0, 1, 0, -0.085, 0, 0, 1, 4.6875, 1, 0, 0, -5, 0, 1, 0, -0.085, 0, 0, 1, 6.5625, 1, 0, 0, -3, 0, 1, 0, -0.085, 0, 0, 1, -6.5625, 1, 0, 0, -3, 0, 1, 0, -0.085, 0, 0, 1, -4.6875, 1, 0, 0, -3, 0, 1, 0, -0.085, 0, 0, 1, -2.8125, 1, 0, 0, -3, 0, 1, 0, -0.085, 0, 0, 1, -0.9375, 1, 0, 0, -3, 0, 1, 0, -0.085, 0, 0, 1, 0.9375, 1, 0, 0, -3, 0, 1, 0, -0.085, 0, 0, 1, 2.8125, 1, 0, 0, -3, 0, 1, 0, -0.085, 0, 0, 1, 4.6875, 1, 0, 0, -3, 0, 1, 0, -0.085, 0, 0, 1, 6.5625, 1, 0, 0, -1, 0, 1, 0, -0.085, 0, 0, 1, -6.5625, 1, 0, 0, -1, 0, 1, 0, -0.085, 0, 0, 1, -4.6875, 1, 0, 0, -1, 0, 1, 0, -0.085, 0, 0, 1, -2.8125, 1, 0, 0, -1, 0, 1, 0, -0.085, 0, 0, 1, -0.9375, 1, 0, 0, -1, 0, 1, 0, -0.085, 0, 0, 1, 0.9375, 1, 0, 0, -1, 0, 1, 0, -0.085, 0, 0, 1, 2.8125, 1, 0, 0, -1, 0, 1, 0, -0.085, 0, 0, 1, 4.6875, 1, 0, 0, -1, 0, 1, 0, -0.085, 0, 0, 1, 6.5625, 1, 0, 0, 1, 0, 1, 0, -0.085, 0, 0, 1, -6.5625, 1, 0, 0, 1, 0, 1, 0, -0.085, 0, 0, 1, -4.6875, 1, 0, 0, 1, 0, 1, 0, -0.085, 0, 0, 1, -2.8125, 1, 0, 0, 1, 0, 1, 0, -0.085, 0, 0, 1, -0.9375, 1, 0, 0, 1, 0, 1, 0, -0.085, 0, 0, 1, 0.9375, 1, 0, 0, 1, 0, 1, 0, -0.085, 0, 0, 1, 2.8125, 1, 0, 0, 1, 0, 1, 0, -0.085, 0, 0, 1, 4.6875, 1, 0, 0, 1, 0, 1, 0, -0.085, 0, 0, 1, 6.5625, 1, 0, 0, 3, 0, 1, 0, -0.085, 0, 0, 1, -6.5625, 1, 0, 0, 3, 0, 1, 0, -0.085, 0, 0, 1, -4.6875, 1, 0, 0, 3, 0, 1, 0, -0.085, 0, 0, 1, -2.8125, 1, 0, 0, 3, 0, 1, 0, -0.085, 0, 0, 1, -0.9375, 1, 0, 0, 3, 0, 1, 0, -0.085, 0, 0, 1, 0.9375, 1, 0, 0, 3, 0, 1, 0, -0.085, 0, 0, 1, 2.8125, 1, 0, 0, 3, 0, 1, 0, -0.085, 0, 0, 1, 4.6875, 1, 0, 0, 3, 0, 1, 0, -0.085, 0, 0, 1, 6.5625, 1, 0, 0, 5, 0, 1, 0, -0.085, 0, 0, 1, -6.5625, 1, 0, 0, 5, 0, 1, 0, -0.085, 0, 0, 1, -4.6875, 1, 0, 0, 5, 0, 1, 0, -0.085, 0, 0, 1, -2.8125, 1, 0, 0, 5, 0, 1, 0, -0.085, 0, 0, 1, -0.9375, 1, 0, 0, 5, 0, 1, 0, -0.085, 0, 0, 1, 0.9375, 1, 0, 0, 5, 0, 1, 0, -0.085, 0, 0, 1, 2.8125, 1, 0, 0, 5, 0, 1, 0, -0.085, 0, 0, 1, 4.6875, 1, 0, 0, 5, 0, 1, 0, -0.085, 0, 0, 1, 6.5625, 1, 0, 0, 7, 0, 1, 0, -0.085, 0, 0, 1, -6.5625, 1, 0, 0, 7, 0, 1, 0, -0.085, 0, 0, 1, -4.6875, 1, 0, 0, 7, 0, 1, 0, -0.085, 0, 0, 1, -2.8125, 1, 0, 0, 7, 0, 1, 0, -0.085, 0, 0, 1, -0.9375, 1, 0, 0, 7, 0, 1, 0, -0.085, 0, 0, 1, 0.9375, 1, 0, 0, 7, 0, 1, 0, -0.085, 0, 0, 1, 2.8125, 1, 0, 0, 7, 0, 1, 0, -0.085, 0, 0, 1, 4.6875, 1, 0, 0, 7, 0, 1, 0, -0.085, 0, 0, 1, 6.5625, 1, 0, 0, 9, 0, 1, 0, -0.085, 0, 0, 1, -6.5625, 1, 0, 0, 9, 0, 1, 0, -0.085, 0, 0, 1, -4.6875, 1, 0, 0, 9, 0, 1, 0, -0.085, 0, 0, 1, -2.8125, 1, 0, 0, 9, 0, 1, 0, -0.085, 0, 0, 1, -0.9375, 1, 0, 0, 9, 0, 1, 0, -0.085, 0, 0, 1, 0.9375, 1, 0, 0, 9, 0, 1, 0, -0.085, 0, 0, 1, 2.8125, 1, 0, 0, 9, 0, 1, 0, -0.085, 0, 0, 1, 4.6875, 1, 0, 0, 9, 0, 1, 0, -0.085, 0, 0, 1, 6.5625)
+
+[node name="SiegeTrial" instance=ExtResource("base")]
+jade_amount = 40
+
+[node name="EntranceGate" parent="." index="0"]
+position = Vector3(-10, 0.08, 4.5)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Reward" parent="." index="1"]
+position = Vector3(0, 0, 5.6)
+persistent_id = &"zone_1_wind.t2.siege_trial.chest"
+
+[node name="World" type="StaticBody3D" parent="."]
+
+[node name="Foundation1" type="MeshInstance3D" parent="World"]
+position = Vector3(0, -1.14, 0)
+mesh = SubResource("Mesh0")
+
+[node name="Floor2Body" type="CollisionShape3D" parent="World"]
+position = Vector3(0, -0.15, 0)
+shape = SubResource("Shape1")
+
+[node name="Paving" type="MultiMeshInstance3D" parent="World"]
+cast_shadow = 0
+multimesh = SubResource("Paving")
+
+[node name="Inlay83" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 0.058, -6.55)
+mesh = SubResource("Mesh3")
+cast_shadow = 0
+
+[node name="Inlay84" type="MeshInstance3D" parent="World"]
+position = Vector3(-9.05, 0.058, 0)
+mesh = SubResource("Mesh4")
+cast_shadow = 0
+
+[node name="Inlay85" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 0.058, 6.55)
+mesh = SubResource("Mesh3")
+cast_shadow = 0
+
+[node name="Inlay86" type="MeshInstance3D" parent="World"]
+position = Vector3(9.05, 0.058, 0)
+mesh = SubResource("Mesh4")
+cast_shadow = 0
+
+[node name="Crest87" type="MeshInstance3D" parent="World"]
+position = Vector3(-1.06, 0.054, -1.06)
+rotation_degrees = Vector3(0, 45, 0)
+mesh = SubResource("Mesh5")
+cast_shadow = 0
+
+[node name="Crest88" type="MeshInstance3D" parent="World"]
+position = Vector3(1.06, 0.054, 1.06)
+rotation_degrees = Vector3(0, 45, 0)
+mesh = SubResource("Mesh5")
+cast_shadow = 0
+
+[node name="Crest89" type="MeshInstance3D" parent="World"]
+position = Vector3(-1.06, 0.054, 1.06)
+rotation_degrees = Vector3(0, -45, 0)
+mesh = SubResource("Mesh5")
+cast_shadow = 0
+
+[node name="Crest90" type="MeshInstance3D" parent="World"]
+position = Vector3(1.06, 0.054, -1.06)
+rotation_degrees = Vector3(0, -45, 0)
+mesh = SubResource("Mesh5")
+cast_shadow = 0
+
+[node name="Seal91" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 0.027, 0)
+rotation_degrees = Vector3(0, 45, 0)
+mesh = SubResource("Mesh6")
+cast_shadow = 0
+
+[node name="Jewel92" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 0.08, 0)
+rotation_degrees = Vector3(0, 45, 0)
+mesh = SubResource("Mesh7")
+cast_shadow = 0
+
+[node name="Parapet93" type="MeshInstance3D" parent="World"]
+position = Vector3(-9.8, 0.47, 6.8)
+mesh = SubResource("Mesh8")
+
+[node name="Parapet93Body" type="CollisionShape3D" parent="World"]
+position = Vector3(-9.8, 0.47, 6.8)
+shape = SubResource("Shape8")
+
+[node name="Coping94" type="MeshInstance3D" parent="World"]
+position = Vector3(-9.8, 1.01, 6.8)
+mesh = SubResource("Mesh9")
+cast_shadow = 0
+
+[node name="Parapet95" type="MeshInstance3D" parent="World"]
+position = Vector3(-9.8, 0.47, -2.3)
+mesh = SubResource("Mesh10")
+
+[node name="Parapet95Body" type="CollisionShape3D" parent="World"]
+position = Vector3(-9.8, 0.47, -2.3)
+shape = SubResource("Shape10")
+
+[node name="Coping96" type="MeshInstance3D" parent="World"]
+position = Vector3(-9.8, 1.01, -2.3)
+mesh = SubResource("Mesh11")
+cast_shadow = 0
+
+[node name="Post97" type="MeshInstance3D" parent="World"]
+position = Vector3(-9.8, 1.24, 0.9)
+mesh = SubResource("Mesh12")
+
+[node name="Finial98" type="MeshInstance3D" parent="World"]
+position = Vector3(-9.8, 1.45, 0.9)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Post99" type="MeshInstance3D" parent="World"]
+position = Vector3(-9.8, 1.24, -2.3)
+mesh = SubResource("Mesh12")
+
+[node name="Finial100" type="MeshInstance3D" parent="World"]
+position = Vector3(-9.8, 1.45, -2.3)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Post101" type="MeshInstance3D" parent="World"]
+position = Vector3(-9.8, 1.24, -5.5)
+mesh = SubResource("Mesh12")
+
+[node name="Finial102" type="MeshInstance3D" parent="World"]
+position = Vector3(-9.8, 1.45, -5.5)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Parapet103" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 0.47, -7.3)
+mesh = SubResource("Mesh14")
+
+[node name="Parapet103Body" type="CollisionShape3D" parent="World"]
+position = Vector3(0, 0.47, -7.3)
+shape = SubResource("Shape14")
+
+[node name="Coping104" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 1.01, -7.3)
+mesh = SubResource("Mesh15")
+cast_shadow = 0
+
+[node name="Post105" type="MeshInstance3D" parent="World"]
+position = Vector3(-8.3333, 1.24, -7.3)
+mesh = SubResource("Mesh12")
+
+[node name="Finial106" type="MeshInstance3D" parent="World"]
+position = Vector3(-8.3333, 1.45, -7.3)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Post107" type="MeshInstance3D" parent="World"]
+position = Vector3(-5, 1.24, -7.3)
+mesh = SubResource("Mesh12")
+
+[node name="Finial108" type="MeshInstance3D" parent="World"]
+position = Vector3(-5, 1.45, -7.3)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Post109" type="MeshInstance3D" parent="World"]
+position = Vector3(-1.6667, 1.24, -7.3)
+mesh = SubResource("Mesh12")
+
+[node name="Finial110" type="MeshInstance3D" parent="World"]
+position = Vector3(-1.6667, 1.45, -7.3)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Post111" type="MeshInstance3D" parent="World"]
+position = Vector3(1.6667, 1.24, -7.3)
+mesh = SubResource("Mesh12")
+
+[node name="Finial112" type="MeshInstance3D" parent="World"]
+position = Vector3(1.6667, 1.45, -7.3)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Post113" type="MeshInstance3D" parent="World"]
+position = Vector3(5, 1.24, -7.3)
+mesh = SubResource("Mesh12")
+
+[node name="Finial114" type="MeshInstance3D" parent="World"]
+position = Vector3(5, 1.45, -7.3)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Post115" type="MeshInstance3D" parent="World"]
+position = Vector3(8.3333, 1.24, -7.3)
+mesh = SubResource("Mesh12")
+
+[node name="Finial116" type="MeshInstance3D" parent="World"]
+position = Vector3(8.3333, 1.45, -7.3)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Parapet117" type="MeshInstance3D" parent="World"]
+position = Vector3(9.8, 0.47, 0)
+mesh = SubResource("Mesh16")
+
+[node name="Parapet117Body" type="CollisionShape3D" parent="World"]
+position = Vector3(9.8, 0.47, 0)
+shape = SubResource("Shape16")
+
+[node name="Coping118" type="MeshInstance3D" parent="World"]
+position = Vector3(9.8, 1.01, 0)
+mesh = SubResource("Mesh17")
+cast_shadow = 0
+
+[node name="Post119" type="MeshInstance3D" parent="World"]
+position = Vector3(9.8, 1.24, -5.325)
+mesh = SubResource("Mesh12")
+
+[node name="Finial120" type="MeshInstance3D" parent="World"]
+position = Vector3(9.8, 1.45, -5.325)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Post121" type="MeshInstance3D" parent="World"]
+position = Vector3(9.8, 1.24, -1.775)
+mesh = SubResource("Mesh12")
+
+[node name="Finial122" type="MeshInstance3D" parent="World"]
+position = Vector3(9.8, 1.45, -1.775)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Post123" type="MeshInstance3D" parent="World"]
+position = Vector3(9.8, 1.24, 1.775)
+mesh = SubResource("Mesh12")
+
+[node name="Finial124" type="MeshInstance3D" parent="World"]
+position = Vector3(9.8, 1.45, 1.775)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Post125" type="MeshInstance3D" parent="World"]
+position = Vector3(9.8, 1.24, 5.325)
+mesh = SubResource("Mesh12")
+
+[node name="Finial126" type="MeshInstance3D" parent="World"]
+position = Vector3(9.8, 1.45, 5.325)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Parapet127" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 0.47, 7.3)
+mesh = SubResource("Mesh14")
+
+[node name="Parapet127Body" type="CollisionShape3D" parent="World"]
+position = Vector3(0, 0.47, 7.3)
+shape = SubResource("Shape14")
+
+[node name="Coping128" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 1.01, 7.3)
+mesh = SubResource("Mesh15")
+cast_shadow = 0
+
+[node name="Post129" type="MeshInstance3D" parent="World"]
+position = Vector3(-8.3333, 1.24, 7.3)
+mesh = SubResource("Mesh12")
+
+[node name="Finial130" type="MeshInstance3D" parent="World"]
+position = Vector3(-8.3333, 1.45, 7.3)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Post131" type="MeshInstance3D" parent="World"]
+position = Vector3(-5, 1.24, 7.3)
+mesh = SubResource("Mesh12")
+
+[node name="Finial132" type="MeshInstance3D" parent="World"]
+position = Vector3(-5, 1.45, 7.3)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Post133" type="MeshInstance3D" parent="World"]
+position = Vector3(-1.6667, 1.24, 7.3)
+mesh = SubResource("Mesh12")
+
+[node name="Finial134" type="MeshInstance3D" parent="World"]
+position = Vector3(-1.6667, 1.45, 7.3)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Post135" type="MeshInstance3D" parent="World"]
+position = Vector3(1.6667, 1.24, 7.3)
+mesh = SubResource("Mesh12")
+
+[node name="Finial136" type="MeshInstance3D" parent="World"]
+position = Vector3(1.6667, 1.45, 7.3)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Post137" type="MeshInstance3D" parent="World"]
+position = Vector3(5, 1.24, 7.3)
+mesh = SubResource("Mesh12")
+
+[node name="Finial138" type="MeshInstance3D" parent="World"]
+position = Vector3(5, 1.45, 7.3)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Post139" type="MeshInstance3D" parent="World"]
+position = Vector3(8.3333, 1.24, 7.3)
+mesh = SubResource("Mesh12")
+
+[node name="Finial140" type="MeshInstance3D" parent="World"]
+position = Vector3(8.3333, 1.45, 7.3)
+mesh = SubResource("Mesh13")
+cast_shadow = 0
+
+[node name="Bridge141" type="MeshInstance3D" parent="World"]
+position = Vector3(-11, -0.21, 4.5)
+mesh = SubResource("Mesh18")
+
+[node name="Bridge141Body" type="CollisionShape3D" parent="World"]
+position = Vector3(-11, -0.21, 4.5)
+shape = SubResource("Shape18")
+
+[node name="Parapet142" type="MeshInstance3D" parent="World"]
+position = Vector3(-10.9, 0.47, 6.36)
+mesh = SubResource("Mesh19")
+
+[node name="Parapet142Body" type="CollisionShape3D" parent="World"]
+position = Vector3(-10.9, 0.47, 6.36)
+shape = SubResource("Shape19")
+
+[node name="Coping143" type="MeshInstance3D" parent="World"]
+position = Vector3(-10.9, 1.01, 6.36)
+mesh = SubResource("Mesh20")
+cast_shadow = 0
+
+[node name="Lamp0" parent="World" instance=ExtResource("lamp")]
+position = Vector3(-9, 0, 6.53)
+
+[node name="Parapet144" type="MeshInstance3D" parent="World"]
+position = Vector3(-10.9, 0.47, 2.64)
+mesh = SubResource("Mesh19")
+
+[node name="Parapet144Body" type="CollisionShape3D" parent="World"]
+position = Vector3(-10.9, 0.47, 2.64)
+shape = SubResource("Shape19")
+
+[node name="Coping145" type="MeshInstance3D" parent="World"]
+position = Vector3(-10.9, 1.01, 2.64)
+mesh = SubResource("Mesh20")
+cast_shadow = 0
+
+[node name="Lamp2" parent="World" instance=ExtResource("lamp")]
+position = Vector3(-9, 0, 1.85)
+
+[node name="Divider146" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 0.29, -3.6)
+mesh = SubResource("Mesh21")
+
+[node name="Divider146Body" type="CollisionShape3D" parent="World"]
+position = Vector3(0, 0.29, -3.6)
+shape = SubResource("Shape21")
+
+[node name="DividerTrim147" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 0.615, -3.6)
+mesh = SubResource("Mesh22")
+cast_shadow = 0
+
+[node name="Cover0" parent="World" instance=ExtResource("pillar")]
+position = Vector3(-4, 0, 3.3)
+scale = Vector3(1, 0.72, 1)
+
+[node name="Pillar148Body" type="CollisionShape3D" parent="World"]
+position = Vector3(-4, 1.44, 3.3)
+shape = SubResource("Shape23")
+
+[node name="Cover2" parent="World" instance=ExtResource("pillar")]
+position = Vector3(4, 0, 3.3)
+scale = Vector3(1, 0.72, 1)
+
+[node name="Pillar149Body" type="CollisionShape3D" parent="World"]
+position = Vector3(4, 1.44, 3.3)
+shape = SubResource("Shape23")
+
+[node name="EnergyStations" type="Node3D" parent="."]
+
+[node name="Dummy0" parent="EnergyStations" instance=ExtResource("dummy")]
+position = Vector3(-5.8, 0, 5.1)
+
+[node name="EnergyMark150" type="MeshInstance3D" parent="World"]
+position = Vector3(-5.8, 2.27, 5.1)
+rotation_degrees = Vector3(0, 45, 0)
+mesh = SubResource("Mesh24")
+
+[node name="Dummy1" parent="EnergyStations" instance=ExtResource("dummy")]
+position = Vector3(8, 0, 4.5)
+
+[node name="EnergyMark151" type="MeshInstance3D" parent="World"]
+position = Vector3(8, 2.27, 4.5)
+rotation_degrees = Vector3(0, 45, 0)
+mesh = SubResource("Mesh24")
+
+[node name="Hazards" type="Node3D" parent="."]
+
+[node name="Spikes0" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector3(-8.5, 0, -0.3)
+
+[node name="Spikes1" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector3(8.5, 0, -0.3)
+
+[node name="Encounter" parent="." instance=ExtResource("enc")]
+persistent_id = &"zone_1_wind.t2.siege_trial"
+spawn_interval = 0.8
+trigger_size = Vector3(17.4, 4, 12.4)
+
+[node name="Guard0" parent="Encounter/Enemies" instance=ExtResource("roof")]
+position = Vector3(-6, 0.04, -6)
+
+[node name="Guard1" parent="Encounter/Enemies" instance=ExtResource("roof")]
+position = Vector3(0, 0.04, -6)
+
+[node name="Guard2" parent="Encounter/Enemies" instance=ExtResource("roof")]
+position = Vector3(6, 0.04, -6)
+
+[node name="Guard3" parent="Encounter/Enemies" instance=ExtResource("monkey")]
+position = Vector3(-2, 0.04, 1)
+
+[node name="Guard4" parent="Encounter/Enemies" instance=ExtResource("monkey")]
+position = Vector3(3, 0.04, 1)
+
+[node name="Guard5" parent="Encounter/Enemies" instance=ExtResource("sickle")]
+position = Vector3(-5, 0.04, -1)
+
+[node name="Guard6" parent="Encounter/Enemies" instance=ExtResource("sickle")]
+position = Vector3(5, 0.04, -1)
+
+[editable path="Encounter"]

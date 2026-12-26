@@ -21,6 +21,8 @@ const LEVELS: PackedStringArray = [
 ]
 const GRILLE := "trial_grille.gd"
 const BARRIER := "encounter_barrier.gd"
+## Phòng thử thách còn ẩn thì chưa có va chạm: đặt cờ mở phòng trước khi đo cổng của nó
+const REVEAL := "trial_room_reveal.gd"
 ## Cùng cỡ thân player (entities/_base/character.tscn)
 const PLAYER_RADIUS := 0.35
 const PLAYER_HEIGHT := 1.3
@@ -54,6 +56,7 @@ func _run() -> void:
 func _scan_level(path: String) -> Vector2i:
 	GameState.replace_progress(PlayerProgress.new())
 	var level := (load(path) as PackedScene).instantiate()
+	_reveal_hidden_rooms(level)
 	add_child(level)
 	for i in 60:
 		await get_tree().physics_frame
@@ -89,13 +92,27 @@ func _scan_level(path: String) -> Vector2i:
 	return Vector2i(grilles.size(), barriers.size())
 
 
-## Các vị trí ngang (m, tính từ tâm cửa) mà capsule trượt xuyên trọn quãng qua mặt cửa
+## Đọc cờ ngay trên node mở phòng nên thêm phòng ẩn mới không phải sửa test
+func _reveal_hidden_rooms(level: Node) -> void:
+	for n in level.find_children("*", "", true, false):
+		var script := n.get_script() as Script
+		if script and script.resource_path.ends_with(REVEAL):
+			GameState.set_flag(n.get(&"prerequisite"))
+
+
+## Các vị trí ngang (m, tính từ tâm cửa) mà capsule trượt xuyên trọn quãng qua mặt cửa.
+## Bỏ điểm xuất phát nằm trong tường / lan can: cáo không đứng được ở đó, mà quét vật lý lại bỏ qua vật đang chồng sẵn
+## nên báo lọt nhầm. Riêng giữa cửa thì phải đo được cả hai phía, không thì coi là hỏng (tránh bỏ sót cả cửa).
 func _leaks(gate: Node3D) -> PackedStringArray:
 	var out: PackedStringArray = []
 	var steps := roundi(SWEEP_HALF / SWEEP_STEP)
 	for k in range(-steps, steps + 1):
 		var off := k * SWEEP_STEP
 		for side: float in [-1.0, 1.0]:
+			if _starts_blocked(gate, off, side):
+				if k == 0:
+					out.append("giữa cửa%s không đo được" % ("+" if side > 0.0 else "-"))
+				continue
 			if _fraction(gate, off, side) >= 0.999:
 				out.append("%.1f%s" % [off, "+" if side > 0.0 else "-"])
 	return out
@@ -103,6 +120,18 @@ func _leaks(gate: Node3D) -> PackedStringArray:
 
 ## Phần quãng capsule đi được khi trượt xuyên mặt cửa tại vị trí ngang off, xuất phát từ phía side
 func _fraction(gate: Node3D, off: float, side: float) -> float:
+	var query := _capsule_query(gate, off, side)
+	query.motion = -gate.global_basis.z.normalized() * (5.0 * side)
+	var result := gate.get_world_3d().direct_space_state.cast_motion(query)
+	return result[0] if result.size() > 0 else 0.0
+
+
+func _starts_blocked(gate: Node3D, off: float, side: float) -> bool:
+	return not gate.get_world_3d().direct_space_state.intersect_shape(_capsule_query(gate, off, side), 1).is_empty()
+
+
+## Con cáo đứng cách mặt cửa 2,5 m về phía side, lệch ngang off
+func _capsule_query(gate: Node3D, off: float, side: float) -> PhysicsShapeQueryParameters3D:
 	var cap := CapsuleShape3D.new()
 	cap.radius = PLAYER_RADIUS
 	cap.height = PLAYER_HEIGHT
@@ -112,10 +141,8 @@ func _fraction(gate: Node3D, off: float, side: float) -> float:
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = cap
 	query.transform = Transform3D(Basis(), start)
-	query.motion = -normal * (5.0 * side)
 	query.collision_mask = 1
-	var result := gate.get_world_3d().direct_space_state.cast_motion(query)
-	return result[0] if result.size() > 0 else 0.0
+	return query
 
 
 func _check(ok: bool, label: String) -> void:
