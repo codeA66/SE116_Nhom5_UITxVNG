@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/last_ferry/fight/guide/spirit_guide.gd" id="1_guide"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/fight/guide/release_kit.tscn" id="2_kit"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/shade/memory_shade.tscn" id="3_shade"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/last_ferry/fight/memory_passenger.gd" id="4_passenger"]
+[ext_resource type="Script" path="res://components/core/interaction/interactable_component.gd" id="5_interact"]
+
+[sub_resource type="CylinderShape3D" id="Reach"]
+height = 2.0
+radius = 1.6
+
+[node name="SpiritGuide" type="Node3D"]
+script = ExtResource("1_guide")
+release_kit = ExtResource("2_kit")
+
+[node name="Spirit" parent="." node_paths=PackedStringArray("seat") instance=ExtResource("3_shade")]
+visible = false
+script = ExtResource("4_passenger")
+seat = NodePath("../Seat")
+walk_speed = 4.5
+
+[node name="Glow" type="OmniLight3D" parent="Spirit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+light_color = Color(1, 0.74, 0.38, 1)
+light_energy = 0.0
+omni_range = 5.0
+
+[node name="Seat" type="Marker3D" parent="."]
+
+[node name="InteractableComponent" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("5_interact")
+prompt_text = "NÓI CHUYỆN"
+prompt_offset = Vector3(0, 2.2, 0)
+
+[node name="Reach" type="CollisionShape3D" parent="InteractableComponent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("Reach")

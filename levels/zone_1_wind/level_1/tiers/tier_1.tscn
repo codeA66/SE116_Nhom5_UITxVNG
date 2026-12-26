@@ -49,6 +49,8 @@
 [ext_resource type="Resource" path="res://resources/tutorials/data/tut_charm.tres" id="tut_charm"]
 [ext_resource type="Resource" path="res://resources/tutorials/data/tut_checkpoint.tres" id="tut_checkpoint"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/tiers/wind_environment.tscn" id="wind_environment"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/harbor_lights/harbor_lights.tscn" id="harbor_lights"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/level_1/harbor_lights/harbor_dream.gd" id="harbor_dream"]
 [ext_resource type="PackedScene" path="res://objects/core/triggers/zone_seam/zone_seam.tscn" id="zone_seam"]
 [ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/backdrop/ruin_spire_cluster.glb" id="crb_1_uw0s6"]
 [ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/backdrop/ruin_aqueduct_arch.glb" id="crb_2_nhbt7"]
@@ -69,6 +71,7 @@
 
 [ext_resource type="PackedScene" path="res://levels/_base/memory/portal/memory_portal.tscn" id="memory_portal"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/last_ferry.tscn" id="last_ferry"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/fight/guide/spirit_guide.tscn" id="spirit_guide"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/boat_lamp/old_ferry_lamps.tscn" id="old_ferry_lamps"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/fight/turn/shade_turn.tscn" id="shade_turn"]
 [ext_resource type="Material" path="res://levels/zone_1_wind/memories/last_ferry/fight/shell/ink_shell.tres" id="ink_shell"]
@@ -338,20 +341,39 @@ persistent_id = &"level_1.heart_charm"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18)
 
 [node name="LastFerryMemory" parent="." node_paths=PackedStringArray("return_point", "world_environment", "hide_in_past") instance=ExtResource("memory_portal")]
-editor_description = "Ký ức \"Chuyến thuyền cuối\": đã nhặt kiếm rồi bước tới chân cầu thang thì tự mở, chỉ một lần. Bỏ qua được trong menu tạm dừng."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13.4)
+editor_description = "Ký ức \"Chuyến thuyền cuối\": dọn xong trận phòng 4 rồi bấm tương tác với linh hồn (LastFerryGuide) thì mở, chỉ một lần. Bỏ qua được trong menu tạm dừng."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 3.6, -56)
 memory_scene = ExtResource("last_ferry")
 persistent_id = &"memory.last_ferry"
-required_flag = &"level_1.sword"
+required_flag = &"level_1.enc_guard_fight"
 return_point = NodePath("ReturnPoint")
 stage_origin = Vector3(600, 0, 18)
-trigger_size = Vector3(12, 4, 1.6)
+opens_on_enter = false
 world_environment = NodePath("../WindEnvironment/Lighting/Environment")
 hide_in_past = [NodePath("../WindEnvironment"), NodePath("../CloudRuinsBackdrop"), NodePath("../AmbientWind")]
 warmup_sources = [ExtResource("shade_turn"), ExtResource("ink_shell")]
 
 [node name="ReturnPoint" type="Marker3D" parent="LastFerryMemory"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0.15, 17.6)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0.05, 3.5)
+
+[node name="LastFerryGuide" parent="." node_paths=PackedStringArray("portal", "vessels") instance=ExtResource("spirit_guide")]
+editor_description = "Người thứ sáu của chuyến thuyền cuối: hiện ra từ con liềm gục sau cùng ở phòng 4, lướt tới chỗ này (gần lối ra vườn) đứng chờ. Dời node này = dời chỗ chờ; đặt sát sàn."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 3.6, -52.5)
+portal = NodePath("../LastFerryMemory")
+vessels = [NodePath("../Rooms/Tier1/Room04GuardHall/GuardFight/Enemies/Enemy1_1"), NodePath("../Rooms/Tier1/Room04GuardHall/GuardFight/Enemies/Enemy1_2")]
+
+[node name="HarborLights" parent="." node_paths=PackedStringArray("fare", "dream") instance=ExtResource("harbor_lights")]
+editor_description = "Thắp lại bến phà: thổi 3 cối gió, đủ thì linh hồn chào và phà tới miễn phí. Không thắp vẫn trả phí như thường."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.6, -92)
+fare = NodePath("../Rooms/Tier1/Room10Tier2Gate/FerryAttendant/FerryFareService")
+dream = NodePath("HarborDream")
+
+[node name="HarborDream" type="Node" parent="HarborLights" node_paths=PackedStringArray("sun", "world_environment", "backdrop")]
+editor_description = "Đủ 3 đèn: cả sân chuyển màu ảo mộng vài giây lúc linh hồn hiện ra rồi trở lại. Chỉnh màu ở đây."
+script = ExtResource("harbor_dream")
+sun = NodePath("../../WindEnvironment/Lighting/MoonLight")
+world_environment = NodePath("../../WindEnvironment/Lighting/Environment")
+backdrop = [NodePath("../../WindEnvironment/CloudSea"), NodePath("../../CloudRuinsBackdrop/CloudBanks"), NodePath("../../CloudRuinsBackdrop/CloudWisps"), NodePath("../../CloudRuinsBackdrop/Aqueducts"), NodePath("../../CloudRuinsBackdrop/FloatingCliffs"), NodePath("../../CloudRuinsBackdrop/BrokenArches")]
 
 [node name="AmbientWind" parent="." unique_id=259223168 instance=ExtResource("28_riknd")]
 wind_direction = Vector3(0.6, 0, -1)

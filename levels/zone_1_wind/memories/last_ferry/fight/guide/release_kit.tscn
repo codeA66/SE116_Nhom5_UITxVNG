@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/last_ferry/fight/release/spirit_release.gd" id="1_release"]
+[ext_resource type="Material" path="res://levels/zone_1_wind/memories/last_ferry/fight/shell/ink_shell.tres" id="2_shell"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/fight/shell/ripple.tscn" id="3_ripple"]
+[ext_resource type="Resource" path="res://resources/feedback/death/death_enemy_1.tres" id="4_death"]
+
+[node name="ReleaseKit" type="Node3D"]
+editor_description = "Cảnh chết của con liềm mang linh hồn, SpiritGuide gắn vào con còn lại sau cùng. Giống called_sickle.tscn trong ký ức."
+
+[node name="Ripple" parent="." instance=ExtResource("3_ripple")]
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+visible = false
+light_color = Color(1, 0.74, 0.38, 1)
+light_energy = 0.0
+omni_range = 6.0
+
+[node name="Release" type="Node" parent="." node_paths=PackedStringArray("ripple", "light")]
+script = ExtResource("1_release")
+shell_material = ExtResource("2_shell")
+ripple = NodePath("../Ripple")
+light = NodePath("../Light")
+data = ExtResource("4_death")

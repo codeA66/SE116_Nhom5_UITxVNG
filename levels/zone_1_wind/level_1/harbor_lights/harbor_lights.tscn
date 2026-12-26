@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/level_1/harbor_lights/harbor_lights.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/shade/memory_shade.tscn" id="2_shade"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/last_ferry/shade/shade_child.res" id="3_child"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/last_ferry/shade/shade_porter.res" id="4_porter"]
+[ext_resource type="PackedScene" path="res://objects/world/camera_cutscene/camera_cutscene.tscn" id="5_cutscene"]
+[ext_resource type="Script" path="res://objects/world/camera_cutscene/camera_cutscene_data.gd" id="6_data"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/harbor_lights/beacon_mill.tscn" id="7_mill"]
+[ext_resource type="PackedScene" path="res://objects/combat/training_dummy/wooden_training_dummy.tscn" id="8_dummy"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/wall_low_4m.glb" id="9_wall"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/pillar_square_4m.glb" id="10_pillar"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/floor_2m.glb" id="11_slab"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/level_1/lighting/room_dimmer.gd" id="12_dimmer"]
+
+[sub_resource type="BoxShape3D" id="WallShape"]
+size = Vector3(4, 1.33, 0.7)
+
+[sub_resource type="BoxShape3D" id="PillarShape"]
+size = Vector3(1.1, 4.2, 1.1)
+
+[sub_resource type="Resource" id="Shot"]
+script = ExtResource("6_data")
+travel_time = 1.4
+hold_time = 6.0
+return_time = 1.2
+shot_offset = Vector3(-9, 4.5, 9)
+look_height = 1.4
+shot_fov = 44.0
+push_in_fov = 38.0
+hold_orbit_degrees = 5.0
+wall_avoidance = 2
+
+[node name="HarborLights" type="Node3D" node_paths=PackedStringArray("mills", "souls", "missing", "cutscene")]
+script = ExtResource("1_script")
+mills = [NodePath("FirstMill"), NodePath("WalledMill"), NodePath("FarMill")]
+souls = [NodePath("Souls/Child"), NodePath("Souls/Second"), NodePath("Souls/Porter"), NodePath("Souls/Fourth"), NodePath("Souls/Fifth")]
+missing = NodePath("Souls/Sixth")
+cutscene = NodePath("Cutscene")
+
+[node name="RoomDimmer" type="Node" parent="."]
+editor_description = "Tối bằng các phòng quanh đó: bộ đồ đá gốc sáng hơn sân."
+script = ExtResource("12_dimmer")
+brightness = 0.6
+
+[node name="FirstMill" parent="." instance=ExtResource("7_mill")]
+editor_description = "Cối dạy luật: ngay trước mặt khi thang vừa lên."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 0.5)
+persistent_id = &"level_1.harbor_mill_first"
+
+[node name="WalledMill" parent="." instance=ExtResource("7_mill")]
+editor_description = "Tường thấp chắn gió phía tây (phía từ thang đi tới): bước ra trước mặt cối là thổi được."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, 1.4)
+needs_clear_path = true
+pool_offset = Vector3(0, 0.08, 1.5)
+pool_radius = 5.5
+persistent_id = &"level_1.harbor_mill_walled"
+
+[node name="WallWest" parent="." instance=ExtResource("9_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.3, 0, 1.35)
+
+[node name="Body" type="StaticBody3D" parent="WallWest"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallWest/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.665, 0)
+shape = SubResource("WallShape")
+
+[node name="FarMill" parent="." instance=ExtResource("7_mill")]
+editor_description = "Ngoài lan can, trên trụ đá dựng từ phòng bên dưới: đứng sát lan can thổi qua khoảng hở."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -0.7, 9.6)
+persistent_id = &"level_1.harbor_mill_far"
+pool_offset = Vector3(0, 0.74, -5.2)
+pool_radius = 3.4
+
+[node name="FarSlab" parent="." instance=ExtResource("11_slab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -1.02, 9.6)
+
+[node name="FarPillar" parent="." instance=ExtResource("10_pillar")]
+transform = Transform3D(1, 0, 0, 0, 0.76, 0, 0, 0, 1, 20, -4.2, 9.6)
+
+[node name="FarPillarBody" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -2.1, 9.6)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FarPillarBody"]
+shape = SubResource("PillarShape")
+
+[node name="Dummy" parent="." instance=ExtResource("8_dummy")]
+editor_description = "Chém để nạp lại năng lượng nếu thổi trượt hết gió."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -2.5)
+
+[node name="Souls" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.25, -3.4)
+editor_description = "Mép bến nơi sáu người hiện ra; dời cả cụm bằng node này, đặt sát sàn. +Z là hướng họ nhìn."
+
+[node name="Child" parent="Souls" instance=ExtResource("2_shade")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 0.3)
+visible = false
+mesh = ExtResource("3_child")
+
+[node name="Second" parent="Souls" instance=ExtResource("2_shade")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, -0.2)
+visible = false
+
+[node name="Porter" parent="Souls" instance=ExtResource("2_shade")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, 0.1)
+visible = false
+mesh = ExtResource("4_porter")
+
+[node name="Fourth" parent="Souls" instance=ExtResource("2_shade")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -0.2)
+visible = false
+
+[node name="Fifth" parent="Souls" instance=ExtResource("2_shade")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0, 0.1)
+visible = false
+
+[node name="Sixth" parent="Souls" instance=ExtResource("2_shade")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0)
+visible = false
+
+[node name="Cutscene" parent="." node_paths=PackedStringArray("focus_target", "trigger_source") instance=ExtResource("5_cutscene")]
+data = SubResource("Shot")
+focus_target = NodePath("../Souls")
+trigger_source = NodePath("..")
+trigger_signal = &"completed"

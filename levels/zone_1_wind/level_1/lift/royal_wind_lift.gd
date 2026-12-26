@@ -12,6 +12,8 @@ const CUTSCENE := preload("res://objects/world/camera_cutscene/camera_cutscene.t
 @export var return_time: float = 5.0
 @export var boarding_radius: float = 1.25
 @export var clear_radius: float = 3.15
+## Cột gió nâng thang cũng nạp đầy năng lượng cho người đi: lên tới bến là đủ gió để thổi cối
+@export var refill_energy: bool = true
 @export var required_flag: StringName = &"level_1.enc_tower_fight"
 @export var limestone_material: Material
 @export var pale_stone_material: Material
@@ -45,6 +47,8 @@ func _physics_process(delta: float) -> void:
 
 ## State Docked gọi khi thang lên tới nơi: signal phát từ chính class khai báo nó
 func notify_arrived() -> void:
+	if refill_energy and is_instance_valid(rider):
+		rider.energy.set_current(rider.energy.get_max())
 	arrived.emit()
 
 func is_docked() -> bool:
