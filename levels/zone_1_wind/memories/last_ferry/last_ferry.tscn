@@ -1,0 +1,423 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/last_ferry/last_ferry.gd" id="dress"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_1/room_01_dock.scn" id="dock"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/night/last_ferry_night.tscn" id="night"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/standing_lantern.glb" id="lantern"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/lighting/palace_lamp_light.tscn" id="light"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/wall_straight_4m.glb" id="wall"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/floor_4m.glb" id="floor"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/banner_hanging.glb" id="banner"]
+[ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/gridmap/wind_stone_gate/wind_stone_gate_posts.glb" id="posts"]
+[ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/gridmap/wind_stone_gate/wind_stone_gate_slab.glb" id="slab"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/boat_lamp/boat_lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/shade/memory_shade.tscn" id="shade"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/last_ferry/shade/shade_porter.res" id="porter"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/last_ferry/shade/shade_child.res" id="child"]
+[ext_resource type="Environment" path="res://levels/zone_1_wind/memories/last_ferry/night/last_ferry_night.tres" id="env"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/last_ferry/fight/memory_passenger.gd" id="passenger"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/fight/called_sickle.tscn" id="sickle"]
+[ext_resource type="PackedScene" path="res://objects/core/encounter/encounter.tscn" id="encounter"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/fight/turn/shade_turn.tscn" id="shade_turn"]
+[ext_resource type="PackedScene" path="res://assets/vfx/wind/ambient/ambient_wind.tscn" id="wind"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/wind_sanctuary/sanctuary_storm_wind.ogg" id="wind_sound"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/portals_shrines/gate_stone_open.ogg" id="gate_sound"]
+[ext_resource type="Shader" path="res://assets/shaders/screen/memory/memory_veil.gdshader" id="veil"]
+[ext_resource type="Texture2D" path="res://assets/materials/map_wind/cloud_sea/wind_cloud_worley.png" id="worley"]
+
+[sub_resource type="StandardMaterial3D" id="PastStone"]
+albedo_color = Color(0.84, 0.8, 0.66, 1)
+vertex_color_use_as_albedo = true
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="PastFloor"]
+albedo_color = Color(0.42, 0.38, 0.34, 1)
+vertex_color_use_as_albedo = true
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="DeadGlass"]
+albedo_color = Color(0.09, 0.1, 0.13, 1)
+roughness = 0.5
+
+[sub_resource type="ShaderMaterial" id="Veil"]
+shader = ExtResource("veil")
+shader_parameter/noise_tex = ExtResource("worley")
+
+[sub_resource type="QuadMesh" id="VeilQuad"]
+size = Vector2(4.2, 4)
+
+[sub_resource type="BoxShape3D" id="PalaceFront"]
+size = Vector3(34, 8, 1.6)
+
+[sub_resource type="BoxShape3D" id="Landing"]
+size = Vector3(8, 1, 1.6)
+
+[sub_resource type="BoxShape3D" id="GatePost"]
+size = Vector3(0.95, 5.2, 1.46)
+
+[node name="LastFerry" type="Node3D" node_paths=PackedStringArray("early_boarders", "called", "lamps", "boat_light", "encounter", "yard", "wind", "wind_sound", "lanterns", "lantern_lights", "missing", "palace_inside", "gate", "gate_sound", "boat_view", "entry", "room")]
+editor_description = "Ký ức \"Chuyến thuyền cuối\": bến thuyền Map Gió đêm mọi người rời đảo. Dùng chính phòng bến hiện tại, gỡ phần đổ nát."
+script = ExtResource("dress")
+early_boarders = [NodePath("Shades/Walker")]
+called = [NodePath("Shades/Called1"), NodePath("Shades/Called2"), NodePath("Shades/Called3")]
+lamps = [NodePath("Boat/Lamp1"), NodePath("Boat/Lamp2"), NodePath("Boat/Lamp3"), NodePath("Boat/Lamp4"), NodePath("Boat/Lamp5"), NodePath("Boat/Lamp6")]
+boat_light = NodePath("Boat/BoatLight")
+encounter = NodePath("Fight")
+yard = NodePath("Fight/Trigger")
+wind = NodePath("CallingWind")
+wind_sound = NodePath("WindSound")
+lanterns = [NodePath("Lanterns/Lantern1"), NodePath("Lanterns/Lantern2"), NodePath("Lanterns/Lantern3"), NodePath("Lanterns/Lantern4")]
+lantern_lights = [NodePath("Lanterns/Light1"), NodePath("Lanterns/Light2"), NodePath("Lanterns/Light3"), NodePath("Lanterns/Light4")]
+dead_glass = SubResource("DeadGlass")
+missing = NodePath("Shades/Missing")
+palace_inside = NodePath("Points/PalaceInside")
+gate = NodePath("Palace/GateSlab")
+gate_sound = NodePath("Palace/GateSound")
+boat_view = NodePath("Points/BoatView")
+entry = NodePath("Points/Entry")
+environment = ExtResource("env")
+room = NodePath("Dock")
+present_only = Array[NodePath]([NodePath("Start"), NodePath("SwordPickup"), NodePath("SwordGlow"), NodePath("TrainingDummy"), NodePath("World/D03_127"), NodePath("World/D02_131"), NodePath("World/D04_126"), NodePath("World/D04_130"), NodePath("World/D04_125"), NodePath("World/TerrainBatch9"), NodePath("World/TerrainBatch10"), NodePath("World/TerrainBatch11"), NodePath("World/TerrainBatch12"), NodePath("World/TerrainBatch13"), NodePath("World/TerrainBatch14"), NodePath("World/TerrainBatch15"), NodePath("World/TerrainBatch16"), NodePath("World/TerrainBatch17")])
+
+[node name="Dock" parent="." instance=ExtResource("dock")]
+
+[node name="Night" parent="." instance=ExtResource("night")]
+
+[node name="Palace" type="Node3D" parent="."]
+
+[node name="GatePosts" parent="Palace" instance=ExtResource("posts")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -10.4)
+
+[node name="GateSlab" parent="Palace" instance=ExtResource("slab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.6, -10.4)
+
+[node name="Wall1" parent="Palace" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.75, 1.8, -10.6)
+
+[node name="Wall2" parent="Palace" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 1.8, -10.6)
+
+[node name="Wall3" parent="Palace" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 1.8, -10.6)
+
+[node name="Wall4" parent="Palace" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 1.8, -10.6)
+
+[node name="Wall5" parent="Palace" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 1.8, -10.6)
+
+[node name="Wall6" parent="Palace" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 1.8, -10.6)
+
+[node name="Banner1" parent="Palace" instance=ExtResource("banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 2.6, -10.1)
+
+[node name="Banner2" parent="Palace" instance=ExtResource("banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 2.6, -10.1)
+
+[node name="Banner3" parent="Palace" instance=ExtResource("banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 2.6, -10.1)
+
+[node name="Banner4" parent="Palace" instance=ExtResource("banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 2.6, -10.1)
+
+[node name="Base1" parent="Palace" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.75, -2.39, -10.59)
+
+[node name="Base2" parent="Palace" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, -2.33, -10.52)
+
+[node name="Base3" parent="Palace" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, -2.39, -10.59)
+
+[node name="Base4" parent="Palace" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, -2.33, -10.52)
+
+[node name="Base5" parent="Palace" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -2.39, -10.59)
+
+[node name="Base6" parent="Palace" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, -2.33, -10.52)
+
+[node name="Base7" parent="Palace" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, -2.39, -10.59)
+
+[node name="Base8" parent="Palace" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, -2.33, -10.52)
+
+[node name="Hall1" parent="Palace" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.8, -12.8)
+
+[node name="Hall2" parent="Palace" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.8, -12.8)
+
+[node name="Hall3" parent="Palace" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.8, -16.8)
+
+[node name="Hall4" parent="Palace" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.8, -16.8)
+
+[node name="Veil" type="MeshInstance3D" parent="Palace"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.75, -10.85)
+material_override = SubResource("Veil")
+cast_shadow = 0
+mesh = SubResource("VeilQuad")
+
+[node name="GateSound" type="AudioStreamPlayer3D" parent="Palace"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -10.4)
+stream = ExtResource("gate_sound")
+unit_size = 28.0
+bus = &"SFX"
+
+[node name="Front" type="StaticBody3D" parent="Palace"]
+editor_description = "Tường cung điện và màn mực trong khung cổng. Khối nằm sau mặt tường nhìn thấy được, không có tường tàng hình."
+
+[node name="Wall" type="CollisionShape3D" parent="Palace/Front"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -10.9)
+shape = SubResource("PalaceFront")
+
+[node name="Landing" type="CollisionShape3D" parent="Palace/Front"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -10.3)
+shape = SubResource("Landing")
+
+[node name="PostLeft" type="CollisionShape3D" parent="Palace/Front"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.275, 4.4, -10.17)
+shape = SubResource("GatePost")
+
+[node name="PostRight" type="CollisionShape3D" parent="Palace/Front"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.275, 4.4, -10.17)
+shape = SubResource("GatePost")
+
+[node name="GateLight" parent="Palace" instance=ExtResource("light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -9)
+light_energy = 1.7
+omni_range = 7.0
+
+[node name="Lanterns" type="Node3D" parent="."]
+
+[node name="Lantern1" parent="Lanterns" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.6, 0, 0.5)
+
+[node name="Light1" parent="Lanterns" instance=ExtResource("light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.6, 2, 0.7)
+light_energy = 3.2
+omni_range = 7.0
+
+[node name="Lantern2" parent="Lanterns" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 0, 0.5)
+
+[node name="Light2" parent="Lanterns" instance=ExtResource("light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 2, 0.7)
+light_energy = 3.2
+omni_range = 7.0
+
+[node name="Lantern3" parent="Lanterns" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0, 8.1)
+
+[node name="Light3" parent="Lanterns" instance=ExtResource("light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 2, 8.3)
+light_energy = 3.2
+omni_range = 7.0
+
+[node name="Lantern4" parent="Lanterns" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 0, 8.1)
+
+[node name="Light4" parent="Lanterns" instance=ExtResource("light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 2, 8.3)
+light_energy = 3.2
+omni_range = 7.0
+
+[node name="Boat" type="Node3D" parent="."]
+
+[node name="Lamp1" parent="Boat" instance=ExtResource("lamp")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 4.28, 0.08, 18.46)
+lit = true
+
+[node name="Lamp2" parent="Boat" instance=ExtResource("lamp")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 4.9, 0.08, 18.46)
+
+[node name="Lamp3" parent="Boat" instance=ExtResource("lamp")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 5.58, 0.08, 18.46)
+
+[node name="Lamp4" parent="Boat" instance=ExtResource("lamp")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 6.5, 0.08, 18.46)
+
+[node name="Lamp5" parent="Boat" instance=ExtResource("lamp")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 7.12, 0.08, 18.46)
+
+[node name="Lamp6" parent="Boat" instance=ExtResource("lamp")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 7.75, 0.08, 18.46)
+
+[node name="BoatLight" parent="Boat" instance=ExtResource("light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.7, 17.8)
+light_energy = 2.6
+omni_range = 5.0
+
+[node name="Shades" type="Node3D" parent="."]
+
+[node name="Seated1" parent="Shades" instance=ExtResource("shade")]
+transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, 4.28, -0.02, 17.1)
+
+[node name="Walker" parent="Shades" node_paths=PackedStringArray("seat", "lamp", "route") instance=ExtResource("shade")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.9, 0, 6.4)
+mesh = ExtResource("child")
+script = ExtResource("passenger")
+seat = NodePath("../../Points/Seat3")
+lamp = NodePath("../../Boat/Lamp3")
+route = [NodePath("../../Points/PierGate"), NodePath("../../Points/PierEnd")]
+
+[node name="Called1" parent="Shades" node_paths=PackedStringArray("seat", "lamp", "route", "enemy") instance=ExtResource("shade")]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, -4.2, 0, 1.2)
+mesh = ExtResource("porter")
+script = ExtResource("passenger")
+enemy = NodePath("../../Fight/Enemies/Sickle1")
+seat = NodePath("../../Points/Seat2")
+lamp = NodePath("../../Boat/Lamp2")
+route = [NodePath("../../Points/PierGate"), NodePath("../../Points/PierEnd")]
+
+[node name="Called2" parent="Shades" node_paths=PackedStringArray("seat", "lamp", "route", "enemy") instance=ExtResource("shade")]
+transform = Transform3D(0.57358, 0, 0.81915, 0, 1, 0, -0.81915, 0, 0.57358, -6.3, 0, 3.4)
+script = ExtResource("passenger")
+enemy = NodePath("../../Fight/Enemies/Sickle2")
+seat = NodePath("../../Points/Seat5")
+lamp = NodePath("../../Boat/Lamp5")
+route = [NodePath("../../Points/PierGate"), NodePath("../../Points/PierEnd")]
+
+[node name="Called3" parent="Shades" node_paths=PackedStringArray("seat", "lamp", "route", "enemy") instance=ExtResource("shade")]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 3.6, 0, 2.2)
+script = ExtResource("passenger")
+enemy = NodePath("../../Fight/Enemies/Sickle3")
+seat = NodePath("../../Points/Seat4")
+lamp = NodePath("../../Boat/Lamp4")
+route = [NodePath("../../Points/PierGate"), NodePath("../../Points/PierEnd")]
+
+[node name="Missing" parent="Shades" instance=ExtResource("shade")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.4, 1.8, -9.3)
+
+[node name="Points" type="Node3D" parent="."]
+
+[node name="Entry" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0.15, 11.5)
+
+[node name="PierGate" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.9, 0, 8.8)
+
+[node name="PierEnd" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.7, 0.1, 14.8)
+
+[node name="Seat2" type="Marker3D" parent="Points"]
+transform = Transform3D(-0.99619, 0, 0.087156, 0, 1, 0, -0.087156, 0, -0.99619, 4.9, -0.02, 17.58)
+
+[node name="Seat3" type="Marker3D" parent="Points"]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, 5.58, -0.02, 17.05)
+
+[node name="Seat4" type="Marker3D" parent="Points"]
+transform = Transform3D(-0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, -0.98481, 6.5, -0.02, 17.5)
+
+[node name="Seat5" type="Marker3D" parent="Points"]
+transform = Transform3D(-0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, -0.98481, 7.12, -0.02, 17.05)
+
+[node name="PalaceInside" type="Marker3D" parent="Points"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 1.8, -11.6)
+
+[node name="BoatView" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0.1, 17.6)
+
+[node name="Fight" parent="." instance=ExtResource("encounter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+spawn_interval = 2.5
+enemies_visible_before_start = false
+start_delay = 2.4
+summon_effect = ExtResource("shade_turn")
+trigger_size = Vector3(24, 4, 11)
+
+[node name="Sickle1" parent="Fight/Enemies" instance=ExtResource("sickle")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -4.2, 0, 0.7)
+
+[node name="Sickle2" parent="Fight/Enemies" instance=ExtResource("sickle")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -6.3, 0, 2.9)
+
+[node name="Sickle3" parent="Fight/Enemies" instance=ExtResource("sickle")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 3.6, 0, 1.7)
+
+[node name="CallingWind" parent="." instance=ExtResource("wind")]
+wind_direction = Vector3(-0.25, 0, -1)
+
+[node name="WindSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("wind_sound")
+volume_db = -60.0
+bus = &"SFX"
+
+[node name="wall_straight_4m_Static" parent="Palace/Wall1/wall_straight_4m" index="1"]
+material_override = SubResource("PastStone")
+
+[node name="wall_straight_4m_Static" parent="Palace/Wall2/wall_straight_4m" index="1"]
+material_override = SubResource("PastStone")
+
+[node name="wall_straight_4m_Static" parent="Palace/Wall3/wall_straight_4m" index="1"]
+material_override = SubResource("PastStone")
+
+[node name="wall_straight_4m_Static" parent="Palace/Wall4/wall_straight_4m" index="1"]
+material_override = SubResource("PastStone")
+
+[node name="wall_straight_4m_Static" parent="Palace/Wall5/wall_straight_4m" index="1"]
+material_override = SubResource("PastStone")
+
+[node name="wall_straight_4m_Static" parent="Palace/Wall6/wall_straight_4m" index="1"]
+material_override = SubResource("PastStone")
+
+[node name="wall_straight_4m_Static" parent="Palace/Base1/wall_straight_4m" index="1"]
+material_override = SubResource("PastStone")
+
+[node name="wall_straight_4m_Static" parent="Palace/Base2/wall_straight_4m" index="1"]
+material_override = SubResource("PastStone")
+
+[node name="wall_straight_4m_Static" parent="Palace/Base3/wall_straight_4m" index="1"]
+material_override = SubResource("PastStone")
+
+[node name="wall_straight_4m_Static" parent="Palace/Base4/wall_straight_4m" index="1"]
+material_override = SubResource("PastStone")
+
+[node name="wall_straight_4m_Static" parent="Palace/Base5/wall_straight_4m" index="1"]
+material_override = SubResource("PastStone")
+
+[node name="wall_straight_4m_Static" parent="Palace/Base6/wall_straight_4m" index="1"]
+material_override = SubResource("PastStone")
+
+[node name="wall_straight_4m_Static" parent="Palace/Base7/wall_straight_4m" index="1"]
+material_override = SubResource("PastStone")
+
+[node name="wall_straight_4m_Static" parent="Palace/Base8/wall_straight_4m" index="1"]
+material_override = SubResource("PastStone")
+
+[node name="floor_4m_Static" parent="Palace/Hall1/floor_4m" index="1"]
+material_override = SubResource("PastFloor")
+
+[node name="floor_4m_Static" parent="Palace/Hall2/floor_4m" index="1"]
+material_override = SubResource("PastFloor")
+
+[node name="floor_4m_Static" parent="Palace/Hall3/floor_4m" index="1"]
+material_override = SubResource("PastFloor")
+
+[node name="floor_4m_Static" parent="Palace/Hall4/floor_4m" index="1"]
+material_override = SubResource("PastFloor")
+
+[editable path="Palace/Wall1"]
+[editable path="Palace/Wall2"]
+[editable path="Palace/Wall3"]
+[editable path="Palace/Wall4"]
+[editable path="Palace/Wall5"]
+[editable path="Palace/Wall6"]
+[editable path="Palace/Base1"]
+[editable path="Palace/Base2"]
+[editable path="Palace/Base3"]
+[editable path="Palace/Base4"]
+[editable path="Palace/Base5"]
+[editable path="Palace/Base6"]
+[editable path="Palace/Base7"]
+[editable path="Palace/Base8"]
+[editable path="Palace/Hall1"]
+[editable path="Palace/Hall2"]
+[editable path="Palace/Hall3"]
+[editable path="Palace/Hall4"]
+[editable path="Fight"]

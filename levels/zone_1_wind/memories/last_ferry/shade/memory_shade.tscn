@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/last_ferry/shade/memory_shade.gd" id="1_script"]
+[ext_resource type="Shader" path="res://assets/shaders/screen/memory/memory_shade.gdshader" id="2_shader"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/last_ferry/shade/shade_hooded.res" id="3_mesh"]
+[ext_resource type="Shader" path="res://assets/shaders/screen/memory/memory_halo.gdshader" id="4_halo"]
+
+[sub_resource type="ShaderMaterial" id="Shade"]
+shader = ExtResource("2_shader")
+
+[sub_resource type="ShaderMaterial" id="Halo"]
+render_priority = -1
+shader = ExtResource("4_halo")
+
+[sub_resource type="QuadMesh" id="HaloQuad"]
+size = Vector2(2.7, 3)
+
+[node name="MemoryShade" type="MeshInstance3D"]
+material_override = SubResource("Shade")
+cast_shadow = 0
+mesh = ExtResource("3_mesh")
+script = ExtResource("1_script")
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+material_override = SubResource("Halo")
+cast_shadow = 0
+mesh = SubResource("HaloQuad")

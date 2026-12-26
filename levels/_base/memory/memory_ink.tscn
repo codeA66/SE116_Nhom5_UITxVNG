@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/_base/memory/memory_ink.gd" id="1_script"]
+[ext_resource type="Shader" path="res://assets/shaders/screen/memory/memory_ink.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://assets/materials/map_wind/cloud_sea/wind_cloud_worley.png" id="3_noise"]
+
+[sub_resource type="ShaderMaterial" id="Ink"]
+resource_local_to_scene = true
+render_priority = 127
+shader = ExtResource("2_shader")
+shader_parameter/noise_tex = ExtResource("3_noise")
+
+[sub_resource type="QuadMesh" id="Screen"]
+size = Vector2(2, 2)
+
+[node name="MemoryInk" type="MeshInstance3D"]
+material_override = SubResource("Ink")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("Screen")
+script = ExtResource("1_script")

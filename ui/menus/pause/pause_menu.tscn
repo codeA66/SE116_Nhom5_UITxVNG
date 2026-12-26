@@ -115,6 +115,16 @@ flat = true
 script = ExtResource("ink_button")
 home_action = true
 
+[node name="Skip" type="Button" parent="Root/Views/List/Items"]
+visible = false
+custom_minimum_size = Vector2(340, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Bỏ qua ký ức"
+flat = true
+script = ExtResource("ink_button")
+home_action = true
+
 [node name="Settings" type="Button" parent="Root/Views/List/Items"]
 custom_minimum_size = Vector2(340, 54)
 layout_mode = 2

@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/boat_lamp/boat_lamp.tscn" id="1_lamp"]
+
+[sub_resource type="StandardMaterial3D" id="Burnt"]
+albedo_color = Color(0.05, 0.035, 0.03, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="NeverLit"]
+albedo_color = Color(0.72, 0.86, 0.9, 1)
+roughness = 0.15
+
+[node name="OldFerryLamps" type="Node3D"]
+editor_description = "Sáu đèn còn lại trên thuyền ở hiện tại: năm cái ám khói, một cái kính còn trong vì chưa từng được thắp. Toạ độ khớp Boat trong ký ức Chuyến thuyền cuối."
+
+[node name="Lamp1" parent="." instance=ExtResource("1_lamp")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 4.28, 0.08, 18.46)
+dark_material = SubResource("Burnt")
+
+[node name="Lamp2" parent="." instance=ExtResource("1_lamp")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 4.9, 0.08, 18.46)
+dark_material = SubResource("Burnt")
+
+[node name="Lamp3" parent="." instance=ExtResource("1_lamp")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 5.58, 0.08, 18.46)
+dark_material = SubResource("Burnt")
+
+[node name="Lamp4" parent="." instance=ExtResource("1_lamp")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 6.5, 0.08, 18.46)
+dark_material = SubResource("Burnt")
+
+[node name="Lamp5" parent="." instance=ExtResource("1_lamp")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 7.12, 0.08, 18.46)
+dark_material = SubResource("Burnt")
+
+[node name="Lamp6" parent="." instance=ExtResource("1_lamp")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 7.75, 0.08, 18.46)
+dark_material = SubResource("NeverLit")

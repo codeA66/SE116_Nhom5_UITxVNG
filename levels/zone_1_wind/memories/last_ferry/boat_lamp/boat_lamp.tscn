@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/last_ferry/boat_lamp/boat_lamp.gd" id="1_script"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/last_ferry/boat_lamp/lamp_frame.res" id="2_frame"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/last_ferry/boat_lamp/lamp_glass.res" id="3_glass"]
+[ext_resource type="Shader" path="res://assets/shaders/environment/light/lantern_halo.gdshader" id="4_halo"]
+
+[sub_resource type="StandardMaterial3D" id="Lit"]
+shading_mode = 0
+albedo_color = Color(1.3, 0.7, 0.24, 1)
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.07, 0.08, 0.11, 1)
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Frame"]
+vertex_color_use_as_albedo = true
+roughness = 0.85
+
+[sub_resource type="ShaderMaterial" id="Halo"]
+shader = ExtResource("4_halo")
+shader_parameter/halo_color = Color(1, 0.6, 0.26, 1)
+shader_parameter/intensity = 0.6
+
+[sub_resource type="QuadMesh" id="HaloQuad"]
+size = Vector2(1.7, 1.7)
+
+[node name="BoatLamp" type="Node3D"]
+script = ExtResource("1_script")
+lit_material = SubResource("Lit")
+dark_material = SubResource("Dark")
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+material_override = SubResource("Frame")
+cast_shadow = 0
+mesh = ExtResource("2_frame")
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = ExtResource("3_glass")
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+material_override = SubResource("Halo")
+cast_shadow = 0
+mesh = SubResource("HaloQuad")

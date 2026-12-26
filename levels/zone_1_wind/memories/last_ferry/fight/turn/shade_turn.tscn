@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/last_ferry/fight/turn/shade_turn.gd" id="1_script"]
+[ext_resource type="Material" path="res://levels/zone_1_wind/memories/last_ferry/fight/shell/ink_shell.tres" id="2_shell"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/fight/shell/ripple.tscn" id="3_ripple"]
+
+[node name="ShadeTurn" type="Node3D"]
+script = ExtResource("1_script")
+shell_material = ExtResource("2_shell")
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="Ripple" parent="." instance=ExtResource("3_ripple")]
+instance_shader_parameters/ripple_color = Color(0.16, 0.55, 0.55, 1)

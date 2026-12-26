@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/screen/memory/memory_ripple.gdshader" id="1_shader"]
+
+[sub_resource type="ShaderMaterial" id="Ripple"]
+shader = ExtResource("1_shader")
+
+[sub_resource type="PlaneMesh" id="Floor"]
+size = Vector2(5, 5)
+
+[node name="Ripple" type="MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = SubResource("Ripple")
+cast_shadow = 0
+instance_shader_parameters/progress = 1.0
+mesh = SubResource("Floor")

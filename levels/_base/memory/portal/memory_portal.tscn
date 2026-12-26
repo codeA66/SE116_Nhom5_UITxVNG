@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/_base/memory/portal/memory_portal.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://levels/_base/memory/memory_ink.tscn" id="2_ink"]
+
+[sub_resource type="BoxShape3D" id="Trigger"]
+resource_local_to_scene = true
+size = Vector3(10, 4, 2)
+
+[node name="MemoryPortal" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_script")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("Trigger")
+
+[node name="Ink" parent="." instance=ExtResource("2_ink")]

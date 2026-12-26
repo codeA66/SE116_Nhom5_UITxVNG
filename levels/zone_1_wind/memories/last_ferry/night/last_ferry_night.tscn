@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/environment/sky/cloud_sea.gdshader" id="2_cloud"]
+[ext_resource type="Texture2D" path="res://assets/materials/map_wind/cloud_sea/wind_cloud_worley.png" id="3_worley"]
+
+[sub_resource type="ShaderMaterial" id="NightClouds"]
+render_priority = -1
+shader = ExtResource("2_cloud")
+shader_parameter/cloud_noise_tex = ExtResource("3_worley")
+shader_parameter/color_deep = Color(0.13, 0.2, 0.29, 1)
+shader_parameter/color_mid = Color(0.17, 0.25, 0.34, 1)
+shader_parameter/color_top = Color(0.22, 0.31, 0.4, 1)
+shader_parameter/color_sun = Color(0.3, 0.39, 0.48, 1)
+shader_parameter/color_horizon = Color(0.13, 0.19, 0.33, 1)
+shader_parameter/wind_direction = Vector2(0.55, -1)
+shader_parameter/sun_direction_xz = Vector2(0.55, 0.72)
+shader_parameter/drift_speed = 0.8
+
+[sub_resource type="PlaneMesh" id="Sea"]
+material = SubResource("NightClouds")
+size = Vector2(1800, 1800)
+
+[node name="LastFerryNight" type="Node3D"]
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7880108, 0.48514786, -0.37903908, 0, 0.6156615, 0.7880107, 0.6156615, -0.62096095, 0.4851479, 0, 0, 0)
+light_color = Color(0.7, 0.82, 1, 1)
+light_energy = 1.35
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 80.0
+
+[node name="CloudSea" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
+cast_shadow = 0
+mesh = SubResource("Sea")
