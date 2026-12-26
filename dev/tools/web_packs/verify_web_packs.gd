@@ -13,6 +13,11 @@ const MISSING_PATTERNS: PackedStringArray = [
 const REGISTRY_PATH := "res://resources/world/zones/zone_registry.tres"
 ## Số frame chờ mỗi giai đoạn (menu dựng xong, khu tải xong và ZoneRoot đặt player)
 const SETTLE_FRAMES := 600
+## Group của màn nhận thưởng (RewardAcquireScreen.PRESENTER_GROUP), ghi lại ở đây để tool không phụ thuộc class trong gói
+const REWARD_GROUP := &"reward_presenter"
+## Phím xác nhận màn nhận thưởng, bấm lại sau mỗi chừng này frame vì màn chỉ nhận phím khi bảng đã hiện xong
+const CONFIRM_ACTION := &"interact"
+const CONFIRM_EVERY_FRAMES := 30
 ## Header pck định dạng 4: 6 số u32 rồi file_base, dir_offset (u64); mỗi mục: độ dài, đường dẫn, offset, size, md5, cờ
 const PCK_DIR_OFFSET_POS := 32
 const PCK_ENTRY_TAIL_BYTES := 8 + 8 + 16 + 4
@@ -77,6 +82,8 @@ func _run() -> void:
 			await _settle()
 			var now := current_scene.scene_file_path if current_scene != null else ""
 			_check(now == entry, "%s: đã vào %s (đang ở '%s')" % [zone, entry, now])
+			await _close_reward()
+			_check(not paused, "%s: game không còn bị dừng, sang khu khác được" % zone)
 		var paths := _pack_resources(pack_dir.path_join(file))
 		var failed := 0
 		for path: String in paths:
@@ -106,6 +113,28 @@ func _zone_entries(manifest: Dictionary) -> Dictionary:
 func _settle() -> void:
 	for i in SETTLE_FRAMES:
 		await process_frame
+
+
+## Khu tặng vũ khí lúc vào lần đầu (Lửa) thì dừng game chờ bấm OK: bấm như người chơi. Bỏ qua thì game dừng mãi và
+## lần đổi khu sau đứng im ở màn mờ đen
+func _close_reward() -> void:
+	var screen := get_first_node_in_group(REWARD_GROUP)
+	if screen == null:
+		return
+	for i in SETTLE_FRAMES:
+		if not screen.call(&"is_busy"):
+			return
+		if i % CONFIRM_EVERY_FRAMES == 0:
+			_tap(CONFIRM_ACTION)
+		await process_frame
+
+
+func _tap(action: StringName) -> void:
+	for is_down: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = is_down
+		Input.parse_input_event(event)
 
 
 func _report_stage() -> void:
