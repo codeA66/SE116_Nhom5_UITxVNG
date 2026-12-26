@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://modes/wind_arena/upgrades/types/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/hud_fox_vessel.svg" id="icon"]
+
+[resource]
+script = ExtResource("script")
+extra_health = 1
+id = &"spare_heart"
+title = "Tim Dự Phòng"
+description = "Thêm 1 máu tối đa"
+icon = ExtResource("icon")
+tint = Color(0.98, 0.5, 0.45, 1)

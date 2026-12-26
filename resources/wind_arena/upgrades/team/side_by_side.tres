@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TeamSpiritUpgrade" format=3]
+
+[ext_resource type="Script" path="res://modes/wind_arena/upgrades/types/team_spirit_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/touch/touch_icon_atlas.svg" id="icon"]
+
+[sub_resource type="AtlasTexture" id="cell"]
+atlas = ExtResource("icon")
+region = Rect2(88, 0, 88, 88)
+filter_clip = true
+
+[resource]
+script = ExtResource("script")
+bonus = 0.3
+needs_team = true
+id = &"side_by_side"
+title = "Kề Vai"
+description = "Đứng gần bạn thì chém mạnh thêm 30%"
+icon = SubResource("cell")
+tint = Color(0.68, 0.9, 0.5, 1)

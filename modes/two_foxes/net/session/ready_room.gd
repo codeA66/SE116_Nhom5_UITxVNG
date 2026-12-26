@@ -139,7 +139,7 @@ func _mark(slot: int, value: bool) -> void:
 
 
 func _start_if_all_ready() -> void:
-	if not _session.is_host() or _session.slots.size() < MIN_PLAYERS or _ready_slots.size() < _session.slots.size():
+	if not _session.is_host() or (_session.slots.size() < MIN_PLAYERS and not _session.is_solo()) or _ready_slots.size() < _session.slots.size():
 		return
 	var players := 0
 	for slot: int in _session.slots:

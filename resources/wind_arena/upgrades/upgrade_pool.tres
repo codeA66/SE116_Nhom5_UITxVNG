@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UpgradePool" format=3]
+
+[ext_resource type="Script" path="res://modes/wind_arena/upgrades/upgrade_pool.gd" id="pool"]
+[ext_resource type="Script" path="res://modes/wind_arena/upgrades/arena_upgrade.gd" id="upgrade"]
+[ext_resource type="Resource" path="res://resources/wind_arena/upgrades/sword/heavy_blade.tres" id="u0"]
+[ext_resource type="Resource" path="res://resources/wind_arena/upgrades/sword/finisher.tres" id="u1"]
+[ext_resource type="Resource" path="res://resources/wind_arena/upgrades/sword/long_reach.tres" id="u2"]
+[ext_resource type="Resource" path="res://resources/wind_arena/upgrades/sword/gale_push.tres" id="u3"]
+[ext_resource type="Resource" path="res://resources/wind_arena/upgrades/movement/wind_feet.tres" id="u4"]
+[ext_resource type="Resource" path="res://resources/wind_arena/upgrades/movement/quick_roll.tres" id="u5"]
+[ext_resource type="Resource" path="res://resources/wind_arena/upgrades/movement/roll_strike.tres" id="u6"]
+[ext_resource type="Resource" path="res://resources/wind_arena/upgrades/survival/spare_heart.tres" id="u7"]
+[ext_resource type="Resource" path="res://resources/wind_arena/upgrades/survival/wind_breath.tres" id="u8"]
+[ext_resource type="Resource" path="res://resources/wind_arena/upgrades/survival/last_stand.tres" id="u9"]
+[ext_resource type="Resource" path="res://resources/wind_arena/upgrades/team/rescuer.tres" id="u10"]
+[ext_resource type="Resource" path="res://resources/wind_arena/upgrades/team/side_by_side.tres" id="u11"]
+
+[resource]
+script = ExtResource("pool")
+upgrades = Array[ExtResource("upgrade")]([ExtResource("u0"), ExtResource("u1"), ExtResource("u2"), ExtResource("u3"), ExtResource("u4"), ExtResource("u5"), ExtResource("u6"), ExtResource("u7"), ExtResource("u8"), ExtResource("u9"), ExtResource("u10"), ExtResource("u11")])

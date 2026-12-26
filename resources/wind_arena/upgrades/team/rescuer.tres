@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://modes/wind_arena/upgrades/types/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/touch/touch_icon_atlas.svg" id="icon"]
+
+[sub_resource type="AtlasTexture" id="cell"]
+atlas = ExtResource("icon")
+region = Rect2(88, 0, 88, 88)
+filter_clip = true
+
+[resource]
+script = ExtResource("script")
+revive_speed_scale = 2.0
+revive_health_bonus = 1
+needs_team = true
+id = &"rescuer"
+title = "Cứu Tinh"
+description = "Cứu bạn nhanh gấp đôi, bạn dậy với 2 máu"
+icon = SubResource("cell")
+tint = Color(0.68, 0.9, 0.5, 1)

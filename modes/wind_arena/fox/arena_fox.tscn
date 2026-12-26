@@ -28,6 +28,7 @@
 [ext_resource type="Shader" path="res://modes/wind_arena/fox/revive/revive_ring.gdshader" id="ring_shader"]
 [ext_resource type="Script" path="res://components/feedback/hit_feedback/hit_feedback_component.gd" id="feedback"]
 [ext_resource type="Resource" path="res://resources/feedback/hit/player_hit.tres" id="feedback_data"]
+[ext_resource type="Script" path="res://modes/wind_arena/upgrades/fox_upgrades.gd" id="upgrades"]
 
 [sub_resource type="ShaderMaterial" id="ring"]
 render_priority = 1
@@ -129,6 +130,10 @@ material_override = SubResource("ring")
 cast_shadow = 0
 mesh = SubResource("ring_plane")
 
+[node name="Upgrades" type="Node" parent="." node_paths=PackedStringArray("fox")]
+script = ExtResource("upgrades")
+fox = NodePath("..")
+
 [node name="HitFeedbackComponent" type="Node" parent="." node_paths=PackedStringArray("hurtbox", "squash_stretch")]
 script = ExtResource("feedback")
 hurtbox = NodePath("../HurtboxComponent")
@@ -139,6 +144,10 @@ data = ExtResource("feedback_data")
 hitbox = NodePath("../Model/Hitbox")
 follow = NodePath("../Model")
 finisher_attack = ExtResource("e22")
+body_color = Color(0.75, 1.1, 1.4, 1)
+inner_color = Color(0.2, 0.75, 1.4, 1)
+edge_color = Color(0.1, 0.6, 1.4, 1)
+edge_intensity = 2.0
 
 [node name="MovementDust" parent="." node_paths=PackedStringArray("body", "state_machine") instance=ExtResource("e23")]
 body = NodePath("..")

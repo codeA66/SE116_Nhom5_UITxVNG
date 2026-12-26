@@ -15,6 +15,7 @@ var _timer: float = 0.0
 var _anticipation_dur: float = 1.0
 var _charge_dir: Vector3 = Vector3.BACK
 var _traveled: float = 0.0
+var _is_aim_locked: bool = false
 
 
 func enter(_previous: StringName) -> void:
@@ -26,6 +27,7 @@ func enter(_previous: StringName) -> void:
 	_phase = Phase.ANTICIPATION
 	_timer = 0.0
 	_traveled = 0.0
+	_is_aim_locked = false
 	_anticipation_dur = _rhino.get_charge_anticipation_time(_skill)
 	_charge_dir = _aim_direction()
 	_rhino.face_instantly(_charge_dir)
@@ -33,19 +35,25 @@ func enter(_previous: StringName) -> void:
 	_rhino.velocity.z = 0.0
 
 	var windup_clip := _skill.anticipation_animation if not _skill.anticipation_animation.is_empty() else &"Eats"
-	var colors := _rhino.get_charge_colors(_skill)
 	_rhino.play_action(windup_clip, 1.35, 0.12)
-	_rhino.fx.show_telegraph_lane(
-		_rhino.global_position, _charge_dir,
-		_skill.lane_width, _skill.move_distance,
-		colors[0], colors[1]
-	)
+	_show_lane()
 	_rhino.vfx.set_charge_intensity(0.35)
 	_rhino.play_sfx(&"charge_windup")
 
 
 func is_actively_charging() -> bool:
 	return _phase == Phase.CHARGE or _phase == Phase.RECOVER
+
+
+## Chốt hướng húc từ bên ngoài (đấu trường online: theo hướng của chủ phòng), không ngắm theo mục tiêu nữa
+func lock_aim(direction: Vector3) -> void:
+	_is_aim_locked = true
+	if _phase == Phase.RECOVER:
+		return
+	_charge_dir = direction
+	_rhino.face_instantly(_charge_dir)
+	if _phase == Phase.ANTICIPATION:
+		_show_lane()
 
 
 func exit() -> void:
@@ -68,16 +76,14 @@ func physics_update(delta: float) -> void:
 		Phase.ANTICIPATION:
 			var u := clampf(_timer / maxf(_anticipation_dur, 0.15), 0.0, 1.0)
 			# Khóa dần hướng trong phần đầu anticipation để người chơi đọc hướng và né công bằng.
-			if u <= _skill.track_ratio and _rhino.has_target():
+			if not _is_aim_locked and u > _skill.track_ratio:
+				_is_aim_locked = true
+				_rhino.charge_aimed.emit(_charge_dir)
+			if not _is_aim_locked and _rhino.has_target():
 				var want := _aim_direction()
 				_charge_dir = _charge_dir.lerp(want, clampf(delta * 5.8, 0.0, 1.0)).normalized()
 				_rhino.face_instantly(_charge_dir)
-				var colors := _rhino.get_charge_colors(_skill)
-				_rhino.fx.show_telegraph_lane(
-					_rhino.global_position, _charge_dir,
-					_skill.lane_width, _skill.move_distance,
-					colors[0], colors[1]
-				)
+				_show_lane()
 			_rhino.fx.set_telegraph_progress(u)
 			_rhino.vfx.set_charge_intensity(lerpf(0.35, 1.35, u))
 			_rhino.velocity.x = 0.0
@@ -115,6 +121,15 @@ func physics_update(delta: float) -> void:
 					if _rhino.consume_pending_phase_transition():
 						return
 					state_machine.transition_to(_rhino.chase_state if _rhino.has_target() else &"Idle")
+
+
+func _show_lane() -> void:
+	var colors := _rhino.get_charge_colors(_skill)
+	_rhino.fx.show_telegraph_lane(
+		_rhino.global_position, _charge_dir,
+		_skill.lane_width, _rhino.get_lane_length(_skill, _charge_dir),
+		colors[0], colors[1]
+	)
 
 
 func _begin_charge() -> void:

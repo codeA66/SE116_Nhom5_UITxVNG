@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://modes/wind_arena/upgrades/types/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/hud_fox_vessel.svg" id="icon"]
+
+[resource]
+script = ExtResource("script")
+heal_each_wave = 1
+id = &"wind_breath"
+title = "Hơi Thở Gió"
+description = "Sạch mỗi đợt quái thì hồi 1 máu"
+icon = ExtResource("icon")
+tint = Color(0.98, 0.5, 0.45, 1)

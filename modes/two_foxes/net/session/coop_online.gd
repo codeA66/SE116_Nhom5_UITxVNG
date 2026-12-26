@@ -15,6 +15,8 @@ enum RoomOp { OPEN, NEXT, BUSY }
 @export var driver: RemoteFoxDriver
 ## Nhiều hơn 2 thì một người thoát, những người còn lại vẫn chơi tiếp
 @export_range(2, 4) var max_players: int = 2
+## Có nút chơi một mình: màn phải chơi được với một con cáo
+@export var allows_solo: bool = false
 @export var fade_time: float = 0.35
 
 ## Lý do rời phòng, giữ qua lần nạp lại scene
@@ -43,6 +45,7 @@ var _requested: Array[int] = []
 @onready var _create: Button = %Create
 @onready var _join: Button = %Join
 @onready var _code: LineEdit = %Code
+@onready var _solo: Button = %Solo
 @onready var _back: Button = %Back
 @onready var _room_code: Label = %RoomCode
 @onready var _copy: Button = %Copy
@@ -66,10 +69,12 @@ func _ready() -> void:
 		add_child(_drivers[-1])
 	# Màn chơi nặng vài giây: nạp ngầm trong lúc tạo phòng, nhập mã
 	_preload_stage(_get_first_stage())
-	for button: Button in [_create, _join, _back, _copy, _cancel, _resume, _leave, _leave_early]:
+	for button: Button in [_create, _join, _solo, _back, _copy, _cancel, _resume, _leave, _leave_early]:
 		button.pressed.connect(_click.play)
 	_create.pressed.connect(_on_create)
 	_join.pressed.connect(_on_join)
+	_solo.visible = allows_solo
+	_solo.pressed.connect(play_solo)
 	_code.text_submitted.connect(_on_join.unbind(1))
 	_code.text_changed.connect(_on_code_changed)
 	_back.pressed.connect(_go_to_menu)
@@ -107,6 +112,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_cancel()
 	else:
 		_go_to_menu()
+
+
+func get_stage() -> CoopStage:
+	return _stage
+
+
+## Vào chơi ngay một mình, không tạo phòng trên máy chủ
+func play_solo() -> void:
+	_show_opening("Đang mở màn...")
+	session.start_solo()
+	_host_open(_get_first_stage(), _get_first_option())
 
 
 # ---------- Lớp con ghi đè ----------
@@ -294,7 +310,7 @@ func _open_stage(index: int, option: int, new_epoch: int) -> void:
 
 func _start(scene: PackedScene, option: int) -> void:
 	_lobby.visible = false
-	_ping.visible = true
+	_ping.visible = not session.is_solo()
 	_ping_refresh.start()
 	_stage = scene.instantiate() as CoopStage
 	_stage.decides_progress = session.is_host()

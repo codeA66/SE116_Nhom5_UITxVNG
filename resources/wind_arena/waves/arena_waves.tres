@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://modes/wind_arena/waves/arena_wave.gd" id="wave"]
 [ext_resource type="PackedScene" path="res://entities/enemies/palace/enemy_1/enemy_1.tscn" id="scythe"]
 [ext_resource type="PackedScene" path="res://entities/enemies/palace/wisp_caster/wisp_caster.tscn" id="wisp"]
+[ext_resource type="PackedScene" path="res://modes/wind_arena/waves/boss/arena_rhino.tscn" id="rhino"]
+[ext_resource type="Script" path="res://modes/wind_arena/upgrades/arena_upgrade.gd" id="upgrade"]
+[ext_resource type="Resource" path="res://resources/wind_arena/upgrades/halo.tres" id="halo"]
 
 [sub_resource type="Resource" id="wave_1"]
 script = ExtResource("wave")
@@ -22,7 +25,16 @@ script = ExtResource("wave")
 enemies = Array[PackedScene]([ExtResource("wisp"), ExtResource("scythe"), ExtResource("scythe"), ExtResource("scythe"), ExtResource("scythe"), ExtResource("wisp")])
 spots = PackedInt32Array(0, 3, 4, 1, 2, 5)
 min_players = PackedInt32Array(0, 0, 0, 3, 3, 4)
+gifts = Array[ExtResource("upgrade")]([ExtResource("halo")])
+
+[sub_resource type="Resource" id="wave_4"]
+script = ExtResource("wave")
+enemies = Array[PackedScene]([ExtResource("rhino")])
+spots = PackedInt32Array(6)
+title = "Trùm cuối"
+extra_health_per_player = 0.7
+circle_radius = 3.2
 
 [resource]
 script = ExtResource("set")
-waves = Array[ExtResource("wave")]([SubResource("wave_1"), SubResource("wave_2"), SubResource("wave_3")])
+waves = Array[ExtResource("wave")]([SubResource("wave_1"), SubResource("wave_2"), SubResource("wave_3"), SubResource("wave_4")])

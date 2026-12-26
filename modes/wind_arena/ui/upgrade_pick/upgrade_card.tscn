@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modes/wind_arena/ui/upgrade_pick/upgrade_card.gd" id="card"]
+[ext_resource type="Script" path="res://ui/theme/ink/ink_panel.gd" id="ink_panel"]
+[ext_resource type="Resource" path="res://resources/ui/skins/ink_night.tres" id="ink_night"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/ink/buttons/button_swipe_black.png" id="swipe"]
+
+[sub_resource type="StyleBoxEmpty" id="none"]
+
+[node name="UpgradeCard" type="Button"]
+custom_minimum_size = Vector2(264, 316)
+theme_override_styles/normal = SubResource("none")
+theme_override_styles/hover = SubResource("none")
+theme_override_styles/pressed = SubResource("none")
+theme_override_styles/disabled = SubResource("none")
+theme_override_styles/focus = SubResource("none")
+script = ExtResource("card")
+
+[node name="Paper" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("ink_panel")
+skin = ExtResource("ink_night")
+modal = true
+
+[node name="Icon" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -46.0
+offset_top = 34.0
+offset_right = 46.0
+offset_bottom = 126.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="."]
+theme_type_variation = &"Heading"
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 140.0
+offset_right = -16.0
+offset_bottom = 182.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Swipe" type="TextureRect" parent="Title"]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -3.0
+offset_bottom = 3.0
+mouse_filter = 2
+texture = ExtResource("swipe")
+expand_mode = 1
+
+[node name="Description" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 196.0
+offset_right = -28.0
+offset_bottom = -26.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92549, 0.901961, 0.839216, 1)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+autowrap_mode = 2

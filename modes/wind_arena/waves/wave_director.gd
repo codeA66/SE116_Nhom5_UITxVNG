@@ -31,6 +31,10 @@ func get_wave_count() -> int:
 	return wave_set.waves.size()
 
 
+func get_wave(index: int) -> ArenaWave:
+	return wave_set.waves[index]
+
+
 func start_wave(index: int, team_size: int) -> void:
 	# Máy người vào phòng: chủ phòng đã sang đợt mới thì đợt cũ chắc chắn sạch rồi
 	finish_off()
@@ -44,11 +48,12 @@ func start_wave(index: int, team_size: int) -> void:
 		if not wave.appears_for(i, team_size):
 			continue
 		var enemy := wave.enemies[i].instantiate() as Enemy
-		enemy.data = _make_arena_data(enemy.data)
+		enemy.data = _make_arena_data(enemy.data, 1.0 + wave.extra_health_per_player * maxi(team_size - 1, 0))
 		_waiting.append(enemy)
 		var circle := summon_pool.acquire() as SummonCircle
 		circle.summoned.connect(_on_summoned.bind(_next_id), CONNECT_ONE_SHOT)
 		circle.finished.connect(summon_pool.release.bind(circle), CONNECT_ONE_SHOT)
+		circle.radius = wave.circle_radius
 		circle.play(enemy, enemies_root, spots[wave.get_spot(i) % spots.size()].global_position)
 		_next_id += 1
 
@@ -62,9 +67,10 @@ func finish_off() -> void:
 
 
 ## Bản sao riêng: thông số quái của game chính giữ nguyên, và hạ quái ở đây không ghi vào Sổ Quái Vật
-func _make_arena_data(source: EnemyData) -> EnemyData:
+func _make_arena_data(source: EnemyData, health_scale: float) -> EnemyData:
 	var data := source.duplicate() as EnemyData
 	data.bestiary_id = &""
+	data.max_health = roundi(data.max_health * health_scale)
 	data.detect_range = sight_range
 	data.lose_range = sight_range
 	data.leash_range = sight_range

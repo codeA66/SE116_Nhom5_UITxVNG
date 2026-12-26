@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DamageUpgrade" format=3]
+
+[ext_resource type="Script" path="res://modes/wind_arena/upgrades/types/damage_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/hud_skill_atlas.svg" id="icon"]
+
+[sub_resource type="AtlasTexture" id="cell"]
+atlas = ExtResource("icon")
+region = Rect2(176, 0, 88, 88)
+filter_clip = true
+
+[resource]
+script = ExtResource("script")
+knockback_scale = 2.4
+strike_index = 2
+id = &"gale_push"
+title = "Gió Cuốn"
+description = "Nhát thứ ba trong chuỗi hất quái văng xa"
+icon = SubResource("cell")
+tint = Color(1, 0.6, 0.32, 1)

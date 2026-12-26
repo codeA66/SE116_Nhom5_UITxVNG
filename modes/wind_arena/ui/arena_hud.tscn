@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/theme/ink/buttons/button_swipe_red.png" id="swipe_red"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/hud_skill_atlas.svg" id="skills"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/touch/touch_icon_atlas.svg" id="touch"]
+[ext_resource type="PackedScene" path="res://modes/wind_arena/ui/upgrade_pick/upgrade_pick.tscn" id="pick"]
 
 [sub_resource type="AtlasTexture" id="sword"]
 atlas = ExtResource("skills")
@@ -82,6 +83,23 @@ texture = ExtResource("swipe_black")
 expand_mode = 1
 flip_h = false
 
+[node name="MyUpgrades" type="Label" parent="Root"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 208.0
+offset_top = -92.0
+offset_right = 588.0
+offset_bottom = -24.0
+mouse_filter = 2
+theme_override_constants/outline_size = 5
+theme_override_colors/font_outline_color = Color(0.105, 0.095, 0.09, 0.9)
+theme_override_font_sizes/font_size = 17
+vertical_alignment = 1
+autowrap_mode = 2
+
 [node name="Friends" type="VBoxContainer" parent="Root"]
 layout_mode = 1
 anchor_left = 1.0
@@ -151,6 +169,9 @@ texture = ExtResource("swipe_black")
 expand_mode = 1
 flip_h = false
 
+[node name="UpgradePick" parent="Root" instance=ExtResource("pick")]
+layout_mode = 1
+
 [node name="Shout" type="Label" parent="Root"]
 theme_type_variation = &"Heading"
 unique_name_in_owner = true
@@ -185,6 +206,24 @@ mouse_filter = 2
 texture = ExtResource("swipe_red")
 expand_mode = 1
 flip_h = false
+
+[node name="ShoutNote" type="Label" parent="Root/Shout"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = 12.0
+offset_right = 160.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92549, 0.901961, 0.839216, 1)
+theme_override_colors/font_outline_color = Color(0.105, 0.095, 0.09, 0.9)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
 
 [node name="Tiles" type="HBoxContainer" parent="Root"]
 layout_mode = 1
@@ -321,10 +360,11 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -310.0
-offset_top = -116.0
+offset_top = -122.0
 offset_right = 310.0
-offset_bottom = 124.0
+offset_bottom = 142.0
 mouse_filter = 2
+theme_override_constants/line_separation = -4
 theme_override_colors/default_color = Color(0.92549, 0.901961, 0.839216, 1)
 theme_override_font_sizes/normal_font_size = 24
 theme_override_font_sizes/bold_font_size = 28
