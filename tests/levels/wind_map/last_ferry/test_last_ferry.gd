@@ -15,6 +15,11 @@ extends Node3D
 ## UC8 Thông số cực đoan: mực chạy 0.1 s, người đi 40 m/s -> vẫn đúng trình tự.
 ## UC9 Con liềm cuối rơi khỏi sàn (gục ở quá thấp) -> linh hồn hiện thẳng ở chỗ chờ, không kẹt dưới vực.
 ## UC10 Save cũ đã dọn phòng 4 từ trước -> linh hồn đứng chờ sẵn, bấm là vào.
+## UC12 Mở màn: người lớn đi cạnh đứa trẻ ra mép cầu tàu, cúi xuống bên nó; nó lên thuyền, đèn sáng rồi người lớn mới quay vào sân.
+## UC13 Hết trận: camera theo người lớn lên bậc thềm (khoá điều khiển), họ ngoái lại, tỉnh ra một thoáng rồi vẫn bị gọi đi; cổng
+##      sập thì gió và nhạc tắt hẳn. Trả điều khiển, đứa trẻ đã bước ra mép thuyền, thuyền chờ cáo. Cáo ra cầu tàu thì thuyền
+##      rời bến mang theo mọi người và đèn (5 sáng, 1 tối), rồi mới về hiện tại; nhạc khu được trả lại.
+## UC14 Cáo đứng yên không ra tiễn -> một lúc sau thuyền tự đi, camera về lại cáo rồi mới rời ký ức. Còn đi lại thì thuyền chờ.
 ## UC11 Về hiện tại -> linh hồn tan đi, dọn khỏi cảnh. Đã xem rồi vào lại khu -> không còn linh hồn.
 
 const TIER := "res://levels/zone_1_wind/level_1/tiers/tier_1.tscn"
@@ -46,7 +51,9 @@ func _run() -> void:
 	await _uc1_not_yet()
 	if await _uc2_enter():
 		await _uc3_death()
+		await _uc12_opening()
 		await _uc4_fight()
+		await _uc13_farewell()
 		await _uc5_back()
 		await _uc7_seen()
 		await _load_zone(false)
@@ -209,9 +216,9 @@ func _uc3_death() -> void:
 func _uc4_fight() -> void:
 	var stage := _portal.get_stage() as LastFerry
 	_player.grant_invincibility(120.0, false)
-	for passenger: MemoryPassenger in stage.early_boarders + stage.called:
+	for passenger: MemoryPassenger in stage.called:
 		passenger.walk_speed = 40.0
-	_check(_lit(stage) <= 1, "UC4: lúc đầu chỉ người ngồi sẵn có đèn")
+	_check(_lit(stage) == 2, "UC4: trước trận chỉ người ngồi sẵn và đứa trẻ có đèn (%d)" % _lit(stage))
 	_player.teleport(stage.encounter.global_position + Vector3(0.0, 0.1, 1.0))
 	for passenger: MemoryPassenger in stage.called:
 		var enemy: Enemy = passenger.enemy
@@ -220,7 +227,84 @@ func _uc4_fight() -> void:
 		enemy.health.take_damage(enemy.health.current_health)
 		_check(await _until(func() -> bool: return passenger.lamp.lit), "UC4: %s tỉnh lại, đèn sáng" % passenger.name)
 	_check(_lit(stage) == stage.lamps.size() - 1, "UC4: 5 đèn sáng, 1 đèn tối (%d sáng)" % _lit(stage))
-	_check(await _until(stage.is_gate_closed), "UC4: cổng cung điện đóng lại")
+
+
+func _uc12_opening() -> void:
+	var stage := _portal.get_stage() as LastFerry
+	var child: MemoryPassenger = stage.child
+	var adult: MemoryGuardian = stage.missing
+	_check(_flat(child.global_position, adult.global_position) < 1.5, "UC12: người lớn đứng cạnh đứa trẻ (%.1f m)" % _flat(child.global_position, adult.global_position))
+	_check(_flat(child.global_position, _player.global_position) < 6.0, "UC12: hai người ở ngay trước mắt cáo")
+	var lowest: Array[float] = [0.0]
+	_check(await _until(func() -> bool:
+		lowest[0] = maxf(lowest[0], adult.rotation.x)
+		return child.lamp.lit, 15.0), "UC12: đứa trẻ lên thuyền, đèn sáng")
+	_check(lowest[0] > deg_to_rad(15.0), "UC12: người lớn có cúi xuống bên nó (%.0f độ)" % rad_to_deg(lowest[0]))
+	_check(_flat(adult.global_position, child.global_position) < 5.0, "UC12: nó ngồi yên rồi người lớn mới đi")
+	_check(await _until(adult.is_at_post, 15.0), "UC12: người lớn quay vào sân")
+	_check(_flat(adult.global_position, stage.boat_view.global_position) > 15.0, "UC12: chỗ người lớn đứng nằm phía cung điện")
+	_check(adult.fade < 0.01 and adult.visible, "UC12: người lớn vẫn còn đó")
+
+
+func _uc13_farewell() -> void:
+	var stage := _portal.get_stage() as LastFerry
+	var child: MemoryPassenger = stage.child
+	var adult: MemoryGuardian = stage.missing
+	var seat: Vector3 = child.global_position
+	_check(await _until(stage.farewell_shot.is_processing, 10.0), "UC13: hết trận thì camera theo người lớn")
+	_check(not _player.controls_enabled, "UC13: lúc chia tay cáo đứng nhìn")
+	_check(adult.called > 0.9, "UC13: người lớn đã bị gió gọi")
+	var clearest: Array[float] = [1.0]
+	_check(await _until(func() -> bool:
+		clearest[0] = minf(clearest[0], adult.called)
+		return stage.is_gate_closed(), 25.0), "UC4: cổng cung điện đóng lại")
+	_check(clearest[0] < 0.4, "UC13: có lúc người lớn tỉnh lại, ngoái nhìn (%.2f)" % clearest[0])
+	_check(not adult.visible, "UC13: người lớn đã khuất sau cổng")
+	await _wait(0.8)
+	_check(stage.wind_sound.volume_db < -50.0 and stage.wind.density < 0.05, "UC13: cổng sập thì gió im hẳn")
+	_check(_zone_music_locked(), "UC13: nhạc khu cũng lặng theo")
+	_check(await _until(func() -> bool: return _player.controls_enabled, 10.0), "UC13: trả điều khiển")
+	_check(_flat(child.global_position, seat) > 0.3 and child.lamp.lit, "UC13: đứa trẻ bước ra mép thuyền")
+	_check(_lit(stage) == stage.lamps.size() - 1, "UC13: vẫn 5 đèn sáng, 1 đèn tối (%d sáng)" % _lit(stage))
+	var boat: Node3D = stage.departure.aboard[0]
+	var dock: Vector3 = boat.global_position
+	var gaps: Array = stage.departure.aboard.map(func(part: Node3D) -> Vector3: return part.global_position - dock)
+	_check(await _until(func() -> bool: return stage.departure.is_waiting(), 10.0), "UC13: mọi người ngồi yên thì thuyền chờ cáo")
+	await _wait(1.0)
+	_check(boat.global_position.is_equal_approx(dock) and not stage.departure.is_leaving(), "UC13: cáo chưa ra thì thuyền chưa đi")
+	_player.teleport(stage.departure.pier.global_position + Vector3(0.0, 0.1, 0.0), Vector3.BACK)
+	_check(await _until(stage.departure.is_leaving, 3.0), "UC13: cáo ra cầu tàu thì thuyền rời bến")
+	_check(await _until(func() -> bool: return boat.global_position.distance_to(dock) > 4.0, 12.0), "UC13: thuyền đi xa dần")
+	var drifted: Array = stage.departure.aboard.map(func(part: Node3D) -> Vector3: return part.global_position - boat.global_position)
+	var together: bool = true
+	for i: int in gaps.size():
+		if _flat(gaps[i], drifted[i]) > 0.2:
+			together = false
+			print("  lệch: %s %.2f m" % [stage.departure.aboard[i].name, _flat(gaps[i], drifted[i])])
+	_check(together, "UC13: người và đèn đi cùng thuyền")
+	_check(_player.is_on_floor(), "UC13: cáo vẫn đứng trên cầu tàu")
+
+
+func _uc14_idle() -> void:
+	var stage := _portal.get_stage() as LastFerry
+	stage.departure.idle_limit = 2.0
+	_check(await _until(func() -> bool: return stage.child.lamp.lit, 15.0), "UC14: đứa trẻ đã lên thuyền")
+	_player.grant_invincibility(60.0, false)
+	stage.departure.wait_for(_player)
+	for i: int in 5:
+		_player.teleport(stage.encounter.global_position + Vector3(7.0 + i % 2, 0.1, 7.2), Vector3.BACK)
+		await _wait(0.8)
+	_check(not stage.departure.is_leaving(), "UC14: còn đi lại thì thuyền chờ")
+	_check(await _until(stage.departure.is_leaving, 6.0), "UC14: đứng yên một lúc thì thuyền tự đi")
+	_check(await _until(func() -> bool: return _portal.ink.visible, 20.0), "UC14: thuyền đi rồi thì rời ký ức")
+	_check(not stage.departure.shot.is_processing(), "UC14: camera đã về với cáo trước khi mực loang")
+	_check(await _until(func() -> bool: return not _portal.is_inside_memory() and _player.controls_enabled), "UC14: về hiện tại")
+	await _wait(0.3)
+	_check(not _zone_music_locked(), "UC14: nhạc khu được trả lại")
+
+
+func _zone_music_locked() -> bool:
+	return SceneManager._zone_music.is_overridden_by_boss()
 
 
 func _uc5_back() -> void:
@@ -234,6 +318,9 @@ func _uc5_back() -> void:
 	_check(_portal.world_environment.environment != night, "UC5: trời trở lại hiện tại")
 	_check(_portal.hide_in_past.all(func(node: Node3D) -> bool: return node.visible), "UC5: cảnh hiện tại hiện lại")
 	_check(_player.health.current_health == 1, "UC5: máu như lúc vào")
+	_check(not _zone_music_locked(), "UC5: nhạc khu được trả lại")
+	_check(get_viewport().get_camera_3d() == _player.get_node(^"CameraRig/Camera3D"), "UC5: camera về với cáo")
+	_check((_player.get_node(^"HUD") as CanvasLayer).visible, "UC5: HUD hiện lại")
 	_check(GameState.get_currency(GameState.UPGRADE_CURRENCY) == _currency_before, "UC5: ký ức không thưởng tiền")
 	_check(GameState.get_kill_count(SCYTHE) == 2, "UC5: Sổ Quái Vật chỉ có 2 con ở phòng 4")
 	_check(await _until(func() -> bool: return not is_instance_valid(_guide), 6.0), "UC11: linh hồn tan đi rồi dọn khỏi cảnh")
@@ -265,6 +352,7 @@ func _uc9_fell() -> void:
 	await _step_to_spirit()
 	_check(_press(), "UC9: vẫn bấm vào được")
 	await _until(_portal.can_skip)
+	await _uc14_idle()
 
 
 func _uc6_old_save_skip() -> void:

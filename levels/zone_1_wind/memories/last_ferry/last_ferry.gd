@@ -1,15 +1,22 @@
 class_name LastFerry
 extends MemoryStage
 ## Ký ức "Chuyến thuyền cuối": đêm mọi người rời đảo. Kể hoàn toàn bằng hình, không có chữ:
-## (1) một đứa trẻ lên thuyền, đèn trước chỗ ngồi sáng: người chơi hiểu mỗi đèn là một người;
+## (1) một người lớn đưa đứa trẻ ra thuyền, cúi xuống bên nó rồi quay vào gọi mọi người; nó ngồi xuống thì đèn trước chỗ
+##     ngồi sáng: người chơi hiểu mỗi đèn là một người;
 ## (2) cáo vào sân, gió nổi, đèn sân tắt từ phía cung điện, ba người quay lại theo tiếng gọi và tan vào mực thành quái;
 ## (3) hạ con nào người đó tỉnh, lên thuyền, thêm một đèn sáng;
-## (4) người thứ sáu đi vào cung điện, cổng đóng: đèn cuối không bao giờ sáng.
-## Người chơi luôn điều khiển được, camera chỉ liếc qua rồi về.
+## (4) người lớn kia là người thứ sáu, cũng bị gọi: lên tới ngưỡng cổng thì ngoái lại, rồi cổng đóng và gió im bặt;
+## (5) cáo ra cầu tàu tiễn chuyến thuyền còn thiếu một người (FerryDeparture). Đèn cuối không bao giờ sáng.
+## Người chơi mất điều khiển đúng hai lần, lúc (4) và lúc thuyền rời bến.
 
 @export_group("Người và đèn")
-## Người tự lên thuyền ngay từ đầu
-@export var early_boarders: Array[MemoryPassenger] = []
+## Đứa trẻ được đưa ra thuyền ngay từ đầu
+@export var child: MemoryPassenger
+## Chỗ mép thuyền nó bước ra khi cổng đóng
+@export var child_reach: Marker3D
+## Camera lại gần trong lúc hai người chia tay trên cầu tàu (nhỏ hơn 1 = gần hơn), rồi trả về khi nó đã ngồi yên
+@export_range(0.3, 1.0, 0.01) var opening_zoom: float = 0.68
+@export_range(0.1, 5.0, 0.1, "suffix:s") var zoom_time: float = 1.8
 ## Người bị gọi, xếp cùng thứ tự với quái trong encounter (người thứ i tan đúng lúc quái thứ i hiện)
 @export var called: Array[MemoryPassenger] = []
 @export var lamps: Array[BoatLamp] = []
@@ -33,10 +40,11 @@ extends MemoryStage
 @export_range(0.0, 2.0, 0.05, "suffix:s") var lantern_interval: float = 0.35
 
 @export_group("Người thứ sáu")
-@export var missing: MemoryShade
+@export var missing: MemoryGuardian
 ## Chỗ khuất sau cổng
 @export var palace_inside: Marker3D
-@export_range(0.1, 10.0, 0.1, "suffix:s") var walk_in_time: float = 2.6
+## Khung hình đi theo người thứ sáu lên thềm
+@export var farewell_shot: CameraCutscene
 @export var gate: Node3D
 ## Cao độ phiến cổng khi đã đóng
 @export var gate_closed_y: float = 1.8
@@ -44,26 +52,37 @@ extends MemoryStage
 @export_range(0.0, 1.0, 0.05) var gate_trauma: float = 0.35
 @export var gate_sound: AudioStreamPlayer3D
 
+## Cổng sập thì gió và nhạc tắt trong bấy lâu; ngắn cho hẫng
+@export_range(0.0, 5.0, 0.05, "suffix:s") var hush_time: float = 0.35
+## Giữ nguyên khung hình cổng đóng trong im lặng
+@export_range(0.0, 10.0, 0.1, "suffix:s") var silence_time: float = 1.6
+
 @export_group("Kết")
+@export var departure: FerryDeparture
 @export var boat_view: Marker3D
-## Camera liếc về cổng / về thuyền trong bấy lâu
-@export_range(0.0, 10.0, 0.1, "suffix:s") var look_time: float = 3.0
+## Trả điều khiển rồi thì camera liếc về phía thuyền trong bấy lâu
+@export_range(0.0, 10.0, 0.1, "suffix:s") var look_time: float = 2.0
 @export_range(0.0, 5.0, 0.1, "suffix:s") var beat: float = 0.8
+## Nhạc riêng của ký ức. Chưa có file (stream trống) thì nhạc khu vẫn chạy cho tới lúc cổng sập
+@export var music: AudioStreamPlayer
 
 var _player: Player
 var _boat_light_full: float = 0.0
 var _waiting: int = 0
 var _gate_closed: bool = false
-var _ending: bool = false
+var _parted: bool = false
 
 
 func _ready() -> void:
 	_boat_light_full = boat_light.light_energy
 	boat_light.light_energy = _boat_light_target()
 	wind.density = 0.0
-	_waiting = early_boarders.size() + called.size()
-	for passenger: MemoryPassenger in early_boarders + called:
+	_waiting = called.size() + 1
+	child.boarded.connect(_on_boarded)
+	for passenger: MemoryPassenger in called:
 		passenger.boarded.connect(_on_boarded)
+	missing.gone_in.connect(_shut_gate)
+	departure.gone.connect(finished.emit)
 	yard.body_entered.connect(_on_yard_entered, CONNECT_ONE_SHOT)
 	encounter.enemy_died.connect(_on_enemy_died)
 	encounter.cleared.connect(_on_cleared)
@@ -72,8 +91,17 @@ func _ready() -> void:
 func begin(player: Player) -> void:
 	_player = player
 	wind.set_follow_target(player)
-	for passenger: MemoryPassenger in early_boarders:
-		passenger.board()
+	missing.see_off()
+	_zoom(opening_zoom)
+	child.boarded.connect(_zoom.bind(1.0).unbind(1), CONNECT_ONE_SHOT)
+	if music.stream != null:
+		_hush_zone_music(hush_time)
+		music.play()
+
+
+func _exit_tree() -> void:
+	_zoom(1.0)
+	SceneManager.release_boss_music(get_instance_id(), look_time)
 
 
 func is_gate_closed() -> bool:
@@ -81,6 +109,8 @@ func is_gate_closed() -> bool:
 
 
 func _on_yard_entered(_body: Node3D) -> void:
+	# Vào trận phải thấy đủ rộng, dù hai người kia chưa chia tay xong
+	_zoom(1.0)
 	var tween: Tween = create_tween().set_parallel()
 	tween.tween_property(wind, ^"density", 1.0, wind_rise_time)
 	tween.tween_property(missing, ^"called", 1.0, wind_rise_time)
@@ -89,7 +119,7 @@ func _on_yard_entered(_body: Node3D) -> void:
 	for i: int in lanterns.size():
 		tween.tween_callback(_snuff.bind(i)).set_delay(i * lantern_interval)
 	for i: int in called.size():
-		called[i].answer_call(missing.global_position, encounter.start_delay + i * encounter.spawn_interval)
+		called[i].answer_call(palace_inside.global_position, encounter.start_delay + i * encounter.spawn_interval)
 
 
 func _snuff(index: int) -> void:
@@ -114,42 +144,66 @@ func _on_enemy_died(enemy: Enemy) -> void:
 func _on_boarded(_passenger: MemoryPassenger) -> void:
 	_waiting -= 1
 	create_tween().tween_property(boat_light, ^"light_energy", _boat_light_target(), 0.6)
-	_try_end()
+	_try_depart()
 
 
+## Mọi người đã tỉnh, trừ một người: camera theo họ lên thềm
 func _on_cleared() -> void:
-	var tween: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	tween.tween_interval(beat)
-	tween.tween_callback(_look_at.bind(missing.global_position))
-	tween.tween_property(missing, ^"rotation:y", missing.rotation.y + PI, beat)
-	tween.tween_property(missing, ^"global_position", palace_inside.global_position, walk_in_time)
-	tween.parallel().tween_property(missing, ^"drift", 1.0, beat)
-	tween.tween_callback(_shut_gate)
-	tween.tween_property(gate, ^"position:y", gate_closed_y, gate_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_callback(_on_gate_shut)
+	await _pause(beat)
+	farewell_shot.hold_indefinitely = true
+	farewell_shot.play_for(_player)
+	missing.answer_call()
 
 
 func _shut_gate() -> void:
-	missing.hide()
 	gate_sound.play()
-
-
-func _on_gate_shut() -> void:
+	var tween: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.tween_property(gate, ^"position:y", gate_closed_y, gate_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await tween.finished
 	ScreenShake.add_trauma(gate_trauma)
 	_gate_closed = true
-	_try_end()
+	_hush()
+	child.walk_to([child_reach.global_position])
+	await _pause(silence_time)
+	if farewell_shot.is_processing():
+		farewell_shot.release_hold()
+		await _pause(farewell_shot.data.return_time)
+	_look_at(boat_view.global_position)
+	_parted = true
+	_try_depart()
 
 
-## Kết khi cổng đã đóng và mọi người còn lại đã ngồi xuống, tới sau thì chờ
-func _try_end() -> void:
-	if _ending or not _gate_closed or _waiting > 0:
-		return
-	_ending = true
+## Từ tiếng gió gào sang im bặt: cả nhạc khu cũng dừng cho tới khi rời ký ức
+func _hush() -> void:
+	_hush_zone_music(hush_time)
+	var tween: Tween = create_tween().set_parallel()
+	tween.tween_property(wind, ^"density", 0.0, hush_time)
+	tween.tween_property(wind_sound, ^"volume_db", -60.0, hush_time)
+	tween.tween_property(music, ^"volume_db", -60.0, hush_time)
+
+
+## Mượn khoá nhạc của trận boss: đúng việc cần làm (tạm dừng nhạc khu, trả lại đúng chỗ đang phát)
+func _hush_zone_music(time: float) -> void:
+	SceneManager.acquire_boss_music(get_instance_id(), time)
+
+
+## Thuyền chờ cáo khi chia tay đã xong và mọi người còn lại đã ngồi xuống, tới sau thì chờ
+func _try_depart() -> void:
+	if _parted and _waiting <= 0:
+		departure.wait_for(_player)
+
+
+## Chờ bằng tween của chính node: cảnh bị gỡ giữa chừng thì khỏi chạy tiếp
+func _pause(time: float) -> void:
 	var tween: Tween = create_tween()
-	tween.tween_interval(beat)
-	tween.tween_callback(_look_at.bind(boat_view.global_position))
-	tween.tween_property(wind_sound, ^"volume_db", -60.0, look_time)
-	tween.tween_callback(finished.emit)
+	tween.tween_interval(time)
+	await tween.finished
+
+
+func _zoom(ratio: float) -> void:
+	var rig := get_tree().get_first_node_in_group(CameraRig.GROUP) as CameraRig
+	if rig != null:
+		rig.zoom_to(ratio, zoom_time)
 
 
 func _look_at(point: Vector3) -> void:
