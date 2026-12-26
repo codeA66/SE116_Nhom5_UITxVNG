@@ -365,6 +365,7 @@ func set_lock_hips_xz(locked: bool) -> void:
 
 ## Ẩn/hiện tạm các lớp hiệu ứng thường trực Phase 2 (vòng chân, hạt sao, hơi thở, đèn rim) khi gấu tan biến.
 func set_phase2_ambient_fx_visible(vis: bool) -> void:
+	@warning_ignore("shadowed_variable_base_class")
 	var show := vis and _phase2_active
 	if is_instance_valid(_p2_aura_sparkles):
 		_p2_aura_sparkles.visible = show
@@ -738,7 +739,9 @@ func begin_conjure(mode: WeaponMode, duration: float, ice_fx: JarlIceFx = null, 
 	if mode == WeaponMode.ICE_SHIELD:
 		ice_fx.spawn_conjure_swirl(_left_socket, duration, shard_count)
 	elif mode == WeaponMode.ICE_DUAL_DAGGERS:
+		@warning_ignore("integer_division")
 		ice_fx.spawn_conjure_swirl(_right_socket, duration, maxi(shard_count / 2, 4))
+		@warning_ignore("integer_division")
 		ice_fx.spawn_conjure_swirl(_left_socket, duration, maxi(shard_count / 2, 4))
 	elif mode != WeaponMode.NONE:
 		ice_fx.spawn_conjure_swirl(_right_socket, duration, shard_count)

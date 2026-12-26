@@ -8,8 +8,6 @@ extends CoursePiece
 @export_range(0.0, 1.0) var phase: float = 0.0
 @export var push: float = 10.0
 
-var _time: float = 0.0
-
 @onready var _arm: Node3D = $Arm
 @onready var _head: Area3D = $Arm/Head
 
@@ -19,20 +17,19 @@ func _on_setup() -> void:
 	_pose()
 
 
-func _physics_process(delta: float) -> void:
-	_time += delta
+func _physics_process(_delta: float) -> void:
 	_pose()
 
 
 func _pose() -> void:
-	_arm.rotation.z = deg_to_rad(swing_angle) * sin((_time / period + phase) * TAU)
+	_arm.rotation.z = deg_to_rad(swing_angle) * sin((course.clock / period + phase) * TAU)
 
 
 func _on_hit(body: Node3D) -> void:
 	var fox := body as TwoFox
 	if fox == null:
 		return
-	var side := signf(cos((_time / period + phase) * TAU))
+	var side := signf(cos((course.clock / period + phase) * TAU))
 	if fox.stun(global_basis.x.normalized() * side * push):
-		course.stats.tally(tr("Hôn búa"), fox)
+		course.stats.tally("Hôn búa", fox)
 		ScreenShake.add_trauma(0.35)

@@ -67,7 +67,7 @@ func set_motion(direction: int, progress: float, reveal: float) -> void:
 func _update_size() -> void:
 	if _style == null:
 		return
-	var font: Font = get_theme_default_font()
+	var font: Font = _style.skin.heading_font()
 	_width = _style.tab_size.x
 	if _touch:
 		_width = maxf(_width, _style.action_size.x - _style.page_icon_gap * 2.0)
@@ -88,7 +88,7 @@ func _icon_rect(index: int) -> Rect2:
 func _draw() -> void:
 	if not _style:
 		return
-	var font: Font = get_theme_default_font()
+	var font: Font = _style.skin.heading_font()
 	var baseline: float = font.get_ascent(_style.tab_font) - font.get_height(_style.tab_font) * 0.5
 	var skin: UiSkin = _style.skin
 	var side: float = _style.page_icon_size * (1.0 - _style.page_icon_padding)

@@ -1,10 +1,10 @@
 class_name SpiritLesson
 extends Node
-## Chặng cuối Bãi Tập: gọi Thỏ Ngọc -> Thỏ hướng dẫn rồi tan -> quái xuất hiện -> thắng thì có đủ Ngọc Hồn ->
+## Chặng cuối Bãi Tập: gọi Thỏ Ngọc -> Thỏ tan, hiện bảng hướng dẫn -> quái xuất hiện -> thắng thì có đủ Ngọc Hồn ->
 ## gọi lại Thỏ để luyện required_upgrade (màn nâng cấp chỉ rõ món này, khoá tạm món khác) -> cổng ra mở (Step nghe upgraded). Trận (encounter) tự chờ cờ của bài tutorial nhờ required_flag,
 ## ở đây chỉ mở bài đó đúng lúc. Đang đánh thì không gọi được Thỏ.
 
-## Thỏ đã hướng dẫn xong và tan đi
+## Thỏ đã tan, mở bài hướng dẫn
 signal introduced
 ## Thắng trận và Ngọc Hồn đã bay về đủ để mua món đầu tiên (màn làm nổi ô Ngọc Hồn nghe)
 signal rewarded
@@ -17,7 +17,7 @@ signal upgraded
 @export var currency: CurrencyData
 ## Món phải luyện để mở cổng; giá cấp 1 không được quá reward_total, không thì kẹt cổng
 @export var required_upgrade: UpgradeData
-## Cờ lời hướng dẫn đã đọc hết (flag_on_finish của lời chào). Bấm thoát giữa chừng thì chưa có, gọi lại nghe tiếp
+## Lần đầu dùng đoạn thoại rỗng chỉ để bật cờ này, không mở dịch vụ trước trận.
 @export var intro_flag: StringName = &"tutorial.spirit_met"
 ## Thắng trận thì con cuối rơi thêm cho đủ chừng này (bằng giá món rẻ nhất)
 @export_range(0, 1000) var reward_total: int = 50
@@ -36,7 +36,7 @@ func _ready() -> void:
 	encounter.cleared.connect(_on_fight_cleared)
 	GameState.upgrade_changed.connect(_on_upgrade_changed)
 	if GameState.has_tutorial(tutorial.id):
-		# Vào lại khu sau khi đã nghe hướng dẫn: đi thẳng tới trận
+		# Vào lại khu sau khi đã mở bài hướng dẫn: đi thẳng tới trận
 		introduced.emit.call_deferred()
 
 

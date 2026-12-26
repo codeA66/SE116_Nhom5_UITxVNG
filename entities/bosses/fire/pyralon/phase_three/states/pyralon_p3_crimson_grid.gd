@@ -267,6 +267,7 @@ func _begin_summon_overhead(cfg: PyralonData) -> void:
 			var slot_pos := get_edge_slot_position(e, s)
 			var ring_ang := (float(idx) / float(total)) * TAU
 			var ring_rad := 1.45 + float(idx % 3) * 0.58
+			@warning_ignore("integer_division")
 			var halo_pos := _arena_center + Vector3(cos(ring_ang) * ring_rad, 4.9 + float((idx / 3) % 2) * 0.65, sin(ring_ang) * ring_rad)
 			f.start_summon(_bird, _arena_center, e, s, slot_pos, in_dir, halo_pos, mat_dur, cfg)
 	_bird.play_sfx_at(&"p3_crimson_summon", _arena_center + Vector3.UP * 4.5, 0.0, 1.0, 0.0, false)

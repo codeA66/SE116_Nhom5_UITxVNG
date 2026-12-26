@@ -8,8 +8,9 @@ extends Resource
 ## shader: bản web không bị trình duyệt coi là treo. Lớn hơn = xong nhanh hơn trên desktop nhưng mỗi frame đứng lâu hơn
 @export_range(1, 512) var batch_size: int = 16
 ## Lô tối đa trên bản web (thay batch_size). Trình duyệt dịch shader chậm hơn desktop nhiều; giữ nhỏ để một lô gặp
-## toàn shader mới không làm một frame đứng vài giây
-@export_range(1, 512) var web_batch_size: int = 16
+## toàn shader mới không làm một frame đứng vài giây. 128 từ 25/12/2026: phần lớn shader đã dịch sẵn trong kho của trang
+## (WebShaderPool) nên lô lớn không đứng nữa; lô vẫn bắt đầu nhỏ và co lại theo frame_budget_ms
+@export_range(1, 512) var web_batch_size: int = 128
 ## Lô nhỏ nhất. Lô bắt đầu từ cỡ này rồi lớn dần nếu frame còn nhanh
 @export_range(1, 512) var min_batch_size: int = 1
 ## Thời gian tối đa mong muốn cho một lô (ms). Lô vừa vẽ lâu hơn thì lô sau nhỏ lại, nhanh hơn một nửa thì gấp đôi
@@ -26,10 +27,9 @@ extends Resource
 ## cái một và trang không đứng trong lúc dịch. Template chính thức, desktop hay trình duyệt không có extension thì tự
 ## dùng cách cũ. Tắt để đo so sánh
 @export var async_compile: bool = true
-## Dịch song song cả shader xử lý hạt (cần async_compile). Bật: màn tải gần như không đứng hình nhưng vào khu lâu hơn,
-## vì Chrome dồn shader hạt nặng xuống cuối và dịch chậm (đo 11/12/2026: Hub 28 s so với 19–21 s). Tắt: shader hạt dịch
-## kiểu cũ, mỗi lô một cái (web_max_new_shaders), vào khu nhanh nhất
-@export var async_particles: bool = false
+## Dịch song song cả shader xử lý hạt (cần async_compile). Bật được từ 25/12/2026: shader_pool.js đã bỏ phần va chạm
+## thừa nên shader hạt còn 0,4-1 s thay vì 2-2,7 s. Tắt: mỗi lô chỉ một shader hạt mới (web_max_new_shaders)
+@export var async_particles: bool = true
 ## Chờ tối đa (giây) cho shader đang dịch song song xong rồi mới mở màn. Quá hạn thì phần còn lại được chờ dịch nốt lúc vẽ
 @export_range(1.0, 600.0, 1.0) var async_wait_timeout: float = 120.0
 ## Khoảng cách từ camera tới chỗ đặt bản sao (m); phải nằm trong khung nhìn của camera

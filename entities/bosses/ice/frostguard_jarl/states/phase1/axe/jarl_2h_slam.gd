@@ -151,6 +151,7 @@ func _on_fissure_finished() -> void:
 	_jarl.vfx.set_weapon_glow_boost(0.0)
 	_jarl.vfx.set_weapon_crack(0.0, 0.0)
 	_jarl.vfx.shatter_weapon(_jarl.ice_fx, d.shatter_shard_count, d.shatter_spread_speed)
+	@warning_ignore("integer_division")
 	_jarl.ice_fx.spawn_shatter_burst(head_pos, maxi(d.shatter_shard_count / 2, 8), d.shatter_spread_speed * 1.15, 1.15)
 	# Chạy nốt đoạn đứng thẳng người (1.67s -> 2.83s) của Melee_2H_Slam để hông nâng mượt, không giựt bắn lên Idle/Run.
 	_phase = Phase.RECOVER

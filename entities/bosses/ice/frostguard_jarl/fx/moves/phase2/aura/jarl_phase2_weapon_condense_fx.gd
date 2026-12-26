@@ -154,7 +154,9 @@ func play(
 	_shard_start_r.resize(cnt)
 	_shard_y_off.resize(cnt)
 
+	@warning_ignore("incompatible_ternary")
 	var shard_mesh: Mesh = JarlIceFx._splinter_shard_mesh if JarlIceFx._splinter_shard_mesh != null else _build_fallback_shard()
+	@warning_ignore("incompatible_ternary")
 	var shard_mat: Material = JarlIceFx._shatter_crystal_mat if JarlIceFx._shatter_crystal_mat != null else _core_mat
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()

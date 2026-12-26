@@ -8,7 +8,8 @@ extends KeyboardFoxInput
 ## Tắt = cáo của người ở máy kia: không nghe phím, chỉ mượn tên phím để hiện gợi ý trên đầu cáo
 @export var listens: bool = true
 
-var fox: TwoFox
+var fox: TwoFox:
+	set = _set_fox
 
 
 func _ready() -> void:
@@ -18,7 +19,7 @@ func _ready() -> void:
 	_down = &"move_back"
 	_actions = {
 		Command.BRACE: &"fox1_brace",
-		Command.SKILL: skill_actions[fox.skill_state],
+		Command.SKILL: skill_actions.get(fox.skill_state, &"attack"),
 		Command.ROLL: &"dash",
 	}
 
@@ -56,6 +57,13 @@ func get_key_label(button: Command) -> String:
 		if mouse and mouse.button_index == MOUSE_BUTTON_LEFT:
 			return tr("Chuột trái")
 	return super(button)
+
+
+## Đổi sang con khác thì nút kỹ năng đổi theo con đó
+func _set_fox(value: TwoFox) -> void:
+	fox = value
+	if is_node_ready():
+		_actions[Command.SKILL] = skill_actions.get(fox.skill_state, &"attack")
 
 
 func _is_just_pressed(button: Command) -> bool:

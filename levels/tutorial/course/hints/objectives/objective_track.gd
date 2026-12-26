@@ -1,7 +1,7 @@
 class_name ObjectiveTrack
 extends CanvasLayer
 ## Dòng mục tiêu giữa mép trên màn hình: các con CourseObjective hiện lần lượt, xong cái này sang cái sau.
-## Nền là vệt bút lông tối quét ngang mỗi lần đổi mục tiêu, chữ Lora sáng hiện sau vệt (giống banner nhận đồ).
+## Nền là vệt bút lông tối quét ngang mỗi lần đổi mục tiêu, chữ Signika sáng hiện sau vệt (giống banner nhận đồ).
 ## Mục tiêu có marker_target thì một mũi tên vàng nhấp nhô trên vật cần tìm.
 ## Mũi tên là khối nón 3D chúc xuống, không dùng chữ "▼": font mặc định thiếu ký tự này, bản web không mượn được
 ## font máy nên mũi tên chữ biến mất.

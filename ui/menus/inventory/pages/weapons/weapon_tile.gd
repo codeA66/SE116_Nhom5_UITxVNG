@@ -79,14 +79,15 @@ func _draw_content(rect: Rect2) -> void:
 		style.draw_folio_icon(self, style.folio_icon[_art_key], center, extent, selection_amount)
 	else:
 		_draw_emblem(art, center, extent, Color.WHITE if art else style.ink, weapon.display_name)
-	var font: Font = get_theme_default_font()
+	var font: Font = style.skin.heading_font()
 	var name_size: int = style.folio_name_font
 	var name_y: float = y + (font.get_ascent(name_size) - font.get_descent(name_size)) * 0.5
 	draw_string(font, Vector2(left, name_y).round(), _label, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size, pen)
 	if equipped:
-		var status_y: float = y + (font.get_ascent(style.key_font) - font.get_descent(style.key_font)) * 0.5
+		var small: Font = get_theme_default_font()
+		var status_y: float = y + (small.get_ascent(style.key_font) - small.get_descent(style.key_font)) * 0.5
 		var x: float = rect.end.x - inset - style.weapon_stamp_size - style.heading_gap
-		draw_string(font, Vector2(x - _status_width, status_y).round(), _status, HORIZONTAL_ALIGNMENT_LEFT, -1, style.key_font, style.dim)
+		draw_string(small, Vector2(x - _status_width, status_y).round(), _status, HORIZONTAL_ALIGNMENT_LEFT, -1, style.key_font, style.dim)
 		var stamp: Vector2 = Vector2.ONE * style.weapon_stamp_size * (1.0 + style.stamp_punch * _flash * _flash)
 		var at: Vector2 = Vector2(rect.end.x - inset - style.weapon_stamp_size * 0.5, y)
 		draw_texture_rect(style.skin.seal, Rect2(at - stamp * 0.5, stamp), false)
@@ -111,7 +112,7 @@ func _draw_brackets(_rect: Rect2, _color: Color) -> void:
 
 ## Cắt tên dài cho vừa ô (thêm "…"): chỉ chạy khi vẽ lại ô, không chạy mỗi frame
 func _fit(text: String, font_size: int, width: float) -> String:
-	var font := get_theme_default_font()
+	var font: Font = style.skin.heading_font()
 	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
 		return text
 	var cut := text.length()

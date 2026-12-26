@@ -85,7 +85,7 @@ func _start_charge() -> void:
 	enemy.call(&"notify_charge_started")
 
 
-func _update_charge(delta: float) -> void:
+func _update_charge(_delta: float) -> void:
 	var cfg: Variant = enemy.get(&"charger_data")
 	var normal_max_y: float = float(cfg.get(&"crash_normal_max_y"))
 

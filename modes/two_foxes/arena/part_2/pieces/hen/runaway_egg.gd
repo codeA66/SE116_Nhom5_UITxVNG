@@ -4,6 +4,10 @@ extends CoursePiece
 
 signal taken
 signal nested
+## Ba mốc của quả trứng, để máy kia diễn lại
+signal held(fox: TwoFox)
+signal thrown
+signal rested(spot: Vector3)
 
 enum Phase { RESTING, HELD, FLYING, NESTED }
 
@@ -38,6 +42,7 @@ func _on_setup() -> void:
 	_home = global_position
 	_safe_ground = _home
 	process_physics_priority = 10
+	nest.solved.connect(_on_nested)
 	for fox: TwoFox in course.foxes:
 		fox.state_machine.state_changed.connect(_on_fox_state_changed.bind(fox))
 
@@ -48,7 +53,7 @@ func on_section_reset() -> void:
 	_let_go()
 	_last_holder = null
 	_loose_left = 0.0
-	_rest_at(_home)
+	rest_at(_home)
 
 
 ## Đứa mà gà nên rượt: đang ôm, sắp bắt được, hoặc vừa làm rơi
@@ -65,7 +70,7 @@ func knock_loose(direction: Vector3) -> void:
 	var spot := holder.global_position + direction * 2.5
 	_let_go()
 	var ground := course.link.find_ground(spot, _safe_ground.y)
-	_rest_at(ground if ground.is_finite() else _safe_ground)
+	rest_at(ground if ground.is_finite() else _safe_ground)
 	_loose_left = loose_time
 
 
@@ -83,7 +88,7 @@ func _physics_process(delta: float) -> void:
 	match _phase:
 		Phase.RESTING:
 			_loose_left = maxf(_loose_left - delta, 0.0)
-			if _loose_left <= 0.0:
+			if _loose_left <= 0.0 and not is_follower:
 				_try_grab()
 		Phase.HELD:
 			_follow_holder()
@@ -96,7 +101,7 @@ func _try_grab() -> void:
 		if not _can_hold(fox):
 			continue
 		if Vector2(fox.global_position.x - global_position.x, fox.global_position.z - global_position.z).length() < grab_radius:
-			_hold(fox)
+			hold(fox)
 			return
 
 
@@ -104,7 +109,9 @@ func _can_hold(fox: TwoFox) -> bool:
 	return not fox.is_off_ground() and not fox.state() is TwoFoxSquashed
 
 
-func _hold(fox: TwoFox) -> void:
+## fox ôm trứng
+func hold(fox: TwoFox) -> void:
+	_let_go()
 	_phase = Phase.HELD
 	holder = fox
 	_last_holder = fox
@@ -113,6 +120,7 @@ func _hold(fox: TwoFox) -> void:
 	fox.move_speed_scale = carry_speed
 	_sound.play()
 	taken.emit()
+	held.emit(fox)
 
 
 func _let_go() -> void:
@@ -129,20 +137,27 @@ func _follow_holder() -> void:
 	if holder.is_off_ground():
 		return
 	_safe_ground = holder.global_position
-	if nest.is_near(holder.global_position):
-		_let_go()
-		_phase = Phase.NESTED
-		global_position = nest.global_position + Vector3.UP * 0.2
-		nest.place()
-		nested.emit()
+	if not is_follower and nest.is_near(holder.global_position):
+		nest.solve()
 
 
-func _throw() -> void:
+func _on_nested() -> void:
+	_let_go()
+	_phase = Phase.NESTED
+	global_position = nest.global_position + Vector3.UP * 0.2
+	nested.emit()
+
+
+## Đứa đang ôm ném cho bạn
+func throw() -> void:
+	if _phase != Phase.HELD:
+		return
 	_receiver = course.link.get_partner(holder)
 	_from = global_position
 	_fly_time = 0.0
 	_let_go()
 	_phase = Phase.FLYING
+	thrown.emit()
 
 
 func _fly(delta: float) -> void:
@@ -150,21 +165,29 @@ func _fly(delta: float) -> void:
 	var ratio := minf(_fly_time / throw_time, 1.0)
 	var to := _receiver.global_position + Vector3.UP * head_height
 	global_position = _from.lerp(to, ratio) + Vector3.UP * sin(ratio * PI) * throw_height
-	if ratio < 1.0:
+	# Bắt được hay hụt là chủ phòng quyết; máy diễn theo thì cứ để trứng trên đầu người nhận mà chờ
+	if ratio < 1.0 or is_follower:
 		return
 	if _can_hold(_receiver):
-		_hold(_receiver)
+		hold(_receiver)
 		return
 	var ground := course.link.find_ground(_receiver.global_position, _safe_ground.y)
-	_rest_at(ground if ground.is_finite() else _safe_ground)
+	rest_at(ground if ground.is_finite() else _safe_ground)
 
 
-func _rest_at(spot: Vector3) -> void:
+## Trứng nằm yên ở spot
+func rest_at(spot: Vector3) -> void:
+	_let_go()
 	_phase = Phase.RESTING
 	global_position = spot
 	reset_physics_interpolation()
+	rested.emit(spot)
 
 
 func _on_fox_state_changed(_from_state: StringName, to: StringName, fox: TwoFox) -> void:
-	if to == &"Throw" and fox == holder and _phase == Phase.HELD:
-		_throw()
+	if fox != holder:
+		return
+	if to == &"Throw":
+		throw()
+	elif to == &"Squashed" and not is_follower:
+		knock_loose(Vector3.FORWARD)

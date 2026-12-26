@@ -8,11 +8,14 @@ extends CourseTrigger
 @onready var _sound: AudioStreamPlayer = $Sound
 
 
+func _ready() -> void:
+	solved.connect(_on_solved)
+
+
 func is_near(point: Vector3) -> bool:
 	return Vector2(point.x - global_position.x, point.z - global_position.z).length() < radius
 
 
-func serve() -> void:
+func _on_solved() -> void:
 	_sound.play()
 	ScreenShake.add_trauma(0.25)
-	solve()

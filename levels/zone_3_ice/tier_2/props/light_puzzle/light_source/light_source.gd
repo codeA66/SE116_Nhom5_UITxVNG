@@ -192,6 +192,7 @@ func _update_visuals() -> void:
 			seg.visible = false
 			continue
 		var axis := (b - a) / length
+		@warning_ignore("shadowed_variable_base_class")
 		var basis := Basis(Quaternion(Vector3.UP, axis)) * Basis.from_scale(Vector3(1.0, length, 1.0))
 		seg.global_transform = Transform3D(basis, (a + b) * 0.5)
 		seg.visible = true

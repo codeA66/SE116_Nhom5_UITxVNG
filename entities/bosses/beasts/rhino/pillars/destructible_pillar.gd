@@ -482,6 +482,7 @@ func _build_fx_and_shards() -> void:
 
 	_shards.clear()
 	var layers := 4
+	@warning_ignore("integer_division")
 	var per_layer := SHARD_COUNT / layers
 	for layer_idx: int in layers:
 		var y_center := lerpf(0.52, PILLAR_HEIGHT - 0.52, float(layer_idx) / float(maxi(layers - 1, 1)))

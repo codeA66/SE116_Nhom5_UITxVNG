@@ -74,6 +74,9 @@ func configure(style: InventoryStyle) -> void:
 	_description_font = get_theme_font(&"font", &"Label")
 	_description_bold = FontVariation.new()
 	_description_bold.base_font = _description_font
+	# Biến thể lồng nhau không tự nhận độ đậm của phông gốc, phải chép sang
+	if _description_font is FontVariation:
+		_description_bold.variation_opentype = (_description_font as FontVariation).variation_opentype
 	_description_bold.variation_embolden = style.description_embolden
 	_default_icon_size = _art_icon.custom_minimum_size
 	custom_minimum_size.x = style.detail_width
@@ -87,6 +90,7 @@ func configure(style: InventoryStyle) -> void:
 	data.set(&"figure_glow_strength", style.figure_glow)
 	data.set(&"figure_halo_strength", 0.0)
 	_illustration.configure(data)
+	_title.theme_type_variation = UiSkin.HEADING
 	_title.add_theme_font_size_override(&"font_size", style.detail_title_font)
 	_title.add_theme_color_override(&"font_color", style.ink)
 	_subtitle.add_theme_font_size_override(&"font_size", style.heading_font)

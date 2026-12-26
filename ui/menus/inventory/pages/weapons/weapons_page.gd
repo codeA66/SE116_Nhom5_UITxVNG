@@ -92,6 +92,7 @@ func _on_tile_activated(tile: MenuTile) -> void:
 func _build_group(slot: int) -> void:
 	var heading := Label.new()
 	heading.text = tr(_group_title(slot)).to_upper()
+	heading.theme_type_variation = UiSkin.HEADING
 	heading.add_theme_font_size_override(&"font_size", style.heading_font)
 	heading.add_theme_color_override(&"font_color", style.ink)
 	heading.draw.connect(style.draw_group_rule.bind(heading))

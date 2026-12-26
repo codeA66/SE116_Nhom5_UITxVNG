@@ -371,6 +371,7 @@ func _shatter_and_finish(was_impale: bool) -> void:
 		_impale_spire.queue_free()
 		_impale_spire = null
 
+	@warning_ignore("integer_division")
 	var burst_step := maxi(_pillars.size() / 3, 1)
 	for idx: int in range(_pillars.size()):
 		var p := _pillars[idx]

@@ -293,7 +293,7 @@ func _check_bolt_player_hit(seg_a: Vector3, seg_b: Vector3, hit_radius: float) -
 	return _field.damage_sphere(mid, hit_radius, _field.data.wing_bolt_damage, 8.5, _bolt_origin) > 0
 
 
-func _detonate_wall_blast(blast_pos: Vector3, rebound_dir: Vector3) -> void:
+func _detonate_wall_blast(blast_pos: Vector3, _rebound_dir: Vector3) -> void:
 	var d := _field.data
 	_bolt_active = false
 	_bolt_core.hide()

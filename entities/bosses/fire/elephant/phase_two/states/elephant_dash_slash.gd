@@ -270,7 +270,6 @@ func _update_charge_hold(delta: float) -> void:
 	_animation.advance(delta * 0.06)
 
 	var hold_total := maxf(_data.charge_hold_duration, 0.05)
-	var ratio := clampf(_sub_time / hold_total, 0.0, 1.0)
 
 	if not _glint_fired:
 		var dir := _resolve_heading()

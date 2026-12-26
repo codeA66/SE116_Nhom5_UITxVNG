@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CharmData" format=3]
+
+[ext_resource type="Script" path="res://resources/player/items/_base/charm_data.gd" id="charm"]
+[ext_resource type="Script" path="res://resources/player/items/_base/charm_effect.gd" id="base"]
+[ext_resource type="Script" path="res://resources/player/items/effects/special/ancient_god/ancient_god_effect.gd" id="effect"]
+[ext_resource type="Resource" path="res://resources/player/items/charms/_rarity/special.tres" id="rarity"]
+[ext_resource type="Texture2D" path="res://ui/menus/inventory/effects/charm_rarity/ancient_god/ancient_god_charm.png" id="icon"]
+
+[sub_resource type="Resource" id="AncientGod"]
+script = ExtResource("effect")
+charge_time = 2.0
+bonus_damage = 100
+
+[resource]
+script = ExtResource("charm")
+id = &"ancient_god_charm"
+display_name = "Bùa Cổ Thần"
+icon = ExtResource("icon")
+notch_cost = 3
+description = "Lướt [buff]xuyên qua đòn địch[/buff]: nhát kiếm trúng kế tiếp trong [time]2 giây[/time] gây [damage]+100 sát thương[/damage]."
+lore = "Vòng sáng không quay vì ai. Nó chỉ thức khi cái chết sượt qua."
+effects = Array[ExtResource("base")]([SubResource("AncientGod")])
+rarity = ExtResource("rarity")

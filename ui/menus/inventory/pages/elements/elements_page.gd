@@ -16,6 +16,7 @@ var _seen_levels: Dictionary[StringName, int] = {}
 
 func setup_style(menu_style: InventoryStyle) -> void:
 	super(menu_style)
+	_heading.theme_type_variation = UiSkin.HEADING
 	_heading.add_theme_font_size_override(&"font_size", style.heading_font)
 	_heading.add_theme_color_override(&"font_color", style.ink)
 	_heading.draw.connect(style.draw_group_rule.bind(_heading))

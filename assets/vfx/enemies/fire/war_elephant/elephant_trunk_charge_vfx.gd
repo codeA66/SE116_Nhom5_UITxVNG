@@ -167,6 +167,7 @@ func show_ground_telegraph(
 	else:
 		flat = flat.normalized()
 	var r := maxf(reach, 1.0)
+	@warning_ignore("shadowed_variable_base_class")
 	var basis := Basis.looking_at(-flat, Vector3.UP).scaled_local(Vector3(r, 1.0, r))
 	_telegraph_mesh.global_transform = Transform3D(basis, Vector3(origin.x, origin.y + 0.06, origin.z))
 	_telegraph_mat.set_shader_parameter(&"arc_radians", deg_to_rad(arc_degrees))
@@ -327,6 +328,7 @@ func _update_wisps(dt: float) -> void:
 			slot.origin += slot.vel * dt
 			var dir := slot.vel.normalized() if slot.vel.length_squared() > 0.01 else Vector3.BACK
 			var up_ref := Vector3.RIGHT if absf(dir.y) > 0.94 else Vector3.UP
+			@warning_ignore("shadowed_variable_base_class")
 			var basis := Basis.looking_at(dir, up_ref).scaled_local(slot.scale_vec * (1.0 - u * 0.55))
 			slot.mesh.global_transform = Transform3D(basis, slot.origin)
 		else:
@@ -341,6 +343,7 @@ func _update_wisps(dt: float) -> void:
 			var up_ref := Vector3.RIGHT if absf(dir.y) > 0.94 else Vector3.UP
 			var streak_z := slot.scale_vec.z * lerpf(1.35, 0.45, pull_u)
 			var thickness := slot.scale_vec.x * sin(u * PI)
+			@warning_ignore("shadowed_variable_base_class")
 			var basis := Basis.looking_at(dir, up_ref).scaled_local(Vector3(thickness, thickness, maxf(streak_z, 0.3)))
 			slot.mesh.global_transform = Transform3D(basis, pos)
 
@@ -416,7 +419,9 @@ func _pick_bone_slot() -> int:
 	if _trunk_bones.is_empty():
 		return 0
 	if _stage == ChargeStage.IMPLODE_READY:
+		@warning_ignore("integer_division")
 		return _rng.randi_range(0, maxi(_trunk_bones.size() / 2, 0))
+	@warning_ignore("integer_division")
 	return _rng.randi_range(maxi(_trunk_bones.size() / 3, 0), _trunk_bones.size() - 1)
 
 

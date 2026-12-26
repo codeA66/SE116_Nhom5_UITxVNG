@@ -56,6 +56,7 @@ func setup_style(menu_style: InventoryStyle) -> void:
 		heading.add_theme_font_size_override(&"font_size", style.heading_font)
 		heading.add_theme_color_override(&"font_color", style.dim)
 	for heading: Label in [_equipped_heading, _collection_heading]:
+		heading.theme_type_variation = UiSkin.HEADING
 		heading.add_theme_color_override(&"font_color", style.ink)
 		heading.draw.connect(_draw_heading_rule.bind(heading))
 	for label: Label in [_empty, _status]:

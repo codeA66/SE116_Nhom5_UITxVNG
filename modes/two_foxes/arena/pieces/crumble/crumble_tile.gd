@@ -2,6 +2,9 @@ class_name CrumbleTile
 extends AnimatableBody3D
 ## Phiến đất rung rồi sụp. Sụp khi có người đứng (stand_time > 0) hoặc khi phòng ra lệnh (collapse).
 
+## Có người vừa đứng lên và phiến bắt đầu lung lay
+signal stood
+
 ## Đứng lên bấy lâu thì sụp; 0 = không sụp vì có người đứng
 @export var stand_time: float = 0.0
 @export var shake_time: float = 0.55
@@ -23,7 +26,7 @@ func _ready() -> void:
 	_home = position
 	_sensor.monitoring = stand_time > 0.0
 	if stand_time > 0.0:
-		_sensor.body_entered.connect(_on_stood.unbind(1))
+		_sensor.body_entered.connect(start_crumbling.unbind(1))
 
 
 func collapse(delay: float = 0.0) -> void:
@@ -41,6 +44,14 @@ func collapse(delay: float = 0.0) -> void:
 	if return_time > 0.0:
 		_tween.tween_interval(return_time)
 		_tween.tween_callback(restore)
+
+
+## Sụp như khi có người đứng lên
+func start_crumbling() -> void:
+	if _busy:
+		return
+	collapse(maxf(stand_time - shake_time, 0.0))
+	stood.emit()
 
 
 func on_section_reset() -> void:
@@ -61,6 +72,3 @@ func restore() -> void:
 func _shake(amount: float) -> void:
 	_mesh.position = Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0)) * 0.09 * (0.4 + amount)
 
-
-func _on_stood() -> void:
-	collapse(maxf(stand_time - shake_time, 0.0))

@@ -151,6 +151,7 @@ func _begin_recover() -> void:
 	var head_pos := _jarl.vfx.get_axe_head_world_pos()
 	_jarl.vfx.set_weapon_glow_boost(0.0)
 	_jarl.vfx.shatter_weapon(_jarl.ice_fx, d.shatter_shard_count, d.shatter_spread_speed)
+	@warning_ignore("integer_division")
 	_jarl.ice_fx.spawn_shatter_burst(head_pos, maxi(d.shatter_shard_count / 2, 8), d.shatter_spread_speed * 1.15, 1.15)
 	_phase = Phase.RECOVER
 	# Chạy tiếp đoạn thu tay đứng thẳng cuối clip Melee_2H_Attack thay vì nhảy đột ngột về Idle/Run.

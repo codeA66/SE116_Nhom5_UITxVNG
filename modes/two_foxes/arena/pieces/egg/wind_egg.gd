@@ -26,6 +26,9 @@ const REST_SPEED := 0.02
 @export var stages: Array[Marker3D] = []
 @export var stage_radius: float = 3.0
 
+## Chơi online ở máy của người vào phòng: vẫn tự lăn cho mượt, nhưng rơi hay chưa là do chủ phòng
+var is_follower: bool = false
+
 var _home: Vector3
 var _next_stage: int = 0
 var _held: bool = false
@@ -65,7 +68,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_roll_visual(global_position - before)
 	_check_stage()
-	if global_position.y < _home.y - lost_depth:
+	if not is_follower and global_position.y < _home.y - lost_depth:
 		lost.emit()
 		reset_home()
 
@@ -76,6 +79,10 @@ func reset_home() -> void:
 	global_position = _home + Vector3.UP * 3.0
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()
+
+
+func is_held() -> bool:
+	return _held
 
 
 ## Rơi vào ổ: nằm yên ở đó

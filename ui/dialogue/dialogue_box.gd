@@ -21,8 +21,10 @@ const NAME_CLEARANCE := 6.0
 
 # Style được nhả cùng hộp thoại, không bị hằng khởi tạo trong script giữ lại.
 @export var style: DialogueStyle = load("res://resources/ui/dialogue_style.tres")
-## Các phím sang câu / hiện hết câu / xác nhận lựa chọn (chuột trái cũng được)
+## Các phím sang câu / hiện hết câu / xác nhận lựa chọn. Chuột trái chỉ xác nhận khi bấm trúng nút.
 @export var advance_actions: Array[StringName] = [&"interact", &"ui_accept"]
+## Bảng chọn chỉ nhận bấm trực tiếp vào nút. Esc vẫn đóng được.
+@export var pointer_only_choices: bool = false
 @export var cancel_action: StringName = &"ui_cancel"
 
 var _mode: Mode = Mode.IDLE
@@ -66,6 +68,7 @@ func _ready() -> void:
 	_text.install_effect(_ink_fx)
 	_apply_style()
 	set_process(false)
+	set_process_input(false)
 	set_process_unhandled_input(false)
 	# Phóng / đóng dấu quanh tâm: tâm đổi theo cỡ chữ và bề ngang hộp
 	_name.resized.connect(_center_pivot.bind(_name))
@@ -92,6 +95,14 @@ func _process(delta: float) -> void:
 		_on_line_revealed()
 
 
+# Chặn trước khi Button nhận ui_accept và trước khi phím tương tác tới _unhandled_input.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton or event is InputEventScreenTouch:
+		return
+	if event.is_action(&"ui_accept") or _is_advance(event):
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(cancel_action):
 		get_viewport().set_input_as_handled()
@@ -108,6 +119,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_play(_sound, style.sound_advance)
 			_show_line(_line_index + 1)
 		Mode.CHOICES:
+			# Nút tự nhận cú bấm qua pressed. Chuột lọt tới đây đã bấm ngoài nút.
+			if event is InputEventMouseButton or event is InputEventScreenTouch:
+				return
 			var focused := get_viewport().gui_get_focus_owner() as Button
 			var index := _choice_buttons.find(focused)
 			if index >= 0 and index < _options.size():
@@ -149,6 +163,7 @@ func ask(question: String, speaker: String, options: PackedStringArray) -> void:
 		return
 	_options = options
 	_mode = Mode.CHOICES
+	set_process_input(pointer_only_choices)
 	_lines.clear()
 	_open_box()
 	_set_speaker(speaker)
@@ -162,6 +177,7 @@ func close() -> void:
 	_open = false
 	_mode = Mode.IDLE
 	set_process(false)
+	set_process_input(false)
 	set_process_unhandled_input(false)
 	_hide_choices()
 	_stop_arrow()
@@ -313,6 +329,7 @@ func _choose(index: int) -> void:
 func _finish(result: int, close_box: bool) -> void:
 	_mode = Mode.IDLE
 	set_process(false)
+	set_process_input(false)
 	set_process_unhandled_input(false)
 	_stop_arrow()
 	_hide_choices()
@@ -401,7 +418,7 @@ func _animate(showing: bool) -> void:
 
 func _apply_style() -> void:
 	var skin := style.skin
-	# Font Lora và màu nút theo giấy tối của skin
+	# Font Signika và màu nút theo giấy tối của skin
 	theme = skin.panel_theme(true)
 	_paper.skin = skin
 	_paper.queue_redraw()
@@ -414,6 +431,7 @@ func _apply_style() -> void:
 	_plate_style.content_margin_top = style.name_padding.y
 	_plate_style.content_margin_bottom = style.name_padding.y
 	_name.add_theme_stylebox_override(&"normal", _plate_style)
+	_name.theme_type_variation = UiSkin.HEADING
 	_name.add_theme_font_size_override(&"font_size", style.name_font)
 	_name.add_theme_color_override(&"font_color", style.name_color)
 	_name.rotation = style.name_tilt

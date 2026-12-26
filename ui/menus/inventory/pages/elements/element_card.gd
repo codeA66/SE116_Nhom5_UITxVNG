@@ -53,7 +53,7 @@ func _draw_content(rect: Rect2) -> void:
 		style.draw_folio_icon(self, style.folio_icon[element.id], center, extent, selection_amount)
 	else:
 		_draw_emblem(element.icon, center, extent * style.icon_ratio, _tint, element.display_name)
-	var font: Font = get_theme_default_font()
+	var font: Font = style.skin.heading_font()
 	var h: int = style.folio_name_font
 	var baseline: float = center.y + (font.get_ascent(h) - font.get_descent(h)) * 0.5
 	var level_width: float = minf(size.x * 0.35, style.selection_stroke.x)

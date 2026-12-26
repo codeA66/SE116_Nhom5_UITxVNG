@@ -214,6 +214,7 @@ func _pick_drop_points(origin: Vector3, effective_radius: float) -> Array[Dictio
 		var probe: Dictionary = SurfaceProbe.probe_surface(space, candidate, impact_radius)
 		if not bool(probe.get("valid", false)):
 			continue
+		@warning_ignore("shadowed_global_identifier")
 		var snapped: Vector3 = probe["position"] as Vector3
 		if not SurfaceProbe.is_same_room(space, origin_floor, snapped):
 			continue

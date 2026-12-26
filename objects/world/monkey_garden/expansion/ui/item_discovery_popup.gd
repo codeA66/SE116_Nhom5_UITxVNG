@@ -44,6 +44,7 @@ func _ready() -> void:
 		margin.add_theme_constant_override("margin_" + side, roundi(PADDING.y))
 	var column: VBoxContainer = VBoxContainer.new(); margin.add_child(column); column.add_theme_constant_override("separation",16)
 	_title = Label.new(); _title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_title.theme_type_variation = UiSkin.HEADING
 	_title.add_theme_font_size_override("font_size",STYLE.detail_title_font); _title.add_theme_color_override("font_color", SKIN.light); column.add_child(_title)
 	_rule = InkStroke.new(); _rule.texture = SKIN.divider; _rule.tint = Color(SKIN.light, SKIN.frame_opacity); _rule.from_center = true
 	_rule.custom_minimum_size = RULE_SIZE; _rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; column.add_child(_rule)

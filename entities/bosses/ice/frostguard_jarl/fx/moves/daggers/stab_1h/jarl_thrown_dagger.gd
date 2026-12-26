@@ -404,6 +404,7 @@ func _advance_shatter_cascade(wave_dist: float) -> void:
 		else:
 			if row_dist - _last_burst_dist >= 1.65:
 				if is_instance_valid(_fx):
+					@warning_ignore("integer_division")
 					_fx.spawn_shatter_burst(wpos, maxi(_data.shatter_shard_count / 2, 8), _data.shatter_spread_speed * 1.15, 1.05)
 				_last_burst_dist = row_dist
 			if _flourish_count < 4 and row_dist - _last_flourish_dist >= 3.4:

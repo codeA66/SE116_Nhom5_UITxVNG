@@ -640,7 +640,7 @@ func _begin_orbit_approach() -> void:
 		a.trail.show()
 
 
-func _step_orbit_approach(delta: float, eye_pos: Vector3) -> void:
+func _step_orbit_approach(_delta: float, eye_pos: Vector3) -> void:
 	_orbit_center = _current_player_orbit_center()
 	var dur := maxf(_p2.p2_prison_approach_duration, 0.05)
 	var u := clampf(_stage_age / dur, 0.0, 1.0)
@@ -663,7 +663,7 @@ func _step_orbit_approach(delta: float, eye_pos: Vector3) -> void:
 		_stage_age = 0.0
 
 
-func _step_orbit_player(delta: float, eye_pos: Vector3) -> void:
+func _step_orbit_player(_delta: float, eye_pos: Vector3) -> void:
 	_orbit_center = _current_player_orbit_center()
 	var dur := maxf(_p2.p2_prison_orbit_duration, 0.10)
 	var u := clampf(_stage_age / dur, 0.0, 1.0)

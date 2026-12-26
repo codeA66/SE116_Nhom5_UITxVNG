@@ -564,6 +564,7 @@ class _TransientBurst extends Node3D:
 		splinters.emitting = true
 
 		# Tầng 3: Sương lạnh trong nhẹ để không làm mờ hay che mất các mảng băng vỡ.
+		@warning_ignore("integer_division")
 		play_mist(JarlIceFx._shatter_mist_mat, clampi(shard_count / 3, 3, 7), speed * 0.45, 0.46, false)
 		_life = 0.92
 
@@ -620,6 +621,7 @@ class _TransientBurst extends Node3D:
 		add_child(splinters)
 		splinters.emitting = true
 
+		@warning_ignore("integer_division")
 		play_mist(JarlIceFx._shatter_mist_mat, clampi(shard_count / 3, 4, 8), speed * 0.42, 0.50, false)
 		_life = 0.94
 

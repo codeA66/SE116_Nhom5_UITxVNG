@@ -9,8 +9,10 @@ Lam theo thu tu:
      DecompressionStream; thieu .gz thi trang tu dung ban .pck thuong.
   3. Ghi vao index.html: dung luong tung goi (FOXY_PACK_SIZES), cach chia goi (FOXY_PACKS) va ma phien ban goi
      (FOXY_PACKS_VERSION, bam tu noi dung goi: trang dung ma nay lam ten bo nho dem, ban moi khong dung nham goi cu).
-  4. Chi lay file cua trang chinh (index.*) va cac goi da chia; bo index.pck/extra.pck goc va file thua (extra.html...).
-  5. Kiem gioi han itch: moi file <= 200 MB, tong <= 500 MB, <= 1000 file. Vuot thi dung, khong tao zip.
+  4. Chen kho shader dich truoc (autoload/web_pack_loader/shader_pool.js) va kem danh sach shader
+     (dev/tools/web_shaders/web_shaders.json.gz). Thieu danh sach thi van dong goi, vao khu cham hon.
+  5. Chi lay file cua trang chinh (index.*) va cac goi da chia; bo index.pck/extra.pck goc va file thua (extra.html...).
+  6. Kiem gioi han itch: moi file <= 200 MB, tong <= 500 MB, <= 1000 file. Vuot thi dung, khong tao zip.
 
 Truoc khi chay: xuat preset Web va Web Extra Pack, roi chia goi:
     Godot --headless --path . -s res://dev/tools/web_packs/split_web_packs.gd -- D:/FoxyWeb
@@ -37,6 +39,11 @@ MANIFEST = "web_packs.json"
 PLACEHOLDER = "/*FOXY_PACK_SIZES*/{}"
 PACKS_PLACEHOLDER = "/*FOXY_PACKS*/null"
 VERSION_PLACEHOLDER = "/*FOXY_PACKS_VERSION*/''"
+SHADER_POOL_PLACEHOLDER = "/*FOXY_SHADER_POOL*/"
+SHADER_LIST_PLACEHOLDER = "/*FOXY_SHADER_LIST*/''"
+PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SHADER_POOL = os.path.join(PROJECT, "autoload", "web_pack_loader", "shader_pool.js")
+SHADER_LIST = os.path.join(PROJECT, "dev", "tools", "web_shaders", "web_shaders.json.gz")
 
 
 def compress_gzip(src: str, dst: str) -> None:
@@ -67,13 +74,16 @@ def main() -> None:
         sys.exit("Goi cu hon index.pck (chua chia lai sau lan xuat moi): %s" % ", ".join(stale))
 
     html = open(os.path.join(src, "index.html"), encoding="utf-8").read()
-    for placeholder in (PLACEHOLDER, PACKS_PLACEHOLDER, VERSION_PLACEHOLDER):
+    for placeholder in (PLACEHOLDER, PACKS_PLACEHOLDER, VERSION_PLACEHOLDER, SHADER_POOL_PLACEHOLDER, SHADER_LIST_PLACEHOLDER):
         if placeholder not in html:
             sys.exit("index.html khong co %s: preset Web chua dung web_shell.html moi" % placeholder)
     sizes = {p: os.path.getsize(os.path.join(src, p)) for p in packs}
     digest = hashlib.sha1()
-    for pack in packs:
-        with open(os.path.join(src, pack), "rb") as f:
+    has_shader_list = os.path.isfile(SHADER_LIST)
+    if not has_shader_list:
+        print("CANH BAO: thieu %s, shader se dich luc vao khu (cham). Xem dev/tools/web_shaders/README.md" % SHADER_LIST)
+    for hashed in [os.path.join(src, pack) for pack in packs] + ([SHADER_LIST] if has_shader_list else []):
+        with open(hashed, "rb") as f:
             for block in iter(lambda: f.read(1024 * 1024), b""):
                 digest.update(block)
     version = digest.hexdigest()[:12]
@@ -100,6 +110,11 @@ def main() -> None:
         html = html.replace(PLACEHOLDER, json.dumps(sizes))
         html = html.replace(PACKS_PLACEHOLDER, json.dumps(manifest))
         html = html.replace(VERSION_PLACEHOLDER, json.dumps(version))
+        with open(SHADER_POOL, encoding="utf-8") as f:
+            html = html.replace(SHADER_POOL_PLACEHOLDER, f.read())
+        if has_shader_list:
+            html = html.replace(SHADER_LIST_PLACEHOLDER, json.dumps(os.path.basename(SHADER_LIST)))
+            entries[os.path.basename(SHADER_LIST)] = SHADER_LIST
         html_path = os.path.join(tmp, "index.html")
         with open(html_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(html)

@@ -23,6 +23,7 @@ const LIBRARY: StringName = &"two_fox"
 @export_range(0.0, 1.0) var brace_pose: float = 0.45
 @export var hang_clip: StringName = &"Fall"
 @export var hurt_clip: StringName = &"Hurt"
+@export var downed_clip: StringName = &"Death"
 @export var roll_clip: StringName = &"Dodge_Roll"
 @export_range(0.0, 1.0) var roll_pose: float = 0.25
 @export var run_reference_speed: float = 2.4
@@ -68,6 +69,11 @@ func play_hang() -> void:
 func play_hurt() -> void:
 	_loop = &""
 	_play(hurt_clip, 1.0, true)
+
+
+func play_downed() -> void:
+	_loop = &""
+	_play(downed_clip, 1.0, true)
 
 
 func play_strike(index: int, speed: float) -> void:

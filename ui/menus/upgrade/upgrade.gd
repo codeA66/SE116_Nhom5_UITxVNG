@@ -289,7 +289,7 @@ func _apply_style() -> void:
 
 
 func _draw_arrow() -> void:
-	# Lora không có U+2192, vẽ nét chuyển cấp để Web không cần font hệ thống.
+	# Vẽ nét chuyển cấp để Web không cần font hệ thống.
 	var mid: Vector2 = _preview_arrow.size * 0.5
 	var tip: Vector2 = Vector2(_preview_arrow.size.x, mid.y)
 	_preview_arrow.draw_texture_rect(_skin.edge, Rect2(0, mid.y - _skin.edge_height * 0.5,

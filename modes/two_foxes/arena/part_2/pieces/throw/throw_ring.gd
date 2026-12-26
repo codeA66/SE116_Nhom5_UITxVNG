@@ -3,6 +3,9 @@ extends CoursePiece
 ## Sân quăng: một đứa ghì, đứa kia chạy quanh lấy đà. Thả tay thì cả hai cùng bay theo hướng đang chạy.
 ## Đường chấm chỉ hiện đúng lúc thả ra là bay tới đất: nhìn nó mà canh tay.
 
+## Người đang ghì ở máy này vừa thả tay: bạn ở máy kia phải bay cùng vận tốc
+signal thrown(velocity: Vector3)
+
 enum Hint { NONE, BRACE, RUN, FLY }
 
 const PREVIEW_POINTS := 10
@@ -44,6 +47,7 @@ func _physics_process(_delta: float) -> void:
 		var whirl := fox.state() as TwoFoxWhirl
 		if whirl:
 			_preview(fox, whirl)
+			_release_remote(fox, whirl)
 			return
 	_show_hint()
 	for fox: TwoFox in course.foxes:
@@ -54,7 +58,7 @@ func _physics_process(_delta: float) -> void:
 
 func _can_start(fox: TwoFox) -> bool:
 	var partner := course.link.get_partner(fox)
-	if fox.state().name != &"Run" or not partner.is_anchored() or course.link.tension < start_tension:
+	if not fox.is_local or fox.state().name != &"Run" or not partner.is_anchored() or course.link.tension < start_tension:
 		return false
 	if partner.global_position.distance_to(global_position) > reach:
 		return false
@@ -126,6 +130,24 @@ func _get_launch(direction: Vector3, speed: float) -> Vector3:
 	if direction.angle_to(forward) < deg_to_rad(assist_angle):
 		aimed = direction.slerp(forward, assist_pull)
 	return aimed * speed + Vector3.UP * lift
+
+
+## Bạn chạy ở máy khác, mình ghì ở máy này: máy này biết lúc thả tay nên ra lệnh quăng
+func _release_remote(runner: TwoFox, whirl: TwoFoxWhirl) -> void:
+	var partner := course.link.get_partner(runner)
+	if runner.is_local or not partner.is_local or partner.is_anchored() or partner.is_off_ground():
+		return
+	thrown.emit(_get_launch(whirl.get_direction(), whirl.speed))
+	_on_released(runner, whirl.get_direction(), whirl.speed)
+
+
+## Máy của người ghì báo sang: con cáo của máy này bay
+func throw_local(velocity: Vector3) -> void:
+	for fox: TwoFox in course.foxes:
+		if not fox.is_off_ground():
+			TwoFoxTossed.launch(fox, velocity)
+	_clear_hint()
+	ScreenShake.add_trauma(0.4)
 
 
 func _on_released(runner: TwoFox, direction: Vector3, speed: float) -> void:
