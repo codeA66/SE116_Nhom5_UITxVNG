@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://objects/wind_puzzle/power/wind_turbine_switch/wind_turbine_switch.tscn" id="1_switch"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/level_1/harbor_lights/beacon_mill.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/boat_lamp/boat_lamp.tscn" id="3_lamp"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/level_1/harbor_lights/beacon_wind_receiver.gd" id="4_receiver"]
+
+[sub_resource type="Gradient" id="PoolFade"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.3, 0.17, 0.07, 1, 0.17, 0.095, 0.036, 1, 0.045, 0.024, 0.008, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="PoolTexture"]
+gradient = SubResource("PoolFade")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="PoolMaterial"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_texture = SubResource("PoolTexture")
+disable_receive_shadows = true
+
+[sub_resource type="PlaneMesh" id="PoolQuad"]
+material = SubResource("PoolMaterial")
+size = Vector2(2, 2)
+
+[node name="BeaconMill" instance=ExtResource("1_switch")]
+script = ExtResource("2_script")
+activation_seconds = 0.0
+permanent = true
+
+[node name="WindReceiver" parent="Windmill" index="1"]
+script = ExtResource("4_receiver")
+
+[node name="SignalLamp" parent="." index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, 2.6)
+light_color = Color(1, 0.68, 0.34, 1)
+light_energy = 3.0
+omni_range = 5.0
+
+[node name="Lamp" parent="." instance=ExtResource("3_lamp")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 4.8, 0)
+
+[node name="Pool" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("PoolQuad")
+
+[editable path="Windmill"]

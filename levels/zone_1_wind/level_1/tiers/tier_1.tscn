@@ -49,6 +49,8 @@
 [ext_resource type="Resource" path="res://resources/tutorials/data/tut_charm.tres" id="tut_charm"]
 [ext_resource type="Resource" path="res://resources/tutorials/data/tut_checkpoint.tres" id="tut_checkpoint"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/tiers/wind_environment.tscn" id="wind_environment"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/harbor_lights/harbor_lights.tscn" id="harbor_lights"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/level_1/harbor_lights/harbor_dream.gd" id="harbor_dream"]
 [ext_resource type="PackedScene" path="res://objects/core/triggers/zone_seam/zone_seam.tscn" id="zone_seam"]
 [ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/backdrop/ruin_spire_cluster.glb" id="crb_1_uw0s6"]
 [ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/backdrop/ruin_aqueduct_arch.glb" id="crb_2_nhbt7"]
@@ -359,6 +361,19 @@ editor_description = "Người thứ sáu của chuyến thuyền cuối: hiện
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 3.6, -52.5)
 portal = NodePath("../LastFerryMemory")
 vessels = [NodePath("../Rooms/Tier1/Room04GuardHall/GuardFight/Enemies/Enemy1_1"), NodePath("../Rooms/Tier1/Room04GuardHall/GuardFight/Enemies/Enemy1_2")]
+
+[node name="HarborLights" parent="." node_paths=PackedStringArray("fare", "dream") instance=ExtResource("harbor_lights")]
+editor_description = "Thắp lại bến phà: thổi 3 cối gió, đủ thì linh hồn chào và phà tới miễn phí. Không thắp vẫn trả phí như thường."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.6, -92)
+fare = NodePath("../Rooms/Tier1/Room10Tier2Gate/FerryAttendant/FerryFareService")
+dream = NodePath("HarborDream")
+
+[node name="HarborDream" type="Node" parent="HarborLights" node_paths=PackedStringArray("sun", "world_environment", "backdrop")]
+editor_description = "Đủ 3 đèn: cả sân chuyển màu ảo mộng vài giây lúc linh hồn hiện ra rồi trở lại. Chỉnh màu ở đây."
+script = ExtResource("harbor_dream")
+sun = NodePath("../../WindEnvironment/Lighting/MoonLight")
+world_environment = NodePath("../../WindEnvironment/Lighting/Environment")
+backdrop = [NodePath("../../WindEnvironment/CloudSea"), NodePath("../../CloudRuinsBackdrop/CloudBanks"), NodePath("../../CloudRuinsBackdrop/CloudWisps"), NodePath("../../CloudRuinsBackdrop/Aqueducts"), NodePath("../../CloudRuinsBackdrop/FloatingCliffs"), NodePath("../../CloudRuinsBackdrop/BrokenArches")]
 
 [node name="AmbientWind" parent="." unique_id=259223168 instance=ExtResource("28_riknd")]
 wind_direction = Vector3(0.6, 0, -1)
