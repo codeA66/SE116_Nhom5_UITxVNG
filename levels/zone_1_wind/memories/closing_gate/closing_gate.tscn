@@ -1,0 +1,846 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/closing_gate/closing_gate.gd" id="stage"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/closing_gate/gate/wind_gate.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/closing_gate/masonry/past_floor.tscn" id="floor"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/closing_gate/masonry/past_wall.tscn" id="wall"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/closing_gate/masonry/past_low_wall.tscn" id="low"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/standing_lantern.glb" id="lantern"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/banner_hanging.glb" id="banner"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/lighting/palace_lamp_light.tscn" id="light"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/night/last_ferry_night.tscn" id="night"]
+[ext_resource type="Environment" path="res://levels/zone_1_wind/memories/last_ferry/night/last_ferry_night.tres" id="env"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/closing_gate/sky/memory_dawn.gd" id="dawn"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/boat/boat_lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/shade/memory_shade.tscn" id="shade"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/last_ferry/shade/shade_porter.res" id="porter"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/last_ferry/shade/shade_child.res" id="child"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/closing_gate/souls/gate_soul.gd" id="soul"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/closing_gate/souls/gate_wave.gd" id="wave"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/closing_gate/souls/lamp_bearer.gd" id="bearer"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/fight/called_sickle.tscn" id="sickle"]
+[ext_resource type="PackedScene" path="res://objects/core/encounter/encounter.tscn" id="encounter"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/fight/turn/shade_turn.tscn" id="turn"]
+[ext_resource type="PackedScene" path="res://assets/vfx/wind/ambient/ambient_wind.tscn" id="wind"]
+[ext_resource type="Shader" path="res://assets/shaders/screen/memory/memory_veil.gdshader" id="veil"]
+[ext_resource type="Texture2D" path="res://assets/materials/map_wind/cloud_sea/wind_cloud_worley.png" id="worley"]
+[ext_resource type="PackedScene" path="res://objects/world/camera_cutscene/camera_cutscene.tscn" id="cutscene"]
+[ext_resource type="Script" path="res://objects/world/camera_cutscene/camera_cutscene_data.gd" id="cutdata"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/wind_sanctuary/sanctuary_storm_wind.ogg" id="storm"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/portals_shrines/gate_stone_open.ogg" id="slam"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/soul_lamp_chime.wav" id="chime"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/gate_knock.wav" id="knock"]
+
+[sub_resource type="Resource" id="FarewellData"]
+script = ExtResource("cutdata")
+travel_time = 1.6
+hold_time = 9.0
+return_time = 1.3
+shot_offset = Vector3(-2.4, 2.5, 8.2)
+look_height = 1.5
+shot_fov = 46.0
+push_in_fov = 38.0
+hold_orbit_degrees = 4.0
+wall_avoidance = 2
+
+[sub_resource type="StandardMaterial3D" id="DeadGlass"]
+albedo_color = Color(0.09, 0.1, 0.13, 1)
+roughness = 0.5
+
+[sub_resource type="ShaderMaterial" id="Veil"]
+shader = ExtResource("veil")
+shader_parameter/noise_tex = ExtResource("worley")
+
+[sub_resource type="QuadMesh" id="VeilQuad"]
+size = Vector2(8, 6)
+
+[sub_resource type="BoxShape3D" id="Ground"]
+size = Vector3(24, 1, 28)
+
+[sub_resource type="BoxShape3D" id="BridgeGround"]
+size = Vector3(8, 1, 28)
+
+[sub_resource type="BoxShape3D" id="FrontWall"]
+size = Vector3(8, 4, 0.7)
+
+[sub_resource type="BoxShape3D" id="SideWall"]
+size = Vector3(0.7, 4, 16.7)
+
+[sub_resource type="BoxShape3D" id="SouthWall"]
+size = Vector3(8, 4, 0.7)
+
+[sub_resource type="BoxShape3D" id="BridgeRail"]
+size = Vector3(0.7, 4, 28)
+
+[sub_resource type="BoxShape3D" id="BridgeEnd"]
+size = Vector3(8, 6, 1)
+
+[node name="ClosingGate" type="Node3D" node_paths=PackedStringArray("gate", "threshold", "storm", "waves", "last_wave", "bearer", "halt", "doorstep", "lamp_rest", "beyond_door", "last_lamp", "shot", "wind", "wind_sound", "gate_sound", "chime", "music", "dawn", "far_lanterns", "near_lanterns", "entry")]
+editor_description = "Ký ức \"Đêm đóng cổng\": cổng cung điện khép dần, cáo dùng gió giữ khe cho mọi người chạy vào. Sân trong nằm phía -Z, cầu và bão phía +Z."
+script = ExtResource("stage")
+gate = NodePath("Gate")
+threshold = NodePath("Points/Threshold")
+storm = NodePath("Points/Storm")
+waves = [NodePath("Waves/Wave1"), NodePath("Waves/Wave2"), NodePath("Waves/Wave3")]
+last_wave = NodePath("Waves/LastWave")
+bearer = NodePath("Shades/Bearer")
+halt = NodePath("Points/Halt")
+doorstep = NodePath("Points/Doorstep")
+lamp_rest = NodePath("Points/LampRest")
+beyond_door = NodePath("Points/BeyondDoor")
+last_lamp = NodePath("Court/LastLamp")
+shot = NodePath("FarewellShot")
+wind = NodePath("StormWind")
+wind_sound = NodePath("Sounds/Storm")
+gate_sound = NodePath("Sounds/Slam")
+chime = NodePath("Sounds/Chime")
+music = NodePath("Sounds/Music")
+dawn = NodePath("Dawn")
+far_lanterns = [NodePath("Masonry/Lantern3"), NodePath("Masonry/Lantern4")]
+near_lanterns = [NodePath("Masonry/Lantern1"), NodePath("Masonry/Lantern2")]
+dead_glass = SubResource("DeadGlass")
+entry = NodePath("Points/Entry")
+environment = ExtResource("env")
+
+[node name="Night" parent="." instance=ExtResource("night")]
+
+[node name="Dawn" type="Node" parent="." node_paths=PackedStringArray("moon")]
+script = ExtResource("dawn")
+moon = NodePath("../Night/Moon")
+
+[node name="Gate" parent="." instance=ExtResource("gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
+
+[node name="Masonry" type="Node3D" parent="."]
+
+[node name="Yard01" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.32, -6)
+
+[node name="Yard02" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -0.32, -6)
+
+[node name="Yard03" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.32, -6)
+
+[node name="Yard04" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.32, -6)
+
+[node name="Yard05" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.32, -6)
+
+[node name="Yard06" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.32, -6)
+
+[node name="Yard07" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.32, -2)
+
+[node name="Yard08" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -0.32, -2)
+
+[node name="Yard09" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.32, -2)
+
+[node name="Yard10" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.32, -2)
+
+[node name="Yard11" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.32, -2)
+
+[node name="Yard12" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.32, -2)
+
+[node name="Yard13" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.32, 2)
+
+[node name="Yard14" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -0.32, 2)
+
+[node name="Yard15" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.32, 2)
+
+[node name="Yard16" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.32, 2)
+
+[node name="Yard17" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.32, 2)
+
+[node name="Yard18" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.32, 2)
+
+[node name="Yard19" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.32, 6)
+
+[node name="Yard20" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -0.32, 6)
+
+[node name="Yard21" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.32, 6)
+
+[node name="Yard22" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.32, 6)
+
+[node name="Yard23" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.32, 6)
+
+[node name="Yard24" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.32, 6)
+
+[node name="Bridge25" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.32, 10)
+
+[node name="Bridge26" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.32, 10)
+
+[node name="Bridge27" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.32, 14)
+
+[node name="Bridge28" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.32, 14)
+
+[node name="Bridge29" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.32, 18)
+
+[node name="Bridge30" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.32, 18)
+
+[node name="Bridge31" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.32, 22)
+
+[node name="Bridge32" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.32, 22)
+
+[node name="Bridge33" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.32, 26)
+
+[node name="Bridge34" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.32, 26)
+
+[node name="Bridge35" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.32, 30)
+
+[node name="Bridge36" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.32, 30)
+
+[node name="Bridge37" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.32, 34)
+
+[node name="Bridge38" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.32, 34)
+
+[node name="Court39" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -0.32, -10)
+
+[node name="Court40" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.32, -10)
+
+[node name="Court41" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.32, -10)
+
+[node name="Court42" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.32, -10)
+
+[node name="Court43" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -0.32, -14)
+
+[node name="Court44" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.32, -14)
+
+[node name="Court45" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.32, -14)
+
+[node name="Court46" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.32, -14)
+
+[node name="Court47" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -0.32, -18)
+
+[node name="Court48" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.32, -18)
+
+[node name="Court49" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.32, -18)
+
+[node name="Court50" parent="Masonry" instance=ExtResource("floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.32, -18)
+
+[node name="Front51" parent="Masonry" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -8)
+
+[node name="Front52" parent="Masonry" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -8)
+
+[node name="Front53" parent="Masonry" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -8)
+
+[node name="Front54" parent="Masonry" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -8)
+
+[node name="CourtBack55" parent="Masonry" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -20.2)
+
+[node name="CourtBack56" parent="Masonry" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -20.2)
+
+[node name="CourtBack57" parent="Masonry" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -20.2)
+
+[node name="CourtBack58" parent="Masonry" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -20.2)
+
+[node name="Side59" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, -6)
+
+[node name="Side60" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 0, -6)
+
+[node name="Side61" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, -2)
+
+[node name="Side62" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 0, -2)
+
+[node name="Side63" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, 2)
+
+[node name="Side64" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 0, 2)
+
+[node name="Side65" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, 6)
+
+[node name="Side66" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 0, 6)
+
+[node name="South67" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0, 8)
+
+[node name="Base68" parent="Masonry" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -4.42, 7.6)
+
+[node name="South69" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 0, 8)
+
+[node name="Base70" parent="Masonry" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -4.42, 7.6)
+
+[node name="South71" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0, 8)
+
+[node name="Base72" parent="Masonry" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -4.42, 7.6)
+
+[node name="South73" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 0, 8)
+
+[node name="Base74" parent="Masonry" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -4.42, 7.6)
+
+[node name="Rail75" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4, 0, 10.35)
+
+[node name="Rail76" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4, 0, 10.35)
+
+[node name="Rail77" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4, 0, 14.35)
+
+[node name="Rail78" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4, 0, 14.35)
+
+[node name="Rail79" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4, 0, 18.35)
+
+[node name="Rail80" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4, 0, 18.35)
+
+[node name="Rail81" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4, 0, 22.35)
+
+[node name="Rail82" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4, 0, 22.35)
+
+[node name="Rail83" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4, 0, 26.35)
+
+[node name="Rail84" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4, 0, 26.35)
+
+[node name="Rail85" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4, 0, 30.35)
+
+[node name="Rail86" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4, 0, 30.35)
+
+[node name="Rail87" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4, 0, 34.35)
+
+[node name="Rail88" parent="Masonry" instance=ExtResource("low")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4, 0, 34.35)
+
+[node name="Banner89" parent="Masonry" instance=ExtResource("banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.9, -7.55)
+
+[node name="Banner90" parent="Masonry" instance=ExtResource("banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.9, -7.55)
+
+[node name="Lantern1" parent="Masonry" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -6.6)
+
+[node name="Light" parent="Masonry/Lantern1" instance=ExtResource("light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.2)
+light_energy = 2.4
+omni_range = 6.5
+
+[node name="Lantern2" parent="Masonry" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -6.6)
+
+[node name="Light" parent="Masonry/Lantern2" instance=ExtResource("light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.2)
+light_energy = 2.4
+omni_range = 6.5
+
+[node name="Lantern3" parent="Masonry" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 0, 6.9)
+
+[node name="Light" parent="Masonry/Lantern3" instance=ExtResource("light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.2)
+light_energy = 2.4
+omni_range = 6.5
+
+[node name="Lantern4" parent="Masonry" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 0, 6.9)
+
+[node name="Light" parent="Masonry/Lantern4" instance=ExtResource("light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.2)
+light_energy = 2.4
+omni_range = 6.5
+
+[node name="StormVeil" type="MeshInstance3D" parent="Masonry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 36.4)
+material_override = SubResource("Veil")
+cast_shadow = 0
+mesh = SubResource("VeilQuad")
+
+[node name="Body" type="StaticBody3D" parent="."]
+editor_description = "Sàn, tường, lan can và màn bão cuối cầu. Mỗi khối nằm đúng trên thứ nhìn thấy được."
+collision_mask = 0
+
+[node name="Ground" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -6)
+shape = SubResource("Ground")
+
+[node name="BridgeGround" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 22)
+shape = SubResource("BridgeGround")
+
+[node name="FrontL" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2, -8)
+shape = SubResource("FrontWall")
+
+[node name="FrontR" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, -8)
+shape = SubResource("FrontWall")
+
+[node name="SideL" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2, 0)
+shape = SubResource("SideWall")
+
+[node name="SideR" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2, 0)
+shape = SubResource("SideWall")
+
+[node name="SouthL" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2, 8)
+shape = SubResource("SouthWall")
+
+[node name="SouthR" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 8)
+shape = SubResource("SouthWall")
+
+[node name="RailL" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2, 22.35)
+shape = SubResource("BridgeRail")
+
+[node name="RailR" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2, 22.35)
+shape = SubResource("BridgeRail")
+
+[node name="End" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 36.6)
+shape = SubResource("BridgeEnd")
+
+[node name="Court" type="Node3D" parent="."]
+
+[node name="Lamp1" parent="Court" instance=ExtResource("lamp")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, -11, 4.08, -8)
+
+[node name="Lamp2" parent="Court" instance=ExtResource("lamp")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 11, 4.08, -8)
+
+[node name="Lamp3" parent="Court" instance=ExtResource("lamp")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, -9.6, 4.08, -8)
+
+[node name="Lamp4" parent="Court" instance=ExtResource("lamp")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 9.6, 4.08, -8)
+
+[node name="Lamp5" parent="Court" instance=ExtResource("lamp")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, -8.2, 4.08, -8)
+
+[node name="Lamp6" parent="Court" instance=ExtResource("lamp")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 8.2, 4.08, -8)
+
+[node name="Lamp7" parent="Court" instance=ExtResource("lamp")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, -6.8, 4.08, -8)
+
+[node name="Lamp8" parent="Court" instance=ExtResource("lamp")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 6.8, 4.08, -8)
+
+[node name="Lamp9" parent="Court" instance=ExtResource("lamp")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, -5.4, 4.08, -8)
+
+[node name="Lamp10" parent="Court" instance=ExtResource("lamp")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 5.4, 4.08, -8)
+
+[node name="LastLamp" parent="Court" instance=ExtResource("lamp")]
+transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, 0, 5.42, -8)
+
+[node name="CourtLight" parent="Court" instance=ExtResource("light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -13.5)
+light_energy = 1.6
+omni_range = 10.0
+
+[node name="Shades" type="Node3D" parent="."]
+
+[node name="A1" parent="Shades" node_paths=PackedStringArray("stand", "stand_lamp", "seat", "route", "brace_spot") instance=ExtResource("shade")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.6, 0, 28)
+script = ExtResource("soul")
+stand = NodePath("../../Points/Stand1")
+stand_lamp = NodePath("../../Court/Lamp1")
+brace_spot = NodePath("../../Gate/LeftLeaf/Brace2")
+seat = NodePath("../../Points/SeatA1")
+route = [NodePath("../../Points/BridgeFoot")]
+
+[node name="B1" parent="Shades" node_paths=PackedStringArray("stand", "stand_lamp", "seat", "route", "brace_spot") instance=ExtResource("shade")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.2, 0, 28)
+mesh = ExtResource("porter")
+script = ExtResource("soul")
+stand = NodePath("../../Points/Stand2")
+stand_lamp = NodePath("../../Court/Lamp2")
+brace_spot = NodePath("../../Gate/LeftLeaf/Brace1")
+seat = NodePath("../../Points/SeatB1")
+route = [NodePath("../../Points/BridgeFoot")]
+
+[node name="B2" parent="Shades" node_paths=PackedStringArray("stand", "stand_lamp", "seat", "route", "brace_spot", "caught_at", "enemy") instance=ExtResource("shade")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.4, 0, 28)
+script = ExtResource("soul")
+stand = NodePath("../../Points/Stand3")
+stand_lamp = NodePath("../../Court/Lamp3")
+brace_spot = NodePath("../../Gate/RightLeaf/Brace2")
+caught_at = NodePath("../../Points/CaughtB2")
+enemy = NodePath("../../Waves/Wave2/Fight/Enemies/Sickle1")
+seat = NodePath("../../Points/SeatB2")
+route = [NodePath("../../Points/BridgeFoot")]
+
+[node name="B3" parent="Shades" node_paths=PackedStringArray("stand", "stand_lamp", "seat", "route", "brace_spot", "caught_at", "enemy") instance=ExtResource("shade")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 28)
+mesh = ExtResource("porter")
+script = ExtResource("soul")
+stand = NodePath("../../Points/Stand4")
+stand_lamp = NodePath("../../Court/Lamp4")
+brace_spot = NodePath("../../Gate/RightLeaf/Brace1")
+caught_at = NodePath("../../Points/CaughtB3")
+enemy = NodePath("../../Waves/Wave2/Fight/Enemies/Sickle2")
+seat = NodePath("../../Points/SeatB3")
+route = [NodePath("../../Points/BridgeFoot")]
+
+[node name="C1" parent="Shades" node_paths=PackedStringArray("stand", "stand_lamp", "seat", "route") instance=ExtResource("shade")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.9, 0, 28)
+mesh = ExtResource("child")
+script = ExtResource("soul")
+stand = NodePath("../../Points/Stand5")
+stand_lamp = NodePath("../../Court/Lamp5")
+seat = NodePath("../../Points/SeatC1")
+route = [NodePath("../../Points/BridgeFoot")]
+
+[node name="C2" parent="Shades" node_paths=PackedStringArray("stand", "stand_lamp", "seat", "route", "caught_at", "enemy") instance=ExtResource("shade")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.5, 0, 28)
+script = ExtResource("soul")
+stand = NodePath("../../Points/Stand6")
+stand_lamp = NodePath("../../Court/Lamp6")
+caught_at = NodePath("../../Points/CaughtC2")
+enemy = NodePath("../../Waves/Wave3/Fight/Enemies/Sickle1")
+seat = NodePath("../../Points/SeatC2")
+route = [NodePath("../../Points/BridgeFoot")]
+
+[node name="C3" parent="Shades" node_paths=PackedStringArray("stand", "stand_lamp", "seat", "route", "caught_at", "enemy") instance=ExtResource("shade")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.6, 0, 28)
+mesh = ExtResource("porter")
+script = ExtResource("soul")
+stand = NodePath("../../Points/Stand7")
+stand_lamp = NodePath("../../Court/Lamp7")
+caught_at = NodePath("../../Points/CaughtC3")
+enemy = NodePath("../../Waves/Wave3/Fight/Enemies/Sickle2")
+seat = NodePath("../../Points/SeatC3")
+route = [NodePath("../../Points/BridgeFoot")]
+
+[node name="C4" parent="Shades" node_paths=PackedStringArray("stand", "stand_lamp", "seat", "route", "caught_at", "enemy") instance=ExtResource("shade")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 28)
+script = ExtResource("soul")
+stand = NodePath("../../Points/Stand8")
+stand_lamp = NodePath("../../Court/Lamp8")
+caught_at = NodePath("../../Points/CaughtC4")
+enemy = NodePath("../../Waves/Wave3/Fight/Enemies/Sickle3")
+seat = NodePath("../../Points/SeatC4")
+route = [NodePath("../../Points/BridgeFoot")]
+
+[node name="D1" parent="Shades" node_paths=PackedStringArray("stand", "stand_lamp", "seat", "route") instance=ExtResource("shade")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.8, 0, 28)
+script = ExtResource("soul")
+stand = NodePath("../../Points/Stand9")
+stand_lamp = NodePath("../../Court/Lamp9")
+seat = NodePath("../../Points/SeatD1")
+route = [NodePath("../../Points/BridgeFoot")]
+
+[node name="D2" parent="Shades" node_paths=PackedStringArray("stand", "stand_lamp", "seat", "route") instance=ExtResource("shade")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.6, 0, 28)
+mesh = ExtResource("child")
+script = ExtResource("soul")
+stand = NodePath("../../Points/Stand10")
+stand_lamp = NodePath("../../Court/Lamp10")
+seat = NodePath("../../Points/SeatD2")
+route = [NodePath("../../Points/BridgeFoot")]
+
+[node name="Bearer" parent="Shades" node_paths=PackedStringArray("lamp", "lamp_light", "knock_sound") instance=ExtResource("shade")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.2, 0, 30)
+script = ExtResource("bearer")
+lamp = NodePath("Lamp")
+lamp_light = NodePath("Lamp/Light")
+knock_sound = NodePath("Knock")
+walk_speed = 2.6
+
+[node name="Lamp" parent="Shades/Bearer" instance=ExtResource("lamp")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0.52, 0.62, 0.34)
+lit = true
+
+[node name="Light" parent="Shades/Bearer/Lamp" instance=ExtResource("light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+light_energy = 1.6
+omni_range = 7.0
+
+[node name="Knock" type="AudioStreamPlayer3D" parent="Shades/Bearer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.5)
+stream = ExtResource("knock")
+unit_size = 26.0
+bus = &"SFX"
+
+[node name="Waves" type="Node3D" parent="."]
+
+[node name="Wave1" type="Node3D" parent="Waves" node_paths=PackedStringArray("free")]
+script = ExtResource("wave")
+free = [NodePath("../../Shades/A1")]
+close_time = 5.0
+blow_gain = 0.6
+wind_density = 0.35
+wind_speed = 9.0
+wind_volume = -24.0
+
+[node name="Wave2" type="Node3D" parent="Waves" node_paths=PackedStringArray("free", "called", "encounter")]
+script = ExtResource("wave")
+free = [NodePath("../../Shades/B1")]
+called = [NodePath("../../Shades/B2"), NodePath("../../Shades/B3")]
+encounter = NodePath("Fight")
+close_time = 8.0
+blow_gain = 0.6
+wind_density = 0.6
+wind_speed = 12.0
+wind_volume = -17.0
+
+[node name="Fight" parent="Waves/Wave2" instance=ExtResource("encounter")]
+starts_on_enter = false
+spawn_interval = 1.1
+enemies_visible_before_start = false
+summon_effect = ExtResource("turn")
+trigger_size = Vector3(24, 4, 16)
+
+[node name="Sickle1" parent="Waves/Wave2/Fight/Enemies" instance=ExtResource("sickle")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.2, 0, 0.5)
+
+[node name="Sickle2" parent="Waves/Wave2/Fight/Enemies" instance=ExtResource("sickle")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -5, 0, 1.5)
+
+[node name="Wave3" type="Node3D" parent="Waves" node_paths=PackedStringArray("free", "called", "encounter")]
+script = ExtResource("wave")
+free = [NodePath("../../Shades/C1")]
+called = [NodePath("../../Shades/C2"), NodePath("../../Shades/C3"), NodePath("../../Shades/C4")]
+encounter = NodePath("Fight")
+close_time = 6.0
+blow_gain = 0.55
+wind_density = 0.85
+wind_speed = 16.0
+wind_volume = -12.0
+
+[node name="Fight" parent="Waves/Wave3" instance=ExtResource("encounter")]
+starts_on_enter = false
+spawn_interval = 1.1
+enemies_visible_before_start = false
+summon_effect = ExtResource("turn")
+trigger_size = Vector3(24, 4, 16)
+
+[node name="Sickle1" parent="Waves/Wave3/Fight/Enemies" instance=ExtResource("sickle")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6.4, 0, -1)
+
+[node name="Sickle2" parent="Waves/Wave3/Fight/Enemies" instance=ExtResource("sickle")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.4, 0, -0.5)
+
+[node name="Sickle3" parent="Waves/Wave3/Fight/Enemies" instance=ExtResource("sickle")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 5)
+
+[node name="LastWave" type="Node3D" parent="Waves" node_paths=PackedStringArray("free")]
+script = ExtResource("wave")
+free = [NodePath("../../Shades/D1"), NodePath("../../Shades/D2")]
+close_time = 1.5
+blow_gain = 0.1
+wind_density = 1.0
+wind_speed = 22.0
+wind_volume = -7.0
+
+[node name="Points" type="Node3D" parent="."]
+
+[node name="Entry" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.1, 0.2)
+
+[node name="Threshold" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.4)
+
+[node name="Storm" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 40)
+
+[node name="BridgeFoot" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9.5)
+
+[node name="Halt" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 10.8)
+
+[node name="Doorstep" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.2)
+
+[node name="LampRest" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0, -6)
+
+[node name="BeyondDoor" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.9)
+
+[node name="SeatA1" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5.4)
+
+[node name="Stand1" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -15.4)
+
+[node name="SeatB1" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -5.2)
+
+[node name="Stand2" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -15.4)
+
+[node name="SeatB2" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, -5.3)
+
+[node name="Stand3" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0, -15.4)
+
+[node name="CaughtB2" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 0.5)
+
+[node name="SeatB3" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, -4.6)
+
+[node name="Stand4" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -15.4)
+
+[node name="CaughtB3" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 1.5)
+
+[node name="SeatC1" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, -5.4)
+
+[node name="Stand5" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, -15.4)
+
+[node name="SeatC2" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -5.1)
+
+[node name="Stand6" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, -15.4)
+
+[node name="CaughtC2" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0, -1)
+
+[node name="SeatC3" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0, -5)
+
+[node name="Stand7" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -15.4)
+
+[node name="CaughtC3" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, -0.5)
+
+[node name="SeatC4" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0, -4.5)
+
+[node name="Stand8" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, -15.4)
+
+[node name="CaughtC4" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+
+[node name="SeatD1" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -5)
+
+[node name="Stand9" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -15.4)
+
+[node name="SeatD2" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -5.2)
+
+[node name="Stand10" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -15.4)
+
+[node name="StormWind" parent="." instance=ExtResource("wind")]
+wind_direction = Vector3(0.12, 0, -1)
+streak_count = 40
+leaf_count = 24
+
+[node name="Sounds" type="Node" parent="."]
+
+[node name="Storm" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("storm")
+volume_db = -60.0
+bus = &"SFX"
+
+[node name="Slam" type="AudioStreamPlayer3D" parent="Sounds"]
+stream = ExtResource("slam")
+unit_size = 40.0
+pitch_scale = 0.8
+bus = &"SFX"
+
+[node name="Chime" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("chime")
+volume_db = -8.0
+max_polyphony = 4
+bus = &"SFX"
+
+[node name="Music" type="AudioStreamPlayer" parent="Sounds"]
+editor_description = "Nhạc riêng của ký ức: kéo file vào Stream là có. Để trống thì nhạc khu chạy tới lúc cổng sập."
+bus = &"Music"
+
+[node name="FarewellShot" parent="." node_paths=PackedStringArray("focus_target") instance=ExtResource("cutscene")]
+data = SubResource("FarewellData")
+focus_target = NodePath("../Shades/Bearer")
+manual_only = true
+
+[node name="EnergyClock" type="Timer" parent="."]
+
+[node name="HintClock" type="Timer" parent="."]
+
+[editable path="Waves/Wave2/Fight"]
+[editable path="Waves/Wave3/Fight"]

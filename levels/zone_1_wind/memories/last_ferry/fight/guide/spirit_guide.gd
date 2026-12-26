@@ -2,6 +2,7 @@ class_name SpiritGuide
 extends Node3D
 ## Linh hồn mời cáo vào ký ức: thoát ra từ con quái gục sau cùng trong vessels, lướt tới chỗ đứng chờ (gốc node này) rồi đợi.
 ## Người chơi tự bấm tương tác thì cổng mới mở, mực loang ra từ chính linh hồn. Xem xong thì linh hồn được thả, tan đi.
+## Để trống vessels thì linh hồn hiện thẳng ở chỗ chờ khi cổng đủ điều kiện mở (ví dụ vừa có được một món đồ).
 ## Save đã dọn trận từ trước thì linh hồn đứng chờ sẵn. Hướng mặt lúc chờ = +Z của node này.
 ## Hiệu năng: nghe signal, đi bằng tween; không có _process.
 
@@ -54,6 +55,9 @@ func _ready() -> void:
 	if portal.can_open():
 		_stand()
 		return
+	if vessels.is_empty():
+		GameState.progress_changed.connect(_on_progress_changed)
+		return
 	for enemy: Enemy in vessels:
 		_alive.append(enemy)
 		enemy.died.connect(_on_vessel_died, CONNECT_ONE_SHOT)
@@ -67,6 +71,13 @@ func is_waiting() -> bool:
 
 func _can_open(_interactor: Node3D) -> bool:
 	return portal.can_open()
+
+
+func _on_progress_changed() -> void:
+	if not portal.can_open():
+		return
+	GameState.progress_changed.disconnect(_on_progress_changed)
+	_stand()
 
 
 func _on_vessel_died(enemy: Enemy) -> void:

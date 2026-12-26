@@ -8,3 +8,5 @@
 
 - `assets/audio/sfx/ice/ice_shatter.wav`: băng vỡ, tổng hợp bằng script Python (numpy) từ nhiễu lọc và tiếng click ngắn. Tác giả: nhóm dự án.
 - `assets/audio/ambience/ice/ice_wind_loop.wav`: gió tuyết nền lặp, tổng hợp bằng script Python (numpy) từ nhiễu lọc thấp. Tác giả: nhóm dự án.
+- `assets/audio/sfx/system/world/memory/soul_lamp_chime.wav`: tiếng đèn linh hồn sáng lên, tổng hợp bằng script Python từ các sóng sin tắt dần. Tác giả: nhóm dự án.
+- `assets/audio/sfx/system/world/memory/gate_knock.wav`: tiếng gõ cửa đá trong ký ức, tổng hợp bằng script Python từ sóng trầm và nhiễu ngắn. Tác giả: nhóm dự án.

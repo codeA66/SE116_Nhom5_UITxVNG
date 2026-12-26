@@ -19,6 +19,9 @@ const MIN_TRIGGER_SIZE := 0.5
 @export var persistent_id: StringName
 ## Chỉ bắt đầu khi đã có cờ này (ví dụ đã nhặt kiếm). Để trống = bắt đầu ngay khi player bước vào
 @export var required_flag: StringName
+## Tắt = bước vào vùng không làm trận bắt đầu, chỉ start() từ nơi khác mới bắt đầu (cảnh có kịch bản). Vùng vẫn báo
+## cho trận biết player ở đâu
+@export var starts_on_enter: bool = true
 ## Khoảng cách thời gian giữa hai con quái xuất hiện (s); 0 = cùng lúc
 @export var spawn_interval: float = 0.35
 ## Quái đứng sẵn trong phòng (thấy từ xa) nhưng ngủ yên tới khi player vào Trigger.
@@ -179,6 +182,8 @@ func _on_effect_summoned(enemy: Enemy) -> void:
 
 func _on_body_entered(body: Node3D) -> void:
 	_player = body
+	if not starts_on_enter:
+		return
 	if _requirement_met():
 		_start_after_delay()
 	elif not GameState.progress_changed.is_connected(_on_progress_changed):
