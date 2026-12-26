@@ -20,7 +20,7 @@ extends Node
 ## TC13 Chọn Học: giải thích thanh máu rồi năng lượng (game dừng), bấm Đã hiểu 2 lần thì chơi tiếp, rồi mới bài movement.
 ## TC14 Nhặt cung rồi bắn: hiện năng lượng tụt; chém bù nhìn: hiện năng lượng hồi.
 ## TC19 Phòng 6 chưa có bùa: Thỏ mở thẳng nâng cấp, nâng cấp xong cổng 6 mở. Phòng 7: bùa nằm sẵn, nhặt không bật
-##      popup; gọi Thỏ ở miếu phòng 7 thì hỏi "Nâng cấp / Mang bùa"; Mang bùa mở trang Bùa, đeo được; đeo xong cổng 7 mở.
+##      popup; gọi Thỏ ở miếu phòng 7 thì hiện ngay "Nâng cấp / Mang bùa"; Mang bùa mở trang Bùa, đeo được; đeo xong cổng 7 mở.
 ## TC09 Hạ 2 lính -> cổng cuối mở -> đi vào cổng vết nứt -> sang Hub với kiếm + cung, có tutorial.done.
 
 const DEADLINE_MS: int = 300_000
@@ -265,8 +265,7 @@ func _run() -> void:
 	await _walk_to(Vector3(-4.1, 0, -68.9))
 	await _press(&"interact")
 	await _wait(0.5)
-	_check(summon.is_busy(), "TC16 gọi được Thỏ Ngọc")
-	await _talk_through(summon)
+	_check(summon.get_spirit() != null, "TC16 gọi được Thỏ Ngọc")
 	await _until(func() -> bool: return modal.is_open(), 300)
 	_check(modal.is_open() and GameState.has_tutorial(&"jade_spirit"), "TC16 Thỏ tan thì hiện bảng giải thích")
 	_check(GameState.get_upgrade_level(FIRST_UPGRADE) == 0, "TC16 lần gọi đầu chỉ hướng dẫn")
@@ -308,13 +307,13 @@ func _run() -> void:
 	var spirit := summon.get_spirit()
 	var service := spirit.get_node(^"UpgradeService")
 	_check(not (spirit.get_node(^"ChoiceService") as ChoiceService).is_available(), "TC19 chưa có bùa thì Thỏ không hỏi lựa chọn")
-	_check(await _choose_spirit_option(summon, "Nâng cấp", func() -> bool:
-		return service.get_child_count() > 0 and (service.get_child(0) as UpgradeMenu).visible), "TC17 Thỏ mở màn nâng cấp")
+	_check(service.get_child_count() > 0 and (service.get_child(0) as UpgradeMenu).visible, "TC17 Thỏ mở thẳng màn nâng cấp")
 	_check(GameState.buy_upgrade(FIRST_UPGRADE), "TC17 luyện được món đầu tiên")
 	if service.get_child_count() > 0:
 		(service.get_child(0) as UpgradeMenu).close()
 	await _wait(0.3)
-	await _talk_through(summon)
+	await _until(func() -> bool: return not summon.is_busy(), 120)
+	_check(not summon.is_busy(), "TC17 đóng nâng cấp không cần bấm qua lời tạm biệt")
 	_check(await _gate_opens("Stage6"), "TC17 nâng cấp xong thì cổng phòng 6 mở")
 	_check(not (_zone.get_node(^"Stage7/Gate") as StoneGate).is_open, "TC19 chưa đeo bùa thì cổng phòng 7 còn đóng")
 	# TC19: phòng 7 - nhặt bùa, gọi Thỏ ở miếu phòng 7, chọn Mang bùa, đeo
@@ -344,12 +343,36 @@ func _run() -> void:
 	_check(summon7.is_busy(), "TC19 gọi được Thỏ ở miếu phòng 7")
 	_check((summon7.get_spirit().get_node(^"ChoiceService") as ChoiceService).is_available(), "TC19 có bùa thì Thỏ hỏi Nâng cấp / Mang bùa")
 	var inventory := get_tree().get_first_node_in_group(InventoryMenu.GROUP) as InventoryMenu
-	_check(await _choose_spirit_option(summon7, "Mang bùa", func() -> bool: return inventory.visible), "TC19 chọn Mang bùa thì mở Túi Đồ")
+	var box := summon7.get_spirit().get_dialogue_box()
+	var equip: Button = null
+	for button: Button in box.find_children("*", "Button", true, false):
+		if button.is_visible_in_tree() and button.text.contains(tr("Mang bùa")):
+			equip = button
+	_check(equip != null, "TC19 gọi Thỏ hiện ngay nút Mang bùa")
+	if equip == null:
+		return _finish()
+	# Nhấn lại F khi Nâng cấp đang được chọn sẵn, rồi khi trỏ tới Mang bùa.
+	await _tap_key(KEY_F)
+	_check(equip.is_visible_in_tree(), "TC19 F không mở Nâng cấp mặc định")
+	if not equip.is_visible_in_tree():
+		return _finish()
+	equip.grab_focus()
+	for key: Key in [KEY_F, KEY_F, KEY_ENTER, KEY_SPACE]:
+		await _tap_key(key)
+	_check(equip.is_visible_in_tree() and not inventory.visible, "TC19 phím không xác nhận nút đang chọn")
+	for i in 5:
+		await _click(Vector2(5, 5))
+	_check(equip.is_visible_in_tree() and not inventory.visible, "TC19 bấm ngoài liên tục vẫn ở menu chọn")
+	await _click(equip.get_global_rect().get_center())
+	await _frames(5)
+	_check(inventory.visible, "TC19 bấm Mang bùa mở Túi Đồ")
+	_check(not (_zone.get_node(^"Stage7/Gate") as StoneGate).is_open, "TC19 mở trang Bùa chưa mở cổng")
 	_check(inventory.get_current_page() is CharmsPage, "TC19 Túi Đồ mở đúng trang Bùa")
 	_check(GameState.equip_charm(FIRST_CHARM), "TC19 đứng ở miếu đeo được Bùa Tâm Cáo")
 	inventory.close()
 	await _wait(0.5)
-	await _talk_through(summon7)
+	await _until(func() -> bool: return not summon7.is_busy(), 120)
+	_check(not summon7.is_busy(), "TC19 đóng Túi Đồ không cần bấm qua lời tạm biệt")
 	_check(await _gate_opens("Stage7"), "TC19 đeo bùa xong thì cổng phòng 7 mở")
 	_check(objectives.get_current().name == &"Leave", "TC17 xong hết thì mục tiêu là rời khu")
 	await _wait(1.0)
@@ -392,41 +415,24 @@ func _shot_to(shot: String) -> void:
 			get_viewport().get_texture().get_image().save_png(arg.trim_prefix("--capture-dir=").path_join(shot + ".png"))
 
 
-## Bấm qua hết lời thoại tới khi buổi nói chuyện kết thúc
-func _talk_through(summon: SpiritSummon) -> void:
-	for step in 40:
-		if summon.get_spirit() == null or not summon.get_spirit().is_busy():
-			return
-		await _press_event(&"interact")
-		await _wait(0.2)
-
-
-## Lật lời chào của Thỏ tới câu hỏi lựa chọn rồi chọn nút có chữ label (đặt focus vào nút rồi bấm interact như người
-## chơi). Trả true khi opened() đúng
-func _choose_spirit_option(summon: SpiritSummon, label: String, opened: Callable) -> bool:
-	for step in 40:
-		if opened.call():
-			return true
-		var box := summon.get_spirit().get_dialogue_box()
-		var target: Button = null
-		for button: Node in box.find_children("*", "Button", true, false):
-			var b := button as Button
-			if b.is_visible_in_tree() and b.text.contains(label):
-				target = b
-		if target:
-			target.grab_focus()
-		await _press_event(&"interact")
-		await _wait(0.3 if target == null else 0.6)
-	return opened.call()
-
-
-## Hộp thoại nhận InputEvent, Input.action_press() không tạo ra event nên không lật được lời thoại
-func _press_event(action: StringName) -> void:
+func _tap_key(key: Key) -> void:
 	for pressed: bool in [true, false]:
-		var event := InputEventAction.new()
-		event.action = action
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		event.keycode = key
 		event.pressed = pressed
-		Input.parse_input_event(event)
+		get_viewport().push_input(event)
+		await _frames(2)
+
+
+func _click(at: Vector2) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = at
+		event.global_position = at
+		event.pressed = pressed
+		get_viewport().push_input(event, true)
 		await _frames(2)
 
 

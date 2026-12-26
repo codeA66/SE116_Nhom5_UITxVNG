@@ -5,7 +5,7 @@ extends Node3D
 ## UC1 Đứng ở miếu đang sáng (Gió, Lửa, Băng): gọi được, nói chuyện, mở nâng cấp, đóng thì thỏ tan, gọi lại được.
 ## UC2 Miếu chưa sáng: không gọi được.
 ## UC3 Bị đánh giữa lúc nói: thỏ tan, cáo được điều khiển lại.
-## UC4 Bãi Tập: lần gọi đầu chỉ hướng dẫn bằng lời riêng rồi mở bài vào Sổ; rời khu thì giữ nâng cấp, xoá tiền thừa.
+## UC4 Bãi Tập: lần gọi đầu mở bài hướng dẫn không qua thoại; rời khu thì giữ nâng cấp, xoá tiền thừa.
 ## UC5 Hub không còn Thỏ Ngọc, gió chỉ đường vẫn chạy.
 ## TC1-TC3 = UC1 từng miếu, TC4 = UC2, TC5 = UC3, TC6-TC7 = UC4, TC8 = UC5.
 
@@ -138,13 +138,11 @@ func _tc6_tutorial() -> void:
 	await _wait(1.6)
 	await _close_modals()
 	var spirit := summon.get_spirit()
-	_check(spirit != null and spirit.is_busy(), "TC6: gọi được thỏ ở miếu Bãi Tập")
+	_check(spirit != null and not summon.is_busy(), "TC6: Thỏ tự tan sau lần gọi đầu, không cần bấm qua thoại")
 	if spirit == null:
 		return
-	await _shot("tutorial_spirit")
-	await _finish_talk(spirit)
 	_check(_menu(spirit) == null, "TC6: lần đầu chỉ hướng dẫn, chưa mở nâng cấp")
-	_check(GameState.has_flag(&"tutorial.spirit_met") and not GameState.has_flag(&"hub.story.jade_rabbit_met"), "TC6: dùng lời riêng, chưa dùng lời cốt truyện")
+	_check(GameState.has_flag(&"tutorial.spirit_met") and not GameState.has_flag(&"hub.story.jade_rabbit_met"), "TC6: chỉ bật cờ Bãi Tập, giữ nguyên cốt truyện Hub")
 	await _wait(1.0)
 	_check(GameState.has_tutorial(&"jade_spirit"), "TC6: thỏ tan thì mở bài Thỏ Ngọc")
 	await _shot("tutorial_modal")

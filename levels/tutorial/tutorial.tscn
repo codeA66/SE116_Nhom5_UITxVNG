@@ -41,6 +41,7 @@
 [ext_resource type="Resource" path="res://resources/tutorials/data/tut_dodge.tres" id="39_r"]
 [ext_resource type="PackedScene" path="res://levels/tutorial/course/hints/hud_explainer/energy_feedback.tscn" id="40_r"]
 [ext_resource type="PackedScene" path="res://objects/core/checkpoint/spirit_summon/spirit_summon.tscn" id="90_summon"]
+[ext_resource type="PackedScene" path="res://entities/npcs/jade_rabbit/tutorial_rabbit.tscn" id="90_rabbit"]
 [ext_resource type="Script" path="res://levels/tutorial/course/shrine/spirit_lesson.gd" id="91_lesson"]
 [ext_resource type="Script" path="res://levels/tutorial/course/hints/popups/currency_hint.gd" id="92_hint"]
 [ext_resource type="Resource" path="res://resources/tutorials/data/tut_jade_spirit.tres" id="93_spirit"]
@@ -1399,6 +1400,7 @@ shape = SubResource("s53")
 
 [node name="SpiritSummon" parent="Stage6" instance=ExtResource("90_summon")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -69.5)
+spirit_scene = ExtResource("90_rabbit")
 greeting_context = &"lesson"
 
 [node name="SpiritLesson" type="Node" parent="Stage6" node_paths=PackedStringArray("summon", "encounter")]
@@ -1567,6 +1569,7 @@ shape = SubResource("s53")
 
 [node name="SpiritSummon" parent="Stage7" instance=ExtResource("90_summon")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -89)
+spirit_scene = ExtResource("90_rabbit")
 greeting_context = &"charm_lesson"
 
 [node name="HeartCharm" parent="Stage7" instance=ExtResource("c1_charm_pickup")]

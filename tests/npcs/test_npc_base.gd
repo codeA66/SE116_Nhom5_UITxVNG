@@ -11,7 +11,7 @@ extends Node3D
 ## UC4  Lần sau: đoạn "gặp lại" (vì cờ đã bật). Esc giữa chừng -> về Idle ngay, không mở service.
 ## UC5  Bị đánh lúc đang nói chuyện -> cắt ngang, trả điều khiển.
 ## UC6  Hai NPC cùng map: nói với A thì B vẫn Idle, B không tạo hộp thoại; nói với B riêng vẫn chạy.
-## UC7  Chuột trái sang câu; rê chuột lên lựa chọn = chọn nó.
+## UC7  Chuột trái sang câu; bấm ngoài các nút không xác nhận, rê chuột đổi lựa chọn.
 ## UC8  Cực đoan: chữ hiện ngay (tốc độ 0) và rất nhanh, câu rất dài (hộp mọc lên, vẫn trong màn), NPC không lời không service,
 ##      đoạn thoại 0 câu, hỏi 0 lựa chọn, màn hẹp 640 px, NPC bị xóa giữa lúc nói -> điều khiển vẫn được trả.
 
@@ -232,6 +232,9 @@ func _uc7_mouse() -> void:
 	_check(_state(_npc_a) == &"Serve", "UC7: chuột trái sang câu -> hết đoạn, mở service")
 	await _settle_typing(box)
 	var choices := box.get_node("Box/Panel/Margin/Content/Choices") as VBoxContainer
+	for i in 5:
+		await _click(Vector2(5, 5))
+	_check(choices.is_visible_in_tree() and _state(_npc_a) == &"Serve", "UC7: bấm liên tục ngoài nút không xác nhận lựa chọn")
 	var second := choices.get_child(1) as Button
 	await _hover(second.get_global_rect().get_center())
 	var focused := get_viewport().gui_get_focus_owner() as Button
