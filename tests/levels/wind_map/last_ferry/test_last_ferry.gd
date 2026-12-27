@@ -3,8 +3,8 @@ extends Node3D
 ##
 ## ===== USE CASE =====
 ## UC1 Đi qua bến thuyền (có kiếm), hay đang đánh dở trận phòng 4 -> không có linh hồn, không vào ký ức.
-## UC2 Hạ con liềm gục sau cùng -> xác nó nứt vỏ, linh hồn hiện ra rồi lướt tới chỗ chờ gần lối ra vườn (con liềm kia chết như
-##     thường). Còn Đốm Phép thì chưa bấm được. Dọn xong phòng: KHÔNG tự vào; đứng gần linh hồn mới có gợi ý, bấm thì mực
+## UC2 Hạ con quái gục sau cùng của cả phòng (kể cả Đốm Phép) -> xác nó nứt vỏ, linh hồn hiện ra rồi lướt tới chỗ chờ gần lối ra
+##     vườn (con khác chết như thường). KHÔNG tự vào; đứng gần linh hồn mới có gợi ý, bấm thì hiện câu nói lớn, đọc xong mực mới
 ##     loang từ linh hồn, vào ký ức đầy máu: cáo ở cầu tàu xưa, trời đổi sang đêm, cảnh hiện tại ẩn.
 ## UC3 Chết trong ký ức -> ký ức dựng lại từ đầu, cáo sống ở cầu tàu xưa, chưa tính là đã xem.
 ## UC4 Bước vào sân -> 3 người bị gọi thành quái; hạ con nào người đó tỉnh, lên thuyền, đèn của họ sáng.
@@ -13,7 +13,7 @@ extends Node3D
 ## UC6 Bỏ qua từ menu tạm dừng: chỉ được khi đang ở trong ký ức; bỏ qua cũng tính là đã xem.
 ## UC7 Đã xem -> bước qua lần nữa không vào lại.
 ## UC8 Thông số cực đoan: mực chạy 0.1 s, người đi 40 m/s -> vẫn đúng trình tự.
-## UC9 Con liềm cuối rơi khỏi sàn (gục ở quá thấp) -> linh hồn hiện thẳng ở chỗ chờ, không kẹt dưới vực.
+## UC9 Con quái cuối rơi khỏi sàn (gục ở quá thấp) -> linh hồn hiện thẳng ở chỗ chờ, không kẹt dưới vực.
 ## UC10 Save cũ đã dọn phòng 4 từ trước -> linh hồn đứng chờ sẵn, bấm là vào.
 ## UC12 Mở màn: người lớn đi cạnh đứa trẻ ra mép cầu tàu, cúi xuống bên nó; nó lên thuyền, đèn sáng rồi người lớn mới quay vào sân.
 ## UC13 Hết trận: camera theo người lớn lên bậc thềm (khoá điều khiển), họ ngoái lại, tỉnh ra một thoáng rồi vẫn bị gọi đi; cổng
@@ -39,6 +39,8 @@ var _portal: MemoryPortal
 var _fight: Encounter
 var _guide: SpiritGuide
 var _currency_before: int = 0
+## Người lớn đã bị gọi tới đâu đúng lúc hết trận (đo muộn hơn thì họ đã sang nhịp ngoái lại)
+var _called_at_clear: float = 0.0
 
 
 func _ready() -> void:
@@ -155,22 +157,21 @@ func _uc2_enter() -> bool:
 	var scythes: Array[Enemy] = _of_kind(true)
 	_check(scythes.size() == 2, "UC2: phòng 4 có 2 liềm (%d)" % scythes.size())
 	_check(not _release_of(scythes[0]) is SpiritRelease and not _release_of(scythes[1]) is SpiritRelease, "UC2: còn 2 con thì chưa con nào mang linh hồn")
+	var casters: Array[Enemy] = _of_kind(false)
+	_check(_guide.vessels.size() == _enemies().size(), "UC2: linh hồn theo dõi đủ mọi quái trong phòng (%d/%d)" % [_guide.vessels.size(), _enemies().size()])
 	_kill(scythes[0])
-	_check(not _guide.spirit.visible, "UC2: con liềm đầu chết như thường, chưa có linh hồn")
-	_check(_release_of(scythes[1]) is SpiritRelease, "UC2: con liềm còn lại đổi sang cảnh chết nứt vỏ, chỉ một cảnh chết")
-	await _wait(0.1)
-	var corpse: Vector3 = scythes[1].global_position
 	_kill(scythes[1])
+	await _wait(0.5)
+	_check(not _guide.spirit.visible, "UC2: hạ hết liềm mà còn Đốm Phép thì chưa có linh hồn")
+	var last: Enemy = casters[0]
+	_check(_release_of(last) is SpiritRelease, "UC2: con còn lại đổi sang cảnh chết nứt vỏ, chỉ một cảnh chết")
+	var corpse: Vector3 = last.global_position
+	_kill(last)
 	await _wait(0.1)
-	_check(_guide.spirit.visible and _flat(_guide.spirit.global_position, corpse) < 0.5, "UC2: linh hồn hiện ra ngay chỗ con liềm cuối gục")
+	_check(_guide.spirit.visible and _flat(_guide.spirit.global_position, corpse) < 0.5, "UC2: linh hồn hiện ra ngay chỗ con quái cuối gục")
 	_check(await _until(_guide.is_waiting, 15.0), "UC2: linh hồn lướt tới chỗ chờ")
 	_check(_guide.spirit.global_position.distance_to(_guide.global_position) < 0.1, "UC2: linh hồn đứng đúng chỗ chờ")
-	_check(not is_instance_valid(scythes[1]), "UC2: xác con liềm cuối đã dọn")
-	await _step_to_spirit()
-	_check(_fight.is_running() and not _press(), "UC2: còn Đốm Phép thì chưa bấm được")
-	for enemy: Enemy in _of_kind(false):
-		_kill(enemy)
-	await _wait(2.0)
+	_check(not is_instance_valid(last), "UC2: xác con quái cuối đã dọn")
 	_check(not _fight.is_running(), "UC2: trận phòng 4 đã xong")
 	_check(not _portal.ink.visible and not _portal.is_inside_memory(), "UC2: dọn xong phòng cũng không tự vào ký ức")
 	_player.teleport(_fight.global_position + Vector3(-9.0, 0.1, 0.0), Vector3.RIGHT)
@@ -179,6 +180,10 @@ func _uc2_enter() -> bool:
 	await _step_to_spirit()
 	_check(_press(), "UC2: đứng gần linh hồn thì bấm được")
 	_check(not _press(), "UC2: bấm hai lần chỉ tính một")
+	await _wait(1.0)
+	var words := _guide.get_node(^"Words") as MemoryWords
+	_check(words.visible and not _portal.ink.visible, "UC2: câu nói hiện trước, mực chưa loang")
+	_check(not _player.controls_enabled, "UC2: cáo đứng yên nghe")
 	if not await _until(func() -> bool: return _portal.ink.visible, 5.0):
 		_check(false, "UC2: bấm xong mực loang ra")
 		return false
@@ -218,6 +223,7 @@ func _uc4_fight() -> void:
 	_player.grant_invincibility(120.0, false)
 	for passenger: MemoryPassenger in stage.called:
 		passenger.walk_speed = 40.0
+	stage.encounter.cleared.connect(func() -> void: _called_at_clear = stage.missing.called, CONNECT_ONE_SHOT)
 	_check(_lit(stage) == 2, "UC4: trước trận chỉ người ngồi sẵn và đứa trẻ có đèn (%d)" % _lit(stage))
 	_player.teleport(stage.encounter.global_position + Vector3(0.0, 0.1, 1.0))
 	for passenger: MemoryPassenger in stage.called:
@@ -253,7 +259,7 @@ func _uc13_farewell() -> void:
 	var seat: Vector3 = child.global_position
 	_check(await _until(stage.farewell_shot.is_processing, 10.0), "UC13: hết trận thì camera theo người lớn")
 	_check(not _player.controls_enabled, "UC13: lúc chia tay cáo đứng nhìn")
-	_check(adult.called > 0.9, "UC13: người lớn đã bị gió gọi")
+	_check(_called_at_clear > 0.9, "UC13: người lớn đã bị gió gọi")
 	var clearest: Array[float] = [1.0]
 	_check(await _until(func() -> bool:
 		clearest[0] = minf(clearest[0], adult.called)
@@ -342,13 +348,14 @@ func _uc9_fell() -> void:
 	_player.grant_invincibility(30.0, false)
 	await _wait_awake()
 	var scythes: Array[Enemy] = _of_kind(true)
-	_kill(scythes[0])
-	scythes[1].global_position += Vector3.DOWN * 12.0
-	_kill(scythes[1])
+	for enemy: Enemy in scythes:
+		_kill(enemy)
+	var last: Enemy = _of_kind(false)[0]
+	last.global_position += Vector3.DOWN * 12.0
+	_kill(last)
 	_check(_guide.is_waiting() and _guide.spirit.visible, "UC9: con cuối rơi xuống vực thì linh hồn hiện thẳng ở chỗ chờ")
 	_check(_guide.spirit.global_position.distance_to(_guide.global_position) < 0.1, "UC9: linh hồn không kẹt dưới vực")
-	for enemy: Enemy in _of_kind(false):
-		_kill(enemy)
+	await _wait(0.5)
 	await _step_to_spirit()
 	_check(_press(), "UC9: vẫn bấm vào được")
 	await _until(_portal.can_skip)

@@ -357,10 +357,11 @@ warmup_sources = [ExtResource("shade_turn"), ExtResource("ink_shell")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0.05, 3.5)
 
 [node name="LastFerryGuide" parent="." node_paths=PackedStringArray("portal", "vessels") instance=ExtResource("spirit_guide")]
-editor_description = "Người thứ sáu của chuyến thuyền cuối: hiện ra từ con liềm gục sau cùng ở phòng 4, lướt tới chỗ này (gần lối ra vườn) đứng chờ. Dời node này = dời chỗ chờ; đặt sát sàn."
+editor_description = "Người thứ sáu của chuyến thuyền cuối: hiện ra từ con quái gục sau cùng ở phòng 4 (vessels phải có đủ mọi quái của trận), lướt tới chỗ này (gần lối ra vườn) đứng chờ. Dời node này = dời chỗ chờ; đặt sát sàn."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 3.6, -52.5)
 portal = NodePath("../LastFerryMemory")
-vessels = [NodePath("../Rooms/Tier1/Room04GuardHall/GuardFight/Enemies/Enemy1_1"), NodePath("../Rooms/Tier1/Room04GuardHall/GuardFight/Enemies/Enemy1_2")]
+vessels = [NodePath("../Rooms/Tier1/Room04GuardHall/GuardFight/Enemies/Enemy1_1"), NodePath("../Rooms/Tier1/Room04GuardHall/GuardFight/Enemies/Enemy1_2"), NodePath("../Rooms/Tier1/Room04GuardHall/GuardFight/Enemies/WispCaster_3")]
+words = "Ta sẽ cho ngươi thấy…"
 
 [node name="HarborLights" parent="." node_paths=PackedStringArray("fare", "dream") instance=ExtResource("harbor_lights")]
 editor_description = "Thắp lại bến phà: Người Giữ Bến giao việc, thổi 3 cối gió, đủ thì linh hồn chào và phà tới. Không trả ngọc."

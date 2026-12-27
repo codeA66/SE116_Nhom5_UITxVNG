@@ -1,7 +1,7 @@
 class_name SpiritGuide
 extends Node3D
 ## Linh hồn mời cáo vào ký ức: thoát ra từ con quái gục sau cùng trong vessels, lướt tới chỗ đứng chờ (gốc node này) rồi đợi.
-## Người chơi tự bấm tương tác thì cổng mới mở, mực loang ra từ chính linh hồn. Xem xong thì linh hồn được thả, tan đi.
+## Người chơi tự bấm tương tác thì linh hồn nói một câu (words) rồi cổng mới mở, mực loang ra từ chính linh hồn. Xem xong thì linh hồn được thả, tan đi.
 ## Để trống vessels thì linh hồn hiện thẳng ở chỗ chờ khi cổng đủ điều kiện mở (ví dụ vừa có được một món đồ).
 ## Save đã dọn trận từ trước thì linh hồn đứng chờ sẵn. Hướng mặt lúc chờ = +Z của node này.
 ## Hiệu năng: nghe signal, đi bằng tween; không có _process.
@@ -13,6 +13,9 @@ extends Node3D
 @export var release_kit: PackedScene
 ## Quái gục thấp hơn chỗ chờ quá mức này (rơi vực): linh hồn hiện thẳng ở chỗ chờ
 @export_range(0.5, 20.0, 0.5, "suffix:m") var fall_limit: float = 2.0
+
+## Câu nói hiện lớn giữa màn trước khi mực loang. Để trống = mở cổng ngay
+@export var words: String = ""
 
 @export_group("Nhịp")
 ## Người chơi bấm: quay sang nhìn cáo
@@ -32,6 +35,7 @@ var _alive: Array[Enemy] = []
 
 @onready var spirit: MemoryPassenger = $Spirit
 @onready var _glow: OmniLight3D = $Spirit/Glow
+@onready var _words: MemoryWords = $Words
 @onready var _interactable: InteractableComponent = $InteractableComponent
 
 
@@ -132,7 +136,15 @@ func _on_interacted(interactor: Node3D) -> void:
 	_interactable.enabled = false
 	var way: Vector3 = to_local(interactor.global_position)
 	_physics_tween().tween_property(spirit, ^"rotation:y", spirit.rotation.y + angle_difference(spirit.rotation.y, atan2(way.x, way.z)), turn_time)
-	portal.open(interactor as Player, spirit)
+	var player := interactor as Player
+	if not words.is_empty():
+		# Đứng yên nghe hết câu, như lúc mực loang; cổng giữ khoá tiếp khi mở
+		player.set_controls_enabled(false)
+		player.set_damage_protection(self, true)
+		await _words.speak(words)
+	portal.open(player, spirit)
+	if not words.is_empty():
+		player.set_damage_protection(self, false)
 
 
 func _on_portal_left() -> void:
