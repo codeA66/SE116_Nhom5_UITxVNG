@@ -18,6 +18,9 @@ size = Vector2(6, 3.9)
 [sub_resource type="BoxShape3D" id="Doorway"]
 size = Vector3(6, 5, 0.6)
 
+[sub_resource type="BoxShape3D" id="Column"]
+size = Vector3(1.35, 5, 1.3)
+
 [sub_resource type="BoxShape3D" id="Reach"]
 size = Vector3(5.8, 3, 2.4)
 
@@ -58,7 +61,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.95, 0, 0.75)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.05, 0, 0.75)
 
 [node name="Doorway" type="StaticBody3D" parent="."]
-editor_description = "Màn sáng trong khung cổng: linh hồn qua được, cáo thì không. Khối chắn nằm đúng chỗ màn sáng nhìn thấy."
+editor_description = "Màn sáng trong khung cổng: linh hồn qua được, cáo thì không. Shape chắn màn sáng; ColumnL, ColumnR chắn hai cột và chạm sát tường hai bên (tường bắt đầu cách giữa cổng 4 m), hở ra là cáo lách qua được."
 collision_mask = 0
 
 [node name="Arch" parent="Doorway" instance=ExtResource("6_arch")]
@@ -72,6 +75,14 @@ mesh = SubResource("Curtain")
 [node name="Shape" type="CollisionShape3D" parent="Doorway"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -0.2)
 shape = SubResource("Doorway")
+
+[node name="ColumnL" type="CollisionShape3D" parent="Doorway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.375, 2.5, 0)
+shape = SubResource("Column")
+
+[node name="ColumnR" type="CollisionShape3D" parent="Doorway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.375, 2.5, 0)
+shape = SubResource("Column")
 
 [node name="WindReceiver" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.2)

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/standing_lantern.glb" id="1_model"]
+
+[sub_resource type="CylinderShape3D" id="Post"]
+height = 2.5
+radius = 0.36
+
+[node name="StandingLantern" instance=ExtResource("1_model")]
+editor_description = "Đèn đứng có sẵn va chạm. Đặt đèn ở chỗ người chơi tới được thì dùng scene này, đừng dùng thẳng model .glb (model không có va chạm)."
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+shape = SubResource("Post")

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/standing_lantern.glb" id="standing_lantern"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/props/standing_lantern.tscn" id="standing_lantern"]
 [ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/pillar_square_4m.glb" id="pillar"]
 [ext_resource type="Shader" path="res://assets/shaders/environment/monkey_garden/stable_floor.gdshader" id="floor"]
 
@@ -57,6 +57,9 @@ size = Vector3(0.67, 0.18, 34.9)
 
 [sub_resource type="BoxMesh" id="ThresholdMesh"]
 size = Vector3(3.6, 0.036, 0.45)
+
+[sub_resource type="BoxShape3D" id="PillarBodyShape"]
+size = Vector3(0.67, 2.8, 0.67)
 
 [node name="KeeperCourt" type="Node3D"]
 
@@ -211,3 +214,23 @@ position = Vector3(4.75, 1.5, -27.5)
 light_color = Color(1, 0.71, 0.41, 1)
 light_energy = 0.65
 omni_range = 4.8
+
+[node name="PillarBodies" type="StaticBody3D" parent="World"]
+editor_description = "Va chạm của các cột trong Decor. Cột bị co giãn lệch trục nên khối chắn phải đặt riêng: dời cột thì dời shape cùng tên."
+collision_mask = 0
+
+[node name="WestPillar" type="CollisionShape3D" parent="World/PillarBodies"]
+position = Vector3(-4.9, 1.4, -16)
+shape = SubResource("PillarBodyShape")
+
+[node name="EastPillar" type="CollisionShape3D" parent="World/PillarBodies"]
+position = Vector3(4.9, 1.4, -16)
+shape = SubResource("PillarBodyShape")
+
+[node name="WestKeeperPillar" type="CollisionShape3D" parent="World/PillarBodies"]
+position = Vector3(-4.9, 1.4, -29)
+shape = SubResource("PillarBodyShape")
+
+[node name="EastKeeperPillar" type="CollisionShape3D" parent="World/PillarBodies"]
+position = Vector3(4.9, 1.4, -29)
+shape = SubResource("PillarBodyShape")
