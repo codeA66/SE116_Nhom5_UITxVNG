@@ -30,6 +30,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/portals_shrines/gate_stone_open.ogg" id="slam"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/soul_lamp_chime.wav" id="chime"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/gate_knock.wav" id="knock"]
+[ext_resource type="PackedScene" path="res://objects/combat/training_dummy/wooden_training_dummy.tscn" id="dummy"]
 
 [sub_resource type="Resource" id="FarewellData"]
 script = ExtResource("cutdata")
@@ -468,6 +469,10 @@ shape = SubResource("BridgeRail")
 [node name="End" type="CollisionShape3D" parent="Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 36.6)
 shape = SubResource("BridgeEnd")
+
+[node name="Dummy" parent="." instance=ExtResource("dummy")]
+editor_description = "Hết năng lượng thì chém hình nộm này để nạp lại rồi thổi tiếp. Đứng cạnh đèn cho dễ thấy, ngoài lối mọi người chạy và ngoài khung hình lúc gõ cửa."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0, -5)
 
 [node name="Court" type="Node3D" parent="."]
 

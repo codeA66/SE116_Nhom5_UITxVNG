@@ -16,6 +16,7 @@ extends Node3D
 ## UC10 Chết trong ký ức -> dựng lại từ đầu, chưa tính là đã xem.
 ## UC11 Bỏ qua từ menu -> vẫn tính đã xem, vẫn có đèn và bùa. Vào lại khu: đèn và bùa còn đó, không còn linh hồn.
 ## UC12 Đứng yên suốt (không thổi, bất tử) -> đợt cuối vẫn qua được.
+## UC14 Hết sạch linh lực -> chém hình nộm trong sân là có lại, không phải đợi nhịp hồi.
 ## UC13 Thông số cực đoan: khép trong 0.2 s, thổi mở 1.0, mở 110 độ -> không vượt 0..1, không kẹt.
 
 const TIER := "res://levels/zone_1_wind/level_1/tiers/tier_2.tscn"
@@ -61,6 +62,7 @@ func _story() -> void:
 	if _portal.is_inside_memory():
 		await _uc10_death()
 		await _uc3_wind()
+		await _uc14_dummy()
 		await _uc4_first_wave()
 		await _uc6_waves()
 		await _uc7_together()
@@ -183,6 +185,25 @@ func _uc3_wind() -> void:
 	tornado.launch(_player, load("res://abilities/wind_tornado/wind_tornado.tres"), gate.global_position + Vector3(0.0, 0.1, 5.0), Vector3.FORWARD)
 	await _wait(1.6)
 	_check(gate.openness > before + 0.3, "UC3: lốc xoáy cũng mở được cổng (%.2f -> %.2f)" % [before, gate.openness])
+
+
+func _uc14_dummy() -> void:
+	var stage := _stage()
+	var dummy := stage.get_node(^"Dummy") as TrainingDummy
+	# Tắt nhịp hồi tự động để chắc linh lực có lại là nhờ cú chém
+	stage._energy_clock.stop()
+	_player.teleport(dummy.global_position + Vector3(0.0, 0.1, 1.3), Vector3.FORWARD)
+	await _until(_player.is_on_floor, 2.0)
+	GameState.set_weapon(preload("res://resources/combat/weapons/sword.tres"))
+	_player.energy.set_current(0)
+	# Người vừa vào cổng cũng trả linh lực: đo ngay quanh cú chém
+	var saved: int = stage.get_saved_count()
+	Input.action_press(&"attack")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release(&"attack")
+	_check(await _until(func() -> bool: return _player.energy.current > 0, 2.0) and stage.get_saved_count() == saved, "UC14: chém hình nộm thì có lại linh lực")
+	stage._energy_clock.start(stage.energy_interval)
 
 
 func _uc4_first_wave() -> void:
