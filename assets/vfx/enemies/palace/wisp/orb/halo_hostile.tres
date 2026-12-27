@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/vfx/enemies/palace/wisp/orb/spirit_halo.gdshader" id="1_halo"]
+
+[resource]
+render_priority = -1
+shader = ExtResource("1_halo")
+shader_parameter/color = Color(0.5, 0.12, 0.95, 1)

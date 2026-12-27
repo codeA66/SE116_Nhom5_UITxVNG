@@ -9,8 +9,14 @@ extends Area3D
 signal finished(orb: SpiritOrb)
 signal reflected(orb: SpiritOrb)
 
+@export_group("Hostile Look")
 @export var hostile_material: Material
+@export var hostile_halo: Material
+@export var hostile_spark: Material
+@export_group("Reflected Look")
 @export var reflected_material: Material
+@export var reflected_halo: Material
+@export var reflected_spark: Material
 
 var _data: SpiritOrbData
 var _attack: AttackData
@@ -26,10 +32,12 @@ var _pooled: bool = true
 
 @onready var _shape: CollisionShape3D = $CollisionShape3D
 @onready var _core: MeshInstance3D = $Core
+@onready var _halo: MeshInstance3D = $Core/Halo
 @onready var _wind_receiver: WindReceiverComponent = $WindReceiverComponent
 @onready var _wind_shape: CollisionShape3D = $WindReceiverComponent/CollisionShape3D
 @onready var _trail: GPUParticles3D = $Trail
 @onready var _burst: GPUParticles3D = $Burst
+@onready var _flash: GPUParticles3D = $Flash
 @onready var _reflect_sound: AudioStreamPlayer3D = $ReflectSound
 @onready var _impact_sound: AudioStreamPlayer3D = $ImpactSound
 
@@ -45,6 +53,10 @@ func _ready() -> void:
 
 func is_reflected() -> bool:
 	return _reflected
+
+
+func get_direction() -> Vector3:
+	return _velocity.normalized()
 
 
 func try_reflect_by_sword(impulse: Vector3, _reflector: Node3D) -> bool:
@@ -189,10 +201,22 @@ func _hurtbox_center(hurtbox: HurtboxComponent) -> Vector3:
 func _apply_phase(is_reflected_now: bool) -> void:
 	# Đổi mask trong callback va chạm phải hoãn lại
 	set_deferred(&"collision_mask", _data.reflected_mask if is_reflected_now else _data.hostile_mask)
-	var material := reflected_material if is_reflected_now else hostile_material
-	_core.material_override = material
-	_trail.material_override = material
-	_burst.material_override = material
+	_core.material_override = reflected_material if is_reflected_now else hostile_material
+	_halo.material_override = reflected_halo if is_reflected_now else hostile_halo
+	var spark := reflected_spark if is_reflected_now else hostile_spark
+	_trail.material_override = spark
+	_burst.material_override = spark
+	_flash.material_override = _halo.material_override
+	_face_velocity()
+
+
+## Đuôi lửa kéo ngược hướng bay
+func _face_velocity() -> void:
+	if _velocity.is_zero_approx():
+		return
+	var direction := _velocity.normalized()
+	_core.basis = Basis.looking_at(direction, Vector3.RIGHT if absf(direction.y) > 0.99 else Vector3.UP)
+	_core.reset_physics_interpolation()
 
 
 func _explode() -> void:
@@ -207,6 +231,7 @@ func _explode() -> void:
 	set_deferred(&"monitoring", false)
 	_wind_receiver.set_deferred(&"monitorable", false)
 	_burst.restart()
+	_flash.restart()
 	if _impact_sound.stream:
 		_impact_sound.play()
 	set_physics_process(true)

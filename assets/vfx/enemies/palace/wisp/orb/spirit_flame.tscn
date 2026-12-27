@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/vfx/enemies/palace/wisp/orb/flame_hostile.tres" id="1_flame"]
+[ext_resource type="Material" path="res://assets/vfx/enemies/palace/wisp/orb/halo_hostile.tres" id="2_halo"]
+
+[sub_resource type="SphereMesh" id="Mesh_flame"]
+radius = 0.3
+height = 0.6
+radial_segments = 14
+rings = 9
+
+[sub_resource type="QuadMesh" id="Mesh_halo"]
+size = Vector2(1.5, 1.5)
+
+[node name="SpiritFlame" type="MeshInstance3D"]
+editor_description = "Cầu lửa hồn dùng chung cho quả đang tụ trên trượng và quả đang bay. Đuôi lửa kéo về trục +Z. Chỉ là hình: vùng trúng do SpiritOrbData.hit_radius quyết định."
+material_override = ExtResource("1_flame")
+cast_shadow = 0
+extra_cull_margin = 0.9
+mesh = SubResource("Mesh_flame")
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+material_override = ExtResource("2_halo")
+cast_shadow = 0
+mesh = SubResource("Mesh_halo")

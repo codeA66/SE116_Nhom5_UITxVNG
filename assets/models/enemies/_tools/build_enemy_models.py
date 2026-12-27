@@ -1,7 +1,7 @@
 """Procedural Blender source for enemy models (cloak enemies + fire map Bone Demon caster).
 
 Run: blender -b -P build_enemy_models.py [-- name ...]
-names: shield_bearer, wisp_caster, fire_caster, shadow_wolf; none = build all (old behaviour).
+names: shield_bearer, fire_caster, shadow_wolf; none = build all (old behaviour).
 """
 
 import math
@@ -298,73 +298,6 @@ def build_shield_bearer() -> None:
     for polygon in ring.data.polygons:
         polygon.use_smooth = False
     studio(scene, collection, root, out, "shield_bearer.glb", "shield_bearer.blend")
-
-
-def build_wisp_caster() -> None:
-    out = os.path.join(ROOT_DIR, "wisp_caster")
-    os.makedirs(os.path.join(out, "source"), exist_ok=True)
-    scene, collection = clear_scene("WispCaster_Studio")
-    robe0 = material("Robe_Deep_Plum", (0.105, 0.081, 0.125))
-    robe1 = material("Robe_Facet", (0.15, 0.116, 0.17))
-    robe2 = material("Robe_Shadow", (0.072, 0.060, 0.091))
-    hood_void = material("Hood_Shadow", (0.032, 0.027, 0.041))
-    mask_mat = material("Mask_Worn_Ceramic", (0.44, 0.43, 0.41))
-    glow = material("Corrupted_Spirit_Glow", (0.40, 0.12, 0.31), 0.3,
-                    (0.57, 0.12, 0.42), 2.0)
-    glow_edge = material("Orb_Ring_Glow", (0.26, 0.08, 0.23), 0.4,
-                         (0.34, 0.08, 0.30), 0.7)
-    root = bpy.data.objects.new("WispCasterModel", None)
-    collection.objects.link(root)
-    root.empty_display_type = "PLAIN_AXES"
-
-    loft("Robe", [(0.06, 0.15, 0.14, 0, -0.02), (0.17, 0.28, 0.24, 0, 0),
-                   (0.48, 0.31, 0.27, 0, 0), (0.78, 0.26, 0.23, 0, 0),
-                   (1.00, 0.34, 0.25, 0, 0), (1.10, 0.27, 0.23, 0, 0),
-                   (1.20, 0.18, 0.17, 0, 0)], 8,
-         [robe0, robe1, robe2], collection, root, math.pi / 8)
-    tapered_sleeve("Robe_Tail_L", (-0.12, 0.36, 0.0), (-0.28, 0.02, 0.12),
-                   0.075, 0.012, 5, robe1, collection, root)
-    tapered_sleeve("Robe_Tail_R", (0.10, 0.32, -0.02), (0.25, 0.04, -0.10),
-                   0.07, 0.012, 5, robe2, collection, root)
-    tapered_sleeve("Arm_L", (-0.22, 0.97, 0.0), (-0.58, 0.63, 0.12),
-                   0.13, 0.07, 6, robe0, collection, root)
-    arm = tapered_sleeve("Arm_R", (0.22, 0.97, 0.0), (0.44, 1.02, 0.12),
-                         0.13, 0.075, 6, robe1, collection, root, pivot=True)
-    loft("Hood", [(1.06, 0.24, 0.21, 0, 0), (1.30, 0.22, 0.20, 0, -0.02),
-                   (1.51, 0.008, 0.008, -0.02, -0.045)], 7,
-         [robe0, robe1, robe2], collection, root, math.pi / 7)
-    # A small mask sits inside the hood opening; its simple face avoids an armored look.
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1.0)
-    mask = link_object(bpy.context.object, collection)
-    mask.name = "Mask"
-    mask.parent = root
-    mask.location = (0, 1.22, 0.185)
-    mask.scale = (0.145, 0.20, 0.045)
-    mask.data.materials.append(mask_mat)
-    for polygon in mask.data.polygons:
-        polygon.use_smooth = False
-    ico("Eye_L", (-0.052, 1.235, 0.228), (0.023, 0.018, 0.012), glow,
-        collection, root)
-    ico("Eye_R", (0.052, 1.235, 0.228), (0.023, 0.018, 0.012), glow,
-        collection, root)
-
-    orb = ico("Orb", (0.42, 0.12, 0.19), (0.14, 0.14, 0.14), glow,
-              collection, arm, 2)
-    orb.location = (0.42, 0.12, 0.19)
-    bpy.ops.mesh.primitive_torus_add(major_segments=12, minor_segments=4)
-    halo = link_object(bpy.context.object, collection)
-    halo.name = "Orb_Ring"
-    halo.parent = arm
-    halo.location = (0.42, 0.12, 0.19)
-    halo.rotation_euler = (math.radians(62), math.radians(18), math.radians(-20))
-    halo.scale = (0.19, 0.19, 0.05)
-    halo.data.materials.append(glow_edge)
-    for polygon in halo.data.polygons:
-        polygon.use_smooth = False
-    # A single tapered smoke wisp gives the orb a spirit-like silhouette without clutter.
-    tapered_sleeve("Orb_Wisp", (0.37, 0.20, -0.01), (0.49, 0.36, -0.015),
-                   0.035, 0.004, 5, glow_edge, collection, arm)
-    studio(scene, collection, root, out, "wisp_caster.glb", "wisp_caster.blend")
 
 
 def chunk(name: str, center: tuple[float, float, float], size: tuple[float, float, float],
@@ -1209,7 +1142,6 @@ def _lava_slime_actions(scene: bpy.types.Scene, rig: bpy.types.Object) -> None:
 
 BUILDERS = {
     "shield_bearer": build_shield_bearer,
-    "wisp_caster": build_wisp_caster,
     "fire_caster": build_fire_caster,
     "shadow_wolf": build_shadow_wolf,
     "lava_slime": build_lava_slime,

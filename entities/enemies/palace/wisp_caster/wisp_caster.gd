@@ -7,6 +7,12 @@ extends FlyingEnemy
 signal orb_fired(orb: SpiritOrb)
 ## Dịch chuyển xong (đã tới chỗ mới)
 signal teleported(from: Vector3, to: Vector3)
+## Mốc cho phần hình (WispPresenter) nghe; không ảnh hưởng gì tới nhịp đòn
+signal charge_started(duration: float)
+signal charge_ended()
+signal vanish_started(duration: float)
+signal appear_started(duration: float)
+signal marker_shown(duration: float)
 
 @export_group("Behaviour States")
 @export var teleport_state: StringName = &"Teleport"
@@ -32,7 +38,9 @@ var _marker_tween: Tween
 @onready var finder: TeleportPointFinder = $TeleportPointFinder
 @onready var orb_spawn: Marker3D = $Model/OrbSpawn
 @onready var _charge_orb: Node3D = $Model/OrbSpawn/ChargeOrb
-@onready var _hand_orb: Node3D = $Model/Visual/WispCasterModel/WispCasterModel/Arm_R/Orb
+## Điểm bắn đứng yên theo thân: đường đạn không đổi theo animation của trượng
+@onready var _muzzle: Marker3D = $Model/Muzzle
+@onready var _crystal: Node3D = $Model/Visual/WispCasterModel/WispCasterModel/Rig/Skeleton3D/Staff/Crystal
 @onready var _appear_marker: Node3D = $AppearMarker
 @onready var _blob_shadow: Node3D = get_node_or_null(^"BlobShadow") as Node3D
 @onready var _cast_sound: AudioStreamPlayer3D = $CastSound
@@ -58,7 +66,7 @@ func _ready() -> void:
 	_body_layer = collision_layer
 	_hurtbox_layer = hurtbox.collision_layer
 	_charge_orb.visible = false
-	_hand_orb.visible = true
+	_crystal.visible = true
 	_appear_marker.visible = false
 	hurtbox.hurt.connect(_on_hurt_request_teleport)
 	died.connect(_on_caster_died)
@@ -99,7 +107,7 @@ func aim_direction() -> Vector3:
 	if not has_target():
 		return get_facing_direction()
 	var aim_point := target.global_position + Vector3.UP * caster_data.target_height
-	return (aim_point - _hand_orb.global_position).normalized()
+	return (aim_point - _muzzle.global_position).normalized()
 
 
 # ---------- Dịch chuyển: điều kiện và bộ đếm ----------
@@ -144,23 +152,25 @@ func find_teleport_point() -> Vector3:
 
 # ---------- Niệm và bắn cầu ----------
 
-## Quả cầu nhỏ ở tay lớn dần trong duration giây
+## Cầu lửa ở đầu trượng lớn dần trong duration giây
 func begin_charge(duration: float) -> void:
 	if _charge_tween:
 		_charge_tween.kill()
-	_hand_orb.visible = false
+	_crystal.visible = false
 	_charge_orb.visible = true
 	_charge_orb.scale = Vector3.ZERO
 	_charge_tween = create_tween()
 	_charge_tween.tween_property(_charge_orb, "scale", Vector3.ONE, duration)
 	_play(_cast_sound)
+	charge_started.emit(duration)
 
 
 func cancel_charge() -> void:
 	if _charge_tween:
 		_charge_tween.kill()
 	_charge_orb.visible = false
-	_hand_orb.visible = true
+	_crystal.visible = true
+	charge_ended.emit()
 
 
 func fire_orb(direction: Vector3) -> void:
@@ -168,7 +178,7 @@ func fire_orb(direction: Vector3) -> void:
 	# Mỗi quả chỉ nối một lần dù được dùng lại nhiều lần
 	if not orb.finished.is_connected(pool.release):
 		orb.finished.connect(pool.release)
-	orb.launch(data.attack, caster_data.orb, _hand_orb.global_position, direction, self)
+	orb.launch(data.attack, caster_data.orb, _muzzle.global_position, direction, self)
 	_play(_fire_sound)
 	orb_fired.emit(orb)
 
@@ -195,21 +205,23 @@ func is_hidden() -> bool:
 	return _hidden
 
 
-## Model co lại về một điểm
+## Model bị vặn thành một sợi khói: thắt ngang, kéo dài dọc
 func play_vanish_fx(duration: float) -> void:
 	_kill_model_tween()
-	_model_tween = create_tween()
-	_model_tween.tween_property(model, "scale", Vector3.ONE * caster_data.teleport.vanish_scale, duration)
+	_model_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_model_tween.tween_property(model, "scale", caster_data.teleport.get_vanished_scale(), duration)
 	_play(_vanish_sound)
+	vanish_started.emit(duration)
 
 
-## Model nở ra từ một điểm
+## Model nở ra từ sợi khói
 func play_appear_fx(duration: float) -> void:
 	_kill_model_tween()
-	model.scale = Vector3.ONE * caster_data.teleport.vanish_scale
-	_model_tween = create_tween()
+	model.scale = caster_data.teleport.get_vanished_scale()
+	_model_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_model_tween.tween_property(model, "scale", Vector3.ONE, duration)
 	_play(_appear_sound)
+	appear_started.emit(duration)
 
 
 func reset_model_fx() -> void:
@@ -224,6 +236,9 @@ func show_appear_marker(point: Vector3) -> void:
 	_appear_marker.global_position = Vector3(point.x, point.y - caster_data.hover.hover_height + caster_data.teleport.marker_ground_offset, point.z)
 	_appear_marker.scale = Vector3.ONE
 	_appear_marker.visible = true
+	# Vòng ấn nhảy thẳng tới chỗ mới, không trượt từ chỗ cũ
+	_appear_marker.reset_physics_interpolation()
+	marker_shown.emit(caster_data.teleport.hidden_time)
 
 
 ## Dấu hiệu mờ dần (thu nhỏ) rồi ẩn
@@ -268,13 +283,13 @@ func _on_caster_died(_enemy: Enemy) -> void:
 
 
 func _bind_orb_spawn() -> void:
-	# Engine theo crystal để quả đang niệm không trượt khỏi đầu trượng khi tay chuyển động.
+	# Engine theo viên ngọc để cầu đang tụ không trượt khỏi đầu trượng khi tay chuyển động.
 	var follow := RemoteTransform3D.new()
 	follow.name = "OrbSpawnFollow"
 	follow.update_position = true
 	follow.update_rotation = false
 	follow.update_scale = false
 	follow.use_global_coordinates = true
-	_hand_orb.add_child(follow)
+	_crystal.add_child(follow)
 	follow.remote_path = follow.get_path_to(orb_spawn)
-	orb_spawn.global_position = _hand_orb.global_position
+	orb_spawn.global_position = _crystal.global_position

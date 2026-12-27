@@ -34,7 +34,13 @@ extends Resource
 @export_flags_3d_physics var world_mask: int = 1
 
 @export_group("Visual")
-## Tỉ lệ model khi co lại hoàn toàn trước lúc biến mất
+## Bề ngang của model (so với cỡ thật) khi đã thắt hẳn trước lúc biến mất
 @export var vanish_scale: float = 0.1
+## Bề cao kéo dài lúc đó: trông như một sợi khói bị hút lên
+@export var vanish_stretch: float = 1.25
 ## Nâng dấu hiệu chỗ hiện ra khỏi mặt đất để không bị nhấp nháy (z-fighting) (m)
 @export var marker_ground_offset: float = 0.03
+
+
+func get_vanished_scale() -> Vector3:
+	return Vector3(vanish_scale, vanish_stretch, vanish_scale)
