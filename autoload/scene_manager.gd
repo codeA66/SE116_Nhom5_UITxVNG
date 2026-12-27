@@ -181,11 +181,11 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 	if illustrated:
 		if story == null:
 			_zone_music.suspend_for_loading()
-		await _loading_screen.present(zone_path, fade_duration, story, prefetch_done)
+		await _loading_screen.present(zone_path, fade_duration, story, prefetch_done, pack_pending)
 	else:
 		await _fade.fade_out(fade_duration)
 	if pack_pending:
-		if not await WebPackLoader.ensure_for(zone_path) or not ResourceLoader.exists(zone_path):
+		if not await _download_zone(zone_path, illustrated) or not ResourceLoader.exists(zone_path):
 			_restore_on_load = false
 			push_error("SceneManager: không tải được gói dữ liệu của khu '%s'" % zone_path)
 			await _reveal_zone(illustrated)
@@ -268,6 +268,16 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 	await _reveal_zone(illustrated)
 	_busy = false
 	zone_changed.emit(zone_path)
+
+
+## Chờ gói web của khu. Màn loading có tranh hiện tiến độ trên thanh của nó, không thì WebPackLoader tự hiện bảng riêng
+func _download_zone(zone_path: String, illustrated: bool) -> bool:
+	if illustrated:
+		WebPackLoader.download_progressed.connect(_loading_screen.set_download_progress)
+	var downloaded: bool = await WebPackLoader.ensure_for(zone_path, not illustrated)
+	if illustrated:
+		WebPackLoader.download_progressed.disconnect(_loading_screen.set_download_progress)
+	return downloaded
 
 
 ## Tải player ở luồng nền song song với khu, để ZoneRoot không phải tải nó trên luồng chính lúc dựng khu

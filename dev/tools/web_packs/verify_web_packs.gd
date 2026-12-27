@@ -76,7 +76,9 @@ func _run() -> void:
 		var file: String = manifest["zones"][zone]["file"]
 		_check(ProjectSettings.load_resource_pack(pack_dir.path_join(file), false), "%s: nạp được %s" % [zone, file])
 		var entry: String = entries.get(zone, "")
-		_check(not entry.is_empty() and ResourceLoader.exists(entry), "%s: có scene chính '%s'" % [zone, entry])
+		# Phần còn lại của khu chia chặng (gói có requires, không có scene đầu chặng) không có cửa vào riêng: chỉ nạp thử
+		if not entry.is_empty() or manifest["zones"][zone].get("requires", []).is_empty():
+			_check(not entry.is_empty() and ResourceLoader.exists(entry), "%s: có scene chính '%s'" % [zone, entry])
 		if not entry.is_empty():
 			root.get_node(^"SceneManager").call(&"change_zone", entry)
 			await _settle()
@@ -94,9 +96,14 @@ func _run() -> void:
 	_finish()
 
 
-## Khu -> scene chính, lấy từ zone_registry (khu có nhiều scene chính thì lấy scene đầu tiên khớp thư mục)
+## Gói -> scene chính: gói chặng là chính scene đầu chặng, gói khu lấy từ zone_registry (khu có nhiều scene chính thì lấy
+## scene đầu tiên khớp thư mục mà chưa thuộc gói chặng nào)
 func _zone_entries(manifest: Dictionary) -> Dictionary:
 	var result := {}
+	for zone: String in manifest["zones"]:
+		for folder: String in manifest["zones"][zone]["folders"]:
+			if not folder.ends_with("/"):
+				result[zone] = folder
 	var registry: Resource = load(REGISTRY_PATH)
 	var zones: Array = [registry.get(&"hub")] + Array(registry.get(&"element_zones"))
 	for zone_data: Resource in zones:
@@ -105,7 +112,7 @@ func _zone_entries(manifest: Dictionary) -> Dictionary:
 		var scene_path: String = zone_data.get(&"scene_path")
 		for zone: String in manifest["zones"]:
 			for folder: String in manifest["zones"][zone]["folders"]:
-				if scene_path.begins_with(folder) and not result.has(zone):
+				if scene_path.begins_with(folder) and not result.has(zone) and not result.values().has(scene_path):
 					result[zone] = scene_path
 	return result
 

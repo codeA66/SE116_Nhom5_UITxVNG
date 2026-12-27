@@ -7,6 +7,10 @@ extends RefCounted
 ## - Gói chung = bao đóng phụ thuộc của scene chính, autoload, core_roots, MỌI script (kèm preload) và mọi tài nguyên
 ##   mà script trỏ tới bằng đường dẫn chữ ("res://...", "uid://...", thư mục quét bằng list_directory).
 ## - Phần còn lại trong bao đóng của scene trong thư mục một khu -> gói khu đó. Hai khu trở lên cùng dùng -> gói chung.
+## - Khu có zone_stages: file vào gói của chặng ĐẦU TIÊN cần nó (kể cả qua đường dẫn chữ trong scene); chặng sau ghi
+##   vào requires các gói chặng trước mà nó cũng cần.
+## - Tài nguyên không ai dùng tới (unused_files) không đưa lên web. Thứ chỉ được nhắc bằng đường dẫn chữ trong .tres /
+##   .tscn hoặc trong project.godot vẫn ở gói chung.
 ## - Script luôn ở gói chung: class_name và preload phải có sẵn trước khi khu nào được tải.
 ## - Bảng UID (.godot/uid_cache.bin) của mọi gói nguồn được gộp vào gói chung: game chỉ đọc bảng của gói chính lúc
 ##   khởi động, gói Web Extra Pack có bảng riêng nên không gộp thì file của nó báo "Invalid UID".
@@ -29,17 +33,35 @@ const LITERAL := "(?:res|uid)://[^\"'\\s)%]+"
 ## File phụ đi kèm tài nguyên, không phải tài nguyên (script luôn ở gói chung nên cũng bỏ)
 const IGNORED_EXTENSIONS: Array[String] = ["import", "uid", "gd", "md"]
 const SCENE_EXTENSIONS: Array[String] = ["tscn", "scn"]
+## Tài nguyên có thể chứa đường dẫn chữ trong thuộc tính (dạng chữ và dạng nhị phân)
+const TEXT_RESOURCES: Array[String] = ["tscn", "tres"]
+const BINARY_RESOURCES: Array[String] = ["scn", "res"]
+## "res://" rồi các ký tự in được, viết dạng hex: file nhị phân có byte 0 nên không đọc thẳng thành chuỗi được
+const HEX_LITERAL := "7265733a2f2f(?:[2-7][0-9a-f])+"
+## Shader kéo file này vào bằng #include, get_dependencies không báo: luôn đưa lên web
+const SHADER_INCLUDE := "gdshaderinc"
+## Nhãn của tài nguyên không đưa lên web
+const UNUSED := &"-"
 const SCRIPT_SUFFIXES: Array[String] = [".gdc", ".gd", ".gd.remap"]
 
 ## Thông báo lỗi của lần chạy gần nhất
 var errors: PackedStringArray = []
 ## Bao đóng của gói chung ở lần label_files() gần nhất (res_path -> true)
 var core_files: Dictionary = {}
+## Tài nguyên không ai dùng ở lần label_files() gần nhất (res_path -> true)
+var unused_files: Dictionary = {}
+## Gói -> các gói phải nạp trước nó, ở lần label_files() gần nhất
+var requires: Dictionary[StringName, Array] = {}
+
+## Scene ngoài khu (outside_scenes) -> các gói phải nạp trước khi mở, ở lần label_files() gần nhất
+var scene_requires: Dictionary[String, Array] = {}
 
 var _layout: WebPackLayout
 var _deps_cache: Dictionary = {}
+var _text_refs_cache: Dictionary = {}
 var _hashed := RegEx.create_from_string(HASHED_NAME)
 var _literal := RegEx.create_from_string(LITERAL)
+var _hex_literal := RegEx.create_from_string(HEX_LITERAL)
 
 
 func _init(layout: WebPackLayout) -> void:
@@ -50,6 +72,8 @@ func _init(layout: WebPackLayout) -> void:
 func split(export_dir: String) -> Error:
 	errors.clear()
 	var labels := label_files()
+	for path: String in unused_files:
+		labels[path] = UNUSED
 	var hashes := hash_index(labels)
 	var entries := read_pck_entries_from(export_dir)
 	if entries.is_empty():
@@ -62,12 +86,19 @@ func split(export_dir: String) -> Error:
 			entry["data"] = encode_uid_cache(uid_cache)
 			print("Bảng UID gộp: %d mục" % uid_cache.size())
 	var by_pack := {}
+	var unused_size := 0
 	for entry: Dictionary in entries:
 		var zone := zone_for_entry(entry["path"], labels, hashes)
+		if zone == UNUSED:
+			unused_size += entry["size"]
+			continue
 		if not by_pack.has(zone):
 			by_pack[zone] = []
 		by_pack[zone].append(entry)
-	var manifest := {"main": _layout.core_pack_file, "zones": {}, "prefetch": []}
+	print("Không đưa lên web: %d tài nguyên không ai dùng, %.1f MB" % [unused_files.size(), unused_size / MB])
+	var manifest := {"main": _layout.core_pack_file, "zones": {}, "scenes": {}, "prefetch": []}
+	for scene: String in scene_requires:
+		manifest["scenes"][scene] = scene_requires[scene].map(func(id: StringName) -> String: return String(id))
 	for zone: StringName in by_pack:
 		var file := pack_file_name(zone)
 		var path := export_dir.path_join(file)
@@ -78,10 +109,13 @@ func split(export_dir: String) -> Error:
 		if size_mb > _layout.max_pack_mb:
 			return _fail("%s nặng %.1f MB, vượt %.0f MB" % [file, size_mb, _layout.max_pack_mb])
 		if not zone.is_empty():
-			manifest["zones"][String(zone)] = {"file": file, "folders": Array(_layout.zone_folders[zone])}
+			manifest["zones"][String(zone)] = {
+				"file": file, "folders": pack_folders(zone), "requires": requires.get(zone, []).map(func(id: StringName) -> String: return String(id)),
+			}
 	for zone: StringName in _layout.prefetch_order:
-		if manifest["zones"].has(String(zone)):
-			manifest["prefetch"].append(String(zone))
+		for pack: StringName in _layout.packs_of(zone):
+			if manifest["zones"].has(String(pack)):
+				manifest["prefetch"].append(String(pack))
 	var out := FileAccess.open(export_dir.path_join(MANIFEST_FILE), FileAccess.WRITE)
 	if out == null:
 		return _fail("Không ghi được %s" % MANIFEST_FILE)
@@ -94,7 +128,16 @@ func pack_file_name(zone: StringName) -> String:
 	return _layout.core_pack_file if zone.is_empty() else "zone_%s.pck" % zone
 
 
-## res_path -> khu. File không có trong bảng thuộc gói chung. Ghi lại bao đóng gói chung vào core_files
+## Đường dẫn mà gói phục vụ: gói chặng là scene đầu chặng, gói khu là thư mục khu. Game chọn gói khớp dài nhất
+func pack_folders(pack: StringName) -> Array:
+	var zone := _layout.zone_of_pack(pack)
+	for i: int in _layout.zone_stages.get(zone, PackedStringArray()).size():
+		if _layout.stage_pack(zone, i) == pack:
+			return [_layout.zone_stages[zone][i]]
+	return Array(_layout.zone_folders[zone])
+
+
+## res_path -> gói (khu, hoặc chặng của khu). File không có trong bảng thuộc gói chung. Ghi lại bao đóng gói chung vào core_files
 func label_files() -> Dictionary:
 	var scripts: Array[String] = []
 	_collect("res://", [".gd"], scripts)
@@ -124,7 +167,125 @@ func label_files() -> Dictionary:
 				shared[path] = true
 			else:
 				labels[path] = zone
+	core_files.merge(shared)
+	_split_stages(labels)
+	_find_scene_requires(labels)
+	_find_unused(sources, labels)
 	return labels
+
+
+## Mọi file một chặng cần: phụ thuộc thật và đường dẫn chữ trong scene, trừ cửa sang chặng / khu khác
+func stage_closure(entry_scene: String) -> Dictionary:
+	return closure([entry_scene], true)
+
+
+## Chuyển file của khu có chặng sang gói của chặng đầu tiên cần nó, và ghi chặng nào cần kèm gói của chặng nào
+func _split_stages(labels: Dictionary) -> void:
+	requires.clear()
+	for zone: StringName in _layout.zone_folders:
+		requires[zone] = []
+		var stages: PackedStringArray = _layout.zone_stages.get(zone, PackedStringArray())
+		for i: int in stages.size():
+			var pack := _layout.stage_pack(zone, i)
+			var needed: Array[StringName] = []
+			for path: String in stage_closure(stages[i]):
+				var label: StringName = labels.get(path, &"")
+				if label == zone:
+					labels[path] = pack
+				elif label != &"" and label != pack and not needed.has(label):
+					needed.append(label)
+			# Theo thứ tự chơi, để gói cần trước được tải trước
+			requires[pack] = _layout.packs_of(zone).filter(func(id: StringName) -> bool: return needed.has(id))
+			requires[zone].append(pack)
+
+
+func _find_scene_requires(labels: Dictionary) -> void:
+	scene_requires.clear()
+	for scene: String in _layout.outside_scenes:
+		var needed := {}
+		for path: String in stage_closure(scene):
+			if labels.has(path):
+				needed[labels[path]] = true
+		var ordered: Array[StringName] = []
+		for zone: StringName in _layout.zone_folders:
+			ordered.append_array(_layout.packs_of(zone).filter(func(id: StringName) -> bool: return needed.has(id)))
+		scene_requires[scene] = ordered
+
+
+## Tài nguyên không nằm trong gói nào và cũng không được nhắc tới bằng đường dẫn chữ từ thứ đang dùng
+func _find_unused(script_sources: Dictionary, labels: Dictionary) -> void:
+	var named := {}
+	for property: Dictionary in ProjectSettings.get_property_list():
+		_add_named(str(ProjectSettings.get_setting(property["name"])), named)
+	for script_path: String in script_sources:
+		_add_named(script_sources[script_path], named)
+	for path: String in core_files.keys() + labels.keys():
+		for target: String in text_references(path):
+			named[target] = true
+	var roots: Array[String] = []
+	roots.assign(named.keys())
+	var kept := closure(roots, true)
+	unused_files.clear()
+	var files: Array[String] = []
+	_collect_resources("res://", files)
+	for path: String in files:
+		if path.get_extension() == SHADER_INCLUDE:
+			continue
+		if not core_files.has(path) and not labels.has(path) and not kept.has(path):
+			unused_files[path] = true
+
+
+## Mọi tài nguyên được nhắc bằng đường dẫn chữ trong đoạn text, kể cả phần đầu tên ghép ("res://a/buoc_" + số)
+func _add_named(text: String, named: Dictionary) -> void:
+	for found: RegExMatch in _literal.search_all(text):
+		var literal := found.get_string()
+		var targets := literal_targets(literal)
+		if targets.is_empty() and literal.begins_with("res://") and not literal.ends_with("/"):
+			targets = _resources_with_prefix(literal)
+		for target: String in targets:
+			named[target] = true
+
+
+func _resources_with_prefix(prefix: String) -> Array[String]:
+	var result: Array[String] = []
+	var dir := prefix.get_base_dir()
+	if not DirAccess.dir_exists_absolute(dir):
+		return result
+	for file: String in DirAccess.get_files_at(dir):
+		var path := dir.path_join(file)
+		if path.begins_with(prefix) and not file.get_extension() in IGNORED_EXTENSIONS and ResourceLoader.exists(path):
+			result.append(path)
+	return result
+
+
+## Tài nguyên một scene / .tres nhắc tới bằng đường dẫn chữ trong thuộc tính (get_dependencies không thấy). Bỏ qua cửa
+## sang khu khác hoặc chặng khác: tới đó SceneManager.change_zone tự chờ gói
+func text_references(path: String) -> Array[String]:
+	if _text_refs_cache.has(path):
+		return _text_refs_cache[path]
+	var result: Array[String] = []
+	var literals: Array[String] = []
+	if _layout.name_only_files.has(path):
+		pass
+	elif path.get_extension() in TEXT_RESOURCES:
+		for found: RegExMatch in _literal.search_all(FileAccess.get_file_as_string(path)):
+			literals.append(found.get_string())
+	elif path.get_extension() in BINARY_RESOURCES:
+		for found: RegExMatch in _hex_literal.search_all(FileAccess.get_file_as_bytes(path).hex_encode()):
+			literals.append(found.get_string().hex_decode().get_string_from_ascii())
+	var zone := _layout.zone_of(path)
+	var known := dependencies(path)
+	for literal: String in literals:
+		if not literal.begins_with("res://") or known.has(literal) or result.has(literal):
+			continue
+		if DirAccess.dir_exists_absolute(literal) or not ResourceLoader.exists(literal):
+			continue
+		var target_zone := _layout.zone_of(literal)
+		if literal.get_extension() == "gd" or _layout.is_stage_entry(literal) or (target_zone != &"" and target_zone != zone):
+			continue
+		result.append(literal)
+	_text_refs_cache[path] = result
+	return result
 
 
 ## Tài nguyên script trỏ tới bằng đường dẫn chữ, phải nằm ở gói chung vì script có thể tải bất cứ lúc nào.
@@ -347,7 +508,8 @@ func write_pack(pack_path: String, entries: Array) -> Error:
 	return OK
 
 
-func closure(roots: Array[String]) -> Dictionary:
+## with_text: đi theo cả đường dẫn chữ trong scene / .tres
+func closure(roots: Array[String], with_text: bool = false) -> Dictionary:
 	var seen := {}
 	var stack: Array[String] = roots.duplicate()
 	while not stack.is_empty():
@@ -358,6 +520,8 @@ func closure(roots: Array[String]) -> Dictionary:
 		for dep: String in dependencies(path):
 			if not seen.has(dep):
 				stack.append(dep)
+		if with_text:
+			stack.append_array(text_references(path))
 	return seen
 
 

@@ -36,7 +36,7 @@ G="/c/Program Files/Godot/Godot.exe.exe"
 ## 2. Web: chia gói → kiểm tra → đóng gói itch
 
 ```bash
-# Chia index.pck + extra.pck thành core.pck + zone_<khu>.pck, ghi web_packs.json
+# Chia index.pck + extra.pck thành core.pck + zone_<gói>.pck, ghi web_packs.json
 "$G" --headless --path . -s res://dev/tools/web_packs/split_web_packs.gd -- D:/FoxyWeb_vN
 
 # Kiểm tra như người chơi mới vào (APPDATA tạm để không đụng save thật)
@@ -50,6 +50,17 @@ APPDATA="<thư mục tạm>" "$G" --headless --main-pack D:/FoxyWeb_vN/core.pck 
 
 python dev/tools/package_web_itch.py D:/FoxyWeb_vN D:/FoxyWeb_itch_vN.zip
 ```
+
+Cách chia gói (cấu hình ở `dev/tools/web_packs/web_pack_layout.tres`, luật ở đầu `web_pack_splitter.gd`):
+- Khu nặng khai trong `zone_stages` thì mỗi chặng một gói: Khu Gió là `wind_1`, `wind_2`, `wind_3` (ba tầng) và `wind_4`
+  (sân boss cuối). Vào chặng nào chỉ chờ gói của chặng đó và các gói nó cần (`requires`, tool tự tính), phần sau tải ngầm.
+  Đo 27/12/2026: vào tầng 1 tải 12,4 MB thay vì 75,6 MB.
+- Tài nguyên không ai dùng (boss chưa đặt vào map...) không đưa lên web, tool in số file và dung lượng bị bỏ. Đặt vào map
+  hoặc trỏ tới bằng đường dẫn chữ trong script / `.tres` / `.tscn` là tự có lại. File chỉ nhắc đường dẫn để so tên thì
+  khai trong `name_only_files`.
+- Scene ngoài khu mà dùng đồ của khu (đấu trường chơi mạng mở từ menu) khai trong `outside_scenes`, và nơi mở scene phải
+  chờ `WebPackLoader.ensure_for(<scene>)`. Quên thì trên web sân thiếu sàn, tường, còn editor vẫn chạy bình thường.
+- Dung lượng để so khi build lại: `core.pck` 49,4 MB (27/12/2026, trước đó 72,6 MB). Tăng vọt thì xem file nào vừa bị kéo vào.
 
 - `package_web_itch.py` tự kiểm giới hạn itch (mỗi file ≤ 200 MB, tổng ≤ 500 MB, ≤ 1000 file) và ghi mã phiên bản gói
   vào `index.html`.
