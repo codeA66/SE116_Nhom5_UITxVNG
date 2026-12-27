@@ -67,6 +67,7 @@ func _begin_appear() -> void:
 	caster.teleport(_point, facing)
 	caster.set_hidden(false)
 	caster.play_appear_fx(caster.caster_data.teleport.appear_time)
+	caster.play_action(&"Appear")
 	caster.fade_appear_marker(caster.caster_data.teleport.appear_time)
 	# Tính hồi chiêu ngay lúc dịch chuyển để bị đánh chen ngang pha Appear cũng không dịch lại liên tục
 	caster.notify_teleported(from, _point)

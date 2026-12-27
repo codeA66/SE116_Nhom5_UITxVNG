@@ -9,6 +9,11 @@
 [ext_resource type="Script" path="res://entities/enemies/_base/states/attack/dash_slash.gd" id="5_dash"]
 [ext_resource type="Resource" path="res://resources/enemies/enemy_1/enemy_1_dash_slash.tres" id="6_dashdata"]
 
+[ext_resource type="PackedScene" path="res://assets/vfx/enemies/palace/scythe/scythe_presenter.tscn" id="7_vfx"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/combat/foxy_sword_swing_01.ogg" id="8_windup"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/movement/foxy_dash.ogg" id="9_dash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/combat/foxy_sword_swing_03.ogg" id="10_slash"]
+
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
 height = 1.3
@@ -64,10 +69,25 @@ collision_mask = 1
 [node name="Sfx" type="Node3D" parent="Model" index="4"]
 
 [node name="Windup" type="AudioStreamPlayer3D" parent="Model/Sfx"]
+stream = ExtResource("8_windup")
+volume_db = -13.0
+pitch_scale = 0.55
+unit_size = 24.0
+bus = &"SFX"
 
 [node name="Dash" type="AudioStreamPlayer3D" parent="Model/Sfx"]
+stream = ExtResource("9_dash")
+volume_db = -4.0
+pitch_scale = 0.85
+unit_size = 24.0
+bus = &"SFX"
 
 [node name="Slash" type="AudioStreamPlayer3D" parent="Model/Sfx"]
+stream = ExtResource("10_slash")
+volume_db = -5.0
+pitch_scale = 0.70
+unit_size = 24.0
+bus = &"SFX"
 
 [node name="AnimationPlayer" parent="." index="2"]
 libraries/ = ExtResource("4_anims")
@@ -89,11 +109,20 @@ windup_sfx = NodePath("../../Model/Sfx/Windup")
 dash_sfx = NodePath("../../Model/Sfx/Dash")
 slash_sfx = NodePath("../../Model/Sfx/Slash")
 
-[node name="EyesGlow" parent="Model/Visual/Rig/Enemy1Model/Hips/Torso/Head" index="0"]
+[node name="EyesGlow" parent="Model/Visual/Rig/Enemy1Model/Rig/Skeleton3D/Head" index="0"]
 visible = false
 
-[node name="BladeGlow" parent="Model/Visual/Rig/Enemy1Model/Hips/Torso/ArmBlade_R" index="0"]
+[node name="BladeGlow" parent="Model/Visual/Rig/Enemy1Model/Rig/Skeleton3D/Hand_R" index="0"]
 visible = false
+
+[node name="ScythePresenter" parent="." node_paths=PackedStringArray("actor", "state", "state_machine", "hitbox", "blade") instance=ExtResource("7_vfx")]
+actor = NodePath("..")
+state = NodePath("../StateMachine/DashSlash")
+state_machine = NodePath("../StateMachine")
+hitbox = NodePath("../Model/Hitbox")
+blade = NodePath("../Model/Visual/Rig/Enemy1Model/Rig/Skeleton3D/Hand_R")
+blade_tip = Vector3(-0.294, 0.456, 0.778)
+pull_time = 0.6
 
 [node name="DeathEffectComponent" parent="."]
 data = ExtResource("99_death")

@@ -1,0 +1,189 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/vfx/enemies/palace/scythe/scythe_presenter.gd" id="1_presenter"]
+[ext_resource type="Script" path="res://assets/vfx/enemies/palace/scythe/scythe_arc.gd" id="2_arc"]
+[ext_resource type="Script" path="res://assets/vfx/enemies/palace/scythe/scythe_rush.gd" id="3_rush"]
+[ext_resource type="Shader" path="res://assets/vfx/enemies/palace/scythe/scythe_rush.gdshader" id="4_rush"]
+[ext_resource type="Shader" path="res://assets/shaders/combat/slash/slash_trail.gdshader" id="5_trail"]
+[ext_resource type="Shader" path="res://assets/shaders/combat/slash/slash_glow.gdshader" id="6_glow"]
+[ext_resource type="Shader" path="res://assets/shaders/combat/slash/star_flash.gdshader" id="7_star"]
+[ext_resource type="Shader" path="res://assets/shaders/combat/death/debris_shard.gdshader" id="8_debris"]
+
+[sub_resource type="ShaderMaterial" id="Mat_shadow"]
+resource_local_to_scene = true
+render_priority = -1
+shader = ExtResource("5_trail")
+shader_parameter/body_color = Color(0, 0, 0.02, 1)
+shader_parameter/inner_color = Color(0, 0, 0.02, 1)
+shader_parameter/outline_width = 0.0
+shader_parameter/thickness = 0.72
+shader_parameter/layer_alpha = 0.32
+
+[sub_resource type="ShaderMaterial" id="Mat_body"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("5_trail")
+shader_parameter/body_color = Color(1, 0.9, 0.78, 1)
+shader_parameter/inner_color = Color(0.88, 0.32, 0.16, 1)
+shader_parameter/outline_color = Color(0.06, 0.02, 0.03, 1)
+shader_parameter/outline_width = 0.045
+shader_parameter/thickness = 0.72
+
+[sub_resource type="ShaderMaterial" id="Mat_edge"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("6_glow")
+shader_parameter/edge_color = Color(1, 0.45, 0.25, 1)
+shader_parameter/core_color = Color(1, 0.85, 0.7, 1)
+shader_parameter/edge_intensity = 0.9
+shader_parameter/core_intensity = 1.1
+shader_parameter/blade_count = 0.0
+shader_parameter/thickness = 0.72
+
+[sub_resource type="ShaderMaterial" id="Mat_rush"]
+resource_local_to_scene = true
+shader = ExtResource("4_rush")
+
+[sub_resource type="PlaneMesh" id="Mesh_rush"]
+size = Vector2(1, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_glint"]
+resource_local_to_scene = true
+render_priority = 2
+shader = ExtResource("7_star")
+shader_parameter/tint = Color(1, 0.8, 0.62, 1)
+shader_parameter/intensity = 1.8
+shader_parameter/short_arm = 0.55
+shader_parameter/core_radius = 0.14
+
+[sub_resource type="QuadMesh" id="Mesh_quad"]
+
+[sub_resource type="Gradient" id="Grad_dust"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Tex_dust"]
+gradient = SubResource("Grad_dust")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_dust"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.78, 0.77, 0.74, 0.6)
+albedo_texture = SubResource("Tex_dust")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="Mesh_dust"]
+material = SubResource("Mat_dust")
+size = Vector2(0.55, 0.55)
+
+[sub_resource type="ShaderMaterial" id="Mat_chips"]
+shader = ExtResource("8_debris")
+shader_parameter/color = Color(0.5, 0.49, 0.5, 1)
+
+[node name="ScythePresenter" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1_presenter")
+
+[node name="Arc" type="Node3D" parent="."]
+script = ExtResource("2_arc")
+
+[node name="Shadow" type="MeshInstance3D" parent="Arc"]
+material_override = SubResource("Mat_shadow")
+cast_shadow = 0
+
+[node name="Blade" type="Node3D" parent="Arc"]
+
+[node name="Body" type="MeshInstance3D" parent="Arc/Blade"]
+material_override = SubResource("Mat_body")
+cast_shadow = 0
+
+[node name="Edge" type="MeshInstance3D" parent="Arc/Blade"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+material_override = SubResource("Mat_edge")
+cast_shadow = 0
+
+[node name="Rush" type="MeshInstance3D" parent="."]
+material_override = SubResource("Mat_rush")
+cast_shadow = 0
+mesh = SubResource("Mesh_rush")
+script = ExtResource("3_rush")
+
+[node name="Glint" type="MeshInstance3D" parent="."]
+top_level = true
+material_override = SubResource("Mat_glint")
+cast_shadow = 0
+mesh = SubResource("Mesh_quad")
+
+[node name="LaunchDust" type="CPUParticles3D" parent="."]
+top_level = true
+cast_shadow = 0
+emitting = false
+amount = 9
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.9
+local_coords = false
+mesh = SubResource("Mesh_dust")
+emission_shape = 1
+emission_sphere_radius = 0.25
+direction = Vector3(0, 1, 0)
+spread = 80.0
+gravity = Vector3(0, 0.4, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 2.0
+damping_min = 2.0
+damping_max = 3.5
+scale_amount_min = 0.6
+scale_amount_max = 1.1
+
+[node name="GroundDust" type="CPUParticles3D" parent="."]
+top_level = true
+cast_shadow = 0
+emitting = false
+amount = 8
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.95
+local_coords = false
+mesh = SubResource("Mesh_dust")
+emission_shape = 1
+emission_sphere_radius = 0.12
+direction = Vector3(0, 1, 0)
+spread = 85.0
+gravity = Vector3(0, 0.3, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 1.8
+damping_min = 2.0
+damping_max = 3.5
+scale_amount_min = 0.5
+scale_amount_max = 0.95
+
+[node name="Chips" type="CPUParticles3D" parent="."]
+top_level = true
+material_override = SubResource("Mat_chips")
+cast_shadow = 0
+emitting = false
+amount = 7
+lifetime = 0.35
+one_shot = true
+explosiveness = 0.95
+local_coords = false
+mesh = SubResource("Mesh_quad")
+emission_shape = 1
+emission_sphere_radius = 0.1
+direction = Vector3(0, 1, 0)
+spread = 60.0
+gravity = Vector3(0, -12, 0)
+initial_velocity_min = 1.6
+initial_velocity_max = 2.8
+scale_amount_min = 0.07
+scale_amount_max = 0.15

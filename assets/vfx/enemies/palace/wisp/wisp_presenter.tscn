@@ -1,0 +1,159 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/vfx/enemies/palace/wisp/wisp_presenter.gd" id="1_presenter"]
+[ext_resource type="Shader" path="res://assets/shaders/combat/slash/star_flash.gdshader" id="2_star"]
+[ext_resource type="Shader" path="res://assets/vfx/enemies/palace/wisp/teleport/wisp_swirl.gdshader" id="3_swirl"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_spark"]
+shading_mode = 0
+albedo_color = Color(0.86, 0.6, 1, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_spark"]
+material = SubResource("Mat_spark")
+radius = 0.05
+height = 0.1
+radial_segments = 6
+rings = 3
+
+[sub_resource type="StandardMaterial3D" id="Mat_puff"]
+shading_mode = 0
+albedo_color = Color(0.42, 0.2, 0.68, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_puff"]
+material = SubResource("Mat_puff")
+radius = 0.13
+height = 0.26
+radial_segments = 7
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="Mat_page"]
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(1, 0.96, 0.87, 1)
+
+[sub_resource type="QuadMesh" id="Mesh_page"]
+material = SubResource("Mat_page")
+size = Vector2(0.17, 0.22)
+orientation = 1
+
+[sub_resource type="ShaderMaterial" id="Mat_flash"]
+resource_local_to_scene = true
+render_priority = 2
+shader = ExtResource("2_star")
+shader_parameter/tint = Color(0.78, 0.5, 1, 1)
+shader_parameter/intensity = 2.0
+shader_parameter/short_arm = 0.7
+shader_parameter/core_radius = 0.2
+
+[sub_resource type="QuadMesh" id="Mesh_quad"]
+
+[sub_resource type="ShaderMaterial" id="Mat_swirl"]
+resource_local_to_scene = true
+shader = ExtResource("3_swirl")
+
+[sub_resource type="CylinderMesh" id="Mesh_swirl"]
+top_radius = 0.72
+bottom_radius = 0.38
+height = 2.0
+radial_segments = 16
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[node name="WispPresenter" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1_presenter")
+
+[node name="Gather" type="CPUParticles3D" parent="."]
+top_level = true
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 0.34
+local_coords = true
+mesh = SubResource("Mesh_spark")
+emission_shape = 2
+emission_sphere_radius = 0.85
+gravity = Vector3(0, 0, 0)
+radial_accel_min = -15.0
+radial_accel_max = -13.0
+tangential_accel_min = 3.0
+tangential_accel_max = 5.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+
+[node name="Pages" type="CPUParticles3D" parent="."]
+top_level = true
+cast_shadow = 0
+emitting = false
+amount = 5
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.25
+local_coords = false
+mesh = SubResource("Mesh_page")
+emission_shape = 1
+emission_sphere_radius = 0.12
+particle_flag_rotate_y = true
+direction = Vector3(0, 1, 0)
+spread = 35.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.9
+initial_velocity_max = 1.6
+angular_velocity_min = -360.0
+angular_velocity_max = 360.0
+angle_min = -180.0
+angle_max = 180.0
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+top_level = true
+cast_shadow = 0
+emitting = false
+amount = 8
+lifetime = 0.28
+one_shot = true
+explosiveness = 0.95
+local_coords = false
+mesh = SubResource("Mesh_spark")
+spread = 38.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 6.0
+damping_min = 6.0
+damping_max = 10.0
+scale_amount_min = 0.8
+scale_amount_max = 1.4
+
+[node name="Puffs" type="CPUParticles3D" parent="."]
+top_level = true
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 0.45
+one_shot = true
+explosiveness = 0.7
+local_coords = false
+mesh = SubResource("Mesh_puff")
+emission_shape = 1
+emission_sphere_radius = 0.45
+direction = Vector3(0, 1, 0)
+spread = 90.0
+gravity = Vector3(0, 1.5, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 2.0
+damping_min = 1.5
+damping_max = 3.0
+scale_amount_min = 0.6
+scale_amount_max = 1.2
+
+[node name="Flash" type="MeshInstance3D" parent="."]
+top_level = true
+material_override = SubResource("Mat_flash")
+cast_shadow = 0
+mesh = SubResource("Mesh_quad")
+
+[node name="Swirl" type="MeshInstance3D" parent="."]
+top_level = true
+material_override = SubResource("Mat_swirl")
+cast_shadow = 0
+mesh = SubResource("Mesh_swirl")

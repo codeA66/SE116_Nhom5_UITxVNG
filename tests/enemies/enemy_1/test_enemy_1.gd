@@ -204,7 +204,7 @@ func _t_telegraph_and_timing() -> void:
 	var samples := {}
 	for mark: float in [0.1, 0.45, 0.6]:
 		await _until(t, func() -> bool: return t.secs(start, t.frame) >= mark, 2.0)
-		samples[mark] = [_has_overlay(t.enemy), _glow_visible(t.enemy), t.enemy.model.get_node("Visual/Rig/Enemy1Model/Hips").rotation.x]
+		samples[mark] = [_has_overlay(t.enemy), _glow_visible(t.enemy), _hips_pitch(t.enemy)]
 	print("INFO mẫu (overlay, glow, Hips.rot.x) @0.1/0.45/0.6: ", samples)
 	_check(samples[0.1][0] and not samples[0.1][1], "t=0.1: overlay cam bật, glow chưa loé")
 	_check(samples[0.45][0] and samples[0.6][0], "t=0.45 và 0.6: overlay cam còn bật")
@@ -758,13 +758,18 @@ func _t_slope() -> void:
 # ---------- Tiện ích ----------
 
 func _has_overlay(enemy: Enemy) -> bool:
-	var mesh := enemy.get_node("Model/Visual/Rig/Enemy1Model/Hips/Torso") as GeometryInstance3D
+	var mesh := enemy.get_node("Model/Visual/Rig/Enemy1Model/Rig/Skeleton3D/Enemy1Body") as GeometryInstance3D
 	return mesh.material_overlay != null
 
 
+func _hips_pitch(enemy: Enemy) -> float:
+	var skeleton := enemy.get_node("Model/Visual/Rig/Enemy1Model/Rig/Skeleton3D") as Skeleton3D
+	return skeleton.get_bone_pose_rotation(skeleton.find_bone("Hips")).get_euler().x
+
+
 func _glow_visible(enemy: Enemy) -> bool:
-	var eyes := enemy.get_node("Model/Visual/Rig/Enemy1Model/Hips/Torso/Head/EyesGlow") as Node3D
-	var blade := enemy.get_node("Model/Visual/Rig/Enemy1Model/Hips/Torso/ArmBlade_R/BladeGlow") as Node3D
+	var eyes := enemy.get_node("Model/Visual/Rig/Enemy1Model/Rig/Skeleton3D/Head/EyesGlow") as Node3D
+	var blade := enemy.get_node("Model/Visual/Rig/Enemy1Model/Rig/Skeleton3D/Hand_R/BladeGlow") as Node3D
 	return eyes.visible or blade.visible
 
 
