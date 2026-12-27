@@ -4,7 +4,8 @@ extends MemoryStage
 ## (1) một người chạy tới thì khe cổng vừa hẹp lại. Gió của cáo đẩy được cánh cổng: người đó vào, thắp đèn của mình;
 ## (2) mỗi đợt đông hơn, gió to hơn, cổng khép nhanh hơn; có người bị gọi hoá quái giữa sân, hạ xong họ chạy tiếp;
 ## (3) cổng nặng quá sức một mình cáo: những người vừa được cứu quay ra ghé vai cùng đẩy;
-## (4) còn một người cầm đèn ngoài cầu: họ dừng lại chặn bão cho cổng kịp đóng. Bão tan, ba tiếng gõ cửa, không ai mở.
+## (4) còn một người cầm đèn ngoài cầu, là thầy của cáo: thầy dừng lại chặn bão cho cổng kịp đóng. Bão tan, ba tiếng gõ cửa,
+##     không ai mở. Thầy hạ đèn soi chân cáo như trong tranh mở đầu rồi đi; thầy đi rồi trời mới sáng.
 ## Cổng khép không làm thua: người tới sau chỉ đứng chờ. Chỉ gục ngã mới phải làm lại.
 ## Mỗi đèn thắp lên ngân một tiếng cao hơn tiếng trước, và trả cáo một linh lực.
 
@@ -58,9 +59,22 @@ const SCALE: Array[float] = [1.0, 1.125, 1.25, 1.5, 1.6667, 2.0, 2.25, 2.5, 3.0,
 ## Đèn ở giữa sân trong, để trống cả đêm: chỉ sáng khi người cầm đèn đi xuyên qua cổng
 @export var last_lamp: BoatLamp
 @export var shot: CameraCutscene
+## Thầy đứng gõ lệch giữa cổng bấy nhiêu, về phía không có cáo: hai người không bao giờ chồng lên nhau hay che nhau
+@export_range(0.0, 2.6, 0.05, "suffix:m") var door_offset: float = 1.4
+## Điểm camera nhìn vào: bám theo thầy, lúc hai người đối mặt thì dời ra giữa hai người
+@export var gaze: Marker3D
+## Dời khỏi thầy tối đa bấy nhiêu: cáo đứng tận xa thì khung hình vẫn giữ thầy
+@export_range(0.0, 5.0, 0.05, "suffix:m") var gaze_reach: float = 1.5
+## Lúc đó camera tới gần: vị trí so với gaze khi cáo đứng bên phải (bên trái thì lật lại)
+@export var close_offset: Vector3 = Vector3(-1.9, 1.7, 6.0)
+@export_range(0.1, 5.0, 0.05, "suffix:s") var close_time: float = 1.6
+## Thầy đi rồi: camera lùi ra và ngước lên cho thấy cáo, chiếc đèn ở lại và trời sáng
+@export var dawn_offset: Vector3 = Vector3(-1.9, 1.9, 9.6)
+@export_range(0.0, 10.0, 0.1, "suffix:m") var dawn_look: float = 2.1
+@export_range(0.1, 10.0, 0.1, "suffix:s") var dawn_time: float = 2.2
 @export_range(0.1, 5.0, 0.05, "suffix:s") var slam_time: float = 1.1
 @export_range(0.0, 1.0, 0.05) var slam_trauma: float = 0.6
-@export_range(0.0, 10.0, 0.1, "suffix:s") var silence_time: float = 1.4
+@export_range(0.0, 10.0, 0.1, "suffix:s") var silence_time: float = 0.8
 @export_range(0.0, 5.0, 0.05, "suffix:s") var hush_time: float = 0.35
 
 @export_group("Trời")
@@ -86,6 +100,10 @@ var _queue: Array[GateSoul] = []
 var _hints: int = 0
 var _together: bool = false
 var _gate_shut: bool = false
+## 0 = camera chỉ nhìn thầy, 1 = nhìn giữa hai người
+var _togetherness: float = 0.0
+## Thầy bước đi thì camera ở lại với cáo
+var _gaze_stays: bool = false
 
 @onready var _energy_clock: Timer = $EnergyClock
 @onready var _hint_clock: Timer = $HintClock
@@ -96,7 +114,8 @@ func _ready() -> void:
 	environment = environment.duplicate(true)
 	wind.density = 0.0
 	wind_sound.volume_db = -60.0
-	bearer.hide()
+	bearer.wait_unseen(threshold.global_position)
+	set_physics_process(false)
 	for wave: GateWave in _all_waves():
 		for soul: GateSoul in wave.souls():
 			soul.hide()
@@ -110,6 +129,12 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	_zoom(1.0)
 	SceneManager.release_boss_music(get_instance_id(), 2.0)
+
+
+## Chỉ chạy lúc chia tay: cáo luôn nhìn theo thầy, điểm nhìn của camera bám theo hai người
+func _physics_process(delta: float) -> void:
+	_player.face_direction(_flat_way(_player.global_position, bearer.global_position), delta)
+	_aim_camera()
 
 
 func begin(player: Player) -> void:
@@ -206,7 +231,7 @@ func _on_hint() -> void:
 
 
 func _last_push() -> void:
-	bearer.show()
+	bearer.appear()
 	bearer.walk_to([halt.global_position])
 	_zoom(together_zoom)
 	_snuff(far_lanterns)
@@ -275,19 +300,20 @@ func _blow_or(limit: float) -> void:
 		gate.blown.disconnect(mark)
 
 
-## Camera theo người cầm đèn từ lúc chặn bão tới lúc gõ cửa
+## Camera theo thầy từ lúc chặn bão tới lúc đi. Người chơi không điều khiển được đoạn này nên giữ thật gọn, không có quãng chờ
 func _farewell() -> void:
 	_energy_clock.stop()
+	var side: float = _make_room()
+	_aim_camera()
+	gaze.reset_physics_interpolation()
 	shot.hold_indefinitely = true
 	shot.play_for(_player)
 	var filmed: bool = shot.is_processing()
+	set_physics_process(true)
 	if filmed and not shot.is_holding():
 		await shot.shot_reached
 	await bearer.walk_to([halt.global_position]).finished
-	_player.face_instantly(_flat_way(_player.global_position, bearer.global_position))
-	await bearer.face(threshold.global_position).finished
 	_snuff(near_lanterns)
-	await _pause(0.5)
 	await bearer.hold_back(storm.global_position)
 	for soul: GateSoul in _helpers():
 		soul.let_go(threshold.global_position)
@@ -295,18 +321,53 @@ func _farewell() -> void:
 	await _shut_gate()
 	bearer.calm_down(silence_time)
 	await _pause(silence_time)
-	dawn.rise(environment)
-	await bearer.walk_to_door(doorstep.global_position).finished
-	await bearer.face(threshold.global_position).finished
+	var door: Vector3 = doorstep.global_position
+	var turn := Vector3(door.x, door.y, lerpf(halt.global_position.z, door.z, 0.2))
+	await bearer.walk_to_door([turn, door]).finished
+	await bearer.face(Vector3(door.x, door.y, threshold.global_position.z)).finished
 	await bearer.knock()
-	await bearer.leave_lamp(lamp_rest.global_position, _player.global_position, beyond_door.global_position)
+	_move_shot(close_offset, side, shot.data.look_height, close_time)
+	create_tween().tween_property(self, ^"_togetherness", 1.0, close_time).set_trans(Tween.TRANS_SINE)
+	await bearer.face(_player.global_position).finished
+	lamp_rest.global_position = bearer.lamp_landing(_player.global_position)
+	await bearer.leave_lamp(lamp_rest.global_position)
+	_gaze_stays = true
+	await bearer.pass_through(beyond_door.global_position)
 	last_lamp.lit = true
 	chime.pitch_scale = SCALE[SCALE.size() - 1]
 	chime.play()
-	await _pause(1.0)
+	dawn.rise(environment)
+	_move_shot(dawn_offset, side, dawn_look, dawn_time)
+	await _pause(dawn_time)
+	set_physics_process(false)
 	if filmed:
 		shot.release_hold()
 		await _pause(shot.data.return_time + 0.1)
+
+
+## Dời chỗ gõ cửa sang phía không có cáo, lật khung hình theo. Trả về 1 nếu cáo ở bên phải cổng, -1 nếu bên trái
+func _make_room() -> float:
+	var side: float = 1.0 if to_local(_player.global_position).x >= 0.0 else -1.0
+	doorstep.position.x = -side * door_offset
+	beyond_door.position.x = -side * door_offset
+	# Bản riêng: dữ liệu khung hình dùng chung cho lần xem sau
+	shot.data = shot.data.duplicate() as CameraCutsceneData
+	shot.data.shot_offset.x *= side
+	shot.data.hold_orbit_degrees *= side
+	return side
+
+
+func _move_shot(offset: Vector3, side: float, look: float, time: float) -> void:
+	var tween: Tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(shot.data, ^"shot_offset", Vector3(offset.x * side, offset.y, offset.z), time)
+	tween.tween_property(shot.data, ^"look_height", look, time)
+
+
+func _aim_camera() -> void:
+	if _gaze_stays:
+		return
+	var half: Vector3 = (_player.global_position - bearer.global_position) * 0.5
+	gaze.global_position = bearer.global_position + half.limit_length(gaze_reach) * _togetherness
 
 
 func _shut_gate() -> void:

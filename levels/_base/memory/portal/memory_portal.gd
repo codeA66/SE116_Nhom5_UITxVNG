@@ -3,7 +3,8 @@ extends Area3D
 ## Cổng vào một ký ức: player bước vào vùng này thì mực nuốt cảnh hiện tại, cảnh xưa được dựng ở chỗ xa (stage_origin)
 ## trong cùng khu, chơi xong hoặc bỏ qua thì về return_point. Mỗi ký ức chỉ tự mở một lần (persistent_id).
 ## Muốn người chơi tự quyết lúc vào: tắt opens_on_enter rồi gọi open() từ thứ mời họ (vật, linh hồn bấm tương tác được).
-## Không đổi khu, không phần thưởng: máu, năng lượng trả về như lúc vào. Chết trong ký ức thì dựng lại cảnh từ đầu.
+## Không đổi khu, không phần thưởng: máu, năng lượng trả về như lúc vào. Chết trong ký ức thì dựng lại cảnh từ đầu,
+## và nhắc rằng có thể bỏ qua (SkipHint).
 ## Thêm ký ức = đặt thêm một cổng với memory_scene khác, không sửa file này.
 
 signal entered
@@ -55,6 +56,7 @@ var _energy_before: int = 0
 
 @onready var ink: MemoryInk = $Ink
 @onready var _shape: CollisionShape3D = $Shape
+@onready var _skip_hint: MemorySkipHint = $SkipHint
 
 
 func _ready() -> void:
@@ -183,6 +185,7 @@ func _leave() -> void:
 ## Khoá điều khiển tới khi màn kín mực, trả lại ngay khi cảnh mới bắt đầu lộ ra. Mực loang từ focus
 func _cross(swap: Callable, edge: Color, focus: Node3D) -> void:
 	_phase = Phase.CROSSING
+	_skip_hint.withdraw()
 	_player.set_controls_enabled(false)
 	_player.set_damage_protection(self, true)
 	await ink.play(focus, edge, swap)
@@ -226,6 +229,7 @@ func _restart(player: Player) -> void:
 	_drop_stage()
 	_build_stage()
 	player.revive_locally(_stage.entry.global_position, _facing_of(_stage.entry))
+	_skip_hint.offer(skip_label)
 	_stage.begin(player)
 
 

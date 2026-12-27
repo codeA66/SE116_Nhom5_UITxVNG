@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/closing_gate/souls/lamp_bearer.gd" id="1_script"]
+[ext_resource type="Shader" path="res://levels/zone_1_wind/memories/closing_gate/souls/teacher/teacher.gdshader" id="2_shader"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/closing_gate/souls/teacher/teacher_body.res" id="3_body"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/closing_gate/souls/teacher/teacher_arm.res" id="4_arm"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/closing_gate/souls/teacher/lantern/teacher_lantern.tscn" id="5_lantern"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/lighting/palace_lamp_light.tscn" id="6_light"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/gate_knock.wav" id="7_knock"]
+[ext_resource type="Shader" path="res://assets/shaders/screen/memory/memory_halo.gdshader" id="8_halo"]
+
+[sub_resource type="ShaderMaterial" id="Cloth"]
+shader = ExtResource("2_shader")
+
+[sub_resource type="ShaderMaterial" id="Halo"]
+render_priority = -1
+shader = ExtResource("8_halo")
+shader_parameter/strength = 0.16
+
+[sub_resource type="QuadMesh" id="HaloQuad"]
+size = Vector2(3.2, 3.8)
+
+[node name="Teacher" type="MeshInstance3D" node_paths=PackedStringArray("lamp", "lamp_light", "knock_sound", "arm", "hand")]
+editor_description = "Người Mang Đèn, thầy của Foxy: dáng theo tranh mở đầu (cáo, áo choàng, đèn đồng). Đứng thẳng cao 2.17 m."
+material_override = SubResource("Cloth")
+cast_shadow = 0
+extra_cull_margin = 1.0
+mesh = ExtResource("3_body")
+script = ExtResource("1_script")
+lamp = NodePath("Lamp")
+lamp_light = NodePath("Lamp/Light")
+knock_sound = NodePath("Knock")
+arm = NodePath("Arm")
+hand = NodePath("Arm/Hand")
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+material_override = SubResource("Halo")
+cast_shadow = 0
+mesh = SubResource("HaloQuad")
+
+[node name="Arm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, 1.2, 0.03)
+material_override = SubResource("Cloth")
+cast_shadow = 0
+extra_cull_margin = 1.0
+mesh = ExtResource("4_arm")
+
+[node name="Hand" type="Marker3D" parent="Arm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31, -0.31, 0.42)
+
+[node name="Lamp" parent="." instance=ExtResource("5_lantern")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0.57, 0.4, 0.45)
+
+[node name="Light" parent="Lamp" instance=ExtResource("6_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+light_energy = 1.6
+omni_range = 7.0
+
+[node name="Knock" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.5)
+stream = ExtResource("7_knock")
+unit_size = 26.0
+bus = &"SFX"

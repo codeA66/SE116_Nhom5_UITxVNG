@@ -2733,6 +2733,17 @@ size = Vector3(200, 45, 160)
 [sub_resource type="BoxShape3D" id="OfferingHudBoundsShape"]
 size = Vector3(162, 18, 82)
 
+[sub_resource type="CylinderShape3D" id="CornerLampBody"]
+height = 1.65
+radius = 0.4
+
+[sub_resource type="CylinderShape3D" id="CornerPostBody"]
+height = 2.4
+radius = 0.4
+
+[sub_resource type="BoxShape3D" id="ResetPedestalBody"]
+size = Vector3(0.85, 1, 0.85)
+
 [node name="Tier3Test" type="Node3D" unique_id=2135051777 node_paths=PackedStringArray("overview_camera", "offering_pedestals", "offering_checkpoint", "boss_gate", "boss_veil", "boss_decoration", "room_cutaways")]
 editor_description = "5 phòng 32x32 m (8x8 ô sàn), tường cao 6 m; phòng thủ lĩnh 96x48 m, tường 9 m. F6 để chơi, F2 để xem sơ đồ. 5 chuối đang có sẵn để thử puzzle mang/đặt."
 script = ExtResource("1_26uee")
@@ -7294,6 +7305,13 @@ shape = SubResource("BoxShape3D_bg8jy")
 [node name="CornerLantern" type="Node3D" parent="Rooms/BossRoom/Decoration/CornerLighting" unique_id=814761462]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 0, -22)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/BossRoom/Decoration/CornerLighting/CornerLantern"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/BossRoom/Decoration/CornerLighting/CornerLantern/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@39" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/CornerLighting/CornerLantern" unique_id=2067405817]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_j4dkc")
@@ -7320,6 +7338,13 @@ mesh = SubResource("CylinderMesh_ce27g")
 [node name="StoneBrazier" type="Node3D" parent="Rooms/BossRoom/Decoration/CornerLighting" unique_id=1964144578]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, -22)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/BossRoom/Decoration/CornerLighting/StoneBrazier"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/BossRoom/Decoration/CornerLighting/StoneBrazier/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@42" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/CornerLighting/StoneBrazier" unique_id=1022867049]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_i6wcc")
@@ -7341,6 +7366,13 @@ omni_attenuation = 0.8
 [node name="RuneLamp" type="Node3D" parent="Rooms/BossRoom/Decoration/CornerLighting" unique_id=315798739]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 0, 22)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/BossRoom/Decoration/CornerLighting/RuneLamp"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/BossRoom/Decoration/CornerLighting/RuneLamp/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@44" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/CornerLighting/RuneLamp" unique_id=110753844]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_wlgj4")
@@ -7361,6 +7393,13 @@ omni_attenuation = 0.8
 
 [node name="HangingLantern" type="Node3D" parent="Rooms/BossRoom/Decoration/CornerLighting" unique_id=179384809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, 22)
+
+[node name="Body" type="StaticBody3D" parent="Rooms/BossRoom/Decoration/CornerLighting/HangingLantern"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/BossRoom/Decoration/CornerLighting/HangingLantern/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("CornerPostBody")
 
 [node name="@MeshInstance3D@46" type="MeshInstance3D" parent="Rooms/BossRoom/Decoration/CornerLighting/HangingLantern" unique_id=2020129178]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
@@ -8842,6 +8881,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.05, 1)
 [node name="CornerLantern" type="Node3D" parent="Rooms/EntryGarden/CornerLighting" unique_id=265997625]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -14)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/EntryGarden/CornerLighting/CornerLantern"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/EntryGarden/CornerLighting/CornerLantern/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@49" type="MeshInstance3D" parent="Rooms/EntryGarden/CornerLighting/CornerLantern" unique_id=1341772591]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_a1xp4")
@@ -8868,6 +8914,13 @@ mesh = SubResource("CylinderMesh_gid5b")
 [node name="StoneBrazier" type="Node3D" parent="Rooms/EntryGarden/CornerLighting" unique_id=1087205872]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -14)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/EntryGarden/CornerLighting/StoneBrazier"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/EntryGarden/CornerLighting/StoneBrazier/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@52" type="MeshInstance3D" parent="Rooms/EntryGarden/CornerLighting/StoneBrazier" unique_id=341530536]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_plipt")
@@ -8889,6 +8942,13 @@ omni_attenuation = 0.8
 [node name="RuneLamp" type="Node3D" parent="Rooms/EntryGarden/CornerLighting" unique_id=302913858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 14)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/EntryGarden/CornerLighting/RuneLamp"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/EntryGarden/CornerLighting/RuneLamp/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@54" type="MeshInstance3D" parent="Rooms/EntryGarden/CornerLighting/RuneLamp" unique_id=2082733000]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_jpwon")
@@ -8909,6 +8969,13 @@ omni_attenuation = 0.8
 
 [node name="HangingLantern" type="Node3D" parent="Rooms/EntryGarden/CornerLighting" unique_id=1030640337]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 14)
+
+[node name="Body" type="StaticBody3D" parent="Rooms/EntryGarden/CornerLighting/HangingLantern"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/EntryGarden/CornerLighting/HangingLantern/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("CornerPostBody")
 
 [node name="@MeshInstance3D@56" type="MeshInstance3D" parent="Rooms/EntryGarden/CornerLighting/HangingLantern" unique_id=123314300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
@@ -10130,6 +10197,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.05, 1)
 [node name="CornerLantern" type="Node3D" parent="Rooms/RuneCourtyard/CornerLighting" unique_id=592495271]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -14)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/RuneCourtyard/CornerLighting/CornerLantern"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/RuneCourtyard/CornerLighting/CornerLantern/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@59" type="MeshInstance3D" parent="Rooms/RuneCourtyard/CornerLighting/CornerLantern" unique_id=196391685]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_4y4e2")
@@ -10156,6 +10230,13 @@ mesh = SubResource("CylinderMesh_4yyn7")
 [node name="StoneBrazier" type="Node3D" parent="Rooms/RuneCourtyard/CornerLighting" unique_id=1951660552]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -14)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/RuneCourtyard/CornerLighting/StoneBrazier"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/RuneCourtyard/CornerLighting/StoneBrazier/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@62" type="MeshInstance3D" parent="Rooms/RuneCourtyard/CornerLighting/StoneBrazier" unique_id=1950026076]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_n8swn")
@@ -10177,6 +10258,13 @@ omni_attenuation = 0.8
 [node name="RuneLamp" type="Node3D" parent="Rooms/RuneCourtyard/CornerLighting" unique_id=342651452]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 14)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/RuneCourtyard/CornerLighting/RuneLamp"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/RuneCourtyard/CornerLighting/RuneLamp/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@64" type="MeshInstance3D" parent="Rooms/RuneCourtyard/CornerLighting/RuneLamp" unique_id=1841930653]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_s6uoc")
@@ -10197,6 +10285,13 @@ omni_attenuation = 0.8
 
 [node name="HangingLantern" type="Node3D" parent="Rooms/RuneCourtyard/CornerLighting" unique_id=2068698024]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 14)
+
+[node name="Body" type="StaticBody3D" parent="Rooms/RuneCourtyard/CornerLighting/HangingLantern"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/RuneCourtyard/CornerLighting/HangingLantern/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("CornerPostBody")
 
 [node name="@MeshInstance3D@66" type="MeshInstance3D" parent="Rooms/RuneCourtyard/CornerLighting/HangingLantern" unique_id=1342844869]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
@@ -10581,6 +10676,13 @@ shape = SubResource("SphereShape3D_0uh8u")
 
 [node name="Reset" type="Node3D" parent="Rooms/RuneCourtyard/BananaRicochetRange" unique_id=562974928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.517574, 0, 6.2583256)
+
+[node name="Body" type="StaticBody3D" parent="Rooms/RuneCourtyard/BananaRicochetRange/Reset"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/RuneCourtyard/BananaRicochetRange/Reset/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("ResetPedestalBody")
 
 [node name="Pedestal" type="MeshInstance3D" parent="Rooms/RuneCourtyard/BananaRicochetRange/Reset" unique_id=1204126099]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
@@ -12283,6 +12385,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.05, 1)
 [node name="CornerLantern" type="Node3D" parent="Rooms/BrokenPavilion/CornerLighting" unique_id=1312174729]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -14)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/BrokenPavilion/CornerLighting/CornerLantern"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/BrokenPavilion/CornerLighting/CornerLantern/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@69" type="MeshInstance3D" parent="Rooms/BrokenPavilion/CornerLighting/CornerLantern" unique_id=2025595882]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_kjbxt")
@@ -12309,6 +12418,13 @@ mesh = SubResource("CylinderMesh_gpha7")
 [node name="StoneBrazier" type="Node3D" parent="Rooms/BrokenPavilion/CornerLighting" unique_id=225565923]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -14)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/BrokenPavilion/CornerLighting/StoneBrazier"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/BrokenPavilion/CornerLighting/StoneBrazier/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@72" type="MeshInstance3D" parent="Rooms/BrokenPavilion/CornerLighting/StoneBrazier" unique_id=406781132]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_8ygmh")
@@ -12330,6 +12446,13 @@ omni_attenuation = 0.8
 [node name="RuneLamp" type="Node3D" parent="Rooms/BrokenPavilion/CornerLighting" unique_id=71657642]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 14)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/BrokenPavilion/CornerLighting/RuneLamp"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/BrokenPavilion/CornerLighting/RuneLamp/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@74" type="MeshInstance3D" parent="Rooms/BrokenPavilion/CornerLighting/RuneLamp" unique_id=1998480020]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_ntlqb")
@@ -12350,6 +12473,13 @@ omni_attenuation = 0.8
 
 [node name="HangingLantern" type="Node3D" parent="Rooms/BrokenPavilion/CornerLighting" unique_id=127118953]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 14)
+
+[node name="Body" type="StaticBody3D" parent="Rooms/BrokenPavilion/CornerLighting/HangingLantern"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/BrokenPavilion/CornerLighting/HangingLantern/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("CornerPostBody")
 
 [node name="@MeshInstance3D@76" type="MeshInstance3D" parent="Rooms/BrokenPavilion/CornerLighting/HangingLantern" unique_id=692556607]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
@@ -14665,6 +14795,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.05, 1)
 [node name="CornerLantern" type="Node3D" parent="Rooms/CarvedSanctuary/CornerLighting" unique_id=1912838875]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -14)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/CarvedSanctuary/CornerLighting/CornerLantern"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/CornerLighting/CornerLantern/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@79" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/CornerLighting/CornerLantern" unique_id=729802092]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_2u2p7")
@@ -14691,6 +14828,13 @@ mesh = SubResource("CylinderMesh_8pc2t")
 [node name="StoneBrazier" type="Node3D" parent="Rooms/CarvedSanctuary/CornerLighting" unique_id=1951622784]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -14)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/CarvedSanctuary/CornerLighting/StoneBrazier"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/CornerLighting/StoneBrazier/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@82" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/CornerLighting/StoneBrazier" unique_id=201965460]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_6lraq")
@@ -14712,6 +14856,13 @@ omni_attenuation = 0.8
 [node name="RuneLamp" type="Node3D" parent="Rooms/CarvedSanctuary/CornerLighting" unique_id=1072090188]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 14)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/CarvedSanctuary/CornerLighting/RuneLamp"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/CornerLighting/RuneLamp/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@84" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/CornerLighting/RuneLamp" unique_id=643665653]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_lnm68")
@@ -14732,6 +14883,13 @@ omni_attenuation = 0.8
 
 [node name="HangingLantern" type="Node3D" parent="Rooms/CarvedSanctuary/CornerLighting" unique_id=239782246]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 14)
+
+[node name="Body" type="StaticBody3D" parent="Rooms/CarvedSanctuary/CornerLighting/HangingLantern"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/CarvedSanctuary/CornerLighting/HangingLantern/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("CornerPostBody")
 
 [node name="@MeshInstance3D@86" type="MeshInstance3D" parent="Rooms/CarvedSanctuary/CornerLighting/HangingLantern" unique_id=233874423]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
@@ -15929,6 +16087,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.05, 1)
 [node name="CornerLantern" type="Node3D" parent="Rooms/RootGarden/CornerLighting" unique_id=1044150671]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -14)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/RootGarden/CornerLighting/CornerLantern"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/RootGarden/CornerLighting/CornerLantern/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@89" type="MeshInstance3D" parent="Rooms/RootGarden/CornerLighting/CornerLantern" unique_id=892851201]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_84xwh")
@@ -15955,6 +16120,13 @@ mesh = SubResource("CylinderMesh_vtnni")
 [node name="StoneBrazier" type="Node3D" parent="Rooms/RootGarden/CornerLighting" unique_id=705232459]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -14)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/RootGarden/CornerLighting/StoneBrazier"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/RootGarden/CornerLighting/StoneBrazier/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@92" type="MeshInstance3D" parent="Rooms/RootGarden/CornerLighting/StoneBrazier" unique_id=727800867]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_p8qrn")
@@ -15976,6 +16148,13 @@ omni_attenuation = 0.8
 [node name="RuneLamp" type="Node3D" parent="Rooms/RootGarden/CornerLighting" unique_id=1536856089]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 14)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/RootGarden/CornerLighting/RuneLamp"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/RootGarden/CornerLighting/RuneLamp/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@94" type="MeshInstance3D" parent="Rooms/RootGarden/CornerLighting/RuneLamp" unique_id=554102372]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_7idi0")
@@ -15996,6 +16175,13 @@ omni_attenuation = 0.8
 
 [node name="HangingLantern" type="Node3D" parent="Rooms/RootGarden/CornerLighting" unique_id=318164928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 14)
+
+[node name="Body" type="StaticBody3D" parent="Rooms/RootGarden/CornerLighting/HangingLantern"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/RootGarden/CornerLighting/HangingLantern/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("CornerPostBody")
 
 [node name="@MeshInstance3D@96" type="MeshInstance3D" parent="Rooms/RootGarden/CornerLighting/HangingLantern" unique_id=2012656440]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
@@ -16676,6 +16862,13 @@ shape = SubResource("BoxShape3D_dulgl")
 [node name="CornerLantern" type="Node3D" parent="Rooms/OfferingHall/CornerLighting" unique_id=1402704771]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -6)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/OfferingHall/CornerLighting/CornerLantern"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/OfferingHall/CornerLighting/CornerLantern/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@99" type="MeshInstance3D" parent="Rooms/OfferingHall/CornerLighting/CornerLantern" unique_id=28575488]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_k4k80")
@@ -16702,6 +16895,13 @@ mesh = SubResource("CylinderMesh_0oj8b")
 [node name="StoneBrazier" type="Node3D" parent="Rooms/OfferingHall/CornerLighting" unique_id=515536476]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -6)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/OfferingHall/CornerLighting/StoneBrazier"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/OfferingHall/CornerLighting/StoneBrazier/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@102" type="MeshInstance3D" parent="Rooms/OfferingHall/CornerLighting/StoneBrazier" unique_id=1501781366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_4n1cx")
@@ -16723,6 +16923,13 @@ omni_attenuation = 0.8
 [node name="RuneLamp" type="Node3D" parent="Rooms/OfferingHall/CornerLighting" unique_id=1373590437]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 6)
 
+[node name="Body" type="StaticBody3D" parent="Rooms/OfferingHall/CornerLighting/RuneLamp"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/OfferingHall/CornerLighting/RuneLamp/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CornerLampBody")
+
 [node name="@MeshInstance3D@104" type="MeshInstance3D" parent="Rooms/OfferingHall/CornerLighting/RuneLamp" unique_id=2060058059]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 material_override = SubResource("StandardMaterial3D_tq038")
@@ -16743,6 +16950,13 @@ omni_attenuation = 0.8
 
 [node name="HangingLantern" type="Node3D" parent="Rooms/OfferingHall/CornerLighting" unique_id=544826744]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 6)
+
+[node name="Body" type="StaticBody3D" parent="Rooms/OfferingHall/CornerLighting/HangingLantern"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/OfferingHall/CornerLighting/HangingLantern/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("CornerPostBody")
 
 [node name="@MeshInstance3D@106" type="MeshInstance3D" parent="Rooms/OfferingHall/CornerLighting/HangingLantern" unique_id=1697417808]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)

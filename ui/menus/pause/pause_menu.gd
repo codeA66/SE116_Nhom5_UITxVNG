@@ -2,7 +2,8 @@ extends CanvasLayer
 ## Autoload "PauseMenu": Esc khi đang chơi dừng hẳn game (get_tree().paused) và mở menu tạm dừng:
 ## Tiếp tục / Cài đặt / Sổ hướng dẫn / Về menu chính / Thoát game.
 ## Là autoload nên nhận Esc SAU mọi thứ trong khu (popup hướng dẫn, hội thoại, màn Tab dùng Esc trước rồi đánh dấu đã xử lý).
-## Chỉ mở trong khu chơi (ZoneRoot), khi Player đang được điều khiển và không đang chuyển cảnh.
+## Chỉ mở trong khu chơi (ZoneRoot), không đang chuyển cảnh, và Player đang được điều khiển hoặc đang ở đoạn bỏ qua được
+## (cắt cảnh trong ký ức khoá điều khiển nhưng vẫn phải tạm dừng, bỏ qua được).
 ## Mỗi màn con (danh sách, cài đặt, xác nhận) là một node trong Views; thêm màn = thêm node + một mục trong _views.
 
 signal opened
@@ -167,16 +168,20 @@ func _layout_sheet() -> void:
 
 ## Khu nào có đoạn bỏ qua được thì node của nó vào group MemoryPortal.SKIP_GROUP (can_skip, skip, get_skip_label)
 func _refresh_skip() -> void:
-	_skip_source = null
-	for source: Node in get_tree().get_nodes_in_group(MemoryPortal.SKIP_GROUP):
-		if source.call(&"can_skip"):
-			_skip_source = source
-			_skip.text = source.call(&"get_skip_label")
-			# InkButton tự vẽ chữ, chỉ đo lại khi đổi cỡ hoặc đổi ngôn ngữ
-			_skip.notification(NOTIFICATION_TRANSLATION_CHANGED)
-			break
+	_skip_source = _find_skip_source()
+	if _skip_source != null:
+		_skip.text = _skip_source.call(&"get_skip_label")
+		# InkButton tự vẽ chữ, chỉ đo lại khi đổi cỡ hoặc đổi ngôn ngữ
+		_skip.notification(NOTIFICATION_TRANSLATION_CHANGED)
 	_skip.visible = _skip_source != null
 	_layout_sheet()
+
+
+func _find_skip_source() -> Node:
+	for source: Node in get_tree().get_nodes_in_group(MemoryPortal.SKIP_GROUP):
+		if source.call(&"can_skip"):
+			return source
+	return null
 
 
 func _skip_now() -> void:
@@ -235,7 +240,7 @@ func _can_open() -> bool:
 	if not get_tree().current_scene is ZoneRoot or SceneManager.is_busy() or get_tree().paused:
 		return false
 	var player: Player = get_tree().current_scene.get_node_or_null(^"Player") as Player
-	return player != null and player.controls_enabled
+	return player != null and (player.controls_enabled or _find_skip_source() != null)
 
 
 ## Esc: ở màn con thì về danh sách, ở danh sách thì tiếp tục chơi. Đang chờ phím mới thì chỉ huỷ chờ

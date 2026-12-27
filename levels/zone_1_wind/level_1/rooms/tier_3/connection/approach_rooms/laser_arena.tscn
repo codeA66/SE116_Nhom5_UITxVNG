@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://objects/gates/victory_gate/victory_gate.tscn" id="gate"]
 [ext_resource type="PackedScene" path="res://entities/enemies/palace/enemy_1/enemy_1.tscn" id="melee"]
 [ext_resource type="PackedScene" path="res://entities/enemies/palace/wisp_caster/wisp_caster.tscn" id="ranged"]
-[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/standing_lantern.glb" id="standing_lantern"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/props/standing_lantern.tscn" id="standing_lantern"]
 [ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/banner_hanging.glb" id="banner"]
 [ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/pillar_square_4m.glb" id="pillar"]
 [ext_resource type="Shader" path="res://assets/shaders/environment/monkey_garden/stable_floor.gdshader" id="floor"]
@@ -86,6 +86,9 @@ size = Vector3(16.4, 4, 18)
 [sub_resource type="BoxShape3D" id="UpperFightTriggerShape"]
 resource_local_to_scene = true
 size = Vector3(16.4, 4, 21)
+
+[sub_resource type="BoxShape3D" id="PillarBodyShape"]
+size = Vector3(0.65, 2.84, 0.65)
 
 [node name="LaserArena" type="Node3D"]
 
@@ -404,3 +407,23 @@ position = Vector3(4.2, 0, -2.4)
 
 [node name="Wisp" parent="UpperFight/Enemies" instance=ExtResource("ranged")]
 position = Vector3(3.7, 0, -7.2)
+
+[node name="PillarBodies" type="StaticBody3D" parent="World"]
+editor_description = "Va chạm của các cột trong Decor. Cột bị co giãn lệch trục nên khối chắn phải đặt riêng: dời cột thì dời shape cùng tên."
+collision_mask = 0
+
+[node name="WestPilaster" type="CollisionShape3D" parent="World/PillarBodies"]
+position = Vector3(-8.12, 1.42, -27)
+shape = SubResource("PillarBodyShape")
+
+[node name="EastPilaster" type="CollisionShape3D" parent="World/PillarBodies"]
+position = Vector3(8.12, 1.42, -27)
+shape = SubResource("PillarBodyShape")
+
+[node name="UpperWestPilaster" type="CollisionShape3D" parent="World/PillarBodies"]
+position = Vector3(-8.12, 1.42, -44)
+shape = SubResource("PillarBodyShape")
+
+[node name="UpperEastPilaster" type="CollisionShape3D" parent="World/PillarBodies"]
+position = Vector3(8.12, 1.42, -44)
+shape = SubResource("PillarBodyShape")
