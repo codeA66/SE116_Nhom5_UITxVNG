@@ -139,15 +139,18 @@ func start_two_foxes() -> void:
 	_launching = true
 	play_sfx(Sfx.CONFIRM)
 	get_viewport().gui_release_focus()
+	var music_volume: float = _music.volume_db
 	var tween := create_tween()
 	tween.tween_property(_fade, ^"color:a", 1.0, data.screen_fade_time)
 	if _music.playing:
 		tween.parallel().tween_property(_music, ^"volume_db", -40.0, data.screen_fade_time)
 	await tween.finished
 	await SceneManager.wait_background_loads()
-	if get_tree().change_scene_to_file(COOP_SCENE) != OK:
+	# Bản web: sân đấu dùng đồ của Khu Gió, chưa tải gói đó thì sân thiếu sàn, tường. Chỗ khác trả về ngay
+	if not await WebPackLoader.ensure_for(COOP_SCENE) or get_tree().change_scene_to_file(COOP_SCENE) != OK:
 		_launching = false
 		_fade.color.a = 0.0
+		_music.volume_db = music_volume
 
 
 func is_launching() -> bool:
