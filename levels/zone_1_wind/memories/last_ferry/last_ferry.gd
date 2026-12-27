@@ -55,14 +55,14 @@ extends MemoryStage
 ## Cổng sập thì gió và nhạc tắt trong bấy lâu; ngắn cho hẫng
 @export_range(0.0, 5.0, 0.05, "suffix:s") var hush_time: float = 0.35
 ## Giữ nguyên khung hình cổng đóng trong im lặng
-@export_range(0.0, 10.0, 0.1, "suffix:s") var silence_time: float = 1.6
+@export_range(0.0, 10.0, 0.1, "suffix:s") var silence_time: float = 1.1
 
 @export_group("Kết")
 @export var departure: FerryDeparture
 @export var boat_view: Marker3D
 ## Trả điều khiển rồi thì camera liếc về phía thuyền trong bấy lâu
 @export_range(0.0, 10.0, 0.1, "suffix:s") var look_time: float = 2.0
-@export_range(0.0, 5.0, 0.1, "suffix:s") var beat: float = 0.8
+@export_range(0.0, 5.0, 0.1, "suffix:s") var beat: float = 0.5
 ## Nhạc riêng của ký ức. Chưa có file (stream trống) thì nhạc khu vẫn chạy cho tới lúc cổng sập
 @export var music: AudioStreamPlayer
 

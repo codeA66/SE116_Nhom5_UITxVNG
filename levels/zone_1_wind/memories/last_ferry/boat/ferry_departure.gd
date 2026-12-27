@@ -1,6 +1,6 @@
 class_name FerryDeparture
 extends Node3D
-## Chuyến thuyền rời bến. Thuyền chờ cáo ra cầu tàu tiễn rồi mới đi; cáo đứng yên mãi không ra thì thuyền tự đi.
+## Chuyến thuyền rời bến. Thuyền chờ cáo ra cầu tàu tiễn rồi mới đi; cáo đứng yên, hoặc đi lại quá lâu mà không ra, thì thuyền tự đi.
 ## Đứa trẻ quay sang chỗ còn trống, cúi đầu, rồi ngoái về phía cung điện suốt lúc thuyền mang mọi người đi xa dần.
 ## Hiệu năng: chờ bằng vùng va chạm và một Timer mỗi giây, không có _process.
 
@@ -21,24 +21,27 @@ signal gone
 ## Nơi nó ngoái nhìn lúc thuyền đi: chỗ gặp người kia lần cuối
 @export var last_seen: Node3D
 @export_range(0.0, 90.0, 1.0, "radians_as_degrees") var grief_angle: float = deg_to_rad(20.0)
-@export_range(0.05, 3.0, 0.05, "suffix:s") var grief_time: float = 0.6
-@export_range(0.0, 5.0, 0.05, "suffix:s") var grief_hold: float = 0.8
+@export_range(0.05, 3.0, 0.05, "suffix:s") var grief_time: float = 0.45
+@export_range(0.0, 5.0, 0.05, "suffix:s") var grief_hold: float = 0.6
 @export_group("Thuyền đi")
 ## Quãng đi trước khi cảnh khép lại (hướng thế giới)
 @export var course: Vector3 = Vector3(1.5, 0.0, 15.0)
-@export_range(0.5, 30.0, 0.1, "suffix:s") var sail_time: float = 7.0
+@export_range(0.5, 30.0, 0.1, "suffix:s") var sail_time: float = 4.5
 ## Gió lặng tới lúc này; một hơi gió nhẹ đưa thuyền đi
 @export var breeze: AudioStreamPlayer
 @export_range(-60.0, 6.0, 0.5, "suffix:dB") var breeze_volume: float = -16.0
 @export_group("Không ai tiễn")
-@export_range(0.0, 120.0, 0.5, "suffix:s") var idle_limit: float = 10.0
+@export_range(0.0, 120.0, 0.5, "suffix:s") var idle_limit: float = 5.0
 ## Mỗi giây nhích chưa tới mức này thì coi như đứng yên
 @export_range(0.01, 5.0, 0.01, "suffix:m") var idle_distance: float = 0.4
+## Dù cáo vẫn đi lại, thuyền chỉ chờ tối đa bấy lâu
+@export_range(0.0, 120.0, 0.5, "suffix:s") var wait_limit: float = 12.0
 
 var _player: Player
 var _waiting: bool = false
 var _leaving: bool = false
 var _idle: float = 0.0
+var _waited: float = 0.0
 var _last_at: Vector3 = Vector3.ZERO
 
 @onready var _clock: Timer = $Clock
@@ -78,7 +81,8 @@ func _on_clock() -> void:
 	var at: Vector3 = _player.global_position
 	_idle = _idle + _clock.wait_time if at.distance_to(_last_at) < idle_distance else 0.0
 	_last_at = at
-	if _idle >= idle_limit:
+	_waited += _clock.wait_time
+	if _idle >= idle_limit or _waited >= wait_limit:
 		_leave()
 
 
@@ -118,7 +122,7 @@ func _sail() -> Tween:
 
 
 func _drift(tween: Tween, part: Node3D, by: Vector3) -> void:
-	tween.tween_property(part, ^"global_position", by, sail_time).as_relative().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(part, ^"global_position", by, sail_time).as_relative().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 
 
 func _blow() -> void:

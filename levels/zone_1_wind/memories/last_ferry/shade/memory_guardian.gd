@@ -28,7 +28,7 @@ signal gone_in
 @export var inside: Marker3D
 ## Nơi họ ngoái nhìn lại lần cuối
 @export var look_back: Marker3D
-@export_range(0.2, 10.0, 0.1, "suffix:m/s") var called_speed: float = 1.7
+@export_range(0.2, 10.0, 0.1, "suffix:m/s") var called_speed: float = 2.3
 ## Mực rút xuống còn chừng này trong thoáng tỉnh lại
 @export_range(0.0, 1.0, 0.01) var remember: float = 0.12
 @export_range(0.05, 5.0, 0.05, "suffix:s") var remember_time: float = 0.8
