@@ -14,6 +14,8 @@ const LIGHTING: String = "res://levels/zone_1_wind/level_1/tiers/wind_palace_lig
 const HERO: String = "res://entities/player/player.tscn"
 const FIRST_FIGHT_WON: StringName = &"level_1.t2_approach_arena_lower_cleared"
 const ARENA_WON: StringName = &"level_1.t2_approach_arena_cleared"
+## Ô sụp hiện lại sau 2.6 s, cộng thời gian rơi: quá mức này là cáo bị kẹt trong vòng rơi
+const SETTLE_LIMIT: float = 6.0
 
 var _player: Player
 var _connector: Node3D
@@ -26,6 +28,7 @@ var _capture_dir: String
 var _water_contact: bool = false
 var _water_entry_y: float = INF
 var _tile_crumbled: bool = false
+var _net_falls: int = 0
 
 
 func _ready() -> void:
@@ -186,6 +189,7 @@ func _check_falling_death() -> void:
 		# (KillZone không lethal) đưa về chỗ đứng an toàn, không chết
 		var net: KillZone = _level.get_node(^"WindEnvironment/SafetyNet") as KillZone
 		_water_contact = false
+		_net_falls = 0
 		_water_entry_y = INF
 		_tile_crumbled = false
 		net.body_entered.connect(_record_water_entry)
@@ -195,19 +199,32 @@ func _check_falling_death() -> void:
 		hurtbox.invulnerable = true
 		_player.teleport(tile.global_position + Vector3.UP * 0.1)
 		var deadline: int = Time.get_ticks_msec() + 15000
+		# Ghi điểm thấp nhất từng nhịp: lúc tín hiệu của lưới tới đây thì lưới đã đưa cáo về rồi, đọc vị trí khi đó là trễ
 		while not _water_contact and Time.get_ticks_msec() < deadline:
-			await get_tree().process_frame
-		# Chờ lưới cứu đưa về và vật lý ổn định ở chỗ mới
-		await _frames(30)
+			_water_entry_y = minf(_water_entry_y, _player.global_position.y)
+			await get_tree().physics_frame
+		# Cáo được trả về đúng ô vừa sụp nên rơi thêm một lần rồi ô mới hiện lại: đợi tới khi đứng vững
+		var settled: bool = await _stand_firm(SETTLE_LIMIT)
 		net.body_entered.disconnect(_record_water_entry)
 		tile.crumbled.disconnect(_record_tile_crumbled)
 		_check(_tile_crumbled and _water_contact and _water_entry_y < tile.global_position.y - tile.size.y,
 			"TC2 " + section + ": đứng chờ sàn sụp rồi rơi xuống lưới cứu dưới map")
 		_check(not _player.health.is_dead(), "TC2 " + section + ": rơi không chết")
-		_check(_player.is_on_floor() and _player.global_position.y > tile.global_position.y - 1.0,
-			"TC2 " + section + ": được đưa về chỗ đứng an toàn (y %.2f, sàn %.2f)" % [_player.global_position.y, tile.global_position.y])
+		_check(settled and _player.global_position.y > tile.global_position.y - 1.0,
+			"TC2 " + section + ": được đưa về chỗ đứng an toàn (rơi %d lần, y %.2f, sàn %.2f)" % [_net_falls, _player.global_position.y, tile.global_position.y])
 		await _capture("falling_return_" + section.to_lower())
 		await _frames(60)
+
+
+## Đứng trên sàn liên tục nửa giây (ngắn hơn crack_time nên ô chưa kịp sụp lại)
+func _stand_firm(limit: float) -> bool:
+	var still: int = 0
+	var left: float = limit
+	while left > 0.0 and still < 30:
+		await get_tree().physics_frame
+		left -= get_physics_process_delta_time()
+		still = still + 1 if _player.is_on_floor() else 0
+	return still >= 30
 
 
 ## Phòng laser: trong tier 2 nằm dưới Tier3Approach; dựng riêng thì lấy bản đặt cạnh phần nối
@@ -250,8 +267,7 @@ func _cross_seam(target: String, toward: Vector3) -> bool:
 func _record_water_entry(body: Node3D) -> void:
 	if body == _player:
 		_water_contact = true
-		_water_entry_y = body.global_position.y
-		print("FALL_WATER_CONTACT position=", body.global_position)
+		_net_falls += 1
 
 
 func _record_tile_crumbled() -> void:

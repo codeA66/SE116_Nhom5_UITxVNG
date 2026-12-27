@@ -20,7 +20,7 @@ extends Node
 ## TC5 (UC1)  Quét toàn project: 0 lỗi, và quét được trên 100 script (không lặng lẽ quét 0 file).
 
 ## Thư mục không vào bản export (khớp exclude_filter trong export_presets.cfg) hoặc chỉ dùng trong editor
-const SKIP_DIRS: PackedStringArray = ["res://addons", "res://tests", "res://output", "res://.godot"]
+const SKIP_DIRS: PackedStringArray = ["res://addons", "res://tests", "res://output", "res://.godot", "res://.claude"]
 const WARNINGS_FUNC := "_get_configuration_warnings"
 ## Số script tối thiểu phải quét được; ít hơn nghĩa là đường quét hỏng chứ không phải project sạch
 const MIN_SCRIPTS: int = 100
