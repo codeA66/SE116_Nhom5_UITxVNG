@@ -19,6 +19,13 @@ extends Node
 ## UC10 Bảng UID: game chỉ đọc .godot/uid_cache.bin của gói chính, mà mỗi gói nguồn có bảng riêng (gói Web Extra Pack
 ##      chỉ có UID của file trong nó). Không gộp thì file của gói phụ báo "Invalid UID" (lỗi 03/12/2026: 22 texture
 ##      temple báo lỗi trên console, máy người chơi in 148 dòng đỏ khi vào hub).
+## UC11 Khu nặng chia thành nhiều chặng (zone_stages): vào chặng đầu chỉ chờ gói của chặng đó, không chờ sân boss cuối
+##      (27/12/2026: vào tầng 1 Khu Gió phải tải cả 75 MB). Chặng sau cần file của chặng trước thì tải kèm gói đó.
+## UC12 Tài nguyên không ai dùng (boss chưa đặt vào map...) không đưa lên web, nhưng thứ nạp bằng đường dẫn chữ trong
+##      .tres / .tscn (tranh mở đầu), bản dịch, sân chơi mạng thì phải còn.
+## UC13 Người chơi chờ tải khu: chỉ một thanh tiến độ, của màn loading, không lùi và không chạy trước dữ liệu thật.
+## UC14 Chế độ ngoài khu (đấu trường chơi mạng) dùng đồ của Khu Gió: vào từ menu khi chưa tải khu nào thì phải chờ đúng
+##      các gói đó (27/12/2026: sân thiếu sàn, tường, nhạc trên bản web).
 ##
 ## ===== TEST CASE =====
 ## TC1 (UC1)  Scene chính, menu chính, zone_registry, hub.tres, catalog charm, tutorial, theme menu: thuộc gói chung.
@@ -35,6 +42,16 @@ extends Node
 ## TC10 (UC9) Script trong docs/ không thuộc gói chung; model fire_kit vẫn nằm trong gói Lửa.
 ## TC11 (UC10) Ghi rồi đọc bảng UID giữ nguyên; gộp bảng của mọi gói nguồn; split() ghi bảng đã gộp vào gói chung;
 ##            một UID trỏ hai đường dẫn khác nhau -> báo lỗi.
+## TC12 (UC11) Scene đầu mỗi chặng nằm trong gói của chặng; mọi file chặng cần (kể cả qua đường dẫn chữ) ở gói chung, gói
+##            của chặng hoặc gói trong requires; chặng đầu không cần gói nào khác.
+## TC13 (UC12) Tranh mở đầu, bản dịch, sân chơi mạng không bị bỏ; boss_1, rồng chưa dùng bị bỏ; không file nào đang dùng
+##            phụ thuộc vào file bị bỏ.
+## TC14 (UC11) WebPackLoader: scene của chặng -> requires rồi tới gói chặng; scene khác trong khu -> mọi gói của khu;
+##            khu không chia chặng -> một gói; gói chung -> không gói nào.
+## TC15 (UC13) LoadingScreen: tải gói xong một nửa thì thanh ở nửa phần tải, đứng yên khi không có báo cáo mới, sang bước
+##            đọc file thì không lùi và chữ dung lượng ẩn đi; lần đổi khu không phải tải thì không chừa phần tải.
+## TC16 (UC14) Scene mà menu mở cho chế độ chơi mạng có khai trong outside_scenes; mọi file nó cần (kể cả sân nạp bằng
+##            đường dẫn chữ) ở gói chung hoặc gói trong scene_requires; WebPackLoader trả đúng các gói đó.
 
 const LAYOUT_PATH := "res://dev/tools/web_packs/web_pack_layout.tres"
 const REGISTRY_PATH := "res://resources/world/zones/zone_registry.tres"
@@ -49,6 +66,21 @@ const MUST_BE_CORE: PackedStringArray = [
 	"res://resources/tutorials/data/tut_movement.tres",
 	"res://ui/theme/menu_theme.tres",
 ]
+## Nạp bằng đường dẫn chữ hoặc qua project.godot, ResourceLoader.get_dependencies không thấy (TC13)
+const MUST_SHIP: PackedStringArray = [
+	"res://assets/ui/intro/ink/pages/tam_dao.webp",
+	"res://assets/ui/intro/ink/dock/boat.webp",
+	"res://resources/localization/en.po",
+	"res://modes/wind_arena/stage/wind_arena.tscn",
+	"res://default_bus_layout.tres",
+	"res://assets/shaders/wind/ambient/wind_flow.gdshaderinc",
+]
+## Boss chưa đặt vào map nào, chỉ được nhắc tên để so sánh (TC13)
+const MUST_DROP: PackedStringArray = [
+	"res://entities/bosses/boss_1/boss_1.tscn",
+	"res://assets/models/bosses/dragons/dragon_nightmare.glb",
+]
+const LOADING_SCREEN_PATH := "res://ui/transition/loading_screen.tscn"
 const TEMP_DIR := "user://test_web_packs"
 
 var _fails: int = 0
@@ -80,6 +112,11 @@ func _run() -> void:
 	await _tc9_loader_desktop()
 	_tc10_ignored_folders()
 	_tc11_uid_cache_merge()
+	_tc12_stages()
+	_tc13_unused()
+	_tc14_loader_packs()
+	await _tc15_loading_bar()
+	_tc16_outside_scenes()
 	_finish()
 
 
@@ -104,7 +141,7 @@ func _tc2_registry_covered() -> void:
 		if not ResourceLoader.exists(zone_data.scene_path):
 			continue
 		checked += 1
-		_check(_labels.get(zone_data.scene_path, &"") == zone,
+		_check(_layout.zone_of_pack(_labels.get(zone_data.scene_path, &"")) == zone,
 			"TC2: %s xếp vào khu '%s' (đang: '%s')" % [zone_data.scene_path, zone, _labels.get(zone_data.scene_path, "")])
 		_check(_layout.prefetch_order.has(zone), "TC2: khu '%s' có trong prefetch_order" % zone)
 	_check(checked >= 3, "TC2: kiểm được %d khu có scene (cần >= 3: hub, gió, lửa)" % checked)
@@ -117,7 +154,7 @@ func _tc3_no_cross_zone() -> void:
 	for path: String in _labels:
 		for dep: String in _splitter.dependencies(path):
 			var dep_zone: StringName = _labels.get(dep, &"")
-			if dep_zone != &"" and dep_zone != _labels[path]:
+			if dep_zone != &"" and dep_zone != _labels[path] and not _splitter.requires[_labels[path]].has(dep_zone):
 				bad.append("%s (%s) -> %s (%s)" % [path, _labels[path], dep, dep_zone])
 	_check(bad.is_empty(), "TC3: không file khu nào cần file của khu khác (%d vi phạm) %s" % [bad.size(), bad.slice(0, 3)])
 	_check(_labels.size() > 100, "TC3: có %d file được chia vào gói khu (cần > 100, không thì chia không có tác dụng)" % _labels.size())
@@ -260,6 +297,107 @@ func _tc11_uid_cache_merge() -> void:
 	DirAccess.remove_absolute(TEMP_DIR)
 
 
+func _tc12_stages() -> void:
+	_check(not _layout.zone_stages.is_empty(), "TC12: layout có khu chia chặng")
+	for zone: StringName in _layout.zone_stages:
+		var stages: PackedStringArray = _layout.zone_stages[zone]
+		for i: int in stages.size():
+			var id := _layout.stage_pack(zone, i)
+			_check(ResourceLoader.exists(stages[i]) and _labels.get(stages[i], &"") == id,
+				"TC12: %s nằm trong gói %s (đang: '%s')" % [stages[i], id, _labels.get(stages[i], "")])
+			var needed: Array = _splitter.requires.get(id, [])
+			_check(i > 0 or needed.is_empty(), "TC12: %s không cần gói nào khác %s" % [id, needed])
+			var outside: Array[String] = []
+			for path: String in _splitter.stage_closure(stages[i]):
+				var label: StringName = _labels.get(path, &"")
+				if _splitter.unused_files.has(path) or (label != &"" and label != id and not needed.has(label)):
+					outside.append("%s (%s)" % [path, label])
+			_check(outside.is_empty(), "TC12: %s + %s đủ file để vào chặng (%d thiếu) %s" % [id, needed, outside.size(), outside.slice(0, 3)])
+
+
+func _tc13_unused() -> void:
+	for path: String in MUST_SHIP:
+		_check(ResourceLoader.exists(path) and not _splitter.unused_files.has(path), "TC13: %s được đưa lên web" % path)
+	for path: String in MUST_DROP:
+		_check(ResourceLoader.exists(path) and _splitter.unused_files.has(path), "TC13: %s không đưa lên web" % path)
+	var bad: Array[String] = []
+	for path: String in _splitter.core_files.keys() + _labels.keys():
+		if _splitter.unused_files.has(path):
+			bad.append(path)
+		for dep: String in _splitter.dependencies(path):
+			if _splitter.unused_files.has(dep):
+				bad.append("%s -> %s" % [path, dep])
+	_check(bad.is_empty(), "TC13: không file đang dùng nào cần file bị bỏ (%d vi phạm) %s" % [bad.size(), bad.slice(0, 3)])
+	var labels := {"res://a/unused.png": WebPackSplitter.UNUSED}
+	_check(_splitter.zone_for_entry("a/unused.png.import", labels, WebPackSplitter.hash_index(labels)) == WebPackSplitter.UNUSED,
+		"TC13: file .import của tài nguyên bị bỏ cũng bị bỏ")
+
+
+func _tc14_loader_packs() -> void:
+	var loader: Node = (load("res://autoload/web_pack_loader/web_pack_loader.gd") as GDScript).new()
+	loader.read_manifest({"zones": {
+		"wind": {"folders": ["res://levels/w/"], "requires": ["wind_1", "wind_2"], "size": 5},
+		"wind_1": {"folders": ["res://levels/w/tier_1.tscn"], "requires": [], "size": 10},
+		"wind_2": {"folders": ["res://levels/w/tier_2.tscn"], "requires": ["wind_1"], "size": 20},
+		"hub": {"folders": ["res://levels/hub/"], "size": 7},
+	}, "scenes": {"res://modes/arena.tscn": ["wind_1", "wind_2"]}, "prefetch": ["hub", "wind_1", "wind_2", "wind"]})
+	var cases := {
+		"res://levels/w/tier_1.tscn": [&"wind_1"],
+		"res://levels/w/tier_2.tscn": [&"wind_1", &"wind_2"],
+		"res://levels/w/rooms/room.scn": [&"wind_1", &"wind_2", &"wind"],
+		"res://levels/hub/hub.tscn": [&"hub"],
+		"res://modes/arena.tscn": [&"wind_1", &"wind_2"],
+		"res://ui/menu.tscn": [],
+	}
+	for path: String in cases:
+		_check(loader.packs_for(path) == cases[path], "TC14: %s -> %s (cần %s)" % [path, loader.packs_for(path), cases[path]])
+	_check(loader.is_pending("res://levels/w/tier_2.tscn") and not loader.is_pending("res://ui/menu.tscn"),
+		"TC14: khu còn gói chưa nạp thì is_pending, scene gói chung thì không")
+	loader.prioritize("res://levels/w/tier_2.tscn")
+	_check(loader.prefetch_ids() == [&"wind_1", &"wind_2", &"hub", &"wind"], "TC14: ưu tiên chặng 2 -> %s" % [loader.prefetch_ids()])
+	loader.free()
+
+
+func _tc15_loading_bar() -> void:
+	var screen: LoadingScreen = (load(LOADING_SCREEN_PATH) as PackedScene).instantiate()
+	add_child(screen)
+	var bar: ProgressBar = screen.get_node(^"Root/Progress")
+	var detail: Label = screen.get_node(^"Root/Download")
+	var zone_path := SceneManager.START_ZONE
+	await screen.present(zone_path, 0.0, null, false, true)
+	screen.set_download_progress(5.0 * WebPackSplitter.MB, 10.0 * WebPackSplitter.MB)
+	await get_tree().create_timer(0.5).timeout
+	var half: float = bar.value
+	_check(is_equal_approx(half, screen.download_weight * 0.5), "TC15: tải một nửa -> thanh ở %.3f (cần %.3f)" % [half, screen.download_weight * 0.5])
+	_check(detail.visible and detail.text.contains("5 / 10 MB"), "TC15: hiện dung lượng '%s'" % detail.text)
+	await get_tree().create_timer(0.6).timeout
+	_check(is_equal_approx(bar.value, half), "TC15: không có báo cáo mới thì thanh đứng yên (%.3f)" % bar.value)
+	screen.set_download_progress(1.0, 10.0 * WebPackSplitter.MB)
+	screen.set_load_progress(0.0)
+	await get_tree().create_timer(0.4).timeout
+	_check(bar.value >= screen.download_weight - 0.001 and bar.value < 1.0, "TC15: sang đọc file, thanh không lùi (%.3f)" % bar.value)
+	_check(not detail.visible, "TC15: đọc file thì ẩn chữ dung lượng")
+	await screen.dismiss(0.0)
+	await screen.present(zone_path, 0.0)
+	screen.set_load_progress(0.0)
+	await get_tree().process_frame
+	_check(not detail.visible and bar.value < 0.1, "TC15: lần sau không phải tải thì không chừa phần tải (%.3f)" % bar.value)
+	screen.queue_free()
+
+
+func _tc16_outside_scenes() -> void:
+	_check(_layout.outside_scenes.has(MainMenu.COOP_SCENE), "TC16: %s có trong outside_scenes" % MainMenu.COOP_SCENE)
+	for scene: String in _layout.outside_scenes:
+		var needed: Array = _splitter.scene_requires.get(scene, [])
+		_check(not needed.is_empty(), "TC16: %s cần gói %s" % [scene, needed])
+		var outside: Array[String] = []
+		for path: String in _splitter.stage_closure(scene):
+			var label: StringName = _labels.get(path, &"")
+			if _splitter.unused_files.has(path) or (label != &"" and not needed.has(label)):
+				outside.append("%s (%s)" % [path, label])
+		_check(outside.is_empty(), "TC16: đủ file để vào %s (%d thiếu) %s" % [scene, outside.size(), outside.slice(0, 3)])
+
+
 func _write_uid_pack(path: String, cache: Dictionary) -> void:
 	var packer := PCKPacker.new()
 	packer.pck_start(path)
@@ -276,7 +414,7 @@ func _uid_cache_in(pack_path: String, splitter: WebPackSplitter) -> Dictionary:
 
 func _first_non_scene_in(zone: StringName) -> String:
 	for path: String in _labels:
-		if _labels[path] == zone and path.begins_with(String(_layout.zone_folders[zone][0])) \
+		if _layout.zone_of_pack(_labels[path]) == zone and path.begins_with(String(_layout.zone_folders[zone][0])) \
 				and not path.get_extension() in ["tscn", "scn", "gd"]:
 			return path
 	return ""

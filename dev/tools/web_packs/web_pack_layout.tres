@@ -12,7 +12,12 @@ zone_folders = Dictionary[StringName, PackedStringArray]({
 &"tutorial": PackedStringArray("res://levels/tutorial/", "res://assets/models/tutorial/"),
 &"wind": PackedStringArray("res://levels/zone_1_wind/")
 })
+zone_stages = Dictionary[StringName, PackedStringArray]({
+&"wind": PackedStringArray("res://levels/zone_1_wind/level_1/tiers/tier_1.tscn", "res://levels/zone_1_wind/level_1/tiers/tier_2.tscn", "res://levels/zone_1_wind/level_1/tiers/tier_3.tscn", "res://levels/zone_1_wind/final_boss/wind_final_arena.tscn")
+})
+outside_scenes = PackedStringArray("res://modes/wind_arena/net/wind_arena_online.tscn")
 prefetch_order = Array[StringName]([&"hub", &"tutorial", &"wind", &"fire", &"ice", &"thunder"])
 core_roots = PackedStringArray("res://entities/player/player.tscn")
+name_only_files = PackedStringArray("res://resources/player/items/charms/special/arrow_rend_charm.tres")
 skip_folders = PackedStringArray("res://tests/", "res://.godot/", "res://output/", "res://.claude/")
 source_packs = PackedStringArray("index.pck", "extra.pck")

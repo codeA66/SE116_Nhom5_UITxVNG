@@ -592,10 +592,32 @@ const FOXY_SHADER_LIST = /*FOXY_SHADER_LIST*/'';
 		// Cầu nối với WebPackLoader (GDScript): game đọc manifestJson, gán onProgress/onDownloaded/onError rồi gọi request.
 		// Tải xong chỉ giữ dữ liệu ở đây; game gọi mount lúc màn tối (chuyển khu) mới chép vào hệ thống file ảo:
 		// chép cả gói (Gió ~78 MB) chạy trên luồng chính, làm lúc đang chơi thì khựng một khung
+		// Kèm dung lượng từng gói để game biết tổng ngay từ đầu (một khu có thể cần nhiều gói)
+		function withSizes(packs) {
+			const zones = {};
+			Object.keys(packs.zones).forEach((id) => {
+				zones[id] = Object.assign({ size: expectedTotal(packs.zones[id].file) }, packs.zones[id]);
+			});
+			return Object.assign({}, packs, { zones: zones });
+		}
+		// Các gói cần để vào scene này, gói cần trước đứng trước (cùng luật với WebPackLoader.packs_for)
+		function packsFor(scenePath) {
+			let best = '';
+			let bestLength = 0;
+			Object.keys(FOXY_PACKS.zones).forEach((id) => {
+				FOXY_PACKS.zones[id].folders.forEach((folder) => {
+					if (folder.length > bestLength && scenePath.startsWith(folder)) {
+						best = id;
+						bestLength = folder.length;
+					}
+				});
+			});
+			return best ? (FOXY_PACKS.zones[best].requires || []).concat(best) : [];
+		}
 		const zoneLoads = {};
 		const zoneBuffers = {};
 		const foxyPacks = {
-			manifestJson: JSON.stringify(FOXY_PACKS || { zones: {}, prefetch: [] }),
+			manifestJson: JSON.stringify(withSizes(FOXY_PACKS || { zones: {}, prefetch: [] })),
 			setLocale: function (value) {
 				locale = value === 'vi' ? 'vi' : 'en';
 				document.documentElement.lang = locale;
@@ -680,9 +702,8 @@ const FOXY_SHADER_LIST = /*FOXY_SHADER_LIST*/'';
 				return;
 			}
 			const last = window.foxyShaders ? window.foxyShaders.lastZone() : '';
-			const ids = Object.keys(FOXY_PACKS.zones);
-			const id = ids.find((key) => last && FOXY_PACKS.zones[key].folders.some((folder) => last.startsWith(folder)));
-			foxyPacks.earlyId = id || FOXY_PACKS.prefetch[0] || '';
+			// Khu cần nhiều gói: tải sớm gói đầu, các gói sau game xin tiếp khi menu báo hồ sơ sẽ vào khu nào
+			foxyPacks.earlyId = packsFor(last)[0] || FOXY_PACKS.prefetch[0] || '';
 			foxyPacks.request(foxyPacks.earlyId, true);
 		}
 

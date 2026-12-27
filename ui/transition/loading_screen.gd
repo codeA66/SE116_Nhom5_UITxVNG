@@ -1,14 +1,22 @@
 class_name LoadingScreen
 extends CanvasLayer
 ## Giữ tranh và hiệu ứng trên màn hình trong lúc thay scene.
-## Thanh tiến trình chia theo các bước tải (đọc file, dựng khu, warmup shader); bước nào chưa báo tiến độ thì thanh vẫn bò
-## chậm dần về cuối bước đó, để người chơi không thấy thanh đứng im.
+## Thanh tiến trình chia theo các bước tải (tải gói web, đọc file, dựng khu, warmup shader); bước nào chưa báo tiến độ thì
+## thanh vẫn bò chậm dần về cuối bước đó, để người chơi không thấy thanh đứng im. Riêng bước tải gói web chạy đúng theo
+## dung lượng đã nhận.
 
 ## Thứ tự các bước một lần đổi khu; SceneManager / ZoneRoot báo bước nào đang chạy
-enum Stage { READ, BUILD, PREPARE }
+enum Stage { DOWNLOAD, READ, BUILD, PREPARE }
+
+const MB := 1048576.0
 
 ## Mỗi khu có màn tải có tranh là một LoadingStyle; khu không có style thì SceneManager dùng màn mờ đen
 @export var styles: Array[LoadingStyle] = []
+
+@export_group("Tải gói web")
+## Phần thanh dành cho bước tải gói của khu (bản web, khi gói chưa có sẵn); các bước sau chia phần còn lại
+@export_range(0.0, 0.95, 0.05) var download_weight: float = 0.6
+@export var download_text: String = "Đang tải dữ liệu khu vực"
 
 @export_group("Tiến độ")
 @export var progress_response: float = 5.0
@@ -33,7 +41,7 @@ var _stage: Stage = Stage.READ
 var _stage_base: float = 0.0
 ## Thời gian từ báo cáo gần nhất của bước hiện tại
 var _since_report: float = 0.0
-## Phần thanh của từng bước, đã chuẩn hoá theo nền tảng lúc _ready
+## Phần thanh của từng Stage, tổng 1; tính lại mỗi lần hiện vì có lần phải tải gói, có lần không
 var _weights: PackedFloat32Array = []
 var _shown_percent: int = -1
 var _story: Control
@@ -47,15 +55,14 @@ var _story: Control
 @onready var _progress: ProgressBar = $Root/Progress
 @onready var _marker: ColorRect = $Root/Progress/Marker
 @onready var _percent: Label = $Root/Percent
+@onready var _download: Label = $Root/Download
 @onready var _music: AudioStreamPlayer = $Music
 @onready var _story_host: Control = $Root/Story
 @onready var _dim: ColorRect = $Root/Story/Dim
 
 
 func _ready() -> void:
-	var weights: Vector3 = web_stage_weights if OS.has_feature("web") else desktop_stage_weights
-	var total: float = maxf(weights.x + weights.y + weights.z, 0.0001)
-	_weights = PackedFloat32Array([weights.x / total, weights.y / total, weights.z / total])
+	_set_weights(false)
 	set_process(false)
 
 
@@ -75,18 +82,22 @@ func supports_zone(path: String) -> bool:
 	return _find_style(path) != null
 
 
-func present(path: String, duration: float, story: Control = null, already_loaded: bool = false) -> void:
+## downloading: gói web của khu chưa có, sẽ báo tiến độ qua set_download_progress trước khi đọc file
+func present(path: String, duration: float, story: Control = null, already_loaded: bool = false, downloading: bool = false) -> void:
 	_style = _find_style(path)
 	_elapsed = 0.0
 	_target_progress = 0.0
-	_stage = Stage.READ
+	_set_weights(downloading)
+	_stage = Stage.DOWNLOAD if downloading else Stage.READ
 	_stage_base = 0.0
 	_since_report = 0.0
+	_download.hide()
 	_progress.value = 0.0
 	_progress.modulate = _style.progress_color if _style != null else Color.WHITE
 	if _style != null:
-		_percent.add_theme_color_override(&"font_color", _style.percent_color)
-		_percent.add_theme_color_override(&"font_outline_color", _style.percent_outline)
+		for label: Label in [_percent, _download]:
+			label.add_theme_color_override(&"font_color", _style.percent_color)
+			label.add_theme_color_override(&"font_outline_color", _style.percent_outline)
 	_story = story
 	if _story != null:
 		# Chuyển cả cây tranh sang CanvasLayer tồn tại xuyên scene, không sao chép texture.
@@ -140,6 +151,15 @@ func dismiss(duration: float) -> void:
 		_progress.show()
 
 
+## Bước tải gói web của khu, tính bằng byte
+func set_download_progress(loaded: float, total: float) -> void:
+	if _stage != Stage.DOWNLOAD or total <= 0.0:
+		return
+	_download.text = "%s: %d / %d MB" % [tr(download_text), roundi(loaded / MB), roundi(total / MB)]
+	_download.show()
+	_report_stage(Stage.DOWNLOAD, loaded / total)
+
+
 ## Bước đọc file ở luồng nền, 0 → 1
 func set_load_progress(fraction: float) -> void:
 	_report_stage(Stage.READ, fraction)
@@ -170,6 +190,7 @@ func _report_stage(stage: Stage, fraction: float) -> void:
 	if stage > _stage:
 		_stage = stage
 		_stage_base = 0.0
+		_download.hide()
 	else:
 		# Giữ phần đã bò được, báo cáo thấp hơn chỗ thanh đang đứng thì không kéo lùi
 		_stage_base = _stage_fraction_now()
@@ -190,8 +211,18 @@ func _stage_target() -> float:
 
 ## Phần đã đi trong bước: từ báo cáo gần nhất bò chậm dần về stage_creep_limit cho tới báo cáo kế tiếp
 func _stage_fraction_now() -> float:
+	# Tải gói có số thật liên tục, bò thêm thì thanh chạy trước dữ liệu rồi đứng chờ
+	if _stage == Stage.DOWNLOAD:
+		return _stage_base
 	var room: float = maxf(stage_creep_limit - _stage_base, 0.0)
 	return _stage_base + room * (1.0 - exp(-_since_report / stage_creep_time))
+
+
+func _set_weights(downloading: bool) -> void:
+	var weights: Vector3 = web_stage_weights if OS.has_feature("web") else desktop_stage_weights
+	var download: float = download_weight if downloading else 0.0
+	var scale: float = (1.0 - download) / maxf(weights.x + weights.y + weights.z, 0.0001)
+	_weights = PackedFloat32Array([download, weights.x * scale, weights.y * scale, weights.z * scale])
 
 
 func _update_traveler() -> void:
