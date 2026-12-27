@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/shade/memory_shade.tscn" id="1_shade"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/latecomers/soul/latecomer_soul.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/boat/boat_lamp.tscn" id="3_lamp"]
+
+[ext_resource type="Shader" path="res://assets/shaders/environment/light/floor_pool.gdshader" id="4_glow"]
+
+[sub_resource type="ShaderMaterial" id="PoolGlow"]
+shader = ExtResource("4_glow")
+
+[sub_resource type="PlaneMesh" id="PoolPlane"]
+size = Vector2(4.6, 4.6)
+
+[node name="LatecomerSoul" node_paths=PackedStringArray("lamp", "pool") instance=ExtResource("1_shade")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+visible = false
+script = ExtResource("2_script")
+lamp = NodePath("Lamp")
+pool = NodePath("Pool")
+walk_speed = 4.2
+
+[node name="Lamp" parent="." instance=ExtResource("3_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.62, 0.34)
+
+[node name="Pool" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+visible = false
+material_override = SubResource("PoolGlow")
+cast_shadow = 0
+mesh = SubResource("PoolPlane")

@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_3/connection/wind_soul_sequence/wind_soul_sequence.tscn" id="wind_final_sequence"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/tiers/wind_environment.tscn" id="wind_environment"]
 [ext_resource type="PackedScene" path="res://objects/core/triggers/zone_seam/zone_seam.tscn" id="zone_seam"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/latecomers/latecomers.tscn" id="latecomers"]
 [ext_resource type="Script" path="res://objects/world/camera_cutscene/remote_room_view/remote_room_view.gd" id="remote_room_view"]
 [ext_resource type="Material" path="res://assets/materials/map_wind/cloud_ruin_silhouette.tres" id="crb_1_j3p30"]
 [ext_resource type="Material" path="res://assets/materials/map_wind/cloud_ruin_banner.tres" id="crb_6_bmat3"]
@@ -80,6 +81,13 @@ room_path = "res://levels/zone_1_wind/level_1/rooms/tier_1/room_03_banner_corrid
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -21.72, 279.5)
 script = ExtResource("remote_room_view")
 room_path = "res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_26_treasure.scn"
+
+[node name="Latecomers" parent="." node_paths=PackedStringArray("offerings", "ritual", "king", "final_portal") instance=ExtResource("latecomers")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -444)
+offerings = [NodePath("../Rooms/Tier3/Bananas/Banana_1"), NodePath("../Rooms/Tier3/Bananas/Banana_2"), NodePath("../Rooms/Tier3/Bananas/Banana_3"), NodePath("../Rooms/Tier3/Bananas/Banana_4"), NodePath("../Rooms/Tier3/Bananas/Banana_5")]
+ritual = NodePath("../Rooms/Tier3/OfferingPuzzle/OfferingRitual")
+king = NodePath("../Rooms/Tier3/Rooms/BossRoom/KingEncounter")
+final_portal = NodePath("../WindSoulSequence")
 
 [node name="Tier3Bridge" parent="." unique_id=1995548834 instance=ExtResource("tier3_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -375.645)

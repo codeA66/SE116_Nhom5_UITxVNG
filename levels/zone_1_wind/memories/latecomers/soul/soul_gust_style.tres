@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WindBurstStyle" format=3]
+
+[ext_resource type="Script" path="res://assets/vfx/wind/burst/wind_burst_style.gd" id="1_style"]
+
+[resource]
+script = ExtResource("1_style")
+duration = 0.6
+stroke_count = 14
+width = 0.09
+stroke_length = 2.4
+reach = 8.0
+cone_half_angle_degrees = 34.0
+curl_fraction = 0.25
+mote_count = 14
+leaf_fraction = 0.5
+ring_radius = 1.6
+mist_count = 3
+mist_opacity = 0.14
+charge_strokes = 0

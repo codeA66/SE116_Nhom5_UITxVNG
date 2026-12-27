@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/banner_hanging.glb" id="banner"]
 [ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/gridmap/wind_stone_gate/wind_stone_gate_posts.glb" id="posts"]
 [ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/gridmap/wind_stone_gate/wind_stone_gate_slab.glb" id="slab"]
-[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/boat_lamp/boat_lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/boat/boat_lamp.tscn" id="lamp"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/shade/memory_shade.tscn" id="shade"]
 [ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/last_ferry/shade/shade_porter.res" id="porter"]
 [ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/last_ferry/shade/shade_child.res" id="child"]
@@ -24,6 +24,38 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/portals_shrines/gate_stone_open.ogg" id="gate_sound"]
 [ext_resource type="Shader" path="res://assets/shaders/screen/memory/memory_veil.gdshader" id="veil"]
 [ext_resource type="Texture2D" path="res://assets/materials/map_wind/cloud_sea/wind_cloud_worley.png" id="worley"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/last_ferry/shade/memory_guardian.gd" id="guardian"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/last_ferry/boat/ferry_departure.gd" id="departure"]
+[ext_resource type="PackedScene" path="res://objects/world/camera_cutscene/camera_cutscene.tscn" id="cutscene"]
+[ext_resource type="Script" path="res://objects/world/camera_cutscene/camera_cutscene_data.gd" id="cutscene_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/wind_sanctuary/sanctuary_wind_gentle.ogg" id="breeze"]
+
+[sub_resource type="Resource" id="FarewellData"]
+script = ExtResource("cutscene_data")
+travel_time = 1.6
+hold_time = 9.0
+return_time = 1.2
+shot_offset = Vector3(-1, 2.1, 6.6)
+look_height = 1.1
+shot_fov = 44.0
+push_in_fov = 36.0
+hold_orbit_degrees = 3.0
+wall_avoidance = 2
+
+[sub_resource type="Resource" id="DepartureData"]
+script = ExtResource("cutscene_data")
+travel_time = 1.1
+hold_time = 10.0
+return_time = 1.4
+shot_offset = Vector3(-3.1, 3.7, -7.9)
+look_height = 0.9
+shot_fov = 42.0
+push_in_fov = 36.0
+hold_orbit_degrees = -4.0
+wall_avoidance = 2
+
+[sub_resource type="BoxShape3D" id="PierShape"]
+size = Vector3(4, 2.4, 3.2)
 
 [sub_resource type="StandardMaterial3D" id="PastStone"]
 albedo_color = Color(0.84, 0.8, 0.66, 1)
@@ -55,10 +87,11 @@ size = Vector3(8, 1, 1.6)
 [sub_resource type="BoxShape3D" id="GatePost"]
 size = Vector3(0.95, 5.2, 1.46)
 
-[node name="LastFerry" type="Node3D" node_paths=PackedStringArray("early_boarders", "called", "lamps", "boat_light", "encounter", "yard", "wind", "wind_sound", "lanterns", "lantern_lights", "missing", "palace_inside", "gate", "gate_sound", "boat_view", "entry", "room")]
+[node name="LastFerry" type="Node3D" node_paths=PackedStringArray("child", "child_reach", "called", "lamps", "boat_light", "encounter", "yard", "wind", "wind_sound", "lanterns", "lantern_lights", "missing", "palace_inside", "farewell_shot", "gate", "gate_sound", "departure", "boat_view", "music", "entry", "room")]
 editor_description = "Ký ức \"Chuyến thuyền cuối\": bến thuyền Map Gió đêm mọi người rời đảo. Dùng chính phòng bến hiện tại, gỡ phần đổ nát."
 script = ExtResource("dress")
-early_boarders = [NodePath("Shades/Walker")]
+child = NodePath("Shades/Walker")
+child_reach = NodePath("Points/ChildReach")
 called = [NodePath("Shades/Called1"), NodePath("Shades/Called2"), NodePath("Shades/Called3")]
 lamps = [NodePath("Boat/Lamp1"), NodePath("Boat/Lamp2"), NodePath("Boat/Lamp3"), NodePath("Boat/Lamp4"), NodePath("Boat/Lamp5"), NodePath("Boat/Lamp6")]
 boat_light = NodePath("Boat/BoatLight")
@@ -71,9 +104,12 @@ lantern_lights = [NodePath("Lanterns/Light1"), NodePath("Lanterns/Light2"), Node
 dead_glass = SubResource("DeadGlass")
 missing = NodePath("Shades/Missing")
 palace_inside = NodePath("Points/PalaceInside")
+farewell_shot = NodePath("FarewellShot")
 gate = NodePath("Palace/GateSlab")
 gate_sound = NodePath("Palace/GateSound")
+departure = NodePath("Departure")
 boat_view = NodePath("Points/BoatView")
+music = NodePath("Music")
 entry = NodePath("Points/Entry")
 environment = ExtResource("env")
 room = NodePath("Dock")
@@ -259,7 +295,7 @@ omni_range = 5.0
 transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, 4.28, -0.02, 17.1)
 
 [node name="Walker" parent="Shades" node_paths=PackedStringArray("seat", "lamp", "route") instance=ExtResource("shade")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.9, 0, 6.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.6, 0, 7.6)
 mesh = ExtResource("child")
 script = ExtResource("passenger")
 seat = NodePath("../../Points/Seat3")
@@ -271,6 +307,7 @@ transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, -4.2
 mesh = ExtResource("porter")
 script = ExtResource("passenger")
 enemy = NodePath("../../Fight/Enemies/Sickle1")
+walk_speed = 3.6
 seat = NodePath("../../Points/Seat2")
 lamp = NodePath("../../Boat/Lamp2")
 route = [NodePath("../../Points/PierGate"), NodePath("../../Points/PierEnd")]
@@ -279,6 +316,7 @@ route = [NodePath("../../Points/PierGate"), NodePath("../../Points/PierEnd")]
 transform = Transform3D(0.57358, 0, 0.81915, 0, 1, 0, -0.81915, 0, 0.57358, -6.3, 0, 3.4)
 script = ExtResource("passenger")
 enemy = NodePath("../../Fight/Enemies/Sickle2")
+walk_speed = 3.6
 seat = NodePath("../../Points/Seat5")
 lamp = NodePath("../../Boat/Lamp5")
 route = [NodePath("../../Points/PierGate"), NodePath("../../Points/PierEnd")]
@@ -287,17 +325,26 @@ route = [NodePath("../../Points/PierGate"), NodePath("../../Points/PierEnd")]
 transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 3.6, 0, 2.2)
 script = ExtResource("passenger")
 enemy = NodePath("../../Fight/Enemies/Sickle3")
+walk_speed = 3.6
 seat = NodePath("../../Points/Seat4")
 lamp = NodePath("../../Boat/Lamp4")
 route = [NodePath("../../Points/PierGate"), NodePath("../../Points/PierEnd")]
 
-[node name="Missing" parent="Shades" instance=ExtResource("shade")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.4, 1.8, -9.3)
+[node name="Missing" parent="Shades" node_paths=PackedStringArray("child", "child_stop", "own_stop", "way_back", "way_up", "inside", "look_back") instance=ExtResource("shade")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.4, 0, 7.4)
+script = ExtResource("guardian")
+child = NodePath("../Walker")
+child_stop = NodePath("../../Points/ChildStop")
+own_stop = NodePath("../../Points/ParentStop")
+way_back = [NodePath("../../Points/PierGate"), NodePath("../../Points/StairFoot")]
+way_up = [NodePath("../../Points/StairStart"), NodePath("../../Points/Threshold")]
+inside = NodePath("../../Points/PalaceInside")
+look_back = NodePath("../../Points/BoatView")
 
 [node name="Points" type="Node3D" parent="."]
 
 [node name="Entry" type="Marker3D" parent="Points"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0.15, 11.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.3, 0.15, 11.5)
 
 [node name="PierGate" type="Marker3D" parent="Points"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.9, 0, 8.8)
@@ -323,6 +370,27 @@ transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 1.8, 
 [node name="BoatView" type="Marker3D" parent="Points"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0.1, 17.6)
 
+[node name="ChildStop" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 0, 14.2)
+
+[node name="ParentStop" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 14.1)
+
+[node name="ChildReach" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.35, -0.02, 16.6)
+
+[node name="EmptySeat" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, -0.02, 17.75)
+
+[node name="StairFoot" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, -4.2)
+
+[node name="StairStart" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, -5.6)
+
+[node name="Threshold" type="Marker3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.8, -9.3)
+
 [node name="Fight" parent="." instance=ExtResource("encounter")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
 spawn_interval = 2.5
@@ -347,6 +415,53 @@ wind_direction = Vector3(-0.25, 0, -1)
 stream = ExtResource("wind_sound")
 volume_db = -60.0
 bus = &"SFX"
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+editor_description = "Nhạc riêng của ký ức: kéo file vào Stream là có. Để trống thì nhạc khu chạy tới lúc cổng sập."
+bus = &"Music"
+
+[node name="FarewellShot" parent="." node_paths=PackedStringArray("focus_target") instance=ExtResource("cutscene")]
+data = SubResource("FarewellData")
+focus_target = NodePath("../Shades/Missing")
+manual_only = true
+
+[node name="Departure" type="Node3D" parent="." node_paths=PackedStringArray("aboard", "pier", "shot", "gaze", "child", "empty_seat", "last_seen", "breeze")]
+script = ExtResource("departure")
+aboard = [NodePath("../Dock/World/I06_170"), NodePath("../Boat"), NodePath("../Shades/Seated1"), NodePath("../Shades/Walker"), NodePath("../Shades/Called1"), NodePath("../Shades/Called2"), NodePath("../Shades/Called3")]
+pier = NodePath("Pier")
+shot = NodePath("Shot")
+gaze = NodePath("Gaze")
+child = NodePath("../Shades/Walker")
+empty_seat = NodePath("../Points/EmptySeat")
+last_seen = NodePath("../Points/Threshold")
+breeze = NodePath("Breeze")
+
+[node name="Pier" type="Area3D" parent="Departure"]
+editor_description = "Cáo bước tới đây là thuyền đi."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 13.6)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Departure/Pier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("PierShape")
+
+[node name="Shot" parent="Departure" node_paths=PackedStringArray("focus_target") instance=ExtResource("cutscene")]
+data = SubResource("DepartureData")
+focus_target = NodePath("../Gaze")
+manual_only = true
+
+[node name="Gaze" type="Marker3D" parent="Departure"]
+editor_description = "Điểm camera nhìn; trôi theo thuyền một phần quãng đường."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.1, 17.6)
+
+[node name="Breeze" type="AudioStreamPlayer" parent="Departure"]
+stream = ExtResource("breeze")
+volume_db = -60.0
+bus = &"SFX"
+
+[node name="Clock" type="Timer" parent="Departure"]
 
 [node name="wall_straight_4m_Static" parent="Palace/Wall1/wall_straight_4m" index="1"]
 material_override = SubResource("PastStone")

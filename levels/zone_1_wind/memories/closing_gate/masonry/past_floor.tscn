@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/wind_palace_v1/floor_4m.glb" id="1_model"]
+
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.42, 0.38, 0.34, 1)
+vertex_color_use_as_albedo = true
+roughness = 0.88
+
+[node name="PastFloor" instance=ExtResource("1_model")]
+
+[node name="floor_4m_Static" parent="floor_4m" index="1"]
+material_override = SubResource("Stone")
+cast_shadow = 0

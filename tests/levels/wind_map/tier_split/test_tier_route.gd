@@ -130,13 +130,14 @@ func _ride_ferry() -> int:
 		return -1
 	var boarding := ferry.get_node_or_null(^"BoardingInteraction") as InteractableComponent
 	_expect(boarding != null and not boarding.enabled, "R3 thuyền chưa tới thì chưa thể bấm Vào thuyền")
-	# Gọi thuyền = trả phí cho người lái đò (FerryFareService): đưa đủ tiền rồi trả như lúc chọn "Trả" trong hội thoại
-	var post: Node = ferry.get(&"call_source")
-	_expect(post != null and post.has_method(&"try_pay_fare"), "R3 có người lái đò nhận phí gọi thuyền")
-	if post:
-		var currency := post.get(&"currency") as CurrencyData
-		GameState.add_currency(currency.id, int(post.get(&"price")))
-		_expect(post.call(&"try_pay_fare") == FerryFareService.FareResult.PAID, "R3 trả phí gọi thuyền")
+	# Gọi thuyền = thắp đủ đèn bến bằng gió, không trả ngọc
+	var harbor := _scene().find_child("HarborLights", true, false) as HarborLights
+	_expect(harbor != null, "R3 có màn thắp đèn bến phà")
+	if harbor:
+		for mill: BeaconMill in harbor.mills:
+			(mill.get_node(^"Windmill/WindReceiver") as WindReceiverComponent).push(Vector3.RIGHT * 12.0)
+		_expect(await _until(harbor.fare.has_called, 25000), "R3 thắp đủ đèn thì thuyền tới")
+		await _until(func() -> bool: return not harbor.cutscene.is_processing(), 15000)
 	var machine := ferry.state_machine
 	if not await _until(func() -> bool: return machine.current_state.name == &"Waiting", 20000):
 		_expect(false, "R3 thuyền tới bến đón")

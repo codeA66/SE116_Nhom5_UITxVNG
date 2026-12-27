@@ -2,7 +2,6 @@ class_name MemoryPassenger
 extends MemoryShade
 ## Một người chờ thuyền: tự lên chỗ ngồi thì đèn trước chỗ đó sáng. Người có enemy bị gió gọi, tan vào mực thành con quái
 ## đó; hạ quái thì họ tỉnh lại ngay chỗ quái gục rồi mới lên thuyền.
-## Hiệu năng: đi bằng tween theo điểm có sẵn, không có _process, không dò đường.
 
 signal boarded(passenger: MemoryPassenger)
 
@@ -17,8 +16,6 @@ const COLLAPSED: Vector3 = Vector3(1.4, 0.15, 1.4)
 @export var route: Array[Marker3D] = []
 
 @export_group("Nhịp")
-@export_range(0.2, 40.0, 0.1, "suffix:m/s") var walk_speed: float = 2.6
-@export_range(0.0, 3.0, 0.05, "suffix:s") var turn_time: float = 0.45
 ## Bị gọi: quay về phía cung điện và nguội dần trong bấy lâu
 @export_range(0.0, 5.0, 0.05, "suffix:s") var called_time: float = 1.2
 ## Mực phủ kín rồi thì thân méo dài ra và sụp xuống trong bấy lâu (khớp ShadeTurn.morph_delay)
@@ -31,9 +28,6 @@ const COLLAPSED: Vector3 = Vector3(1.4, 0.15, 1.4)
 ## Cúi chào người cứu mình trước khi đi
 @export_range(0.0, 60.0, 1.0, "radians_as_degrees") var bow_angle: float = deg_to_rad(24.0)
 @export_range(0.0, 3.0, 0.05, "suffix:s") var bow_time: float = 0.35
-
-
-var _tween: Tween
 
 
 ## Gió gọi: quay về phía toward, mực bò lên tới đỉnh mũ; sau vanish_after giây thì thân méo rồi sụp, khối mực đó thành quái
@@ -76,23 +70,19 @@ func board() -> void:
 
 ## yaw = hướng mặt lúc bắt đầu đi
 func _append_walk(yaw: float) -> void:
-	var parent: Node3D = get_parent_node_3d()
-	var goal: Vector3 = parent.to_local(seat.global_position)
-	var at: Vector3 = position
+	var goal: Vector3 = seat.global_position
+	var at: Vector3 = global_position
 	var stops: Array[Vector3] = []
 	for marker: Marker3D in route:
-		stops.append(parent.to_local(marker.global_position))
+		var stop: Vector3 = marker.global_position
+		# Quái gục ở quá điểm này rồi thì khỏi quay lại
+		if at.distance_to(goal) <= stop.distance_to(goal):
+			continue
+		stops.append(stop)
+		at = stop
 	stops.append(goal)
 	_tween.tween_property(self, ^"drift", 1.0, turn_time * 0.5)
-	for stop: Vector3 in stops:
-		# Quái gục ở quá điểm này rồi thì khỏi quay lại
-		if stop != goal and at.distance_to(goal) <= stop.distance_to(goal):
-			continue
-		var way: Vector3 = stop - at
-		yaw = _turned(yaw, atan2(way.x, way.z))
-		_tween.tween_property(self, ^"position", stop, maxf(way.length() / walk_speed, 0.01))
-		_tween.parallel().tween_property(self, ^"rotation:y", yaw, turn_time)
-		at = stop
+	yaw = _append_steps(stops, yaw)
 	_tween.tween_property(self, ^"rotation:y", _turned(yaw, seat.rotation.y), turn_time)
 	_tween.parallel().tween_property(self, ^"drift", 0.0, turn_time)
 	_tween.tween_callback(_sit)
@@ -102,15 +92,3 @@ func _sit() -> void:
 	if lamp != null:
 		lamp.lit = true
 	boarded.emit(self)
-
-
-func _restart_tween() -> void:
-	if _tween:
-		_tween.kill()
-	# Nhịp vật lý: node nội suy vật lý mà dời theo khung hình thì bị giật
-	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-
-
-## Góc đích quay theo chiều ngắn nhất
-func _turned(from: float, to: float) -> float:
-	return from + angle_difference(from, to)

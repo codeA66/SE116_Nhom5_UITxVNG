@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/_base/memory/words/memory_words.gd" id="1_words"]
+[ext_resource type="Theme" path="res://ui/theme/ink/ink_theme.tres" id="2_theme"]
+[ext_resource type="Shader" path="res://assets/shaders/screen/area_title_reveal.gdshader" id="3_reveal"]
+[ext_resource type="FontVariation" path="res://assets/ui/theme/ink/font/heading.tres" id="4_heading"]
+
+[sub_resource type="Gradient" id="BandGradient"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.6, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="BandTexture"]
+gradient = SubResource("BandGradient")
+width = 256
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="ShaderMaterial" id="Reveal"]
+resource_local_to_scene = true
+shader = ExtResource("3_reveal")
+shader_parameter/reveal = 0.0
+
+[node name="MemoryWords" type="CanvasLayer"]
+editor_description = "Câu nói lớn trước khi vào ký ức. Cỡ chữ và nhịp chỉnh ở node này."
+layer = 30
+script = ExtResource("1_words")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Band" type="TextureRect" parent="Root"]
+self_modulate = Color(0.02, 0.025, 0.035, 0.7)
+layout_mode = 1
+anchor_top = 0.28
+anchor_right = 1.0
+anchor_bottom = 0.28
+offset_top = -130.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("BandTexture")
+expand_mode = 1
+
+[node name="Label" type="Label" parent="Root"]
+material = SubResource("Reveal")
+layout_mode = 1
+anchor_top = 0.28
+anchor_right = 1.0
+anchor_bottom = 0.28
+offset_left = 60.0
+offset_top = -110.0
+offset_right = -60.0
+offset_bottom = 110.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.93, 0.78, 1)
+theme_override_fonts/font = ExtResource("4_heading")
+theme_override_font_sizes/font_size = 88
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2

@@ -150,13 +150,16 @@ func _defeat_followers() -> void:
 		if not is_instance_valid(guard) or guard == leader or guard.is_dead(): continue
 		guard.process_mode = Node.PROCESS_MODE_INHERIT
 		guard.on_lethal_zone_entered()
-	# Pool dùng chung toàn map: chỉ hủy chuối thuộc quân của trận boss.
+	cancel_projectiles()
+	if _alive<=0: _complete()
+
+## Pool dùng chung toàn map: chỉ hủy chuối thuộc quân của trận boss.
+func cancel_projectiles() -> void:
 	for pool: ObjectPool in _projectile_pools:
 		if not is_instance_valid(pool): continue
 		for node: Node in pool.get_active():
 			var projectile: EnemyProjectile = node as EnemyProjectile
 			if projectile and projectile.source_instance_id in _guard_ids: projectile.cancel()
-	if _alive<=0: _complete()
 
 func _complete() -> void:
 	if _completed: return

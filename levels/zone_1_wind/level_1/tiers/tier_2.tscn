@@ -1,6 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://objects/wind_puzzle/flag_source/flag_source.gd" id="trial_source"]
+[ext_resource type="PackedScene" path="res://levels/_base/memory/portal/memory_portal.tscn" id="memory_portal"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/closing_gate/closing_gate.tscn" id="closing_gate"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/fight/guide/spirit_guide.tscn" id="spirit_guide"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/fight/turn/shade_turn.tscn" id="shade_turn"]
+[ext_resource type="Material" path="res://levels/zone_1_wind/memories/last_ferry/fight/shell/ink_shell.tres" id="ink_shell"]
+[ext_resource type="Script" path="res://levels/_base/memory/keepsake/memory_keepsake.gd" id="keepsake"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/boat/boat_lamp.tscn" id="boat_lamp"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/charm/charm_pickup.tscn" id="charm_pickup"]
+[ext_resource type="Resource" path="res://resources/player/items/charms/combat/keen_eye_charm.tres" id="keen_eye"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/level_1/rooms/tier_2/siege_trial/wind_siege_trial.tscn" id="combat_trial"]
 [ext_resource type="Script" uid="uid://bw2mjpgi3op5x" path="res://levels/_base/zone_root.gd" id="1_5r1qf"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/cung_dien_trong_may.ogg" id="wind_music"]
@@ -336,6 +345,43 @@ spawn_id = &"zone_1_wind.t2.ferry_landing"
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, 21.62, -352)
 script = ExtResource("trial_legacy_spawn")
 spawn_id = &"zone_1_wind.t2.court_return"
+
+[node name="ClosingGateMemory" parent="." node_paths=PackedStringArray("return_point", "world_environment", "hide_in_past") instance=ExtResource("memory_portal")]
+editor_description = "Ký ức \"Đêm đóng cổng\": có ấn gió của Gấu rồi bấm tương tác với linh hồn (ClosingGateGuide) thì mở, chỉ một lần. Bỏ qua được trong menu tạm dừng."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 21.62, -225)
+memory_scene = ExtResource("closing_gate")
+persistent_id = &"memory.closing_gate"
+required_flag = &"level_1.bear_wind_seal"
+return_point = NodePath("ReturnPoint")
+stage_origin = Vector3(600, 0, -220)
+opens_on_enter = false
+world_environment = NodePath("../WindEnvironment/Lighting/Environment")
+hide_in_past = [NodePath("../WindEnvironment"), NodePath("../CloudRuinsBackdrop"), NodePath("../AmbientWind")]
+warmup_sources = [ExtResource("shade_turn"), ExtResource("ink_shell")]
+
+[node name="ReturnPoint" type="Marker3D" parent="ClosingGateMemory"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.6, 0.05, 0.6)
+
+[node name="ClosingGateGuide" parent="." node_paths=PackedStringArray("portal") instance=ExtResource("spirit_guide")]
+editor_description = "Linh hồn người cầm đèn: hiện ra khi đã có ấn gió của Gấu, đứng cạnh lối đi phòng 27. Dời node này = dời chỗ chờ; đặt sát sàn."
+transform = Transform3D(0.5, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, 0.5, -11, 21.62, -225)
+portal = NodePath("../ClosingGateMemory")
+
+[node name="ClosingGateKeepsake" type="Node3D" parent="." node_paths=PackedStringArray("portal", "pickup")]
+editor_description = "Xem xong ký ức: chiếc đèn để lại trước cổng và Bùa Ưng Nhãn hiện ra ở đây."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 21.62, -226.6)
+script = ExtResource("keepsake")
+portal = NodePath("../ClosingGateMemory")
+pickup = NodePath("KeenEyeCharm")
+
+[node name="Lamp" parent="ClosingGateKeepsake" instance=ExtResource("boat_lamp")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -1.1, 0, 0)
+lit = true
+
+[node name="KeenEyeCharm" parent="ClosingGateKeepsake" instance=ExtResource("charm_pickup")]
+charm = ExtResource("keen_eye")
+starts_hidden = true
+persistent_id = &"level_1.t2.keen_eye_charm"
 
 [node name="CloudRuinsBackdrop" type="Node3D" unique_id=1313282080 parent="."]
 

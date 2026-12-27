@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/closing_gate/gate/wind_gate.gd" id="1_gate"]
+[ext_resource type="PackedScene" path="res://assets/models/shared/generated/wind_ruins/gridmap/wind_stone_gate/wind_stone_gate_slab.glb" id="2_slab"]
+[ext_resource type="Script" path="res://components/elements/wind/wind_reactive/wind_reactive_receiver.gd" id="3_receiver"]
+[ext_resource type="Shader" path="res://assets/shaders/environment/light/gate_glow.gdshader" id="4_glow"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/portals_shrines/gate_stone_open.ogg" id="5_creak"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/closing_gate/masonry/past_arch.tscn" id="6_arch"]
+
+[ext_resource type="Material" path="res://assets/materials/wind_glow.tres" id="7_runes"]
+
+[sub_resource type="ShaderMaterial" id="Glow"]
+shader = ExtResource("4_glow")
+
+[sub_resource type="QuadMesh" id="Curtain"]
+size = Vector2(6, 3.9)
+
+[sub_resource type="BoxShape3D" id="Doorway"]
+size = Vector3(6, 5, 0.6)
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(5.8, 3, 2.4)
+
+[node name="WindGate" type="Node3D" node_paths=PackedStringArray("left_leaf", "right_leaf", "receiver", "glow", "veil", "creak", "rune_meshes")]
+editor_description = "Cổng hai cánh khép dần, gió thổi theo -Z thì mở. Khung cổng rộng 5.9 m."
+script = ExtResource("1_gate")
+left_leaf = NodePath("LeftLeaf")
+right_leaf = NodePath("RightLeaf")
+receiver = NodePath("WindReceiver")
+glow = NodePath("Glow")
+veil = NodePath("Doorway/Veil")
+creak = NodePath("Creak")
+runes = ExtResource("7_runes")
+rune_meshes = [NodePath("LeftLeaf/Slab/WindGate_Slab"), NodePath("RightLeaf/Slab/WindGate_Slab")]
+
+[node name="LeftLeaf" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95, 0, -0.45)
+
+[node name="Slab" parent="LeftLeaf" instance=ExtResource("2_slab")]
+transform = Transform3D(0.813, 0, 0, 0, 0.98, 0, 0, 0, 0.55, 1.465, 0, 0)
+
+[node name="Brace1" type="Marker3D" parent="LeftLeaf"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.95, 0, 0.75)
+
+[node name="Brace2" type="Marker3D" parent="LeftLeaf"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.05, 0, 0.75)
+
+[node name="RightLeaf" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.95, 0, -0.45)
+
+[node name="Slab" parent="RightLeaf" instance=ExtResource("2_slab")]
+transform = Transform3D(0.813, 0, 0, 0, 0.98, 0, 0, 0, 0.55, -1.465, 0, 0)
+
+[node name="Brace1" type="Marker3D" parent="RightLeaf"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.95, 0, 0.75)
+
+[node name="Brace2" type="Marker3D" parent="RightLeaf"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.05, 0, 0.75)
+
+[node name="Doorway" type="StaticBody3D" parent="."]
+editor_description = "Màn sáng trong khung cổng: linh hồn qua được, cáo thì không. Khối chắn nằm đúng chỗ màn sáng nhìn thấy."
+collision_mask = 0
+
+[node name="Arch" parent="Doorway" instance=ExtResource("6_arch")]
+
+[node name="Veil" type="MeshInstance3D" parent="Doorway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0.05)
+material_override = SubResource("Glow")
+cast_shadow = 0
+mesh = SubResource("Curtain")
+
+[node name="Shape" type="CollisionShape3D" parent="Doorway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -0.2)
+shape = SubResource("Doorway")
+
+[node name="WindReceiver" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.2)
+collision_layer = 128
+collision_mask = 0
+script = ExtResource("3_receiver")
+
+[node name="Shape" type="CollisionShape3D" parent="WindReceiver"]
+shape = SubResource("Reach")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 1.6)
+light_color = Color(1, 0.68, 0.34, 1)
+light_energy = 4.0
+omni_range = 9.0
+
+[node name="Creak" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+stream = ExtResource("5_creak")
+volume_db = -9.0
+unit_size = 24.0
+pitch_scale = 1.25
+bus = &"SFX"
+
+[editable path="LeftLeaf/Slab"]
+[editable path="RightLeaf/Slab"]
