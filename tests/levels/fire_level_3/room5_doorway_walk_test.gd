@@ -15,14 +15,19 @@ func _ready() -> void:
 	if GameState.progress_committed.is_connected(SaveManager.save_game):
 		GameState.progress_committed.disconnect(SaveManager.save_game)
 	GameState.replace_progress(PlayerProgress.new())
+	# Lần đầu vào khu Lửa hiện màn nhận Kiếm Lửa (dừng game chờ bấm OK): nhận sẵn để test không đứng chờ
+	GameState.grant_weapon_permanent(load("res://resources/combat/weapons/fire_sword.tres") as WeaponData, true)
 	GameState.set_flag(&"level_3.bridge_guards")
-	var level: Node = LEVEL.instantiate()
-	(level as ZoneRoot).player_spawned.connect(func(p: Player) -> void: _player = p)
+	var level: ZoneRoot = LEVEL.instantiate() as ZoneRoot
+	level.player_spawned.connect(func(p: Player) -> void: _player = p)
 	add_child(level)
-	_run.call_deferred()
+	_run.call_deferred(level)
 
 
-func _run() -> void:
+func _run(level: ZoneRoot) -> void:
+	# ZoneRoot tắt xử lý cả khu tới khi sẵn sàng: chưa chờ thì player treo nguyên chỗ, đo sai
+	if not level.is_combat_ready():
+		await level.combat_ready
 	for _i: int in range(30):
 		await get_tree().physics_frame
 	# Vào ô trước rào (rào gỗ ở z 40,3): đi thẳng qua cửa phòng 5 (x 56) theo làn z 41,8
