@@ -17,7 +17,7 @@
 [ext_resource type="ArrayMesh" path="res://levels/zone_1_wind/memories/last_ferry/shade/shade_child.res" id="child"]
 [ext_resource type="Script" path="res://levels/zone_1_wind/memories/closing_gate/souls/gate_soul.gd" id="soul"]
 [ext_resource type="Script" path="res://levels/zone_1_wind/memories/closing_gate/souls/gate_wave.gd" id="wave"]
-[ext_resource type="Script" path="res://levels/zone_1_wind/memories/closing_gate/souls/lamp_bearer.gd" id="bearer"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/closing_gate/souls/teacher/teacher.tscn" id="bearer"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/fight/called_sickle.tscn" id="sickle"]
 [ext_resource type="PackedScene" path="res://objects/core/encounter/encounter.tscn" id="encounter"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/fight/turn/shade_turn.tscn" id="turn"]
@@ -29,7 +29,6 @@
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/wind_sanctuary/sanctuary_storm_wind.ogg" id="storm"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/portals_shrines/gate_stone_open.ogg" id="slam"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/soul_lamp_chime.wav" id="chime"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/gate_knock.wav" id="knock"]
 [ext_resource type="PackedScene" path="res://objects/combat/training_dummy/wooden_training_dummy.tscn" id="dummy"]
 
 [sub_resource type="Resource" id="FarewellData"]
@@ -76,7 +75,7 @@ size = Vector3(0.7, 4, 28)
 [sub_resource type="BoxShape3D" id="BridgeEnd"]
 size = Vector3(8, 6, 1)
 
-[node name="ClosingGate" type="Node3D" node_paths=PackedStringArray("gate", "threshold", "storm", "waves", "last_wave", "bearer", "halt", "doorstep", "lamp_rest", "beyond_door", "last_lamp", "shot", "wind", "wind_sound", "gate_sound", "chime", "music", "dawn", "far_lanterns", "near_lanterns", "entry")]
+[node name="ClosingGate" type="Node3D" node_paths=PackedStringArray("gate", "threshold", "storm", "waves", "last_wave", "bearer", "halt", "doorstep", "lamp_rest", "beyond_door", "last_lamp", "shot", "gaze", "wind", "wind_sound", "gate_sound", "chime", "music", "dawn", "far_lanterns", "near_lanterns", "entry")]
 editor_description = "Ký ức \"Đêm đóng cổng\": cổng cung điện khép dần, cáo dùng gió giữ khe cho mọi người chạy vào. Sân trong nằm phía -Z, cầu và bão phía +Z."
 script = ExtResource("stage")
 gate = NodePath("Gate")
@@ -91,6 +90,7 @@ lamp_rest = NodePath("Points/LampRest")
 beyond_door = NodePath("Points/BeyondDoor")
 last_lamp = NodePath("Court/LastLamp")
 shot = NodePath("FarewellShot")
+gaze = NodePath("Points/Gaze")
 wind = NodePath("StormWind")
 wind_sound = NodePath("Sounds/Storm")
 gate_sound = NodePath("Sounds/Slam")
@@ -615,28 +615,8 @@ stand_lamp = NodePath("../../Court/Lamp10")
 seat = NodePath("../../Points/SeatD2")
 route = [NodePath("../../Points/BridgeFoot")]
 
-[node name="Bearer" parent="Shades" node_paths=PackedStringArray("lamp", "lamp_light", "knock_sound") instance=ExtResource("shade")]
+[node name="Bearer" parent="Shades" instance=ExtResource("bearer")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.2, 0, 30)
-script = ExtResource("bearer")
-lamp = NodePath("Lamp")
-lamp_light = NodePath("Lamp/Light")
-knock_sound = NodePath("Knock")
-walk_speed = 2.6
-
-[node name="Lamp" parent="Shades/Bearer" instance=ExtResource("lamp")]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0.52, 0.62, 0.34)
-lit = true
-
-[node name="Light" parent="Shades/Bearer/Lamp" instance=ExtResource("light")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
-light_energy = 1.6
-omni_range = 7.0
-
-[node name="Knock" type="AudioStreamPlayer3D" parent="Shades/Bearer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.5)
-stream = ExtResource("knock")
-unit_size = 26.0
-bus = &"SFX"
 
 [node name="Waves" type="Node3D" parent="."]
 
@@ -722,6 +702,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 40)
 
 [node name="BridgeFoot" type="Marker3D" parent="Points"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9.5)
+
+[node name="Gaze" type="Marker3D" parent="Points"]
 
 [node name="Halt" type="Marker3D" parent="Points"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 10.8)
@@ -840,7 +822,7 @@ bus = &"Music"
 
 [node name="FarewellShot" parent="." node_paths=PackedStringArray("focus_target") instance=ExtResource("cutscene")]
 data = SubResource("FarewellData")
-focus_target = NodePath("../Shades/Bearer")
+focus_target = NodePath("../Points/Gaze")
 manual_only = true
 
 [node name="EnergyClock" type="Timer" parent="."]
