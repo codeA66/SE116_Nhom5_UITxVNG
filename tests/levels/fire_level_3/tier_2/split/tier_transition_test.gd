@@ -33,6 +33,8 @@ func _start() -> void:
 	get_tree().root.add_child(stand_in)
 	get_tree().current_scene = stand_in
 	GameState.replace_progress(PlayerProgress.new())
+	# Lần đầu vào khu Lửa hiện màn nhận Kiếm Lửa (dừng game chờ bấm OK): nhận sẵn để test không đứng chờ
+	GameState.grant_weapon_permanent(load("res://resources/combat/weapons/fire_sword.tres") as WeaponData, true)
 	GameState.set_flag(BOSS_FLAG)
 	GameState.set_flag(PORTAL_FLAG)
 	await _run()
