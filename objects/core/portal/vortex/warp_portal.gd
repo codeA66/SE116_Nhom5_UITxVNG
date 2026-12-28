@@ -22,6 +22,8 @@ const ENTER_SFX: AudioStream = preload("res://assets/audio/sfx/system/world/port
 @export var visual: Node3D
 
 var is_open: bool = false
+## Đã đóng hẳn (cổng sập): đủ cờ cũng không mở lại
+var is_shut: bool = false
 var _sfx: AudioStreamPlayer3D
 
 @onready var _trigger: Area3D = $Trigger
@@ -47,6 +49,15 @@ func _ready() -> void:
 
 func is_active() -> bool:
 	return is_open
+
+
+## Đóng hẳn cổng này. Không tự lưu: ai làm sập thì nhớ gọi lại lúc nạp khu
+func shut_down(instant: bool = false) -> void:
+	is_shut = true
+	is_open = false
+	if GameState.progress_changed.is_connected(_on_progress_changed):
+		GameState.progress_changed.disconnect(_on_progress_changed)
+	_set_visual(false, instant)
 
 
 func get_arrival() -> Marker3D:

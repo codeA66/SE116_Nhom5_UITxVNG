@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SoulLook" format=3]
+
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/cast/looks/soul_look.gd" id="1_script"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_2_fire/story/cast/looks/meshes/wisp.res" id="2_body"]
+
+[resource]
+script = ExtResource("1_script")
+body = ExtResource("2_body")
+body_scale = 1.05
+heart = Vector3(0, 0.5, 0.55)
+grip = Vector3(0.5, 0.42, 0.62)
