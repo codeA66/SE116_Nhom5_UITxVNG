@@ -13,10 +13,44 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/soul_lamp_chime.wav" id="chime"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/boat/boat_lamp.tscn" id="lamp"]
 [ext_resource type="PackedScene" path="res://objects/core/pickups/charm/charm_pickup.tscn" id="charm_pickup"]
-[ext_resource type="Resource" path="res://resources/player/items/charms/combat/threefold_slash_charm.tres" id="song_tram"]
+[ext_resource type="Resource" path="res://resources/player/items/charms/special/ancient_god_charm.tres" id="ancient_god"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/latecomers/trades/soul_trade.gd" id="trade"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/latecomers/trades/picker/picker.tscn" id="picker"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/latecomers/trades/porter/porter.tscn" id="porter_trade"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/latecomers/trades/child/child.tscn" id="child_trade"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/latecomers/trades/waterer/waterer.tscn" id="waterer"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/latecomers/trades/drummer/drummer.tscn" id="drummer"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/latecomers/gifts/work_spot.gd" id="spot"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/latecomers/gifts/hall_gift.gd" id="gift"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/latecomers/gifts/flower_pot.tscn" id="pot"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/latecomers/gifts/pinwheel.tscn" id="pinwheel"]
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/latecomers/stages/soul_lights.gd" id="lights"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/latecomers/stages/hint/blow_hint.tscn" id="hint"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_folk/carried/fruit_basket.glb" id="basket"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_folk/carried/hand_drum.glb" id="drum"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_folk/carried/straw_hat.glb" id="hat"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_folk/placed/load_down.glb" id="load_down"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/latecomers/stages/king/king_visit.tscn" id="visit"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/latecomers/stages/king/king_room_traces.tscn" id="traces"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/latecomers/stages/king/little_king/little_king.tscn" id="little_king"]
 
 [sub_resource type="BoxShape3D" id="HallShape"]
 size = Vector3(31, 6, 15)
+
+[sub_resource type="CylinderShape3D" id="BasketBody"]
+radius = 0.58
+height = 0.9
+
+[sub_resource type="BoxShape3D" id="LoadBody"]
+size = Vector3(1.6, 0.8, 0.75)
+
+[sub_resource type="CylinderShape3D" id="PotBody"]
+radius = 0.42
+height = 0.9
+
+[sub_resource type="CylinderShape3D" id="DrumBody"]
+radius = 0.6
+height = 0.9
 
 [node name="Latecomers" type="Node3D"]
 editor_description = "Tầng 3: thắng thử thách thì giải thoát một người; họ giúp cáo đánh Khỉ Vương rồi về nhà qua cổng gió. Đặt gốc trùng gốc phòng tầng 3."
@@ -25,22 +59,45 @@ script = ExtResource("root")
 [node name="Souls" type="Node3D" parent="."]
 
 [node name="Soul1" parent="Souls" instance=ExtResource("soul")]
+editor_description = "Người hái trái"
+
+[node name="Trade" parent="Souls/Soul1" instance=ExtResource("picker")]
 
 [node name="Soul2" parent="Souls" instance=ExtResource("soul")]
+editor_description = "Người gánh hàng"
 mesh = ExtResource("porter")
+
+[node name="Trade" parent="Souls/Soul2" instance=ExtResource("porter_trade")]
 
 [node name="Soul3" parent="Souls" instance=ExtResource("soul")]
+editor_description = "Đứa trẻ"
 mesh = ExtResource("child")
 
+[node name="Trade" parent="Souls/Soul3" instance=ExtResource("child_trade")]
+
 [node name="Soul4" parent="Souls" instance=ExtResource("soul")]
+editor_description = "Người tưới cây"
+
+[node name="Trade" parent="Souls/Soul4" instance=ExtResource("waterer")]
 
 [node name="Soul5" parent="Souls" instance=ExtResource("soul")]
+editor_description = "Người đánh trống"
 mesh = ExtResource("porter")
 
+[node name="Trade" parent="Souls/Soul5" instance=ExtResource("drummer")]
+
 [node name="Bearer" parent="Souls" instance=ExtResource("soul")]
+editor_description = "Người làm vườn, chủ cũ của bầy khỉ: nón lá và ngọn đèn to"
 
 [node name="Lamp" parent="Souls/Bearer" index="1"]
 transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 0.52, 0.62, 0.34)
+
+[node name="Trade" type="Node3D" parent="Souls/Bearer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, -0.02)
+script = ExtResource("trade")
+
+[node name="Hat" parent="Souls/Bearer/Trade" instance=ExtResource("hat")]
+transform = Transform3D(0.85, 0, 0, 0, 0.833, 0.169, 0, -0.169, 0.833, 0, 0, 0)
 
 [node name="Chime" type="Node" parent="."]
 script = ExtResource("chime_script")
@@ -91,20 +148,35 @@ chime = NodePath("../Chime")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("HallShape")
 
-[node name="Stand1" type="Marker3D" parent="Hall"]
+[node name="Stand1" type="Marker3D" parent="Hall" node_paths=PackedStringArray("gift", "stops")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, -0.4)
+script = ExtResource("spot")
+gift = NodePath("../Gifts/Baskets")
+stops = [NodePath("../Gifts/Baskets/Big"), NodePath("../Pedestal1")]
 
-[node name="Stand2" type="Marker3D" parent="Hall"]
+[node name="Stand2" type="Marker3D" parent="Hall" node_paths=PackedStringArray("gift", "stops")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0, -0.4)
+script = ExtResource("spot")
+gift = NodePath("../Gifts/Load")
+stops = [NodePath("../Entrance"), NodePath("../Gate")]
 
-[node name="Stand3" type="Marker3D" parent="Hall"]
+[node name="Stand3" type="Marker3D" parent="Hall" node_paths=PackedStringArray("gift", "stops")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, -0.4)
+script = ExtResource("spot")
+gift = NodePath("../Gifts/Pinwheels")
+stops = [NodePath("../Route1"), NodePath("../Route2"), NodePath("../Route3"), NodePath("../Route4")]
 
-[node name="Stand4" type="Marker3D" parent="Hall"]
+[node name="Stand4" type="Marker3D" parent="Hall" node_paths=PackedStringArray("gift", "stops")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0, -0.4)
+script = ExtResource("spot")
+gift = NodePath("../Gifts/Flowers")
+stops = [NodePath("../Gifts/Flowers/Pot1"), NodePath("../Gifts/Flowers/Pot2"), NodePath("../Gifts/Flowers/Pot3")]
 
-[node name="Stand5" type="Marker3D" parent="Hall"]
+[node name="Stand5" type="Marker3D" parent="Hall" node_paths=PackedStringArray("gift", "stops")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7, 0, -0.4)
+script = ExtResource("spot")
+gift = NodePath("../Gifts/Drum")
+stops = [NodePath("../Gifts/Drum/Model")]
 
 [node name="Entrance" type="Marker3D" parent="Hall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
@@ -119,7 +191,124 @@ light_color = Color(1, 0.74, 0.38, 1)
 light_energy = 0.0
 omni_range = 18.0
 
-[node name="Wind" type="Node3D" parent="." node_paths=PackedStringArray("souls", "bursts", "chime", "warmth", "clock")]
+[node name="Pedestal1" type="Marker3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 1)
+
+[node name="Route1" type="Marker3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, -1.7)
+
+[node name="Route2" type="Marker3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 0, -2.2)
+
+[node name="Route3" type="Marker3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, -2.6)
+
+[node name="Route4" type="Marker3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, -1.6)
+
+[node name="Gifts" type="Node3D" parent="Hall"]
+editor_description = "Đồ mỗi người mang về cho sảnh, ẩn cho tới khi người đó tới"
+
+[node name="Baskets" type="Node3D" parent="Hall/Gifts" node_paths=PackedStringArray("solids")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.1, 0, 0.5)
+script = ExtResource("gift")
+solids = [NodePath("Body/Big"), NodePath("Body/Small")]
+
+[node name="Big" parent="Hall/Gifts/Baskets" instance=ExtResource("basket")]
+transform = Transform3D(1.75, 0, 0.7399, 0, 1.9, 0, -0.7399, 0, 1.75, 0, 0, 0)
+
+[node name="Small" parent="Hall/Gifts/Baskets" instance=ExtResource("basket")]
+transform = Transform3D(1.2725, 0, -0.6952, 0, 1.45, 0, 0.6952, 0, 1.2725, 0.25, 0, -1.35)
+
+[node name="Body" type="StaticBody3D" parent="Hall/Gifts/Baskets"]
+collision_mask = 0
+
+[node name="Big" type="CollisionShape3D" parent="Hall/Gifts/Baskets/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("BasketBody")
+
+[node name="Small" type="CollisionShape3D" parent="Hall/Gifts/Baskets/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.45, -1.35)
+shape = SubResource("BasketBody")
+
+[node name="Load" type="Node3D" parent="Hall/Gifts" node_paths=PackedStringArray("solids")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.3, 0, -0.5)
+script = ExtResource("gift")
+solids = [NodePath("Body/Sacks")]
+
+[node name="Model" parent="Hall/Gifts/Load" instance=ExtResource("load_down")]
+transform = Transform3D(1.2111, 0, 0.3093, 0, 1.25, 0, -0.3093, 0, 1.2111, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="Hall/Gifts/Load"]
+collision_mask = 0
+
+[node name="Sacks" type="CollisionShape3D" parent="Hall/Gifts/Load/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("LoadBody")
+
+[node name="Pinwheels" type="Node3D" parent="Hall/Gifts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -1.9)
+script = ExtResource("gift")
+
+[node name="Wheel1" parent="Hall/Gifts/Pinwheels" instance=ExtResource("pinwheel")]
+transform = Transform3D(1.8905, 0, 0.1897, 0, 1.9, 0, -0.1897, 0, 1.8905, 0, 0, 0)
+
+[node name="Wheel2" parent="Hall/Gifts/Pinwheels" instance=ExtResource("pinwheel")]
+transform = Transform3D(1.4701, 0, -0.298, 0, 1.5, 0, 0.298, 0, 1.4701, -0.75, 0, 0.25)
+
+[node name="Wheel3" parent="Hall/Gifts/Pinwheels" instance=ExtResource("pinwheel")]
+transform = Transform3D(1.2897, 0, 0.399, 0, 1.35, 0, -0.399, 0, 1.2897, 0.6, 0, 0.45)
+
+[node name="Flowers" type="Node3D" parent="Hall/Gifts" node_paths=PackedStringArray("solids")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -1.9)
+script = ExtResource("gift")
+solids = [NodePath("Body/Pot1"), NodePath("Body/Pot2"), NodePath("Body/Pot3")]
+
+[node name="Pot1" parent="Hall/Gifts/Flowers" instance=ExtResource("pot")]
+transform = Transform3D(0.4529, 0, -1.165, 0, 1.25, 0, 1.165, 0, 0.4529, -1.2, 0, 0)
+
+[node name="Pot2" parent="Hall/Gifts/Flowers" instance=ExtResource("pot")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0, 0)
+
+[node name="Pot3" parent="Hall/Gifts/Flowers" instance=ExtResource("pot")]
+transform = Transform3D(0.4529, 0, 1.165, 0, 1.25, 0, -1.165, 0, 0.4529, 1.2, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="Hall/Gifts/Flowers"]
+collision_mask = 0
+
+[node name="Pot1" type="CollisionShape3D" parent="Hall/Gifts/Flowers/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.45, 0)
+shape = SubResource("PotBody")
+
+[node name="Pot2" type="CollisionShape3D" parent="Hall/Gifts/Flowers/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("PotBody")
+
+[node name="Pot3" type="CollisionShape3D" parent="Hall/Gifts/Flowers/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.45, 0)
+shape = SubResource("PotBody")
+
+[node name="Drum" type="Node3D" parent="Hall/Gifts" node_paths=PackedStringArray("solids")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.45, 0, 0.5)
+script = ExtResource("gift")
+solids = [NodePath("Body/Barrel")]
+
+[node name="Model" parent="Hall/Gifts/Drum" instance=ExtResource("drum")]
+transform = Transform3D(1.9, 0, 0, 0, 1.9, 0, 0, 0, 1.9, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="Hall/Gifts/Drum"]
+collision_mask = 0
+
+[node name="Barrel" type="CollisionShape3D" parent="Hall/Gifts/Drum/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("DrumBody")
+
+[node name="KingVisit" parent="." instance=ExtResource("visit")]
+
+[node name="KingRoomTraces" parent="." instance=ExtResource("traces")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.1, 0, -55.7)
+
+[node name="Wind" type="Node3D" parent="." node_paths=PackedStringArray("souls", "bursts", "chime", "warmth", "clock", "lights", "hint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -32)
 script = ExtResource("wind")
 souls = [NodePath("../Souls/Soul1"), NodePath("../Souls/Soul2"), NodePath("../Souls/Soul3"), NodePath("../Souls/Soul4"), NodePath("../Souls/Soul5"), NodePath("../Souls/Bearer")]
@@ -127,6 +316,8 @@ bursts = [NodePath("Gust1"), NodePath("Gust2"), NodePath("Gust3"), NodePath("Gus
 chime = NodePath("../Chime")
 warmth = NodePath("Warmth")
 clock = NodePath("Clock")
+lights = NodePath("Lights")
+hint = NodePath("Hint")
 
 [node name="Clock" type="Timer" parent="Wind"]
 one_shot = true
@@ -162,14 +353,40 @@ seed_value = 7
 style = ExtResource("gust")
 seed_value = 8
 
-[node name="Farewell" type="Node3D" parent="." node_paths=PackedStringArray("souls", "posts", "chime", "pickup", "left_lamp")]
+[node name="Lights" type="Node3D" parent="Wind" node_paths=PackedStringArray("lamps")]
+physics_interpolation_mode = 2
+script = ExtResource("lights")
+lamps = [NodePath("Lamp1"), NodePath("Lamp2"), NodePath("Lamp3"), NodePath("Lamp4"), NodePath("Lamp5"), NodePath("Lamp6")]
+
+[node name="Lamp1" parent="Wind/Lights" instance=ExtResource("lamp")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 1.5, 1.5, 0)
+
+[node name="Lamp2" parent="Wind/Lights" instance=ExtResource("lamp")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.75, 1.5, 1.299)
+
+[node name="Lamp3" parent="Wind/Lights" instance=ExtResource("lamp")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -0.75, 1.5, 1.299)
+
+[node name="Lamp4" parent="Wind/Lights" instance=ExtResource("lamp")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -1.5, 1.5, 0)
+
+[node name="Lamp5" parent="Wind/Lights" instance=ExtResource("lamp")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -0.75, 1.5, -1.299)
+
+[node name="Lamp6" parent="Wind/Lights" instance=ExtResource("lamp")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.75, 1.5, -1.299)
+
+[node name="Hint" parent="Wind" instance=ExtResource("hint")]
+
+[node name="Farewell" type="Node3D" parent="." node_paths=PackedStringArray("souls", "posts", "chime", "pickup", "left_lamp", "little_king")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -32)
 script = ExtResource("farewell")
 souls = [NodePath("../Souls/Soul1"), NodePath("../Souls/Soul2"), NodePath("../Souls/Soul3"), NodePath("../Souls/Soul4"), NodePath("../Souls/Soul5"), NodePath("../Souls/Bearer")]
 posts = [NodePath("Post1"), NodePath("Post2"), NodePath("Post3"), NodePath("Post4"), NodePath("Post5"), NodePath("Post6")]
 chime = NodePath("../Chime")
-pickup = NodePath("ThreefoldSlashCharm")
+pickup = NodePath("RewardCharm")
 left_lamp = NodePath("LeftLamp")
+little_king = NodePath("LittleKing")
 
 [node name="Post1" type="Marker3D" parent="Farewell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 1.2)
@@ -193,10 +410,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 6.8)
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 3.4, 0, 7.2)
 visible = false
 
-[node name="ThreefoldSlashCharm" parent="Farewell" instance=ExtResource("charm_pickup")]
+[node name="RewardCharm" parent="Farewell" instance=ExtResource("charm_pickup")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, 6.8)
-charm = ExtResource("song_tram")
+charm = ExtResource("ancient_god")
 starts_hidden = true
-persistent_id = &"level_1.t3.threefold_slash_charm"
+persistent_id = &"level_1.t3.ancient_god_charm"
+
+[node name="LittleKing" parent="Farewell" instance=ExtResource("little_king")]
+visible = false
 
 [editable path="Souls/Bearer"]

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://levels/_base/memory/portal/memory_portal.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://levels/_base/memory/memory_ink.tscn" id="2_ink"]
-[ext_resource type="PackedScene" path="res://levels/_base/memory/portal/skip_hint/memory_skip_hint.tscn" id="3_hint"]
+[ext_resource type="PackedScene" path="res://levels/_base/memory/portal/skip_button/memory_skip_button.tscn" id="3_skip"]
 
 [sub_resource type="BoxShape3D" id="Trigger"]
 resource_local_to_scene = true
@@ -20,4 +20,4 @@ shape = SubResource("Trigger")
 
 [node name="Ink" parent="." instance=ExtResource("2_ink")]
 
-[node name="SkipHint" parent="." instance=ExtResource("3_hint")]
+[node name="SkipButton" parent="." instance=ExtResource("3_skip")]

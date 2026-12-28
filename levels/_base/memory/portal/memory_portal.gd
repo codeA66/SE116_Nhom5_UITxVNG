@@ -3,8 +3,8 @@ extends Area3D
 ## Cổng vào một ký ức: player bước vào vùng này thì mực nuốt cảnh hiện tại, cảnh xưa được dựng ở chỗ xa (stage_origin)
 ## trong cùng khu, chơi xong hoặc bỏ qua thì về return_point. Mỗi ký ức chỉ tự mở một lần (persistent_id).
 ## Muốn người chơi tự quyết lúc vào: tắt opens_on_enter rồi gọi open() từ thứ mời họ (vật, linh hồn bấm tương tác được).
-## Không đổi khu, không phần thưởng: máu, năng lượng trả về như lúc vào. Chết trong ký ức thì dựng lại cảnh từ đầu,
-## và nhắc rằng có thể bỏ qua (SkipHint).
+## Không đổi khu, không phần thưởng: máu, năng lượng trả về như lúc vào. Chết trong ký ức thì dựng lại cảnh từ đầu.
+## Ở trong ký ức luôn có nút giữ để bỏ qua (SkipButton).
 ## Thêm ký ức = đặt thêm một cổng với memory_scene khác, không sửa file này.
 
 signal entered
@@ -12,8 +12,6 @@ signal left
 
 enum Phase { WAITING, CROSSING, INSIDE, DONE }
 
-## Menu tạm dừng tìm thứ đang bỏ qua được trong group này (can_skip, skip, get_skip_label)
-const SKIP_GROUP: StringName = &"pause_skip_source"
 const MIN_TRIGGER_SIZE: float = 0.5
 
 @export var memory_scene: PackedScene
@@ -28,7 +26,7 @@ const MIN_TRIGGER_SIZE: float = 0.5
 ## Bước vào vùng là mở. Tắt = vùng không dùng tới, chỉ mở khi có thứ gọi open()
 @export var opens_on_enter: bool = true
 @export var trigger_size: Vector3 = Vector3(10.0, 4.0, 2.0)
-@export var skip_label: String = "Bỏ qua ký ức"
+@export var skip_label: String = "Giữ để bỏ qua"
 ## Vào ký ức với đầy máu (ra thì vẫn trả lại máu cũ): vừa đánh xong một trận mà vào đánh tiếp thì không bị oan
 @export var heal_on_enter: bool = true
 ## Màu mép mực lúc rách ra: ấm khi về ngày xưa, lạnh khi trở lại hiện tại
@@ -56,7 +54,7 @@ var _energy_before: int = 0
 
 @onready var ink: MemoryInk = $Ink
 @onready var _shape: CollisionShape3D = $Shape
-@onready var _skip_hint: MemorySkipHint = $SkipHint
+@onready var _skip_button: MemorySkipButton = $SkipButton
 
 
 func _ready() -> void:
@@ -68,7 +66,8 @@ func _ready() -> void:
 		set_deferred(&"monitoring", false)
 	(_shape.shape as BoxShape3D).size = trigger_size.max(Vector3.ONE * MIN_TRIGGER_SIZE)
 	_shape.position.y = trigger_size.y * 0.5
-	add_to_group(SKIP_GROUP)
+	_skip_button.held.connect(skip)
+	_skip_button.press_changed.connect(_on_skip_pressed)
 	# Cảnh xưa chưa nằm trong cây nên ShaderWarmup không tự thấy
 	add_to_group(ShaderWarmup.SOURCE_GROUP)
 	body_entered.connect(_on_body_entered)
@@ -110,10 +109,6 @@ func is_inside_memory() -> bool:
 
 func get_stage() -> MemoryStage:
 	return _stage
-
-
-func get_skip_label() -> String:
-	return skip_label
 
 
 func can_skip() -> bool:
@@ -171,6 +166,8 @@ func _enter(source: Node3D = null) -> void:
 	entered.emit()
 	if _stage_finished:
 		skip()
+	else:
+		_skip_button.offer(skip_label)
 
 
 func _leave() -> void:
@@ -178,14 +175,13 @@ func _leave() -> void:
 	GameState.set_flag_permanent(persistent_id)
 	await _cross(_show_present, present_edge, _player)
 	_phase = Phase.DONE
-	remove_from_group(SKIP_GROUP)
 	left.emit()
 
 
 ## Khoá điều khiển tới khi màn kín mực, trả lại ngay khi cảnh mới bắt đầu lộ ra. Mực loang từ focus
 func _cross(swap: Callable, edge: Color, focus: Node3D) -> void:
 	_phase = Phase.CROSSING
-	_skip_hint.withdraw()
+	_skip_button.withdraw()
 	_player.set_controls_enabled(false)
 	_player.set_damage_protection(self, true)
 	await ink.play(focus, edge, swap)
@@ -229,7 +225,6 @@ func _restart(player: Player) -> void:
 	_drop_stage()
 	_build_stage()
 	player.revive_locally(_stage.entry.global_position, _facing_of(_stage.entry))
-	_skip_hint.offer(skip_label)
 	_stage.begin(player)
 
 
@@ -249,6 +244,12 @@ func _drop_stage() -> void:
 	remove_child(_stage)
 	_stage.queue_free()
 	_stage = null
+
+
+## Chuột trái cũng là nút đánh: đang giữ nút bỏ qua thì cáo không chém
+func _on_skip_pressed(pressed: bool) -> void:
+	if is_instance_valid(_player):
+		_player.set_attack_blocked_by_ui(pressed)
 
 
 func _on_stage_finished() -> void:

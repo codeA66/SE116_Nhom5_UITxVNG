@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/latecomers/trades/waterer/waterer.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_folk/carried/watering_can.glb" id="2_can"]
+
+[sub_resource type="StandardMaterial3D" id="Water"]
+shading_mode = 0
+albedo_color = Color(0.62, 0.88, 0.95, 1)
+
+[sub_resource type="SphereMesh" id="Drop"]
+material = SubResource("Water")
+radius = 0.035
+height = 0.1
+radial_segments = 5
+rings = 2
+
+[node name="Waterer" type="Node3D" node_paths=PackedStringArray("can", "drops")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.5, 0.4)
+script = ExtResource("1_script")
+can = NodePath("Can")
+drops = NodePath("Can/Drops")
+
+[node name="Can" parent="." instance=ExtResource("2_can")]
+
+[node name="Drops" type="CPUParticles3D" parent="Can"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0.52)
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 0.45
+mesh = SubResource("Drop")
+emission_shape = 1
+emission_sphere_radius = 0.06
+direction = Vector3(0, -0.3, 1)
+spread = 12.0
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 0.7
+initial_velocity_max = 1.1

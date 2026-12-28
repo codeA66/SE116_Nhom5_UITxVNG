@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_folk/king/waiting_marks.glb" id="marks"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_folk/king/fruit_hoard.glb" id="hoard"]
+
+[sub_resource type="BoxShape3D" id="HoardBody"]
+size = Vector3(2.6, 0.9, 1.7)
+
+[node name="KingRoomTraces" type="Node3D"]
+editor_description = "Khỉ Vương đợi người làm vườn: vạch đếm ngày trên tường và đống trái cây để dành."
+
+[node name="WaitingMarks" parent="." instance=ExtResource("marks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+
+[node name="FruitHoard" parent="." instance=ExtResource("hoard")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0, 0, 1.7)
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Hoard" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 1.7)
+shape = SubResource("HoardBody")

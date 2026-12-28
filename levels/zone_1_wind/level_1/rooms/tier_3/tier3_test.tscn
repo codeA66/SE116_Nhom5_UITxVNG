@@ -73,6 +73,7 @@
 [ext_resource type="Material" path="res://assets/materials/map_wind/monkey_wood/seal_button.tres" id="seal_button"]
 [ext_resource type="Shader" uid="uid://d23ta7vn2odut" path="res://assets/vfx/wind/garden/seal_halo.gdshader" id="seal_halo_shader"]
 [ext_resource type="Material" uid="uid://craropgsslt50" path="res://assets/materials/map_wind/monkey_wood/monkey_wood.tres" id="wood_obstacles"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_folk/placed/gardener_board.glb" id="gardener_board"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_e3h3a"]
 resource_name = "wall_garden_4m_Old_Palace_Wall"
@@ -8754,11 +8755,15 @@ shape = SubResource("CylinderShape3D_gvr2g")
 
 [node name="TotemGuide" type="Node3D" parent="Rooms/EntryGarden/Decoration/TerritoryTotem3" unique_id=286058692]
 script = ExtResource("7_j4dkc")
-instructions = "Bạn đã thu thập được 1 trái chuối thần từ việc tiêu diệt hết khỉ trong phòng khởi đầu này.
+instructions = "Hái đủ năm trái, đặt lên năm bục, cổng trong sẽ mở.
 
-Hãy đặt trái chuối đó lên bàn tế ở phòng trước mặt, rồi thu thập đủ 4 trái chuối thần còn lại từ 4 phòng xung quanh để gặp Vua Khỉ."
-title = "TRÁI CHUỐI THẦN ĐẦU TIÊN"
+Đừng la bọn khỉ. Chúng giữ vườn giúp ta."
+title = "LỜI NGƯỜI LÀM VƯỜN"
+prompt_text = "Đọc lời nhắn"
 initially_enabled = false
+
+[node name="GardenerBoard" parent="Rooms/EntryGarden/Decoration/TerritoryTotem3" instance=ExtResource("gardener_board")]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 0, 1.0, 0.27)
 
 [node name="golden_crown" parent="Rooms/EntryGarden/Decoration" unique_id=1714022031 instance=ExtResource("22_5aeon")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.7064905, 0, -11.162401)

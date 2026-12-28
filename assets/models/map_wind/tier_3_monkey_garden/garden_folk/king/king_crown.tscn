@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_folk/king/jade_ring.glb" id="ring"]
+
+[node name="KingCrown" type="BoneAttachment3D"]
+editor_description = "Vòng ngọc của người làm vườn, Khỉ Vương đội như vương miện. Đặt làm anh em của Rig trong Model/Visual."
+bone_name = "CATRigHub005"
+use_external_skeleton = true
+external_skeleton = NodePath("../Rig/Chieftain | comparison offset/Chieftain_Gorilla_Rig/Skeleton3D")
+
+[node name="Ring" parent="." instance=ExtResource("ring")]
+transform = Transform3D(0.00196, -0.01438, 0.06994, 0.00963, -0.06927, -0.01451, 0.07075, 0.00983, 0.00004, -0.01606, -0.03792, -0.00178)

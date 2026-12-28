@@ -82,12 +82,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -21.72, 279.5)
 script = ExtResource("remote_room_view")
 room_path = "res://levels/zone_1_wind/level_1/rooms/tier_2/t2_room_26_treasure.scn"
 
-[node name="Latecomers" parent="." node_paths=PackedStringArray("offerings", "ritual", "king", "final_portal") instance=ExtResource("latecomers")]
+[node name="Latecomers" parent="." node_paths=PackedStringArray("offerings", "ritual", "king", "final_portal", "sun", "world_environment", "hall_lamps") instance=ExtResource("latecomers")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -444)
 offerings = [NodePath("../Rooms/Tier3/Bananas/Banana_1"), NodePath("../Rooms/Tier3/Bananas/Banana_2"), NodePath("../Rooms/Tier3/Bananas/Banana_3"), NodePath("../Rooms/Tier3/Bananas/Banana_4"), NodePath("../Rooms/Tier3/Bananas/Banana_5")]
 ritual = NodePath("../Rooms/Tier3/OfferingPuzzle/OfferingRitual")
 king = NodePath("../Rooms/Tier3/Rooms/BossRoom/KingEncounter")
 final_portal = NodePath("../WindSoulSequence")
+sun = NodePath("../WindEnvironment/Lighting/MoonLight")
+world_environment = NodePath("../WindEnvironment/Lighting/Environment")
+hall_lamps = NodePath("../Rooms/Tier3/Rooms/OfferingHall/CornerLighting")
 
 [node name="Tier3Bridge" parent="." unique_id=1995548834 instance=ExtResource("tier3_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.62, -375.645)

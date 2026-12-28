@@ -5,6 +5,8 @@ signal reading_closed
 const MARKER: Texture2D = preload("res://assets/ui/map_wind/tier3/guide_marker.svg")
 @export_multiline var instructions: String
 @export var title: String = "LỜI NHẮN TỪ VƯỜN KHỈ"
+## Chữ hiện cạnh phím tương tác lúc cáo đứng gần
+@export var prompt_text: String = "Đọc hướng dẫn"
 @export var custom_guide_scene: PackedScene
 @export var initially_enabled: bool = true
 @export var arrow_height: float = 5.3
@@ -25,7 +27,7 @@ func _ready() -> void:
 	add_child(_arrow); _arrow.position.y = arrow_height
 	interaction = InteractableComponent.new(); interaction.name = "InteractableComponent"
 	interaction.collision_layer = 32; interaction.collision_mask = 0
-	interaction.prompt_text = "Đọc hướng dẫn"; interaction.prompt_offset = Vector3.UP * 2
+	interaction.prompt_text = prompt_text; interaction.prompt_offset = Vector3.UP * 2
 	interaction.interaction_priority = 10
 	var collision: CollisionShape3D = CollisionShape3D.new(); var sphere: SphereShape3D = SphereShape3D.new()
 	sphere.radius = 1.5; collision.shape = sphere; collision.position.y = 1

@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="DevRoute" format=3]
+
+[ext_resource type="Script" path="res://dev/cheats/teleport/dev_route.gd" id="route"]
+[ext_resource type="Script" path="res://dev/cheats/teleport/dev_route_step.gd" id="step"]
+[ext_resource type="Script" path="res://entities/_base/data/weapon_data.gd" id="weapon_data"]
+[ext_resource type="Resource" path="res://resources/combat/weapons/sword.tres" id="sword"]
+[ext_resource type="Resource" path="res://resources/combat/weapons/bow.tres" id="bow"]
+[ext_resource type="Script" path="res://resources/player/items/_base/charm_data.gd" id="charm_data"]
+[ext_resource type="Resource" path="res://resources/player/items/charms/heart_charm.tres" id="heart_charm"]
+[ext_resource type="Script" path="res://resources/player/currency/upgrades/_base/upgrade_data.gd" id="upgrade_data"]
+[ext_resource type="Resource" path="res://resources/player/currency/upgrades/max_health.tres" id="max_health"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="ability_data"]
+[ext_resource type="Resource" path="res://abilities/wind_blast/wind_blast.tres" id="wind_blast"]
+
+[sub_resource type="Resource" id="Step00"]
+script = ExtResource("step")
+title = "Hướng dẫn · Bắt đầu"
+zone_path = "res://levels/tutorial/tutorial.tscn"
+spawn_id = &"start"
+is_checkpoint = false
+flags = Array[StringName]([&"intro.story_seen"])
+
+[sub_resource type="Resource" id="Step01"]
+script = ExtResource("step")
+title = "Sảnh · Mới xong hướng dẫn"
+zone_path = "res://levels/temple_center/hub/hub.tscn"
+spawn_id = &"start"
+flags = Array[StringName]([&"tutorial.started", &"tutorial.done", &"tutorial.spirit_met", &"level_1.sword", &"level_1.bow"])
+weapons = Array[ExtResource("weapon_data")]([ExtResource("sword"), ExtResource("bow")])
+charms = Array[ExtResource("charm_data")]([ExtResource("heart_charm")])
+upgrades = Dictionary[ExtResource("upgrade_data"), int]({
+ExtResource("max_health"): 1
+})
+tutorials = Array[StringName]([&"movement", &"health", &"energy", &"dodge", &"checkpoint", &"soul_jade", &"jade_spirit", &"charm", &"sword", &"bow"])
+
+[sub_resource type="Resource" id="Step02"]
+script = ExtResource("step")
+title = "Gió tầng 1 · Bến tàu (điểm vào)"
+zone_path = "res://levels/zone_1_wind/level_1/tiers/tier_1.tscn"
+spawn_id = &"start"
+is_checkpoint = false
+flags = Array[StringName]([&"hub.intro_seen", &"hub.awaken.wind"])
+
+[sub_resource type="Resource" id="Step03"]
+script = ExtResource("step")
+title = "Gió tầng 1 · Sảnh đón"
+zone_path = "res://levels/zone_1_wind/level_1/tiers/tier_1.tscn"
+spawn_id = &"level_1_foyer"
+flags = Array[StringName]([&"area.wind.tier_1.seen"])
+
+[sub_resource type="Resource" id="Step04"]
+script = ExtResource("step")
+title = "Gió tầng 1 · Trước trận Tê Giác"
+zone_path = "res://levels/zone_1_wind/level_1/tiers/tier_1.tscn"
+spawn_id = &"zone_1_wind.t1.rhino_keeper"
+flags = Array[StringName]([&"level_1.enc_corridor_fight", &"zone_1_wind.t1.rhino_portal"])
+
+[sub_resource type="Resource" id="Step05"]
+script = ExtResource("step")
+title = "Gió tầng 1 · Trước Thử Thách Gió"
+zone_path = "res://levels/zone_1_wind/level_1/tiers/tier_1.tscn"
+spawn_id = &"level_1.wind_trial_gate"
+flags = Array[StringName]([&"level_1.secret_wolf_defeated", &"level_1.wolf_key", &"level_1.wolf_door_open", &"level_1.enc_guard_fight", &"level_1.wind_blast", &"memory.last_ferry"])
+abilities = Array[ExtResource("ability_data")]([ExtResource("wind_blast")])
+tutorials = Array[StringName]([&"inventory"])
+
+[sub_resource type="Resource" id="Step06"]
+script = ExtResource("step")
+title = "Gió tầng 2 · Bến đáp"
+zone_path = "res://levels/zone_1_wind/level_1/tiers/tier_2.tscn"
+spawn_id = &"level_1_t2_landing"
+flags = Array[StringName]([&"level_1.wind_reflect_trial_cleared", &"level_1.enc_tower_fight", &"level_1.story.ferry_met", &"level_1.story.harbor_mills_shown", &"level_1.harbor_mill_first", &"level_1.harbor_mill_walled", &"level_1.harbor_mill_far", &"level_1.harbor_lights"])
+
+[sub_resource type="Resource" id="Step07"]
+script = ExtResource("step")
+title = "Gió tầng 2 · Sân laser"
+zone_path = "res://levels/zone_1_wind/level_1/tiers/tier_2.tscn"
+spawn_id = &"level_1.t2_laser_court"
+flags = Array[StringName]([&"area.wind.tier_2.seen", &"level_1.enc_crossroads_fight", &"level_1.enc_wind_court_fight"])
+
+[sub_resource type="Resource" id="Step08"]
+script = ExtResource("step")
+title = "Gió tầng 2 · Trước trận Gấu"
+zone_path = "res://levels/zone_1_wind/level_1/tiers/tier_2.tscn"
+spawn_id = &"zone_1_wind.t2.bear_keeper"
+flags = Array[StringName]([&"level_1.t2_key", &"level_1.t2_key_picked", &"level_1.enc_watchtower_fight", &"level_1.t2_red_door_open", &"level_1.enc_rampart_fight", &"level_1.enc_arena_wave_1", &"level_1.enc_arena_wave2", &"level_1.t2_treasure_gate", &"zone_1_wind.t2.bear_portal"])
+
+[sub_resource type="Resource" id="Step09"]
+script = ExtResource("step")
+title = "Gió tầng 2 · Sau trận Gấu"
+zone_path = "res://levels/zone_1_wind/level_1/tiers/tier_2.tscn"
+spawn_id = &"level_1.t2.bear_exit"
+flags = Array[StringName]([&"level_1.enc_bear_miniboss", &"level_1.bear_wind_seal", &"memory.closing_gate"])
+ability_levels = Dictionary[ExtResource("ability_data"), int]({
+ExtResource("wind_blast"): 2
+})
+
+[sub_resource type="Resource" id="Step10"]
+script = ExtResource("step")
+title = "Gió tầng 3 · Lối vào vườn khỉ"
+zone_path = "res://levels/zone_1_wind/level_1/tiers/tier_3.tscn"
+spawn_id = &"level_1.tier3_entry"
+flags = Array[StringName]([&"level_1.t2_approach_arena_lower_cleared", &"level_1.t2_approach_arena_cleared", &"level_1.story.gate_met", &"level_1.tier3_bridge_toll_paid", &"area.wind.tier_3.seen"])
+
+[sub_resource type="Resource" id="Step11"]
+script = ExtResource("step")
+title = "Gió tầng 3 · Trước cổng Khỉ Vương"
+zone_path = "res://levels/zone_1_wind/level_1/tiers/tier_3.tscn"
+spawn_id = &"level_1.tier3_boss_gate"
+flags = Array[StringName]([&"level_1.tier3_pedestals_revealed", &"level_1.tier3_offerings_completed", &"level_1.t3.king_visited"])
+
+[sub_resource type="Resource" id="Step12"]
+script = ExtResource("step")
+title = "Gió · Đấu trường Rồng Gió"
+zone_path = "res://levels/zone_1_wind/final_boss/wind_final_arena.tscn"
+spawn_id = &"wind_final_entry"
+is_checkpoint = false
+flags = Array[StringName]([&"level_1.monkey_king_defeated", &"level_1.t3.wind_final_portal_open"])
+
+[resource]
+script = ExtResource("route")
+order = 0
+steps = Array[ExtResource("step")]([SubResource("Step00"), SubResource("Step01"), SubResource("Step02"), SubResource("Step03"), SubResource("Step04"), SubResource("Step05"), SubResource("Step06"), SubResource("Step07"), SubResource("Step08"), SubResource("Step09"), SubResource("Step10"), SubResource("Step11"), SubResource("Step12")])
