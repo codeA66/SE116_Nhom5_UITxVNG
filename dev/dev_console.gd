@@ -2,7 +2,7 @@ class_name DevConsole
 extends Node
 ## Autoload "Dev": bảng cheat để test game (F1 mở / đóng, mở thì dừng game). Chỉ sống trong bản debug (chạy từ editor,
 ## export debug); bản export release tự huỷ ngay nên không có bảng, không nhận phím, không chặn lưu.
-## Cheat tự tìm trong CHEAT_DIR (mỗi file một cheat kế thừa DevCheat). Trạng thái giữ suốt phiên chơi, đổi khu thì
+## Cheat tự tìm trong CHEAT_DIR và thư mục con (mỗi file một cheat kế thừa DevCheat). Trạng thái giữ suốt phiên chơi, đổi khu thì
 ## cheat đang bật áp lại cho player mới. Dùng cheat nào có blocks_saving thì không ghi save tới khi tắt game.
 
 signal cheats_changed
@@ -125,16 +125,23 @@ func _on_zone_ready() -> void:
 
 
 func _load_cheats() -> void:
-	var dir := DirAccess.open(CHEAT_DIR)
+	_load_cheats_in(CHEAT_DIR)
+	cheats.sort_custom(func(a: DevCheat, b: DevCheat) -> bool:
+		return a.group < b.group if a.group != b.group else a.order < b.order)
+
+
+## Quét cả thư mục con (player/, progress/...). Script phụ của một cheat nằm cạnh nó không phải DevCheat nên bị bỏ qua
+func _load_cheats_in(folder: String) -> void:
+	var dir := DirAccess.open(folder)
 	if dir == null:
-		push_warning("DevConsole: không mở được %s" % CHEAT_DIR)
+		push_warning("DevConsole: không mở được %s" % folder)
 		return
 	for file in dir.get_files():
 		# Bản export debug đổi .gd thành .gd.remap
 		var script_file := file.trim_suffix(".remap")
 		if not script_file.ends_with(".gd"):
 			continue
-		var script := load(CHEAT_DIR + script_file) as GDScript
+		var script := load(folder.path_join(script_file)) as GDScript
 		if script == null or not script.can_instantiate():
 			continue
 		var cheat := script.new() as DevCheat
@@ -142,5 +149,5 @@ func _load_cheats() -> void:
 			continue
 		cheat.value = cheat.default_value
 		cheats.append(cheat)
-	cheats.sort_custom(func(a: DevCheat, b: DevCheat) -> bool:
-		return a.group < b.group if a.group != b.group else a.order < b.order)
+	for sub in dir.get_directories():
+		_load_cheats_in(folder.path_join(sub))

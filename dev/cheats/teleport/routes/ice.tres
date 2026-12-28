@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="DevRoute" format=3]
+
+[ext_resource type="Script" path="res://dev/cheats/teleport/dev_route.gd" id="route"]
+[ext_resource type="Script" path="res://dev/cheats/teleport/dev_route_step.gd" id="step"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="ability_data"]
+[ext_resource type="Resource" path="res://abilities/ice_age/ice_age.tres" id="ice_age"]
+
+[sub_resource type="Resource" id="Step00"]
+script = ExtResource("step")
+title = "Sảnh · Đã xong khu Lửa"
+zone_path = "res://levels/temple_center/hub/hub.tscn"
+spawn_id = &"start"
+flags = Array[StringName]([&"zone_2_fire.t3.pyralon_defeated", &"zone_2_fire.t3.pyralon_intro_seen"])
+
+[sub_resource type="Resource" id="Step01"]
+script = ExtResource("step")
+title = "Băng tầng 1 · Bến chính"
+zone_path = "res://levels/zone_3_ice/tier_1/tier_1.tscn"
+spawn_id = &"zone_3_ice.t1.hub"
+flags = Array[StringName]([&"hub.awaken.ice"])
+
+[sub_resource type="Resource" id="Step02"]
+script = ExtResource("step")
+title = "Băng tầng 2 · Sảnh hang"
+zone_path = "res://levels/zone_3_ice/tier_2/tier_2.tscn"
+spawn_id = &"zone_3_ice.t2.hub"
+flags = Array[StringName]([&"zone_3_ice.t1.room_02", &"zone_3_ice.t1.room_03", &"zone_3_ice.t1.ferry_bell", &"zone_3_ice.t1.room_08_trial", &"zone_3_ice.t1.room_08_ice_altar", &"zone_3_ice.t1.east_ferry_called", &"zone_3_ice.t1.room_07", &"zone_3_ice.t1.room_04", &"zone_3_ice.t1.room_04_cave_seal", &"zone_3_ice.t1.key_crystal_lit", &"zone_3_ice.t1.room_05", &"zone_3_ice.t1.key_crystal"])
+abilities = Array[ExtResource("ability_data")]([ExtResource("ice_age")])
+
+[sub_resource type="Resource" id="Step03"]
+script = ExtResource("step")
+title = "Băng tầng 2 · Hồ ngầm"
+zone_path = "res://levels/zone_3_ice/tier_2/tier_2.tscn"
+spawn_id = &"zone_3_ice.t2.lake"
+flags = Array[StringName]([&"zone_3_ice.t2.room_02", &"zone_3_ice.t2.room_04", &"zone_3_ice.t2.light_source_on", &"zone_3_ice.t2.room_05", &"zone_3_ice.t2.c5_wall", &"zone_3_ice.t2.light_door"])
+
+[sub_resource type="Resource" id="Step04"]
+script = ExtResource("step")
+title = "Băng tầng 2 · Trước trận Yeti"
+zone_path = "res://levels/zone_3_ice/tier_2/tier_2.tscn"
+spawn_id = &"zone_3_ice.t2.boss"
+flags = Array[StringName]([&"zone_3_ice.t2.room_07"])
+
+[sub_resource type="Resource" id="Step05"]
+script = ExtResource("step")
+title = "Băng tầng 3 · Sân đầu"
+zone_path = "res://levels/zone_3_ice/tier_3/tier_3.tscn"
+spawn_id = &"zone_3_ice.t3.cp_hub"
+flags = Array[StringName]([&"zone_3_ice.t2.room_09"])
+
+[sub_resource type="Resource" id="Step06"]
+script = ExtResource("step")
+title = "Băng tầng 3 · Đài vọng trước sân trượt"
+zone_path = "res://levels/zone_3_ice/tier_3/tier_3.tscn"
+spawn_id = &"zone_3_ice.t3.cp_slip"
+flags = Array[StringName]([&"zone_3_ice.t3.enc_pillars", &"zone_3_ice.t3.enc_icicles"])
+
+[sub_resource type="Resource" id="Step07"]
+script = ExtResource("step")
+title = "Băng tầng 3 · Trước cổng Jarl"
+zone_path = "res://levels/zone_3_ice/tier_3/tier_3.tscn"
+spawn_id = &"zone_3_ice.t3.cp_boss_gate"
+flags = Array[StringName]([&"zone_3_ice.t3.enc_arena", &"zone_3_ice.t3.enc_wave", &"zone_3_ice.t3.enc_key", &"zone_3_ice.t3.enc_main", &"zone_3_ice.t3.gate_exit"])
+
+[sub_resource type="Resource" id="Step08"]
+script = ExtResource("step")
+title = "Băng · Đấu trường Jarl"
+zone_path = "res://levels/zone_3_ice/boss_arenas/frostguard_jarl_arena/frostguard_jarl_arena.tscn"
+spawn_id = &"jarl_arena_entry"
+is_checkpoint = false
+
+[sub_resource type="Resource" id="Step09"]
+script = ExtResource("step")
+title = "Sảnh · Đã xong khu Băng"
+zone_path = "res://levels/temple_center/hub/hub.tscn"
+spawn_id = &"start"
+flags = Array[StringName]([&"zone.ice.cleared"])
+
+[resource]
+script = ExtResource("route")
+order = 2
+steps = Array[ExtResource("step")]([SubResource("Step00"), SubResource("Step01"), SubResource("Step02"), SubResource("Step03"), SubResource("Step04"), SubResource("Step05"), SubResource("Step06"), SubResource("Step07"), SubResource("Step08"), SubResource("Step09")])

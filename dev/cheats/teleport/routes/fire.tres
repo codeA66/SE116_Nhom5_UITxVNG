@@ -1,0 +1,132 @@
+[gd_resource type="Resource" script_class="DevRoute" format=3]
+
+[ext_resource type="Script" path="res://dev/cheats/teleport/dev_route.gd" id="route"]
+[ext_resource type="Script" path="res://dev/cheats/teleport/dev_route_step.gd" id="step"]
+[ext_resource type="Script" path="res://resources/player/items/_base/charm_data.gd" id="charm_data"]
+[ext_resource type="Resource" path="res://resources/player/items/charms/combat/sword_reflect_charm.tres" id="sword_reflect_charm"]
+[ext_resource type="Resource" path="res://resources/player/items/charms/utility/light_step_charm.tres" id="light_step_charm"]
+[ext_resource type="Resource" path="res://resources/player/items/charms/utility/spirit_charm.tres" id="spirit_charm"]
+[ext_resource type="Script" path="res://entities/_base/data/weapon_data.gd" id="weapon_data"]
+[ext_resource type="Resource" path="res://resources/combat/weapons/fire_sword.tres" id="fire_sword"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="ability_data"]
+[ext_resource type="Resource" path="res://abilities/flame_breath/flame_breath.tres" id="flame_breath"]
+[ext_resource type="Resource" path="res://abilities/lava_boots/lava_boots.tres" id="lava_boots"]
+[ext_resource type="Resource" path="res://resources/player/items/charms/special/arrow_rend_charm.tres" id="arrow_rend_charm"]
+[ext_resource type="Resource" path="res://resources/player/items/charms/combat/wrath_charm.tres" id="wrath_charm"]
+
+[sub_resource type="Resource" id="Step00"]
+script = ExtResource("step")
+title = "Sảnh · Đã xong khu Gió"
+zone_path = "res://levels/temple_center/hub/hub.tscn"
+spawn_id = &"start"
+flags = Array[StringName]([&"zone.wind.cleared"])
+charms = Array[ExtResource("charm_data")]([ExtResource("sword_reflect_charm"), ExtResource("light_step_charm"), ExtResource("spirit_charm")])
+
+[sub_resource type="Resource" id="Step01"]
+script = ExtResource("step")
+title = "Lửa tầng 1 · Phòng bắt đầu"
+zone_path = "res://levels/zone_2_fire/tier_1/tier_1.tscn"
+spawn_id = &"level_3.start"
+flags = Array[StringName]([&"hub.awaken.fire"])
+weapons = Array[ExtResource("weapon_data")]([ExtResource("fire_sword")])
+
+[sub_resource type="Resource" id="Step02"]
+script = ExtResource("step")
+title = "Lửa tầng 1 · Quảng trường đầu cầu"
+zone_path = "res://levels/zone_2_fire/tier_1/tier_1.tscn"
+spawn_id = &"level_3.plaza"
+flags = Array[StringName]([&"level_3.bridge_guards", &"area.fire.tier_1.seen"])
+
+[sub_resource type="Resource" id="Step03"]
+script = ExtResource("step")
+title = "Lửa tầng 1 · Điểm thắt trước sảnh lửa"
+zone_path = "res://levels/zone_2_fire/tier_1/tier_1.tscn"
+spawn_id = &"level_3.room6"
+flags = Array[StringName]([&"level_3.room4_cage_cleared", &"level_3.flame_breath_book", &"level_3.ignite_chain_barrier", &"level_3.room3_torches_lit", &"level_3.room3_encounter", &"level_3.room_3_west_gate", &"level_3.room_2_north_gate", &"level_3.room_2_east_gate", &"level_3.room2_miniboss", &"level_3.west_key", &"level_3.west_gate_unlocked", &"level_3.west_gate_south", &"level_3.west_gate_north", &"level_3.west_walk_guards"])
+abilities = Array[ExtResource("ability_data")]([ExtResource("flame_breath")])
+
+[sub_resource type="Resource" id="Step04"]
+script = ExtResource("step")
+title = "Lửa tầng 1 · Trước trận Hổ"
+zone_path = "res://levels/zone_2_fire/tier_1/tier_1.tscn"
+spawn_id = &"level_3.boss"
+flags = Array[StringName]([&"level_3.room8_cage_1", &"level_3.room8_cage_2", &"level_3.room8_cage_3", &"level_3.room8_cage_4", &"level_3.room_8_west_gate", &"level_3.lava_boots", &"level_3.room11_cage_cleared", &"level_3.room12_guards", &"level_3.room12_hostage_rescued", &"level_3.energy_stone", &"level_3.hub_south_gate", &"level_3.room13_encounter", &"level_3.final_trial", &"level_3.boss_gate"])
+abilities = Array[ExtResource("ability_data")]([ExtResource("lava_boots")])
+
+[sub_resource type="Resource" id="Step05"]
+script = ExtResource("step")
+title = "Lửa · Đấu trường Hổ"
+zone_path = "res://levels/zone_2_fire/tier_1/tiger_arena/tiger_arena.tscn"
+spawn_id = &"tiger_arena_entry"
+is_checkpoint = false
+flags = Array[StringName]([&"level_3.tiger.charm_given", &"level_3.tiger.charm_picked", &"level_3.tiger.portal_open"])
+charms = Array[ExtResource("charm_data")]([ExtResource("arrow_rend_charm")])
+equipped_charms = Array[ExtResource("charm_data")]([ExtResource("arrow_rend_charm")])
+tutorials = Array[StringName]([&"arrow_rend_charm"])
+
+[sub_resource type="Resource" id="Step06"]
+script = ExtResource("step")
+title = "Lửa tầng 2 · Cổng đáp"
+zone_path = "res://levels/zone_2_fire/tier_2/tier_2.tscn"
+spawn_id = &"level_3.t2_arrival"
+flags = Array[StringName]([&"level_3.boss_defeated", &"level_3.tiger.intro_seen", &"level_3.tiger.reward_ready", &"level_3.tiger.fire_rain_book", &"level_3.tiger.exit_open"])
+ability_levels = Dictionary[ExtResource("ability_data"), int]({
+ExtResource("flame_breath"): 2
+})
+
+[sub_resource type="Resource" id="Step07"]
+script = ExtResource("step")
+title = "Lửa tầng 2 · Sảnh búa"
+zone_path = "res://levels/zone_2_fire/tier_2/tier_2.tscn"
+spawn_id = &"level_3.t2_foyer"
+flags = Array[StringName]([&"area.fire.tier_2.seen"])
+
+[sub_resource type="Resource" id="Step08"]
+script = ExtResource("step")
+title = "Lửa tầng 2 · Lò cao, chưa có mảnh vỡ"
+zone_path = "res://levels/zone_2_fire/tier_2/tier_2.tscn"
+spawn_id = &"level_3.t2_hub"
+flags = Array[StringName]([&"level_3.t2_hub_ambush", &"level_3.t2_hub_gate_north", &"level_3.t2_hub_gate_east", &"level_3.t2_hub_gate_south"])
+
+[sub_resource type="Resource" id="Step09"]
+script = ExtResource("step")
+title = "Lửa tầng 2 · Bệ dịch chuyển, đủ ba mảnh vỡ"
+zone_path = "res://levels/zone_2_fire/tier_2/tier_2.tscn"
+spawn_id = &"level_3.t2_tower_altar"
+flags = Array[StringName]([&"level_3.t2_timber_caster", &"level_3.t2_room04_gate_east", &"level_3.t2_room05_cagespider", &"level_3.t2_room05_cageslime", &"level_3.t2_room05_gate_east", &"level_3.t2_shard_north", &"level_3.t2_dark_forge_pack", &"level_3.t2_room06_gate_east", &"level_3.t2_shard_east", &"level_3.t2_room08_statue_nw", &"level_3.t2_room08_statue_ne", &"level_3.t2_room08_statue_sw", &"level_3.t2_room08_statue_se", &"level_3.t2_room08_cage", &"level_3.t2_room08_gate_east", &"level_3.t2_wisps_cleared", &"level_3.t2_shard_south", &"level_3.t2_shard_north_placed", &"level_3.t2_shard_east_placed", &"level_3.t2_shard_south_placed", &"level_3.t2_shard_switch"])
+
+[sub_resource type="Resource" id="Step10"]
+script = ExtResource("step")
+title = "Lửa tầng 2 · Đỉnh tháp"
+zone_path = "res://levels/zone_2_fire/tier_2/tier_2.tscn"
+spawn_id = &"level_3.t2_summit"
+flags = Array[StringName]([&"level_3.t2_t1_cleared", &"level_3.t2_t2_cage_spider", &"level_3.t2_t2_cage_caster", &"level_3.t2_t3_cleared", &"level_3.t2_t4_cleared", &"level_3.t2_t5_cage", &"level_3.t2_t5_statue_nw", &"level_3.t2_t5_statue_ne", &"level_3.t2_t5_statue_sw", &"level_3.t2_t5_statue_se"])
+
+[sub_resource type="Resource" id="Step11"]
+script = ExtResource("step")
+title = "Lửa · Đấu trường Voi"
+zone_path = "res://levels/zone_2_fire/tier_2/elephant_arena/elephant_arena.tscn"
+spawn_id = &"elephant_arena_entry"
+is_checkpoint = false
+flags = Array[StringName]([&"level_3.t2_elephant_gate"])
+
+[sub_resource type="Resource" id="Step12"]
+script = ExtResource("step")
+title = "Lửa tầng 3 · Bệ bốn ấn"
+zone_path = "res://levels/zone_2_fire/level_3/rooms/tier_3/tier_3_walkthrough.tscn"
+spawn_id = &"level_3.t3_hub"
+flags = Array[StringName]([&"level_3.t2_boss_defeated", &"level_3.t2_wrath_charm_picked"])
+charms = Array[ExtResource("charm_data")]([ExtResource("wrath_charm")])
+
+[sub_resource type="Resource" id="Step13"]
+script = ExtResource("step")
+title = "Lửa · Đấu trường Pyralon"
+zone_path = "res://levels/zone_2_fire/level_3/pyralon_arena/pyralon_arena.tscn"
+spawn_id = &"pyralon_arena_entry"
+is_checkpoint = false
+flags = Array[StringName]([&"level_3.t3_walkthrough_altar_v2", &"level_3.t3_walkthrough_ly_tutorial", &"level_3.t3_walkthrough_ly_pedestal", &"level_3.t3_walkthrough_ly_picked", &"level_3.t3_walkthrough_ly_exit", &"level_3.t3_walkthrough_ly_placed", &"level_3.t3_walkthrough_kham", &"level_3.t3_walkthrough_kham_placed", &"level_3.t3_walkthrough_ton", &"level_3.t3_walkthrough_ton_placed", &"level_3.t3_walkthrough_chan", &"level_3.t3_walkthrough_chan_placed", &"level_3.t3_walkthrough_completed"])
+
+[resource]
+script = ExtResource("route")
+order = 1
+steps = Array[ExtResource("step")]([SubResource("Step00"), SubResource("Step01"), SubResource("Step02"), SubResource("Step03"), SubResource("Step04"), SubResource("Step05"), SubResource("Step06"), SubResource("Step07"), SubResource("Step08"), SubResource("Step09"), SubResource("Step10"), SubResource("Step11"), SubResource("Step12"), SubResource("Step13")])
