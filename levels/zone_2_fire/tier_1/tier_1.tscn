@@ -53,6 +53,7 @@
 [ext_resource type="Resource" path="res://resources/player/items/charms/combat/fire_arrow_charm.tres" id="room14_charm"]
 [ext_resource type="Script" uid="uid://b8bgtpep1x3cb" path="res://objects/wind_puzzle/flag_source/flag_source.gd" id="flag_source_script"]
 [ext_resource type="PackedScene" path="res://objects/core/encounter/hostage_rescue/hostage_rescue.tscn" id="hostage_rescue_scene"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/shared_fire/shared_fire.tscn" id="shared_fire_scene"]
 [ext_resource type="PackedScene" path="res://objects/core/pickups/key/key_drop.tscn" id="key_drop_scene"]
 [ext_resource type="PackedScene" path="res://objects/gates/stone_gate/key_lock.tscn" id="key_lock_scene"]
 [ext_resource type="Script" uid="uid://doxjlmemxpiwt" path="res://abilities/ability_data.gd" id="kit_ability_data"]
@@ -605,6 +606,12 @@ hit_flash_time = 0.06
 [node name="Guard3" parent="Room12HostageRescue/Guards/Enemies" index="2" unique_id=1694938799 instance=ExtResource("t2_enemy_caster")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6.6000004)
 hit_flash_time = 0.06
+
+[node name="SharedFire" parent="Room12HostageRescue" node_paths=PackedStringArray("rescue", "lighter", "cage_prompt", "room_area") instance=ExtResource("shared_fire_scene")]
+rescue = NodePath("..")
+lighter = NodePath("../Cage/Hostage")
+cage_prompt = NodePath("../Cage/InteractableComponent")
+room_area = NodePath("../ActiveArea")
 
 [node name="WarpPortals" type="Node3D" parent="." unique_id=575822741]
 

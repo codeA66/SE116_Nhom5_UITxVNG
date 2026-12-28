@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/ember_flight/story_ember.gd" id="1_script"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/ember_flight/story_ember.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="Flame"]
+shader = ExtResource("2_shader")
+
+[sub_resource type="QuadMesh" id="FlameQuad"]
+size = Vector2(1.5, 1.5)
+
+[sub_resource type="StandardMaterial3D" id="Spark"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="SparkQuad"]
+material = SubResource("Spark")
+size = Vector2(0.09, 0.09)
+
+[sub_resource type="Curve" id="SparkSize"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.6, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="SparkColor"]
+colors = PackedColorArray(1.2, 0.85, 0.4, 1, 0.9, 0.22, 0.05, 1)
+
+[node name="StoryEmber" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1_script")
+
+[node name="Flame" type="MeshInstance3D" parent="."]
+material_override = SubResource("Flame")
+cast_shadow = 0
+mesh = SubResource("FlameQuad")
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 0.7
+local_coords = false
+mesh = SubResource("SparkQuad")
+emission_shape = 1
+emission_sphere_radius = 0.1
+direction = Vector3(0, 1, 0)
+spread = 60.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.1
+initial_velocity_max = 0.5
+scale_amount_curve = SubResource("SparkSize")
+color_ramp = SubResource("SparkColor")

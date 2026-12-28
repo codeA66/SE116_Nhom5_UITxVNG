@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/smith_soul/smith_post.gd" id="1_post"]
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/smith_soul/smith_soul.gd" id="2_soul"]
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/shade/memory_shade.tscn" id="3_shade"]
+[ext_resource type="Shader" path="res://assets/shaders/screen/memory/memory_shade.gdshader" id="4_shader"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/fire_lighter/fire_halo.gdshader" id="5_halo"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/ember_flight/story_ember.tscn" id="6_ember"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/hazards/forge_hammer_slam.ogg" id="7_clang"]
+
+[sub_resource type="ShaderMaterial" id="Soot"]
+shader = ExtResource("4_shader")
+shader_parameter/glow_color = Color(1, 0.84, 0.52, 1)
+shader_parameter/body_color = Color(0.86, 0.56, 0.3, 1)
+shader_parameter/deep_color = Color(0.27, 0.12, 0.1, 1)
+shader_parameter/ink_color = Color(0.07, 0.045, 0.045, 1)
+shader_parameter/called_color = Color(1.0, 0.5, 0.18, 1)
+shader_parameter/body_alpha = 0.86
+
+[sub_resource type="ShaderMaterial" id="SootHalo"]
+render_priority = -1
+shader = ExtResource("5_halo")
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.36, 0.22, 0.12, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Iron"]
+albedo_color = Color(0.3, 0.31, 0.35, 1)
+metallic = 0.35
+roughness = 0.5
+
+[sub_resource type="CylinderMesh" id="Handle"]
+material = SubResource("Wood")
+top_radius = 0.045
+bottom_radius = 0.055
+height = 1.05
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxMesh" id="Head"]
+material = SubResource("Iron")
+size = Vector3(0.52, 0.27, 0.27)
+
+[node name="SmithPost" type="Node3D" node_paths=PackedStringArray("smith", "hammer", "ember", "hammer_held", "hammer_down", "ember_rest", "clang")]
+script = ExtResource("1_post")
+smith = NodePath("Smith")
+hammer = NodePath("Hammer")
+ember = NodePath("Ember")
+hammer_held = NodePath("HammerHeld")
+hammer_down = NodePath("HammerDown")
+ember_rest = NodePath("EmberRest")
+clang = NodePath("Clang")
+
+[node name="Smith" parent="." instance=ExtResource("3_shade")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 0, 0)
+material_override = SubResource("Soot")
+script = ExtResource("2_soul")
+
+[node name="Halo" parent="Smith" index="0"]
+material_override = SubResource("SootHalo")
+
+[node name="Hammer" type="Node3D" parent="."]
+
+[node name="Handle" type="MeshInstance3D" parent="Hammer"]
+cast_shadow = 0
+mesh = SubResource("Handle")
+
+[node name="Head" type="MeshInstance3D" parent="Hammer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+cast_shadow = 0
+mesh = SubResource("Head")
+
+[node name="Ember" parent="." instance=ExtResource("6_ember")]
+size = 0.7
+
+[node name="HammerHeld" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.95, 0.25)
+
+[node name="HammerDown" type="Marker3D" parent="."]
+transform = Transform3D(0.35, 0.93675, 0, 0, 0, -1, -0.93675, 0.35, 0, 0.7, 0.17, 0.45)
+
+[node name="EmberRest" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.3, 0.95)
+
+[node name="Clang" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("7_clang")
+volume_db = -9.0
+pitch_scale = 1.7
+unit_size = 14.0
+bus = &"SFX"
+
+[editable path="Smith"]
