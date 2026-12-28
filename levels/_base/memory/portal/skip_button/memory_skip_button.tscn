@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/_base/memory/portal/skip_button/memory_skip_button.gd" id="1_button"]
+[ext_resource type="Theme" path="res://ui/theme/menu_theme.tres" id="2_theme"]
+
+[sub_resource type="StyleBoxFlat" id="Band"]
+content_margin_left = 50.0
+content_margin_right = 16.0
+bg_color = Color(0.035, 0.046, 0.062, 0.68)
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.86, 0.76, 0.56, 0.48)
+
+[node name="MemorySkipButton" type="CanvasLayer"]
+editor_description = "Nút giữ để bỏ qua ký ức, hiện suốt lúc ở trong ký ức. Vị trí, cỡ chữ chỉnh ở Root/Button; thời gian giữ ở hold_time."
+layer = 25
+script = ExtResource("1_button")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Button" type="Button" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -184.0
+offset_top = 26.0
+offset_right = -28.0
+offset_bottom = 78.0
+grow_horizontal = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.94, 0.91, 0.83, 1)
+theme_override_colors/font_disabled_color = Color(0.94, 0.91, 0.83, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("Band")
+theme_override_styles/hover = SubResource("Band")
+theme_override_styles/pressed = SubResource("Band")
+theme_override_styles/hover_pressed = SubResource("Band")
+theme_override_styles/disabled = SubResource("Band")
+text = "Giữ để bỏ qua"
+
+[node name="Ring" type="Control" parent="Root/Button"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 16.0
+offset_top = -12.0
+offset_right = 40.0
+offset_bottom = 12.0
+mouse_filter = 2

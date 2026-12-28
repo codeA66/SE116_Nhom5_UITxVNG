@@ -2,8 +2,7 @@ extends CanvasLayer
 ## Autoload "PauseMenu": Esc khi đang chơi dừng hẳn game (get_tree().paused) và mở menu tạm dừng:
 ## Tiếp tục / Cài đặt / Sổ hướng dẫn / Về menu chính / Thoát game.
 ## Là autoload nên nhận Esc SAU mọi thứ trong khu (popup hướng dẫn, hội thoại, màn Tab dùng Esc trước rồi đánh dấu đã xử lý).
-## Chỉ mở trong khu chơi (ZoneRoot), không đang chuyển cảnh, và Player đang được điều khiển hoặc đang ở đoạn bỏ qua được
-## (cắt cảnh trong ký ức khoá điều khiển nhưng vẫn phải tạm dừng, bỏ qua được).
+## Chỉ mở trong khu chơi (ZoneRoot), khi Player đang được điều khiển và không đang chuyển cảnh.
 ## Mỗi màn con (danh sách, cài đặt, xác nhận) là một node trong Views; thêm màn = thêm node + một mục trong _views.
 
 signal opened
@@ -37,10 +36,6 @@ var _current_view: StringName = &""
 var _suppress_focus_until_ms: int = 0
 var _touch_skin: UiSkin
 var _touch_backing: StyleBoxTexture
-## Phần nút lớn thêm ở chế độ chạm
-var _action_growth: Vector2 = Vector2.ZERO
-## Đoạn đang chơi bỏ qua được (ký ức...), chỉ có trong lúc menu mở
-var _skip_source: Node
 
 @onready var _root: Control = $Root
 @onready var _dim: ColorRect = $Root/Dim
@@ -55,7 +50,6 @@ var _skip_source: Node
 @onready var _settings_view: Control = $Root/Views/Settings
 @onready var _confirm_view: Control = $Root/Views/Confirm
 @onready var _resume: InkButton = $Root/Views/List/Items/Resume
-@onready var _skip: InkButton = $Root/Views/List/Items/Skip
 @onready var _settings: InkButton = $Root/Views/List/Items/Settings
 @onready var _tutorials: InkButton = $Root/Views/List/Items/Tutorials
 @onready var _to_title: InkButton = $Root/Views/List/Items/ToTitle
@@ -66,7 +60,7 @@ var _skip_source: Node
 @onready var _warning: Label = $Root/Views/Confirm/Box/Warning
 @onready var _no: InkButton = $Root/Views/Confirm/Box/Buttons/No
 @onready var _yes: InkButton = $Root/Views/Confirm/Box/Buttons/Yes
-@onready var _actions: Array[InkButton] = [_resume, _skip, _settings, _tutorials, _to_title, _quit]
+@onready var _actions: Array[InkButton] = [_resume, _settings, _tutorials, _to_title, _quit]
 @onready var _sound: AudioStreamPlayer = get_node_or_null(^"Sound") as AudioStreamPlayer
 @onready var _items: VBoxContainer = $Root/Views/List/Items
 @onready var _desktop_action_size: Vector2 = _resume.custom_minimum_size
@@ -97,7 +91,6 @@ func _ready() -> void:
 	for view: Control in _views.values():
 		view.visible = false
 	_resume.pressed.connect(_resume_now)
-	_skip.pressed.connect(_select.bind(_skip, _skip_now))
 	_settings.pressed.connect(_select.bind(_settings, _show_view.bind(&"settings")))
 	_tutorials.pressed.connect(_open_tutorials)
 	_to_title.pressed.connect(_select.bind(_to_title, _ask.bind("Về menu chính?", _go_to_title)))
@@ -141,8 +134,10 @@ func _apply_touch_mode(touch: bool) -> void:
 			button.remove_theme_stylebox_override(&"normal")
 		button.queue_redraw()
 	var extra: Vector2 = extent - _desktop_action_size
-	_action_growth = extra
-	_layout_sheet()
+	_paper.size = _desktop_paper_size + Vector2(extra.x, extra.y * _actions.size())
+	_paper.position = (_list.size - _paper.size) * 0.5
+	_items.size = _desktop_items_size + Vector2(extra.x, extra.y * _actions.size())
+	_items.position = (_list.size - _items.size) * 0.5
 	for button: InkButton in [_no, _yes]:
 		button.custom_minimum_size = _desktop_dialog_size + extra
 	_settings_back.size = _desktop_back_size + extra
@@ -150,44 +145,6 @@ func _apply_touch_mode(touch: bool) -> void:
 	# Giữ mép dưới, nút cao thêm về phía trên để không đè lên viền giấy
 	_settings_back.offset_bottom = _desktop_back_bottom
 	_settings_back.offset_top = _desktop_back_bottom - _desktop_back_size.y - extra.y
-
-
-## Tờ giấy cao theo số nút đang hiện: nút bỏ qua chỉ có khi đang ở đoạn bỏ qua được
-func _layout_sheet() -> void:
-	var growth: Vector2 = Vector2(_action_growth.x, 0.0)
-	for button: InkButton in _actions:
-		if button.visible:
-			growth.y += _action_growth.y
-	if _skip.visible:
-		growth.y += _desktop_action_size.y + _items.get_theme_constant(&"separation")
-	_paper.size = _desktop_paper_size + growth
-	_paper.position = (_list.size - _paper.size) * 0.5
-	_items.size = _desktop_items_size + growth
-	_items.position = (_list.size - _items.size) * 0.5
-
-
-## Khu nào có đoạn bỏ qua được thì node của nó vào group MemoryPortal.SKIP_GROUP (can_skip, skip, get_skip_label)
-func _refresh_skip() -> void:
-	_skip_source = _find_skip_source()
-	if _skip_source != null:
-		_skip.text = _skip_source.call(&"get_skip_label")
-		# InkButton tự vẽ chữ, chỉ đo lại khi đổi cỡ hoặc đổi ngôn ngữ
-		_skip.notification(NOTIFICATION_TRANSLATION_CHANGED)
-	_skip.visible = _skip_source != null
-	_layout_sheet()
-
-
-func _find_skip_source() -> Node:
-	for source: Node in get_tree().get_nodes_in_group(MemoryPortal.SKIP_GROUP):
-		if source.call(&"can_skip"):
-			return source
-	return null
-
-
-func _skip_now() -> void:
-	close()
-	if is_instance_valid(_skip_source):
-		_skip_source.call(&"skip")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -213,7 +170,6 @@ func open() -> void:
 		_root.modulate.a = 0.0
 	_root.visible = true
 	_current_view = &""
-	_refresh_skip()
 	_animate(1.0)
 	_play_ui(SFX_OPEN)
 	_show_view(&"list")
@@ -240,7 +196,7 @@ func _can_open() -> bool:
 	if not get_tree().current_scene is ZoneRoot or SceneManager.is_busy() or get_tree().paused:
 		return false
 	var player: Player = get_tree().current_scene.get_node_or_null(^"Player") as Player
-	return player != null and (player.controls_enabled or _find_skip_source() != null)
+	return player != null and player.controls_enabled
 
 
 ## Esc: ở màn con thì về danh sách, ở danh sách thì tiếp tục chơi. Đang chờ phím mới thì chỉ huỷ chờ
