@@ -1,21 +1,15 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://levels/zone_2_fire/story/smith_soul/smith_post.gd" id="1_post"]
-[ext_resource type="Script" path="res://levels/zone_2_fire/story/smith_soul/smith_soul.gd" id="2_soul"]
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/cast/smith_soul/smith_post.gd" id="1_post"]
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/cast/smith_soul/smith_soul.gd" id="2_soul"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/shade/memory_shade.tscn" id="3_shade"]
-[ext_resource type="Shader" path="res://assets/shaders/screen/memory/memory_shade.gdshader" id="4_shader"]
-[ext_resource type="Shader" path="res://levels/zone_2_fire/story/fire_lighter/fire_halo.gdshader" id="5_halo"]
-[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/ember_flight/story_ember.tscn" id="6_ember"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/cast/fire_lighter/fire_soul.gdshader" id="4_shader"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/cast/fire_lighter/fire_halo.gdshader" id="5_halo"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/cast/ember_flight/story_ember.tscn" id="6_ember"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/hazards/forge_hammer_slam.ogg" id="7_clang"]
 
 [sub_resource type="ShaderMaterial" id="Soot"]
 shader = ExtResource("4_shader")
-shader_parameter/glow_color = Color(1, 0.84, 0.52, 1)
-shader_parameter/body_color = Color(0.86, 0.56, 0.3, 1)
-shader_parameter/deep_color = Color(0.27, 0.12, 0.1, 1)
-shader_parameter/ink_color = Color(0.07, 0.045, 0.045, 1)
-shader_parameter/called_color = Color(1.0, 0.5, 0.18, 1)
-shader_parameter/body_alpha = 0.86
 
 [sub_resource type="ShaderMaterial" id="SootHalo"]
 render_priority = -1

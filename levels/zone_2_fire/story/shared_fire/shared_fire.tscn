@@ -1,11 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/zone_2_fire/story/shared_fire/shared_fire.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/smith_soul/smith_post.tscn" id="2_post"]
-[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/ember_flight/story_ember.tscn" id="3_ember"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/cast/smith_soul/smith_post.tscn" id="2_post"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/cast/ember_flight/story_ember.tscn" id="3_ember"]
 [ext_resource type="PackedScene" path="res://assets/models/map_fire/fire_kit/torch_standing.glb" id="4_torch"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/fire_arena/fire_brazier_ignite.ogg" id="5_ignite"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/soul_lamp_chime.wav" id="6_chime"]
+[ext_resource type="Resource" path="res://levels/zone_2_fire/story/cast/looks/forge_smith.tres" id="7_smith"]
+[ext_resource type="Resource" path="res://levels/zone_2_fire/story/cast/looks/stove.tres" id="8_stove"]
+[ext_resource type="Resource" path="res://levels/zone_2_fire/story/cast/looks/wisp.tres" id="9_wisp"]
 
 [node name="SharedFire" type="Node3D" node_paths=PackedStringArray("posts", "torch", "keep_at", "kept_ember", "ignite", "chime")]
 script = ExtResource("1_script")
@@ -20,12 +23,15 @@ chime = NodePath("Chime")
 
 [node name="Young" parent="Posts" instance=ExtResource("2_post")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0, -1.9)
+look = ExtResource("7_smith")
 
 [node name="Old" parent="Posts" instance=ExtResource("2_post")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0, 0.6)
+look = ExtResource("9_wisp")
 
 [node name="Ashamed" parent="Posts" instance=ExtResource("2_post")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, 3.6)
+look = ExtResource("8_stove")
 
 [node name="Torch" parent="." instance=ExtResource("4_torch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.03, -6.85)

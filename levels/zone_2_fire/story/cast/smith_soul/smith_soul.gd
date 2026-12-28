@@ -37,6 +37,19 @@ func warm() -> void:
 	_tween.tween_property(self, ^"called", 0.0, warm_time).set_trans(Tween.TRANS_SINE)
 
 
+## Lửa rời khỏi người: nguội lại thành than
+func cool(time: float) -> void:
+	_restart_tween()
+	_tween.tween_property(self, ^"called", 1.0, time).set_trans(Tween.TRANS_SINE)
+
+
+## Chìm xuống đất, chỉ còn bàn tay với lên
+func sink(depth: float, time: float) -> void:
+	_restart_tween()
+	_tween.tween_property(self, ^"position:y", position.y - depth, time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_tween.tween_callback(hide)
+
+
 ## Không dám nhận: lùi khỏi thứ đang tới, người ngả ra sau
 func shrink_from(point: Vector3) -> void:
 	_restart_tween()

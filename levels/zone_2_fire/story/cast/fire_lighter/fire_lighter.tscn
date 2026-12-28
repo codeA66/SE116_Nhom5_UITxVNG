@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/shade/memory_shade.tscn" id="1_shade"]
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/cast/fire_lighter/fire_lighter.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/cast/ember_flight/story_ember.tscn" id="3_ember"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/cast/fire_lighter/fire_soul.gdshader" id="4_shader"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/cast/fire_lighter/fire_halo.gdshader" id="5_halo"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_2_fire/story/cast/looks/meshes/keeper.res" id="6_body"]
+
+[sub_resource type="ShaderMaterial" id="Robe"]
+shader = ExtResource("4_shader")
+shader_parameter/hot_color = Color(1, 0.42, 0.16, 1)
+shader_parameter/flame_color = Color(0.86, 0.17, 0.04, 1)
+shader_parameter/deep_color = Color(0.36, 0.03, 0.03, 1)
+shader_parameter/gain = 1.0
+
+[sub_resource type="ShaderMaterial" id="Glow"]
+render_priority = -1
+shader = ExtResource("5_halo")
+
+[node name="FireLighter" node_paths=PackedStringArray("ember") instance=ExtResource("1_shade")]
+script = ExtResource("2_script")
+ember = NodePath("Ember")
+material_override = SubResource("Robe")
+mesh = ExtResource("6_body")
+
+[node name="Halo" parent="." index="0"]
+material_override = SubResource("Glow")
+
+[node name="Ember" parent="." instance=ExtResource("3_ember")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0.5)
+size = 0.8

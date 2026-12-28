@@ -4,6 +4,8 @@ extends Node3D
 ## để ai bỏ lỡ cảnh vẫn hiểu chuyện gì vừa xảy ra ở đây.
 
 @export var smith: SmithSoul
+## Mỗi người thợ một dáng
+@export var look: SoulLook
 @export var hammer: Node3D
 @export var ember: StoryEmber
 ## Búa lúc còn cầm và lúc đã nằm trên sàn
@@ -18,6 +20,14 @@ extends Node3D
 @export_range(0.05, 5.0, 0.05, "suffix:s") var settle_time: float = 1.2
 
 var _fall: Tween
+
+
+func _enter_tree() -> void:
+	# Trước _ready của linh hồn: quầng lửa canh theo dáng
+	if look == null:
+		return
+	look.dress(smith)
+	hammer_held.position = look.grip * look.body_scale
 
 
 func _ready() -> void:
