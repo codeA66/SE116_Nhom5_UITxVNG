@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/latecomers/trades/picker/picker.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_folk/carried/fruit_basket.glb" id="2_basket"]
+
+[sub_resource type="StandardMaterial3D" id="FruitSkin"]
+albedo_color = Color(0.71, 0.27, 0.18, 1)
+roughness = 0.8
+
+[sub_resource type="SphereMesh" id="Fruit"]
+radius = 0.15
+height = 0.28
+radial_segments = 8
+rings = 4
+
+[node name="Picker" type="Node3D" node_paths=PackedStringArray("basket", "fruit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.5, 0.36)
+script = ExtResource("1_script")
+basket = NodePath("Basket")
+fruit = NodePath("Fruit")
+
+[node name="Basket" parent="." instance=ExtResource("2_basket")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+
+[node name="Fruit" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("FruitSkin")
+cast_shadow = 0
+mesh = SubResource("Fruit")

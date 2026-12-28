@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/latecomers/stages/king/little_king/little_king.gd" id="script"]
+[ext_resource type="Shader" path="res://levels/zone_1_wind/memories/latecomers/stages/king/little_king/little_king.gdshader" id="ghost"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/blenderimport/monkey_grunt/Monkey_Grunt.glb" id="rig"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/enemies/blenderimport/monkey_grunt/animations/all.tres" id="anim"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_folk/king/jade_ring.glb" id="ring"]
+
+[node name="LittleKing" type="Node3D"]
+editor_description = "Khỉ Vương hồi còn bé, chỉ hiện ở đoạn đoàn tụ. Chỉnh cỡ ở Model/Visual/Rig, chỉnh chiếc vòng ở Model/Visual/Head/Ring."
+script = ExtResource("script")
+ghost_shader = ExtResource("ghost")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Visual" type="Node3D" parent="Model"]
+
+[node name="Rig" parent="Model/Visual" instance=ExtResource("rig")]
+transform = Transform3D(0.28, 0, 0, 0, 0.28, 0, 0, 0, 0.28, 0, 0, 0)
+
+[node name="Head" type="BoneAttachment3D" parent="Model/Visual"]
+bone_name = "CATRigHub005"
+use_external_skeleton = true
+external_skeleton = NodePath("../Rig/Grunt | smaller display scale 76 percent/Grunt_Gorilla_Rig/Skeleton3D")
+
+[node name="Ring" parent="Model/Visual/Head" instance=ExtResource("ring")]
+transform = Transform3D(0.00541, -0.02882, 0.06980, 0.01623, -0.06790, -0.02929, 0.07376, 0.01705, 0.00133, -0.01962, -0.05373, 0.00149)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model")
+callback_mode_process = 0
+libraries = {
+&"": ExtResource("anim")
+}

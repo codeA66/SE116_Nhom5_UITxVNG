@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_folk/carried/pinwheel.glb" id="1_model"]
+[ext_resource type="Shader" path="res://levels/zone_1_wind/memories/latecomers/gifts/pinwheel.gdshader" id="2_spin"]
+
+[sub_resource type="ShaderMaterial" id="Spin"]
+shader = ExtResource("2_spin")
+
+[node name="Pinwheel" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Blades" parent="Model" index="0"]
+material_override = SubResource("Spin")
+cast_shadow = 0
+
+[editable path="Model"]

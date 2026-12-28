@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/skills/abilities/chieftain_bomb_emitter.gd" id="bomb_emitter"]
 [ext_resource type="Resource" path="res://resources/enemies/loot/drop_boss.tres" id="jade_loot_boss"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/skills/states/chieftain_introduction.gd" id="introduction"]
+[ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/skills/states/chieftain_recognize.gd" id="recognize"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/abilities/chieftain_peel_boost.gd" id="peel_boost"]
 [ext_resource type="Script" path="res://entities/enemies/wildlife/monkey_chieftain/abilities/chieftain_pathfinder.gd" id="pathfinder"]
 [ext_resource type="Script" path="res://components/feedback/player_juice/action_sfx/action_sfx_component.gd" id="sfx_comp"]
@@ -30,6 +31,7 @@
 [ext_resource type="Script" path="res://components/feedback/boss_damage_cracks/boss_damage_cracks_component.gd" id="cracks_comp"]
 [ext_resource type="Resource" path="res://resources/feedback/boss_damage_cracks/monkey_chieftain_cracks.tres" id="cracks_profile"]
 [ext_resource type="Resource" path="res://resources/ui/intro/boss_titles/wind/kongra.tres" id="title_res"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_folk/king/king_crown.tscn" id="crown"]
 [sub_resource type="CapsuleShape3D" id="Body"]
 resource_local_to_scene = true
 radius = 0.576
@@ -57,6 +59,7 @@ visible = false
 visible = false
 [node name="Rig" parent="Model/Visual" instance=ExtResource("rig")]
 scale = Vector3(0.504, 0.504, 0.504)
+[node name="Crown" parent="Model/Visual" instance=ExtResource("crown")]
 [node name="CollisionShape3D" parent="Model/Hitbox" index="0"]
 position = Vector3(0, 1.2, 0)
 shape = SubResource("Hit")
@@ -119,6 +122,9 @@ script = null
 
 [node name="Introduction" type="Node" parent="StateMachine"]
 script = ExtResource("introduction")
+
+[node name="Recognize" type="Node" parent="StateMachine"]
+script = ExtResource("recognize")
 
 [node name="PeelResponse" type="Node" parent="."]
 script = ExtResource("peel_boost")

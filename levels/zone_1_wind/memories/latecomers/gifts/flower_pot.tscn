@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_1_wind/memories/latecomers/gifts/flower_pot.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/map_wind/tier_3_monkey_garden/garden_folk/placed/flower_pot.glb" id="2_model"]
+
+[node name="FlowerPot" type="Node3D" node_paths=PackedStringArray("flower")]
+script = ExtResource("1_script")
+flower = NodePath("Model/Flower")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

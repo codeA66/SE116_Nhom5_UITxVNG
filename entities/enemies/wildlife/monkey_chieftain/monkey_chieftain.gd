@@ -8,6 +8,9 @@ extends WildEnemy
 @export var skill_rotation: Array[StringName] = [&"leap_claw", &"boulder_throw", &"bomb_monkey_throw"]
 @export_range(0.5, 8.0, 0.1) var footstep_stride_distance: float = 2.4
 
+## Chỗ người cũ vừa hiện ra, state Recognize nhìn về đó
+var recognized_at: Vector3 = Vector3.ZERO
+
 var _battlecry_left: float = 0.0
 var _display_gap_left: float = 0.0
 var _rotation_index: int = 0
@@ -98,6 +101,14 @@ func complete_introduction() -> void:
 	# Vừa diễn vỗ ngực trước trận: không lặp ngay một lần nữa khi AI bắt đầu đánh.
 	_battlecry_left = maxf(_battlecry_left, battlecry_cooldown)
 	_display_gap_left = maxf(_display_gap_left, display_minimum_gap)
+
+## Người từng nuôi mình hiện ra ở at (toạ độ thế giới): khựng lại nhìn một lúc
+func recognize(at: Vector3) -> void:
+	var state := state_machine.current_state
+	if is_dead() or state == null or state.name == EnemyState.FROZEN:
+		return
+	recognized_at = at
+	state_machine.transition_to(&"Recognize")
 
 func choose_skill() -> EnemySkillData:
 	if skill_rotation.is_empty():
