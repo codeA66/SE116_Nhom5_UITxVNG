@@ -13,7 +13,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/soul_lamp_chime.wav" id="chime"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/boat/boat_lamp.tscn" id="lamp"]
 [ext_resource type="PackedScene" path="res://objects/core/pickups/charm/charm_pickup.tscn" id="charm_pickup"]
-[ext_resource type="Resource" path="res://resources/player/items/charms/combat/threefold_slash_charm.tres" id="song_tram"]
+[ext_resource type="Resource" path="res://resources/player/items/charms/special/ancient_god_charm.tres" id="ancient_god"]
 [ext_resource type="Script" path="res://levels/zone_1_wind/memories/latecomers/trades/soul_trade.gd" id="trade"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/latecomers/trades/picker/picker.tscn" id="picker"]
 [ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/latecomers/trades/porter/porter.tscn" id="porter_trade"]
@@ -384,7 +384,7 @@ script = ExtResource("farewell")
 souls = [NodePath("../Souls/Soul1"), NodePath("../Souls/Soul2"), NodePath("../Souls/Soul3"), NodePath("../Souls/Soul4"), NodePath("../Souls/Soul5"), NodePath("../Souls/Bearer")]
 posts = [NodePath("Post1"), NodePath("Post2"), NodePath("Post3"), NodePath("Post4"), NodePath("Post5"), NodePath("Post6")]
 chime = NodePath("../Chime")
-pickup = NodePath("ThreefoldSlashCharm")
+pickup = NodePath("RewardCharm")
 left_lamp = NodePath("LeftLamp")
 little_king = NodePath("LittleKing")
 
@@ -410,11 +410,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 6.8)
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 3.4, 0, 7.2)
 visible = false
 
-[node name="ThreefoldSlashCharm" parent="Farewell" instance=ExtResource("charm_pickup")]
+[node name="RewardCharm" parent="Farewell" instance=ExtResource("charm_pickup")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, 6.8)
-charm = ExtResource("song_tram")
+charm = ExtResource("ancient_god")
 starts_hidden = true
-persistent_id = &"level_1.t3.threefold_slash_charm"
+persistent_id = &"level_1.t3.ancient_god_charm"
 
 [node name="LittleKing" parent="Farewell" instance=ExtResource("little_king")]
 visible = false

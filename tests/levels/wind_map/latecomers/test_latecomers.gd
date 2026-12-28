@@ -23,7 +23,7 @@ const TIER := "res://levels/zone_1_wind/level_1/tiers/tier_3.tscn"
 const OFFERINGS := &"level_1.tier3_offerings_completed"
 const KING := &"level_1.monkey_king_defeated"
 const PORTAL := &"level_1.t3.wind_final_portal_open"
-const CHARM := &"threefold_slash_charm"
+const CHARM := &"ancient_god_charm"
 const LIMIT := 30.0
 
 var _fails: int = 0
@@ -63,7 +63,7 @@ func _load_zone(flags: Array[StringName], charm: bool = false) -> void:
 		GameState.set_flag(flag)
 	GameState.unlock_ability(load("res://abilities/wind_blast/wind_blast.tres"))
 	if charm:
-		GameState.add_charm(load("res://resources/player/items/charms/combat/threefold_slash_charm.tres"))
+		GameState.add_charm(load("res://resources/player/items/charms/special/ancient_god_charm.tres"))
 	_zone = (load(TIER) as PackedScene).instantiate() as ZoneRoot
 	add_child(_zone)
 	if not _zone.is_combat_ready():
