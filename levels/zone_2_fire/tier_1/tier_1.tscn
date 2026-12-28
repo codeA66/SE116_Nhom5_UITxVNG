@@ -1,5 +1,9 @@
 [gd_scene format=3 uid="uid://depjpok5a2o3v"]
 
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/grasping_hands/pull_down.tscn" id="pull_down_scene"]
+[ext_resource type="PackedScene" path="res://levels/_base/memory/portal/memory_portal.tscn" id="memory_portal_scene"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/furnace_night/furnace_night.tscn" id="furnace_night_scene"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/portal_collapse/portal_collapse.tscn" id="portal_collapse_scene"]
 [ext_resource type="PackedScene" path="res://components/utility/fall_guard/fall_guard.tscn" id="fall_guard_scene"]
 [ext_resource type="PackedScene" path="res://levels/zone_2_fire/tier_1/lighting/fire_lighting.tscn" id="1_t5010"]
 [ext_resource type="Material" path="res://assets/materials/map_fire/lava_material.tres" id="2_a7umj"]
@@ -49,7 +53,6 @@
 [ext_resource type="Script" path="res://objects/core/triggers/charm_worn_flag/charm_worn_flag.gd" id="room10_charm_watch"]
 [ext_resource type="PackedScene" path="res://objects/core/pickups/charm/charm_pickup.tscn" id="room10_charm_pickup"]
 [ext_resource type="Resource" path="res://resources/tutorials/data/tut_arrow_rend.tres" id="room10_charm_tutorial"]
-[ext_resource type="Script" path="res://objects/core/pickups/charm/charm_reveal_on_clear.gd" id="room14_charm_reveal"]
 [ext_resource type="Resource" path="res://resources/player/items/charms/combat/fire_arrow_charm.tres" id="room14_charm"]
 [ext_resource type="Script" uid="uid://b8bgtpep1x3cb" path="res://objects/wind_puzzle/flag_source/flag_source.gd" id="flag_source_script"]
 [ext_resource type="PackedScene" path="res://objects/core/encounter/hostage_rescue/hostage_rescue.tscn" id="hostage_rescue_scene"]
@@ -565,17 +568,27 @@ persistent_id = &"level_3.room14_cage_east"
 active_area_size = Vector3(19, 4, 15)
 active_area_offset = Vector3(-5, -0.32, 4)
 
-[node name="Room14Charm" parent="Room14" instance=ExtResource("room10_charm_pickup")]
-editor_description = "Bùa Hỏa Tiễn: ẩn, hiện giữa phòng 14 khi dọn sạch cả 2 lồng"
+[node name="PullDown" parent="Room14" node_paths=PackedStringArray("sources", "portal") instance=ExtResource("pull_down_scene")]
+editor_description = "Dọn sạch cả 2 lồng thì những bàn tay trồi lên kéo cáo xuống ký ức. Vùng phải phủ cả phòng 14."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 142, 4.32, 72)
-persistent_id = &"zone_2_fire.t1.room_14_charm"
-charm = ExtResource("room14_charm")
-starts_hidden = true
-
-[node name="Room14CharmReveal" type="Node" parent="Room14" node_paths=PackedStringArray("sources", "pickup")]
-script = ExtResource("room14_charm_reveal")
 sources = [NodePath("../Room14CageWest"), NodePath("../Room14CageEast")]
-pickup = NodePath("../Room14Charm")
+portal = NodePath("../FurnaceNightMemory")
+
+[node name="FurnaceNightMemory" parent="Room14" node_paths=PackedStringArray("return_point", "world_environment", "hide_in_past") instance=ExtResource("memory_portal_scene")]
+editor_description = "Ký ức \"Đêm lò tắt\": PullDown mở, chỉ xem một lần. Xong hoặc bỏ qua đều về trước cổng xoáy phòng 9 (ReturnPoint)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 142, 4.32, 72)
+memory_scene = ExtResource("furnace_night_scene")
+persistent_id = &"memory.furnace_night"
+return_point = NodePath("ReturnPoint")
+stage_origin = Vector3(600, 0, 0)
+opens_on_enter = false
+past_edge = Color(1, 0.4, 0.12, 1)
+present_edge = Color(1, 0.62, 0.3, 1)
+world_environment = NodePath("../../FireLighting/Environment")
+hide_in_past = [NodePath("../../FireLighting"), NodePath("../../LavaSea"), NodePath("../../AbyssGround")]
+
+[node name="ReturnPoint" type="Marker3D" parent="Room14/FurnaceNightMemory"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 4.05, -53.8)
 
 [node name="Room12HostageRescue" parent="." unique_id=1965261270 node_paths=PackedStringArray("guards") instance=ExtResource("hostage_rescue_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0.32, 72)
@@ -629,6 +642,22 @@ persistent_id = &"level_3.portal9_powered"
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 149, 0.32, 96)
 target = NodePath("../Room9WarpPortal")
 required_flag = &"level_3.portal9_powered"
+
+[node name="Room9Charm" parent="WarpPortals" instance=ExtResource("room10_charm_pickup")]
+editor_description = "Bùa Hỏa Tiễn: phần thưởng của ký ức Đêm lò tắt, hiện ra khi cổng phòng 9 sập xong"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91.6, 8.32, 14.4)
+persistent_id = &"zone_2_fire.t1.room_14_charm"
+charm = ExtResource("room14_charm")
+starts_hidden = true
+
+[node name="Room9PortalCollapse" parent="WarpPortals" node_paths=PackedStringArray("memory", "portal", "pedestal", "disc", "stone", "reward") instance=ExtResource("portal_collapse_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 8.32, 10.6)
+memory = NodePath("../../Room14/FurnaceNightMemory")
+portal = NodePath("../Room9WarpPortal")
+pedestal = NodePath("../Room9WarpPortal/VortexPortalVisual/Pedestal")
+disc = NodePath("../Room9WarpPortal/VortexPortalVisual/Disc")
+stone = NodePath("../Room9WarpPortal/PowerSocket/Stone")
+reward = NodePath("../Room9Charm")
 
 [node name="Room12StoneReveal" type="Node3D" parent="." unique_id=143478770]
 script = ExtResource("flag_reveal_script")

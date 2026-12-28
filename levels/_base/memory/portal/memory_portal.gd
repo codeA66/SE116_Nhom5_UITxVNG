@@ -8,6 +8,8 @@ extends Area3D
 ## Thêm ký ức = đặt thêm một cổng với memory_scene khác, không sửa file này.
 
 signal entered
+## Cáo vừa đứng ở cảnh xưa, màn hình còn kín mực: chỗ để dọn hiệu ứng ở cảnh hiện tại mà người chơi không thấy
+signal arrived
 signal left
 
 enum Phase { WAITING, CROSSING, INSIDE, DONE }
@@ -204,6 +206,7 @@ func _show_past(ink_origin: Node3D) -> void:
 	if heal_on_enter:
 		_player.health.set_current_health(_player.health.max_health)
 	_player.set_controls_enabled(true)
+	arrived.emit()
 	_stage.begin(_player)
 
 
