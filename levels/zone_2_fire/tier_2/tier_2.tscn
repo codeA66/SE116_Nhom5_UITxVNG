@@ -1,5 +1,16 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/tier_2/forge_call/forge_call.gd" id="forge_call_script"]
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/tier_2/forge_call/forge_call_room.gd" id="forge_call_room_script"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/tier_2/forge_call/apron_row.tscn" id="apron_row_scene"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/tier_2/calling_night/memory_anvil.tscn" id="memory_anvil_scene"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/tier_2/calling_night/calling_night.tscn" id="calling_night_scene"]
+[ext_resource type="PackedScene" path="res://levels/_base/memory/portal/memory_portal.tscn" id="memory_portal_scene"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/anvil_far.wav" id="anvil_far_sound"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/anvil_rest.wav" id="anvil_rest_sound"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/tier_2/shard_echo/scenes/echo_rest.tscn" id="echo_rest_scene"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/tier_2/shard_echo/scenes/echo_last_fuel.tscn" id="echo_last_fuel_scene"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/tier_2/shard_echo/scenes/echo_empty_cart.tscn" id="echo_empty_cart_scene"]
 [ext_resource type="PackedScene" path="res://levels/zone_2_fire/tier_2/rooms/t2_10_cinder_run.tscn" id="t2_10_room"]
 [ext_resource type="PackedScene" path="res://components/utility/fall_guard/fall_guard.tscn" id="fall_guard_scene"]
 [ext_resource type="PackedScene" path="res://levels/zone_2_fire/tier_1/lighting/fire_lighting.tscn" id="1_t5010"]
@@ -1116,6 +1127,161 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 386, 28.32, 7)
 portal_id = &"elephant_arena_door"
 target_zone = "res://levels/zone_2_fire/tier_2/elephant_arena/elephant_arena.tscn"
 target_portal_id = &"elephant_arena_entry"
+
+[node name="Tier2Story" type="Node3D" parent="."]
+editor_description = "Cốt truyện \"Tiếng búa gọi voi\": bóng ký ức ở ba mảnh đúc, tiếng búa vọng khắp tầng, tạp dề treo trong tháp, ký ức \"Đêm gọi voi\" ở đỉnh. Chỉ là hình và tiếng, không đụng tới trận đánh hay cổng."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -206, -4.32, -50.6)
+
+[node name="EchoRest" parent="Tier2Story" instance=ExtResource("echo_rest_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 334, 8.32, 14)
+
+[node name="EchoLastFuel" parent="Tier2Story" instance=ExtResource("echo_last_fuel_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 348, 4.32, 41)
+
+[node name="EchoEmptyCart" parent="Tier2Story" instance=ExtResource("echo_empty_cart_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 312, 0.32, 88)
+
+[node name="ForgeCall" type="Node" parent="Tier2Story" node_paths=PackedStringArray("voice")]
+script = ExtResource("forge_call_script")
+silenced_by = Array[StringName]([&"memory.calling_night", &"level_3.t2_boss_defeated"])
+voice = NodePath("Voice")
+
+[node name="Voice" type="AudioStreamPlayer" parent="Tier2Story/ForgeCall"]
+bus = &"SFX"
+
+[node name="Aprons" type="Node3D" parent="Tier2Story"]
+
+[node name="Floor1North" parent="Tier2Story/Aprons" instance=ExtResource("apron_row_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 10.87, 24.72)
+count = 3
+spacing = 2.4
+
+[node name="Floor2North" parent="Tier2Story/Aprons" instance=ExtResource("apron_row_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 428, 14.87, 24.72)
+count = 3
+spacing = 2.4
+
+[node name="Floor2West" parent="Tier2Story/Aprons" instance=ExtResource("apron_row_scene")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 420.72, 14.87, 32)
+count = 2
+spacing = 2.4
+
+[node name="Floor3North" parent="Tier2Story/Aprons" instance=ExtResource("apron_row_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 458, 18.87, 24.72)
+count = 4
+spacing = 2.6
+
+[node name="Floor3West" parent="Tier2Story/Aprons" instance=ExtResource("apron_row_scene")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 448.72, 18.87, 34)
+count = 4
+spacing = 2.6
+
+[node name="Floor4North" parent="Tier2Story/Aprons" instance=ExtResource("apron_row_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 458, 22.87, -7.28)
+count = 6
+spacing = 2.4
+
+[node name="Floor4West" parent="Tier2Story/Aprons" instance=ExtResource("apron_row_scene")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 448.72, 22.87, 2)
+count = 5
+spacing = 2.4
+
+[node name="Floor5North" parent="Tier2Story/Aprons" instance=ExtResource("apron_row_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 424, 26.87, -11.28)
+count = 10
+spacing = 1.9
+
+[node name="Floor5West" parent="Tier2Story/Aprons" instance=ExtResource("apron_row_scene")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 412.72, 26.87, 0)
+count = 10
+spacing = 1.9
+
+[node name="Room1" type="Node" parent="Tier2Story/ForgeCall" node_paths=PackedStringArray("zone")]
+script = ExtResource("forge_call_room_script")
+zone = NodePath("../../../RoomFocus/T201ArrivalZone")
+sound = ExtResource("anvil_far_sound")
+volume_db = -27.0
+interval = 7.0
+
+[node name="Room2" type="Node" parent="Tier2Story/ForgeCall" node_paths=PackedStringArray("zone")]
+script = ExtResource("forge_call_room_script")
+zone = NodePath("../../../RoomFocus/T202HammerHallZone")
+sound = ExtResource("anvil_far_sound")
+volume_db = -25.0
+interval = 6.6
+
+[node name="Room3" type="Node" parent="Tier2Story/ForgeCall" node_paths=PackedStringArray("zone")]
+script = ExtResource("forge_call_room_script")
+zone = NodePath("../../../RoomFocus/T203ForgeHubZone")
+cleared_flags = Array[StringName]([&"level_3.t2_hub_ambush"])
+sound = ExtResource("anvil_far_sound")
+volume_db = -22.0
+interval = 6.2
+
+[node name="Floor1" type="Node" parent="Tier2Story/ForgeCall" node_paths=PackedStringArray("zone", "aprons")]
+script = ExtResource("forge_call_room_script")
+zone = NodePath("../../../RoomFocus/T2T1ForgeZone")
+cleared_flags = Array[StringName]([&"level_3.t2_t1_cleared"])
+sound = ExtResource("anvil_far_sound")
+volume_db = -18.0
+interval = 5.8
+aprons = [NodePath("../../Aprons/Floor1North")]
+
+[node name="Floor2" type="Node" parent="Tier2Story/ForgeCall" node_paths=PackedStringArray("zone", "aprons")]
+script = ExtResource("forge_call_room_script")
+zone = NodePath("../../../RoomFocus/T2T2AnvilZone")
+cleared_flags = Array[StringName]([&"level_3.t2_t2_cage_spider", &"level_3.t2_t2_cage_caster"])
+sound = ExtResource("anvil_far_sound")
+volume_db = -14.0
+interval = 5.4
+aprons = [NodePath("../../Aprons/Floor2North"), NodePath("../../Aprons/Floor2West")]
+
+[node name="Floor3" type="Node" parent="Tier2Story/ForgeCall" node_paths=PackedStringArray("zone", "aprons")]
+script = ExtResource("forge_call_room_script")
+zone = NodePath("../../../RoomFocus/T2T3CrucibleZone")
+cleared_flags = Array[StringName]([&"level_3.t2_t3_cleared"])
+sound = ExtResource("anvil_rest_sound")
+volume_db = -17.0
+interval = 5.0
+aprons = [NodePath("../../Aprons/Floor3North"), NodePath("../../Aprons/Floor3West")]
+
+[node name="Floor4" type="Node" parent="Tier2Story/ForgeCall" node_paths=PackedStringArray("zone", "aprons")]
+script = ExtResource("forge_call_room_script")
+zone = NodePath("../../../RoomFocus/T2T4ChainZone")
+cleared_flags = Array[StringName]([&"level_3.t2_t4_cleared"])
+sound = ExtResource("anvil_rest_sound")
+volume_db = -12.0
+interval = 4.6
+aprons = [NodePath("../../Aprons/Floor4North"), NodePath("../../Aprons/Floor4West")]
+
+[node name="Floor5" type="Node" parent="Tier2Story/ForgeCall" node_paths=PackedStringArray("zone", "aprons")]
+script = ExtResource("forge_call_room_script")
+zone = NodePath("../../../RoomFocus/T2T5SmelterZone")
+cleared_flags = Array[StringName]([&"level_3.t2_t5_cage", &"level_3.t2_t5_statue_nw", &"level_3.t2_t5_statue_ne", &"level_3.t2_t5_statue_sw", &"level_3.t2_t5_statue_se"])
+sound = ExtResource("anvil_rest_sound")
+volume_db = -8.0
+interval = 4.2
+aprons = [NodePath("../../Aprons/Floor5North"), NodePath("../../Aprons/Floor5West")]
+
+[node name="CallingNightMemory" parent="Tier2Story" node_paths=PackedStringArray("return_point", "world_environment", "hide_in_past") instance=ExtResource("memory_portal_scene")]
+editor_description = "Ký ức \"Đêm gọi voi\": gõ chiếc đe ở đỉnh tháp để vào, chỉ xem một lần. Xong hoặc bỏ qua đều về cạnh đe, mặt hướng cổng sang Voi."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 391, 28.32, 3)
+memory_scene = ExtResource("calling_night_scene")
+persistent_id = &"memory.calling_night"
+return_point = NodePath("ReturnPoint")
+stage_origin = Vector3(600, 0, 0)
+opens_on_enter = false
+past_edge = Color(1, 0.4, 0.12, 1)
+present_edge = Color(1, 0.62, 0.3, 1)
+world_environment = NodePath("../../FireLighting/Environment")
+hide_in_past = [NodePath("../../FireLighting"), NodePath("../../LavaSea"), NodePath("../../AbyssGround")]
+
+[node name="ReturnPoint" type="Marker3D" parent="Tier2Story/CallingNightMemory"]
+transform = Transform3D(-0.7314, 0, 0.682, 0, 1, 0, -0.682, 0, -0.7314, -2.2, 0.05, 1.6)
+
+[node name="SummitAnvil" parent="Tier2Story" node_paths=PackedStringArray("portal") instance=ExtResource("memory_anvil_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 391, 28.32, 3)
+portal = NodePath("../CallingNightMemory")
 
 [editable path="Tier2Fights/T2DarkForgePack"]
 [editable path="Tier2Fights/T2HubAmbush"]

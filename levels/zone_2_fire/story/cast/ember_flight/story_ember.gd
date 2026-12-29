@@ -5,6 +5,8 @@ extends Node3D
 ## Hiệu năng: chỉ dùng tween, tàn lửa chỉ phát trong lúc bay.
 
 const PHASE: StringName = &"phase"
+const TRAIL: StringName = &"trail"
+const AMOUNT: StringName = &"amount"
 
 ## Cỡ ngọn lửa, 0 = tắt
 @export_range(0.0, 4.0, 0.01) var size: float = 1.0:
@@ -16,10 +18,16 @@ const PHASE: StringName = &"phase"
 @export_range(1.0, 4.0, 0.05) var flare_gain: float = 1.7
 @export_range(0.02, 2.0, 0.01, "suffix:s") var flare_time: float = 0.5
 
+@export_group("Đuôi lửa lúc bay")
+## Đuôi dài bằng quãng đường bay trong bấy nhiêu giây
+@export_range(0.0, 0.5, 0.01, "suffix:s") var tail_time: float = 0.16
+@export_range(0.0, 6.0, 0.1, "suffix:m") var tail_max: float = 2.4
+
 var _flight: Tween
 var _growth: Tween
 
 @onready var _flame: MeshInstance3D = $Flame
+@onready var _tail: MeshInstance3D = $Tail
 @onready var _sparks: CPUParticles3D = $Sparks
 
 
@@ -33,10 +41,11 @@ func fly(to: Vector3, time: float, arc: float = 0.0, ease_type: Tween.EaseType =
 	if _flight:
 		_flight.kill()
 	_sparks.emitting = true
+	_tail.show()
 	var step: Callable = _follow.bind(global_position, to, arc)
 	_flight = create_tween()
 	_flight.tween_method(step, 0.0, 1.0, maxf(time, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(ease_type)
-	_flight.tween_callback(_sparks.set.bind(&"emitting", false))
+	_flight.tween_callback(_land)
 	return _flight
 
 
@@ -59,9 +68,18 @@ func flare() -> void:
 
 
 func _follow(weight: float, from: Vector3, to: Vector3, arc: float) -> void:
-	global_position = from.lerp(to, weight) + Vector3.UP * sin(weight * PI) * arc
+	var next: Vector3 = from.lerp(to, weight) + Vector3.UP * sin(weight * PI) * arc
+	var back: Vector3 = (global_position - next) * (tail_time / maxf(get_process_delta_time(), 0.001))
+	_tail.set_instance_shader_parameter(TRAIL, back.limit_length(tail_max))
+	global_position = next
+
+
+func _land() -> void:
+	_sparks.emitting = false
+	_tail.hide()
 
 
 func _refresh() -> void:
 	_flame.visible = size > 0.01
 	_flame.scale = Vector3.ONE * maxf(size, 0.01)
+	_tail.set_instance_shader_parameter(AMOUNT, size)

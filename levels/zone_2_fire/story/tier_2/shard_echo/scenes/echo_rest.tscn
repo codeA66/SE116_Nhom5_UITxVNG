@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/tier_2/shard_echo/scenes/echo_rest.gd" id="script"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/cast/elephant_shade/elephant_shade.tscn" id="elephant"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/tier_2/caller/elephant_caller.tscn" id="caller"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/cast/anvil/call_anvil.tscn" id="anvil"]
+
+[node name="EchoRest" type="Node3D" node_paths=PackedStringArray("elephant", "caller", "anvil", "bed", "seat")]
+visible = false
+script = ExtResource("script")
+elephant = NodePath("Elephant")
+caller = NodePath("Caller")
+anvil = NodePath("Anvil")
+bed = NodePath("Bed")
+seat = NodePath("Seat")
+shard_flag = &"level_3.t2_shard_north"
+seen_flag = &"memory.echo_rest"
+fade_time = 0.5
+asleep_time = 1.3
+
+[node name="Elephant" parent="." instance=ExtResource("elephant")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -1.5, 0, -7)
+visible = false
+lie_rate = 2.4
+
+[node name="Caller" parent="." instance=ExtResource("caller")]
+transform = Transform3D(-0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, -0.766044, -2.75, 0, -0.95)
+visible = false
+raise_time = 0.5
+lower_time = 0.4
+walk_speed = 4.0
+rise_time = 0.5
+leave_time = 1.0
+
+[node name="Anvil" parent="." instance=ExtResource("anvil")]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -3.5, 0, 1.1)
+shows_mallet = false
+visible = false
+starts_hidden = true
+
+[node name="Bed" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.2, 0, -4.6)
+
+[node name="Seat" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.7, 0, -2.4)

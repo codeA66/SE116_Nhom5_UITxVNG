@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/tier_2/forge_call/apron_row.gd" id="1_script"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/tier_2/forge_call/apron.gdshader" id="2_shader"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_2_fire/story/tier_2/forge_call/apron.res" id="3_apron"]
+
+[sub_resource type="ShaderMaterial" id="Leather"]
+shader = ExtResource("2_shader")
+
+[node name="ApronRow" type="MultiMeshInstance3D"]
+material_override = SubResource("Leather")
+cast_shadow = 0
+script = ExtResource("1_script")
+apron = ExtResource("3_apron")

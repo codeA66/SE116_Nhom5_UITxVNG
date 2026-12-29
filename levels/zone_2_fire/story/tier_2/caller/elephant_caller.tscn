@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/shade/memory_shade.tscn" id="1_shade"]
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/tier_2/caller/elephant_caller.gd" id="2_script"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/cast/fire_lighter/fire_soul.gdshader" id="3_soul"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/cast/fire_lighter/fire_halo.gdshader" id="4_halo"]
+[ext_resource type="Resource" path="res://levels/zone_2_fire/story/cast/looks/caller.tres" id="5_look"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_2_fire/story/cast/anvil/mallet.res" id="6_mallet"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/cast/anvil/anvil.gdshader" id="7_iron"]
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/cast/ember_flight/soul_ash.gd" id="ash_script"]
+
+[sub_resource type="ShaderMaterial" id="Body"]
+shader = ExtResource("3_soul")
+shader_parameter/hot_color = Color(1, 0.42, 0.16, 1)
+shader_parameter/flame_color = Color(0.86, 0.17, 0.04, 1)
+shader_parameter/deep_color = Color(0.36, 0.03, 0.03, 1)
+shader_parameter/coal_color = Color(0.13, 0.065, 0.06, 1)
+shader_parameter/eye_color = Color(1, 0.8, 0.58, 1)
+shader_parameter/gain = 1.1
+
+[sub_resource type="ShaderMaterial" id="Glow"]
+render_priority = -1
+shader = ExtResource("4_halo")
+
+[sub_resource type="ShaderMaterial" id="Iron"]
+shader = ExtResource("7_iron")
+
+[sub_resource type="StandardMaterial3D" id="Ash"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="AshQuad"]
+material = SubResource("Ash")
+size = Vector2(0.1, 0.1)
+
+[sub_resource type="Curve" id="AshSize"]
+_data = [Vector2(0, 0.2), 0.0, 5.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.4, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="AshColor"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1.7, 1.1, 0.5, 1, 1.3, 0.42, 0.1, 1, 0.45, 0.06, 0.03, 1)
+
+[node name="ElephantCaller" node_paths=PackedStringArray("hammer", "ash") instance=ExtResource("1_shade")]
+material_override = SubResource("Body")
+script = ExtResource("2_script")
+look = ExtResource("5_look")
+hammer = NodePath("Hammer")
+ash = NodePath("Ash")
+walk_speed = 2.6
+
+[node name="Halo" parent="." index="0"]
+material_override = SubResource("Glow")
+
+[node name="Hammer" type="Node3D" parent="."]
+
+[node name="Mallet" type="MeshInstance3D" parent="Hammer"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0.3, 0)
+material_override = SubResource("Iron")
+cast_shadow = 0
+mesh = ExtResource("6_mallet")
+
+[node name="Ash" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 1.1
+one_shot = true
+explosiveness = 0.55
+randomness = 0.6
+local_coords = false
+mesh = SubResource("AshQuad")
+emission_shape = 3
+emission_box_extents = Vector3(0.4, 0.7, 0.35)
+direction = Vector3(0, 1, 0)
+spread = 22.0
+gravity = Vector3(0, 1.1, 0)
+initial_velocity_min = 0.5
+initial_velocity_max = 2.0
+angular_velocity_min = -180.0
+angular_velocity_max = 180.0
+scale_amount_min = 0.5
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("AshSize")
+color_ramp = SubResource("AshColor")
+script = ExtResource("ash_script")

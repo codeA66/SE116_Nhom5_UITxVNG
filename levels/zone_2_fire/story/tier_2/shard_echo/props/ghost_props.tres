@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/cast/fire_lighter/fire_soul.gdshader" id="1_soul"]
+
+[resource]
+shader = ExtResource("1_soul")
+shader_parameter/coal_color = Color(0.13, 0.065, 0.06, 1)
+shader_parameter/gain = 1.1

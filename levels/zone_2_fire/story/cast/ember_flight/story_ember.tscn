@@ -2,6 +2,14 @@
 
 [ext_resource type="Script" path="res://levels/zone_2_fire/story/cast/ember_flight/story_ember.gd" id="1_script"]
 [ext_resource type="Shader" path="res://levels/zone_2_fire/story/cast/ember_flight/story_ember.gdshader" id="2_shader"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/cast/ember_flight/ember_tail.gdshader" id="3_tail"]
+
+[sub_resource type="ShaderMaterial" id="Tail"]
+render_priority = -1
+shader = ExtResource("3_tail")
+
+[sub_resource type="QuadMesh" id="TailQuad"]
+size = Vector2(1, 1)
 
 [sub_resource type="ShaderMaterial" id="Flame"]
 shader = ExtResource("2_shader")
@@ -33,6 +41,13 @@ script = ExtResource("1_script")
 material_override = SubResource("Flame")
 cast_shadow = 0
 mesh = SubResource("FlameQuad")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("Tail")
+cast_shadow = 0
+extra_cull_margin = 4.0
+mesh = SubResource("TailQuad")
 
 [node name="Sparks" type="CPUParticles3D" parent="."]
 cast_shadow = 0

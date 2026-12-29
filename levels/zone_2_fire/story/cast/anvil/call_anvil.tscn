@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/cast/anvil/call_anvil.gd" id="1_script"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_2_fire/story/cast/anvil/anvil.res" id="2_anvil"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_2_fire/story/cast/anvil/mallet.res" id="3_mallet"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/cast/anvil/anvil.gdshader" id="4_shader"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/cast/anvil/sound_ring.gdshader" id="5_ring"]
+[ext_resource type="Script" path="res://components/combat/hurtbox/hurtbox_component.gd" id="6_hurt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/anvil_work.wav" id="7_work"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/anvil_rest.wav" id="8_rest"]
+
+[sub_resource type="ShaderMaterial" id="Iron"]
+shader = ExtResource("4_shader")
+
+[sub_resource type="CylinderShape3D" id="Body"]
+height = 1.2
+radius = 0.6
+
+[sub_resource type="CylinderShape3D" id="Hurt"]
+height = 2.0
+radius = 0.95
+
+[sub_resource type="ShaderMaterial" id="Wave"]
+render_priority = 1
+shader = ExtResource("5_ring")
+
+[sub_resource type="PlaneMesh" id="WavePlane"]
+material = SubResource("Wave")
+size = Vector2(2, 2)
+
+[sub_resource type="StandardMaterial3D" id="Spark"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="SparkQuad"]
+material = SubResource("Spark")
+size = Vector2(0.08, 0.08)
+
+[sub_resource type="Curve" id="SparkSize"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.6, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="SparkColor"]
+colors = PackedColorArray(1.3, 0.95, 0.5, 1, 0.9, 0.2, 0.04, 1)
+
+[node name="CallAnvil" type="StaticBody3D" node_paths=PackedStringArray("parts", "mallet", "hurtbox", "hurt_shape", "body_shape", "light", "sparks", "embers", "wave", "work_sound", "rest_sound")]
+collision_mask = 0
+script = ExtResource("1_script")
+parts = [NodePath("Anvil"), NodePath("Mallet")]
+mallet = NodePath("Mallet")
+hurtbox = NodePath("Hurtbox")
+hurt_shape = NodePath("Hurtbox/Shape")
+body_shape = NodePath("Shape")
+light = NodePath("Light")
+sparks = NodePath("Sparks")
+embers = NodePath("Embers")
+wave = NodePath("Wave")
+work_sound = NodePath("WorkSound")
+rest_sound = NodePath("RestSound")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("Body")
+
+[node name="Anvil" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 0, 0)
+material_override = SubResource("Iron")
+mesh = ExtResource("2_anvil")
+
+[node name="Mallet" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.92, -0.3919, 0, 0.3919, 0.92, 0, 0, 0, 1, -0.62, 0.56, 0.38)
+material_override = SubResource("Iron")
+mesh = ExtResource("3_mallet")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("6_hurt")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Hurt")
+disabled = true
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+light_color = Color(1, 0.5, 0.2, 1)
+light_energy = 0.0
+omni_range = 6.0
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+cast_shadow = 0
+emitting = false
+amount = 22
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.95
+mesh = SubResource("SparkQuad")
+direction = Vector3(0, 1, 0)
+spread = 70.0
+gravity = Vector3(0, -9, 0)
+initial_velocity_min = 2.5
+initial_velocity_max = 5.5
+scale_amount_curve = SubResource("SparkSize")
+color_ramp = SubResource("SparkColor")
+
+[node name="Embers" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 1.3
+mesh = SubResource("SparkQuad")
+emission_shape = 3
+emission_box_extents = Vector3(0.4, 0.02, 0.15)
+direction = Vector3(0, 1, 0)
+spread = 18.0
+gravity = Vector3(0, 0.5, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 0.9
+scale_amount_curve = SubResource("SparkSize")
+color_ramp = SubResource("SparkColor")
+
+[node name="Wave" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("WavePlane")
+
+[node name="WorkSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_work")
+volume_db = -7.0
+max_polyphony = 2
+bus = &"SFX"
+
+[node name="RestSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_rest")
+volume_db = -5.0
+max_polyphony = 4
+bus = &"SFX"
