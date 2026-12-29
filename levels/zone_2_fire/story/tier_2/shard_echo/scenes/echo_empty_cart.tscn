@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/tier_2/shard_echo/scenes/echo_empty_cart.gd" id="script"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/cast/elephant_shade/elephant_shade.tscn" id="elephant"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/tier_2/caller/elephant_caller.tscn" id="caller"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_2_fire/story/tier_2/shard_echo/props/cart.res" id="cart"]
+[ext_resource type="ArrayMesh" path="res://levels/zone_2_fire/story/tier_2/shard_echo/props/wheel.res" id="wheel"]
+[ext_resource type="Material" path="res://levels/zone_2_fire/story/tier_2/shard_echo/props/ghost_props.tres" id="ghost"]
+
+[node name="EchoEmptyCart" type="Node3D" node_paths=PackedStringArray("elephant", "caller", "cart", "wheels", "stop", "look_in")]
+visible = false
+script = ExtResource("script")
+elephant = NodePath("Elephant")
+caller = NodePath("Caller")
+cart = NodePath("Elephant/Cart")
+wheels = [NodePath("Elephant/Cart/WheelLeft"), NodePath("Elephant/Cart/WheelRight")]
+stop = NodePath("Stop")
+look_in = NodePath("LookIn")
+shard_flag = &"level_3.t2_shard_south"
+seen_flag = &"memory.echo_empty_cart"
+fade_time = 0.5
+
+[node name="Elephant" parent="." instance=ExtResource("elephant")]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -2.4, 0, 0.9)
+visible = false
+walk_speed = 2.5
+
+[node name="Cart" type="MeshInstance3D" parent="Elephant"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -5.0)
+material_override = ExtResource("ghost")
+cast_shadow = 0
+mesh = ExtResource("cart")
+
+[node name="WheelLeft" type="MeshInstance3D" parent="Elephant/Cart"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.12, 0.74, 0)
+material_override = ExtResource("ghost")
+cast_shadow = 0
+mesh = ExtResource("wheel")
+
+[node name="WheelRight" type="MeshInstance3D" parent="Elephant/Cart"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.12, 0.74, 0)
+material_override = ExtResource("ghost")
+cast_shadow = 0
+mesh = ExtResource("wheel")
+
+[node name="Caller" parent="." instance=ExtResource("caller")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.4, 0, 3.0)
+visible = false
+walk_speed = 3.2
+rise_time = 0.5
+leave_time = 1.0
+
+[node name="Stop" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -4)
+
+[node name="LookIn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.4, 0, 2.1)

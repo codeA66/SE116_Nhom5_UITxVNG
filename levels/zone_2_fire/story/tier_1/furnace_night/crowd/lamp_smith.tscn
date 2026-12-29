@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/zone_1_wind/memories/last_ferry/shade/memory_shade.tscn" id="1_shade"]
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/tier_1/furnace_night/crowd/lamp_smith.gd" id="2_script"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/cast/fire_lighter/fire_soul.gdshader" id="3_soul"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/cast/fire_lighter/fire_halo.gdshader" id="4_halo"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/cast/ember_flight/story_ember.tscn" id="5_ember"]
+
+[sub_resource type="ShaderMaterial" id="Body"]
+shader = ExtResource("3_soul")
+shader_parameter/coal_color = Color(0.13, 0.065, 0.06, 1)
+shader_parameter/gain = 1.15
+
+[sub_resource type="ShaderMaterial" id="Glow"]
+render_priority = -1
+shader = ExtResource("4_halo")
+
+[node name="LampSmith" node_paths=PackedStringArray("lamp") instance=ExtResource("1_shade")]
+material_override = SubResource("Body")
+script = ExtResource("2_script")
+lamp = NodePath("Lamp")
+
+[node name="Halo" parent="." index="0"]
+material_override = SubResource("Glow")
+
+[node name="Lamp" parent="." instance=ExtResource("5_ember")]
+size = 0.55

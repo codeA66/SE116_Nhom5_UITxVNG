@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/tier_2/elephant_rest/elephant_rest.gd" id="script"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/cast/elephant_shade/elephant_shade.tscn" id="elephant"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/tier_2/caller/elephant_caller.tscn" id="caller"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/cast/anvil/call_anvil.tscn" id="anvil"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/cast/ember_flight/story_ember.tscn" id="ember"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/charm/charm_pickup.tscn" id="pickup"]
+[ext_resource type="Resource" path="res://resources/player/items/charms/special/timebreak_charm.tres" id="charm"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/pyralon_arena/pyralon_furnace_ambience.ogg" id="rumble"]
+
+[sub_resource type="StandardMaterial3D" id="CorpseAsh"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.085, 0.075, 0.075, 0)
+
+[node name="ElephantRest" type="Node3D" node_paths=PackedStringArray("embers", "maw", "caller", "anvil", "elephant", "reward", "rumble", "seats")]
+script = ExtResource("script")
+rested_flag = &"level_3.t2_elephant_rested"
+embers = [NodePath("Embers/Ember1"), NodePath("Embers/Ember2"), NodePath("Embers/Ember3"), NodePath("Embers/Ember4"), NodePath("Embers/Ember5"), NodePath("Embers/Ember6"), NodePath("Embers/Ember7"), NodePath("Embers/Ember8"), NodePath("Embers/Ember9")]
+maw = NodePath("Maw")
+caller = NodePath("Caller")
+anvil = NodePath("Anvil")
+elephant = NodePath("Elephant")
+reward = NodePath("Reward")
+rumble = NodePath("Rumble")
+ash = SubResource("CorpseAsh")
+seats = [NodePath("Seats/Seat1"), NodePath("Seats/Seat2"), NodePath("Seats/Seat3"), NodePath("Seats/Seat4")]
+
+[node name="Embers" type="Node3D" parent="."]
+
+[node name="Ember1" parent="Embers" instance=ExtResource("ember")]
+visible = false
+size = 0.9
+
+[node name="Ember2" parent="Embers" instance=ExtResource("ember")]
+visible = false
+size = 0.65
+
+[node name="Ember3" parent="Embers" instance=ExtResource("ember")]
+visible = false
+size = 1.1
+
+[node name="Ember4" parent="Embers" instance=ExtResource("ember")]
+visible = false
+size = 0.7
+
+[node name="Ember5" parent="Embers" instance=ExtResource("ember")]
+visible = false
+size = 0.85
+
+[node name="Ember6" parent="Embers" instance=ExtResource("ember")]
+visible = false
+size = 0.6
+
+[node name="Ember7" parent="Embers" instance=ExtResource("ember")]
+visible = false
+size = 1.0
+
+[node name="Ember8" parent="Embers" instance=ExtResource("ember")]
+visible = false
+size = 0.75
+
+[node name="Ember9" parent="Embers" instance=ExtResource("ember")]
+visible = false
+size = 0.8
+
+[node name="Maw" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1.8, 0)
+
+[node name="Seats" type="Node3D" parent="."]
+
+[node name="Seat1" type="Marker3D" parent="Seats"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -6)
+
+[node name="Seat2" type="Marker3D" parent="Seats"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -6)
+
+[node name="Seat3" type="Marker3D" parent="Seats"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 7)
+
+[node name="Seat4" type="Marker3D" parent="Seats"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 7)
+
+[node name="Elephant" parent="." instance=ExtResource("elephant")]
+visible = false
+
+[node name="Caller" parent="." instance=ExtResource("caller")]
+visible = false
+
+[node name="Anvil" parent="." instance=ExtResource("anvil")]
+shows_mallet = false
+visible = false
+starts_hidden = true
+
+[node name="Reward" parent="." instance=ExtResource("pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 4)
+persistent_id = &"level_3.t2_skystrike_charm_picked"
+charm = ExtResource("charm")
+starts_hidden = true
+
+[node name="Rumble" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("rumble")
+bus = &"SFX"

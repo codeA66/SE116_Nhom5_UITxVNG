@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="HandWave" format=3]
+
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/tier_1/furnace_night/waves/hand_wave.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+angles = Array[float]([40.0, 160.0, 280.0])
+ring = Vector2(5.5, 3.6)
+interval = 0.9
+hops = 2

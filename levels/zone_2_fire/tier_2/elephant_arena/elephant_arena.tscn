@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/tier_2/elephant_rest/elephant_rest.tscn" id="elephant_rest_scene"]
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/tier_2/elephant_rest/corridor_calls.gd" id="corridor_calls_script"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/anvil_work.wav" id="anvil_work_sound"]
 [ext_resource type="Script" path="res://levels/_base/zone_root.gd" id="zone"]
 [ext_resource type="Script" path="res://entities/player/camera/camera_view_data.gd" id="view_data"]
 [ext_resource type="Script" path="res://objects/hub/zone_camera_view/zone_camera_view.gd" id="view"]
@@ -577,5 +580,20 @@ monitorable = false
 
 [node name="Shape" type="CollisionShape3D" parent="ArenaPresentation/Milestones/Row3"]
 shape = SubResource("MilestoneShape")
+
+[node name="CorridorCalls" type="Node" parent="." node_paths=PackedStringArray("fight", "rows", "strike")]
+script = ExtResource("corridor_calls_script")
+fight = NodePath("../ElephantFight")
+rows = [NodePath("../ArenaPresentation/Milestones/Row0"), NodePath("../ArenaPresentation/Milestones/Row1"), NodePath("../ArenaPresentation/Milestones/Row2"), NodePath("../ArenaPresentation/Milestones/Row3")]
+strike = NodePath("Strike")
+
+[node name="Strike" type="AudioStreamPlayer" parent="CorridorCalls"]
+stream = ExtResource("anvil_work_sound")
+max_polyphony = 4
+bus = &"SFX"
+
+[node name="ElephantRest" parent="." node_paths=PackedStringArray("fight") instance=ExtResource("elephant_rest_scene")]
+position = Vector3(0, 0.32, 0)
+fight = NodePath("../ElephantFight")
 
 [editable path="ElephantFight"]

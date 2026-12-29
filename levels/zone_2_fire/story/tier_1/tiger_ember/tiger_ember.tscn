@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/tier_1/tiger_ember/tiger_ember.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/cast/ember_flight/story_ember.tscn" id="2_ember"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/pyralon_arena/pyralon_furnace_ambience.ogg" id="3_rumble"]
+
+[node name="TigerEmber" type="Node3D" node_paths=PackedStringArray("embers", "maw", "rumble")]
+script = ExtResource("1_script")
+embers = [NodePath("Embers/Ember1"), NodePath("Embers/Ember2"), NodePath("Embers/Ember3"), NodePath("Embers/Ember4"), NodePath("Embers/Ember5"), NodePath("Embers/Ember6"), NodePath("Embers/Ember7"), NodePath("Embers/Ember8"), NodePath("Embers/Ember9")]
+maw = NodePath("Maw")
+rumble = NodePath("Rumble")
+
+[node name="Embers" type="Node3D" parent="."]
+
+[node name="Ember1" parent="Embers" instance=ExtResource("2_ember")]
+size = 1.55
+
+[node name="Ember2" parent="Embers" instance=ExtResource("2_ember")]
+size = 1.08
+
+[node name="Ember3" parent="Embers" instance=ExtResource("2_ember")]
+size = 1.32
+
+[node name="Ember4" parent="Embers" instance=ExtResource("2_ember")]
+size = 0.85
+
+[node name="Ember5" parent="Embers" instance=ExtResource("2_ember")]
+size = 1.40
+
+[node name="Ember6" parent="Embers" instance=ExtResource("2_ember")]
+size = 0.93
+
+[node name="Ember7" parent="Embers" instance=ExtResource("2_ember")]
+size = 1.16
+
+[node name="Ember8" parent="Embers" instance=ExtResource("2_ember")]
+size = 0.78
+
+[node name="Ember9" parent="Embers" instance=ExtResource("2_ember")]
+size = 1.01
+
+[node name="Maw" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6, 1.8, 0)
+
+[node name="Rumble" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_rumble")
+bus = &"SFX"

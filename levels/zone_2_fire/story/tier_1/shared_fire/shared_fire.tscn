@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/tier_1/shared_fire/shared_fire.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/cast/smith_soul/smith_post.tscn" id="2_post"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/cast/ember_flight/story_ember.tscn" id="3_ember"]
+[ext_resource type="PackedScene" path="res://assets/models/map_fire/fire_kit/torch_standing.glb" id="4_torch"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/fire_arena/fire_brazier_ignite.ogg" id="5_ignite"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/world/memory/soul_lamp_chime.wav" id="6_chime"]
+[ext_resource type="Resource" path="res://levels/zone_2_fire/story/cast/looks/forge_smith.tres" id="7_smith"]
+[ext_resource type="Resource" path="res://levels/zone_2_fire/story/cast/looks/stove.tres" id="8_stove"]
+[ext_resource type="Resource" path="res://levels/zone_2_fire/story/cast/looks/wisp.tres" id="9_wisp"]
+
+[node name="SharedFire" type="Node3D" node_paths=PackedStringArray("posts", "torch", "keep_at", "kept_ember", "ignite", "chime")]
+script = ExtResource("1_script")
+posts = [NodePath("Posts/Young"), NodePath("Posts/Old"), NodePath("Posts/Ashamed")]
+keep_at = NodePath("KeepAt")
+torch = NodePath("Torch")
+kept_ember = NodePath("KeptEmber")
+ignite = NodePath("Ignite")
+chime = NodePath("Chime")
+
+[node name="Posts" type="Node3D" parent="."]
+
+[node name="Young" parent="Posts" instance=ExtResource("2_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0, -1.9)
+look = ExtResource("7_smith")
+
+[node name="Old" parent="Posts" instance=ExtResource("2_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0, 0.6)
+look = ExtResource("9_wisp")
+
+[node name="Ashamed" parent="Posts" instance=ExtResource("2_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, 3.6)
+look = ExtResource("8_stove")
+
+[node name="Torch" parent="." instance=ExtResource("4_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.03, -6.85)
+
+[node name="KeepAt" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 4.2, -6.85)
+
+[node name="KeptEmber" parent="." instance=ExtResource("3_ember")]
+
+[node name="KeptLight" type="OmniLight3D" parent="KeptEmber"]
+light_color = Color(1, 0.6, 0.28, 1)
+light_energy = 1.6
+omni_range = 5.5
+
+[node name="Ignite" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_ignite")
+volume_db = -8.0
+bus = &"SFX"
+
+[node name="Chime" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_chime")
+volume_db = -8.0
+max_polyphony = 3
+bus = &"SFX"

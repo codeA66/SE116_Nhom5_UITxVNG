@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/tier_2/calling_night/memory_anvil.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/cast/anvil/call_anvil.tscn" id="2_anvil"]
+[ext_resource type="PackedScene" path="res://levels/zone_2_fire/story/tier_2/forge_call/apron_row.tscn" id="3_apron"]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.26, 0.15, 0.1, 1)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="Post"]
+material = SubResource("Wood")
+top_radius = 0.09
+bottom_radius = 0.14
+height = 2.7
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="PostBody"]
+height = 2.7
+radius = 0.25
+
+[node name="MemoryAnvil" type="Node3D" node_paths=PackedStringArray("anvil")]
+script = ExtResource("1_script")
+anvil = NodePath("Anvil")
+
+[node name="Anvil" parent="." instance=ExtResource("2_anvil")]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0, 0, 0)
+
+[node name="Post" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, -1.1)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Post"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+shape = SubResource("PostBody")
+
+[node name="Mesh" type="MeshInstance3D" parent="Post"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+mesh = SubResource("Post")
+
+[node name="LastApron" parent="Post" instance=ExtResource("3_apron")]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0.14, 2.45, 0.14)
+count = 1

@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/cast/elephant_shade/elephant_shade.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/bosses/fire/war_elephant.glb" id="2_rig"]
+[ext_resource type="Shader" path="res://levels/zone_2_fire/story/cast/elephant_shade/elephant_soul.gdshader" id="3_shader"]
+[ext_resource type="AnimationLibrary" path="res://levels/zone_2_fire/story/cast/elephant_shade/elephant_moves.res" id="4_moves"]
+[ext_resource type="Script" path="res://levels/zone_2_fire/story/cast/ember_flight/soul_ash.gd" id="ash_script"]
+
+[sub_resource type="ShaderMaterial" id="Soul"]
+shader = ExtResource("3_shader")
+
+[sub_resource type="StandardMaterial3D" id="Ash"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="AshQuad"]
+material = SubResource("Ash")
+size = Vector2(0.13, 0.13)
+
+[sub_resource type="Curve" id="AshSize"]
+_data = [Vector2(0, 0.2), 0.0, 5.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.4, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="AshColor"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1.7, 1.1, 0.5, 1, 1.3, 0.42, 0.1, 1, 0.45, 0.06, 0.03, 1)
+
+[node name="ElephantShade" type="Node3D" node_paths=PackedStringArray("rig", "animator", "ash")]
+script = ExtResource("1_script")
+rig = NodePath("Rig")
+animator = NodePath("Moves")
+soul_material = SubResource("Soul")
+ash = NodePath("Ash")
+
+[node name="Rig" parent="." instance=ExtResource("2_rig")]
+transform = Transform3D(0.83, 0, 0, 0, 0.83, 0, 0, 0, 0.83, 0, 0, 0)
+
+[node name="Moves" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Rig")
+libraries/moves = ExtResource("4_moves")
+
+[node name="Ash" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+cast_shadow = 0
+emitting = false
+amount = 34
+lifetime = 1.3
+one_shot = true
+explosiveness = 0.55
+randomness = 0.6
+local_coords = false
+mesh = SubResource("AshQuad")
+emission_shape = 3
+emission_box_extents = Vector3(1.1, 1.3, 2.1)
+direction = Vector3(0, 1, 0)
+spread = 22.0
+gravity = Vector3(0, 1.1, 0)
+initial_velocity_min = 0.5
+initial_velocity_max = 2.0
+angular_velocity_min = -180.0
+angular_velocity_max = 180.0
+scale_amount_min = 0.5
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("AshSize")
+color_ramp = SubResource("AshColor")
+script = ExtResource("ash_script")
