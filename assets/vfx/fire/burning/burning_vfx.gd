@@ -3,6 +3,11 @@ extends Node3D
 ## DONE 2026-10-31: một hệ CPU, ngọn có tiết diện 3D bám vỏ collider và có giới hạn chiều cao.
 ## NOT DONE: chưa được duyệt mỹ thuật; chưa đo bản export/cache sạch.
 ## NOTES: đối chứng 32 quái MX230/Compatibility: CPU 57.2, một hệ GPU 44.6 FPS.
+
+## Ngăn trong SharedResources giữ kết quả quét model, dùng chung cho mọi con cùng loại
+const SCAN_CACHE: StringName = &"burning_vfx.model_scan"
+const MAX_SURFACE_POINTS: int = 48
+
 @export_group("Wiring")
 @export var burnable: BurnableComponent
 @export_group("Shape")
@@ -249,7 +254,8 @@ func _build_flame_volume() -> void:
 	_flames.mesh = mesh
 
 
-## Chỉ quét mesh một lần. Không dùng hộp hurtbox để suy ra bề mặt model.
+## Không dùng hộp hurtbox để suy ra bề mặt model. Quét đỉnh tốn hàng chục ms mỗi con trên web nên con đầu tiên của mỗi
+## loại quét, các con cùng model và cùng dáng lấy lại kết quả (đo 30/12/2026: 49 con ở Gió tầng 1 mất 2,3 s lúc vào khu)
 func _cache_visual_attachment() -> void:
 	var host: Node = burnable.get_parent()
 	_visual_root = host.get_node_or_null(^"Model/Visual") as Node3D
@@ -260,37 +266,83 @@ func _cache_visual_attachment() -> void:
 	if _visual_root == null or _visual_root == self:
 		_visual_root = null
 		return
-	var top: float = -INF
+	var parts: Array[MeshInstance3D] = []
+	var to_root: Array[Transform3D] = []
+	# Khoá so theo giá trị: cùng mesh, cùng vị trí từng phần so với gốc model thì chắc chắn cùng kết quả
+	var key: Array = []
 	for node: Node in _visual_root.find_children("*", "MeshInstance3D", true, false):
 		var part: MeshInstance3D = node as MeshInstance3D
 		if part.mesh == null or is_ancestor_of(part) or not _locally_visible_part(part):
 			continue
-		for surface: int in range(part.mesh.get_surface_count()):
-			var arrays: Array = part.mesh.surface_get_arrays(surface)
+		var local: Transform3D = _transform_in_visual(part)
+		parts.append(part)
+		to_root.append(local)
+		key.append(part.mesh.get_instance_id())
+		key.append(local)
+	var scans: Dictionary = SharedResources.get_bucket(SCAN_CACHE)
+	if not scans.has(key):
+		scans[key] = _scan_parts(parts, to_root)
+	var scan: Dictionary = scans[key]
+	var points: PackedVector3Array = scan["points"]
+	if points.is_empty():
+		_visual_root = null
+		return
+	_crown_source = parts[scan["crown_part"]]
+	_crown_point = scan["crown_point"]
+	for index: int in scan["point_parts"]:
+		_surface_nodes.append(parts[index])
+	_surface_points = points
+	_emission_points.resize(_surface_nodes.size())
+	global_transform = _visual_root.global_transform
+
+
+## Đỉnh cao nhất và vài điểm thật trên bề mặt. Chỉ giữ số thứ tự của phần, không giữ node, để con khác dùng lại được
+func _scan_parts(parts: Array[MeshInstance3D], to_root: Array[Transform3D]) -> Dictionary:
+	var top: float = -INF
+	var crown_part: int = 0
+	var crown_point: Vector3 = Vector3.ZERO
+	var points: PackedVector3Array = PackedVector3Array()
+	var point_parts: PackedInt32Array = PackedInt32Array()
+	for index: int in parts.size():
+		var mesh: Mesh = parts[index].mesh
+		var basis_to_root: Basis = to_root[index].basis
+		# Hàng Y của ma trận: chỉ tính đúng phần chiều cao, không nhân cả ma trận cho từng đỉnh
+		var up: Vector3 = Vector3(basis_to_root.x.y, basis_to_root.y.y, basis_to_root.z.y)
+		var base: float = to_root[index].origin.y
+		for surface: int in range(mesh.get_surface_count()):
+			var arrays: Array = mesh.surface_get_arrays(surface)
 			if arrays.is_empty():
 				continue
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			if vertices.is_empty():
 				continue
 			for vertex: Vector3 in vertices:
-				var height: float = (_visual_root.global_transform.affine_inverse() * part.global_transform * vertex).y
+				var height: float = up.dot(vertex) + base
 				if height > top:
 					top = height
-					_crown_source = part
-					_crown_point = vertex
+					crown_part = index
+					crown_point = vertex
 			# Điểm thật trên mesh; không rải lên đường tròn ngoài khoảng trống.
-			if _surface_nodes.size() < 48:
-				_surface_nodes.append(part)
-				_surface_points.append(vertices[0])
-				_surface_nodes.append(part)
+			if points.size() < MAX_SURFACE_POINTS:
+				point_parts.append(index)
+				points.append(vertices[0])
+				point_parts.append(index)
 				# Chia lấy phần nguyên là cố ý: lấy đỉnh nằm giữa mảng
 				@warning_ignore("integer_division")
-				_surface_points.append(vertices[vertices.size() / 2])
-	if _surface_nodes.is_empty():
-		_visual_root = null
-		return
-	_emission_points.resize(_surface_nodes.size())
-	global_transform = _visual_root.global_transform
+				points.append(vertices[vertices.size() / 2])
+	return {"crown_part": crown_part, "crown_point": crown_point, "points": points, "point_parts": point_parts}
+
+
+## Vị trí của phần so với gốc model, nhân từ transform cục bộ. Tính qua global_transform thì mỗi con lệch sai số một chút
+## theo chỗ đứng, khoá không bao giờ trùng
+func _transform_in_visual(part: MeshInstance3D) -> Transform3D:
+	var result: Transform3D = part.transform
+	var current: Node = part.get_parent()
+	while current != null and current != _visual_root:
+		if current is Node3D:
+			result = (current as Node3D).transform * result
+		current = current.get_parent()
+	return result
 
 
 ## Cập nhật mảng đã giữ sẵn theo từng phần model, không quét scene hoặc dựng lại mesh lúc cháy.
