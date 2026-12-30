@@ -24,6 +24,8 @@
 [ext_resource type="Script" path="res://objects/core/pickups/currency/drop/loot_drop_component.gd" id="jade_drop"]
 [ext_resource type="Resource" path="res://resources/enemies/loot/drop_normal.tres" id="jade_loot"]
 [ext_resource type="Script" path="res://components/ai/offscreen_sleep/offscreen_sleep.gd" id="offscreen_sleep"]
+[ext_resource type="Script" path="res://components/utility/occluded_silhouette/enemy_silhouette.gd" id="silhouette"]
+[ext_resource type="Material" path="res://components/utility/occluded_silhouette/look/enemy_silhouette.tres" id="silhouette_look"]
 [ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/shader_warmup_requirement.gd" id="swr_req"]
 [ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/conditions/shader_warmup_condition.gd" id="swr_cond"]
 [ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/conditions/ability_warmup_condition.gd" id="swr_ability"]
@@ -184,6 +186,12 @@ drop_table = ExtResource("jade_loot")
 
 [node name="OffscreenSleep" type="VisibleOnScreenNotifier3D" parent="."]
 script = ExtResource("offscreen_sleep")
+
+[node name="OccludedSilhouette" type="Node" parent="." node_paths=PackedStringArray("visual")]
+script = ExtResource("silhouette")
+visual = NodePath("../Model/Visual")
+material = ExtResource("silhouette_look")
+check_interval = 0.1
 
 [node name="FrozenShellWarmup" type="Node" parent="." node_paths=PackedStringArray("targets")]
 script = ExtResource("swr_req")
