@@ -12,6 +12,9 @@ size = Vector3(4.2, 4, 1.2)
 [sub_resource type="BoxShape3D" id="PortalTrigger"]
 size = Vector3(4.2, 2.4, 0.8)
 
+[sub_resource type="BoxShape3D" id="BackWallShape"]
+size = Vector3(4.2, 4, 0.4)
+
 [sub_resource type="CylinderShape3D" id="PrefetchShape"]
 height = 8.0
 radius = 17.0
@@ -48,6 +51,15 @@ visual = NodePath("GateVeil")
 shape = SubResource("PortalTrigger")
 
 [node name="GateVeil" parent="Portal" instance=ExtResource("2_veil")]
+
+[node name="BackWall" type="StaticBody3D" parent="."]
+editor_description = "Vách luôn bật ngay sau vùng dịch chuyển. Sau cổng chỉ có hình cầu và đảo, sàn va chạm hết ở z = -0.3: cổng bỏ lỡ player (lướt vào lúc máy chậm, tải khu hỏng...) thì player đụng vách chứ không rơi xuống vực. Mặt trước ở z = -0.1, nằm trong vùng dịch chuyển nên không cản vào cổng. Layer player_blocker: không chặn camera, đạn, gió."
+collision_layer = 256
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BackWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -0.3)
+shape = SubResource("BackWallShape")
 
 [node name="PrefetchArea" type="Area3D" parent="."]
 collision_layer = 0
