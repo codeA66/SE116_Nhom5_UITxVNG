@@ -42,7 +42,6 @@ fov = 34.0
 [node name="WindFinalArena" type="Node3D"]
 script = ExtResource("zone")
 default_spawn_id = &"wind_final_entry"
-shader_warmup = null
 
 [node name="ZoneCameraView" type="Node" parent="."]
 script = ExtResource("zone_cam")

@@ -19,6 +19,9 @@ signal progress(done: int, total: int)
 
 ## Node trong group này có hàm get_shader_warmup_sources() -> Array gồm Node chưa nằm trong cây, PackedScene hoặc Material
 const SOURCE_GROUP := &"shader_warmup_source"
+## Hiệu ứng diễn ở chỗ khác với chỗ nó nằm lúc nạp khu (mưa tiền của boss...) vào group này: dịch đủ mọi trường hợp có /
+## không có đèn điểm của khu, vì đứng cạnh đèn hay không là hai biến thể shader khác nhau
+const ROAMING_GROUP := &"shader_warmup_roaming"
 ## Lớp phủ đen nằm trên mọi UI trong lúc vẽ bản sao
 const OVERLAY_LAYER := 128
 ## Kích thước ô vẽ material 2D (px)
@@ -401,6 +404,20 @@ static func _find_positional_lights(root: Node) -> Array[Light3D]:
 	return lights
 
 
+## Mọi tổ hợp loại đèn điểm có trong khu, kể cả không đèn: khu chỉ có đèn omni thì hai, có cả spot thì bốn. Không tách
+## đèn có bóng: phần đó engine vẽ ở lượt riêng mà hiệu ứng không ăn sáng thì bỏ qua
+func _roaming_light_bits() -> Array[int]:
+	var result: Array[int] = [0]
+	for is_spot: bool in [false, true]:
+		if not _positional_lights.any(func(light: Light3D) -> bool: return (light is SpotLight3D) == is_spot):
+			continue
+		var bit: int = _light_kind_bit(is_spot, false)
+		for bits: int in result.duplicate():
+			if bit != 0:
+				result.append(bits | bit)
+	return result
+
+
 ## Loại đèn điểm chiếu tới vật (bit layer gộp). Ghép giống engine: AABB của đèn giao AABB của vật và
 ## light_cull_mask khớp layers. Vật ngoài khu (pool hiệu ứng, scene tạm) chưa có chỗ đứng thật nên trả 0
 func _light_bits_for(node: GeometryInstance3D) -> int:
@@ -711,7 +728,14 @@ func _add_3d(node: GeometryInstance3D) -> void:
 	if key.is_empty():
 		return
 	# Cùng vật liệu nhưng khác loại đèn điểm chiếu tới là biến thể shader khác: mỗi loại một bản sao
-	var light_bits: int = _light_bits_for(node)
+	if node.is_in_group(ROAMING_GROUP):
+		for bits: int in _roaming_light_bits():
+			_add_copy_3d(node, key, bits)
+		return
+	_add_copy_3d(node, key, _light_bits_for(node))
+
+
+func _add_copy_3d(node: GeometryInstance3D, key: String, light_bits: int) -> void:
 	key += "|L%d" % light_bits
 	if not _claim(key):
 		return
