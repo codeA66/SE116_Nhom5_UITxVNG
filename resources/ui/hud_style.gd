@@ -162,6 +162,13 @@ const Glyph = preload("res://ui/hud/skills/glyphs/hud_glyph.gd")
 @export var currency_pop_time: float = 0.25
 @export var currency_pop_scale: float = 1.22
 @export var currency_pop_tint: Color = Color("#ffdf9f")
+## Khoản "+N" cạnh tổng tiền lúc mưa tiền của boss về tay
+@export var currency_gain_font_size: int = 34
+@export var currency_gain_gap: float = 6.0
+@export var currency_gain_punch: float = 1.9
+@export var currency_gain_punch_time: float = 0.35
+@export var currency_gain_hold_time: float = 1.1
+@export var currency_gain_fade_time: float = 0.45
 @export var currency_show_time: float = 2.2
 @export var currency_appear_time: float = 0.12
 @export var currency_fade_time: float = 0.30

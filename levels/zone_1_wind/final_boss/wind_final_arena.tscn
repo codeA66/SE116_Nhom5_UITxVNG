@@ -42,7 +42,6 @@ fov = 34.0
 [node name="WindFinalArena" type="Node3D"]
 script = ExtResource("zone")
 default_spawn_id = &"wind_final_entry"
-shader_warmup = null
 
 [node name="ZoneCameraView" type="Node" parent="."]
 script = ExtResource("zone_cam")
@@ -108,6 +107,7 @@ question = "Ngươi đã ngã xuống trước Ashwing. Bỏ qua trận này?"
 [node name="RewardCharms" type="Node3D" parent="."]
 script = ExtResource("flag_reveal")
 flag = &"zone.wind.cleared"
+after_loot_shower = true
 
 [node name="SwordReflectCharm" parent="RewardCharms" instance=ExtResource("charm_pickup")]
 position = Vector3(-2.5, 0.03, -6)

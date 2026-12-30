@@ -274,6 +274,8 @@ func _tc6_to_9_arena() -> void:
 	_check(GameState.has_flag(INTRO_FLAG), "TC7: lưu cờ đã xem cắt cảnh")
 	var boss := _fight().boss
 	boss.emit_signal(&"died", boss)
+	# Sách và cổng chờ mưa tiền của hổ rơi hết
+	await LootShower.when_done(get_tree())
 	await _wait(1.2)
 	_check(GameState.has_flag(BOSS_FLAG), "TC8: hạ hổ -> cờ level_3.boss_defeated")
 	_check(not _gate_closed(), "TC8: song sắt mở lại")
@@ -314,6 +316,8 @@ func _tc11_book_opens_exit() -> void:
 		return
 	var boss := _fight().boss
 	boss.emit_signal(&"died", boss)
+	# Sách và cổng chờ mưa tiền của hổ rơi hết
+	await LootShower.when_done(get_tree())
 	await _wait(1.2)
 	var book := _book()
 	_check(book != null, "TC11: có Phun Lửa -> sách hiện")

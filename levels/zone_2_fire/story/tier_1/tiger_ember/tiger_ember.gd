@@ -2,7 +2,7 @@ class_name TigerEmber
 extends Node3D
 ## Hổ gục thì lửa rời xác nó. Tàn lửa trôi về phía người chơi như một phần thưởng, khựng lại, rồi bị thứ gì đó giật phắt đi
 ## về phía cổng sang tầng 2, kèm tiếng lò rền. Người chơi hiểu: có kẻ đang gom lửa.
-## Diễn sau khi máy quay cảnh chết trả về, một lần duy nhất vì BossFight chỉ phát defeated lúc vừa thắng. Không giữ điều
+## Diễn sau khi máy quay cảnh chết trả về và mưa tiền của hổ rơi hết, một lần duy nhất vì BossFight chỉ phát defeated lúc vừa thắng. Không giữ điều
 ## khiển, không chặn sách thưởng hay cổng ra. Hiệu năng: chỉ nghe signal và tween.
 
 signal finished
@@ -49,6 +49,7 @@ func _on_defeated() -> void:
 	var framing: CameraCutscene = tiger.get_node_or_null(^"DeathFraming") as CameraCutscene
 	if framing != null and framing.is_processing():
 		await framing.finished
+	await LootShower.when_done(get_tree())
 	_play(body)
 
 

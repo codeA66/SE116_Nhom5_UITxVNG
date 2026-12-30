@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="DropTable" format=3]
+[gd_resource type="Resource" script_class="DropTable" format=3 uid="uid://cxo3414efjg65"]
 
 [ext_resource type="Script" uid="uid://cni2ui08dp8pm" path="res://objects/core/pickups/currency/drop/drop_table.gd" id="1_table"]
 [ext_resource type="Script" uid="uid://cn4orvgtixgb4" path="res://objects/core/pickups/currency/drop/drop_entry.gd" id="2_entry"]
 [ext_resource type="Resource" path="res://resources/player/currency/soul_jade.tres" id="3_jade"]
+[ext_resource type="Resource" path="res://resources/enemies/loot/shower/shower_final_boss.tres" id="4_shower"]
 
 [sub_resource type="Resource" id="Jade"]
 script = ExtResource("2_entry")
@@ -12,3 +13,4 @@ amount = 70
 [resource]
 script = ExtResource("1_table")
 entries = Array[ExtResource("2_entry")]([SubResource("Jade")])
+shower = ExtResource("4_shower")

@@ -9,6 +9,8 @@ signal revealed
 @export var flag: StringName
 ## Cờ cần có thêm (tất cả phải có, cùng với flag), ví dụ dọn xong nhiều lồng trong một phòng
 @export var extra_flags: Array[StringName] = []
+## Quà nằm trong phòng boss: chờ mưa tiền (LootShower) diễn xong mới hiện, không đè lên nhau
+@export var after_loot_shower: bool = false
 
 var _hidden: Array[Node] = []
 
@@ -43,6 +45,8 @@ func _on_progress_changed() -> void:
 	if not is_revealed():
 		return
 	GameState.progress_changed.disconnect(_on_progress_changed)
+	if after_loot_shower:
+		await LootShower.when_done(get_tree())
 	for child: Node in _hidden:
 		if is_instance_valid(child):
 			add_child(child)

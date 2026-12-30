@@ -1,6 +1,7 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://objects/core/pickups/currency/hud/currency_counter.gd" id="1"]
 [ext_resource type="Script" path="res://objects/core/pickups/currency/hud/jade_glyph.gd" id="2"]
+[ext_resource type="Script" path="res://objects/core/pickups/currency/hud/currency_gain.gd" id="3"]
 [node name="CurrencyCounter" type="HBoxContainer"]
 mouse_filter = 2
 script = ExtResource("1")
@@ -15,3 +16,13 @@ script = ExtResource("2")
 layout_mode = 2
 mouse_filter = 2
 text = "0"
+[node name="GainSlot" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Gain" type="Label" parent="GainSlot"]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+text = "+0"
+script = ExtResource("3")

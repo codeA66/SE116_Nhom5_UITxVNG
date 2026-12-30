@@ -1,7 +1,7 @@
 class_name BossRewardGate
 extends Node
 ## Phần thưởng nâng kỹ năng sau trận boss, giữ cổng ra cho tới khi người chơi nhặt.
-## Boss chết: đợi máy quay cảnh chết (death_framing của boss, nếu có) quay xong rồi bật reward_flag để FlagReveal hiện vật thưởng.
+## Boss chết: đợi máy quay cảnh chết (death_framing của boss, nếu có) quay xong và mưa tiền rơi hết rồi bật reward_flag để FlagReveal hiện vật thưởng.
 ## Cổng ra (FlagReveal theo exit_flag) mở khi nhặt vật thưởng (pickup_flag), hoặc ngay khi vật thưởng không nhặt được
 ## lúc đó (chưa học upgrade_skill / đã tối đa cấp): người chơi không bao giờ bị kẹt trong phòng boss.
 ## Vật thưởng vẫn nằm lại chờ người chơi quay về nhặt sau.
@@ -34,9 +34,9 @@ func _ready() -> void:
 func _on_defeated() -> void:
 	var framing := _death_framing()
 	if framing != null and framing.is_processing():
-		framing.finished.connect(_settle, CONNECT_ONE_SHOT)
-	else:
-		_settle()
+		await framing.finished
+	await LootShower.when_done(get_tree())
+	_settle()
 
 
 func _settle() -> void:

@@ -81,6 +81,8 @@
 [ext_resource type="Script" path="res://components/feedback/player_juice/dodge_ghost/dodge_ghost_component.gd" id="dodge_ghost"]
 [ext_resource type="Resource" path="res://resources/feedback/action_sfx/player_action_sfx.tres" id="action_sfx_set"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/system/pickups/soul_jade_pickup.ogg" id="jade_pickup_sfx"]
+[ext_resource type="Script" path="res://components/utility/occluded_silhouette/player_silhouette.gd" id="silhouette"]
+[ext_resource type="Material" path="res://components/utility/occluded_silhouette/look/player_silhouette.tres" id="silhouette_look"]
 [ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/shader_warmup_requirement.gd" id="swr_req"]
 [ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/conditions/shader_warmup_condition.gd" id="swr_cond"]
 [ext_resource type="Script" path="res://components/utility/shader_warmup/requirement/conditions/ability_warmup_condition.gd" id="swr_ability"]
@@ -96,6 +98,9 @@ size = Vector3(2.4, 1.8, 4.5)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_interact"]
 radius = 1.2
+
+[sub_resource type="QuadMesh" id="SilhouetteProbe"]
+size = Vector2(0.1, 0.1)
 
 [sub_resource type="Resource" id="swr_c_wind_blast"]
 script = ExtResource("swr_ability")
@@ -447,6 +452,19 @@ player = NodePath("..")
 script = ExtResource("hit_flash")
 hurtbox = NodePath("../HurtboxComponent")
 model = NodePath("../Model/Visual")
+
+[node name="OccludedSilhouette" type="Node" parent="." node_paths=PackedStringArray("visual", "health")]
+script = ExtResource("silhouette")
+visual = NodePath("../Model/Visual")
+health = NodePath("../HealthComponent")
+material = ExtResource("silhouette_look")
+
+[node name="WarmupProbe" type="MeshInstance3D" parent="OccludedSilhouette" groups=["shader_warmup_roaming"]]
+editor_description = "Luôn ẩn. Để ShaderWarmup dịch sẵn shader bóng lúc nạp khu (bóng của quái dùng chung shader này)."
+visible = false
+material_override = ExtResource("silhouette_look")
+cast_shadow = 0
+mesh = SubResource("SilhouetteProbe")
 
 [node name="DodgeGhost" type="Node" parent="." node_paths=PackedStringArray("player", "hurtbox", "model")]
 script = ExtResource("dodge_ghost")
