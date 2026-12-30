@@ -9,6 +9,10 @@ signal opened
 signal closed
 
 const MAIN_MENU: String = "res://ui/menus/main/main_menu.tscn"
+## Túi đồ chỉ gọi qua tên nhóm và đường dẫn, không ghi thẳng tên class: node này là autoload nên nhắc tới class nào là lúc
+## mở game phải nạp luôn class đó cùng mọi trang của túi đồ (khoảng 14% lượng script). Phải giống InventoryMenu.GROUP
+const INVENTORY_GROUP: StringName = &"inventory_menu"
+const TUTORIALS_PAGE: String = "res://ui/menus/inventory/pages/tutorials/tutorials_page.gd"
 const SFX_OPEN: AudioStream = preload("res://assets/audio/sfx/system/ui_overlay/ui_pause_open.ogg")
 const SFX_CLOSE: AudioStream = preload("res://assets/audio/sfx/system/ui_overlay/ui_pause_close.ogg")
 const SFX_HOVER: AudioStream = preload("res://assets/audio/sfx/system/ui_core/ui_hover.ogg")
@@ -274,10 +278,10 @@ func _open_tutorials() -> void:
 	if not is_open:
 		return
 	_play_ui(SFX_CONFIRM, 0.04)
-	var inventory: InventoryMenu = get_tree().get_first_node_in_group(InventoryMenu.GROUP) as InventoryMenu
+	var inventory: Node = get_tree().get_first_node_in_group(INVENTORY_GROUP)
 	close()
 	if inventory:
-		inventory.open_to_page_type(TutorialsPage)
+		inventory.call(&"open_to_page_type", load(TUTORIALS_PAGE))
 
 
 func _on_back_pressed() -> void:
