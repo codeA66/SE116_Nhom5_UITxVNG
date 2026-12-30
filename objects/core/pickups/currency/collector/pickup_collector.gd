@@ -13,6 +13,10 @@ const GROUP := &"pickup_collector"
 signal pickup_collected(currency: CurrencyData, value: int)
 ## Vừa phát chớp sáng lúc nhặt (test / âm thanh)
 signal collect_vfx_played
+## Mưa tiền của boss vừa nhận nợ / vừa cộng thêm / vừa trả hết (HUD hiện khoản đang nhận)
+signal shower_started(currency: CurrencyData)
+signal shower_paid(currency: CurrencyData, amount: int, left: int)
+signal shower_finished(currency: CurrencyData)
 
 ## Người nhặt (thường là chính người chơi)
 @export var target: Node3D
@@ -74,6 +78,21 @@ func spawn(origin: Vector3, currency: CurrencyData, amount: int) -> void:
 	for i in count:
 		var pickup := pool.acquire() as CurrencyPickup
 		pickup.launch(origin, target, currency, each + (1 if i < extra else 0))
+
+
+## Mưa tiền của boss: shower chuyển sang sống dưới node này, tự xoá khi xong. Rời khu giữa chừng thì shower tự trả nốt
+func play_shower(shower: LootShower, data: LootShowerData, body: Node3D, currency: CurrencyData, amount: int) -> void:
+	add_child(shower)
+	shower.paid.connect(_on_shower_paid.bind(currency))
+	shower.finished.connect(shower_finished.emit.bind(currency))
+	shower_started.emit(currency)
+	shower.begin(data, body, target, currency.color, amount)
+
+
+func _on_shower_paid(amount: int, left: int, currency: CurrencyData) -> void:
+	GameState.add_currency(currency.id, amount)
+	pickup_collected.emit(currency, amount)
+	shower_paid.emit(currency, amount, left)
 
 
 ## Tổng số viên đang bay (test / debug)

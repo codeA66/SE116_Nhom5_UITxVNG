@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="LootShowerData" format=3]
+
+[ext_resource type="Script" path="res://objects/core/pickups/currency/shower/data/loot_shower_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/currency/shower/loot_shower.tscn" id="2_scene"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/pickups/jade_shower/jade_charge.wav" id="charge"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/pickups/jade_shower/jade_burst.wav" id="burst"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/pickups/jade_shower/jade_clink.wav" id="clink"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/pickups/jade_shower/jade_note.wav" id="note"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/pickups/jade_shower/jade_finale.wav" id="finale"]
+
+[resource]
+script = ExtResource("1_data")
+scene = ExtResource("2_scene")
+piece_count = 40
+pulses = 4
+spray_time = 0.75
+pull_time = 1.5
+apex_height = Vector2(3.8, 6.4)
+land_radius = Vector2(2.0, 6.2)
+burst_ring = 20.0
+finale_ring = 14.0
+beam_height = 16.0
+burst_trauma = 0.55
+finale_trauma = 0.42
+charge_sound = ExtResource("charge")
+burst_sound = ExtResource("burst")
+clink_sound = ExtResource("clink")
+note_sound = ExtResource("note")
+finale_sound = ExtResource("finale")

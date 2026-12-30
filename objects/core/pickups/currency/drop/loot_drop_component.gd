@@ -15,11 +15,17 @@ extends Node
 ## Tắt thì chết không rơi gì (vd. lồng sinh quái chỉ cho con đầu rơi tiền)
 var enabled: bool = true
 
+## Mưa tiền dựng sẵn cùng boss: ShaderWarmup quét thấy nên không giật lúc boss chết. Đã nhận thưởng rồi thì không dựng
+var _shower: LootShower
+
 
 func _ready() -> void:
 	if health == null or body == null:
 		push_error("%s cần health và body" % get_path())
 		return
+	if drop_table != null and drop_table.shower != null and not GameState.is_claimed(once_id):
+		_shower = drop_table.shower.scene.instantiate() as LootShower
+		add_child(_shower)
 	if wait_for_body_died and body.has_signal(&"died"):
 		body.connect(&"died", _on_died.unbind(1))
 		return
@@ -33,5 +39,19 @@ func _on_died() -> void:
 	if collector == null or not GameState.claim_once(once_id):
 		return
 	for entry: DropEntry in drop_table.entries:
-		if entry and entry.currency and entry.amount > 0:
+		if entry == null or entry.currency == null or entry.amount <= 0:
+			continue
+		if drop_table.shower != null:
+			collector.play_shower(_take_shower(), drop_table.shower, body, entry.currency, entry.amount)
+		else:
 			collector.spawn(body.global_position, entry.currency, entry.amount)
+
+
+## Tách khỏi boss trước khi giao: boss tan xác thì mưa vẫn diễn tiếp
+func _take_shower() -> LootShower:
+	var shower: LootShower = _shower
+	_shower = null
+	if shower == null:
+		return drop_table.shower.scene.instantiate() as LootShower
+	remove_child(shower)
+	return shower

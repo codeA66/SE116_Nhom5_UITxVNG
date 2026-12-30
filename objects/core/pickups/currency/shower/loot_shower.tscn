@@ -1,0 +1,237 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/core/pickups/currency/shower/loot_shower.gd" id="shower"]
+[ext_resource type="Script" path="res://objects/core/pickups/currency/shower/parts/loot_shower_swarm.gd" id="swarm"]
+[ext_resource type="Script" path="res://objects/core/pickups/currency/shower/parts/loot_shower_fx.gd" id="fx"]
+[ext_resource type="Script" path="res://objects/core/pickups/currency/shower/parts/loot_shower_audio.gd" id="audio"]
+[ext_resource type="Shader" path="res://objects/core/pickups/currency/shower/shaders/soul_orb.gdshader" id="orb"]
+[ext_resource type="Shader" path="res://objects/core/pickups/currency/shower/shaders/loot_glow.gdshader" id="glow"]
+
+[sub_resource type="ShaderMaterial" id="OrbMat"]
+shader = ExtResource("orb")
+
+[sub_resource type="SphereMesh" id="OrbMesh"]
+radial_segments = 20
+rings = 10
+
+[sub_resource type="QuadMesh" id="Quad"]
+
+[sub_resource type="PlaneMesh" id="FloorQuad"]
+size = Vector2(1, 1)
+
+[sub_resource type="MultiMesh" id="Orbs"]
+resource_local_to_scene = true
+transform_format = 1
+use_colors = true
+use_custom_data = true
+mesh = SubResource("OrbMesh")
+
+[sub_resource type="MultiMesh" id="Halos"]
+resource_local_to_scene = true
+transform_format = 1
+use_colors = true
+use_custom_data = true
+mesh = SubResource("Quad")
+
+[sub_resource type="MultiMesh" id="Trails"]
+resource_local_to_scene = true
+transform_format = 1
+use_colors = true
+mesh = SubResource("Quad")
+
+[sub_resource type="ShaderMaterial" id="HaloMat"]
+render_priority = 1
+shader = ExtResource("glow")
+shader_parameter/shape = 5
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/strength = 0.62
+shader_parameter/progress = 0.0
+shader_parameter/rays = 9.0
+shader_parameter/pull = 0.7
+
+[sub_resource type="ShaderMaterial" id="TrailMat"]
+render_priority = 1
+shader = ExtResource("glow")
+shader_parameter/shape = 3
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/strength = 0.75
+shader_parameter/progress = 0.0
+shader_parameter/rays = 9.0
+
+[sub_resource type="ShaderMaterial" id="FlashMat"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("glow")
+shader_parameter/shape = 0
+shader_parameter/tint = Color(1, 0.36, 0.68, 1)
+shader_parameter/strength = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/rays = 9.0
+
+[sub_resource type="ShaderMaterial" id="RaysMat"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("glow")
+shader_parameter/shape = 2
+shader_parameter/tint = Color(1, 0.36, 0.68, 1)
+shader_parameter/strength = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/rays = 9.0
+
+[sub_resource type="ShaderMaterial" id="RingMat"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("glow")
+shader_parameter/shape = 1
+shader_parameter/tint = Color(1, 0.36, 0.68, 1)
+shader_parameter/strength = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/rays = 9.0
+
+[sub_resource type="ShaderMaterial" id="BeamMat"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("glow")
+shader_parameter/shape = 4
+shader_parameter/tint = Color(1, 0.36, 0.68, 1)
+shader_parameter/strength = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/rays = 9.0
+
+[sub_resource type="ShaderMaterial" id="AuraMat"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("glow")
+shader_parameter/shape = 0
+shader_parameter/tint = Color(1, 0.36, 0.68, 1)
+shader_parameter/strength = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/rays = 9.0
+
+[sub_resource type="Gradient" id="SparkDot"]
+offsets = PackedFloat32Array(0, 0.12, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.85, 0.93, 0.8, 1, 0.45, 0.72, 0.18, 1, 0.3, 0.6, 0)
+
+[sub_resource type="GradientTexture2D" id="SparkTex"]
+gradient = SubResource("SparkDot")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="SparkMat"]
+albedo_texture = SubResource("SparkTex")
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="SparkQuad"]
+material = SubResource("SparkMat")
+size = Vector2(0.34, 0.34)
+
+[sub_resource type="Gradient" id="SparkFade"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 0.92, 0.97, 1, 1, 0.42, 0.74, 1, 1, 0.3, 0.65, 0)
+
+[sub_resource type="Gradient" id="GatherFade"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 0.3, 0.65, 0, 1, 0.5, 0.78, 1, 1, 0.95, 0.98, 1)
+
+[node name="LootShower" type="Node3D"]
+visible = false
+physics_interpolation_mode = 2
+script = ExtResource("shower")
+
+[node name="Swarm" type="Node3D" parent="."]
+script = ExtResource("swarm")
+
+[node name="Trails" type="MultiMeshInstance3D" parent="Swarm" groups=["shader_warmup_roaming"]]
+material_override = SubResource("TrailMat")
+cast_shadow = 0
+multimesh = SubResource("Trails")
+
+[node name="Halos" type="MultiMeshInstance3D" parent="Swarm"]
+material_override = SubResource("HaloMat")
+cast_shadow = 0
+multimesh = SubResource("Halos")
+
+[node name="Orbs" type="MultiMeshInstance3D" parent="Swarm" groups=["shader_warmup_roaming"]]
+material_override = SubResource("OrbMat")
+cast_shadow = 0
+multimesh = SubResource("Orbs")
+
+[node name="Fx" type="Node3D" parent="."]
+script = ExtResource("fx")
+
+[node name="Flash" type="MeshInstance3D" parent="Fx" groups=["shader_warmup_roaming"]]
+visible = false
+material_override = SubResource("FlashMat")
+cast_shadow = 0
+mesh = SubResource("Quad")
+
+[node name="Rays" type="MeshInstance3D" parent="Fx"]
+visible = false
+material_override = SubResource("RaysMat")
+cast_shadow = 0
+mesh = SubResource("Quad")
+
+[node name="Ring" type="MeshInstance3D" parent="Fx"]
+visible = false
+material_override = SubResource("RingMat")
+cast_shadow = 0
+mesh = SubResource("FloorQuad")
+
+[node name="Beam" type="MeshInstance3D" parent="Fx"]
+visible = false
+material_override = SubResource("BeamMat")
+cast_shadow = 0
+mesh = SubResource("Quad")
+
+[node name="Aura" type="MeshInstance3D" parent="Fx"]
+visible = false
+material_override = SubResource("AuraMat")
+cast_shadow = 0
+mesh = SubResource("Quad")
+
+[node name="SparksIn" type="CPUParticles3D" parent="Fx"]
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.34
+one_shot = true
+explosiveness = 0.35
+local_coords = true
+mesh = SubResource("SparkQuad")
+emission_shape = 2
+emission_sphere_radius = 4.6
+gravity = Vector3(0, 0, 0)
+radial_accel_min = -90.0
+radial_accel_max = -70.0
+color_ramp = SubResource("GatherFade")
+
+[node name="SparksOut" type="CPUParticles3D" parent="Fx" groups=["shader_warmup_roaming"]]
+cast_shadow = 0
+emitting = false
+amount = 110
+lifetime = 2.6
+one_shot = true
+explosiveness = 0.97
+randomness = 0.5
+local_coords = true
+mesh = SubResource("SparkQuad")
+direction = Vector3(0, 1, 0)
+spread = 95.0
+gravity = Vector3(0, 0.8, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 17.0
+damping_min = 7.0
+damping_max = 14.0
+scale_amount_min = 0.3
+scale_amount_max = 1.5
+color_ramp = SubResource("SparkFade")
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("audio")

@@ -667,11 +667,19 @@ func set_flag_permanent(id: StringName) -> void:
 func claim_once(id: StringName) -> bool:
 	if id.is_empty():
 		return true
-	var flag := StringName("claimed." + String(id))
-	if has_flag(flag):
+	if is_claimed(id):
 		return false
-	set_flag_permanent(flag)
+	set_flag_permanent(_claim_flag(id))
 	return true
+
+
+## Đã nhận phần thưởng một lần này chưa (chỉ hỏi, không ghi)
+func is_claimed(id: StringName) -> bool:
+	return not id.is_empty() and has_flag(_claim_flag(id))
+
+
+func _claim_flag(id: StringName) -> StringName:
+	return StringName("claimed." + String(id))
 
 
 ## Giữ cho code cũ: giờ mọi cờ đều chỉ được ghi file khi chạm checkpoint, nên giống hệt set_flag

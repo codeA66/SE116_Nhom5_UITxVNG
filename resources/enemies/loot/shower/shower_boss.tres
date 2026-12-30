@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="LootShowerData" format=3]
+
+[ext_resource type="Script" path="res://objects/core/pickups/currency/shower/data/loot_shower_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://objects/core/pickups/currency/shower/loot_shower.tscn" id="2_scene"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/pickups/jade_shower/jade_charge.wav" id="charge"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/pickups/jade_shower/jade_burst.wav" id="burst"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/pickups/jade_shower/jade_clink.wav" id="clink"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/pickups/jade_shower/jade_note.wav" id="note"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/system/pickups/jade_shower/jade_finale.wav" id="finale"]
+
+[resource]
+script = ExtResource("1_data")
+scene = ExtResource("2_scene")
+charge_sound = ExtResource("charge")
+burst_sound = ExtResource("burst")
+clink_sound = ExtResource("clink")
+note_sound = ExtResource("note")
+finale_sound = ExtResource("finale")
