@@ -16,6 +16,7 @@ var _shown: int = 0
 var _displayed: int = 0
 var _from: float = 0.0
 var _clock: float = 0.0
+var _pop_clock: float = 0.0
 var _display_name: String
 @onready var _icon: TextureRect = $Icon
 @onready var _label: Label = $Count
@@ -67,6 +68,9 @@ func _on_changed(id: StringName, total: int) -> void:
 	_from = float(_displayed)
 	_shown = total
 	_clock = 0.0
+	# Tiền về dồn dập: nhấn tiếp từ cỡ đang có, không giật về cỡ nhỏ mỗi viên
+	var pop_time: float = maxf(style.currency_pop_time,style.minimum_duration)
+	_pop_clock = 0.0 if not is_processing() else minf(_pop_clock,maxf(pop_time-_pop_clock,0.0))
 	set_process(true)
 ## Đọc checkpoint không phát thông báo nhặt tiền giả.
 func _on_replaced() -> void:
@@ -86,12 +90,13 @@ func _write_label() -> void:
 ## Chỉ tạo chuỗi khi số nguyên đang hiển thị đổi, không lặp từng đơn vị của khoản lớn.
 func _process(delta: float) -> void:
 	_clock += delta
+	_pop_clock += delta
 	var count_t: float = clampf(_clock/maxf(style.currency_count_time,style.minimum_duration),0,1)
 	var value: int = roundi(lerpf(_from,float(_shown),1.0-pow(1.0-count_t,3.0)))
 	if value != _displayed:
 		_displayed = value
 		_write_label()
-	var pop: float = sin(clampf(_clock/maxf(style.currency_pop_time,style.minimum_duration),0,1)*PI)
+	var pop: float = sin(clampf(_pop_clock/maxf(style.currency_pop_time,style.minimum_duration),0,1)*PI)
 	_icon.pivot_offset = _icon.size*0.5
 	_icon.scale = Vector2.ONE*(1.0+(style.currency_pop_scale-1.0)*pop)
 	_label.self_modulate = Color.WHITE.lerp(style.currency_pop_tint,pop)
