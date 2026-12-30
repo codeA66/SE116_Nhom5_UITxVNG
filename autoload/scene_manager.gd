@@ -26,10 +26,29 @@ const TUTORIAL_ZONE := "res://levels/tutorial/tutorial.tscn"
 const NEW_PROFILE_ROUTE: Array[Dictionary] = [{"zone": TUTORIAL_ZONE, "done_flag": &"tutorial.done"}]
 ## Prefab player dùng chung mọi khu. ZoneRoot lấy qua get_player_scene()
 const PLAYER_SCENE_PATH := "res://entities/player/player.tscn"
+## Đối tượng của trang web (web_shell.html): che màn hình tới khi menu vẽ xong, dấu quay lúc bận, bảng đo thời gian
+const PAGE_INTERFACE := "foxyPage"
+## Nạp từng phần: một script tốn thời gian bằng chừng này file khác (đo 30/12/2026 ở Gió tầng 1: 27 ms so với 2 ms),
+## để thanh tải chạy đều theo thời gian thật chứ không theo số file
+const SCRIPT_PIECE_WEIGHT: float = 12.0
+## Ở menu mỗi khung chỉ dành chừng này cho việc dò danh sách file (micro giây)
+const MENU_LISTING_USEC: int = 4000
+## Đọc xong nhanh hơn chừng này thì không cần nghỉ (giây)
+const MENU_SHORTEST_REST: float = 0.02
 
 @export var fade_duration: float = 0.25
 ## Bản web: tải ngầm khu kế tiếp có thể chạy chung luồng chính và gây giật khi đang chơi. Tắt cho tới khi đo được trên web
 @export var prefetch_on_web: bool = false
+@export_group("Nạp từng phần (web)")
+## Bản web một luồng: đọc cả khu một lượt thì trang đứng hình nhiều giây. Mỗi khung đọc tới chừng này rồi vẽ lại màn tải
+@export_range(5.0, 500.0, 5.0, "suffix:ms") var piece_budget_ms: float = 60.0
+## Ở menu: chờ menu mở màn xong rồi mới đọc trước
+@export_range(0.0, 10.0, 0.1, "suffix:s") var menu_piece_delay: float = 2.0
+## Ở menu: đọc một file xong thì nghỉ gấp chừng này lần thời gian vừa đọc, để menu vẫn mượt và bấm vẫn ăn
+@export_range(0.0, 10.0, 0.1) var menu_piece_rest: float = 1.0
+## Ở menu: người chơi vừa bấm thì ngừng đọc chừng này
+@export_range(0.0, 5.0, 0.1, "suffix:s") var menu_input_pause: float = 0.6
+@export_group("")
 
 var _pending_spawn_id: StringName = &""
 var _busy: bool = false
@@ -51,9 +70,17 @@ var _prefetching: Dictionary[String, bool] = {}
 ## tải song song thì hai luồng giữ tài nguyên của nhau rồi chờ mãi (đo 25/12/2026: vào thẳng Lửa tầng 3 từ menu bị kẹt)
 var _prefetch_queue: Array[String] = []
 var _prefetch_running: bool = false
+## Giữ những file đã đọc từng phần tới khi khu dựng xong: không ai giữ thì engine bỏ ngay và phải đọc lại
+var _pieces: Array[Resource] = []
+## Lượt đọc trước ở menu đang chạy. Đổi số là lượt cũ tự dừng
+var _menu_piece_run: int = 0
+## Trang web (null ở editor, bản Windows)
+var _page: JavaScriptObject
 
 
 func _ready() -> void:
+	if OS.has_feature("web"):
+		_page = JavaScriptBridge.get_interface(PAGE_INTERFACE)
 	_fade = FADE_LAYER_SCENE.instantiate() as FadeLayer
 	add_child(_fade)
 	_loading_screen = LOADING_SCREEN_SCENE.instantiate() as LoadingScreen
@@ -73,6 +100,7 @@ func _exit_tree() -> void:
 		_player_scene_requested = false
 		ResourceLoader.load_threaded_get(PLAYER_SCENE_PATH)
 	_player_scene = null
+	_pieces.clear()
 	clear_prefetched()
 
 
@@ -117,6 +145,9 @@ func prefetch_profile(progress: PlayerProgress) -> void:
 	var zone_path: String = get_entry_zone(profile)
 	WebShaderPool.at_menu(zone_path, profile)
 	WebPackLoader.prioritize(zone_path)
+	if loads_in_pieces():
+		_load_pieces_at_menu(zone_path)
+		return
 	if not _can_prefetch():
 		return
 	_request_player_scene()
@@ -139,6 +170,7 @@ func is_zone_prefetched(zone_path: String) -> bool:
 ## Chờ tới khi không còn scene nào đang tải nền. Nơi nào sắp tải scene lớn trên luồng chính (Đấu Boss, chơi mạng)
 ## phải chờ hàm này, cùng lý do với _prefetch_queue. Hàng đợi chưa bắt đầu thì bỏ
 func wait_background_loads() -> void:
+	_stop_menu_pieces()
 	_prefetch_queue.clear()
 	while _is_loading_in_background():
 		await get_tree().process_frame
@@ -163,9 +195,13 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 		zone_change_failed.emit(zone_path)
 		return
 	_busy = true
+	_stop_menu_pieces()
+	mark_page("zone:start", zone_path)
 	WebShaderPool.loading(zone_path, GameState.progress)
 	_prefetch_queue.clear()
-	_request_player_scene()
+	var in_pieces: bool = loads_in_pieces()
+	if not in_pieces:
+		_request_player_scene()
 	var prefetched: bool = _prefetching.has(zone_path)
 	_prefetching.erase(zone_path)
 	var prefetch_done: bool = prefetched and ResourceLoader.load_threaded_get_status(zone_path) == ResourceLoader.THREAD_LOAD_LOADED
@@ -176,7 +212,7 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 	var packed: PackedScene
 	var request_error: Error = OK if prefetched else ERR_UNAVAILABLE
 	# Gói đã có và luồng nền đang rảnh thì bắt đầu tải scene ngay, chạy song song với hiệu ứng mờ màn
-	if illustrated and not pack_pending and not prefetched and not _is_loading_in_background():
+	if illustrated and not in_pieces and not pack_pending and not prefetched and not _is_loading_in_background():
 		request_error = ResourceLoader.load_threaded_request(zone_path, "PackedScene")
 	if illustrated:
 		if story == null:
@@ -184,6 +220,7 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 		await _loading_screen.present(zone_path, fade_duration, story, prefetch_done, pack_pending)
 	else:
 		await _fade.fade_out(fade_duration)
+	tell_page(&"busy", true)
 	if pack_pending:
 		if not await _download_zone(zone_path, illustrated) or not ResourceLoader.exists(zone_path):
 			_restore_on_load = false
@@ -192,6 +229,13 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 			_busy = false
 			zone_change_failed.emit(zone_path)
 			return
+	mark_page("zone:pack")
+	if in_pieces:
+		# Khu cũ đang nằm sau màn tải: ngừng vẽ phần 3D của nó để dành thời gian cho việc đọc
+		var viewport: Viewport = get_viewport()
+		viewport.disable_3d = true
+		await load_pieces([PLAYER_SCENE_PATH, zone_path], _loading_screen.set_load_progress if illustrated else Callable())
+		viewport.disable_3d = false
 	# Chưa gửi được yêu cầu (player hay khu khác đang tải, vừa chờ gói web): chờ luồng nền rảnh rồi mới tải khu này.
 	# Khu không có tranh tải trên luồng chính cũng phải chờ
 	if request_error == ERR_UNAVAILABLE:
@@ -231,8 +275,11 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 		GameState.reset_player_health()
 	_pending_spawn_id = spawn_id
 	_zone_ready = false
+	mark_page("zone:read")
 	var error: Error
-	if threaded:
+	if in_pieces and packed:
+		error = await _change_scene_in_steps(packed)
+	elif threaded:
 		error = get_tree().change_scene_to_packed(packed)
 	else:
 		error = get_tree().change_scene_to_file(zone_path)
@@ -247,6 +294,7 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 		return
 	physics_drain.clear()
 	await get_tree().scene_changed
+	_pieces.clear()
 	var zone := get_tree().current_scene
 	_drop_prefetches_not_wanted_by(zone)
 	# Khu có hợp đồng chuẩn bị combat phải báo xong, không bị cắt sau 30 frame.
@@ -265,9 +313,160 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 		push_warning("SceneManager: '%s' không có ZoneRoot báo sẵn sàng, vẫn sáng màn hình" % zone_path)
 	elif illustrated:
 		_loading_screen.complete_load()
+	mark_page("zone:shader")
 	await _reveal_zone(illustrated)
 	_busy = false
+	mark_page("zone:done")
 	zone_changed.emit(zone_path)
+
+
+## Bản web chạy một luồng nên "tải nền" vẫn chiếm luồng chính: phải tự chia nhỏ
+func loads_in_pieces() -> bool:
+	return OS.has_feature("web")
+
+
+## Đọc các scene này cùng mọi file chúng cần, file con trước, mỗi khung một ít để màn tải vẫn chạy. on_progress nhận 0 → 1.
+## File đọc được giữ lại tới khi đổi khu xong (hoặc release_pieces), nên load() scene ngay sau đó gần như không tốn gì
+func load_pieces(paths: Array[String], on_progress: Callable = Callable()) -> void:
+	var frame_end: int = Time.get_ticks_usec() + roundi(piece_budget_ms * 1000.0)
+	var order: Array[String] = []
+	var expanded: Dictionary[String, bool] = {}
+	var listed: Dictionary[String, bool] = {}
+	var stack: Array[String] = paths.duplicate()
+	stack.reverse()
+	while not stack.is_empty():
+		_list_next_piece(stack, expanded, listed, order)
+		if Time.get_ticks_usec() > frame_end:
+			await _next_piece_frame()
+			frame_end = Time.get_ticks_usec() + roundi(piece_budget_ms * 1000.0)
+	var total: float = 0.0
+	for path: String in order:
+		total += _piece_weight(path)
+	var done: float = 0.0
+	for path: String in order:
+		_load_piece(path)
+		done += _piece_weight(path)
+		if Time.get_ticks_usec() > frame_end:
+			if on_progress.is_valid():
+				on_progress.call(done / total)
+			await _next_piece_frame()
+			frame_end = Time.get_ticks_usec() + roundi(piece_budget_ms * 1000.0)
+	RenderingServer.render_loop_enabled = true
+
+
+## GPU còn bận dịch shader thì lệnh vẽ phải đứng chờ nó, mất luôn thời gian đọc: bỏ vẽ khung đó. Hình cũ vẫn nằm trên màn,
+## vòng quay do trang web vẽ nên vẫn chạy
+func _next_piece_frame() -> void:
+	RenderingServer.render_loop_enabled = not (_page != null and bool(_page.call(&"gpuBusy")))
+	await get_tree().process_frame
+
+
+## Nơi gọi load_pieces ngoài lúc đổi khu (màn khởi động) dùng xong thì trả lại
+func release_pieces() -> void:
+	_pieces.clear()
+
+
+## Đi thêm một bước trong cây phụ thuộc. Dùng ngăn xếp thay cho đệ quy để dừng được giữa chừng
+func _list_next_piece(stack: Array[String], expanded: Dictionary[String, bool], listed: Dictionary[String, bool], order: Array[String]) -> void:
+	var path: String = stack[-1]
+	if expanded.has(path):
+		stack.pop_back()
+		if not listed.has(path):
+			listed[path] = true
+			order.append(path)
+		return
+	expanded[path] = true
+	if ResourceLoader.has_cached(path) or not ResourceLoader.exists(path):
+		listed[path] = true
+		return
+	var dependencies: PackedStringArray = ResourceLoader.get_dependencies(path)
+	# Ngăn xếp lấy từ cuối: đảo lại để đọc đúng thứ tự khai báo
+	dependencies.reverse()
+	for dependency: String in dependencies:
+		# Dạng "uid::kiểu::đường dẫn", hoặc chỉ có đường dẫn
+		var child: String = dependency.get_slice("::", 2) if dependency.contains("::") else dependency
+		if not child.is_empty() and not expanded.has(child):
+			stack.append(child)
+
+
+func _load_piece(path: String) -> void:
+	var resource: Resource = load(path)
+	if resource:
+		_pieces.append(resource)
+
+
+static func _piece_weight(path: String) -> float:
+	return SCRIPT_PIECE_WEIGHT if path.get_extension() == "gd" else 1.0
+
+
+## Người chơi còn ở menu thì đọc dần player rồi khu của hồ sơ, bấm chơi là bớt được phần đó. Mỗi khung nhiều nhất một file
+func _load_pieces_at_menu(zone_path: String) -> void:
+	_menu_piece_run += 1
+	var run: int = _menu_piece_run
+	await get_tree().create_timer(menu_piece_delay).timeout
+	for path: String in [PLAYER_SCENE_PATH, zone_path]:
+		if run != _menu_piece_run:
+			return
+		if WebPackLoader.is_pending(path) and not await WebPackLoader.ensure_for(path, false):
+			return
+		var order: Array[String] = []
+		var expanded: Dictionary[String, bool] = {}
+		var listed: Dictionary[String, bool] = {}
+		var stack: Array[String] = [path]
+		var next: int = 0
+		while not stack.is_empty() or next < order.size():
+			if not await _rest_at_menu(run):
+				return
+			var started: int = Time.get_ticks_usec()
+			while not stack.is_empty() and Time.get_ticks_usec() - started < MENU_LISTING_USEC:
+				_list_next_piece(stack, expanded, listed, order)
+			if stack.is_empty() and next < order.size():
+				_load_piece(order[next])
+				next += 1
+			var spent: float = (Time.get_ticks_usec() - started) / 1000000.0
+			if spent * menu_piece_rest > MENU_SHORTEST_REST:
+				await get_tree().create_timer(spent * menu_piece_rest).timeout
+
+
+## Chờ khung sau, và chờ người chơi bấm xong. false = lượt đọc này đã bị dừng
+func _rest_at_menu(run: int) -> bool:
+	await get_tree().process_frame
+	while run == _menu_piece_run and Input.is_anything_pressed():
+		await get_tree().create_timer(menu_input_pause).timeout
+	return run == _menu_piece_run
+
+
+func _stop_menu_pieces() -> void:
+	_menu_piece_run += 1
+
+
+## change_scene_to_packed dựng node và đưa vào cây trong cùng một khung. Tách làm hai khung thì màn tải vẽ được ở giữa
+func _change_scene_in_steps(packed: PackedScene) -> Error:
+	var zone: Node = packed.instantiate()
+	if zone == null:
+		return ERR_CANT_CREATE
+	await get_tree().process_frame
+	var error: Error = get_tree().change_scene_to_node(zone)
+	if error != OK:
+		zone.free()
+	return error
+
+
+## Gọi một hàm của trang web. Không phải bản web, hoặc trang không có đối tượng này: không làm gì
+func tell_page(method: StringName, value: Variant = null) -> void:
+	if _page:
+		_page.call(method, value)
+
+
+## Trang web còn che game (đang mở game lần đầu)
+func is_page_covering() -> bool:
+	return _page != null and bool(_page.get(&"covering"))
+
+
+## Ghi một mốc cho bảng đo thời gian của trang (mở link có ?do=1)
+func mark_page(event: String, detail: String = "") -> void:
+	if _page:
+		_page.call(&"mark", event, detail)
 
 
 ## Chờ gói web của khu. Màn loading có tranh hiện tiến độ trên thanh của nó, không thì WebPackLoader tự hiện bảng riêng
@@ -343,6 +542,7 @@ func _stop_web_shaders(_zone_path: String) -> void:
 
 
 func _reveal_zone(illustrated: bool) -> void:
+	tell_page(&"busy", false)
 	if illustrated:
 		await _loading_screen.dismiss(fade_duration)
 	else:
@@ -353,6 +553,7 @@ func _reveal_zone(illustrated: bool) -> void:
 func _on_scene_changed() -> void:
 	# Về menu từ Pause đổi scene trực tiếp. Đổi khu đợi màn tải rút rồi mới phát.
 	if not _busy:
+		_pieces.clear()
 		_sync_zone_music()
 
 

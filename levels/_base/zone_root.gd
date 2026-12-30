@@ -75,6 +75,8 @@ func _ready() -> void:
 	# Sau khi cấp quà để quà được lưu cùng; màn còn tối nên ghi file không gây khựng
 	if checkpoint_on_arrival:
 		GameState.set_checkpoint(scene_file_path, default_spawn_id)
+	SceneManager.mark_page("zone:built")
+	await _breathe()
 	await _warm_up_shaders()
 	SceneManager.notify_zone_ready()
 	# Khi chuyển khu, chờ màn đen rút hết; F6 thì mở combat ngay sau warmup.
@@ -168,6 +170,18 @@ static func _find_zone(node: Node) -> ZoneRoot:
 			return current as ZoneRoot
 		current = current.get_parent()
 	return null
+
+
+## Bản web: dựng khu và gom hiệu ứng để dịch shader dồn vào một khung thì màn tải đứng lâu. Nhường một khung ở giữa để nó
+## vẽ được. Tắt phần 3D trong khung đó: khu chưa dịch shader, vẽ ra là đứng hình
+func _breathe() -> void:
+	if not SceneManager.loads_in_pieces():
+		return
+	var viewport: Viewport = get_viewport()
+	var was_disabled: bool = viewport.disable_3d
+	viewport.disable_3d = true
+	await get_tree().process_frame
+	viewport.disable_3d = was_disabled
 
 
 func _filter_small_shadows() -> void:
