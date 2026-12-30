@@ -41,6 +41,7 @@ signal hidden_done
 
 var _queue: Array[Dictionary] = []
 var _busy: bool = false
+var _holding: bool = false
 var _rest_y: float = 0.0
 ## Vị trí đứng yên chỉ đúng sau khi khung đã xếp chỗ: đọc ở lần hiện đầu tiên
 var _rest_known: bool = false
@@ -85,11 +86,26 @@ func _on_item_received(display_name: String, icon: Texture2D) -> void:
 
 func _enqueue(header: String, display_name: String, icon: Texture2D) -> void:
 	var entry: Dictionary = {"header": header, "name": display_name, "icon": icon}
+	# Boss vừa chết: banner nằm đúng chỗ mưa tiền bay, để mưa diễn xong rồi hiện lần lượt
+	if LootShower.running(get_tree()) != null:
+		_queue.append(entry)
+		_release_after_shower()
+		return
 	if _busy and replace_current:
 		_queue.clear()
 		_play(entry)
 		return
 	_queue.append(entry)
+	if not _busy:
+		_show_next()
+
+
+func _release_after_shower() -> void:
+	if _holding:
+		return
+	_holding = true
+	await LootShower.when_done(get_tree())
+	_holding = false
 	if not _busy:
 		_show_next()
 

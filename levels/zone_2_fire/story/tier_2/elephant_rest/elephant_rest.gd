@@ -78,6 +78,7 @@ func _on_defeated() -> void:
 		return
 	await boss.corpse_settled
 	_body = Vector3(boss.global_position.x, fight.global_position.y, boss.global_position.z)
+	await LootShower.when_done(get_tree())
 	_pull_fire()
 	await _pause(rise_time)
 	_wait_at(_pick_seat())

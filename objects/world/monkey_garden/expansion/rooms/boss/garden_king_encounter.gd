@@ -26,10 +26,11 @@ var _projectile_pools: Array[ObjectPool] = []
 var _leader_defeated: bool = false
 var _completed: bool = false
 var _finisher_pending: bool = false
+var _presented: bool = false
 var _victory_soul_origin: Vector3 = Vector3.INF
 
 func is_victory_presentation_finished() -> bool:
-	return _completed and not _finisher_pending
+	return _presented
 
 func get_victory_soul_origin() -> Vector3:
 	return _victory_soul_origin
@@ -40,7 +41,7 @@ func _ready() -> void:
 
 func _setup() -> void:
 	if GameState.has_flag(encounter_flag):
-		started = true; _completed = true; _leader_defeated = true
+		started = true; _completed = true; _leader_defeated = true; _presented = true
 		set_deferred("monitoring",false)
 		for guard: Enemy in guards:
 			if is_instance_valid(guard): guard.queue_free()
@@ -142,8 +143,7 @@ func _play_finisher(attacker: Player, focus: Vector3) -> void:
 
 func _end_finisher() -> void:
 	_finisher_pending = false
-	if _completed:
-		victory_presentation_finished.emit()
+	_present_victory()
 
 func _defeat_followers() -> void:
 	for guard: Enemy in guards:
@@ -165,5 +165,12 @@ func _complete() -> void:
 	if _completed: return
 	_completed = true
 	GameState.set_flag(encounter_flag); cleared.emit()
-	if not _finisher_pending:
-		victory_presentation_finished.emit()
+	_present_victory()
+
+## Cảnh linh hồn sau đó khoá màn hình và ẩn HUD, nên chờ camera về và mưa tiền của Khỉ Vương rơi hết
+func _present_victory() -> void:
+	if not _completed or _finisher_pending or _presented: return
+	await LootShower.when_done(get_tree())
+	if _presented or _finisher_pending: return
+	_presented = true
+	victory_presentation_finished.emit()

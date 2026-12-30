@@ -153,6 +153,8 @@ func _tc5_arena() -> void:
 	if fight.boss == null:
 		return
 	fight.boss.emit_signal(&"died", fight.boss)
+	# Bùa và cổng chờ mưa tiền của voi rơi hết
+	await LootShower.when_done(get_tree())
 	await _wait(1.0)
 	_check(GameState.has_flag(BOSS_FLAG), "TC5: voi chết -> lưu cờ level_3.t2_boss_defeated")
 	var drop := _charm_drop(arena)

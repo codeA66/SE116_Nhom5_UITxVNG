@@ -497,6 +497,7 @@ position = Vector3(0, 0, -7)
 [node name="ExitReveal" type="Node3D" parent="."]
 script = ExtResource("flag_reveal")
 flag = &"level_3.t2_boss_defeated"
+after_loot_shower = true
 
 [node name="CharmPickup" parent="ExitReveal" instance=ExtResource("charm_pickup")]
 position = Vector3(0, 0.32, 1.5)
