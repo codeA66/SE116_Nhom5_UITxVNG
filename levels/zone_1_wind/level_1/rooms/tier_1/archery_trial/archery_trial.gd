@@ -4,7 +4,6 @@ extends Node3D
 const Pillar = preload("res://levels/zone_1_wind/level_1/rooms/tier_1/archery_trial/rising_pillar.gd")
 const Grille = preload("res://levels/zone_1_wind/level_1/rooms/tier_1/wind_trial/grille/trial_grille.gd")
 const JADE: CurrencyData = preload("res://resources/player/currency/soul_jade.tres")
-const Archer = preload("res://entities/enemies/palace/wind_archer/wind_archer.gd")
 const Motion = preload("res://levels/zone_1_wind/level_1/rooms/combat_trials/moving_platform.gd")
 
 @export_group("Thử thách")
@@ -54,16 +53,9 @@ func _entered(body: Node3D) -> void:
 	if not body is Player or not _entry.is_open or _player:
 		return
 	_player = body
-	_player.bow_enemy_hit_contact.connect(_refund_hit)
 	_trigger.set_deferred("monitoring", false)
 	_entry.set_open(false)
 	_start_wave.call_deferred()
-
-
-func _refund_hit(box: HurtboxComponent, _point: Vector3, _direction: Vector3) -> void:
-	var archer: Archer = box.owner as Archer
-	if archer and _waves.is_ancestor_of(archer):
-		_player.energy.set_current(_player.energy.current + archer.mana_refund)
 
 
 func _start_wave() -> void:
@@ -110,7 +102,6 @@ func _next_wave() -> void:
 	if _index < _waves.get_child_count():
 		_start_wave()
 	else:
-		_player.bow_enemy_hit_contact.disconnect(_refund_hit)
 		if _bridge:
 			await _form_bridge()
 		GameState.set_flag(cleared_flag)

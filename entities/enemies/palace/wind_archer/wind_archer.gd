@@ -15,7 +15,6 @@ const LOWER := Vector3(0.7914, 0.335, 0.9948)
 @export var lifetime: float = 1.65
 @export var muzzle_height: float = 1.06
 @export var first_delay: float = 0.0
-@export_range(0, 10) var mana_refund: int = 1
 
 @export_group("Hiển thị tên")
 @export var streak: QuadMesh

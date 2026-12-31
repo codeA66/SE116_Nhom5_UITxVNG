@@ -222,7 +222,15 @@ func _test_archery(path: String, reward: int) -> void:
 	for pillar: Node3D in room.get_node("Pillars").get_children():
 		var distance: float = 12.0 if pillar.name in [&"P0", &"P1", &"P2"] else 17.0
 		_check(is_equal_approx(-pillar.home.z, distance), "Hàng trụ %.1f m" % distance)
+	# Bắn trúng không hoàn mana. Chỉ lần hạ đầu mở trang, mọi lần hạ đều được đếm.
+	var discoveries: Array[StringName] = []
+	var record_entry: Callable = func(entry: BestiaryEntryData) -> void:
+		discoveries.append(entry.id)
+	GameState.bestiary_entry_discovered.connect(record_entry)
 	await _clear_archers(room, player)
+	GameState.bestiary_entry_discovered.disconnect(record_entry)
+	_check(discoveries.count(&"wind_archer") == 1, "Mở trang Xạ thủ Phong Linh đúng một lần")
+	_check(GameState.get_kill_count(&"wind_archer") == (9 if reward else 14), "Sổ ghi đủ số xạ thủ cả ba đợt")
 	if reward == 30:
 		_check(not room.has_node("Crosswind"), "Hết trận tắt gió")
 	await _recharge(player, room.get_node("EnergyStations/Dummy0"))
@@ -355,7 +363,7 @@ func _clear_archers(room: Node, player: Player = null, next_room: Node3D = null)
 			player.energy.set_current(1)
 			await _fire_at(player, bow, guard)
 			await _frames(46)
-			_check(player.energy.current == 1, "Tên trúng hồi đúng một mana")
+			_check(player.energy.current == 0, "Tên trúng xạ thủ không hồi mana")
 			_check(not is_instance_valid(guard) or guard.health.current_health < guard.data.max_health, "Foxy bắn trúng từ %.1f m" % -anchor.z)
 			if not moving:
 				_check(not is_instance_valid(guard) or guard.global_position.distance_to(anchor) < 0.05, "Trúng đòn vẫn đứng yên")
@@ -473,7 +481,7 @@ func _shoot_target(player: Player, enemy: Enemy) -> void:
 		player.energy.set_current(bow.energy_cost)
 		await _fire_at(player, bow, enemy)
 		await _frames(38)
-		_check(player.energy.current == 1, "Hồi một mana kể cả tên kết liễu")
+		_check(player.energy.current == 0, "Không hồi mana kể cả tên kết liễu")
 	var killed: bool = not is_instance_valid(enemy) or enemy.is_dead()
 	_check(killed, "Bắn hạ xạ thủ từ %s" % spot)
 	if not killed:
