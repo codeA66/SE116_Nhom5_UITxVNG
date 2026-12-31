@@ -2,6 +2,8 @@ class_name StoryFrameView
 extends Control
 ## Tái sử dụng các TextureRect khi đổi góc nhìn, nhả ảnh khi hết chuyển cảnh.
 
+signal motion_finished
+
 var _frame: StoryFrameData
 var _pictures: Array[TextureRect] = []
 var _animated_layers: PackedInt32Array
@@ -46,6 +48,7 @@ func prepare(frame: StoryFrameData, take_texture: Callable) -> void:
 func play_motion(duration: float, ambient_duration: float) -> void:
 	_motion = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_motion.tween_method(_animate, 0.0, 1.0, duration)
+	_motion.finished.connect(motion_finished.emit, CONNECT_ONE_SHOT)
 	if not _has_bob:
 		return
 	_ambient = create_tween().set_loops()
