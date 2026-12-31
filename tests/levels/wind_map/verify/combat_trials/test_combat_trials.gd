@@ -1,13 +1,8 @@
 extends Node
 ## Thử thách Gió phải cho phép nạp lại, mở cửa và nhận thưởng một lần.
-const ROOMS: Array[String] = [
-	"tier_1/archery_trial/room_03a_archery_trial.tscn",
-	"tier_1/wind_pressure_trial/room_23a_wind_pressure_trial.tscn",
-	"tier_2/siege_trial/wind_siege_trial.tscn",
-]
+const FIRST_RANGE := "tier_1/archery_trial/room_03a_archery_trial.tscn"
+const PRESSURE_ROOM := "tier_1/wind_pressure_trial/room_23a_wind_pressure_trial.tscn"
 const BASE: String = "res://levels/zone_1_wind/level_1/rooms/"
-const ENEMY_COUNTS: Array[int] = [3, 5, 7]
-const STATION_COUNTS: Array[int] = [1, 1, 2]
 
 var _failures: int = 0
 
@@ -22,29 +17,42 @@ func _run() -> void:
 		GameState.progress_committed.disconnect(SaveManager.save_game)
 	GameState.replace_progress(PlayerProgress.new())
 	GameState.set_weapon(preload("res://resources/combat/weapons/sword.tres"))
+	var tier_two: PackedScene = load("res://levels/zone_1_wind/level_1/tiers/tier_2.tscn")
+	var state: SceneState = tier_two.get_state()
+	var has_siege: bool = false
+	for i: int in range(state.get_node_count()):
+		if state.get_node_name(i) == &"SiegeTrial":
+			has_siege = true
+			break
+	_check(not has_siege, "Tier 2 không còn phòng công thành")
 	_check_shared_meshes()
 	_check_archer_rotation()
 	# Chạy riêng với -- --walk để đo đường đi bằng input trên map đầy đủ.
+	if "--arena" in OS.get_cmdline_user_args():
+		await _walk_tier(2, &"level_1.enc_arena_wave2", Vector3(4, 19.7, -198))
+		get_tree().quit(1 if _failures > 0 else 0)
+		return
 	if "--walk" in OS.get_cmdline_user_args():
 		await _walk_tier(1, &"level_1.wind_challenge_cleared", Vector3(50, 3.7, -38))
 		await _walk_tier(2, &"level_1.enc_arena_wave2", Vector3(4, 19.7, -198))
 		print("WindTrialRoute fails=", _failures)
 		get_tree().quit(1 if _failures > 0 else 0)
 		return
-	await _test_archery(ROOMS[0], 0)
+	await _test_archery(FIRST_RANGE, 0)
 	await _test_archery("tier_1/archery_trial/archery_trial_2.tscn", 30)
-	for index: int in range(1, ROOMS.size()):
-		GameState.replace_progress(PlayerProgress.new())
-		GameState.set_weapon(preload("res://resources/combat/weapons/sword.tres"))
-		var path: String = BASE + ROOMS[index]
-		if not ResourceLoader.exists(path):
-			_check(false, "Thiếu phòng " + path)
-			continue
-		var scene: PackedScene = load(path) as PackedScene
-		if scene == null:
-			_check(false, "Lỗi nạp " + path)
-			continue
-		await _test_room(scene, index)
+	GameState.replace_progress(PlayerProgress.new())
+	GameState.set_weapon(preload("res://resources/combat/weapons/sword.tres"))
+	var path: String = BASE + PRESSURE_ROOM
+	if not ResourceLoader.exists(path):
+		_check(false, "Thiếu phòng " + path)
+		get_tree().quit(1)
+		return
+	var scene: PackedScene = load(path) as PackedScene
+	if scene == null:
+		_check(false, "Lỗi nạp " + path)
+		get_tree().quit(1)
+		return
+	await _test_pressure_room(scene)
 	if _failures == 0:
 		await _test_reward_limits()
 	print("WindCombatTrials fails=", _failures)
@@ -106,7 +114,7 @@ func _lock_front(part: MeshInstance3D, local: Transform3D) -> float:
 	return front
 
 
-func _test_room(scene: PackedScene, index: int) -> void:
+func _test_pressure_room(scene: PackedScene) -> void:
 	var room: Node = scene.instantiate()
 	_check(not room.has_node("EnergyHint"), "Không còn chữ trên hình nhân")
 	add_child(room)
@@ -115,43 +123,31 @@ func _test_room(scene: PackedScene, index: int) -> void:
 	var stations: Node = room.get_node("EnergyStations")
 	var gate: Node = room.get_node("EntranceGate")
 	var exit_gate: Node = room.get_node_or_null("ExitGate")
-	if index < 2:
-		_check(exit_gate != null and not exit_gate.get("is_open"), "Chặn đi tắt trước trận")
+	_check(exit_gate != null and not exit_gate.get("is_open"), "Chặn đi tắt trước trận")
 	var chest: AbilityChest = room.get_node("Reward") as AbilityChest
 	var interaction: InteractableComponent = chest.get_node("InteractableComponent") as InteractableComponent
 	_check(not interaction.can_interact(null), "Không mở rương trước khi thắng")
 	var enemies: Node = encounter.get_node("Enemies")
-	_check(enemies.get_child_count() == ENEMY_COUNTS[index], "Đủ quái")
-	_check(stations.get_child_count() == STATION_COUNTS[index], "Đủ hình nhân")
+	_check(enemies.get_child_count() == 5, "Đủ quái")
+	_check(stations.get_child_count() == 1, "Đủ hình nhân")
 	for station: Node in stations.get_children():
 		var dummy: TrainingDummy = station as TrainingDummy
 		_check(dummy != null and not dummy.wind_enabled and not dummy.knockback_enabled, "Trạm nạp cố định")
 	_check(gate.get("is_open") and not chest.visible, "Chưa đánh chưa nhận thưởng")
-	if index == 1:
-		var positions: Array[Vector3] = []
-		for guard: Enemy in enemies.get_children():
-			positions.append(guard.position)
-		await get_tree().create_timer(8.0).timeout
-		_check(enemies.get_child_count() == positions.size(), "Không chết vì gai trước khi Foxy vào")
-		for guard: Enemy in enemies.get_children():
-			_check(guard.position.is_equal_approx(positions[guard.get_index()]), "Đứng yên chờ mở trận")
+	var positions: Array[Vector3] = []
+	for guard: Enemy in enemies.get_children():
+		positions.append(guard.position)
+	await get_tree().create_timer(8.0).timeout
+	_check(enemies.get_child_count() == positions.size(), "Không chết vì gai trước khi Foxy vào")
+	for guard: Enemy in enemies.get_children():
+		_check(guard.position.is_equal_approx(positions[guard.get_index()]), "Đứng yên chờ mở trận")
 	var player: Player = preload("res://entities/player/player.tscn").instantiate() as Player
 	player.position = Vector3.UP * 0.05
 	add_child(player)
 	player.energy.set_current(0)
 	await get_tree().create_timer(0.12).timeout
 	_check(not gate.get("is_open"), "Cổng khoá khi vào trận")
-	if index == 1:
-		await _test_pressure(room, player, enemies)
-	else:
-		var archer: Enemy = enemies.get_child(1) as Enemy
-		var hp: int = archer.health.current_health
-		var bow: WeaponData = preload("res://resources/combat/weapons/bow.tres")
-		player.teleport(Vector3.UP * 0.05, Vector3.FORWARD)
-		player.energy.set_current(1)
-		player.shoot_arrow(bow, bow.combo[0], Vector3.FORWARD)
-		await get_tree().create_timer(0.4).timeout
-		_check(archer.health.current_health < hp, "Xạ thủ chưa tới lượt vẫn trúng tên")
+	await _test_pressure(room, player, enemies)
 	for enemy: Node in enemies.get_children():
 		if not (enemy as Enemy).is_dead():
 			(enemy as Enemy).on_lethal_zone_entered()
@@ -160,8 +156,7 @@ func _test_room(scene: PackedScene, index: int) -> void:
 		if gate.get("is_open") and chest.visible:
 			break
 		await get_tree().physics_frame
-	if index < 2:
-		_check(exit_gate != null and exit_gate.get("is_open"), "Thắng trận mở lối đi tiếp")
+	_check(exit_gate != null and exit_gate.get("is_open"), "Thắng trận mở lối đi tiếp")
 	_check(gate.get("is_open") and chest.visible, "Còn hình nhân vẫn mở cửa")
 	_check(GameState.has_flag(encounter.persistent_id), "Nhớ kết quả")
 	for station: Node3D in stations.get_children():
@@ -172,7 +167,7 @@ func _test_room(scene: PackedScene, index: int) -> void:
 	interaction.interact(player)
 	# Đo ngay khi mở để không tính cả ngọc rơi từ quái đang bay tới Foxy.
 	var gain: int = GameState.get_currency(&"soul_jade") - initial
-	_check(gain == [20, 30, 40][index], "Đúng thưởng một lần (+%d)" % gain)
+	_check(gain == 30, "Đúng thưởng một lần (+%d)" % gain)
 	await get_tree().create_timer(0.6).timeout
 	player.queue_free()
 	room.queue_free()
@@ -181,8 +176,7 @@ func _test_room(scene: PackedScene, index: int) -> void:
 	add_child(again)
 	await get_tree().process_frame
 	_check(again.get_node("EntranceGate").get("is_open") and again.get_node("Reward").visible, "Quay lại sau khi nhận rương")
-	if index < 2:
-		_check(again.get_node("ExitGate").get("is_open"), "Tải lại vẫn đi được qua cửa ra")
+	_check(again.get_node("ExitGate").get("is_open"), "Tải lại vẫn đi được qua cửa ra")
 	_check(not again.get_node("Reward/InteractableComponent").can_interact(null), "Không nhận lại")
 	again.queue_free()
 	await get_tree().process_frame
@@ -487,7 +481,7 @@ func _shoot_target(player: Player, enemy: Enemy) -> void:
 
 
 func _test_reward_limits() -> void:
-	var scene: PackedScene = load(BASE + ROOMS[1]) as PackedScene
+	var scene: PackedScene = load(BASE + PRESSURE_ROOM) as PackedScene
 	for amount: int in [1, 37, 500]:
 		GameState.replace_progress(PlayerProgress.new())
 		var room: Node = scene.instantiate()
@@ -537,59 +531,71 @@ func _walk_tier(tier: int, prerequisite: StringName, start: Vector3) -> void:
 	get_tree().current_scene = level
 	var player: Player = level.get_node("Player") as Player
 	await _frames(525)
-	var room: Node = level.get_node("Rooms/ArcheryTrial" if tier == 1 else "Rooms/SiegeTrial")
+
+	if tier == 2:
+		GameState.set_flag(prerequisite)
+		player.teleport(start, Vector3.RIGHT)
+		await _frames(50)
+		for offset: float in [-1.8, -0.9, 0.0, 0.9, 1.8]:
+			_check(_solid_edge(player, Vector3(6.0, 20.3, start.z + offset)), "Tường phía đông kín tại z=%.1f" % (start.z + offset))
+		Input.action_press(&"move_right")
+		await _frames(75)
+		Input.action_release(&"move_right")
+		await _frames(8)
+		_check(player.is_on_floor() and player.global_position.x > 6.0 and player.global_position.x < 7.5, "Foxy dừng trước tường đấu trường")
+		if player.global_position.x < 7.5:
+			await _walk(player, &"move_left", Vector3.AXIS_X, start.x)
+		get_tree().current_scene = self
+		level.queue_free()
+		await get_tree().process_frame
+		return
+	var room: Node = level.get_node("Rooms/ArcheryTrial")
 	var gate: Node = room.get_node("EntranceGate")
 	_check(not gate.get("is_open"), "Đợi thắng phòng trước")
-	if tier == 1:
-		_check_stage(level, 0)
-		_check(_solid_edge(player, Vector3(52, 4.6, -38)), "Chặn mép phòng 05.3")
-		_check(not level.has_node("Rooms/ArenaEdge") and not level.has_node("Rooms/PressureTrial"), "Bỏ phòng áp lực và cửa về")
-		_check(_solid_edge(player, Vector3(50, 4.0, -69)), "Lan can chặn mép phòng 05.2")
+	_check_stage(level, 0)
+	_check(_solid_edge(player, Vector3(52, 4.6, -38)), "Chặn mép phòng 05.3")
+	_check(not level.has_node("Rooms/ArenaEdge") and not level.has_node("Rooms/PressureTrial"), "Bỏ phòng áp lực và cửa về")
+	_check(_solid_edge(player, Vector3(50, 4.0, -69)), "Lan can chặn mép phòng 05.2")
 	GameState.set_flag(prerequisite)
-	if tier == 1:
-		await _frames(18)
-		_check(room.visible and room.position.y < 3.59 and room.position.y > -12.0, "Phòng đầu đang trồi lên")
-		await _frames(75)
-		_check_stage(level, 1)
+	await _frames(18)
+	_check(room.visible and room.position.y < 3.59 and room.position.y > -12.0, "Phòng đầu đang trồi lên")
+	await _frames(75)
+	_check_stage(level, 1)
 	await _frames(40)
 	_check(gate.get("is_open"), "Thắng phòng trước mở nhánh phụ")
 	player.teleport(start, Vector3.RIGHT)
 	await _frames(50)
-	await _walk(player, &"move_right", Vector3.AXIS_X, 61.0 if tier == 1 else 13.0)
+	await _walk(player, &"move_right", Vector3.AXIS_X, 61.0)
 
-	if tier == 1:
-		await _clear_archers(room, null, level.get_node("Rooms/ArcheryTrial2"))
-		_check_stage(level, 2)
-		await _walk(player, &"move_right", Vector3.AXIS_X, 102.9)
-		await _clear_archers(level.get_node("Rooms/ArcheryTrial2"))
-		_check_stage(level, 3)
-		_check(_solid_edge(player, Vector3(50, 4.0, -69)), "Lan can vẫn chặn sau khi thắng")
-		var reward: AbilityChest = level.get_node("Rooms/ArcheryTrial2/Reward")
-		var center: float = reward.global_position.x
-		if absf(player.global_position.x - center) > 0.25:
-			await _walk(player, &"move_left" if player.global_position.x > center else &"move_right", Vector3.AXIS_X, center)
-		await _walk(player, &"move_back", Vector3.AXIS_Z, reward.global_position.z - 1.4)
-		_check(player.global_position.distance_to(reward.global_position) < 2.0, "Đi bộ tới rương trên sàn")
-		var initial: int = GameState.get_currency(&"soul_jade")
-		for attempt: int in range(2):
-			reward.get_node("InteractableComponent").interact(player)
-		_check(GameState.get_currency(&"soul_jade") - initial == 30, "Rương duy nhất thưởng 30 ngọc một lần")
-		await _walk(player, &"move_forward", Vector3.AXIS_Z, -38.0)
-		await _walk(player, &"move_left", Vector3.AXIS_X, 61.0)
-	else:
-		await _finish_encounter(room)
+	await _clear_archers(room, null, level.get_node("Rooms/ArcheryTrial2"))
+	_check_stage(level, 2)
+	await _walk(player, &"move_right", Vector3.AXIS_X, 102.9)
+	await _clear_archers(level.get_node("Rooms/ArcheryTrial2"))
+	_check_stage(level, 3)
+	_check(_solid_edge(player, Vector3(50, 4.0, -69)), "Lan can vẫn chặn sau khi thắng")
+	var reward: AbilityChest = level.get_node("Rooms/ArcheryTrial2/Reward")
+	var center: float = reward.global_position.x
+	if absf(player.global_position.x - center) > 0.25:
+		await _walk(player, &"move_left" if player.global_position.x > center else &"move_right", Vector3.AXIS_X, center)
+	await _walk(player, &"move_back", Vector3.AXIS_Z, reward.global_position.z - 1.4)
+	_check(player.global_position.distance_to(reward.global_position) < 2.0, "Đi bộ tới rương trên sàn")
+	var initial: int = GameState.get_currency(&"soul_jade")
+	for attempt: int in range(2):
+		reward.get_node("InteractableComponent").interact(player)
+	_check(GameState.get_currency(&"soul_jade") - initial == 30, "Rương duy nhất thưởng 30 ngọc một lần")
+	await _walk(player, &"move_forward", Vector3.AXIS_Z, -38.0)
+	await _walk(player, &"move_left", Vector3.AXIS_X, 61.0)
 	await _walk(player, &"move_left", Vector3.AXIS_X, start.x)
 	get_tree().current_scene = self
 	level.queue_free()
 	await get_tree().process_frame
-	if tier == 1:
-		var restored: Node = scene.instantiate()
-		restored.set("shader_warmup", null)
-		get_tree().root.add_child(restored)
-		await _frames(3)
-		_check_stage(restored, 3)
-		restored.queue_free()
-		await get_tree().process_frame
+	var restored: Node = scene.instantiate()
+	restored.set("shader_warmup", null)
+	get_tree().root.add_child(restored)
+	await _frames(3)
+	_check_stage(restored, 3)
+	restored.queue_free()
+	await get_tree().process_frame
 
 
 func _solid_edge(player: Player, origin: Vector3) -> bool:
@@ -608,18 +614,6 @@ func _check_stage(level: Node, count: int) -> void:
 			_check(is_equal_approx(trial.position.y, 3.6), "Phòng ngang sàn khi đi qua")
 	_check(not level.has_node("Rooms/ArcheryTrial2/TurnPath") and not level.has_node("Rooms/RevealReturn")
 			and level.has_node("Rooms/ReturnRail"), "Bỏ đường vòng, giữ lan can")
-
-
-func _finish_encounter(room: Node) -> void:
-	var fight: Encounter = room.get_node("Encounter") as Encounter
-	var gate: Node = room.get_node("EntranceGate")
-	_check(fight.is_running() and not gate.get("is_open"), "Khoá cửa " + str(room.name))
-	# Đo lối đi riêng, phần trên đã kiểm tra cung và đẩy gai bằng đòn thật.
-	for enemy: Enemy in fight.get_node("Enemies").get_children():
-		if not enemy.is_dead():
-			enemy.on_lethal_zone_entered()
-	await _frames(130)
-	_check(gate.get("is_open") and room.get_node("Reward").visible, "Mở cửa " + str(room.name))
 
 
 func _walk(player: Player, action: StringName, axis: int, target: float) -> void:
