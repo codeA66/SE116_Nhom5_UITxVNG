@@ -1,6 +1,7 @@
 class_name InteractionPrompt
 extends PanelContainer
 ## Serif và nét trang trí bám điểm 3D; chỉ process khi có focus hoặc đang fade-out.
+## Chơi cảm ứng và vật dùng được: gợi ý thành nút bấm được (đăng ký với TouchControls), song song với nút ở góc màn.
 const Style = preload("res://resources/ui/hud_style.gd")
 @export_group("Binding")
 @export var interactor: InteractorComponent
@@ -15,6 +16,9 @@ var _empty: StyleBoxEmpty = StyleBoxEmpty.new()
 ## Ô tròn cho chế độ cảm ứng (giống nút trên màn); ô vuông _key_style cho bàn phím
 var _touch_style: StyleBoxFlat = StyleBoxFlat.new()
 var _touch_icon: TextureRect
+## Khung nút nổi (cảm ứng)
+var _touch_panel: StyleBoxFlat = StyleBoxFlat.new()
+var _tappable: bool = false
 @onready var _key_label: Label = %KeyLabel
 @onready var _action_label: Label = %ActionLabel
 @onready var _key_box: PanelContainer = $HBox/KeyBox
@@ -29,6 +33,10 @@ func _ready() -> void:
 	Settings.bindings_changed.connect(_refresh_text)
 	# Chạm màn / dùng lại bàn phím lúc khung đang hiện: đổi ngay giữa chữ phím và biểu tượng nút
 	TouchControls.mode_changed.connect(_on_touch_mode_changed)
+	TouchControls.target_held.connect(_on_target_held)
+
+func _exit_tree() -> void:
+	TouchControls.unregister_target(self)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
@@ -46,28 +54,37 @@ func apply_style() -> void:
 	_touch_style.set_border_width_all(maxi(roundi(style.stroke_width()),1))
 	_touch_style.set_corner_radius_all(512)
 	_touch_style.anti_aliasing = true
+	_touch_panel.bg_color = Color(style.ink,0.9)
+	_touch_panel.border_color = style.gold
+	_touch_panel.set_border_width_all(maxi(roundi(style.stroke_width()),2))
+	_touch_panel.set_corner_radius_all(512)
+	_touch_panel.anti_aliasing = true
+	var padding: Vector2 = style.prompt_touch_padding.clamp(Vector2.ZERO,Vector2(200,200))
+	_touch_panel.content_margin_left = padding.x
+	_touch_panel.content_margin_right = padding.x
+	_touch_panel.content_margin_top = padding.y
+	_touch_panel.content_margin_bottom = padding.y
 	if _touch_icon == null:
 		_touch_icon = TextureRect.new()
 		_touch_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		_touch_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		_touch_icon.mouse_filter = MOUSE_FILTER_IGNORE
 		_key_box.add_child(_touch_icon)
-	_apply_key_mode()
-	_key_box.custom_minimum_size = Vector2(maxf(style.prompt_key_size.x,1),maxf(style.prompt_key_size.y,1))
 	_row.add_theme_constant_override(&"separation",maxi(style.prompt_gap,0))
 	_key_label.add_theme_font_size_override(&"font_size",clampi(style.prompt_key_font,1,64))
-	_action_label.add_theme_font_size_override(&"font_size",clampi(style.prompt_font,1,64))
 	_action_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_action_label.custom_minimum_size.x = clampf(style.prompt_text_width,20,get_viewport_rect().size.x*0.5)
 	_key_label.add_theme_color_override(&"font_color",style.gold)
 	_action_label.add_theme_color_override(&"font_color",style.ivory)
 	for label: Label in [_key_label,_action_label]:
 		label.add_theme_color_override(&"font_outline_color",style.text_outline_color)
 		label.add_theme_constant_override(&"outline_size",clampi(style.text_outline_size,0,8))
-	queue_redraw()
+	_apply_key_mode()
+	reset_size()
 ## Vị trí cần cập nhật theo camera; không tìm group/overlap hoặc dựng lại UI trong vòng này.
 func _process(delta: float) -> void:
-	if not is_instance_valid(_target) or not _target.enabled: _target = null
+	if not is_instance_valid(_target) or not _target.enabled:
+		_target = null
+		if _tappable: _set_tappable(false)
 	var has_target: bool = _target != null
 	if has_target:
 		if not is_instance_valid(_camera): _camera = get_viewport().get_camera_3d()
@@ -77,6 +94,8 @@ func _process(delta: float) -> void:
 			hide()
 			return
 		_anchor = _camera.unproject_position(world)+style.prompt_offset-Vector2(size.x*0.5,0)
+		# Nút cao hơn dòng chữ: nâng lên để mép dưới giữ chỗ cũ, không che vật
+		if _tappable: _anchor.y -= maxf(size.y-style.prompt_key_size.y,0)
 		_anchor = _anchor.clamp(Vector2.ZERO,(get_viewport_rect().size-size).max(Vector2.ZERO))
 		_alpha = minf(_alpha+delta/maxf(style.prompt_appear_time,0.001),1.0)
 	else:
@@ -91,7 +110,9 @@ func _on_focus_changed(target: InteractableComponent) -> void:
 	if is_instance_valid(target):
 		_camera = get_viewport().get_camera_3d()
 		_refresh_text()
-	elif get_tree().paused:
+	else:
+		_set_tappable(false)
+	if not is_instance_valid(target) and get_tree().paused:
 		# Game đang dừng (trình diễn nhận kỹ năng...) thì _process không chạy để mờ dần: ẩn ngay
 		_alpha = 0.0
 		hide()
@@ -104,9 +125,28 @@ func _refresh_text() -> void:
 		and not _target.can_interact(interactor.owner as Node3D)
 	_key_box.visible = not shows_hint
 	_action_label.text = tr(_target.unavailable_prompt_text if shows_hint else _target.prompt_text).to_upper()
+	_set_tappable(not shows_hint and TouchControls.is_touch_mode())
 	_apply_key_mode()
 	reset_size()
+
+## Nhận chạm chỉ lúc vật dùng được; đang mờ dần thì không nhận nữa
+func _set_tappable(value: bool) -> void:
+	_tappable = value
+	if value:
+		TouchControls.register_target(self,action)
+	else:
+		TouchControls.unregister_target(self)
+
+func _on_target_held(held_action: StringName, held: bool) -> void:
+	if held_action != action: return
+	pivot_offset = size*0.5
+	scale = Vector2.ONE*(style.prompt_touch_held_scale if held and _tappable else 1.0)
+
 func _on_touch_mode_changed(_touch: bool) -> void:
+	if is_instance_valid(_target):
+		_refresh_text()
+		return
+	_set_tappable(false)
 	_apply_key_mode()
 	reset_size()
 
@@ -117,10 +157,23 @@ func _apply_key_mode() -> void:
 	_touch_icon.visible = icon != null
 	_key_label.visible = icon == null
 	_key_label.text = _get_key_text()
-	var side: float = maxf(style.prompt_key_size.y,1)
+	var side: float = clampf(style.prompt_touch_icon,1,200) if _tappable else maxf(style.prompt_key_size.y,1)
 	_key_box.custom_minimum_size = Vector2(side,side) if icon != null \
 		else Vector2(maxf(style.prompt_key_size.x,1),side)
 	_key_box.add_theme_stylebox_override(&"panel",_touch_style if icon != null else _key_style)
+	add_theme_stylebox_override(&"panel",_touch_panel if _tappable else _empty)
+	var screen: Vector2 = get_viewport_rect().size
+	custom_minimum_size = style.prompt_touch_size.clamp(Vector2.ZERO,screen*0.5) if _tappable else Vector2.ZERO
+	var font_size: int = clampi(style.prompt_touch_font if _tappable else style.prompt_font,1,64)
+	_action_label.add_theme_font_size_override(&"font_size",font_size)
+	var width: float = clampf(style.prompt_touch_text_width if _tappable else style.prompt_text_width,20,screen.x*0.5)
+	if _tappable:
+		# Khung ôm sát chữ ngắn, không chừa khoảng trống bên phải
+		var font: Font = _action_label.get_theme_font(&"font")
+		width = minf(width,ceilf(font.get_string_size(_action_label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x)+2.0)
+	_action_label.custom_minimum_size.x = width
+	_row.alignment = BoxContainer.ALIGNMENT_CENTER if _tappable else BoxContainer.ALIGNMENT_BEGIN
+	queue_redraw()
 
 func _get_touch_icon() -> Texture2D:
 	if not TouchControls.is_touch_mode() or TouchControls.get_layout() == null:
@@ -138,6 +191,8 @@ func _get_key_text() -> String:
 	return "?"
 ## Nét mờ về hai đầu và hạt thoi nhỏ, không đặt nền hộp lớn lên vật thể.
 func _draw() -> void:
+	# Nút nổi đã có viền, nét trang trí phía trên làm rối
+	if _tappable: return
 	var middle: Vector2 = Vector2(size.x*0.5,-style.prompt_rule_gap)
 	var half: float = clampf(style.prompt_rule_width*0.5,0,512)
 	var gap: float = maxf(style.prompt_diamond_size*2,0)

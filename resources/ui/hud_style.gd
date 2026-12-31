@@ -188,6 +188,17 @@ const Glyph = preload("res://ui/hud/skills/glyphs/hud_glyph.gd")
 @export var prompt_fade_time: float = 0.12
 @export var prompt_slide: float = 7.0
 @export var prompt_text_width: float = 180.0
+@export_group("Interaction prompt touch")
+## Chơi cảm ứng: gợi ý thành nút bấm được. Khung nhỏ nhất của nút (px ở 1280x720), cũng là vùng chạm
+@export var prompt_touch_size: Vector2 = Vector2(150,80)
+@export var prompt_touch_font: int = 26
+## Ô tròn chứa biểu tượng
+@export var prompt_touch_icon: float = 46.0
+## Chữ dài hơn mức này thì xuống dòng
+@export var prompt_touch_text_width: float = 230.0
+@export var prompt_touch_padding: Vector2 = Vector2(18,10)
+## Lún xuống khi ngón đang đặt
+@export_range(0.5,1.0,0.01) var prompt_touch_held_scale: float = 0.94
 @export_group("Banana weapon card")
 @export var banana_card_rect: Rect2 = Rect2(24,-132,368,108)
 @export var banana_card_margin: Vector4 = Vector4(14,10,20,12)

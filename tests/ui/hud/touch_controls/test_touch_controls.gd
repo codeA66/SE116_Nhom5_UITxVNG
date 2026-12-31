@@ -22,6 +22,14 @@ extends Node
 ## UC12 Đứng yên ở chế độ cảm ứng: lớp không xử lý mỗi frame.
 ## UC13 Menu che màn mở (túi đồ): chỉ còn nút show_in_menu (Túi đồ), cần điều khiển tắt; chạm Đánh không bấm gì;
 ##      đóng menu thì nút hiện lại.
+## UC14 Nút Tương tác giữ được: chạm nhanh chỉ tính một lần bấm; giữ ngón thì action giữ suốt (tời "GIỮ ĐỂ KÉO LÊN"),
+##      thả ngón mới nhả.
+## UC15 Nút nổi cạnh vật (register_target): chạm vào là bấm đúng action của nó; chạm ra ngoài không bấm; đang giữ cần
+##      điều khiển vẫn chạm được; nằm đè lên nút cố định thì nút cố định thắng; menu mở thì không bấm được.
+## UC16 Vật biến mất lúc ngón còn đặt (nhặt xong): action vẫn nhả khi nhấc ngón, không kẹt.
+## UC17 Dòng gợi ý thật (InteractionPrompt): cảm ứng + vật dùng được -> thành nút đủ to, chạm được; vật chưa đủ điều kiện
+##      hoặc chơi bàn phím -> chỉ là chữ, không nhận chạm.
+## UC18 Màn nhận kỹ năng dừng game và nuốt sự kiện nhấc ngón: action đang giữ phải tự nhả, lần chạm sau vẫn ăn.
 ##
 ## ===== TEST CASE =====
 ## T1 UC1  is_touch_mode() == false, get_widget_count() == 0, visible == false, không process / physics_process.
@@ -38,13 +46,20 @@ extends Node
 ## T10 UC11 ẩn lớp rồi chạm Đánh -> attack 0 lần.
 ## T11 UC12 sau các thao tác, đứng yên: không process / physics_process (trừ lúc ngắm / hồi chiêu).
 ## T12 UC13 push_menu -> Túi đồ hiện, Đánh / cần ẩn, attack 0 lần; pop_menu -> Đánh hiện lại.
+## T13 UC14 chạm nhanh: interact just_pressed 1 lần, 6 frame sau đã nhả; giữ 20 frame: vẫn bấm; thả: nhả.
+## T14 UC15 chạm giữa nút nổi: interact 1 lần, có báo target_held; ngoài mép 30 px: 0 lần; giữ cần + chạm: 1 lần, cần còn
+##          lực; đè nút Đánh: attack 1, interact 0; push_menu: 0 lần; bỏ đăng ký: 0 lần.
+## T15 UC16 bỏ đăng ký lúc đang giữ: thả ngón -> interact nhả, không còn xử lý mỗi frame.
+## T16 UC17 gợi ý thật: cao >= prompt_touch_size.y, chạm giữa -> 1 lần; vật chưa đủ điều kiện -> 0 lần; về chuột -> 0 nút nổi;
+##          thông số cực đoan (rất nhỏ / rất lớn, chữ rất dài) vẫn nằm trong màn hình.
+## T17 UC18 giữ (nút nổi / nút góc) rồi dừng game, không gửi nhấc ngón: interact nhả; chạy lại, chạm cùng ngón: 1 lần.
 
 const SETTINGS_PATH := "user://test_touch_controls_settings.cfg"
 const CENTER := Vector2(640, 360)
 
 var _fails: int = 0
 var _pressed_counts: Dictionary[StringName, int] = {}
-var _watched: Array[StringName] = [&"attack", &"skill", &"aim", &"dash"]
+var _watched: Array[StringName] = [&"attack", &"skill", &"aim", &"dash", &"interact"]
 var _cancelled: Array[StringName] = []
 
 
@@ -80,6 +95,11 @@ func _run() -> void:
 	await _t10_hidden()
 	await _t11_idle()
 	await _t12_menu()
+	await _t13_hold_interact()
+	await _t14_target()
+	await _t15_target_gone()
+	await _t16_prompt()
+	await _t17_pause()
 	TouchControls.set_player(null)
 	await _real_mouse()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_PATH))
@@ -266,7 +286,162 @@ func _t12_menu() -> void:
 	menu.queue_free()
 
 
+func _t13_hold_interact() -> void:
+	var center := TouchControls.get_button(&"interact").get_center()
+	_reset_counts()
+	await _touch(7, center, true)
+	await _touch(7, center, false)
+	await _frames(6)
+	_check(_count(&"interact") == 1, "T13 chạm nhanh: Tương tác đúng 1 lần (có %d)" % _count(&"interact"))
+	_check(not Input.is_action_pressed(&"interact"), "T13 chạm nhanh: đã nhả")
+	await _touch(7, center, true)
+	await _frames(20)
+	_check(Input.is_action_pressed(&"interact"), "T13 giữ ngón: action vẫn giữ")
+	await _touch(7, center, false)
+	await _frames(4)
+	_check(not Input.is_action_pressed(&"interact"), "T13 thả ngón: đã nhả")
+
+
+func _t14_target() -> void:
+	var target := _make_target(Rect2(560, 180, 200, 80))
+	var held: Array[bool] = []
+	var on_held := func(_action: StringName, on: bool) -> void: held.append(on)
+	TouchControls.target_held.connect(on_held)
+	TouchControls.register_target(target, &"interact")
+	await _expect_taps(Vector2(660, 220), 1, "T14 chạm giữa nút nổi")
+	_check(held == [true, false], "T14 báo giữ rồi thả (có %s)" % [held])
+	await _expect_taps(Vector2(660, 290), 0, "T14 chạm ra ngoài")
+	var stick := TouchControls.get_joystick()
+	var start := stick.get_rest_center()
+	await _touch(0, start, true)
+	await _drag(0, start + Vector2(TouchControls.layout.joystick_radius, 0))
+	await _expect_taps(Vector2(660, 220), 1, "T14 vừa chạy vừa chạm")
+	_check(Input.get_action_strength(&"move_right") > 0.5, "T14 vừa chạy vừa chạm: cần còn lực")
+	await _touch(0, start, false)
+	var menu := Node.new()
+	add_child(menu)
+	TouchControls.push_menu(menu)
+	await _expect_taps(Vector2(660, 220), 0, "T14 menu mở")
+	TouchControls.pop_menu(menu)
+	menu.queue_free()
+	var attack := TouchControls.get_button(&"attack").get_center()
+	target.position = attack - target.size * 0.5
+	await _expect_taps(attack, 0, "T14 đè lên nút Đánh")
+	_check(_count(&"attack") == 1, "T14 đè lên nút Đánh: Đánh được bấm")
+	target.position = Vector2(560, 180)
+	TouchControls.unregister_target(target)
+	await _expect_taps(Vector2(660, 220), 0, "T14 đã bỏ đăng ký")
+	TouchControls.target_held.disconnect(on_held)
+	target.queue_free()
+
+
+func _t15_target_gone() -> void:
+	var target := _make_target(Rect2(560, 180, 200, 80))
+	TouchControls.register_target(target, &"interact")
+	await _touch(7, Vector2(660, 220), true)
+	await _frames(5)
+	_check(Input.is_action_pressed(&"interact"), "T15 đang giữ nút nổi")
+	TouchControls.unregister_target(target)
+	target.free()
+	await _frames(3)
+	await _touch(7, Vector2(660, 220), false)
+	await _frames(4)
+	_check(not Input.is_action_pressed(&"interact"), "T15 vật biến mất rồi thả ngón: đã nhả")
+	_check(not TouchControls.is_physics_processing(), "T15 xong: không xử lý mỗi frame")
+
+
+func _t16_prompt() -> void:
+	var camera := Camera3D.new()
+	add_child(camera)
+	camera.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-50.0)), Vector3(0, 29.11, 24.43))
+	camera.make_current()
+	var thing := InteractableComponent.new()
+	thing.prompt_text = "MỞ RƯƠNG"
+	add_child(thing)
+	var actor := Node3D.new()
+	var interactor := InteractorComponent.new()
+	actor.add_child(interactor)
+	interactor.owner = actor
+	add_child(actor)
+	interactor.set_physics_process(false)
+	var prompt := (load("res://ui/hud/prompt/interaction_prompt.tscn") as PackedScene).instantiate() as InteractionPrompt
+	prompt.interactor = interactor
+	prompt.style = prompt.style.duplicate()
+	add_child(prompt)
+	interactor.focus_changed.emit(thing)
+	await get_tree().create_timer(0.4).timeout
+	_check(prompt.size.y >= prompt.style.prompt_touch_size.y, "T16 nút nổi đủ cao (có %s)" % prompt.size)
+	await _expect_taps(prompt.get_global_rect().get_center(), 1, "T16 chạm gợi ý thật")
+	thing.availability_check = func(_who: Node3D) -> bool: return false
+	thing.unavailable_prompt_text = "CẦN CHÌA KHOÁ"
+	interactor.focus_changed.emit(thing)
+	await _frames(3)
+	await _expect_taps(prompt.get_global_rect().get_center(), 0, "T16 vật chưa đủ điều kiện")
+	thing.availability_check = Callable()
+	var screen := get_viewport().get_visible_rect()
+	for sizes: Array in [[Vector2(1, 1), 1, 1.0], [Vector2(900, 600), 60, 900.0]]:
+		prompt.style.prompt_touch_size = sizes[0]
+		prompt.style.prompt_touch_font = sizes[1]
+		prompt.style.prompt_touch_text_width = sizes[2]
+		prompt.apply_style()
+		thing.prompt_text = "MỘT DÒNG GỢI Ý RẤT RẤT DÀI ĐỂ THỬ XUỐNG DÒNG TRONG NÚT NỔI"
+		interactor.focus_changed.emit(thing)
+		await get_tree().create_timer(0.2).timeout
+		_check(screen.grow(1.0).encloses(prompt.get_global_rect()), "T16 cực đoan %s: nằm trong màn hình (có %s)" % [sizes[0], prompt.get_global_rect()])
+		await _expect_taps(prompt.get_global_rect().get_center(), 1, "T16 cực đoan %s: vẫn chạm được" % sizes[0])
+	await _real_mouse()
+	_check(TouchControls.get_target_count() == 0, "T16 về chuột: không còn nút nổi")
+	await _touch_at(Vector2(640, 40))
+	_check(TouchControls.get_target_count() == 1, "T16 chạm lại: nút nổi trở lại")
+	interactor.focus_changed.emit(null)
+	_check(TouchControls.get_target_count() == 0, "T16 rời vật: không còn nút nổi")
+	await get_tree().create_timer(0.3).timeout
+	_check(not prompt.visible and not prompt.is_processing(), "T16 rời vật: gợi ý ẩn, không xử lý mỗi frame")
+	for node: Node in [prompt, actor, thing, camera]:
+		node.queue_free()
+	await _frames(2)
+
+
+func _t17_pause() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var target := _make_target(Rect2(560, 180, 200, 80))
+	TouchControls.register_target(target, &"interact")
+	var corner := TouchControls.get_button(&"interact").get_center()
+	for point: Vector2 in [Vector2(660, 220), corner]:
+		await _touch(8, point, true)
+		await _frames(3)
+		get_tree().paused = true
+		await _frames(3)
+		_check(not Input.is_action_pressed(&"interact"), "T17 dừng game lúc đang giữ: đã nhả")
+		get_tree().paused = false
+		await _frames(2)
+		await _expect_taps(point, 1, "T17 chạy lại, chạm cùng ngón")
+	TouchControls.unregister_target(target)
+	target.queue_free()
+	process_mode = Node.PROCESS_MODE_INHERIT
+
+
 # ---------- tiện ích ----------
+
+func _count(action: StringName) -> int:
+	return _pressed_counts.get(action, 0)
+
+
+func _make_target(rect: Rect2) -> Control:
+	var target := Control.new()
+	add_child(target)
+	target.position = rect.position
+	target.size = rect.size
+	return target
+
+
+func _expect_taps(point: Vector2, expected: int, label: String) -> void:
+	_reset_counts()
+	await _touch(8, point, true)
+	await _touch(8, point, false)
+	await _frames(5)
+	_check(_count(&"interact") == expected, "%s: Tương tác %d lần (có %d)" % [label, expected, _count(&"interact")])
+	_check(not Input.is_action_pressed(&"interact"), "%s: không kẹt phím" % label)
 
 func _button_data(action: StringName) -> TouchButtonData:
 	for data in TouchControls.layout.buttons:
