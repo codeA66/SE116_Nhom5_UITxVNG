@@ -124,7 +124,7 @@ func _draw() -> void:
 	if is_cooling_down():
 		var ratio := _cooldown_left / maxf(_cooldown_total, 0.0001)
 		draw_arc(center, radius * 0.5, -PI * 0.5, -PI * 0.5 + TAU * ratio, 40, Color(0, 0, 0, 0.55), radius, false)
-	if _held and data.kind != TouchButtonData.Kind.TAP:
+	if _held and data.is_aimed():
 		draw_circle(center + _knob * radius * (1.0 - KNOB_RATIO), radius * KNOB_RATIO, _layout.accent_color)
 	if not data.caption.is_empty():
 		var font := get_theme_default_font()

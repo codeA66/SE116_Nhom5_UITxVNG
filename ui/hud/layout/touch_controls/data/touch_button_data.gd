@@ -8,6 +8,7 @@ enum Kind {
 	AIM_RELEASE,   ## Kiểu Liên Quân: giữ để ngắm, kéo chọn hướng / điểm, thả mới dùng (gió, lửa...)
 	AIM_HOLD,      ## Giữ action suốt lúc ngắm, thả là nhả (cung: giữ để kéo dây)
 	AIM_TWO_STEP,  ## Chạm bấm action, kéo chọn điểm, thả bấm confirm_action (chiêu cuối charm)
+	HOLD,          ## Giữ action chừng nào ngón còn đặt (tương tác: chạm nhanh là bấm, giữ là quay tời)
 }
 enum Glyph { NONE, DASH, INTERACT, PAUSE, BAG, STAR }
 enum ShowWhen {
@@ -55,3 +56,7 @@ enum ShowWhen {
 @export_range(0.0, 2.0, 0.01) var min_hold_time: float = 0.0
 ## Giữ điểm ngắm bao lâu sau khi thả; âm = dùng aim_latch_time của bố cục. Chiêu cuối cần lâu hơn (cáo còn đang bay lên)
 @export_range(-1.0, 5.0, 0.01) var latch_time: float = -1.0
+
+## Nút có kéo để ngắm (mỗi lần chỉ ngắm một nút)
+func is_aimed() -> bool:
+	return kind != Kind.TAP and kind != Kind.HOLD
