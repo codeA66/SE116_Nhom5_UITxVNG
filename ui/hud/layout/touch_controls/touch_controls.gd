@@ -11,6 +11,8 @@ signal mode_changed(touch: bool)
 signal aim_started(action: StringName)
 ## Thả ngón vào ô Huỷ
 signal aim_cancelled(action: StringName)
+## Ngón vừa đặt lên / nhấc khỏi nút nổi của action này (nút nổi tự vẽ trạng thái lún)
+signal target_held(action: StringName, held: bool)
 
 const DEFAULT_LAYOUT: TouchLayoutData = preload("res://ui/hud/layout/touch_controls/data/default_touch_layout.tres")
 const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_forward", &"move_back"]
@@ -30,6 +32,10 @@ var _buttons: Array[TouchButton] = []
 var _widgets: Array[Control] = []
 ## Ngón tay (index) -> widget đang giữ ngón đó
 var _fingers: Dictionary[int, Control] = {}
+## Nút nổi trong màn (gợi ý cạnh vật tương tác) -> action. UI tự đăng ký lúc chạm được, tự bỏ lúc ẩn
+var _targets: Dictionary[Control, StringName] = {}
+## Ngón đang giữ nút nổi -> action. Không giữ tham chiếu Control: vật nhặt xong thì nút nổi biến mất trước khi nhấc ngón
+var _target_fingers: Dictionary[int, StringName] = {}
 var _move_strength: Dictionary[StringName, float] = {}
 
 var _aim_button: TouchButton
@@ -51,6 +57,7 @@ var _pulse_left: PackedInt32Array = PackedInt32Array()
 var _held_actions: Array[StringName] = []
 var _hold_left: PackedFloat32Array = PackedFloat32Array()
 var _hold_started_ms: Dictionary[StringName, int] = {}
+var _hold_started_frame: Dictionary[StringName, int] = {}
 var _press_frame: Dictionary[TouchButton, int] = {}
 
 ## Menu che màn đang mở (túi đồ...): chỉ hiện nút show_in_menu, tắt cần điều khiển
@@ -69,6 +76,9 @@ func _ready() -> void:
 	for action in MOVE_ACTIONS:
 		_move_strength[action] = 0.0
 	visibility_changed.connect(_on_visibility_changed)
+	var watch := PauseWatch.new()
+	watch.paused.connect(_release_interactions)
+	add_child(watch)
 	GameState.progress_changed.connect(_refresh_buttons)
 	GameState.progress_replaced.connect(_refresh_buttons)
 	GameState.ability_unlocked.connect(_on_ability_unlocked)
@@ -178,6 +188,20 @@ func push_menu(source: Node) -> void:
 func pop_menu(source: Node) -> void:
 	_menu_sources.erase(source)
 	_refresh_buttons()
+
+
+## Cho chạm thẳng vào một Control bất kỳ (vùng chạm = khung của nó) để bấm action, song song với nút cố định
+func register_target(target: Control, action: StringName) -> void:
+	_targets[target] = action
+
+
+## Ngón đang giữ nút này vẫn giữ action tới khi nhấc
+func unregister_target(target: Control) -> void:
+	_targets.erase(target)
+
+
+func get_target_count() -> int:
+	return _targets.size()
 
 
 ## Bố cục nút đang dùng (gợi ý hướng dẫn đọc biểu tượng nút từ đây)
@@ -295,18 +319,38 @@ func _route_touch(event: InputEvent) -> void:
 
 func _on_finger_down(index: int, point: Vector2) -> void:
 	# Menu đang mở cũng dừng game: nút Túi đồ còn hiện trên màn phải bấm được để đóng
-	if not visible or (get_tree().paused and _menu_sources.is_empty()) or _fingers.has(index):
+	if not visible or (get_tree().paused and _menu_sources.is_empty()) or _fingers.has(index) \
+			or _target_fingers.has(index):
 		return
 	for button in _buttons:
 		if button.visible and button.contains(point):
-			if button.data.kind != TouchButtonData.Kind.TAP and _aim_button != null:
+			if button.data.is_aimed() and _aim_button != null:
 				return # Mỗi lần chỉ ngắm một kỹ năng
 			_fingers[index] = button
 			_press_button(button, point)
 			return
+	var target_action := _find_target_action(point)
+	if not target_action.is_empty():
+		_target_fingers[index] = target_action
+		_hold(target_action)
+		target_held.emit(target_action, true)
+		return
 	if _joystick.visible and not _joystick.is_active() and _joystick.accepts(point):
 		_fingers[index] = _joystick
 		_joystick.begin(point)
+
+
+## Action của nút nổi dưới ngón; trống = không trúng nút nào. Chỉ chạy lúc đặt ngón, không mỗi frame
+func _find_target_action(point: Vector2) -> StringName:
+	if not _menu_sources.is_empty():
+		return &""
+	for target in _targets:
+		if not is_instance_valid(target) or not target.is_visible_in_tree():
+			continue
+		var local := target.get_global_transform_with_canvas().affine_inverse() * point
+		if Rect2(Vector2.ZERO, target.size).has_point(local):
+			return _targets[target]
+	return &""
 
 
 func _on_finger_move(index: int, point: Vector2) -> void:
@@ -322,6 +366,12 @@ func _on_finger_move(index: int, point: Vector2) -> void:
 
 
 func _on_finger_up(index: int, point: Vector2) -> void:
+	if _target_fingers.has(index):
+		var action := _target_fingers[index]
+		_target_fingers.erase(index)
+		_release_hold(action, _tap_hold_time())
+		target_held.emit(action, false)
+		return
 	var owner_widget: Control = _fingers.get(index)
 	if owner_widget == null:
 		return
@@ -342,6 +392,8 @@ func _press_button(button: TouchButton, point: Vector2) -> void:
 	match data.kind:
 		TouchButtonData.Kind.TAP:
 			_pulse(data.action)
+		TouchButtonData.Kind.HOLD:
+			_hold(data.action)
 		TouchButtonData.Kind.AIM_HOLD:
 			_hold(data.action)
 			_begin_aim(button, point)
@@ -356,6 +408,8 @@ func _release_button(button: TouchButton, cancelled: bool) -> void:
 	var data := button.data
 	button.set_held(false)
 	match data.kind:
+		TouchButtonData.Kind.HOLD:
+			_release_hold(data.action, maxf(data.min_hold_time, _tap_hold_time()))
 		TouchButtonData.Kind.AIM_HOLD:
 			_release_hold(data.action, 0.0 if cancelled else data.min_hold_time)
 		TouchButtonData.Kind.AIM_RELEASE:
@@ -377,6 +431,9 @@ func _release_all() -> void:
 		if button:
 			button.set_held(false)
 	_fingers.clear()
+	for index: int in _target_fingers:
+		target_held.emit(_target_fingers[index], false)
+	_target_fingers.clear()
 	_press_frame.clear()
 	if _joystick:
 		_joystick.end()
@@ -386,9 +443,33 @@ func _release_all() -> void:
 	_held_actions.clear()
 	_hold_left.clear()
 	_hold_started_ms.clear()
+	_hold_started_frame.clear()
 	if _aim_button != null:
 		_end_aim(true, false)
 	_aim_latch_left = 0.0
+	_update_processing()
+
+
+## Game dừng (màn nhận kỹ năng, bảng thưởng...) có thể nuốt sự kiện nhấc ngón: nhả sẵn các ngón đang giữ để action
+## không kẹt. Cần điều khiển và nút ngắm giữ nguyên, hết dừng thì chạy tiếp
+func _release_interactions() -> void:
+	for index: int in _target_fingers.keys():
+		_drop_hold(_target_fingers[index])
+		target_held.emit(_target_fingers[index], false)
+	_target_fingers.clear()
+	for index: int in _fingers.keys():
+		var button := _fingers[index] as TouchButton
+		if button and button.data.kind == TouchButtonData.Kind.HOLD:
+			_fingers.erase(index)
+			_press_frame.erase(button)
+			button.set_held(false)
+			_drop_hold(button.data.action)
+
+
+func _drop_hold(action: StringName) -> void:
+	var i := _held_actions.find(action)
+	if i >= 0:
+		_end_hold(i)
 	_update_processing()
 
 
@@ -513,12 +594,16 @@ func _tick_pulses() -> void:
 
 
 func _hold(action: StringName) -> void:
-	if _held_actions.has(action):
+	var i := _held_actions.find(action)
+	if i >= 0:
+		# Chạm lại lúc lần trước còn đợi nhả: giữ tiếp theo ngón mới
+		_hold_left[i] = -1.0
 		return
 	_send_action(action, true)
 	_held_actions.append(action)
 	_hold_left.append(-1.0)
 	_hold_started_ms[action] = Time.get_ticks_msec()
+	_hold_started_frame[action] = Engine.get_physics_frames()
 
 
 ## Thả ngón khỏi nút giữ: nhả action ngay, hoặc đợi cho đủ min_hold giây tính từ lúc bấm
@@ -528,7 +613,15 @@ func _release_hold(action: StringName, min_hold: float) -> void:
 		return
 	var held: float = (Time.get_ticks_msec() - _hold_started_ms.get(action, 0)) / 1000.0
 	_hold_left[i] = maxf(min_hold - held, 0.0)
+	# Nhả ngay khi state đã đọc được: chờ physics frame thì lúc game làm chậm thời gian (nhận vật...) phím kẹt lâu
+	if _hold_left[i] <= 0.0 and Engine.get_physics_frames() > _hold_started_frame.get(action, 0):
+		_end_hold(i)
 	_update_processing()
+
+
+## Chạm rất nhanh vẫn giữ action đủ pulse_frames để state đọc được
+func _tap_hold_time() -> float:
+	return float(layout.pulse_frames) / Engine.physics_ticks_per_second
 
 
 func _tick_holds(delta: float) -> void:
@@ -537,10 +630,15 @@ func _tick_holds(delta: float) -> void:
 			continue
 		_hold_left[i] -= delta
 		if _hold_left[i] <= 0.0:
-			_send_action(_held_actions[i], false)
-			_hold_started_ms.erase(_held_actions[i])
-			_held_actions.remove_at(i)
-			_hold_left.remove_at(i)
+			_end_hold(i)
+
+
+func _end_hold(i: int) -> void:
+	_send_action(_held_actions[i], false)
+	_hold_started_ms.erase(_held_actions[i])
+	_hold_started_frame.erase(_held_actions[i])
+	_held_actions.remove_at(i)
+	_hold_left.remove_at(i)
 
 
 func _update_processing() -> void:
@@ -653,3 +751,15 @@ func _on_bow_cooldown(duration: float) -> void:
 	var button := get_button(&"aim")
 	if button:
 		button.start_cooldown(duration)
+
+
+## Báo lúc game vừa dừng. Lớp cảm ứng chạy cả khi dừng nên tự nó không nhận NOTIFICATION_PAUSED
+class PauseWatch extends Node:
+	signal paused
+
+	func _init() -> void:
+		process_mode = Node.PROCESS_MODE_PAUSABLE
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_PAUSED:
+			paused.emit()
