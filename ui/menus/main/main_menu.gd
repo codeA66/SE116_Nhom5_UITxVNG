@@ -6,6 +6,8 @@ extends Node
 
 enum Sfx { MOVE, CONFIRM, BACK, DELETE, OPTION, TAB }
 
+## Trang web che thêm chừng này khung sau khi menu dựng xong: các khung đầu còn đang dịch shader của menu
+const PAGE_UNCOVER_FRAMES: int = 3
 const STORY_INTRO_FLAG: StringName = &"intro.story_seen"
 const STORY_INTRO_REQUIRED_FLAG: StringName = &"intro.story_required"
 ## Chơi hai người qua mạng. Chỉ giữ đường dẫn để mở menu không phải nạp cả màn chơi
@@ -51,10 +53,31 @@ func _ready() -> void:
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
 	if _music.stream:
 		_music.play()
-	_fade.color.a = 1.0
-	create_tween().tween_property(_fade, ^"color:a", 0.0, data.intro_fade_time)
+	if SceneManager.is_page_covering():
+		await _wait_page_uncover()
+	else:
+		_fade.color.a = 1.0
+		create_tween().tween_property(_fade, ^"color:a", 0.0, data.intro_fade_time)
 	logo.play_reveal()
 	_prefetch_continue_profile()
+
+
+## Bản web, lần mở đầu tiên: trang còn che nên vẽ menu ra trước, xong mới báo trang mờ đi. Trang mờ dần thay cho lớp đen
+## của menu, người chơi không phải nhìn màn đen
+func _wait_page_uncover() -> void:
+	_fade.color.a = 0.0
+	# Hạt phát theo đợt (cỏ bay theo gió) vài giây sau mới vẽ lần đầu, đúng lúc GPU đang bận dịch shader cho khu sau: menu
+	# khựng 1-3 giây (đo 30/12/2026). Cho phát sẵn một lần khi trang còn che
+	for node: Node in _backdrop.find_children("*", "CPUParticles2D", true, false):
+		var particles: CPUParticles2D = node as CPUParticles2D
+		if particles.one_shot:
+			particles.restart()
+	for frame: int in PAGE_UNCOVER_FRAMES:
+		await RenderingServer.frame_post_draw
+	SceneManager.tell_page(&"menuReady")
+	# Trang chờ GPU vẽ xong mới bỏ màn che. Báo kho shader dịch tiếp trước lúc đó thì GPU lại bận, menu càng hiện chậm
+	while SceneManager.is_page_covering():
+		await get_tree().process_frame
 
 
 func _exit_tree() -> void:

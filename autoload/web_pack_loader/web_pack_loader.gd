@@ -113,8 +113,13 @@ func ensure_for(zone_path: String, show_overlay: bool = true) -> bool:
 		_report_watched()
 		while needed.any(_is_loading):
 			await pack_changed
-		_watched = []
+		# Nơi khác có thể đang chờ gói khác: chỉ dừng báo tiến độ của lượt mình
+		if _watched == needed:
+			_watched = []
 	for pack: ZonePack in needed:
+		# Menu và lúc bấm vào chơi có thể cùng chờ một gói: bên kia đã nạp xong thì không phải lỗi tải
+		if pack.state == State.READY:
+			continue
 		if not _is_downloaded(pack) or not _mount(pack):
 			_overlay.show_failed()
 			return false

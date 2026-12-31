@@ -39,6 +39,8 @@ const ASYNC_PARTICLE_SETTING := "rendering/gl_compatibility/foxy_async_particle_
 const LATE_VIEW_SIZE := Vector2i(64, 64)
 
 @export var data: ShaderWarmupData
+## Bản web: mỗi khung gom hình tối đa chừng này rồi nhường cho màn tải vẽ
+@export_range(5.0, 500.0, 5.0, "suffix:ms") var collect_budget_ms: float = 60.0
 
 ## Mỗi tổ hợp (kiểu vẽ + vật liệu) chỉ vẽ một bản: map lớn vẫn chỉ vài chục bản sao
 var _seen: Dictionary[String, bool] = {}
@@ -87,6 +89,9 @@ var _compiled_shaders: Dictionary[String, bool] = {}
 var _material_keys: Dictionary[int, String] = {}
 ## Số shader mới của lô vừa chia (0 = lô chỉ có shader đã dịch)
 var _last_batch_fresh: int = 0
+## Đang gom chia theo khung, và lúc phải nhường khung kế tiếp
+var _in_steps: bool = false
+var _step_end_usec: int = 0
 ## Đang bật dịch song song (phải tắt lại kể cả khi bị gỡ giữa chừng)
 var _async_on: bool = false
 ## Camera phụ ngoài màn hình vẽ bản sao lúc dịch bổ sung, và camera chơi đang bị bỏ probe layer (mask gốc để trả lại)
@@ -131,19 +136,9 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 	if data.hide_scene:
 		_zone_root = scene_root
 		_positional_lights = _find_positional_lights(scene_root)
-	# Xét điều kiện trước khi quét: node đích có thể nằm trước requirement của nó trong cây
-	for requirement: Node in get_tree().get_nodes_in_group(ShaderWarmupRequirement.GROUP):
-		_apply_requirement(requirement as ShaderWarmupRequirement, true)
-	_collect(scene_root)
-	for node in get_tree().root.get_children():
-		if node != scene_root:
-			_collect(node)
-	for source in get_tree().get_nodes_in_group(SOURCE_GROUP):
-		if source.has_method(&"get_shader_warmup_sources"):
-			for item: Variant in source.call(&"get_shader_warmup_sources"):
-				_collect_item(item)
-	for scene in data.extra_scenes:
-		_collect_item(scene)
+		# Gom chia nhiều khung thì khu phải ẩn từ trước khi gom, không thì khung ở giữa vẽ cả khu chưa dịch shader
+		_hide_scene(camera)
+	await _collect_everything(scene_root)
 	_positional_lights.clear()
 	_zone_root = null
 	var total: int = _pending.size()
@@ -164,7 +159,6 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 		if not _limit_particles_only:
 			max_new = 0
 	if data.hide_scene:
-		_hide_scene(camera)
 		_add_light_probes()
 	_report(0, progress_total)
 	var done: int = 0
@@ -205,6 +199,57 @@ func run(scene_root: Node, camera: Camera3D) -> void:
 		GameState.progress_changed.connect(_on_progress_changed)
 		GameState.progress_replaced.connect(_on_progress_changed)
 	finished.emit()
+
+
+## Gom mọi hình cần vẽ thử. Bản web gom lâu (đo 30/12/2026 ở Gió tầng 1: 1 s, máy yếu 7 s) nên chia ra nhiều khung cho màn
+## tải còn chạy; danh sách và thứ tự giống hệt gom một lượt
+func _collect_everything(scene_root: Node) -> void:
+	var tree: SceneTree = get_tree()
+	_in_steps = data.hide_scene and OS.has_feature("web")
+	_step_end_usec = Time.get_ticks_usec() + roundi(collect_budget_ms * 1000.0)
+	# Xét điều kiện trước khi quét: node đích có thể nằm trước requirement của nó trong cây
+	for requirement: Node in tree.get_nodes_in_group(ShaderWarmupRequirement.GROUP):
+		_apply_requirement(requirement as ShaderWarmupRequirement, true)
+	# Chụp danh sách ngay từ đầu: khu chạy giữa các khung nên node có thể vào hoặc rời cây
+	var roots: Array[Node] = [scene_root]
+	for node: Node in tree.root.get_children():
+		if node != scene_root:
+			roots.append(node)
+	var nodes: Array[Node] = []
+	for root: Node in roots:
+		nodes.append_array(_drawables_of(root))
+	var sources: Array[Node] = tree.get_nodes_in_group(SOURCE_GROUP)
+	for i: int in nodes.size():
+		if is_instance_valid(nodes[i]):
+			_add_drawable(nodes[i])
+		if _step_is_over():
+			await _next_step()
+	for i: int in sources.size():
+		if not is_instance_valid(sources[i]) or not sources[i].has_method(&"get_shader_warmup_sources"):
+			continue
+		var items: Array = sources[i].call(&"get_shader_warmup_sources")
+		for index: int in items.size():
+			if typeof(items[index]) == TYPE_OBJECT and is_instance_valid(items[index]):
+				_collect_item(items[index])
+			if _step_is_over():
+				await _next_step()
+	for scene: PackedScene in data.extra_scenes:
+		_collect_item(scene)
+		if _step_is_over():
+			await _next_step()
+
+
+func _step_is_over() -> bool:
+	return _in_steps and Time.get_ticks_usec() > _step_end_usec
+
+
+## Nhường một khung cho màn tải vẽ rồi gom tiếp
+func _next_step() -> void:
+	await get_tree().process_frame
+	for i: int in range(_positional_lights.size() - 1, -1, -1):
+		if not is_instance_valid(_positional_lights[i]):
+			_positional_lights.remove_at(i)
+	_step_end_usec = Time.get_ticks_usec() + roundi(collect_budget_ms * 1000.0)
 
 
 ## Còn nhóm chờ điều kiện: người gọi giữ node này sống tới khi rời khu thay vì giải phóng ngay
@@ -531,19 +576,30 @@ func _apply_detached_requirements(root: Node) -> void:
 
 
 func _collect(root: Node) -> void:
+	for node: Node in _drawables_of(root):
+		_add_drawable(node)
+
+
+## Mọi thứ vẽ được trong cây con, trừ những gì node này tự tạo
+func _drawables_of(root: Node) -> Array[Node]:
+	var result: Array[Node] = []
 	if root == null or root == self or is_ancestor_of(root):
-		return
+		return result
 	var nodes: Array[Node] = [root]
 	nodes.append_array(root.find_children("*", "", true, false))
-	for node in nodes:
-		if node == self or is_ancestor_of(node):
-			continue
-		if node is GeometryInstance3D:
-			if not _is_blocked(node):
-				_add_3d(node as GeometryInstance3D)
-		elif node is CanvasItem:
-			if not _is_blocked(node):
-				_add_2d(node as CanvasItem)
+	for node: Node in nodes:
+		if (node is GeometryInstance3D or node is CanvasItem) and not is_ancestor_of(node):
+			result.append(node)
+	return result
+
+
+func _add_drawable(node: Node) -> void:
+	if _is_blocked(node):
+		return
+	if node is GeometryInstance3D:
+		_add_3d(node as GeometryInstance3D)
+	else:
+		_add_2d(node as CanvasItem)
 
 
 ## Điều kiện đúng: thêm scene của requirement. Sai: chặn cây con của targets, hoãn lại nếu requirement còn sống trong cây

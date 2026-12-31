@@ -90,6 +90,85 @@ body {
 	text-shadow: 0 1px 2px #000;
 }
 
+/* Vệt sáng chạy trên thanh: chuyển động bằng transform nên trình duyệt vẫn vẽ khi engine chiếm luồng chính nhiều giây */
+#status-sweep {
+	display: none;
+	position: absolute;
+	bottom: 10%;
+	width: 50%;
+	height: 1rem;
+	overflow: hidden;
+	border-radius: 0.5rem;
+	pointer-events: none;
+}
+
+#status-sweep::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+	animation: foxy-sweep 1.4s linear infinite;
+	will-change: transform;
+}
+
+@keyframes foxy-sweep {
+	from { transform: translateX(-100%); }
+	to { transform: translateX(100%); }
+}
+
+#status.leaving {
+	opacity: 0;
+	transition: opacity 0.6s ease-out;
+	pointer-events: none;
+}
+
+/* Vòng nhỏ ở góc lúc vào khu: dựng khu vẫn đứng hình một lúc, vòng này do trình duyệt vẽ nên không đứng theo */
+#foxy-busy {
+	position: fixed;
+	right: max(1.5rem, env(safe-area-inset-right));
+	bottom: 1.5rem;
+	width: 1.75rem;
+	height: 1.75rem;
+	box-sizing: border-box;
+	border: 3px solid rgba(255, 217, 153, 0.25);
+	border-top-color: #ffd999;
+	border-radius: 50%;
+	opacity: 0;
+	transition: opacity 0.2s;
+	animation: foxy-spin 0.9s linear infinite;
+	will-change: transform;
+	pointer-events: none;
+	z-index: 5;
+}
+
+#foxy-busy.on {
+	opacity: 1;
+}
+
+@keyframes foxy-spin {
+	to { transform: rotate(360deg); }
+}
+
+/* Bảng đo thời gian (?do=1) */
+#foxy-timing {
+	display: none;
+	position: fixed;
+	left: 0;
+	top: 0;
+	max-width: 62vw;
+	max-height: 100vh;
+	overflow: hidden;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0.4rem 0.6rem;
+	background: rgba(0, 0, 0, 0.72);
+	color: #fff;
+	font: 11px/1.35 monospace;
+	white-space: pre-wrap;
+	pointer-events: none;
+	z-index: 20;
+}
+
 #status-notice {
 	background-color: #5b3943;
 	border-radius: 0.5rem;
@@ -138,9 +217,13 @@ body {
 		<div id="status">
 			<img id="status-splash" class="$GODOT_SPLASH_CLASSES" src="$GODOT_SPLASH" alt="">
 			<progress id="status-progress"></progress>
+			<div id="status-sweep"></div>
 			<div id="status-detail"></div>
 			<div id="status-notice"></div>
 		</div>
+
+		<div id="foxy-busy"></div>
+		<pre id="foxy-timing"></pre>
 
 		<div id="rotate-hint">Xoay ngang điện thoại để chơi<br>Rotate your phone to landscape</div>
 
@@ -159,6 +242,112 @@ window.addEventListener('touchend', function () {
 		return null;
 	}).catch(function () {});
 }, { once: true, passive: true });
+		</script>
+		<script>
+// Bảng đo thời gian mở game và vào khu, để đo trên điện thoại thật. Bật: mở link có ?do=1, hoặc chạm 7 lần liền vào góc
+// trên bên trái (trang nhúng game trong khung thì không thêm được chữ vào link). Mốc luôn được ghi vì gần như không tốn gì
+(function () {
+	const MAX_ZONES = 3;
+	const TAPS = 7;
+	const TAP_WINDOW_MS = 4000;
+	const TAP_AREA_PX = 70;
+	const boot = {};
+	const zones = [];
+	const stalls = [];
+	let shown = new URLSearchParams(location.search).get('do') === '1';
+	let device = null;
+	let taps = [];
+
+	// Khoảng cách giữa hai khung hình = trang đứng bao lâu
+	let last = performance.now();
+	(function watch() {
+		const now = performance.now();
+		if (now - last > 250) {
+			stalls.push([last, now]);
+		}
+		last = now;
+		requestAnimationFrame(watch);
+	}());
+
+	const sec = (ms) => (ms / 1000).toFixed(1) + 's';
+	function stallText(from, to) {
+		const parts = stalls.map(([a, b]) => Math.min(b, to) - Math.max(a, from)).filter((ms) => ms > 0);
+		return sec(parts.reduce((sum, ms) => sum + ms, 0)) + ' (dài nhất ' + sec(Math.max(0, ...parts)) + ')';
+	}
+	const gap = (marks, from, to) => (marks[from] && marks[to] ? sec(marks[to] - marks[from]) : '-');
+
+	function deviceText() {
+		if (device === null) {
+			const gl = document.getElementById('canvas').getContext('webgl2');
+			if (!gl) {
+				return '';
+			}
+			const names = gl.getSupportedExtensions() || [];
+			const info = gl.getExtension('WEBGL_debug_renderer_info');
+			const has = (text) => (names.some((name) => name.includes(text)) ? 'có' : 'không');
+			device = 'GPU: ' + gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)
+				+ '\nDịch shader song song: ' + has('parallel_shader_compile') + ' | nén s3tc: ' + has('texture_s3tc') + ', etc: ' + has('texture_etc')
+				+ ', astc: ' + has('texture_astc') + '\nRAM: ' + (navigator.deviceMemory || '?') + ' GB | nhân CPU: ' + (navigator.hardwareConcurrency || '?')
+				+ ' | màn: ' + innerWidth + 'x' + innerHeight + ' @' + devicePixelRatio + '\n' + navigator.userAgent;
+		}
+		return device;
+	}
+
+	function draw() {
+		const panel = document.getElementById('foxy-timing');
+		if (!panel || !shown) {
+			return;
+		}
+		const now = performance.now();
+		const lines = ['MỞ GAME: ' + (boot.menu ? sec(boot.menu) + ' | đứng ' + stallText(0, boot.menu) : 'đang mở'),
+			'  tải ' + (boot.downloaded ? sec(boot.downloaded) : '-') + ' | engine + script ' + gap(boot, 'downloaded', 'script')
+				+ ' | menu ' + gap(boot, 'script', 'menu')];
+		zones.slice(-MAX_ZONES).forEach((zone) => {
+			const end = zone.done || now;
+			lines.push('VÀO ' + zone.name + ': ' + sec(end - zone.start) + (zone.done ? '' : '...') + ' | đứng ' + stallText(zone.start, end));
+			lines.push('  tải gói ' + gap(zone, 'start', 'pack') + ' | đọc ' + gap(zone, 'pack', 'read') + ' | dựng ' + gap(zone, 'read', 'built')
+				+ ' | shader ' + gap(zone, 'built', 'shader'));
+		});
+		if (window.foxyShaders) {
+			lines.push('Kho shader: trúng ' + window.foxyShaders.stats.hit + ', trượt ' + window.foxyShaders.stats.miss);
+		}
+		if (boot.script) {
+			lines.push(deviceText());
+		}
+		panel.style.display = 'block';
+		panel.textContent = lines.join('\n');
+	}
+
+	window.addEventListener('pointerdown', (event) => {
+		if (event.clientX > TAP_AREA_PX || event.clientY > TAP_AREA_PX) {
+			taps = [];
+			return;
+		}
+		const now = performance.now();
+		taps = taps.filter((time) => now - time < TAP_WINDOW_MS).concat(now);
+		if (taps.length >= TAPS) {
+			taps = [];
+			shown = !shown;
+			document.getElementById('foxy-timing').style.display = 'none';
+			draw();
+		}
+	}, { capture: true, passive: true });
+
+	window.foxyTiming = {
+		mark(event, detail) {
+			const now = performance.now();
+			const [group, step] = event.split(':');
+			if (group === 'boot') {
+				boot[step] = now;
+			} else if (step === 'start') {
+				zones.push({ start: now, name: detail.split('/').slice(-1)[0].replace('.tscn', '') });
+			} else if (zones.length > 0) {
+				zones[zones.length - 1][step] = now;
+			}
+			draw();
+		},
+	};
+}());
 		</script>
 		<script>
 /*FOXY_SHADER_POOL*/
@@ -180,6 +369,7 @@ const FOXY_SHADER_LIST = /*FOXY_SHADER_LIST*/'';
 (function () {
 	const statusOverlay = document.getElementById('status');
 	const statusProgress = document.getElementById('status-progress');
+	const statusSweep = document.getElementById('status-sweep');
 	const statusNotice = document.getElementById('status-notice');
 	const localeKey = 'foxy.locale';
 	// Mặc định tiếng Anh, chỉ đổi khi người chơi đã chọn tiếng Việt (khớp SettingsData.locale)
@@ -202,12 +392,14 @@ const FOXY_SHADER_LIST = /*FOXY_SHADER_LIST*/'';
 			return;
 		}
 		if (mode === 'hidden') {
-			statusOverlay.remove();
 			initializing = false;
+			statusOverlay.classList.add('leaving');
+			setTimeout(() => statusOverlay.remove(), 700);
 			return;
 		}
 		statusOverlay.style.visibility = 'visible';
 		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusSweep.style.display = mode === 'progress' ? 'block' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
 	}
@@ -292,6 +484,12 @@ const FOXY_SHADER_LIST = /*FOXY_SHADER_LIST*/'';
 		const PROGRESS_INTERVAL_MS = 100;
 		// Thư mục trong hệ thống file ảo chứa gói khu đã tải
 		const ZONE_DIR = '/foxy_packs/';
+		// Tải xong chưa phải là vào được game: chừa phần cuối của thanh cho lúc engine khởi động và menu được đọc
+		const DOWNLOAD_SHARE = 0.6;
+		const ENGINE_SHARE = 0.75;
+		// Game không báo menu đã hiện (menu lỗi, chạy thẳng một scene khác): bỏ màn che sau chừng này kể từ lần báo cuối
+		const UNCOVER_TIMEOUT_MS = 30000;
+		const FENCE_POLL_MS = 30;
 		const mainPack = { name: (FOXY_PACKS && FOXY_PACKS.main) || GODOT_CONFIG['executable'] + '.pck', loaded: 0, total: 0 };
 		let engineLoaded = 0;
 		let engineTotal = 0;
@@ -320,8 +518,8 @@ const FOXY_SHADER_LIST = /*FOXY_SHADER_LIST*/'';
 			const known = engineTotal > 0 && mainPack.total > 0;
 			const mb = (bytes) => (bytes / 1048576).toFixed(0);
 			if (known) {
-				statusProgress.value = Math.min(loaded, total);
-				statusProgress.max = total;
+				statusProgress.max = 1;
+				statusProgress.value = Math.min(loaded / total, 1) * DOWNLOAD_SHARE;
 				statusDetail.textContent = statusText('Đang tải dữ liệu game: ', 'Downloading game data: ') + mb(loaded) + ' / ' + mb(total) + ' MB';
 			} else {
 				statusProgress.removeAttribute('value');
@@ -707,6 +905,79 @@ const FOXY_SHADER_LIST = /*FOXY_SHADER_LIST*/'';
 			foxyPacks.request(foxyPacks.earlyId, true);
 		}
 
+		// Cầu nối với game: SceneManager.tell_page / mark_page
+		let uncoverTimer = 0;
+		let gpuFence = null;
+		const foxyPage = {
+			covering: true,
+			mark: (event, detail) => window.foxyTiming.mark(event, detail),
+			busy: (on) => document.getElementById('foxy-busy').classList.toggle('on', on),
+			bootProgress(done) {
+				statusProgress.value = ENGINE_SHARE + (1 - ENGINE_SHARE) * done;
+				waitForMenu();
+			},
+			// GPU đã làm hết việc giao từ lần hỏi trước chưa. Chỉ hỏi trạng thái, không chờ
+			gpuBusy() {
+				const gl = document.getElementById('canvas').getContext('webgl2');
+				if (!gl || gl.isContextLost()) {
+					return false;
+				}
+				if (gpuFence && gl.getSyncParameter(gpuFence, gl.SYNC_STATUS) !== gl.SIGNALED) {
+					return true;
+				}
+				gl.deleteSync(gpuFence);
+				gpuFence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+				gl.flush();
+				return false;
+			},
+			// Menu đã gửi lệnh vẽ. GPU có thể còn bận dịch shader xếp hàng trước đó, bỏ màn che ngay thì người chơi nhìn
+			// màn đen: chờ GPU vẽ xong thật rồi mới bỏ
+			menuReady() {
+				const gl = document.getElementById('canvas').getContext('webgl2');
+				const fence = gl && gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+				if (!fence) {
+					uncover();
+					return;
+				}
+				gl.flush();
+				const check = () => {
+					if (gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.SIGNALED || gl.isContextLost()) {
+						gl.deleteSync(fence);
+						uncover();
+					} else {
+						setTimeout(check, FENCE_POLL_MS);
+					}
+				};
+				setTimeout(check, FENCE_POLL_MS);
+			},
+		};
+		function uncover() {
+			clearTimeout(uncoverTimer);
+			if (foxyPage.covering) {
+				foxyPage.covering = false;
+				window.foxyTiming.mark('boot:menu');
+				setStatusMode('hidden');
+			}
+		}
+		function waitForMenu() {
+			clearTimeout(uncoverTimer);
+			uncoverTimer = setTimeout(uncover, UNCOVER_TIMEOUT_MS);
+		}
+		window.foxyPage = foxyPage;
+
+		// Engine sắp chiếm luồng chính: đổi chữ rồi chờ trình duyệt vẽ xong, không thì chữ "đang tải" đứng đó mãi.
+		// Tab đang ẩn không có khung hình nào nên có thêm hẹn giờ
+		function showStarting() {
+			window.foxyTiming.mark('boot:downloaded');
+			statusProgress.max = 1;
+			statusProgress.value = ENGINE_SHARE;
+			statusDetail.textContent = statusText('Đang mở game...', 'Starting game...');
+			return new Promise((resolve) => {
+				requestAnimationFrame(() => requestAnimationFrame(resolve));
+				setTimeout(resolve, 200);
+			});
+		}
+
 		engine.config.update({
 			'onProgress': function (current, total) {
 				engineLoaded = current;
@@ -724,9 +995,7 @@ const FOXY_SHADER_LIST = /*FOXY_SHADER_LIST*/'';
 				}
 				return engine.preloadFile(buffer, mainPack.name);
 			}),
-		]).then(() => engine.start({ 'args': ['--main-pack', mainPack.name] })).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+		]).then(showStarting).then(() => engine.start({ 'args': ['--main-pack', mainPack.name] })).then(waitForMenu, displayFailureNotice);
 	}
 }());
 		</script>
