@@ -1,9 +1,12 @@
 class_name FoxBroadcaster
 extends Node
-## Gửi con cáo của máy này sang máy kia: đều nhịp khi đang di chuyển, thưa đi khi đứng yên, gửi ngay khi đổi state.
+## Gửi con cáo của máy này sang máy kia: đều nhịp khi đang di chuyển, thưa đi khi đứng yên, gửi ngay khi đổi state
+## hoặc khi vận tốc đổi đột ngột.
 
 @export_range(5.0, 60.0) var rate: float = 20.0
 @export_range(1.0, 20.0) var idle_rate: float = 5.0
+## Vận tốc lệch với tin vừa gửi quá mức này thì gửi ngay: máy kia đang đoán theo vận tốc cũ, chờ tới nhịp là vọt lố
+@export_range(0.5, 20.0, 0.1, "suffix:m/s") var velocity_jump: float = 4.0
 
 var epoch: int = 0
 
@@ -49,7 +52,7 @@ func release() -> void:
 func _physics_process(_delta: float) -> void:
 	if _fox.state() == null or not _session.has_clock():
 		return
-	if not _is_urgent and not _session.is_send_tick(idle_rate if _fox.velocity.is_zero_approx() else rate):
+	if not _is_urgent and not _has_velocity_jumped() and not _session.is_send_tick(idle_rate if _fox.velocity.is_zero_approx() else rate):
 		return
 	_is_urgent = false
 	_snapshot.time = roundi(_session.host_time())
@@ -61,6 +64,14 @@ func _physics_process(_delta: float) -> void:
 	_snapshot.velocity = _fox.velocity
 	_snapshot.yaw = _fox.model.rotation.y
 	_session.send(_snapshot.encode(NetSession.Kind.FOX))
+
+
+## Dừng hẳn cũng tính, dù đang đi chậm: đứng yên thì nhịp gửi thưa, tin dừng tới trễ
+func _has_velocity_jumped() -> bool:
+	var sent := _snapshot.velocity
+	if _fox.velocity.is_zero_approx():
+		return not sent.is_zero_approx()
+	return _fox.velocity.distance_squared_to(sent) > velocity_jump * velocity_jump
 
 
 func _on_state_changed(_from: StringName, _to: StringName) -> void:

@@ -32,6 +32,11 @@ func exit() -> void:
 		fox.hitbox.cancel()
 
 
+## Chỉ lướt trong lunge_time rồi đứng lại: đoán xa hơn thì cáo của bạn vọt đi rồi bị kéo về sau mỗi nhát chém
+func extrapolate(from: Vector3, velocity: Vector3, ahead: float) -> Vector3:
+	return super(from, velocity, minf(ahead, _attack.lunge_time))
+
+
 func physics_update(delta: float) -> void:
 	_elapsed += delta
 	fox.apply_gravity(delta)
