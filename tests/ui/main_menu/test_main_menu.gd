@@ -14,6 +14,8 @@ extends Node
 ## UC8  Mở lại Dễ (bỏ khoá lúc chạy): ô trống -> màn chọn độ khó có Siêu dễ, Dễ, chọn sẵn Siêu dễ (mặc định), mô tả đổi
 ##      theo lựa chọn, mũi tên không lạc ra ngoài; Esc -> về hồ sơ, con trỏ ở ô vừa chọn, chưa vào game.
 ## UC9  Ô hồ sơ ghi độ khó của hồ sơ; save cũ không có độ khó ghi Siêu dễ (mặc định).
+## UC10  Không bấm gì vẫn xem hết truyện. Bấm sớm hoặc giữ Bỏ qua không làm nhảy trang.
+## TC10  Chạy --auto-story để đo từng trang, số lần kết thúc và thao tác sát cuối chuyển động.
 
 const MENU := "res://ui/menus/main/main_menu.tscn"
 const TEST_DIR := "user://test_main_menu_saves/"
@@ -36,6 +38,11 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	if "--auto-story" in OS.get_cmdline_user_args():
+		await _auto_story()
+		print("AUTO_STORY fails=%d" % _fails)
+		get_tree().quit(1 if _fails > 0 else 0)
+		return
 	_uc6_migrate()
 	_clear_dir()
 	SaveManager.use_storage_dir(TEST_DIR)
@@ -50,6 +57,18 @@ func _run() -> void:
 	_menu = (load(MENU) as PackedScene).instantiate() as MainMenu
 	get_tree().root.add_child(_menu)
 	await _wait(0.6)
+	if "--auto-profile" in args:
+		var intro: StoryIntro = _menu.get_node("UI/Root/StoryIntro")
+		_menu.start_profile(3, &"super_easy")
+		var timeout: SceneTreeTimer = get_tree().create_timer(60.0)
+		while not SceneManager.is_busy() and timeout.time_left > 0.0:
+			await get_tree().process_frame
+		var saved: PlayerProgress = SaveManager.peek_slot(3)
+		_check(SceneManager.is_busy() and intro.visible, "UC10: tự chuyển vào game")
+		_check(saved != null and saved.flags.has(MainMenu.STORY_INTRO_FLAG), "UC10: lưu mốc xem hết truyện")
+		print("AUTO_PROFILE fails=%d" % _fails)
+		get_tree().quit(1 if _fails > 0 else 0)
+		return
 	await _check_locale_switch()
 	if "--locale-only" in args:
 		await _uc1_title()
@@ -73,6 +92,45 @@ func _run() -> void:
 	SaveManager.current_slot = _real_slot
 	print("RESULT fails=%d" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)
+
+
+func _auto_story() -> void:
+	for manual: bool in [false, true]:
+		var intro: StoryIntro = preload("res://ui/transition/story_intro/story_intro.tscn").instantiate()
+		intro.data = preload("res://resources/ui/intro/opening.tres")
+		intro.intro_music = null
+		add_child(intro)
+		var endings: Array[int] = []
+		intro.finished.connect(func() -> void: endings.append(1))
+		_check(intro.play(), "UC10: bắt đầu truyện")
+		var caption: Label = intro.get_node("Footer/Content/Caption")
+		await _wait(intro.data.fade_duration + 0.08)
+		if manual:
+			await _wait(intro.data.pages[0].frame.motion_duration - 0.45)
+			await _action_quick(&"ui_accept")
+			await _wait(intro.data.fade_duration + 0.45)
+			_check(caption.text == intro.data.pages[1].caption, "UC10: bấm sớm chỉ lật một trang")
+			var skip: Button = intro.get_node("Skip")
+			skip.grab_focus()
+			_send_action(&"ui_accept", true)
+			await _wait(0.7)
+			_check(caption.text == intro.data.pages[1].caption, "UC10: đang giữ Bỏ qua thì chờ")
+			_send_action(&"ui_accept", false)
+			await _wait(intro.data.fade_duration + 0.1)
+			_check(caption.text == intro.data.pages[2].caption, "UC10: nhả sớm tiếp tục lật trang")
+			_send_action(&"ui_accept", true)
+			await _wait(intro.data.skip_hold_duration + intro.data.fade_duration + 0.15)
+			_send_action(&"ui_accept", false)
+		else:
+			for page: StoryPageData in intro.data.pages:
+				_check(caption.text == page.caption, "UC10: tự hiện trang %d" % (intro.data.pages.find(page) + 1))
+				var duration: float = page.frame.motion_duration if page.frame.motion_duration > 0.0 else intro.data.motion_duration
+				await _wait(duration - 0.25)
+				_check(caption.text == page.caption and endings.is_empty(), "UC10: không cắt ngắn tranh")
+				await _wait(0.28 + intro.data.fade_duration)
+		_check(endings.size() == 1, "UC10: kết thúc đúng một lần, bấm tay=%s" % manual)
+		intro.queue_free()
+		await get_tree().process_frame
 
 
 func _run_menu_cases(args: PackedStringArray) -> void:

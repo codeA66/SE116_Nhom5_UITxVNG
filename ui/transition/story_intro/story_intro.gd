@@ -15,6 +15,7 @@ const RING_FILL: Color = Color("#f3cb8a")
 var _page_index: int = 0
 var _changing_page: bool = false
 var _finishing: bool = false
+var _advance_pending: bool = false
 var _skip_progress: float = 0.0
 var _skip_tween: Tween
 var _current_art: StoryFrameView
@@ -32,6 +33,8 @@ var _pending: Array[String] = []
 func _ready() -> void:
 	_current_art = $ArtFit/Art/Front
 	_incoming_art = $ArtFit/Art/Back
+	_current_art.motion_finished.connect(_on_motion_finished)
+	_incoming_art.motion_finished.connect(_on_motion_finished)
 	_pages.draw.connect(_draw_pages)
 	_skip.button_down.connect(_begin_skip)
 	_skip.button_up.connect(_cancel_skip)
@@ -89,6 +92,7 @@ func play() -> bool:
 			if layer == null or not ResourceLoader.exists(layer.texture_path, "Texture2D"):
 				return false
 	_page_index = 0
+	_advance_pending = false
 	_finishing = false
 	_changing_page = true
 	_fade.color.a = 1.0
@@ -112,6 +116,14 @@ func _open_first_page() -> void:
 	await tween.finished
 	_changing_page = false
 	_start_frame()
+
+
+func _on_motion_finished() -> void:
+	# Giữ quyền ưu tiên cho thao tác Bỏ qua đang diễn ra.
+	if _skip_tween != null:
+		_advance_pending = true
+		return
+	_advance()
 
 
 func _advance() -> void:
@@ -202,6 +214,7 @@ func _begin_skip() -> void:
 
 func _complete_skip() -> void:
 	_skip_tween = null
+	_advance_pending = false
 	_finish()
 
 
@@ -212,6 +225,9 @@ func _cancel_skip() -> void:
 		_skip_tween.kill()
 		_skip_tween = null
 	_set_skip_progress(0.0)
+	if _advance_pending:
+		_advance_pending = false
+		_advance()
 
 
 func _set_skip_progress(value: float) -> void:
