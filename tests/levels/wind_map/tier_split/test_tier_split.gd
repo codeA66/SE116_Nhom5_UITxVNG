@@ -282,10 +282,12 @@ func _tc10_prefetch_api() -> void:
 		return
 	SceneManager.call(&"prefetch_zone", "res://khong/ton/tai.tscn")
 	_expect(not SceneManager.call(&"is_zone_prefetched", "res://khong/ton/tai.tscn"), "TC10 bỏ qua scene không tồn tại")
+	# Đọc khu từng phần trên luồng chính (threaded_loading tắt) thì không được gửi gì cho luồng nền: luồng đó có lúc kẹt mãi
+	var in_background: bool = not SceneManager.loads_in_pieces()
 	SceneManager.call(&"prefetch_zone", ENVIRONMENT)
-	_expect(SceneManager.call(&"is_zone_prefetched", ENVIRONMENT), "TC10 ghi nhận scene đang tải ngầm")
+	_expect(SceneManager.call(&"is_zone_prefetched", ENVIRONMENT) == in_background, "TC10 tải ngầm đúng theo threaded_loading (%s)" % in_background)
 	SceneManager.call(&"prefetch_zone", ENVIRONMENT)
-	_expect(SceneManager.call(&"is_zone_prefetched", ENVIRONMENT), "TC10 gọi lại không lỗi")
+	_expect(SceneManager.call(&"is_zone_prefetched", ENVIRONMENT) == in_background, "TC10 gọi lại không lỗi")
 	SceneManager.call(&"clear_prefetched")
 	_expect(not SceneManager.call(&"is_zone_prefetched", ENVIRONMENT), "TC10 clear_prefetched trả bộ nhớ")
 
