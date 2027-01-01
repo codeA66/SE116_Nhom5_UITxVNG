@@ -89,7 +89,7 @@ func physics_update(delta: float) -> void:
 			_rhino.velocity.x = 0.0
 			_rhino.velocity.z = 0.0
 			_rhino.move_and_slide()
-			if _timer >= _anticipation_dur:
+			if _timer >= _anticipation_dur + _rhino.get_charge_launch_delay():
 				_begin_charge()
 
 		Phase.CHARGE:

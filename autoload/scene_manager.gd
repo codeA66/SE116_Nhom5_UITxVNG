@@ -39,8 +39,11 @@ const MENU_SHORTEST_REST: float = 0.02
 @export var fade_duration: float = 0.25
 ## Bản web: tải ngầm khu kế tiếp có thể chạy chung luồng chính và gây giật khi đang chơi. Tắt cho tới khi đo được trên web
 @export var prefetch_on_web: bool = false
-@export_group("Nạp từng phần (web)")
-## Bản web một luồng: đọc cả khu một lượt thì trang đứng hình nhiều giây. Mỗi khung đọc tới chừng này rồi vẽ lại màn tải
+## Tải khu và player ở luồng nền (không tính bản web). Tắt vì luồng nền của engine có lúc chờ mãi không xong: đo 31/12/2026,
+## bấm Tiếp tục từ menu bị kẹt ở màn tải 9/30 lượt, đọc từng phần trên luồng chính thì 0/30 lượt tải. Tắt thì cũng không tải ngầm
+@export var threaded_loading: bool = false
+@export_group("Nạp từng phần")
+## Đọc cả khu một lượt trên luồng chính thì đứng hình nhiều giây. Mỗi khung đọc tới chừng này rồi vẽ lại màn tải
 @export_range(5.0, 500.0, 5.0, "suffix:ms") var piece_budget_ms: float = 60.0
 ## Ở menu: chờ menu mở màn xong rồi mới đọc trước
 @export_range(0.0, 10.0, 0.1, "suffix:s") var menu_piece_delay: float = 2.0
@@ -320,9 +323,9 @@ func change_zone(zone_path: String, spawn_id: StringName = &"", zone_respawn: bo
 	zone_changed.emit(zone_path)
 
 
-## Bản web chạy một luồng nên "tải nền" vẫn chiếm luồng chính: phải tự chia nhỏ
+## Đọc khu từng phần trên luồng chính thay cho tải nền. Bản web luôn vậy: chỉ có một luồng nên "tải nền" vẫn chiếm luồng chính
 func loads_in_pieces() -> bool:
-	return OS.has_feature("web")
+	return OS.has_feature("web") or not threaded_loading
 
 
 ## Đọc các scene này cùng mọi file chúng cần, file con trước, mỗi khung một ít để màn tải vẫn chạy. on_progress nhận 0 → 1.
@@ -486,9 +489,9 @@ func _request_player_scene() -> void:
 	_player_scene_requested = ResourceLoader.load_threaded_request(PLAYER_SCENE_PATH, "PackedScene") == OK
 
 
-## Bản web: tải ngầm chạy chung luồng chính nên tắt tới khi đo được (prefetch_on_web)
+## Tải ngầm dùng luồng nền nên đi theo threaded_loading. Bản web chạy chung luồng chính: tắt tới khi đo được (prefetch_on_web)
 func _can_prefetch() -> bool:
-	return not OS.has_feature("web") or prefetch_on_web
+	return prefetch_on_web if OS.has_feature("web") else threaded_loading
 
 
 func _is_loading_in_background() -> bool:

@@ -136,6 +136,8 @@ func _apply_event(packet: PackedByteArray, sender: int) -> void:
 func _on_enemy_spawned(id: int, enemy: Enemy) -> void:
 	var link := _make_link(enemy)
 	link.setup(id, enemy, _foxes, _session.is_host())
+	if link.has_method(&"bind_session"):
+		link.call(&"bind_session", _session)
 	link.message_ready.connect(_send_message.bind(id))
 	_links[id] = link
 	_newest_id = maxi(_newest_id, id)

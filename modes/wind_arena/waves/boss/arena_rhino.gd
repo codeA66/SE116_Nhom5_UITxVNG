@@ -10,8 +10,13 @@ extends WindRhino
 ## Sân này sáng hơn phòng trong cung: hạ độ sáng hiệu ứng gió để vòng gầm không loá trắng che mất cáo
 @export_range(0.1, 1.0, 0.05) var effect_brightness: float = 0.4
 
+## Chủ phòng nán lại tối đa chừng này trước khi lao, để máy có mạng chậm lao cùng lúc. 0 = lao ngay, máy bạn thấy trễ
+@export_range(0.0, 1.0, 0.01, "suffix:s") var max_launch_delay: float = 0.25
+
 ## Máy người vào phòng: chỉ diễn lại, RhinoLink báo lúc nào húc, lúc nào sang pha
 var is_follower: bool = false
+
+var _launch_delay: float = 0.0
 
 
 func _ready() -> void:
@@ -22,6 +27,15 @@ func _ready() -> void:
 func begin_charge_attack() -> bool:
 	# Đang đợi lệnh húc của chủ phòng: nói "được rồi" để state gầm không tự chuyển sang đi bộ
 	return true if is_follower else super()
+
+
+func get_charge_launch_delay() -> float:
+	return _launch_delay
+
+
+## Tin báo húc mất chừng này mới tới máy bạn. Chỉ chủ phòng gọi, mỗi cú húc một lần
+func wait_for_followers(seconds: float) -> void:
+	_launch_delay = clampf(seconds, 0.0, max_launch_delay)
 
 
 ## Sân nhỏ hơn quãng húc: vệt báo dừng ở lan can chứ không vẽ ra ngoài trời

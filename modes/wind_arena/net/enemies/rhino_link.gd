@@ -15,8 +15,11 @@ const ENTER_SIZE := 23
 const AIM_SIZE := 5
 ## Chậm hơn mức này thì coi như đứng yên (m/s)
 const WALK_SPEED := 0.4
+## Boss ở máy này tự choáng trong khoảng này quanh chỗ chủ phòng báo thì để nó bật lùi nốt (m)
+const STUN_DRIFT := 3.0
 
 var _rhino: ArenaRhino
+var _session: NetSession
 
 
 static func fits(p_enemy: Enemy) -> bool:
@@ -29,6 +32,11 @@ func setup(p_id: int, p_enemy: Enemy, foxes: Array[ArenaFox], is_host: bool) -> 
 	_rhino.is_follower = not is_host
 	if is_host:
 		_rhino.charge_aimed.connect(_on_charge_aimed)
+
+
+## EnemySync gọi: lớp nối nào cần biết mạng nhanh chậm thì khai báo hàm này
+func bind_session(session: NetSession) -> void:
+	_session = session
 
 
 ## Boss ở máy này có thể đã gầm (bất tử) trong khi máy của người chém thì chưa:
@@ -68,8 +76,12 @@ func _apply_state(state: StringName, velocity: Vector3, now: float, ping: float)
 
 func _on_state_changed(from: StringName, to: StringName) -> void:
 	super(from, to)
-	if _is_host and to in LED:
-		message_ready.emit(_write_enter(to))
+	if not _is_host or to not in LED:
+		return
+	message_ready.emit(_write_enter(to))
+	if to == CHARGE and _session:
+		# Tin đi một chiều mất nửa ping: chờ từng ấy thì các máy lao cùng lúc
+		_rhino.wait_for_followers(_session.ping_ms * 0.0005)
 
 
 func _on_charge_aimed(direction: Vector3) -> void:
@@ -106,10 +118,13 @@ func _enter(payload: PackedByteArray) -> void:
 	# Gầm có tua cột: chủ phòng đã bắt đầu tua lúc gửi tin, để máy này tự tua cho thấy
 	if state != ROAR or not _rhino.get_active_phase().rewind_pillars_on_enter:
 		_match_pillars(payload[4])
+	# Tự đâm tường và đang choáng rồi thì khỏi choáng lại từ đầu, cũng không kéo về chỗ đâm tường giữa lúc bật lùi
+	var is_stunned := state == STUNNED and _rhino.state_machine.current_state.name == STUNNED
+	if is_stunned and _rhino.global_position.distance_to(position) <= STUN_DRIFT:
+		return
 	_rhino.global_position = position
 	_motion.forget()
-	# Tự đâm tường và đang choáng rồi thì khỏi choáng lại từ đầu
-	if state == STUNNED and _rhino.state_machine.current_state.name == STUNNED:
+	if is_stunned:
 		return
 	_rhino.velocity = Vector3(payload.decode_half(17), 0.0, payload.decode_half(19))
 	_rhino.face_instantly(Vector3(sin(yaw), 0.0, cos(yaw)))

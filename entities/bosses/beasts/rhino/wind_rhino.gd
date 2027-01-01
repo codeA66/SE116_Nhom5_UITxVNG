@@ -113,6 +113,11 @@ func get_charge_anticipation_time(skill: WindBeastSkill) -> float:
 	return maxf(skill.anticipation_time - reduction, floor_time)
 
 
+## Báo trước xong rồi còn nán lại bao lâu mới lao, hướng húc đã chốt từ trước (đấu trường online chờ tin tới máy bạn)
+func get_charge_launch_delay() -> float:
+	return 0.0
+
+
 func get_charge_move_speed(skill: WindBeastSkill) -> float:
 	var phase := get_active_phase()
 	if phase != null:
